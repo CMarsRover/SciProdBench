@@ -1,0 +1,15 @@
+mineru:
+  api_base_url: "https://mineru.net/api/v4"
+  api_token: "eyJ0eXBlIjoiSldUIiwiYWxnIjoiSFM1MTIifQ.eyJqdGkiOiI1ODIwMDI2MCIsInJvbCI6IlJPTEVfUkVHSVNURVIiLCJpc3MiOiJPcGVuWExhYiIsImlhdCI6MTc3MjMzNzA2MSwiY2xpZW50SWQiOiJsa3pkeDU3bnZ5MjJqa3BxOXgydyIsInBob25lIjoiIiwib3BlbklkIjpudWxsLCJ1dWlkIjoiNzNmY2Q3MDUtMTllZS00Zjk5LTkyZTktYmQ2ZjRmMDY0YjE2IiwiZW1haWwiOiIiLCJleHAiOjE3ODAxMTMwNjF9.7M-JFsHSxoEaYyYRCKSsUrOfDQzQ2WFzWs4IoDGGSVTA4WlHKgMQ_oXhYK0F9pt7WneVVXOmfBkYx7YsT7-zug" # 请替换为你的真实 Token
+  
+  # 解析参数配置
+  extract_params:
+    model_version: "vlm"         # 推荐处理公式和图表较多的科学文献
+    enable_formula: true         # 开启公式识别
+    enable_table: true           # 开启表格识别
+    is_ocr: false                # 默认false，若PDF全是扫描件可设为true
+    
+  # 轮询与网络配置
+  polling:
+    interval_seconds: 10         # 轮询间隔
+    max_retries: 60              # 最大轮询次数 (10s * 60 = 10分钟超时)
