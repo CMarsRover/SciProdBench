@@ -1,0 +1,1643 @@
+<!--
+
+File produced by pipelineRunner package (for JATS 2 SCJATS with pipeline SCJATS)
+At: 2026-02-16T17:07:48.089Z
+
+Version        : 1.18
+Last update    : 2026-02-10
+Modified by    : bachev
+
+-->
+<!DOCTYPE article
+PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Archiving and Interchange DTD with MathML3 v1.3 20210610//EN" "JATS-archivearticle1-3-mathml3.dtd">
+<article xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink" dtd-version="1.3" xml:lang="en" article-type="research-article"><?properties open_access?><processing-meta base-tagset="archiving" mathml-version="3.0" table-model="xhtml" tagset-family="jats"><restricted-by>pmc</restricted-by></processing-meta><front><journal-meta><journal-id journal-id-type="nlm-ta">Brief Bioinform</journal-id><journal-id journal-id-type="iso-abbrev">Brief Bioinform</journal-id><journal-id journal-id-type="publisher-id">bib</journal-id><journal-title-group><journal-title>Briefings in Bioinformatics</journal-title></journal-title-group><issn pub-type="ppub">1467-5463</issn><issn pub-type="epub">1477-4054</issn><publisher><publisher-name>Oxford University Press</publisher-name></publisher></journal-meta>
+<article-meta><article-id pub-id-type="pmid">41697922</article-id><article-id pub-id-type="pmc">12908672</article-id><article-id pub-id-type="doi">10.1093/bib/bbag072</article-id><article-id pub-id-type="publisher-id">bbag072</article-id><article-categories><subj-group subj-group-type="heading"><subject>Problem Solving Protocol</subject></subj-group><subj-group subj-group-type="category-taxonomy-collection"><subject>AcademicSubjects/SCI01060</subject></subj-group></article-categories><title-group><article-title>Imputing missing values in single-cell RNA-sequencing data: a statistical and machine learning-based approach</article-title></title-group><contrib-group><contrib contrib-type="author"><contrib-id contrib-id-type="orcid" authenticated="false">https://orcid.org/0009-0000-1967-4337</contrib-id><name><surname>Shamsuzzaman</surname><given-names>A F M</given-names></name><aff>
+<institution>Department of Computer Science</institution>, Raja Rammohun Roy Mahavidyalaya, Radhanagar, Nangulpara, Hooghly, West Bengal 712406, <country country="IN">India</country></aff></contrib><contrib contrib-type="author" corresp="yes"><name><surname>Ray</surname><given-names>Sumanta</given-names></name><!--sumantaray@nujs.edu--><aff>
+<institution>Data Science</institution>, The West Bengal National University of Juridical Sciences, Salt Lake City, Kolkata, West Bengal 700106, <country country="IN">India</country></aff><xref rid="cor1" ref-type="corresp"/></contrib><contrib contrib-type="author" corresp="yes"><contrib-id contrib-id-type="orcid" authenticated="false">https://orcid.org/0000-0001-8128-3521</contrib-id><name><surname>Mukhopadhyay</surname><given-names>Anirban</given-names></name><!--anirban@klyuniv.ac.in--><aff>
+<institution>Department of Computer Science and Engineering</institution>, University of Kalyani, Kalyani, Nadia, West Bengal 741235, <country country="IN">India</country></aff><xref rid="cor1" ref-type="corresp"/></contrib></contrib-group><author-notes><corresp id="cor1">Corresponding authors. Sumanta Ray, Data Science, The West Bengal National University of Juridical Sciences, Salt Lake City, Kolkata, West Bengal 700106, India. E-mail: <email>sumantaray@nujs.edu</email>; Anirban Mukhopadhyay, Department of Computer Science and Engineering, University of Kalyani, Kalyani, Nadia, West Bengal 741235, India. E-mail: <email>anirban@klyuniv.ac.in</email>.</corresp></author-notes><pub-date pub-type="collection"><month>1</month><year>2026</year></pub-date><pub-date pub-type="epub" iso-8601-date="2026-02-16"><day>16</day><month>2</month><year>2026</year></pub-date><pub-date pub-type="pmc-release"><day>16</day><month>2</month><year>2026</year></pub-date><volume>27</volume><issue>1</issue><elocation-id>bbag072</elocation-id><history><date date-type="received"><day>24</day><month>3</month><year>2025</year></date><date date-type="rev-recd"><day>20</day><month>1</month><year>2026</year></date><date date-type="accepted"><day>24</day><month>1</month><year>2026</year></date></history><permissions><copyright-statement>&#x000a9; The Author(s) 2026. Published by Oxford University Press.</copyright-statement><copyright-year>2026</copyright-year><license><ali:license_ref xmlns:ali="http://www.niso.org/schemas/ali/1.0/" specific-use="textmining" content-type="ccbylicense">https://creativecommons.org/licenses/by/4.0/</ali:license_ref><license-p>This is an Open Access article distributed under the terms of the Creative Commons Attribution License (<ext-link ext-link-type="uri" xlink:href="https://creativecommons.org/licenses/by/4.0/">https://creativecommons.org/licenses/by/4.0/</ext-link>), which permits unrestricted reuse, distribution, and reproduction in any medium, provided the original work is properly cited.</license-p></license></permissions><self-uri xlink:href="bbag072.pdf"/><abstract><title>Abstract</title><p>Single-cell RNA sequencing (scRNA-seq) offers a powerful tool to capture gene expression patterns within individual cells. However, due to the limited RNA content within cells, dropout events occur, resulting in a substantial number of zero counts in the single-cell expression matrix. To address this issue, we propose a novel method called single-cell dropout detection and imputation (scDDI). This method identifies dropout events using a Poisson&#x02013;negative binomial mixture model and subsequently imputes the missing values using a decision tree regression model. We evaluate the performance of scDDI on both simulated and real scRNA-seq datasets, demonstrating its superiority over established single-cell imputation techniques. Notably, scDDI significantly improves dropout detection, leading to enhanced performance in various downstream analysis tasks like gene expression recovery, cell clustering, and cell subpopulation identification.</p></abstract><kwd-group><kwd>single-cell RNA-sequencing</kwd><kwd>dropout</kwd><kwd>imputation</kwd><kwd>regression</kwd><kwd>clustering</kwd><kwd>downstream analysis</kwd></kwd-group><counts><page-count count="14"/></counts></article-meta></front><body><sec id="sec1"><title>Introduction</title><p>Single-cell RNA sequencing (scRNA-seq) technology enhances traditional gene expression profiling by enabling high-throughput transcriptomic analysis at the single-cell level [<xref rid="ref1" ref-type="bibr">1</xref>]. However, a significant challenge in scRNA-seq is the sparsity of the gene expression matrix that contains numerous zero or near-zero values. These zeros arise primarily due to the dropout effect [<xref rid="ref2" ref-type="bibr">2</xref>], where incomplete RNA capture results in undetected gene expression. Since many downstream analyses [<xref rid="ref3" ref-type="bibr">3</xref>] in scRNA-seq rely on accurate gene expression estimates, imputing missing values is essential. This task is particularly challenging because zero-valued gene expression measurements arise from two distinct sources: (i) biological zeros, representing the genuine absence of gene expression in a cell at the time of sequencing, and (ii) technical zeros, caused by incomplete transcript capture, wherein a gene is expressed but remains undetected. Effective imputation approaches must, therefore, first discriminate between technical dropouts and true biological absence, and subsequently estimate the missing expression levels with high accuracy.</p><p>A wide range of computational methods [<xref rid="ref4" ref-type="bibr">4</xref>, <xref rid="ref5" ref-type="bibr">5</xref>] have been developed for imputation, which can be broadly categorized into four main groups [<xref rid="ref6" ref-type="bibr">6</xref>]: (i) data smoothing methods, (ii) model-based methods, (iii) low-rank matrix-based methods, and (iv) deep learning-based methods.</p><p>Data smoothing methods typically estimate missing gene expression values by leveraging information from similar cells. Examples of such methods include DrImpute [<xref rid="ref7" ref-type="bibr">7</xref>], kNNImpute [<xref rid="ref8" ref-type="bibr">8</xref>], MAGIC [<xref rid="ref9" ref-type="bibr">9</xref>], PRIME [<xref rid="ref10" ref-type="bibr">10</xref>], and scNPF [<xref rid="ref11" ref-type="bibr">11</xref>]. DrImpute identifies clusters of similar cells and imputes dropout values by averaging the gene expression levels within these clusters. The Weighted k-Nearest Neighbors Imputation method (kNNImpute) selects genes with expression patterns similar to the gene affected by dropout to estimate the missing values. MAGIC applies the concept of thermal diffusion, imputing dropout values by constructing graphs that capture the relationships among similar cells. PRIME builds cell-type-specific subnetworks to estimate missing expression levels, thereby improving the separation of cell types and enhancing downstream visualization. scNPF integrates prior gene interaction networks with single-cell measurements to combine global topological structure with context-specific variation.</p><p>Model-based methods address imputation by explicitly modeling gene expression as a mixture of distributions corresponding to biological expression and dropout events. Notable examples include scImpute [<xref rid="ref12" ref-type="bibr">12</xref>], SAVER [<xref rid="ref13" ref-type="bibr">13</xref>], SAVER-X [<xref rid="ref14" ref-type="bibr">14</xref>], scDoc [<xref rid="ref15" ref-type="bibr">15</xref>], and BISCUIT [<xref rid="ref16" ref-type="bibr">16</xref>]. scImpute employs a Gaussian distribution to model true gene expression and a Gamma distribution for dropout events, using the Expectation&#x02013;Maximization (EM) [<xref rid="ref17" ref-type="bibr">17</xref>] algorithm to estimate model parameters and impute missing values. SAVER adopts a Poisson&#x02013;Gamma mixture with a Bayesian prior to borrow strength across genes and estimate true expression values, whereas SAVER-X extends this framework by incorporating information from a pretrained deep autoencoder to facilitate transfer learning across datasets. scDoc similarly employs a probabilistic mixture formulation to correct for dropout noise while preserving biological structure. BISCUIT adopts a hierarchical Bayesian mixture model with cell-specific scaling factors integrated into a hierarchical Dirichlet process [<xref rid="ref18" ref-type="bibr">18</xref>].</p><p>Low-rank matrix-based methods recover gene expression by exploiting linear dependencies among cells and reconstructing the expression matrix from a low-rank approximation. Representative approaches include Adaptively thresholded Low-Rank Approximation (ALRA) [<xref rid="ref19" ref-type="bibr">19</xref>], McImpute [<xref rid="ref20" ref-type="bibr">20</xref>], single-cell Robust Matrix Decomposition (scRMD) [<xref rid="ref21" ref-type="bibr">21</xref>], cell sub-population based bounded low-rank (PBLR) [<xref rid="ref22" ref-type="bibr">22</xref>], and WEighted Decomposition of Gene Expression (WEDGE) [<xref rid="ref23" ref-type="bibr">23</xref>]. ALRA applies singular value decomposition to generate a low-rank representation of the observed matrix, replacing entries below a predefined threshold with zeros. McImpute treats dropout recovery as a matrix completion problem using nuclear norm minimization [<xref rid="ref24" ref-type="bibr">24</xref>] to separate true from technical zeros. scRMD performs robust matrix decomposition to impute missing entries while mitigating noise with minimal parametric assumptions. PBLR accounts for cellular heterogeneity by partitioning cells into subpopulations before applying bounded low-rank recovery within each group. WEDGE employs weighted matrix factorization to better preserve cell&#x02013;cell and gene&#x02013;gene correlations in highly sparse datasets.</p><p>Deep learning-based methods infer the potential spatial representation of cells using established deep learning techniques and then reconstruct the observed expression matrix from this estimated space. Examples of such methods include deep count autoencoder (DCA) [<xref rid="ref25" ref-type="bibr">25</xref>], DeepImpute [<xref rid="ref26" ref-type="bibr">26</xref>], scVI [<xref rid="ref27" ref-type="bibr">27</xref>], scGNN [<xref rid="ref28" ref-type="bibr">28</xref>], and scScope [<xref rid="ref29" ref-type="bibr">29</xref>]. DCA extends the conventional autoencoder by integrating a noise model into its loss function to account for dropouts. DeepImpute is a neural network-based approach employing dropout layers and tailored loss functions to learn data patterns for accurate imputation. scVI employs stochastic optimization and deep neural networks to model gene expression distributions by aggregating information across similar cells and genes, while explicitly correcting for batch effects and limited sensitivity. scGNN formulates imputation as a graph learning task, propagating information across cellular neighborhoods via graph neural networks [<xref rid="ref30" ref-type="bibr">30</xref>]. scScope adopts a recurrent denoising framework to reconstruct large-scale single-cell data and improve cell-type resolution.</p><p>Despite significant progress, scRNA-seq imputation methods differ in their underlying assumptions and behavior. Smoothing approaches are efficient but prone to oversmoothing; model-based methods rely on restrictive distributional assumptions; low-rank recovery captures global linear structure but not local nonlinear relationships; and deep learning frameworks require large datasets and lack interpretability. These limitations motivate hybrid approaches that integrate dropout modeling with mechanisms that preserve cellular heterogeneity and local transcriptional context.</p><p>In this article, we introduce single-cell RNA-seq dropout detection and imputation (scDDI), a hybrid framework built on three core steps: (i) estimating dropout probabilities with a PNB model and computing cell&#x02013;cell similarity through a dropout-aware weighted cosine similarity; (ii) identifying the most relevant neighboring cells; and (iii) imputing missing values using a decision tree regressor that captures local expression patterns. What distinguishes scDDI from existing approaches is its combination of dropout-aware similarity learning, in which gene&#x02013;cell-specific dropout probabilities directly influence neighborhood construction, and a local nonlinear imputation strategy that adapts to the transcriptional context of each cell. Instead of global probabilistic predictions or gene&#x02013;gene network models, scDDI performs local, dropout-aware imputation using decision tree regression within dynamically selected neighborhoods. This enables flexible, nonlinear recovery with respect to each cell&#x02019;s local transcriptional context. Together, these components form a coherent and nontrivial framework that handles sparsity more effectively than traditional smoothing, global models, or deep-learning-based imputation methods.</p><p>Across seven simulated and seven real scRNA-seq datasets, scDDI shows consistent gains in multiple aspects of performance. It improves expression recovery [Pearson and Spearman correlations, root mean square error (RMSE), and mean absolute error (MAE)], enhances clustering accuracy [adjusted rand index (ARI) [<xref rid="ref31" ref-type="bibr">31</xref>] and normalized mutual information (NMI) [<xref rid="ref32" ref-type="bibr">32</xref>]], and achieves strong precision, recall and F1-score in identifying dropout events. Visualizations via UMAP [<xref rid="ref33" ref-type="bibr">33</xref>] embeddings further confirm that scDDI produces clearer subpopulation structure while preserving biologically meaningful marker-gene patterns [<xref rid="ref34" ref-type="bibr">34</xref>]. Even when numerical improvements are moderate, the gains are statistically robust and translate into better separation of cell types and more stable downstream analyses. Overall, the results suggest that scDDI offers a balanced, interpretable, and reliable imputation strategy for diverse scRNA-seq applications.</p></sec><sec id="sec2"><title>Materials and methods</title><sec id="sec2a"><title>Formal details and background</title><p>The scDDI framework is structured around three key steps.</p><sec id="sec2a1"><title>Calculation of dropout probabilities</title><p>Identifying dropout events accurately is essential for effective imputation in gene expression data. Zeros in the expression matrix can arise from two sources: technical dropouts, where a gene is expressed but not detected due to incomplete RNA capture, and biological zeros, where the gene is genuinely not expressed. Differentiating between these is challenging, especially for values close to zero.</p><p>scDDI employs a Poisson&#x02013;negative binomial (PNB) mixture model to differentiate dropouts from true biological zeros. The Poisson component models dropout events, while the negative binomial (NB) component captures genuine gene expression. The PNB density function is defined as: </p><disp-formula id="deqn01">
+<label>(1)</label>
+<tex-math notation="LaTeX" id="DmEquation1">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+\begin{align*}&#x00026; f_{\mathrm{PNB}}\left(y_{i} ; \lambda_{i}, \mu_{i}, \phi, \pi_{i}\right) = \pi_{i} f_{\mathrm{Pois}}\left(y_{i} ; \lambda_{i}\right) + (1 - \pi_{i}) f_{\mathrm{NB}}\left(y_{i} ; \mu_{i}, \phi \right),\end{align*}\end{document}</tex-math>
+</disp-formula><p>
+where <inline-formula><tex-math notation="LaTeX" id="ImEquation1">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pi _{i}$\end{document}</tex-math></inline-formula> is the dropout probability for gene <inline-formula><tex-math notation="LaTeX" id="ImEquation2">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$g$\end{document}</tex-math></inline-formula> in cell <inline-formula><tex-math notation="LaTeX" id="ImEquation3">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$i$\end{document}</tex-math></inline-formula>, <inline-formula><tex-math notation="LaTeX" id="ImEquation4">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\lambda _{i}$\end{document}</tex-math></inline-formula> is the Poisson mean, and <inline-formula><tex-math notation="LaTeX" id="ImEquation5">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\mu _{i}$\end{document}</tex-math></inline-formula> and <inline-formula><tex-math notation="LaTeX" id="ImEquation6">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\phi $\end{document}</tex-math></inline-formula> denote the NB mean and dispersion parameters, respectively. To adjust for library size variability affecting dropout rates, scDDI models these parameters using generalized linear models with log-linear links [<xref rid="ref35" ref-type="bibr">35</xref>].</p><p>The dropout probability <inline-formula><tex-math notation="LaTeX" id="ImEquation7">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$d_{i}$\end{document}</tex-math></inline-formula> for each observed count is computed as: </p><disp-formula id="deqn02">
+<label>(2)</label>
+<tex-math notation="LaTeX" id="DmEquation2">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+\begin{align*}&#x00026; d_{i} = \frac{\hat{\pi}_{i} \hat{f}_{\mathrm{Pois}}\left(y_{i}; \hat{\lambda}_{i}\right)}{\hat{\pi}_{i} \hat{f}_{\mathrm{Pois}}\left(y_{i}; \hat{\lambda}_{i}\right) + (1 - \hat{\pi}_{i}) \hat{f}_{\mathrm{NB}}\left(y_{i}; \hat{\mu}_{i}, \hat{\phi}\right)},\end{align*}\end{document}</tex-math>
+</disp-formula><p>
+where <inline-formula><tex-math notation="LaTeX" id="ImEquation8">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\hat{\pi }_{i}$\end{document}</tex-math></inline-formula>, <inline-formula><tex-math notation="LaTeX" id="ImEquation9">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\hat{\lambda }_{i}$\end{document}</tex-math></inline-formula>, <inline-formula><tex-math notation="LaTeX" id="ImEquation10">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\hat{\mu }_{i}$\end{document}</tex-math></inline-formula>, and <inline-formula><tex-math notation="LaTeX" id="ImEquation11">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\hat{\phi }$\end{document}</tex-math></inline-formula> are parameters estimated via an EM algorithm [<xref rid="ref17" ref-type="bibr">17</xref>]. Counts with <inline-formula><tex-math notation="LaTeX" id="ImEquation12">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$d_{i}&#x0003e; 0.5$\end{document}</tex-math></inline-formula> are classified as dropouts and subject to imputation.</p></sec><sec id="sec2a2"><title>Evaluation of cell-to-cell similarities</title><p>scDDI employs weighted cosine similarity (WCS) that integrates dropout probabilities into the conventional cosine similarity. Traditional cosine similarity measures the cosine of the angle between two nonzero vectors in an inner product space [<xref rid="ref36" ref-type="bibr">36</xref>]. Incorporating dropout probabilities refines similarity estimation by accounting for missing values.</p><p>The WCS between cells <inline-formula><tex-math notation="LaTeX" id="ImEquation13">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$i$\end{document}</tex-math></inline-formula> and <inline-formula><tex-math notation="LaTeX" id="ImEquation14">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$j$\end{document}</tex-math></inline-formula> over <inline-formula><tex-math notation="LaTeX" id="ImEquation15">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$p$\end{document}</tex-math></inline-formula> genes is defined as: </p><disp-formula id="deqn03">
+<label>(3)</label>
+<tex-math notation="LaTeX" id="DmEquation3">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+\begin{align*}&#x00026; s_{ij} = \frac{\sum_{g=1}^{p} w_{g} \, y_{gi} \, y_{gj}}{\sqrt{\sum_{g=1}^{p} w_{g} \, y_{gi}^{2}} \, \sqrt{\sum_{g=1}^{p} w_{g} \, y_{gj}^{2}}},\end{align*}\end{document}</tex-math>
+</disp-formula><p>
+where the weight <inline-formula><tex-math notation="LaTeX" id="ImEquation16">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$w_{g} = 1$\end{document}</tex-math></inline-formula> if both <inline-formula><tex-math notation="LaTeX" id="ImEquation17">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$y_{gi}$\end{document}</tex-math></inline-formula> and <inline-formula><tex-math notation="LaTeX" id="ImEquation18">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$y_{gj}$\end{document}</tex-math></inline-formula> are either true expression or dropout values; otherwise, <inline-formula><tex-math notation="LaTeX" id="ImEquation19">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$w_{g}$\end{document}</tex-math></inline-formula> equals the dropout rate of gene <inline-formula><tex-math notation="LaTeX" id="ImEquation20">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$g$\end{document}</tex-math></inline-formula>. This weighting scheme assigns lower weights to &#x0201c;questionable&#x0201d; gene pairs with low dropout rates, increasing similarity scores <inline-formula><tex-math notation="LaTeX" id="ImEquation21">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$s_{ij}$\end{document}</tex-math></inline-formula>, while higher dropout rates yield larger weights, reducing <inline-formula><tex-math notation="LaTeX" id="ImEquation22">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$s_{ij}$\end{document}</tex-math></inline-formula>. This reflects the assumption that dropout events in genes with low dropout frequency exert greater influence on cell-to-cell similarity.</p></sec><sec id="sec2a3"><title>Imputation using decision tree regression</title><p>scDDI employs decision tree regression [<xref rid="ref37" ref-type="bibr">37</xref>] to impute missing gene expression values affected by dropout. The methodology comprises:
+</p><list list-type="bullet"><list-item id="item1"><p>
+<bold>Input features:</bold> Cells similar to the target cell are identified via WCS, with pairs exceeding a predefined threshold considered analogous. The regressor input includes WCS scores and observed gene expression values from these similar cells, based on the assumption that closely related cells exhibit correlated expression patterns.</p></list-item><list-item id="item2"><p>
+<bold>Output features:</bold> The model predicts imputed expression values for the gene in the target cell, reconstructing gene profiles by leveraging information from analogous cells to mitigate dropout-induced missingness.</p></list-item><list-item id="item3"><p>
+<bold>Hyperparameter settings:</bold> The model was implemented with <monospace>DecisionTreeRegressor</monospace> from scikit-learn [<xref rid="ref38" ref-type="bibr">38</xref>]. Key hyperparameters, including maximum tree depth and minimum samples per leaf, were optimized via five-fold cross-validation to balance model complexity and prevent overfitting. In our experiments, the maximum tree depth was set to 15, and the minimum samples per leaf was set to 10, providing robust imputation performance across datasets</p></list-item><list-item id="item4"><p>
+<bold>Model training and validation:</bold> The decision tree regressor was trained on observed expressions of similar cells using a training-test split. Hyperparameters were optimized via five-fold cross-validation to prevent overfitting. Imputation accuracy was assessed on the test set using RMSE and Spearman correlation. The finalized model was then applied to impute missing values in the original expression matrix.</p></list-item></list></sec></sec><sec id="sec2e"><title>Workflow</title><p>The workflow of the proposed scDDI method is illustrated in <xref rid="f1" ref-type="fig">Fig. 1</xref>. Following subsections discussed the important steps:</p><fig position="float" id="f1"><label>Figure 1</label><caption><p>Overall workflow of scDDI: (A) Dropout probabilities are estimated using a PNB model from the preprocessed expression matrix. WCS is used to compute the cell-to-cell similarity matrix. (B) After detecting dropout at gene <inline-formula><tex-math notation="LaTeX" id="ImEquation23">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$g_{i}$\end{document}</tex-math></inline-formula> in cell <inline-formula><tex-math notation="LaTeX" id="ImEquation24">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$c_{j}$\end{document}</tex-math></inline-formula>, similar cells of <inline-formula><tex-math notation="LaTeX" id="ImEquation25">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$c_{j}$\end{document}</tex-math></inline-formula> are identified and the expression values of gene <inline-formula><tex-math notation="LaTeX" id="ImEquation26">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$g_{i}$\end{document}</tex-math></inline-formula> for those cells are collected. (C) A decision tree regressor is used to impute the value of gene <inline-formula><tex-math notation="LaTeX" id="ImEquation27">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$g_{i}$\end{document}</tex-math></inline-formula> in cell <inline-formula><tex-math notation="LaTeX" id="ImEquation28">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$c_{j}$\end{document}</tex-math></inline-formula> based on the expression values of similar cells.</p></caption><graphic xlink:href="bbag072f1" position="float"><alt-text>ALT Text: Schematic workflow diagram showing three panels illustrating dropout probability estimation, similarity-based neighbor selection, and decision tree-based imputation for single-cell RNA-seq data.</alt-text></graphic></fig><sec id="sec2e1"><title>Preprocessing of raw datasets</title><p>scRNA-seq datasets were obtained from publicly available repositories and represented as a matrix <inline-formula><tex-math notation="LaTeX" id="ImEquation29">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ E_{g \times c} $\end{document}</tex-math></inline-formula>, where <inline-formula><tex-math notation="LaTeX" id="ImEquation30">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ g $\end{document}</tex-math></inline-formula> denotes the number of genes and <inline-formula><tex-math notation="LaTeX" id="ImEquation31">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ c $\end{document}</tex-math></inline-formula> denotes the number of cells. Each element <inline-formula><tex-math notation="LaTeX" id="ImEquation32">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ E_{ij} $\end{document}</tex-math></inline-formula> corresponds to the observed expression count of the <inline-formula><tex-math notation="LaTeX" id="ImEquation33">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ i{\mathrm{th}} $\end{document}</tex-math></inline-formula> gene in the <inline-formula><tex-math notation="LaTeX" id="ImEquation34">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ j{\mathrm{th}} $\end{document}</tex-math></inline-formula> cell. Quality control was performed by defining a cell as &#x0201c;high-quality&#x0201d; if it expressed &#x0003e;1000 genes, and a gene as &#x0201c;high-quality&#x0201d; if it exhibited a read count &#x0003e;5 in at least 5% of the cells in which it was expressed. The resulting filtered matrix <inline-formula><tex-math notation="LaTeX" id="ImEquation35">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ E $\end{document}</tex-math></inline-formula>, containing only high-quality genes and cells, was normalized using Linnorm [<xref rid="ref39" ref-type="bibr">39</xref>], a normalization method based on linear modeling and normality transformation. The normalized matrix <inline-formula><tex-math notation="LaTeX" id="ImEquation36">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ E^{\prime}_{g \times c} $\end{document}</tex-math></inline-formula> was subsequently log-transformed using a <inline-formula><tex-math notation="LaTeX" id="ImEquation37">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ \log _{2} $\end{document}</tex-math></inline-formula> function with a pseudo-count of 1. To extract informative features for downstream analysis, the top 1000 highly variable genes (HVGs) were identified using Seurat&#x02019;s HVG selection procedure [<xref rid="ref40" ref-type="bibr">40</xref>].</p></sec><sec id="sec2e2"><title>Calculation of dropout probability matrix</title><p>We estimated the dropout probability for each cell&#x02013;gene pair from the normalized gene expression matrix using the PNB mixture model. The resulting dropout probability matrix, <inline-formula><tex-math notation="LaTeX" id="ImEquation38">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ D_{g \times c} $\end{document}</tex-math></inline-formula>, comprises <inline-formula><tex-math notation="LaTeX" id="ImEquation39">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ g $\end{document}</tex-math></inline-formula> genes and <inline-formula><tex-math notation="LaTeX" id="ImEquation40">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ c $\end{document}</tex-math></inline-formula> cells, where each element <inline-formula><tex-math notation="LaTeX" id="ImEquation41">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ D_{ij} $\end{document}</tex-math></inline-formula> represents the probability that the observed count of gene <inline-formula><tex-math notation="LaTeX" id="ImEquation42">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ i $\end{document}</tex-math></inline-formula> in cell <inline-formula><tex-math notation="LaTeX" id="ImEquation43">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ j $\end{document}</tex-math></inline-formula> is a dropout. A value of <inline-formula><tex-math notation="LaTeX" id="ImEquation44">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ D_{ij}&#x0003e; 0.5 $\end{document}</tex-math></inline-formula> was considered indicative of a dropout event to be imputed. (See <xref rid="f1" ref-type="fig">Fig. 1A</xref> for details.)</p></sec><sec id="sec2e3"><title>Calculation of cell-to-cell similarity matrix</title><p>Cell-to-cell similarity is computed via a WCS integrating normalized expression and dropout probabilities, yielding a similarity matrix <inline-formula><tex-math notation="LaTeX" id="ImEquation45">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ S_{c \times c} $\end{document}</tex-math></inline-formula> where each element <inline-formula><tex-math notation="LaTeX" id="ImEquation46">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ S_{ij} $\end{document}</tex-math></inline-formula> denotes similarity between cells <inline-formula><tex-math notation="LaTeX" id="ImEquation47">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ c_{i} $\end{document}</tex-math></inline-formula> and <inline-formula><tex-math notation="LaTeX" id="ImEquation48">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ c_{j} $\end{document}</tex-math></inline-formula>. A dynamic cutoff is applied based on the <monospace>sim.cut</monospace> percentile of the similarity distribution (by default, the 75th percentile). Cells with similarity values above this threshold are considered sufficiently similar and are subsequently used for imputation. For each dropout event in gene <inline-formula><tex-math notation="LaTeX" id="ImEquation49">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ g $\end{document}</tex-math></inline-formula> of a target cell, missing values are imputed using the expression profiles of the top <inline-formula><tex-math notation="LaTeX" id="ImEquation50">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ k $\end{document}</tex-math></inline-formula> most similar cells that exceed the similarity cutoff. The parameter <inline-formula><tex-math notation="LaTeX" id="ImEquation51">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ k $\end{document}</tex-math></inline-formula> is defined relative to the smallest expected subpopulation size: larger values of <inline-formula><tex-math notation="LaTeX" id="ImEquation52">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ k $\end{document}</tex-math></inline-formula> are recommended when imputing within well-separated clusters, whereas smaller values are preferable when capturing fine-grained heterogeneity or rare subpopulations (<xref rid="f1" ref-type="fig">Fig. 1A</xref>).</p></sec><sec id="sec2e4"><title>Finding gene expression of the similar cells</title><p>From the dropout probability matrix, cells requiring imputation within the gene expression matrix are identified. Specifically, for a given cell <inline-formula><tex-math notation="LaTeX" id="ImEquation53">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ C_{j} $\end{document}</tex-math></inline-formula>, if the dropout probability <inline-formula><tex-math notation="LaTeX" id="ImEquation54">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ D_{ij} $\end{document}</tex-math></inline-formula> for gene <inline-formula><tex-math notation="LaTeX" id="ImEquation55">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ i $\end{document}</tex-math></inline-formula> exceeds 0.5, the corresponding expression value <inline-formula><tex-math notation="LaTeX" id="ImEquation56">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ E_{ij} $\end{document}</tex-math></inline-formula> is designated for imputation. Subsequently, similar cells to <inline-formula><tex-math notation="LaTeX" id="ImEquation57">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ C_{j} $\end{document}</tex-math></inline-formula> are determined based on the cell-to-cell similarity matrix, and the expression values of gene <inline-formula><tex-math notation="LaTeX" id="ImEquation58">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ i $\end{document}</tex-math></inline-formula> in these analogous cells, denoted as <inline-formula><tex-math notation="LaTeX" id="ImEquation59">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ E_{i1}, E_{i2}, \ldots $\end{document}</tex-math></inline-formula>, are retrieved to inform the imputation process. (See <xref rid="f1" ref-type="fig">Fig. 1B</xref> for details.)</p></sec><sec id="sec2e5"><title>Imputation using decision tree regression model</title><p>Missing gene expression values in cells with identified dropout events are imputed using a decision tree regression approach. For each gene with a dropout event in the target cell, expression values from the most similar cells (e.g. <inline-formula><tex-math notation="LaTeX" id="ImEquation60">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ E_{i1}, E_{i2} $\end{document}</tex-math></inline-formula>, etc.) are leveraged based on the premise that closely related cells share correlated gene expression profiles. The observed expression values from these similar cells constitute the training dataset, while the missing values in the target cell form the test dataset. A decision tree regressor is trained on the observed data to model the relationship between gene expression values. Subsequently, this trained model is employed to predict the missing expression values in the target cell. The predicted values are then integrated into the original gene expression matrix as imputed values (<xref rid="f1" ref-type="fig">Fig. 1C</xref>).</p></sec><sec id="sec2e6"><title>Algorithm</title><p>The procedural steps of scDDI are summarized in Algorithm 1.</p><disp-formula>
+<graphic xlink:href="bbag072f1001.jpg" position="float"/>
+</disp-formula></sec></sec></sec><sec id="sec3"><title>Results and discussions</title><p>This section reports the empirical evaluation of scDDI across both simulated and real scRNA-seq datasets, with comparative benchmarking against state-of-the-art imputation approaches. Performance was assessed in terms of expression recovery (Pearson/Spearman correlations, RMSE, and MAE), clustering accuracy (ARI and NMI), and dropout detection (precision, recall, and F1-score). Statistical robustness was established through 95% confidence intervals and Wilcoxon signed-rank tests. In addition, visualization via UMAP embeddings and marker-gene analyses illustrates that scDDI preserves biologically meaningful structure and cellular heterogeneity.</p><sec id="sec3a"><title>Clustering performance and expression recovery on simulated data</title><sec id="sec3a1"><title>Clustering performance evaluation</title><p>We evaluated scDDI using seven synthetic scRNA-seq datasets generated with the <monospace>splatSimulate</monospace> function from the Splatter R package [<xref rid="ref41" ref-type="bibr">41</xref>], designed to emulate realistic single-cell profiles with heterogeneous populations, variable gene expression, and dropout noise. Datasets were simulated with the &#x0201c;groups&#x0201d; method, predefined cell proportions, and specified proportions of differentially expressed (DE)genes [<xref rid="ref42" ref-type="bibr">42</xref>]. Outlier genes were excluded by setting <monospace>out.prob</monospace> to zero. The configurations, spanning a range of cell-type complexities and expression dynamics, are summarized in <xref rid="TB1" ref-type="table">Table 1</xref>.</p><table-wrap position="float" id="TB1"><label>Table 1</label><caption><p>Summary of simulated datasets for clustering evaluation</p></caption><table frame="hsides" rules="groups"><colgroup span="1"><col align="left" span="1"/><col span="2" align="left"/><col span="3" align="left"/><col span="4" align="left"/><col span="5" align="left"/></colgroup><thead><tr><th align="left" rowspan="1" colspan="1">
+<bold>Dataset</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>Group proportions</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>DE proportions</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>No. of genes</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>No. of cells</bold>
+</th></tr></thead><tbody><tr><td rowspan="1" colspan="1">Dataset 1</td><td rowspan="1" colspan="1">(0.8, 0.1, 0.1)</td><td rowspan="1" colspan="1">(0.6, 0.2, 0.2)</td><td rowspan="1" colspan="1">5000</td><td rowspan="1" colspan="1">500</td></tr><tr><td rowspan="1" colspan="1">Dataset 2</td><td rowspan="1" colspan="1">(0.6, 0.2, 0.1, 0.1)</td><td rowspan="1" colspan="1">(0.5, 0.2, 0.2, 0.1)</td><td rowspan="1" colspan="1">8000</td><td rowspan="1" colspan="1">800</td></tr><tr><td rowspan="1" colspan="1">Dataset 3</td><td rowspan="1" colspan="1">(0.6, 0.2, 0.2)</td><td rowspan="1" colspan="1">(0.6, 0.3, 0.1)</td><td rowspan="1" colspan="1">6000</td><td rowspan="1" colspan="1">400</td></tr><tr><td rowspan="1" colspan="1">Dataset 4</td><td rowspan="1" colspan="1">(0.7, 0.2, 0.1)</td><td rowspan="1" colspan="1">(0.7, 0.2, 0.1)</td><td rowspan="1" colspan="1">10 000</td><td rowspan="1" colspan="1">600</td></tr><tr><td rowspan="1" colspan="1">Dataset 5</td><td rowspan="1" colspan="1">(0.8, 0.1, 0.1)</td><td rowspan="1" colspan="1">(0.5, 0.3, 0.2)</td><td rowspan="1" colspan="1">6000</td><td rowspan="1" colspan="1">2000</td></tr><tr><td rowspan="1" colspan="1">Dataset 6</td><td rowspan="1" colspan="1">(0.5, 0.2, 0.2, 0.1)</td><td rowspan="1" colspan="1">(0.4, 0.2, 0.2, 0.2)</td><td rowspan="1" colspan="1">10 000</td><td rowspan="1" colspan="1">5000</td></tr><tr><td rowspan="1" colspan="1">Dataset 7</td><td rowspan="1" colspan="1">(0.6, 0.2, 0.2)</td><td rowspan="1" colspan="1">(0.6, 0.2, 0.2)</td><td rowspan="1" colspan="1">8000</td><td rowspan="1" colspan="1">2000</td></tr></tbody></table></table-wrap><p>We benchmarked scDDI against nine state-of-the-art imputation methods in addition to the raw data. Louvain clustering [<xref rid="ref43" ref-type="bibr">43</xref>] was performed using Seurat [<xref rid="ref40" ref-type="bibr">40</xref>], and clustering quality was assessed via ARI [<xref rid="ref31" ref-type="bibr">31</xref>] and NMI [<xref rid="ref32" ref-type="bibr">32</xref>]. As shown in <xref rid="TB2" ref-type="table">Tables 2</xref> and <xref rid="TB3" ref-type="table">3</xref>, scDDI consistently achieved higher ARI and NMI scores than the unimputed baseline and performed competitively with or better than leading benchmarks.</p><table-wrap position="float" id="TB2"><label>Table 2</label><caption><p>ARI scores for raw and imputed data on simulated datasets</p></caption><table frame="hsides" rules="groups"><colgroup span="1"><col align="left" span="1"/><col span="2" align="left"/><col span="3" align="left"/><col span="4" align="left"/><col span="5" align="left"/><col span="6" align="left"/><col span="7" align="left"/><col span="8" align="left"/><col span="9" align="left"/><col span="10" align="left"/><col span="11" align="left"/><col span="12" align="left"/></colgroup><thead><tr><th align="left" rowspan="1" colspan="1">
+<bold>Dataset</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>Raw</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scDDI</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scImpute</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>DrImpute</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scDoc</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scRMD</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>ALRA</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>MAGIC</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>SAVER</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>DeepImpute</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scVI</bold>
+</th></tr></thead><tbody><tr><td rowspan="1" colspan="1">Dataset 1</td><td rowspan="1" colspan="1">0.160</td><td rowspan="1" colspan="1">
+<bold>0.320</bold>
+</td><td rowspan="1" colspan="1">0.190</td><td rowspan="1" colspan="1">0.210</td><td rowspan="1" colspan="1">0.130</td><td rowspan="1" colspan="1">0.200</td><td rowspan="1" colspan="1">0.150</td><td rowspan="1" colspan="1">0.100</td><td rowspan="1" colspan="1">0.160</td><td rowspan="1" colspan="1">0.305</td><td rowspan="1" colspan="1">0.14</td></tr><tr><td rowspan="1" colspan="1">Dataset 2</td><td rowspan="1" colspan="1">0.330</td><td rowspan="1" colspan="1">0.360</td><td rowspan="1" colspan="1">0.327</td><td rowspan="1" colspan="1">
+<bold>0.500</bold>
+</td><td rowspan="1" colspan="1">0.240</td><td rowspan="1" colspan="1">0.390</td><td rowspan="1" colspan="1">0.407</td><td rowspan="1" colspan="1">0.155</td><td rowspan="1" colspan="1">0.320</td><td rowspan="1" colspan="1">0.399</td><td rowspan="1" colspan="1">0.246</td></tr><tr><td rowspan="1" colspan="1">Dataset 3</td><td rowspan="1" colspan="1">0.526</td><td rowspan="1" colspan="1">0.540</td><td rowspan="1" colspan="1">0.450</td><td rowspan="1" colspan="1">0.570</td><td rowspan="1" colspan="1">0.370</td><td rowspan="1" colspan="1">0.449</td><td rowspan="1" colspan="1">0.320</td><td rowspan="1" colspan="1">0.180</td><td rowspan="1" colspan="1">0.430</td><td rowspan="1" colspan="1">
+<bold>0.576</bold>
+</td><td rowspan="1" colspan="1">0.23</td></tr><tr><td rowspan="1" colspan="1">Dataset 4</td><td rowspan="1" colspan="1">0.290</td><td rowspan="1" colspan="1">0.330</td><td rowspan="1" colspan="1">0.280</td><td rowspan="1" colspan="1">
+<bold>0.365</bold>
+</td><td rowspan="1" colspan="1">0.260</td><td rowspan="1" colspan="1">0.300</td><td rowspan="1" colspan="1">0.190</td><td rowspan="1" colspan="1">0.140</td><td rowspan="1" colspan="1">0.290</td><td rowspan="1" colspan="1">
+<bold>0.365</bold>
+</td><td rowspan="1" colspan="1">0.193</td></tr><tr><td rowspan="1" colspan="1">Dataset 5</td><td rowspan="1" colspan="1">0.088</td><td rowspan="1" colspan="1">0.110</td><td rowspan="1" colspan="1">0.090</td><td rowspan="1" colspan="1">0.180</td><td rowspan="1" colspan="1">0.110</td><td rowspan="1" colspan="1">0.100</td><td rowspan="1" colspan="1">
+<bold>0.210</bold>
+</td><td rowspan="1" colspan="1">0.070</td><td rowspan="1" colspan="1">0.130</td><td rowspan="1" colspan="1">0.170</td><td rowspan="1" colspan="1">0.07</td></tr><tr><td rowspan="1" colspan="1">Dataset 6</td><td rowspan="1" colspan="1">0.525</td><td rowspan="1" colspan="1">0.700</td><td rowspan="1" colspan="1">
+<bold>0.736</bold>
+</td><td rowspan="1" colspan="1">0.710</td><td rowspan="1" colspan="1">0.199</td><td rowspan="1" colspan="1">0.700</td><td rowspan="1" colspan="1">0.560</td><td rowspan="1" colspan="1">0.130</td><td rowspan="1" colspan="1">0.710</td><td rowspan="1" colspan="1">
+<bold>0.736</bold>
+</td><td rowspan="1" colspan="1">0.367</td></tr><tr><td rowspan="1" colspan="1">Dataset 7</td><td rowspan="1" colspan="1">0.288</td><td rowspan="1" colspan="1">
+<bold>0.630</bold>
+</td><td rowspan="1" colspan="1">0.498</td><td rowspan="1" colspan="1">0.617</td><td rowspan="1" colspan="1">0.270</td><td rowspan="1" colspan="1">0.480</td><td rowspan="1" colspan="1">0.460</td><td rowspan="1" colspan="1">0.120</td><td rowspan="1" colspan="1">0.500</td><td rowspan="1" colspan="1">0.360</td><td rowspan="1" colspan="1">0.193</td></tr></tbody></table></table-wrap><table-wrap position="float" id="TB3"><label>Table 3</label><caption><p>NMI scores for raw and imputed data on simulated datasets</p></caption><table frame="hsides" rules="groups"><colgroup span="1"><col align="left" span="1"/><col span="2" align="left"/><col span="3" align="left"/><col span="4" align="left"/><col span="5" align="left"/><col span="6" align="left"/><col span="7" align="left"/><col span="8" align="left"/><col span="9" align="left"/><col span="10" align="left"/><col span="11" align="left"/><col span="12" align="left"/></colgroup><thead><tr><th align="left" rowspan="1" colspan="1">
+<bold>Dataset</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>Raw</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scDDI</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scImpute</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>DrImpute</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scDoc</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scRMD</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>ALRA</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>MAGIC</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>SAVER</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>DeepImpute</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scVI</bold>
+</th></tr></thead><tbody><tr><td rowspan="1" colspan="1">Dataset 1</td><td rowspan="1" colspan="1">0.505</td><td rowspan="1" colspan="1">
+<bold>0.630</bold>
+</td><td rowspan="1" colspan="1">0.530</td><td rowspan="1" colspan="1">0.540</td><td rowspan="1" colspan="1">0.470</td><td rowspan="1" colspan="1">0.537</td><td rowspan="1" colspan="1">0.486</td><td rowspan="1" colspan="1">0.424</td><td rowspan="1" colspan="1">0.492</td><td rowspan="1" colspan="1">0.625</td><td rowspan="1" colspan="1">0.467</td></tr><tr><td rowspan="1" colspan="1">Dataset 2</td><td rowspan="1" colspan="1">0.690</td><td rowspan="1" colspan="1">0.700</td><td rowspan="1" colspan="1">0.688</td><td rowspan="1" colspan="1">
+<bold>0.775</bold>
+</td><td rowspan="1" colspan="1">0.610</td><td rowspan="1" colspan="1">0.730</td><td rowspan="1" colspan="1">0.735</td><td rowspan="1" colspan="1">0.540</td><td rowspan="1" colspan="1">0.685</td><td rowspan="1" colspan="1">0.720</td><td rowspan="1" colspan="1">0.63</td></tr><tr><td rowspan="1" colspan="1">Dataset 3</td><td rowspan="1" colspan="1">0.750</td><td rowspan="1" colspan="1">0.750</td><td rowspan="1" colspan="1">0.720</td><td rowspan="1" colspan="1">0.798</td><td rowspan="1" colspan="1">0.670</td><td rowspan="1" colspan="1">0.720</td><td rowspan="1" colspan="1">0.620</td><td rowspan="1" colspan="1">0.522</td><td rowspan="1" colspan="1">0.715</td><td rowspan="1" colspan="1">
+<bold>0.799</bold>
+</td><td rowspan="1" colspan="1">0.567</td></tr><tr><td rowspan="1" colspan="1">Dataset 4</td><td rowspan="1" colspan="1">0.614</td><td rowspan="1" colspan="1">0.632</td><td rowspan="1" colspan="1">0.594</td><td rowspan="1" colspan="1">0.660</td><td rowspan="1" colspan="1">0.584</td><td rowspan="1" colspan="1">0.620</td><td rowspan="1" colspan="1">0.520</td><td rowspan="1" colspan="1">0.465</td><td rowspan="1" colspan="1">0.614</td><td rowspan="1" colspan="1">
+<bold>0.668</bold>
+</td><td rowspan="1" colspan="1">0.53</td></tr><tr><td rowspan="1" colspan="1">Dataset 5</td><td rowspan="1" colspan="1">0.400</td><td rowspan="1" colspan="1">0.430</td><td rowspan="1" colspan="1">0.410</td><td rowspan="1" colspan="1">0.500</td><td rowspan="1" colspan="1">0.430</td><td rowspan="1" colspan="1">0.430</td><td rowspan="1" colspan="1">
+<bold>0.510</bold>
+</td><td rowspan="1" colspan="1">0.350</td><td rowspan="1" colspan="1">0.450</td><td rowspan="1" colspan="1">0.498</td><td rowspan="1" colspan="1">0.371</td></tr><tr><td rowspan="1" colspan="1">Dataset 6</td><td rowspan="1" colspan="1">0.750</td><td rowspan="1" colspan="1">0.877</td><td rowspan="1" colspan="1">
+<bold>0.880</bold>
+</td><td rowspan="1" colspan="1">
+<bold>0.880</bold>
+</td><td rowspan="1" colspan="1">0.580</td><td rowspan="1" colspan="1">0.877</td><td rowspan="1" colspan="1">0.780</td><td rowspan="1" colspan="1">0.520</td><td rowspan="1" colspan="1">
+<bold>0.880</bold>
+</td><td rowspan="1" colspan="1">0.670</td><td rowspan="1" colspan="1">0.697</td></tr><tr><td rowspan="1" colspan="1">Dataset 7</td><td rowspan="1" colspan="1">0.562</td><td rowspan="1" colspan="1">
+<bold>0.820</bold>
+</td><td rowspan="1" colspan="1">0.750</td><td rowspan="1" colspan="1">
+<bold>0.820</bold>
+</td><td rowspan="1" colspan="1">0.590</td><td rowspan="1" colspan="1">0.740</td><td rowspan="1" colspan="1">0.690</td><td rowspan="1" colspan="1">0.470</td><td rowspan="1" colspan="1">0.750</td><td rowspan="1" colspan="1">0.650</td><td rowspan="1" colspan="1">0.533</td></tr></tbody></table></table-wrap><p>For ARI, scDDI raised Dataset 1 from 0.160 in the raw data to 0.320, achieved the highest score of 0.630 in Dataset 7, and performed strongly across the remaining datasets&#x02014;ranking close behind DrImpute at 0.500 in Dataset 2 and DeepImpute at 0.576 in Dataset 3. In Dataset 6, DeepImpute and scImpute both reached 0.736, whereas scDDI achieved 0.700. Methods such as MAGIC and scDoc generally underperformed, especially under high dropout.</p><p>NMI results showed similar patterns. scDDI improved Dataset 1 from 0.505 to 0.630 and matched the highest score of 0.820 in Dataset 7. DeepImpute performed well in Dataset 3 with 0.799, while DrImpute reached 0.775 in Dataset 2. In contrast, scDoc, ALRA, and MAGIC exhibited consistently weaker NMI recovery. Across datasets, scDDI preserved biologically meaningful structures and sharpened separation between closely related subpopulations, supporting rare-cell detection [<xref rid="ref44" ref-type="bibr">44</xref>] under dropout noise.</p><p>
+<xref rid="f2" ref-type="fig">Figure 2</xref> presents UMAP [<xref rid="ref33" ref-type="bibr">33</xref>] visualizations of Dataset 1 for the raw data and after imputation with scDDI and comparison methods, illustrating that scDDI yields clearer and more coherent clustering boundaries. An analogous UMAP visualization for Dataset 7, demonstrating the effect of scDDI and competing methods on a larger simulated dataset, is presented in <xref rid="sup1" ref-type="supplementary-material">Supplementary Fig. S1</xref>. Overall, scDDI substantially enhances clustering accuracy and improves the delineation of cell subpopulations [<xref rid="ref45" ref-type="bibr">45</xref>] in simulated datasets, particularly under moderate to high dropout levels. By maintaining a balance between dropout correction and biological signal preservation, scDDI not only rivals or surpasses DeepImpute and DrImpute but also consistently outperforms ALRA, MAGIC, scDoc, and scVI. These results underscore scDDI&#x02019;s robustness in recovering fine-grained cellular heterogeneity from noisy single-cell data.</p><fig position="float" id="f2"><label>Figure 2</label><caption><p>Comparison of clustering results on the imputed Simulated Dataset 1 across eleven methods: the raw data, scDDI, and nine other state-of-the-art approaches.</p></caption><graphic xlink:href="bbag072f2" position="float"><alt-text>ALT Text: Comparative clustering visualization from simulated data showing cell group assignments across 11 imputation methods including scDDI and baseline approaches.</alt-text></graphic></fig></sec><sec id="sec3a2"><title>Expression recovery</title><p>To evaluate the robustness and accuracy of our proposed imputation method under varying dropout conditions, we simulated six scRNA-seq datasets with the widely used R package Splatter [<xref rid="ref41" ref-type="bibr">41</xref>], with controlled dropout rates of 30%, 40%, 50%, 60%, 70%, and 80%. The simulation included group structures and DE [<xref rid="ref42" ref-type="bibr">42</xref>] genes to mimic realistic biological scenarios. Dropout was manually applied to the raw count matrix to precisely control sparsity, while the original, unperturbed count matrix was retained as the ground truth.</p><p>Imputation accuracy was quantitatively evaluated using the Pearson correlation coefficient, measuring the degree of linear agreement between imputed and ground truth expression values, and the Spearman rank correlation coefficient, evaluating the monotonic consistency of gene expression recovery irrespective of linearity. To assess the comparative performance of the proposed method, Pearson and Spearman correlation coefficients were computed for scDDI and nine state-of-the-art imputation methods&#x02014;scImpute [<xref rid="ref12" ref-type="bibr">12</xref>], DrImpute [<xref rid="ref7" ref-type="bibr">7</xref>], scDoc [<xref rid="ref15" ref-type="bibr">15</xref>], scRMD [<xref rid="ref21" ref-type="bibr">21</xref>], ALRA [<xref rid="ref19" ref-type="bibr">19</xref>], MAGIC [<xref rid="ref9" ref-type="bibr">9</xref>], SAVER [<xref rid="ref13" ref-type="bibr">13</xref>], DeepImpute [<xref rid="ref26" ref-type="bibr">26</xref>], and scVI [<xref rid="ref27" ref-type="bibr">27</xref>] across all simulated dropout levels. The comparative results are summarized as Pearson and Spearman bar plots in <xref rid="f3" ref-type="fig">Figs 3</xref> and <xref rid="f4" ref-type="fig">4</xref>, respectively. The corresponding numerical values for Pearson and Spearman correlations are provided in <xref rid="sup1" ref-type="supplementary-material">Supplementary Tables S1 and S2</xref>, respectively.</p><fig position="float" id="f3"><label>Figure 3</label><caption><p>Pearson correlation between the real and imputed values of the simulated data under different dropout rates, where higher correlation coefficients indicate better imputation performance.</p></caption><graphic xlink:href="bbag072f3" position="float"><alt-text>ALT Text: Grouped bar plots displaying Pearson correlation values for 10 imputation methods across multiple dropout levels on simulated data.</alt-text></graphic></fig><fig position="float" id="f4"><label>Figure 4</label><caption><p>Spearman rank correlation between the real and imputed values of the simulated data under different dropout rates, where higher correlation coefficients indicate better imputation performance.</p></caption><graphic xlink:href="bbag072f4" position="float"><alt-text>ALT Text: Grouped bar plots displaying Spearman rank correlation values for 10 imputation methods across multiple dropout levels on simulated data.</alt-text></graphic></fig><p>From these figures, it is evident that both Pearson and Spearman correlation coefficients declined across all methods as the dropout rate increased. Nevertheless, the proposed method, scDDI, consistently achieved higher correlations than most competitors. For example, at a dropout rate of 40%, scDDI reached a Pearson correlation of 0.964 and a Spearman correlation of 0.91. Even under severe dropout at 80%, scDDI maintained a Pearson correlation of 0.72 and a Spearman correlation of 0.72, surpassing the majority of alternative approaches.</p><p>Overall, two bar plots clearly demonstrate the robustness and reliability of scDDI, particularly under high levels of sparsity. Its consistently strong performance across both correlation measures suggests substantial potential for application in real-world scRNA-seq analyses, where dropout remains a pervasive challenge.</p></sec></sec><sec id="sec3d"><title>Clustering performance and expression recovery on real-life scRNA-seq datasets</title><sec id="sec3d1"><title>Overview of datasets</title><p>We have used seven public benchmark scRNA-seq datasets: Yan [<xref rid="ref46" ref-type="bibr">46</xref>], Ting [<xref rid="ref47" ref-type="bibr">47</xref>], Goolam [<xref rid="ref48" ref-type="bibr">48</xref>], Pollen [<xref rid="ref49" ref-type="bibr">49</xref>], Darmanis [<xref rid="ref50" ref-type="bibr">50</xref>], Melanoma [<xref rid="ref51" ref-type="bibr">51</xref>], and PBMC [<xref rid="ref52" ref-type="bibr">52</xref>]. <xref rid="TB4" ref-type="table">Table 4</xref> shows a summary of the used datasets. A detailed description of these datasets is provided in <xref rid="sup1" ref-type="supplementary-material">Supplementary Section S2.2</xref>. We retain these data to know the efficacy of our method in both small and large scRNA-seq data.</p><table-wrap position="float" id="TB4"><label>Table 4</label><caption><p>A brief summary of the real scRNA sequence dataset</p></caption><table frame="hsides" rules="groups"><colgroup span="1"><col align="left" span="1"/><col span="2" align="left"/><col span="3" align="left"/><col span="4" align="left"/><col span="5" align="left"/></colgroup><thead><tr><th align="left" rowspan="1" colspan="1">
+<bold>Dataset name</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>Description</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>Features (genes)</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>Instances (cells)</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>Class</bold>
+</th></tr></thead><tbody><tr><td rowspan="1" colspan="1">Yan [<xref rid="ref46" ref-type="bibr">46</xref>]</td><td rowspan="1" colspan="1">Human embryo cell</td><td rowspan="1" colspan="1">20 214</td><td rowspan="1" colspan="1">90</td><td rowspan="1" colspan="1">7</td></tr><tr><td rowspan="1" colspan="1">Ting [<xref rid="ref47" ref-type="bibr">47</xref>]</td><td rowspan="1" colspan="1">Pancreatic tumor cell</td><td rowspan="1" colspan="1">29 018</td><td rowspan="1" colspan="1">187</td><td rowspan="1" colspan="1">7</td></tr><tr><td rowspan="1" colspan="1">Goolam [<xref rid="ref48" ref-type="bibr">48</xref>]</td><td rowspan="1" colspan="1">Mouse embryo cell</td><td rowspan="1" colspan="1">41 480</td><td rowspan="1" colspan="1">124</td><td rowspan="1" colspan="1">5</td></tr><tr><td rowspan="1" colspan="1">Pollen [<xref rid="ref49" ref-type="bibr">49</xref>]</td><td rowspan="1" colspan="1">Human tissues</td><td rowspan="1" colspan="1">23 794</td><td rowspan="1" colspan="1">299</td><td rowspan="1" colspan="1">11</td></tr><tr><td rowspan="1" colspan="1">Darmanis [<xref rid="ref50" ref-type="bibr">50</xref>]</td><td rowspan="1" colspan="1">Human brain cell</td><td rowspan="1" colspan="1">22 088</td><td rowspan="1" colspan="1">466</td><td rowspan="1" colspan="1">9</td></tr><tr><td rowspan="1" colspan="1">Melanoma [<xref rid="ref51" ref-type="bibr">51</xref>]</td><td rowspan="1" colspan="1">Human tumor cell</td><td rowspan="1" colspan="1">19 783</td><td rowspan="1" colspan="1">68 579</td><td rowspan="1" colspan="1">14</td></tr><tr><td rowspan="1" colspan="1">PBMC [<xref rid="ref52" ref-type="bibr">52</xref>]</td><td rowspan="1" colspan="1">Blood mononuclear cell</td><td rowspan="1" colspan="1">33 694</td><td rowspan="1" colspan="1">4340</td><td rowspan="1" colspan="1">8</td></tr></tbody></table></table-wrap></sec><sec id="sec3d2"><title>Clustering performance evaluation</title><p>We assessed the impact of scDDI on downstream clustering performance across seven benchmark scRNA-seq datasets spanning diverse tissues and sequencing platforms. The evaluation included scDDI, nine state-of-the-art imputation methods, and the unimputed datasets. Clustering quality was quantified using the ARI and NMI, as summarized in <xref rid="TB5" ref-type="table">Tables 5</xref> and <xref rid="TB6" ref-type="table">6</xref>. <xref rid="f5" ref-type="fig">Figure 5</xref> presents UMAP visualizations of Darmanis dataset for the raw data and after imputation with scDDI and state-of-art methods. In addition, the corresponding UMAP visualization for Goolam dataset is provided in <xref rid="sup1" ref-type="supplementary-material">Supplementary Fig. S2</xref>.</p><table-wrap position="float" id="TB5"><label>Table 5</label><caption><p>ARI scores for raw and imputed data on real datasets</p></caption><table frame="hsides" rules="groups"><colgroup span="1"><col align="left" span="1"/><col span="2" align="left"/><col span="3" align="left"/><col span="4" align="left"/><col span="5" align="left"/><col span="6" align="left"/><col span="7" align="left"/><col span="8" align="left"/><col span="9" align="left"/><col span="10" align="left"/><col span="11" align="left"/><col span="12" align="left"/></colgroup><thead><tr><th align="left" rowspan="1" colspan="1">
+<bold>Dataset</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>Raw</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scDDI</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scImpute</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>DrImpute</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scDoc</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scRMD</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>ALRA</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>MAGIC</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>SAVER</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>DeepImpute</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scVI</bold>
+</th></tr></thead><tbody><tr><td rowspan="1" colspan="1">Darmanis</td><td rowspan="1" colspan="1">0.26</td><td rowspan="1" colspan="1">0.344</td><td rowspan="1" colspan="1">0.265</td><td rowspan="1" colspan="1">0.28</td><td rowspan="1" colspan="1">0.322</td><td rowspan="1" colspan="1">0.266</td><td rowspan="1" colspan="1">0.23</td><td rowspan="1" colspan="1">0.23</td><td rowspan="1" colspan="1">0.29</td><td rowspan="1" colspan="1">
+<bold>0.377</bold>
+</td><td rowspan="1" colspan="1">0.348</td></tr><tr><td rowspan="1" colspan="1">Goolam</td><td rowspan="1" colspan="1">0.398</td><td rowspan="1" colspan="1">
+<bold>0.545</bold>
+</td><td rowspan="1" colspan="1">0.535</td><td rowspan="1" colspan="1">0.44</td><td rowspan="1" colspan="1">0.53</td><td rowspan="1" colspan="1">0.39</td><td rowspan="1" colspan="1">0.39</td><td rowspan="1" colspan="1">0.459</td><td rowspan="1" colspan="1">0.45</td><td rowspan="1" colspan="1">0.447</td><td rowspan="1" colspan="1">0.448</td></tr><tr><td rowspan="1" colspan="1">Pollen</td><td rowspan="1" colspan="1">0.34</td><td rowspan="1" colspan="1">0.699</td><td rowspan="1" colspan="1">0.654</td><td rowspan="1" colspan="1">0.64</td><td rowspan="1" colspan="1">0.605</td><td rowspan="1" colspan="1">0.699</td><td rowspan="1" colspan="1">
+<bold>0.831</bold>
+</td><td rowspan="1" colspan="1">0.817</td><td rowspan="1" colspan="1">0.698</td><td rowspan="1" colspan="1">0.639</td><td rowspan="1" colspan="1">0.642</td></tr><tr><td rowspan="1" colspan="1">Yan</td><td rowspan="1" colspan="1">0.84</td><td rowspan="1" colspan="1">0.842</td><td rowspan="1" colspan="1">
+<bold>0.857</bold>
+</td><td rowspan="1" colspan="1">0.80</td><td rowspan="1" colspan="1">0.85</td><td rowspan="1" colspan="1">0.84</td><td rowspan="1" colspan="1">0.69</td><td rowspan="1" colspan="1">0.69</td><td rowspan="1" colspan="1">0.845</td><td rowspan="1" colspan="1">0.79</td><td rowspan="1" colspan="1">0.622</td></tr><tr><td rowspan="1" colspan="1">Ting</td><td rowspan="1" colspan="1">0.43</td><td rowspan="1" colspan="1">0.51</td><td rowspan="1" colspan="1">0.46</td><td rowspan="1" colspan="1">0.43</td><td rowspan="1" colspan="1">0.43</td><td rowspan="1" colspan="1">0.514</td><td rowspan="1" colspan="1">0.385</td><td rowspan="1" colspan="1">0.32</td><td rowspan="1" colspan="1">0.48</td><td rowspan="1" colspan="1">
+<bold>0.52</bold>
+</td><td rowspan="1" colspan="1">0.304</td></tr><tr><td rowspan="1" colspan="1">Melanoma</td><td rowspan="1" colspan="1">0.31</td><td rowspan="1" colspan="1">0.36</td><td rowspan="1" colspan="1">0.24</td><td rowspan="1" colspan="1">
+<bold>0.40</bold>
+</td><td rowspan="1" colspan="1">0.31</td><td rowspan="1" colspan="1">0.23</td><td rowspan="1" colspan="1">0.348</td><td rowspan="1" colspan="1">0.21</td><td rowspan="1" colspan="1">0.35</td><td rowspan="1" colspan="1">0.16</td><td rowspan="1" colspan="1">0.306</td></tr><tr><td rowspan="1" colspan="1">PBMC</td><td rowspan="1" colspan="1">0.43</td><td rowspan="1" colspan="1">
+<bold>0.54</bold>
+</td><td rowspan="1" colspan="1">0.48</td><td rowspan="1" colspan="1">0.407</td><td rowspan="1" colspan="1">0.43</td><td rowspan="1" colspan="1">0.47</td><td rowspan="1" colspan="1">0.50</td><td rowspan="1" colspan="1">0.19</td><td rowspan="1" colspan="1">0.324</td><td rowspan="1" colspan="1">0.42</td><td rowspan="1" colspan="1">0.436</td></tr></tbody></table></table-wrap><table-wrap position="float" id="TB6"><label>Table 6</label><caption><p>NMI scores for raw and imputed data on real datasets</p></caption><table frame="hsides" rules="groups"><colgroup span="1"><col align="left" span="1"/><col span="2" align="left"/><col span="3" align="left"/><col span="4" align="left"/><col span="5" align="left"/><col span="6" align="left"/><col span="7" align="left"/><col span="8" align="left"/><col span="9" align="left"/><col span="10" align="left"/><col span="11" align="left"/><col span="12" align="left"/></colgroup><thead><tr><th align="left" rowspan="1" colspan="1">
+<bold>Dataset</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>Raw</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scDDI</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scImpute</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>DrImpute</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scDoc</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scRMD</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>ALRA</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>MAGIC</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>SAVER</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>DeepImpute</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>scVI</bold>
+</th></tr></thead><tbody><tr><td rowspan="1" colspan="1">Darmanis</td><td rowspan="1" colspan="1">0.49</td><td rowspan="1" colspan="1">0.51</td><td rowspan="1" colspan="1">0.48</td><td rowspan="1" colspan="1">0.487</td><td rowspan="1" colspan="1">0.525</td><td rowspan="1" colspan="1">0.49</td><td rowspan="1" colspan="1">0.495</td><td rowspan="1" colspan="1">0.486</td><td rowspan="1" colspan="1">0.508</td><td rowspan="1" colspan="1">
+<bold>0.545</bold>
+</td><td rowspan="1" colspan="1">0.528</td></tr><tr><td rowspan="1" colspan="1">Goolam</td><td rowspan="1" colspan="1">0.68</td><td rowspan="1" colspan="1">
+<bold>0.79</bold>
+</td><td rowspan="1" colspan="1">0.77</td><td rowspan="1" colspan="1">0.729</td><td rowspan="1" colspan="1">0.77</td><td rowspan="1" colspan="1">0.68</td><td rowspan="1" colspan="1">0.67</td><td rowspan="1" colspan="1">0.733</td><td rowspan="1" colspan="1">0.745</td><td rowspan="1" colspan="1">0.744</td><td rowspan="1" colspan="1">0.731</td></tr><tr><td rowspan="1" colspan="1">Pollen</td><td rowspan="1" colspan="1">0.58</td><td rowspan="1" colspan="1">0.888</td><td rowspan="1" colspan="1">0.845</td><td rowspan="1" colspan="1">0.85</td><td rowspan="1" colspan="1">0.818</td><td rowspan="1" colspan="1">0.881</td><td rowspan="1" colspan="1">0.907</td><td rowspan="1" colspan="1">
+<bold>0.908</bold>
+</td><td rowspan="1" colspan="1">0.88</td><td rowspan="1" colspan="1">0.85</td><td rowspan="1" colspan="1">0.837</td></tr><tr><td rowspan="1" colspan="1">Yan</td><td rowspan="1" colspan="1">0.86</td><td rowspan="1" colspan="1">0.873</td><td rowspan="1" colspan="1">
+<bold>0.888</bold>
+</td><td rowspan="1" colspan="1">0.83</td><td rowspan="1" colspan="1">0.88</td><td rowspan="1" colspan="1">0.87</td><td rowspan="1" colspan="1">0.847</td><td rowspan="1" colspan="1">0.81</td><td rowspan="1" colspan="1">0.86</td><td rowspan="1" colspan="1">0.83</td><td rowspan="1" colspan="1">0.787</td></tr><tr><td rowspan="1" colspan="1">Ting</td><td rowspan="1" colspan="1">0.646</td><td rowspan="1" colspan="1">
+<bold>0.76</bold>
+</td><td rowspan="1" colspan="1">0.65</td><td rowspan="1" colspan="1">0.685</td><td rowspan="1" colspan="1">0.69</td><td rowspan="1" colspan="1">0.718</td><td rowspan="1" colspan="1">0.62</td><td rowspan="1" colspan="1">0.53</td><td rowspan="1" colspan="1">0.69</td><td rowspan="1" colspan="1">0.73</td><td rowspan="1" colspan="1">0.533</td></tr><tr><td rowspan="1" colspan="1">Melanoma</td><td rowspan="1" colspan="1">0.585</td><td rowspan="1" colspan="1">0.611</td><td rowspan="1" colspan="1">0.52</td><td rowspan="1" colspan="1">
+<bold>0.63</bold>
+</td><td rowspan="1" colspan="1">0.51</td><td rowspan="1" colspan="1">0.52</td><td rowspan="1" colspan="1">0.598</td><td rowspan="1" colspan="1">0.55</td><td rowspan="1" colspan="1">0.605</td><td rowspan="1" colspan="1">0.294</td><td rowspan="1" colspan="1">0.557</td></tr><tr><td rowspan="1" colspan="1">PBMC</td><td rowspan="1" colspan="1">0.674</td><td rowspan="1" colspan="1">
+<bold>0.702</bold>
+</td><td rowspan="1" colspan="1">0.67</td><td rowspan="1" colspan="1">0.638</td><td rowspan="1" colspan="1">0.63</td><td rowspan="1" colspan="1">0.68</td><td rowspan="1" colspan="1">0.66</td><td rowspan="1" colspan="1">0.51</td><td rowspan="1" colspan="1">0.605</td><td rowspan="1" colspan="1">0.65</td><td rowspan="1" colspan="1">0.656</td></tr></tbody></table></table-wrap><fig position="float" id="f5"><label>Figure 5</label><caption><p>Comparison of clustering results on the imputed Darmanis dataset across eleven methods: the raw data, scDDI, and nine other state-of-the-art approaches.</p></caption><graphic xlink:href="bbag072f5" position="float"><alt-text>ALT Text: Comparative clustering visualization from the Darmanis dataset showing cell group assignments across 11 imputation methods including scDDI and baseline approaches.</alt-text></graphic></fig><p>Across most datasets, scDDI substantially improved clustering accuracy compared with the unimputed baseline and frequently outperformed or matched the strongest alternatives. In Goolam, it achieved the highest ARI of 0.545 and NMI of 0.79, while in Ting it reached the highest NMI of 0.76 with a competitive ARI of 0.51, surpassing ALRA, MAGIC, and scImpute.</p><p>In Darmanis, DeepImpute obtained the top ARI of 0.377 and NMI of 0.545, with scDDI close behind at 0.344 and 0.51, preserving biological structure. In Pollen, ALRA reached the best ARI of 0.831 and MAGIC the best NMI of 0.908, yet scDDI maintained strong performance with an ARI of 0.699 and NMI of 0.888 across this heterogeneous dataset. In Yan, scDDI delivered an ARI of 0.842 and NMI of 0.873, ranking just below the leaders but still providing meaningful clustering resolution.</p><p>Importantly, in PBMC scDDI achieved the highest scores with an ARI of 0.54 and NMI of 0.702, clearly enhancing the resolution of closely related subpopulations. Conventional methods such as scImpute, DrImpute, and scRMD often produced inconsistent results, while deep learning-based approaches like DeepImpute excelled in some datasets but lacked consistent superiority.</p><p>Overall, scDDI consistently improved clustering accuracy and strengthened the identification of biologically meaningful cell subpopulations [<xref rid="ref14" ref-type="bibr">14</xref>] in real datasets, while preserving marker gene expression patterns essential for interpretation. These combined strengths establish scDDI as a robust and generalizable imputation framework for diverse scRNA-seq applications.</p></sec><sec id="sec3d3"><title>Expression recovery</title><p>To evaluate the effectiveness of the imputation methods in recovering masked gene expression values, we calculated the RMSE and MAE across five real scRNA-seq datasets&#x02014;Darmanis, Goolam, Pollen, Yan, and Ting&#x02014;each with 5% of nonzero entries artificially masked. The comparative results are summarized as RMSE and MAE bar plots in <xref rid="f6" ref-type="fig">Figs 6</xref> and <xref rid="f7" ref-type="fig">7</xref>, which clearly illustrate method-specific differences in recovery accuracy. The corresponding numerical values for RMSE and MAE are provided in <xref rid="sup1" ref-type="supplementary-material">Supplementary Tables S3 and S4</xref>, respectively.</p><fig position="float" id="f6"><label>Figure 6</label><caption><p>Imputation accuracy on six real datasets measured by RMSE between the imputed values and real values, lower RMSE indicate better performance.</p></caption><graphic xlink:href="bbag072f6" position="float"><alt-text>ALT Text: Grouped bar plots of RMSE scores for 10 imputation methods across six real single-cell datasets; lower values represent better performance.</alt-text></graphic></fig><fig position="float" id="f7"><label>Figure 7</label><caption><p>Imputation accuracy on six real datasets measured by MAE between the imputed values and real values, lower MAE indicate better performance.</p></caption><graphic xlink:href="bbag072f7" position="float"><alt-text>ALT Text: Grouped bar plots of MAE scores for 10 imputation methods across six real single-cell datasets; lower values represent better performance.</alt-text></graphic></fig><p>Across all datasets, scDDI consistently achieved among the lowest RMSE and MAE values, reflecting superior accuracy in recovering masked expression. On the Masked Goolam dataset, scDDI recorded an RMSE of 1.21 and an MAE of 0.96, outperforming all other methods. In the Masked Yan dataset, it attained the best MAE of 0.80 together with one of the lowest RMSE values of 1.03, demonstrating robustness in compact, low-expression settings. In the Masked Darmanis dataset, scDDI achieved an RMSE of 1.39 and an MAE of 1.30, again improving upon most competitors.</p><p>DeepImpute and DrImpute also showed competitive performance in several datasets, particularly Goolam and Yan, yet were frequently surpassed by scDDI. In contrast, methods such as MAGIC, scImpute, and scDoc generally produced higher RMSE and MAE values, suggesting less effective recovery under sparse conditions.</p><p>Overall, the bar plots clearly demonstrate that scDDI not only improves clustering and dropout detection, but also excels at expression recovery, consistently delivering accurate reconstruction of masked values across diverse real datasets.</p></sec></sec><sec id="sec3h"><title>Ablation study</title><p>To investigate the contribution of each component in scDDI, we conducted a comprehensive ablation study across all real datasets used in our evaluation. The proposed scDDI framework integrates three major modules: (i) dropout probability estimation using the PNB model, (ii) WCS for computing inter-cell similarity, and (iii) Decision Tree Regression for final imputation of dropout-prone gene expressions.</p><p>To evaluate the contribution of each component of scDDI, we conducted an ablation study in which individual modules were systematically removed or substituted, resulting in eight model variants. These included: (i) PNB&#x02013;WCS&#x02013;Regressor (the complete scDDI model), (ii) PNB&#x02013;WCS&#x02013;Mean (Decision Tree Regressor replaced by mean imputation), (iii) PNB&#x02013;Std&#x02013;Regressor (WCS replaced by standard cosine similarity), (iv) PNB&#x02013;Std&#x02013;Mean, (v) Log&#x02013;WCS&#x02013;Regressor (PNB replaced by a logistic dropout approximation), (vi) Log&#x02013;WCS&#x02013;Mean, (vii) Log&#x02013;Std&#x02013;Regressor, and (viii) Log&#x02013;Std&#x02013;Mean. Each variant was systematically evaluated using ARI and NMI on six real scRNA-seq datasets&#x02014;Darmanis, Goolam, Pollen, Yan, Ting, and PBMC&#x02014;to rigorously quantify the individual contributions of the dropout model, similarity measure, and regression module.</p><p>The clustering results, measured by the ARI, are summarized in <xref rid="TB7" ref-type="table">Table 7</xref>. The complete model (PNB&#x02013;WCS&#x02013;Tree) consistently achieves the highest ARI in all datasets, confirming that each component contributes significantly to the overall performance of scDDI. Removing any single module led to a decrease in clustering accuracy, with the largest performance drop observed when PNB-based dropout modeling or decision tree regression was omitted. This indicates that accurate dropout probability estimation and nonlinear imputation are critical for capturing cell-specific transcriptional variability. For completeness, the NMI results corresponding to the same ablation settings are provided in <xref rid="sup1" ref-type="supplementary-material">Supplementary Table S5</xref>, which exhibits trends consistent with the ARI analysis.</p><table-wrap position="float" id="TB7"><label>Table 7</label><caption><p>Results of ablation study of <bold>scDDI</bold> on six real datasets measured by ARI</p></caption><table frame="hsides" rules="groups"><colgroup span="1"><col align="left" span="1"/><col span="2" align="left"/><col span="3" align="left"/><col span="4" align="left"/><col span="5" align="left"/><col span="6" align="left"/><col span="7" align="left"/><col span="8" align="left"/><col span="9" align="left"/></colgroup><thead><tr><th align="left" rowspan="1" colspan="1">
+<bold>PNB</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>WCS</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>Regressor</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>Darmanis</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>Goolam</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>Pollen</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>Yan</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>Ting</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>PBMC</bold>
+</th></tr></thead><tbody><tr><td rowspan="1" colspan="1">&#x02713;</td><td rowspan="1" colspan="1">&#x02713;</td><td rowspan="1" colspan="1">&#x02713;</td><td rowspan="1" colspan="1">
+<bold>0.34</bold>
+</td><td rowspan="1" colspan="1">
+<bold>0.545</bold>
+</td><td rowspan="1" colspan="1">
+<bold>0.699</bold>
+</td><td rowspan="1" colspan="1">
+<bold>0.84</bold>
+</td><td rowspan="1" colspan="1">
+<bold>0.51</bold>
+</td><td rowspan="1" colspan="1">
+<bold>0.54</bold>
+</td></tr><tr><td rowspan="1" colspan="1">&#x02713;</td><td rowspan="1" colspan="1">&#x02713;</td><td rowspan="1" colspan="1">
+<inline-formula>
+<tex-math notation="LaTeX" id="ImEquation61">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\times $\end{document}</tex-math>
+</inline-formula>
+</td><td rowspan="1" colspan="1">0.33</td><td rowspan="1" colspan="1">0.38</td><td rowspan="1" colspan="1">0.66</td><td rowspan="1" colspan="1">0.81</td><td rowspan="1" colspan="1">0.43</td><td rowspan="1" colspan="1">0.51</td></tr><tr><td rowspan="1" colspan="1">&#x02713;</td><td rowspan="1" colspan="1">
+<inline-formula>
+<tex-math notation="LaTeX" id="ImEquation62">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\times $\end{document}</tex-math>
+</inline-formula>
+</td><td rowspan="1" colspan="1">&#x02713;</td><td rowspan="1" colspan="1">0.30</td><td rowspan="1" colspan="1">0.53</td><td rowspan="1" colspan="1">0.66</td><td rowspan="1" colspan="1">0.80</td><td rowspan="1" colspan="1">0.43</td><td rowspan="1" colspan="1">0.52</td></tr><tr><td rowspan="1" colspan="1">&#x02713;</td><td rowspan="1" colspan="1">
+<inline-formula>
+<tex-math notation="LaTeX" id="ImEquation63">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\times $\end{document}</tex-math>
+</inline-formula>
+</td><td rowspan="1" colspan="1">
+<inline-formula>
+<tex-math notation="LaTeX" id="ImEquation64">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\times $\end{document}</tex-math>
+</inline-formula>
+</td><td rowspan="1" colspan="1">0.28</td><td rowspan="1" colspan="1">0.38</td><td rowspan="1" colspan="1">0.63</td><td rowspan="1" colspan="1">0.80</td><td rowspan="1" colspan="1">0.32</td><td rowspan="1" colspan="1">0.51</td></tr><tr><td rowspan="1" colspan="1">
+<inline-formula>
+<tex-math notation="LaTeX" id="ImEquation65">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\times $\end{document}</tex-math>
+</inline-formula>
+</td><td rowspan="1" colspan="1">&#x02713;</td><td rowspan="1" colspan="1">&#x02713;</td><td rowspan="1" colspan="1">0.30</td><td rowspan="1" colspan="1">0.54</td><td rowspan="1" colspan="1">0.30</td><td rowspan="1" colspan="1">0.83</td><td rowspan="1" colspan="1">0.44</td><td rowspan="1" colspan="1">0.50</td></tr><tr><td rowspan="1" colspan="1">
+<inline-formula>
+<tex-math notation="LaTeX" id="ImEquation66">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\times $\end{document}</tex-math>
+</inline-formula>
+</td><td rowspan="1" colspan="1">&#x02713;</td><td rowspan="1" colspan="1">
+<inline-formula>
+<tex-math notation="LaTeX" id="ImEquation67">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\times $\end{document}</tex-math>
+</inline-formula>
+</td><td rowspan="1" colspan="1">0.28</td><td rowspan="1" colspan="1">0.39</td><td rowspan="1" colspan="1">0.68</td><td rowspan="1" colspan="1">0.79</td><td rowspan="1" colspan="1">0.46</td><td rowspan="1" colspan="1">0.48</td></tr><tr><td rowspan="1" colspan="1">
+<inline-formula>
+<tex-math notation="LaTeX" id="ImEquation68">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\times $\end{document}</tex-math>
+</inline-formula>
+</td><td rowspan="1" colspan="1">
+<inline-formula>
+<tex-math notation="LaTeX" id="ImEquation69">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\times $\end{document}</tex-math>
+</inline-formula>
+</td><td rowspan="1" colspan="1">&#x02713;</td><td rowspan="1" colspan="1">0.27</td><td rowspan="1" colspan="1">0.53</td><td rowspan="1" colspan="1">0.66</td><td rowspan="1" colspan="1">0.80</td><td rowspan="1" colspan="1">0.43</td><td rowspan="1" colspan="1">0.49</td></tr><tr><td rowspan="1" colspan="1">
+<inline-formula>
+<tex-math notation="LaTeX" id="ImEquation70">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\times $\end{document}</tex-math>
+</inline-formula>
+</td><td rowspan="1" colspan="1">
+<inline-formula>
+<tex-math notation="LaTeX" id="ImEquation71">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\times $\end{document}</tex-math>
+</inline-formula>
+</td><td rowspan="1" colspan="1">
+<inline-formula>
+<tex-math notation="LaTeX" id="ImEquation72">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\times $\end{document}</tex-math>
+</inline-formula>
+</td><td rowspan="1" colspan="1">0.27</td><td rowspan="1" colspan="1">0.40</td><td rowspan="1" colspan="1">0.63</td><td rowspan="1" colspan="1">0.79</td><td rowspan="1" colspan="1">0.36</td><td rowspan="1" colspan="1">0.46</td></tr></tbody></table><table-wrap-foot><p>
+<italic toggle="yes">Note.</italic> &#x02713; indicates that the component is included; <inline-formula><tex-math notation="LaTeX" id="ImEquation73">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\times $\end{document}</tex-math></inline-formula> indicates that it is removed or replaced. The full model (&#x02713; &#x02713; &#x02713;; i.e. <bold>PNB&#x02013;WCS&#x02013;Regressor</bold>) consistently achieves the highest clustering performance across all datasets.</p></table-wrap-foot></table-wrap><p>Taken together, the ablation analysis indicates that the integrated contribution of probabilistic dropout modeling, weighted similarity computation, and regression-driven imputation constitutes the core mechanism underlying the robustness and high performance of scDDI.</p></sec><sec id="sec3i"><title>Statistical validation of clustering performance</title><p>We evaluated post-imputation clustering using the ARI and NMI, two standard measures of concordance between inferred clusters and known cell-type labels. For each method, we reported mean values with 95% confidence intervals [<xref rid="ref53" ref-type="bibr">53</xref>] to capture robustness across datasets. To test significance, we employed the Wilcoxon signed-rank test [<xref rid="ref54" ref-type="bibr">54</xref>], a nonparametric paired procedure, comparing all methods against scDDI as the reference. This framework ensured that improvements attributed to scDDI were not only consistent but also statistically meaningful.</p><p>As shown in <xref rid="TB8" ref-type="table">Table 8</xref>, scDDI achieved the highest mean ARI of 0.549 <inline-formula><tex-math notation="LaTeX" id="ImEquation74">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.164, significantly outperforming scImpute, DrImpute, SAVER, scDoc, and scVI. Similarly, in <xref rid="TB9" ref-type="table">Table 9</xref>, scDDI obtained the highest mean NMI of 0.733 <inline-formula><tex-math notation="LaTeX" id="ImEquation75">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.127, with significant gains over scImpute, DrImpute, scRMD, MAGIC, SAVER, DeepImpute, and scVI.</p><table-wrap position="float" id="TB8"><label>Table 8</label><caption><p>ARI results (Mean <inline-formula><tex-math notation="LaTeX" id="ImEquation76">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 95% CI) and Wilcoxon signed-rank test <inline-formula><tex-math notation="LaTeX" id="ImEquation77">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$P$\end{document}</tex-math></inline-formula>-values vs. scDDI</p></caption><table frame="hsides" rules="groups"><colgroup span="1"><col align="left" span="1"/><col span="2" align="left"/><col span="3" align="left"/></colgroup><thead><tr><th align="left" rowspan="1" colspan="1">
+<bold>Method</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>ARI Mean <inline-formula><tex-math notation="LaTeX" id="ImEquation78">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> CI</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>
+<inline-formula>
+<tex-math notation="LaTeX" id="ImEquation79">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$P$\end{document}</tex-math>
+</inline-formula>-value vs. scDDI</bold>
+</th></tr></thead><tbody><tr><td rowspan="1" colspan="1">scDDI</td><td rowspan="1" colspan="1">0.549 <inline-formula><tex-math notation="LaTeX" id="ImEquation80">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.164</td><td rowspan="1" colspan="1">&#x02013;</td></tr><tr><td rowspan="1" colspan="1">scImpute</td><td rowspan="1" colspan="1">0.499 <inline-formula><tex-math notation="LaTeX" id="ImEquation81">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.199</td><td rowspan="1" colspan="1">0.0469</td></tr><tr><td rowspan="1" colspan="1">DrImpute</td><td rowspan="1" colspan="1">0.485 <inline-formula><tex-math notation="LaTeX" id="ImEquation82">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.162</td><td rowspan="1" colspan="1">0.0312</td></tr><tr><td rowspan="1" colspan="1">scDoc</td><td rowspan="1" colspan="1">0.497 <inline-formula><tex-math notation="LaTeX" id="ImEquation83">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.174</td><td rowspan="1" colspan="1">0.0312</td></tr><tr><td rowspan="1" colspan="1">scRMD</td><td rowspan="1" colspan="1">0.487 <inline-formula><tex-math notation="LaTeX" id="ImEquation84">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.205</td><td rowspan="1" colspan="1">0.0938</td></tr><tr><td rowspan="1" colspan="1">ALRA</td><td rowspan="1" colspan="1">0.482 <inline-formula><tex-math notation="LaTeX" id="ImEquation85">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.194</td><td rowspan="1" colspan="1">0.1562</td></tr><tr><td rowspan="1" colspan="1">MAGIC</td><td rowspan="1" colspan="1">0.417 <inline-formula><tex-math notation="LaTeX" id="ImEquation86">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.231</td><td rowspan="1" colspan="1">0.0781</td></tr><tr><td rowspan="1" colspan="1">SAVER</td><td rowspan="1" colspan="1">0.491 <inline-formula><tex-math notation="LaTeX" id="ImEquation87">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.192</td><td rowspan="1" colspan="1">0.0469</td></tr><tr><td rowspan="1" colspan="1">DeepImpute</td><td rowspan="1" colspan="1">0.479 <inline-formula><tex-math notation="LaTeX" id="ImEquation88">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.185</td><td rowspan="1" colspan="1">0.0781</td></tr><tr><td rowspan="1" colspan="1">scVI</td><td rowspan="1" colspan="1">0.444 <inline-formula><tex-math notation="LaTeX" id="ImEquation89">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.130</td><td rowspan="1" colspan="1">0.0312</td></tr></tbody></table></table-wrap><table-wrap position="float" id="TB9"><label>Table 9</label><caption><p>NMI results (Mean <inline-formula><tex-math notation="LaTeX" id="ImEquation90">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 95% CI) and Wilcoxon signed-rank test <inline-formula><tex-math notation="LaTeX" id="ImEquation91">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$P$\end{document}</tex-math></inline-formula>-values vs. scDDI</p></caption><table frame="hsides" rules="groups"><colgroup span="1"><col align="left" span="1"/><col span="2" align="left"/><col span="3" align="left"/></colgroup><thead><tr><th align="left" rowspan="1" colspan="1">
+<bold>Method</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>NMI Mean <inline-formula><tex-math notation="LaTeX" id="ImEquation92">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> CI</bold>
+</th><th align="left" rowspan="1" colspan="1">
+<bold>
+<inline-formula>
+<tex-math notation="LaTeX" id="ImEquation93">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$P$\end{document}</tex-math>
+</inline-formula>-value vs. scDDI</bold>
+</th></tr></thead><tbody><tr><td rowspan="1" colspan="1">scDDI</td><td rowspan="1" colspan="1">0.733 <inline-formula><tex-math notation="LaTeX" id="ImEquation94">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.127</td><td rowspan="1" colspan="1">&#x02013;</td></tr><tr><td rowspan="1" colspan="1">scImpute</td><td rowspan="1" colspan="1">0.689 <inline-formula><tex-math notation="LaTeX" id="ImEquation95">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.144</td><td rowspan="1" colspan="1">0.0312</td></tr><tr><td rowspan="1" colspan="1">DrImpute</td><td rowspan="1" colspan="1">0.693 <inline-formula><tex-math notation="LaTeX" id="ImEquation96">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.116</td><td rowspan="1" colspan="1">0.0312</td></tr><tr><td rowspan="1" colspan="1">scDoc</td><td rowspan="1" colspan="1">0.689 <inline-formula><tex-math notation="LaTeX" id="ImEquation97">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.132</td><td rowspan="1" colspan="1">0.0781</td></tr><tr><td rowspan="1" colspan="1">scRMD</td><td rowspan="1" colspan="1">0.691 <inline-formula><tex-math notation="LaTeX" id="ImEquation98">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.141</td><td rowspan="1" colspan="1">0.0156</td></tr><tr><td rowspan="1" colspan="1">ALRA</td><td rowspan="1" colspan="1">0.685 <inline-formula><tex-math notation="LaTeX" id="ImEquation99">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.133</td><td rowspan="1" colspan="1">0.0781</td></tr><tr><td rowspan="1" colspan="1">MAGIC</td><td rowspan="1" colspan="1">0.647 <inline-formula><tex-math notation="LaTeX" id="ImEquation100">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.156</td><td rowspan="1" colspan="1">0.0312</td></tr><tr><td rowspan="1" colspan="1">SAVER</td><td rowspan="1" colspan="1">0.699 <inline-formula><tex-math notation="LaTeX" id="ImEquation101">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.128</td><td rowspan="1" colspan="1">0.0156</td></tr><tr><td rowspan="1" colspan="1">DeepImpute</td><td rowspan="1" colspan="1">0.663 <inline-formula><tex-math notation="LaTeX" id="ImEquation102">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.179</td><td rowspan="1" colspan="1">0.0469</td></tr><tr><td rowspan="1" colspan="1">scVI</td><td rowspan="1" colspan="1">0.661 <inline-formula><tex-math notation="LaTeX" id="ImEquation103">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\pm $\end{document}</tex-math></inline-formula> 0.117</td><td rowspan="1" colspan="1">0.0312</td></tr></tbody></table></table-wrap><p>These results confirm that scDDI consistently delivers more accurate and coherent clustering than competing imputation methods. Results for simulated datasets are provided in the <xref rid="sup1" ref-type="supplementary-material">Supplementary Tables S6 and S7</xref>.</p></sec><sec id="sec3j"><title>Sensitivity analysis for selection of dropout threshold</title><p>We evaluated the ability of scDDI to accurately detect dropout events using generated simulated scRNA-seq datasets, where the true dropout positions are known. Dropout prediction in scDDI is based on the estimated dropout probability matrix <inline-formula><tex-math notation="LaTeX" id="ImEquation104">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ d_{ij} $\end{document}</tex-math></inline-formula>, where each entry quantifies the likelihood that the observed zero at gene <inline-formula><tex-math notation="LaTeX" id="ImEquation105">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ i $\end{document}</tex-math></inline-formula> in cell <inline-formula><tex-math notation="LaTeX" id="ImEquation106">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ j $\end{document}</tex-math></inline-formula> is a dropout. A binary decision was made by applying a threshold <inline-formula><tex-math notation="LaTeX" id="ImEquation107">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\tau $\end{document}</tex-math></inline-formula>, such that values with <inline-formula><tex-math notation="LaTeX" id="ImEquation108">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$ d_{ij}&#x0003e; \tau $\end{document}</tex-math></inline-formula> were classified as dropouts. Thresholds were systematically varied from 0.3 to 0.8 in increments of 0.1 to examine the sensitivity of detection performance. For each threshold, predicted dropout events were compared against the ground truth, and we computed three complementary evaluation metrics: precision, recall, and the F1 score. These metrics collectively provide a balanced view of model performance, capturing both accuracy and sensitivity.</p><p>The results demonstrate that scDDI consistently achieves high precision, recall, and F1 scores across the full range of thresholds, indicating robustness in dropout detection. The best trade-off between precision and recall was observed around <inline-formula><tex-math notation="LaTeX" id="ImEquation109">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\tau = 0.5$\end{document}</tex-math></inline-formula>, where the F1 score reached its maximum. This suggests that a moderate threshold strikes an effective balance between avoiding false positives and recovering true dropouts. <xref rid="f8" ref-type="fig">Figure 8</xref> summarizes the performance trends, highlighting scDDI&#x02019;s stable accuracy across varying decision thresholds.</p><fig position="float" id="f8"><label>Figure 8</label><caption><p>Performance metrics (precision, recall, and F1-score) for dropout identification across varying dropout probability thresholds, where higher values indicate better agreement between predicted and true dropout events.</p></caption><graphic xlink:href="bbag072f8" position="float"><alt-text>ALT Text: Line plot showing precision, recall, and F1-score curves across increasing dropout probability thresholds for dropout detection performance.</alt-text></graphic></fig></sec><sec id="sec3k"><title>Validation of imputed data in downstream analysis</title><p>To assess the influence of scDDI-imputed data on downstream analyses, we conducted clustering and marker gene identification [<xref rid="ref34" ref-type="bibr">34</xref>] on the imputed Darmanis dataset. Differential expression analysis was performed using the Wilcoxon rank-sum test [<xref rid="ref54" ref-type="bibr">54</xref>], and the top five marker genes for each cluster were identified. We visualized these top DE genes using a matrix plot, where the mean expression of each gene within each cluster is represented as a heatmap. The resulting marker gene patterns are shown in <xref rid="f9" ref-type="fig">Fig. 9</xref>. For example, AGXT2L1 and GJA1 exhibited pronounced overexpression in cluster 4, whereas PDGFRA and LRRK2 showed elevated expression in cluster 9. These results demonstrate that scDDI effectively preserves biologically meaningful signals after imputation. Additionally, violin plots of selected marker genes across Leiden clusters for imputed Pollen dataset is provided in the <xref rid="sup1" ref-type="supplementary-material">Supplementary Fig. S4</xref>.</p><fig position="float" id="f9"><label>Figure 9</label><caption><p>Marker gene analysis for the imputed Darmanis dataset showing a heatmap of average expression values of the top five differentially expressed genes and violin plots of their expression profiles across clusters.</p></caption><graphic xlink:href="bbag072f9" position="float"><alt-text>ALT Text: Heatmap and violin plot panel showing marker gene expression patterns for the imputed Darmanis dataset across cell clusters.</alt-text></graphic></fig></sec><sec id="sec3l"><title>Computational considerations</title><p>scDDI consists of a preprocessing step for dropout probability estimation and cell-to-cell similarity calculation, followed by decision tree regressor-based imputation. While the preprocessing step is relatively more demanding, it is performed only once and its outputs can be reused across downstream analyses. The imputation step itself is lightweight, making the framework practical for both medium and large-scale datasets when run on standard desktop systems or high-performance servers.</p><p>All experiments were run both on a high-performance server for large datasets and on a system with Ubuntu 22.04.5 LTS, 12th Gen Intel<inline-formula><tex-math notation="LaTeX" id="ImEquation110">\documentclass[12pt]{minimal}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsbsy}
+\usepackage{upgreek}
+\usepackage{mathrsfs}
+\setlength{\oddsidemargin}{-69pt}
+\begin{document}
+$\circledR $\end{document}</tex-math></inline-formula> Core&#x02122; i5-1240P (12 cores, 16 threads), and 16 GB RAM. For larger real datasets such as Melanoma, PBMC, and larger simulated datasets (Dataset 5, Dataset 6, and Dataset 7), which we processed using a dedicated high-performance server to accommodate the computational demands.</p></sec></sec><sec id="sec4"><title>Conclusions</title><p>Dropout events represent a substantial challenge in the analysis of scRNA-seq data. Many existing computational methods inadequately address these missing values, potentially introducing bias and compromising downstream analyses. To address this, we developed scDDI, an imputation framework that integrates weighted cell&#x02013;cell similarity with decision tree regression to accurately detect and impute dropouts, enabling faithful reconstruction of the cell&#x02013;gene expression matrix. scDDI uses the WCS, incorporating gene-specific weights derived from dropout probabilities to refine similarity estimation. Imputation is then performed using decision tree regression trained on highly similar cells, facilitating the recovery of biologically meaningful expression values.</p><p>We performed comprehensive benchmarking on seven real and seven simulated scRNA-seq datasets, systematically comparing scDDI with eight state-of-the-art imputation methods. Our evaluation encompassed diverse performance metrics including expression recovery (Pearson and Spearman correlations, RMSE, andMAE), clustering quality (ARI and NMI), and dropout identification accuracy (precision, recall, and F1-score) across varying dropout thresholds. Statistical rigor was ensured through 95% confidence intervals and Wilcoxon signed-rank teststhat collectively demonstrated the consistent superiority or competitive performance of scDDI across heterogeneous datasets and evaluation criteria.</p><p>These findings highlight scDDI&#x02019;s capacity to reconstruct biologically relevant gene expression patterns while preserving cellular heterogeneity, thereby enhancing the robustness and interpretability of downstream analyses such as clustering and differential expression.</p><p>Nonetheless, some limitations persist. The performance of scDDI is dependent on parameter settings, including the similarity cutoff and the number of neighboring cells used for imputation, which may require optimization tailored to specific datasets and biological contexts. Future work will focus on adaptive parameter tuning and extending the framework to accommodate emerging single-cell multi-omics data modalities. We also plan to incorporate additional cell-level features (e.g. cell-type annotations, spatial coordinates, or epigenetic profiles) into the similarity calculation when available, to further enhance robustness and biological relevance. In addition, to demonstrate broader applicability beyond clustering, we will systematically evaluate scDDI in other key downstream analyses&#x02014;specifically trajectory inference and gene regulatory network reconstruction in future work.</p><p>In summary, scDDI represents a robust and statistically validated framework for scRNA-seq imputation, offering an effective balance between accuracy, interpretability, and generalizability. By consistently reconstructing biologically meaningful gene expression patterns, scDDI establishes a reliable benchmark for single-cell data recovery and downstream analysis.</p><boxed-text id="box01" position="float"><sec id="sec24a"><title>Key Points</title><list list-type="bullet"><list-item><p>Single-cell RNA sequencing (scRNA-seq) provides a powerful means to analyze gene expression patterns at the single-cell level, yet dropout events lead to substantial zero counts in expression matrices, prompting the need for robust imputation methods.</p></list-item><list-item><p>Introducing single-cell dropout detection and imputation (scDDI): A novel approach leveraging Poisson-Negative Binomial mixture models, cell-to-cell similarity calculations, and decision tree regression for accurate detection and imputation of dropout events in scRNA-seq data.</p></list-item><list-item><p>Evaluation on simulated and real datasets demonstrates the superiority of scDDI over established imputation techniques, significantly enhancing performance in cell clustering, differential expression analysis, and downstream tasks.</p></list-item><list-item><p>scDDI offers a comprehensive solution by effectively addressing technical and biological dropout events, paving the way for improved scRNA-seq analysis.</p></list-item></list></sec></boxed-text></sec><sec sec-type="supplementary-material"><title>Supplementary Material</title><supplementary-material id="sup1" position="float" content-type="local-data"><label>scDDI_supplementary_bbag072</label><media xlink:href="scddi_supplementary_bbag072.pdf"/></supplementary-material></sec></body><back><sec id="sec50a"><title>Author contributions</title><p>A.F.M.S. conceived and initiated the study. S.R. designed the workflow and provided methodological input. A.F.M.S. implemented the workflow, conducted the analyses, and prepared the initial manuscript draft. S.R. and A.M. supervised the research. All authors contributed to manuscript revision and approved the final version.</p></sec><sec sec-type="COI-statement" id="sec50c"><title>Conflicts of interest</title><p>None declared.</p></sec><sec id="sec50d"><title>Funding</title><p>None declared.</p></sec><sec sec-type="data-availability" id="sec50e"><title>Data availability</title><p>All the data and codes (scDDI R package) are available in the github page <ext-link xlink:href="https://github.com/AFMShamsuzzaman/scDDI" ext-link-type="uri">https://github.com/AFMShamsuzzaman/scDDI</ext-link>. A demo running of scDDI with example input and output data is also provided in the github page <ext-link xlink:href="https://github.com/AFMShamsuzzaman/Introduction-to-scDDI/" ext-link-type="uri">https://github.com/AFMShamsuzzaman/Introduction-to-scDDI/</ext-link>.</p></sec><ref-list id="bib1"><title>References</title><ref id="ref1"><label>1</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Kiselev</surname> &#x000a0;<given-names>VY</given-names></string-name>, <string-name><surname>Andrews</surname> &#x000a0;<given-names>TS</given-names></string-name>, <string-name><surname>Hemberg</surname> &#x000a0;<given-names>M</given-names></string-name></person-group>. <article-title>Challenges in unsupervised clustering of single-cell RNA-seq data</article-title>. <source><italic toggle="yes">Nat Rev Genet</italic></source> &#x000a0;<year>2019</year>;<volume>20</volume>:<fpage>273</fpage>&#x02013;<lpage>82</lpage>. <pub-id pub-id-type="doi">10.1038/s41576-018-0088-9</pub-id><pub-id pub-id-type="pmid">30617341</pub-id>
+</mixed-citation></ref><ref id="ref2"><label>2</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Qiu</surname> &#x000a0;<given-names>P</given-names></string-name>
+</person-group>. <article-title>Embracing the dropouts in single-cell RNA-seq analysis</article-title>. <source><italic toggle="yes">Nat Commun</italic></source> &#x000a0;<year>2020</year>;<volume>11</volume>:<fpage>1169</fpage>. <pub-id pub-id-type="doi">10.1038/s41467-020-14976-9</pub-id><pub-id pub-id-type="pmid">32127540</pub-id>
+</mixed-citation></ref><ref id="ref3"><label>3</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Zhang</surname> &#x000a0;<given-names>Z</given-names></string-name>, <string-name><surname>Cui</surname> &#x000a0;<given-names>F</given-names></string-name>, <string-name><surname>Lin</surname> &#x000a0;<given-names>C</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Critical downstream analysis steps for single-cell RNA sequencing data</article-title>. <source><italic toggle="yes">Brief Bioinform</italic></source> &#x000a0;<year>2021</year>;<volume>22</volume>:bbab105. <pub-id pub-id-type="doi">10.1093/bib/bbab105</pub-id></mixed-citation></ref><ref id="ref4"><label>4</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Memon</surname> &#x000a0;<given-names>SMZ</given-names></string-name>, <string-name><surname>Wamala</surname> &#x000a0;<given-names>R</given-names></string-name>, <string-name><surname>Kabano</surname> &#x000a0;<given-names>IH</given-names></string-name></person-group>. <article-title>A comparison of imputation methods for categorical data</article-title>. <source><italic toggle="yes">Inform Med Unlocked</italic></source> &#x000a0;<year>2023</year>;<volume>42</volume>:<fpage>101382</fpage>. <pub-id pub-id-type="doi">10.1016/j.imu.2023.101382</pub-id></mixed-citation></ref><ref id="ref5"><label>5</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Patruno</surname> &#x000a0;<given-names>L</given-names></string-name>, <string-name><surname>Maspero</surname> &#x000a0;<given-names>D</given-names></string-name>, <string-name><surname>Craighero</surname> &#x000a0;<given-names>F</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>A review of computational strategies for denoising and imputation of single-cell transcriptomic data</article-title>. <source><italic toggle="yes">Brief Bioinform</italic></source> &#x000a0;<year>2020</year>;<volume>22</volume>:<fpage>bbaa222</fpage>. <pub-id pub-id-type="doi">10.1093/bib/bbaa222</pub-id></mixed-citation></ref><ref id="ref6"><label>6</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Wang</surname> &#x000a0;<given-names>M</given-names></string-name>, <string-name><surname>Gan</surname> &#x000a0;<given-names>J</given-names></string-name>, <string-name><surname>Han</surname> &#x000a0;<given-names>C</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Imputation methods for scRNA sequencing data</article-title>. <source><italic toggle="yes">Appl Sci</italic></source> &#x000a0;<year>2022</year>;<volume>12</volume>:10684. <pub-id pub-id-type="doi">10.3390/app122010684</pub-id></mixed-citation></ref><ref id="ref7"><label>7</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Gong</surname> &#x000a0;<given-names>W</given-names></string-name>, <string-name><surname>Kwak</surname> &#x000a0;<given-names>I-Y</given-names></string-name>, <string-name><surname>Pota</surname> &#x000a0;<given-names>P</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Drimpute: imputing dropout events in single cell RNA sequencing data</article-title>. <source><italic toggle="yes">BMC Bioinformatics</italic></source> &#x000a0;<year>2018</year>;<volume>19</volume>:<fpage>220</fpage>. <pub-id pub-id-type="doi">10.1186/s12859-018-2226-y</pub-id><pub-id pub-id-type="pmid">29884114</pub-id>
+</mixed-citation></ref><ref id="ref8"><label>8</label><mixed-citation publication-type="other">
+<person-group person-group-type="author">
+<string-name>
+<surname>De Silva</surname> &#x000a0;<given-names>H</given-names></string-name>, <string-name><surname>Perera</surname> &#x000a0;<given-names>A</given-names></string-name></person-group>. <article-title>Missing data imputation using evolutionary k- nearest neighbor algorithm for gene expression data</article-title>. <source>International Conference on Advances in ICT for Emerging Regions (ICTer)</source> &#x000a0;<year>2016</year>:141&#x02013;146.</mixed-citation></ref><ref id="ref9"><label>9</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Dijk</surname> &#x000a0;<given-names>D</given-names></string-name>, <string-name><surname>Sharma</surname> &#x000a0;<given-names>R</given-names></string-name>, <string-name><surname>Nainys</surname> &#x000a0;<given-names>J</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Recovering gene interactions from single-cell data using data diffusion</article-title>. <source><italic toggle="yes">Cell</italic></source> &#x000a0;<year>2018</year>;<volume>174</volume>:<fpage>06</fpage>. <pub-id pub-id-type="doi">10.2139/ssrn.3155779</pub-id></mixed-citation></ref><ref id="ref10"><label>10</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Jeong</surname> &#x000a0;<given-names>H</given-names></string-name>, <string-name><surname>Liu</surname> &#x000a0;<given-names>Z</given-names></string-name></person-group>. <article-title>Prime: A probabilistic imputation method to reduce dropout effects in single-cell RNA sequencing</article-title>. <source><italic toggle="yes">Bioinformatics</italic></source> &#x000a0;<year>2020</year>;<volume>36</volume>:<fpage>4021</fpage>&#x02013;<lpage>9</lpage>. <pub-id pub-id-type="doi">10.1093/bioinformatics/btaa278</pub-id><pub-id pub-id-type="pmid">32348450</pub-id>
+</mixed-citation></ref><ref id="ref11"><label>11</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Ye</surname> &#x000a0;<given-names>W</given-names></string-name>, <string-name><surname>Ji</surname> &#x000a0;<given-names>G</given-names></string-name>, <string-name><surname>Ye</surname> &#x000a0;<given-names>P</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>scNPF: an integrative framework assisted by network propagation and network fusion for preprocessing of single-cell RNA-seq data</article-title>. <source><italic toggle="yes">BMC Genomics</italic></source> &#x000a0;<year>2019</year>;<volume>20</volume>:<fpage>347</fpage>. <pub-id pub-id-type="doi">10.1186/s12864-019-5747-5</pub-id><pub-id pub-id-type="pmid">31068142</pub-id>
+</mixed-citation></ref><ref id="ref12"><label>12</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<collab>Wei Vivian Li and Jingyi Jessica Li</collab>
+</person-group>. <article-title>An accurate and robust imputation method scimpute for single-cell RNA-seq data</article-title>. <source><italic toggle="yes">Nat Commun</italic></source> &#x000a0;<year>2018</year>;<volume>9</volume>:<fpage>997</fpage>. <pub-id pub-id-type="doi">10.1038/s41467-018-03405-7</pub-id><pub-id pub-id-type="pmid">29520097</pub-id>
+</mixed-citation></ref><ref id="ref13"><label>13</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Huang</surname> &#x000a0;<given-names>M</given-names></string-name>, <string-name><surname>Wang</surname> &#x000a0;<given-names>J</given-names></string-name>, <string-name><surname>Torre</surname> &#x000a0;<given-names>E</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Saver: gene expression recovery for single-cell RNA sequencing</article-title>. <source><italic toggle="yes">Nat Methods</italic></source> &#x000a0;<year>2018</year>;<volume>15</volume>:<fpage>539</fpage>&#x02013;<lpage>42</lpage>. <pub-id pub-id-type="doi">10.1038/s41592-018-0033-z</pub-id><pub-id pub-id-type="pmid">29941873</pub-id>
+</mixed-citation></ref><ref id="ref14"><label>14</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Wang</surname> &#x000a0;<given-names>J</given-names></string-name>, <string-name><surname>Agarwal</surname> &#x000a0;<given-names>D</given-names></string-name>, <string-name><surname>Huang</surname> &#x000a0;<given-names>M</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Data denoising with transfer learning in single-cell transcriptomics</article-title>. <source><italic toggle="yes">Nat Methods</italic></source> &#x000a0;<year>2019</year>;<volume>16</volume>:<fpage>875</fpage>&#x02013;<lpage>8</lpage>. <pub-id pub-id-type="doi">10.1038/s41592-019-0537-1</pub-id><pub-id pub-id-type="pmid">31471617</pub-id>
+</mixed-citation></ref><ref id="ref15"><label>15</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Ran</surname> &#x000a0;<given-names>D</given-names></string-name>, <string-name><surname>Zhang</surname> &#x000a0;<given-names>S</given-names></string-name>, <string-name><surname>Lytal</surname> &#x000a0;<given-names>N</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>scDoc: correcting drop-out events in single-cell RNA-seq data</article-title>. <source><italic toggle="yes">Bioinformatics</italic></source> &#x000a0;<year>2020</year>;<volume>36</volume>:<fpage>4233</fpage>&#x02013;<lpage>9</lpage>. <pub-id pub-id-type="doi">10.1093/bioinformatics/btaa283</pub-id><pub-id pub-id-type="pmid">32365169</pub-id>
+</mixed-citation></ref><ref id="ref16"><label>16</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Prabhakaran</surname> &#x000a0;<given-names>S</given-names></string-name>, <string-name><surname>Rey</surname> &#x000a0;<given-names>M</given-names></string-name>, <string-name><surname>Zagordi</surname> &#x000a0;<given-names>O</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>HIV haplotype inference using a propagating Dirichlet process mixture model</article-title>. <source><italic toggle="yes">IEEE/ACM Trans Comput Biol Bioinform</italic></source> &#x000a0;<year>2013</year>;<volume>11</volume>:<fpage>182</fpage>&#x02013;<lpage>91</lpage>. <pub-id pub-id-type="doi">10.1109/TCBB.2013.145</pub-id></mixed-citation></ref><ref id="ref17"><label>17</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Dempster</surname> &#x000a0;<given-names>AP</given-names></string-name>, <string-name><surname>Laird</surname> &#x000a0;<given-names>NM</given-names></string-name>, <string-name><surname>Rubin</surname> &#x000a0;<given-names>DB</given-names></string-name></person-group>. <article-title>Maximum likelihood from incomplete data via the EM algorithm</article-title>. <source><italic toggle="yes">J R Stat Soc B Methodol</italic></source> &#x000a0;<year>1977</year>;<volume>39</volume>:<fpage>1</fpage>&#x02013;<lpage>22</lpage>. <pub-id pub-id-type="doi">10.1111/j.2517-6161.1977.tb01600.x</pub-id></mixed-citation></ref><ref id="ref18"><label>18</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Teh</surname> &#x000a0;<given-names>YW</given-names></string-name>, <string-name><surname>Jordan</surname> &#x000a0;<given-names>MI</given-names></string-name>, <string-name><surname>Beal</surname> &#x000a0;<given-names>MJ</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Hierarchical Dirichlet processes</article-title>. <source><italic toggle="yes">J Am Stat Assoc</italic></source> &#x000a0;<year>2006</year>;<volume>101</volume>:<fpage>1566</fpage>&#x02013;<lpage>81</lpage>. <pub-id pub-id-type="doi">10.1198/016214506000000302</pub-id></mixed-citation></ref><ref id="ref19"><label>19</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Linderman</surname> &#x000a0;<given-names>GC</given-names></string-name>, <string-name><surname>Zhao</surname> &#x000a0;<given-names>J</given-names></string-name>, <string-name><surname>Roulis</surname> &#x000a0;<given-names>M</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Zero-preserving imputation of single-cell RNA-seq data</article-title>. <source><italic toggle="yes">Nat Commun</italic></source> &#x000a0;<year>2022</year>;<volume>13</volume>:<fpage>192</fpage>. <pub-id pub-id-type="doi">10.1038/s41467-021-27729-z</pub-id><pub-id pub-id-type="pmid">35017482</pub-id>
+</mixed-citation></ref><ref id="ref20"><label>20</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Mongia</surname> &#x000a0;<given-names>A</given-names></string-name>, <string-name><surname>Sengupta</surname> &#x000a0;<given-names>D</given-names></string-name>, <string-name><surname>Majumdar</surname> &#x000a0;<given-names>A</given-names></string-name></person-group>. <article-title>McImpute: matrix completion based imputation for single cell RNA-seq data</article-title>. <source>Front Genet</source> 2019;<volume>10</volume>:9.</mixed-citation></ref><ref id="ref21"><label>21</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Chen</surname> &#x000a0;<given-names>C</given-names></string-name>, <string-name><surname>Wu</surname> &#x000a0;<given-names>C</given-names></string-name>, <string-name><surname>Wu</surname> &#x000a0;<given-names>L</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>scRMD: imputation for single cell RNA-seq data via robust matrix decomposition</article-title>. <source><italic toggle="yes">Bioinformatics</italic></source> &#x000a0;<year>2020</year>;<volume>36</volume>:<fpage>3156</fpage>&#x02013;<lpage>61</lpage>. <pub-id pub-id-type="doi">10.1093/bioinformatics/btaa139</pub-id><pub-id pub-id-type="pmid">32119079</pub-id>
+</mixed-citation></ref><ref id="ref22"><label>22</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Zhang</surname> &#x000a0;<given-names>L</given-names></string-name>, <string-name><surname>Zhang</surname> &#x000a0;<given-names>S</given-names></string-name></person-group>. <article-title>Imputing single-cell RNA-seq data by considering cell heterogeneity and prior expression of dropouts</article-title>. <source><italic toggle="yes">J Mol Cell Biol</italic></source> &#x000a0;<year>2020</year>;<volume>13</volume>:<fpage>29</fpage>&#x02013;<lpage>40</lpage>. <pub-id pub-id-type="doi">10.1093/jmcb/mjaa052</pub-id></mixed-citation></ref><ref id="ref23"><label>23</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Yinlei</surname> &#x000a0;<given-names>H</given-names></string-name>, <string-name><surname>Li</surname> &#x000a0;<given-names>B</given-names></string-name>, <string-name><surname>Zhang</surname> &#x000a0;<given-names>W</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Wedge: imputation of gene expression values from single-cell RNA-seq datasets using biased matrix decomposition</article-title>. <source><italic toggle="yes">Brief Bioinform</italic></source> &#x000a0;<year>2021</year>;<volume>22</volume>:<fpage>bbab085</fpage>, <fpage>04</fpage>.<pub-id pub-id-type="pmid">33834202</pub-id>
+</mixed-citation></ref><ref id="ref24"><label>24</label><mixed-citation publication-type="other">
+<person-group person-group-type="author">
+<string-name>
+<surname>Shuhang</surname> &#x000a0;<given-names>Gu</given-names></string-name>, <string-name><given-names>Lei</given-names> &#x000a0;<surname>Zhang</surname></string-name>, <string-name><given-names>Wangmeng</given-names> &#x000a0;<surname>Zuo</surname></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Weighted nuclear norm minimization with application to image denoising</article-title>. In: <source>Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)</source>; 2014 p. <fpage>2862</fpage><lpage>&#x02013;2869</lpage>.</mixed-citation></ref><ref id="ref25"><label>25</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Eraslan</surname> &#x000a0;<given-names>G</given-names></string-name>, <string-name><surname>Simon</surname> &#x000a0;<given-names>L</given-names></string-name>, <string-name><surname>Mircea</surname> &#x000a0;<given-names>M</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Single-cell RNA-seq denoising using a deep count autoencoder</article-title>. <source><italic toggle="yes">Nat Commun</italic></source> &#x000a0;<year>2019</year>;<volume>10</volume>:<fpage>390</fpage>. <pub-id pub-id-type="doi">10.1038/s41467-018-07931-2</pub-id><pub-id pub-id-type="pmid">30674886</pub-id>
+</mixed-citation></ref><ref id="ref26"><label>26</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Arisdakessian</surname> &#x000a0;<given-names>C</given-names></string-name>, <string-name><surname>Poirion</surname> &#x000a0;<given-names>O</given-names></string-name>, <string-name><surname>Yunits</surname> &#x000a0;<given-names>B</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>DeepImpute: an accurate, fast, and scalable deep neural network method to impute single-cell RNA-seq data</article-title>. <source><italic toggle="yes">Genome Biol</italic></source> &#x000a0;<year>2019</year>;<volume>20</volume>:<fpage>211</fpage>. <pub-id pub-id-type="doi">10.1186/s13059-019-1837-6</pub-id><pub-id pub-id-type="pmid">31627739</pub-id>
+</mixed-citation></ref><ref id="ref27"><label>27</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Lopez</surname> &#x000a0;<given-names>R</given-names></string-name>, <string-name><surname>Regier</surname> &#x000a0;<given-names>J</given-names></string-name>, <string-name><surname>Cole</surname> &#x000a0;<given-names>MB</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Deep generative modeling for single-cell transcriptomics</article-title>. <source><italic toggle="yes">Nat Methods</italic></source> &#x000a0;<year>2018</year>;<volume>15</volume>:<fpage>1053</fpage>&#x02013;<lpage>8</lpage>. <pub-id pub-id-type="doi">10.1038/s41592-018-0229-2</pub-id><pub-id pub-id-type="pmid">30504886</pub-id>
+</mixed-citation></ref><ref id="ref28"><label>28</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Wang</surname> &#x000a0;<given-names>J</given-names></string-name>, <string-name><surname>Ma</surname> &#x000a0;<given-names>A</given-names></string-name>, <string-name><surname>Chang</surname> &#x000a0;<given-names>Y</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>ScGNN is a novel graph neural network framework for single-cell RNA-seq analyses</article-title>. <source><italic toggle="yes">Nat Commun</italic></source> &#x000a0;<year>2021</year>;<volume>12</volume>:<fpage>1882</fpage>. <pub-id pub-id-type="doi">10.1038/s41467-021-22197-x</pub-id><pub-id pub-id-type="pmid">33767197</pub-id>
+</mixed-citation></ref><ref id="ref29"><label>29</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Deng</surname> &#x000a0;<given-names>Y</given-names></string-name>, <string-name><surname>Bao</surname> &#x000a0;<given-names>F</given-names></string-name>, <string-name><surname>Qionghai Dai</surname> &#x000a0;<given-names>W</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Scalable analysis of cell-type composition from single-cell transcriptomics using deep recurrent learning</article-title>. <source><italic toggle="yes">Nat Methods</italic></source> &#x000a0;<year>2019</year>;<volume>16</volume>:<fpage>311</fpage>&#x02013;<lpage>4</lpage>. <pub-id pub-id-type="doi">10.1038/s41592-019-0353-7</pub-id><pub-id pub-id-type="pmid">30886411</pub-id>
+</mixed-citation></ref><ref id="ref30"><label>30</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Scarselli</surname> &#x000a0;<given-names>F</given-names></string-name>, <string-name><surname>Marco Gori</surname> &#x000a0;<given-names>A</given-names></string-name>, <string-name><surname>Tsoi</surname> &#x000a0;<given-names>C</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>The graph neural network model</article-title>. <source><italic toggle="yes">IEEE Trans Neural Netw</italic></source> &#x000a0;<year>2009</year>;<volume>20</volume>:<fpage>61</fpage>&#x02013;<lpage>80</lpage>. <pub-id pub-id-type="doi">10.1109/TNN.2008.2005605</pub-id><pub-id pub-id-type="pmid">19068426</pub-id>
+</mixed-citation></ref><ref id="ref31"><label>31</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Hubert</surname> &#x000a0;<given-names>L</given-names></string-name>, <string-name><surname>Arabie</surname> &#x000a0;<given-names>P</given-names></string-name></person-group>. <article-title>Comparing partitions</article-title>. <source><italic toggle="yes">J Classif</italic></source> &#x000a0;<year>1985</year>;<volume>2</volume>:<fpage>193</fpage>&#x02013;<lpage>218</lpage>. <pub-id pub-id-type="doi">10.1007/BF01908075</pub-id></mixed-citation></ref><ref id="ref32"><label>32</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Strehl</surname> &#x000a0;<given-names>A</given-names></string-name>, <string-name><surname>Ghosh</surname> &#x000a0;<given-names>J</given-names></string-name></person-group>. <article-title>Cluster ensembles &#x02013; a knowledge reuse framework for combining multiple partitions</article-title>. <source><italic toggle="yes">J Mach Learn Res</italic></source> &#x000a0;<year>2002</year>;<volume>3</volume>:<fpage>583</fpage>&#x02013;<lpage>617</lpage>.</mixed-citation></ref><ref id="ref33"><label>33</label><mixed-citation publication-type="book">
+<person-group person-group-type="author">
+<string-name>
+<surname>McInnes</surname> &#x000a0;<given-names>L</given-names></string-name>, <string-name><surname>Healy</surname> &#x000a0;<given-names>J</given-names></string-name>, <string-name><surname>Melville</surname> &#x000a0;<given-names>J</given-names></string-name></person-group>. <article-title>UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction</article-title>, arXiv:1802.03426, <year>2020</year>.</mixed-citation></ref><ref id="ref34"><label>34</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Dumitrascu</surname> &#x000a0;<given-names>B</given-names></string-name>, <string-name><surname>Villar</surname> &#x000a0;<given-names>S</given-names></string-name>, <string-name><surname>Mixon</surname> &#x000a0;<given-names>DG</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Optimal marker gene selection for cell type discrimination in single cell analyses</article-title>. <source><italic toggle="yes">Nat Commun</italic></source> &#x000a0;<year>2021</year>;<volume>12</volume>:<fpage>1186</fpage>. <pub-id pub-id-type="doi">10.1038/s41467-021-21453-4</pub-id><pub-id pub-id-type="pmid">33608535</pub-id>
+</mixed-citation></ref><ref id="ref35"><label>35</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Van den Berge</surname> &#x000a0;<given-names>K</given-names></string-name>, <string-name><surname>Perraudeau</surname> &#x000a0;<given-names>F</given-names></string-name>, <string-name><surname>Soneson</surname> &#x000a0;<given-names>C</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Observation weights unlock bulk RNA-seq tools for zero inflation and single-cell applications</article-title>. <source><italic toggle="yes">Genome Biol</italic></source> &#x000a0;<year>2018</year>;<volume>19</volume>:<fpage>24</fpage>. <pub-id pub-id-type="doi">10.1186/s13059-018-1406-4</pub-id><pub-id pub-id-type="pmid">29478411</pub-id>
+</mixed-citation></ref><ref id="ref36"><label>36</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Singhal</surname> &#x000a0;<given-names>A</given-names></string-name>, <string-name><surname>Google</surname> &#x000a0;<given-names>I</given-names></string-name></person-group>. <article-title>Modern information retrieval: a brief overview. <italic toggle="yes">IEEE data</italic></article-title>. <source><italic toggle="yes">Eng Bull</italic></source> &#x000a0;<year>2001</year>;<volume>24</volume>:<fpage>01</fpage>.</mixed-citation></ref><ref id="ref37"><label>37</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Kushwah</surname> &#x000a0;<given-names>JS</given-names></string-name>, <string-name><surname>Kumar</surname> &#x000a0;<given-names>A</given-names></string-name>, <string-name><surname>Patel</surname> &#x000a0;<given-names>S</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Comparative study of regressor and classifier with decision tree using modern tools</article-title>. <source><italic toggle="yes">Mater Today Proc</italic></source> &#x000a0;<year>2022</year>. <comment>First International Conference on Design and Materials</comment>;<volume>56</volume>:<fpage>3571</fpage>&#x02013;<lpage>6</lpage>. <pub-id pub-id-type="doi">10.1016/j.matpr.2021.11.635</pub-id></mixed-citation></ref><ref id="ref38"><label>38</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Pedregosa</surname> &#x000a0;<given-names>F</given-names></string-name>, <string-name><surname>Varoquaux</surname> &#x000a0;<given-names>G</given-names></string-name>, <string-name><surname>Gramfort</surname> &#x000a0;<given-names>A</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Scikit-learn: machine learning in python</article-title>. <source><italic toggle="yes">J Mach Learn Res</italic></source> &#x000a0;<year>2011</year>;<volume>12</volume>:<fpage>2825</fpage>&#x02013;<lpage>30</lpage>.</mixed-citation></ref><ref id="ref39"><label>39</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Yip</surname> &#x000a0;<given-names>SH</given-names></string-name>, <string-name><surname>Wang</surname> &#x000a0;<given-names>P</given-names></string-name>, <string-name><surname>Kocher</surname> &#x000a0;<given-names>J-PA</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Linnorm: improved statistical analysis for single cell RNA-seq expression data</article-title>. <source><italic toggle="yes">Nucleic Acids Res</italic></source> &#x000a0;<year>2017</year>;<volume>45</volume>:<fpage>e179</fpage>&#x02013;<lpage>9</lpage>. <pub-id pub-id-type="doi">10.1093/nar/gkx828</pub-id><pub-id pub-id-type="pmid">28981748</pub-id>
+</mixed-citation></ref><ref id="ref40"><label>40</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Hao</surname> &#x000a0;<given-names>Y</given-names></string-name>, <string-name><surname>Stuart</surname> &#x000a0;<given-names>T</given-names></string-name>, <string-name><surname>Kowalski</surname> &#x000a0;<given-names>MH</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Dictionary learning for integrative, multimodal and scalable single-cell analysis</article-title>. <source><italic toggle="yes">Nat Biotechnol</italic></source> &#x000a0;<year>2024</year>;<volume>42</volume>:<fpage>293</fpage>&#x02013;<lpage>304</lpage>. <pub-id pub-id-type="doi">10.1038/s41587-023-01767-y</pub-id><pub-id pub-id-type="pmid">37231261</pub-id>
+</mixed-citation></ref><ref id="ref41"><label>41</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Zappia</surname> &#x000a0;<given-names>L</given-names></string-name>, <string-name><surname>Phipson</surname> &#x000a0;<given-names>B</given-names></string-name>, <string-name><surname>Oshlack</surname> &#x000a0;<given-names>A</given-names></string-name></person-group>. <article-title>Splatter: simulation of single-cell RNA sequencing data</article-title>. <source><italic toggle="yes">Genome Biol</italic></source> &#x000a0;<year>2017</year>;<volume>18</volume>:<fpage>1</fpage>&#x02013;<lpage>15</lpage>.<pub-id pub-id-type="pmid">28077169</pub-id>
+</mixed-citation></ref><ref id="ref42"><label>42</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Chung</surname> &#x000a0;<given-names>M</given-names></string-name>, <string-name><surname>Bruno</surname> &#x000a0;<given-names>VM</given-names></string-name>, <string-name><surname>Rasko</surname> &#x000a0;<given-names>DA</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Best practices on the differential expression analysis of multi-species RNA-seq</article-title>. <source><italic toggle="yes">Genome Biol</italic></source> &#x000a0;<year>2021</year>;<volume>22</volume>:121. <pub-id pub-id-type="doi">10.1186/s13059-021-02337-8</pub-id></mixed-citation></ref><ref id="ref43"><label>43</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Traag</surname> &#x000a0;<given-names>VA</given-names></string-name>, <string-name><surname>Waltman</surname> &#x000a0;<given-names>L</given-names></string-name>, <string-name><surname>van Eck</surname> &#x000a0;<given-names>NJ</given-names></string-name></person-group>. <article-title>From Louvain to Leiden: guaranteeing well-connected communities</article-title>. <source><italic toggle="yes">Sci Rep</italic></source> &#x000a0;<year>2019</year>;<volume>9</volume>:<fpage>5233</fpage>. <pub-id pub-id-type="doi">10.1038/s41598-019-41695-z</pub-id><pub-id pub-id-type="pmid">30914743</pub-id>
+</mixed-citation></ref><ref id="ref44"><label>44</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Torre</surname> &#x000a0;<given-names>E</given-names></string-name>, <string-name><surname>Dueck</surname> &#x000a0;<given-names>H</given-names></string-name>, <string-name><surname>Shaffer</surname> &#x000a0;<given-names>S</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Rare cell detection by single-cell RNA sequencing as guided by single-molecule RNA fish</article-title>. <source><italic toggle="yes">Cell Systems</italic></source> &#x000a0;<year>2018</year>;<volume>6</volume>:<fpage>171</fpage>&#x02013;<lpage>179.e5</lpage>. <pub-id pub-id-type="doi">10.1016/j.cels.2018.01.014</pub-id><pub-id pub-id-type="pmid">29454938</pub-id>
+</mixed-citation></ref><ref id="ref45"><label>45</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Petegrosso</surname> &#x000a0;<given-names>R</given-names></string-name>, <string-name><surname>Li</surname> &#x000a0;<given-names>Z</given-names></string-name>, <string-name><surname>Kuang</surname> &#x000a0;<given-names>R</given-names></string-name></person-group>. <article-title>Machine learning and statistical methods for clustering single-cell RNA-sequencing data</article-title>. <source><italic toggle="yes">Brief Bioinform</italic></source> &#x000a0;<year>2020</year>;<volume>21</volume>:<fpage>1209</fpage>&#x02013;<lpage>23</lpage>. <pub-id pub-id-type="doi">10.1093/bib/bbz063</pub-id><pub-id pub-id-type="pmid">31243426</pub-id>
+</mixed-citation></ref><ref id="ref46"><label>46</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Yan</surname> &#x000a0;<given-names>L</given-names></string-name>, <string-name><surname>Yang</surname> &#x000a0;<given-names>M</given-names></string-name>, <string-name><surname>Guo</surname> &#x000a0;<given-names>H</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Single-cell RNA-seq profiling of human preimplantation embryos and embryonic stem cells</article-title>. <source><italic toggle="yes">Nat Struct Mol Biol</italic></source> &#x000a0;<year>2013</year>;<volume>20</volume>:<fpage>1131</fpage>&#x02013;<lpage>9</lpage>. <pub-id pub-id-type="doi">10.1038/nsmb.2660</pub-id><pub-id pub-id-type="pmid">23934149</pub-id>
+</mixed-citation></ref><ref id="ref47"><label>47</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Ting</surname> &#x000a0;<given-names>DT</given-names></string-name>, <string-name><surname>Wittner</surname> &#x000a0;<given-names>BS</given-names></string-name>, <string-name><surname>Ligorio</surname> &#x000a0;<given-names>M</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Single-cell RNA sequencing identifies extracellular matrix gene expression by pancreatic circulating tumor cells</article-title>. <source><italic toggle="yes">Cell Rep</italic></source> &#x000a0;<year>2014</year>;<volume>8</volume>:<fpage>1905</fpage>&#x02013;<lpage>18</lpage>. <pub-id pub-id-type="doi">10.1016/j.celrep.2014.08.029</pub-id><pub-id pub-id-type="pmid">25242334</pub-id>
+</mixed-citation></ref><ref id="ref48"><label>48</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Goolam</surname> &#x000a0;<given-names>M</given-names></string-name>, <string-name><surname>Scialdone</surname> &#x000a0;<given-names>A</given-names></string-name>, <string-name><surname>Graham</surname> &#x000a0;<given-names>SJL</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Heterogeneity in Oct4 and Sox2 targets biases cell fate in 4-cell mouse embryos</article-title>. <source><italic toggle="yes">Cell</italic></source> &#x000a0;<year>2016</year>;<volume>165</volume>:<fpage>61</fpage>&#x02013;<lpage>74</lpage>. <pub-id pub-id-type="doi">10.1016/j.cell.2016.01.047</pub-id><pub-id pub-id-type="pmid">27015307</pub-id>
+</mixed-citation></ref><ref id="ref49"><label>49</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Pollen</surname> &#x000a0;<given-names>AA</given-names></string-name>, <string-name><surname>Nowakowski</surname> &#x000a0;<given-names>TJ</given-names></string-name>, <string-name><surname>Shuga</surname> &#x000a0;<given-names>J</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Low-coverage single-cell mRNA sequencing reveals cellular heterogeneity and activated signaling pathways in developing cerebral cortex</article-title>. <source><italic toggle="yes">Nat Biotechnol</italic></source> &#x000a0;<year>2014</year>;<volume>32</volume>:<fpage>1053</fpage>&#x02013;<lpage>8</lpage>. <pub-id pub-id-type="doi">10.1038/nbt.2967</pub-id><pub-id pub-id-type="pmid">25086649</pub-id>
+</mixed-citation></ref><ref id="ref50"><label>50</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Darmanis</surname> &#x000a0;<given-names>S</given-names></string-name>, <string-name><surname>Sloan</surname> &#x000a0;<given-names>SA</given-names></string-name>, <string-name><surname>Zhang</surname> &#x000a0;<given-names>Y</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>A survey of human brain transcriptome diversity at the single cell level</article-title>. <source><italic toggle="yes">Proc Natl Acad Sci USA</italic></source> &#x000a0;<year>2015</year>;<volume>112</volume>:<fpage>7285</fpage>&#x02013;<lpage>90</lpage>.<pub-id pub-id-type="pmid">26060301</pub-id>
+</mixed-citation></ref><ref id="ref51"><label>51</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Tirosh</surname> &#x000a0;<given-names>I</given-names></string-name>, <string-name><surname>Izar</surname> &#x000a0;<given-names>B</given-names></string-name>, <string-name><surname>Prakadan</surname> &#x000a0;<given-names>SM</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Dissecting the multicellular ecosystem of metastatic melanoma by single-cell RNA-seq</article-title>. <source><italic toggle="yes">Science</italic></source> &#x000a0;<year>2016</year>;<volume>352</volume>:<fpage>189</fpage>&#x02013;<lpage>96</lpage>. <pub-id pub-id-type="doi">10.1126/science.aad0501</pub-id><pub-id pub-id-type="pmid">27124452</pub-id>
+</mixed-citation></ref><ref id="ref52"><label>52</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Zheng</surname> &#x000a0;<given-names>GXY</given-names></string-name>, <string-name><surname>Terry</surname> &#x000a0;<given-names>JM</given-names></string-name>, <string-name><surname>Belgrader</surname> &#x000a0;<given-names>P</given-names></string-name> &#x000a0;<etal>et&#x000a0;al.</etal></person-group> &#x000a0;<article-title>Massively parallel digital transcriptional profiling of single cells</article-title>. <source><italic toggle="yes">Nat Commun</italic></source> &#x000a0;<year>2017</year>;<volume>8</volume>:<fpage>14049</fpage>.<pub-id pub-id-type="pmid">28091601</pub-id>
+</mixed-citation></ref><ref id="ref53"><label>53</label><mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<string-name>
+<surname>Mayer</surname> &#x000a0;<given-names>DG</given-names></string-name>, <string-name><surname>Butler</surname> &#x000a0;<given-names>DG</given-names></string-name></person-group>. <article-title>Statistical validation</article-title>. <source><italic toggle="yes">Ecol Model</italic></source> &#x000a0;<year>1993</year>. <comment>Theoretical Modelling Aspects</comment>;<volume>68</volume>:<fpage>21</fpage>&#x02013;<lpage>32</lpage>. <pub-id pub-id-type="doi">10.1016/0304-3800(93)90105-2</pub-id></mixed-citation></ref><ref id="ref54"><label>54</label><mixed-citation publication-type="book">
+<person-group person-group-type="author">
+<string-name>
+<surname>Haynes</surname> &#x000a0;<given-names>W</given-names></string-name>
+</person-group>. <source>Wilcoxon Rank Sum Test</source>. In: Dubitzky W, Wolkenhauer O, Cho KH, Yokota H (eds.), <source>Encyclopedia of Systems Biology</source>. New York, NY: Springer; 2013:2354&#x02013;2355. <pub-id pub-id-type="doi">10.1007/978-1-4419-9863-7_1185</pub-id>.</mixed-citation></ref></ref-list></back></article>

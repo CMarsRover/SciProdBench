@@ -11,8 +11,8 @@ PROJECT_ROOT = SCRIPT_DIR.parent.parent
 
 # 2. 拼接出绝对路径作为默认值
 DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "mineru_config.yaml"
-DEFAULT_INPUT = PROJECT_ROOT / "data" / "01_raw_pdfs"
-DEFAULT_OUTPUT = PROJECT_ROOT / "data" / "02_parsed_docs"
+DEFAULT_INPUT = PROJECT_ROOT / "data" / "paper_filter"
+DEFAULT_OUTPUT = PROJECT_ROOT / "data" / "paper_filter_parsed_docs"
 
 
 def main():
