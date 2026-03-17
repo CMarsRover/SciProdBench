@@ -14,17 +14,22 @@
 ```
 DeepResearch-Data-Synthesis/
 
-├── configs/                    # 全局与模块配置文件 (包含 MinerU Token 等)
-├── data/                       # 数据总线 (模块间交互枢纽)
-│   ├── 01_raw_pdfs/            # 原始文献 PDF
-│   ├── 02_parsed_docs/         # Parser 模块输出的结构化 JSON 与图片
-│   ├── 03_knowledge_graphs/    # Graph 模块提取的推理路径图谱
-│   └── 04_trajectories/        # 最终合成的 QA 对与 Agent 轨迹
-├── src/                        # 核心引擎源码
-│   ├── 01_parser/       # 离线数据解析与结构化清洗
-│   ├── 02_graph/        # 科学引用图谱与推理过程抽取
-│   ├── 03_qa_gen/       # 基于推理链的逆向科学问题生成
-│   └── 04_agent_env/    # 轨迹合成与工具调用错误注入
+├── PaperDownload/              # 论文批量抓取模块
+│   ├── configs/                # 下载配置 (时间范围、过滤条件等)
+│   ├── src/00_downloader/      # BioRxiv API 客户端与 PDF 下载器
+│   └── data/00_metadata/       # 抓取的元数据索引与下载报告
+├── MinerUParser/               # MinerU 解析模块
+│   ├── configs/                # 全局与模块配置文件 (包含 MinerU Token 等)
+│   ├── data/                   # 数据总线 (模块间交互枢纽)
+│   │   ├── 01_raw_pdfs/        # 原始文献 PDF (← PaperDownload 输出)
+│   │   ├── 02_parsed_docs/     # Parser 模块输出的结构化 JSON 与图片
+│   │   ├── 03_knowledge_graphs/# Graph 模块提取的推理路径图谱
+│   │   └── 04_trajectories/    # 最终合成的 QA 对与 Agent 轨迹
+│   └── src/                    # 核心引擎源码
+│       ├── 01_parser/          # 离线数据解析与结构化清洗
+│       ├── 02_graph/           # 科学引用图谱与推理过程抽取
+│       ├── 03_qa_gen/          # 基于推理链的逆向科学问题生成
+│       └── 04_agent_env/       # 轨迹合成与工具调用错误注入
 ├── benchmarks/                 # DeepResearch Bench / DRACO 格式化适配器
 └── README.md
 ```
@@ -35,11 +40,32 @@ DeepResearch-Data-Synthesis/
 克隆仓库并安装依赖：
 
 ```Bash
-git clone https://github.com/YourUsername/DeepResearch-Data-Synthesis.gitcd DeepResearch-Data-Synthesis
-
+git clone https://github.com/YourUsername/DeepResearch-Data-Synthesis.git
+cd DeepResearch-Data-Synthesis
 pip install -r requirements.txt
+pip install -r PaperDownload/requirements.txt
 ```
-2. 配置 MinerU 解析服务
+
+2. 运行 Module 00: BioRxiv 论文抓取
+
+在 `PaperDownload/configs/download_config.yaml` 中配置目标时间范围和过滤条件，然后执行：
+
+```Bash
+cd PaperDownload/src/00_downloader
+python run_downloader.py
+```
+
+也可通过命令行参数覆盖配置：
+
+```Bash
+python run_downloader.py --from_date 2025-01-01 --to_date 2025-01-31
+python run_downloader.py --category neuroscience --keyword "single cell"
+python run_downloader.py --no_pdf   # 仅抓取元数据
+```
+
+下载的 PDF 将自动存入 `MinerUParser/data/01_raw_pdfs/`，可直接衔接后续解析流程。
+
+3. 配置 MinerU 解析服务
 
 在 configs/mineru_config.yaml 中配置你的 MinerU API Token：
 
@@ -52,7 +78,7 @@ mineru:
     enable_formula: true
     enable_table: true
 ```
-3. 运行 Module 01: 文献解析与结构化
+4. 运行 Module 01: 文献解析与结构化
 
 将待解析的科学论文 PDF 放入 data/01_raw_pdfs/ 目录下，然后在终端执行：
 ```Bash
