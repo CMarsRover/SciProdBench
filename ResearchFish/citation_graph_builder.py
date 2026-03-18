@@ -20,6 +20,8 @@ from pathlib import Path
 from typing import Optional, Callable
 import requests
 import xml.etree.ElementTree as ET
+import concurrent.futures
+import threading
 
 # ─────────────────────────────────────────────
 # Data model
@@ -1018,13 +1020,20 @@ def build_citation_graph(
     refs_skipped_unknown_year = 0
     refs_rate_limited = 0
 
-    for i, raw_ref in enumerate(refs_to_process):
+    lock = threading.Lock()
+
+    def process_ref(i, raw_ref):
+        nonlocal doi_backfilled, refs_rate_limited
+        nonlocal abstract_backfilled, refs_skipped_by_min_year, refs_skipped_unknown_year
+        
         ref_num, ref_title = parse_reference_title(raw_ref)
         if not ref_title:
-            log(f"      [{i+1}/{len(refs_to_process)}] skip (no title parsed): {raw_ref[:60]}")
-            continue
+            with lock:
+                log(f"      [{i+1}/{len(refs_to_process)}] skip (no title parsed): {raw_ref[:60]}")
+            return None
 
-        log(f"      [{i+1}/{len(refs_to_process)}] searching: {ref_title[:60]}")
+        with lock:
+            log(f"      [{i+1}/{len(refs_to_process)}] searching: {ref_title[:60]}")
 
         raw = None
         s2_status = "skipped"
@@ -1036,39 +1045,41 @@ def build_citation_graph(
             if inline_doi:
                 raw = s2_get_by_doi(inline_doi, api_key)
                 if raw:
-                    log(f"        → S2 via DOI:{inline_doi}")
+                    with lock:
+                        log(f"        → [{i+1}] S2 via DOI:{inline_doi}")
                     s2_status = "ok"
 
             if not raw:
                 raw, s2_status = s2_search(ref_title, api_key)
 
-        if not raw:
-            if skip_s2:
-                log("        → S2 skipped")
-            elif s2_status == "rate_limited":
-                refs_rate_limited += 1
-                log(f"        → S2 rate limited (not a real 'not found')")
+        with lock:
+            if not raw:
+                if skip_s2:
+                    log(f"        → [{i+1}] S2 skipped")
+                elif s2_status == "rate_limited":
+                    refs_rate_limited += 1
+                    log(f"        → [{i+1}] S2 rate limited (not a real 'not found')")
+                else:
+                    log(f"        → [{i+1}] not found on S2")
+                p = Paper(
+                    paper_id=f"local_ref_{ref_num}",
+                    doi=None,
+                    title=ref_title,
+                    year=None,
+                    venue=None,
+                    url=None,
+                    authors=[],
+                    abstract=None,
+                    tldr=None,
+                    fields_of_study=[],
+                    embedding=None,
+                    citation_count=0,
+                    influential_citation_count=0,
+                    open_access_pdf_url=None,
+                )
             else:
-                log(f"        → not found on S2")
-            p = Paper(
-                paper_id=f"local_ref_{ref_num}",
-                doi=None,
-                title=ref_title,
-                year=None,
-                venue=None,
-                url=None,
-                authors=[],
-                abstract=None,
-                tldr=None,
-                fields_of_study=[],
-                embedding=None,
-                citation_count=0,
-                influential_citation_count=0,
-                open_access_pdf_url=None,
-            )
-        else:
-            p = parse_s2_paper(raw)
-            log(f"        → {p.paper_id} | {p.title[:50]}")
+                p = parse_s2_paper(raw)
+                log(f"        → [{i+1}] {p.paper_id} | {p.title[:50]}")
 
         # fast path: if DOI appears in raw string, prefer this deterministic extraction
         if not p.doi:
@@ -1077,9 +1088,10 @@ def build_citation_graph(
                 p.doi = raw_doi
                 p.doi_backfill_source = "raw"
                 p.doi_backfill_confidence = 1.0
-                doi_backfilled += 1
-                doi_backfill_dist["raw"] += 1
-                log(f"        → DOI backfilled by raw regex: {p.doi}")
+                with lock:
+                    doi_backfilled += 1
+                    doi_backfill_dist["raw"] += 1
+                    log(f"        → [{i+1}] DOI backfilled by raw regex: {p.doi}")
 
         # callback chain: Crossref -> OpenAlex -> LLM
         if enable_doi_backfill and not p.doi:
@@ -1096,10 +1108,11 @@ def build_citation_graph(
                 p.doi = doi
                 p.doi_backfill_source = source
                 p.doi_backfill_confidence = conf
-                doi_backfilled += 1
-                if source in doi_backfill_dist:
-                    doi_backfill_dist[source] += 1
-                log(f"        → DOI backfilled by {source}: {doi}")
+                with lock:
+                    doi_backfilled += 1
+                    if source in doi_backfill_dist:
+                        doi_backfill_dist[source] += 1
+                    log(f"        → [{i+1}] DOI backfilled by {source}: {doi}")
 
         # abstract callback chain: OpenAlex -> Crossref -> LLM
         if enable_abstract_backfill and not p.abstract:
@@ -1118,28 +1131,32 @@ def build_citation_graph(
                 p.abstract = abstract
                 p.abstract_backfill_source = source
                 p.abstract_backfill_confidence = conf
-                abstract_backfilled += 1
-                if source in abstract_backfill_dist:
-                    abstract_backfill_dist[source] += 1
-                log(f"        → Abstract backfilled by {source}")
+                with lock:
+                    abstract_backfilled += 1
+                    if source in abstract_backfill_dist:
+                        abstract_backfill_dist[source] += 1
+                    log(f"        → [{i+1}] Abstract backfilled by {source}")
 
         # fallback year extraction from raw reference text
         if p.year is None:
             inferred_year = extract_year_from_text(raw_ref)
             if inferred_year is not None:
                 p.year = inferred_year
-                log(f"        → Year inferred from raw ref: {p.year}")
+                with lock:
+                    log(f"        → [{i+1}] Year inferred from raw ref: {p.year}")
 
         # year filter: keep only papers >= min_year
         if min_year is not None:
             if p.year is None:
-                refs_skipped_unknown_year += 1
-                log(f"        → skipped by year filter (unknown year, min_year={min_year})")
-                continue
+                with lock:
+                    refs_skipped_unknown_year += 1
+                    log(f"        → [{i+1}] skipped by year filter (unknown year, min_year={min_year})")
+                return None
             if p.year < min_year:
-                refs_skipped_by_min_year += 1
-                log(f"        → skipped by year filter ({p.year} < {min_year})")
-                continue
+                with lock:
+                    refs_skipped_by_min_year += 1
+                    log(f"        → [{i+1}] skipped by year filter ({p.year} < {min_year})")
+                return None
 
         # attach citation context from anchor body
         contexts = ctx_map.get(ref_num, [])
@@ -1148,11 +1165,22 @@ def build_citation_graph(
         if skip_embedding:
             p.embedding = None
 
-        ref_papers.append({
+        return {
             "ref_num": ref_num,
             "raw_text": raw_ref[:300],
             "paper": asdict(p),
-        })
+        }
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
+        futures = {executor.submit(process_ref, i, raw_ref): i for i, raw_ref in enumerate(refs_to_process)}
+        results = []
+        for future in concurrent.futures.as_completed(futures):
+            res = future.result()
+            if res:
+                results.append(res)
+    
+    results.sort(key=lambda x: x["ref_num"])
+    ref_papers.extend(results)
 
     # ── 4. assemble output ──
     log(f"[4/4] Assembling output...")
