@@ -1171,6 +1171,8 @@ def build_citation_graph(
             "paper": asdict(p),
         }
 
+    # ── 3.2 process references in parallel ──
+    log(f"[3.2/4] Processing {len(refs_to_process)} references in parallel...")
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
         futures = {executor.submit(process_ref, i, raw_ref): i for i, raw_ref in enumerate(refs_to_process)}
         results = []

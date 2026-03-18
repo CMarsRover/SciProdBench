@@ -24,6 +24,8 @@ from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Optional
 import requests
+import concurrent.futures
+import threading
 
 # ══════════════════════════════════════════════════════
 # Config
@@ -153,20 +155,37 @@ def parse_mineru(path):
 # Claude API helpers
 # ══════════════════════════════════════════════════════
 
-def _claude_raw(payload: dict, api_key: str) -> dict:
-    """Raw Claude API call, returns full response dict."""
-    r = requests.post(
-        CLAUDE_ENDPOINT,
-        headers={
-            "x-api-key":         api_key,
-            "anthropic-version": "2023-06-01",
-            "content-type":      "application/json",
-        },
-        json=payload,
-        timeout=60,
-    )
-    r.raise_for_status()
-    return r.json()
+def _claude_raw(payload: dict, api_key: str, retries: int = 6) -> dict:
+    """Raw Claude API call, returns full response dict with retry logic."""
+    for attempt in range(retries):
+        try:
+            r = requests.post(
+                CLAUDE_ENDPOINT,
+                headers={
+                    "x-api-key":         api_key,
+                    "anthropic-version": "2023-06-01",
+                    "content-type":      "application/json",
+                },
+                json=payload,
+                timeout=60,
+            )
+            r.raise_for_status()
+            return r.json()
+        except requests.exceptions.HTTPError as e:
+            if e.response.status_code == 429:
+                backoff = 5 * (attempt + 1)
+                print(f"    [claude 429] Rate limit hit, backing off for {backoff}s...", file=sys.stderr)
+                time.sleep(backoff)
+            else:
+                if attempt == retries - 1:
+                    raise
+                time.sleep(2)
+        except requests.exceptions.RequestException as e:
+            if attempt == retries - 1:
+                raise
+            print(f"    [claude network error] {e}, retrying...", file=sys.stderr)
+            time.sleep(3)
+    raise RuntimeError("Claude API failed after max retries")
 
 def _claude(system: str, user: str, api_key: str, max_tokens: int = 600) -> str:
     """Simple text-only Claude call."""
@@ -582,10 +601,14 @@ def build_graph(
     # ── 3. references ────────────────────────────────
     start_idx = max(0, start_ref_num - 1)
     selected_refs = doc["raw_refs"][start_idx:start_idx + max_refs]
-    log(f"\n[3-5/5] Processing refs from #{start_ref_num}, up to {len(selected_refs)} items...")
+    log(f"\n[3-5/5] Processing refs from #{start_ref_num}, up to {len(selected_refs)} items in parallel...")
     refs_out = []
-    for i, raw_ref in enumerate(selected_refs):
-        log(f"\n  [{i+1:3d}/{len(selected_refs)}] {raw_ref[:70]}")
+    
+    log_lock = threading.Lock()
+
+    def process_ref(i, raw_ref):
+        with log_lock:
+            log(f"\n  [{i+1:3d}/{len(selected_refs)}] {raw_ref[:70]}")
 
         # 3a. Claude: extract fields
         fields    = claude_extract_ref(raw_ref, claude_key)
@@ -615,19 +638,22 @@ def build_graph(
             p.doi = p.doi or prefilled.get("doi")
             if prefilled.get("title") and len(ref_title) < 15:
                 p.title = prefilled["title"]
-            log(f"       prefilled → abstract loaded from JSON")
+            with log_lock:
+                log(f"       [{i+1}] prefilled → abstract loaded from JSON")
 
         # 3b. S2 enrichment
         if not skip_s2:
             raw_s2 = s2_search(ref_title, s2_key)
             if raw_s2:
                 p = s2_enrich(p, raw_s2)
-                log(f"       S2  → {p.paper_id} | abstract: {'✓' if p.abstract else '✗'}")
+                with log_lock:
+                    log(f"       [{i+1}] S2  → {p.paper_id} | abstract: {'✓' if p.abstract else '✗'}")
             time.sleep(0.4)
 
         # 3c. Claude web search: fetch abstract only if still missing
         if not p.abstract:
-            log(f"       search → fetching abstract via Claude web search...")
+            with log_lock:
+                log(f"       [{i+1}] search → fetching abstract via Claude web search...")
             result = claude_fetch_abstract(
                 title   = p.title,
                 authors = ", ".join(a["name"] for a in p.authors[:3]),
@@ -639,16 +665,20 @@ def build_graph(
             if result.get("found") and result.get("abstract"):
                 p.abstract        = result["abstract"]
                 p.abstract_source = "claude_search"
-                log(f"       search → abstract found ({len(p.abstract)} chars)")
+                with log_lock:
+                    log(f"       [{i+1}] search → abstract found ({len(p.abstract)} chars)")
             else:
-                log(f"       search → abstract not found")
+                with log_lock:
+                    log(f"       [{i+1}] search → abstract not found")
         else:
-            log(f"       abstract: already available ({p.abstract_source or 'existing'})")
+            with log_lock:
+                log(f"       [{i+1}] abstract: already available ({p.abstract_source or 'existing'})")
 
         # 3d. Claude: classify citation type
         contexts = doc["context_map"].get(ref_num, [])
 
-        log(f"       classify → contexts: {len(contexts)}, abstract: {'✓' if p.abstract else '✗'}")
+        with log_lock:
+            log(f"       [{i+1}] classify → contexts: {len(contexts)}, abstract: {'✓' if p.abstract else '✗'}")
 
         clf = claude_classify(
             anchor_abs = doc["abstract"] or "",
@@ -669,17 +699,27 @@ def build_graph(
             reasoning=p.citation_type_reasoning,
         )
 
-        log(f"       → {p.citation_type} (conf={p.citation_type_confidence:.2f})")
-        log(f"         {(p.citation_type_reasoning or '')[:100]}")
+        with log_lock:
+            log(f"       [{i+1}] → {p.citation_type} (conf={p.citation_type_confidence:.2f})")
+            log(f"         [{i+1}] {(p.citation_type_reasoning or '')[:100]}")
 
         if skip_embedding: p.embedding = None
 
-        refs_out.append({
+        time.sleep(0.3)
+        return {
             "ref_num":  ref_num,
             "raw_text": raw_ref[:300],
             "paper":    asdict(p),
-        })
-        time.sleep(0.3)
+        }
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
+        futures = {executor.submit(process_ref, i, raw_ref): i for i, raw_ref in enumerate(selected_refs)}
+        for future in concurrent.futures.as_completed(futures):
+            res = future.result()
+            if res:
+                refs_out.append(res)
+                
+    refs_out.sort(key=lambda x: x["ref_num"])
 
     # ── assemble output ──────────────────────────────
     if skip_embedding: anchor.embedding = None
