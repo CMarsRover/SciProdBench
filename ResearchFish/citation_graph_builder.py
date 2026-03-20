@@ -143,8 +143,8 @@ def parse_mineru_json(path: str) -> dict:
                 for li in content.get("list_items", []):
                     txt = extract_text_from_content(li.get("item_content", []))
                     txt = txt.strip()
-                    # only keep entries that start with a number (actual refs)
-                    if txt and re.match(r"^\d+[\.\)]?\s", txt):
+                    # Accept if it starts with a number OR is long enough to be a real reference (filters out tiny misclassified fragments)
+                    if txt and (re.match(r"^\[?\s*\d+\s*\]?[\.\)]?\s*", txt) or len(txt) > 20):
                         raw_references.append(txt)
 
     return {
@@ -180,20 +180,22 @@ def _parse_ref_range(s: str) -> list:
 # Step 2: parse raw reference strings → titles
 # ─────────────────────────────────────────────
 
-def parse_reference_title(raw: str) -> tuple[int, str]:
+def parse_reference_title(raw: str, default_ref_num: int = 0) -> tuple[int, str]:
     """
     Extract (ref_number, title) from a raw reference string.
-    Handles common citation styles.
-    Returns (0, "") if parsing fails.
+    Handles common citation styles including standard numbered and APA.
+    Returns (ref_number, "") if parsing fails.
     """
     raw = raw.strip()
 
     # get ref number
-    m = re.match(r"^(\d+)[\.\)]\s*", raw)
+    m = re.match(r"^\[?\s*(\d+)\s*\]?[\.\)]?\s*", raw)
     if not m:
-        return 0, ""
-    ref_num = int(m.group(1))
-    rest = raw[m.end():]
+        ref_num = default_ref_num
+        rest = raw
+    else:
+        ref_num = int(m.group(1))
+        rest = raw[m.end():]
 
     # try to extract title
     # Strategy 1: title is often between author list and journal/year
@@ -954,6 +956,7 @@ def build_citation_graph(
     llm_api_key: str = "",
     llm_base_url: str = "http://35.220.164.252:3888/v1/messages",
     verbose: bool = True,
+    workers: int = 10,
 ) -> dict:
     """
     Full pipeline: MinerU JSON → structured citation graph.
@@ -1026,7 +1029,7 @@ def build_citation_graph(
         nonlocal doi_backfilled, refs_rate_limited
         nonlocal abstract_backfilled, refs_skipped_by_min_year, refs_skipped_unknown_year
         
-        ref_num, ref_title = parse_reference_title(raw_ref)
+        ref_num, ref_title = parse_reference_title(raw_ref, default_ref_num=i+1)
         if not ref_title:
             with lock:
                 log(f"      [{i+1}/{len(refs_to_process)}] skip (no title parsed): {raw_ref[:60]}")
@@ -1172,8 +1175,8 @@ def build_citation_graph(
         }
 
     # ── 3.2 process references in parallel ──
-    log(f"[3.2/4] Processing {len(refs_to_process)} references in parallel...")
-    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as executor:
+    log(f"[3.2/4] Processing {len(refs_to_process)} references in parallel with {workers} workers...")
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
         futures = {executor.submit(process_ref, i, raw_ref): i for i, raw_ref in enumerate(refs_to_process)}
         results = []
         for future in concurrent.futures.as_completed(futures):
@@ -1257,6 +1260,8 @@ def main():
                         help="LLM API key for llm DOI callback")
     parser.add_argument("--llm-base-url", default="http://35.220.164.252:3888/v1/messages",
                         help="LLM endpoint for llm DOI callback")
+    parser.add_argument("--workers", type=int, default=10,
+                        help="Number of concurrent workers for reference processing (default: 10)")
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args()
 
@@ -1279,6 +1284,7 @@ def main():
         llm_api_key=args.llm_key,
         llm_base_url=args.llm_base_url,
         verbose=not args.quiet,
+        workers=args.workers,
     )
 
     with open(out_path, "w", encoding="utf-8") as f:

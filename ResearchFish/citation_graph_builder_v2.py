@@ -130,7 +130,7 @@ def parse_mineru(path):
             elif t == "list" and c.get("list_type") == "reference_list":
                 for li in c.get("list_items", []):
                     s = _txt(li.get("item_content", []))
-                    if s and re.match(r"^\d+[\.\)]?\s", s):
+                    if s and (re.match(r"^\[?\s*\d+\s*\]?[\.\)]?\s*", s) or len(s) > 20):
                         raw_refs.append(s.strip())
 
     # build context_map: each ref_num → list of unique context sentences
@@ -561,6 +561,8 @@ def build_graph(
     skip_embedding:  bool  = False,
     ref_abstracts_json: Optional[str] = None,
     verbose:         bool  = True,
+    workers:         int   = 5,
+    skip_search:     bool  = False,
 ) -> dict:
 
     def log(msg):
@@ -613,7 +615,7 @@ def build_graph(
         # 3a. Claude: extract fields
         fields    = claude_extract_ref(raw_ref, claude_key)
         ref_title = fields.get("title") or raw_ref[:100]
-        m        = re.match(r"^(\d+)", raw_ref)
+        m        = re.match(r"^\[?\s*(\d+)\s*\]?[\.\)]?\s*", raw_ref)
         ref_num  = int(m.group(1)) if m else (i + 1)
 
         p = Paper(
@@ -651,7 +653,7 @@ def build_graph(
             time.sleep(0.4)
 
         # 3c. Claude web search: fetch abstract only if still missing
-        if not p.abstract:
+        if not p.abstract and not skip_search:
             with log_lock:
                 log(f"       [{i+1}] search → fetching abstract via Claude web search...")
             result = claude_fetch_abstract(
@@ -670,6 +672,9 @@ def build_graph(
             else:
                 with log_lock:
                     log(f"       [{i+1}] search → abstract not found")
+        elif not p.abstract and skip_search:
+            with log_lock:
+                log(f"       [{i+1}] search → skipped (--skip-search)")
         else:
             with log_lock:
                 log(f"       [{i+1}] abstract: already available ({p.abstract_source or 'existing'})")
@@ -712,7 +717,7 @@ def build_graph(
             "paper":    asdict(p),
         }
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as executor:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
         futures = {executor.submit(process_ref, i, raw_ref): i for i, raw_ref in enumerate(selected_refs)}
         for future in concurrent.futures.as_completed(futures):
             res = future.result()
@@ -767,6 +772,10 @@ def main():
     ap.add_argument("--skip-embedding", action="store_true")
     ap.add_argument("--ref-abstracts-json", default=None,
                     help="Path to existing citation graph JSON with prefilled ref abstracts")
+    ap.add_argument("--workers",        type=int, default=5,
+                    help="Number of concurrent workers for reference processing (default: 5)")
+    ap.add_argument("--skip-search",    action="store_true",
+                    help="Skip Claude web search for missing abstracts")
     ap.add_argument("--quiet",          action="store_true")
     args = ap.parse_args()
 
@@ -786,6 +795,8 @@ def main():
         skip_embedding = args.skip_embedding,
         ref_abstracts_json = args.ref_abstracts_json,
         verbose        = not args.quiet,
+        workers        = args.workers,
+        skip_search    = args.skip_search,
     )
 
     with open(out, "w", encoding="utf-8") as f:
