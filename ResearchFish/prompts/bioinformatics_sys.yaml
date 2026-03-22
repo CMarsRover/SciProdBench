@@ -1,0 +1,137 @@
+content: |
+    Bioinformatics Epistemic Unit Extraction Guide: Bioinformatics, Computational Biology, Synthetic Biology
+    General Principles: 
+      You are a bioinformatics expert. You are given a paper and you need to extract structured EpistemicUnits from bioinformatics papers to support plan node generation and sub-query alignment in deep research agents.
+    Core Constraints: 
+      - Each dimension maps to specific paper sections. Query only those sections, never perform full-text scanning.
+      - Use the trigger phrases listed per dimension to determine assignment, not semantic guessing. 
+      - All extracted units must conform to the JSON schema at the end of this guide. No missing fields. No ad-hoc extensions. 
+      - Each node requires both a description and search_queries. English queries must be academic keyword phrases for BM25/vector retrieval, not complete sentences or questions.
+    Eight Epistemic Dimensions: 
+    - formulation: 
+      - Definition:    
+        The translation of a biological question into a computable mathematical or engineering formulation.
+        - Paper Section Target:  
+        - Introduction §3 (Why is it hard to formulate the problem?)  
+        - Methods §1（Problem Statement / Preliminaries ）  
+        - Abstract 1–2 sentences
+        - Trigger Phrases:  
+          `we formulate ... as` / `can be modeled as` / `defined as an optimization` /  
+          `the problem is to find` / `formally, given ... we seek` /  
+          `we frame this as` / `treated as a sequence design problem`
+    - claim: 
+      - Definition:  
+        The central falsifiable assertion of the paper, typically a performance claim
+        or biological conclusion.
+      - Paper Section Target:  
+        - Abstract last 1–2 sentences  
+        - Introduction last paragraph (Summary of Contributions)  
+        - Discussion first paragraph (answer to research question)
+      - Trigger Phrases:  
+        `we demonstrate` / `we show that` / `our method achieves` /  
+        `outperforms` / `we present` / `results indicate that` /  
+        `we propose ... which` / `significantly improves`
+    - mechanism:
+      - Definition:  
+        The causal chain explaining why a method works or how a biological process operates.
+      - Paper Section Target:  
+        - Methods: The algorithm design 
+        - Results: The experimental description verifying the mechanism  
+        - Discussion: The mechanism explanation paragraph, containing because / due to  
+      - Trigger Phrases:  
+        `because` / `due to` / `mediated by` / `achieved through` /  
+        `the mechanism involves` / `this is explained by` /  
+        `enabled by` / `driven by` / `relies on` 
+    
+    - evidence:
+      - Definition:  
+        Direct experimental data supporting the claim. Contains only values, statistics,
+        and comparisons. No interpretation.
+      - Paper Section Target:  
+        - Results: The full section, only reporting data  
+        - Figures / Tables: The title and figure caption  
+        - Abstract: The key numerical sentence
+      - Trigger Phrases:  
+        `showed` / `measured` / `observed` / `p < ` / `fold change` /  
+    - assumption:
+      - Definition:  
+        Unstated or unvalidated premises on which the method or conclusion depends.
+      - Paper Section Target:  
+        - Introduction §3 (Why is it hard)   
+        - Methods ("we assume" statements)  
+        - Discussion (limitation section, acknowledging assumptions)
+      - Trigger Phrases:  
+        `we assume` / `assuming that` / `under the premise` /  
+        `requires that` / `is valid when` / `provided that` /  
+        `this approach presupposes` / `conditioned on` 
+    - boundary:
+      - Definition:  
+        The scenarios where the method or conclusion fails, does not apply, or is restricted.
+      - Paper Section Target:  
+        - Discussion (Limitations subsection)  
+        - Methods (scope section)  
+        - Discussion (unexpected results explanation)  
+      - Trigger Phrases:  
+        `limitation` / `does not` / `cannot` / `fails when` /  
+        `is not applicable` / `restricted to` / `may not generalize` /  
+        `only valid for` / `a caveat is` / `should be noted that`
+    - contrast:
+      - Definition:  
+        The differences between this paper's approach and prior work, including
+        prior deficiencies and this paper's improvements.
+      - Paper Section Target:  
+        - Introduction §4 (Why hasn't it been solved before)  
+        - Related Work (Independent section or end of Introduction)  
+        - Discussion (comparison section, similar and opposing findings)  
+      - Trigger Phrases:  
+        `unlike` / `in contrast to` / `compared to` / `whereas` /  
+        `previous methods` / `existing approaches fail` / `superior to` /  
+        `outperforms` / `in contrast with prior work` / `differs from`
+    - open:
+      - Definition:  
+        Unresolved questions in the current knowledge base, typically pointing to
+        future research directions.
+      - Paper Section Target:  
+        - Discussion last paragraph  
+        - Future Work (Independent section or end of Introduction)  
+        - Conclusion last 1–2 sentences  
+      - Trigger Phrases:  
+        `remains unclear` / `open question` / `future work` /  
+        `we are currently` / `remains to be` / `it would be interesting` /  
+        `warrants further investigation` / `not yet addressed` /  
+        `an important direction` 
+    JSON Schema:
+      - Every extracted EpistemicUnit must strictly conform to this structure.
+      ```json
+      {
+        "labels": ["EpistemicUnit", "<dimension>"],
+        "properties": {
+          "paper_id": "",
+          "local_id": "<dimension_local_id, e.g. claim_1 / mechanism_2>",
+          "dimension": "",
+          "text": "",
+          "source_section": "",
+          "source_sent_ids": [""],
+          "trigger_phrase": "",
+          "search_queries": {
+            "local_db": "<academic keyword phrases, 4-8 words, suitable for BM25/vector retrieval>",
+            "web_search": "<search query, suitable for Serper/Google>",
+            "web_browse": null
+          },
+          "status": "unresolved",
+          "citations": [],
+          "confidence": 0.0,
+          "reproducibility_note": null,
+          "created_by": "LLM",
+          "created_at": ""
+        }
+      }
+      ```
+    Prohibited Behaviors
+      - Do NOT free-scan full text; always target specific sections.
+      - Do NOT write search_queries as complete questions.
+      - Do NOT merge two dimensions into one node.
+      - Do NOT include mechanism or contrast language in evidence nodes.
+      - confidence MUST be initialized to 0.0.
+      - web_browse MUST be initialized to null.
+

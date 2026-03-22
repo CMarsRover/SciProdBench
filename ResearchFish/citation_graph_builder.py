@@ -14,6 +14,7 @@ import re
 import time
 import argparse
 import sys
+import hashlib
 from html import unescape
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
@@ -300,6 +301,69 @@ PAPER_FIELDS = ",".join([
 ])
 
 
+class S2Cache:
+    """
+    Disk-backed JSON cache for S2 API responses.
+    Keyed by DOI or normalized title to avoid redundant network calls.
+    """
+    def __init__(self, cache_dir: str = ".s2_cache"):
+        self._dir = Path(cache_dir)
+        self._dir.mkdir(parents=True, exist_ok=True)
+        self._index_path = self._dir / "_index.json"
+        self._index: dict[str, str] = {}
+        if self._index_path.exists():
+            try:
+                self._index = json.loads(self._index_path.read_text("utf-8"))
+            except Exception:
+                self._index = {}
+
+    @staticmethod
+    def _key(text: str) -> str:
+        return hashlib.sha256(text.strip().lower().encode("utf-8")).hexdigest()[:24]
+
+    def get(self, lookup: str) -> Optional[dict]:
+        k = self._key(lookup)
+        if k not in self._index:
+            return None
+        fp = self._dir / self._index[k]
+        if not fp.exists():
+            return None
+        try:
+            return json.loads(fp.read_text("utf-8"))
+        except Exception:
+            return None
+
+    def put(self, lookup: str, data: dict):
+        k = self._key(lookup)
+        fname = f"{k}.json"
+        (self._dir / fname).write_text(json.dumps(data, ensure_ascii=False), "utf-8")
+        self._index[k] = fname
+        self._save_index()
+
+    def put_negative(self, lookup: str):
+        """Cache a 'not found' to avoid re-querying."""
+        k = self._key(lookup)
+        fname = f"{k}.json"
+        (self._dir / fname).write_text(json.dumps({"__not_found__": True}), "utf-8")
+        self._index[k] = fname
+        self._save_index()
+
+    def _save_index(self):
+        self._index_path.write_text(json.dumps(self._index, ensure_ascii=False), "utf-8")
+
+    @property
+    def size(self) -> int:
+        return len(self._index)
+
+
+_s2_cache = S2Cache()
+
+
+def set_s2_cache_dir(cache_dir: str):
+    global _s2_cache
+    _s2_cache = S2Cache(cache_dir)
+
+
 class S2RateLimiter:
     """Adaptive rate limiter that slows down on 429 and speeds up on success."""
     def __init__(self, base_delay: float = 1.2):
@@ -341,6 +405,9 @@ def _s2_request_with_retry(url: str, params: dict, api_key: str = "",
     Make a GET request to S2 with adaptive rate limiting and exponential backoff.
     Returns (response, status) where status is 'ok' | 'rate_limited' | 'not_found' | 'error'.
     """
+    # Bypass local proxy for S2 API to avoid SSL interception issues
+    no_proxy = {"http": None, "https": None}
+
     for attempt in range(retries):
         _s2_limiter.wait()
         try:
@@ -349,6 +416,7 @@ def _s2_request_with_retry(url: str, params: dict, api_key: str = "",
                 params=params,
                 headers=s2_headers(api_key),
                 timeout=timeout,
+                proxies=no_proxy,
             )
             if resp.status_code == 200:
                 _s2_limiter.on_success()
@@ -421,6 +489,70 @@ def s2_get_paper(paper_id: str, api_key: str = "") -> Optional[dict]:
     if resp and status == "ok":
         return resp.json()
     return None
+
+
+def s2_batch_by_ids(
+    ids: list[str],
+    api_key: str = "",
+    batch_size: int = 200,
+    log_fn: Callable = lambda m: None,
+) -> dict[str, dict]:
+    """
+    Batch-fetch papers from S2 using POST /paper/batch.
+    `ids` can be DOI:xxx, PMID:xxx, S2 paper IDs, etc.
+    Returns {id_string: raw_paper_dict}.
+    """
+    no_proxy = {"http": None, "https": None}
+    results: dict[str, dict] = {}
+
+    for start in range(0, len(ids), batch_size):
+        chunk = ids[start : start + batch_size]
+        _s2_limiter.wait()
+        try:
+            resp = requests.post(
+                f"{S2_BASE}/paper/batch",
+                params={"fields": PAPER_FIELDS},
+                json={"ids": chunk},
+                headers=s2_headers(api_key),
+                timeout=30,
+                proxies=no_proxy,
+            )
+            if resp.status_code == 200:
+                _s2_limiter.on_success()
+                data = resp.json()
+                for paper_id, paper_data in zip(chunk, data):
+                    if paper_data is not None:
+                        results[paper_id] = paper_data
+                log_fn(f"      [batch] fetched {len([d for d in data if d])} / {len(chunk)} papers")
+            elif resp.status_code == 429:
+                _s2_limiter.on_rate_limit()
+                log_fn(f"      [batch] rate limited, waiting...")
+                time.sleep(30)
+                # retry this chunk once
+                _s2_limiter.wait()
+                resp2 = requests.post(
+                    f"{S2_BASE}/paper/batch",
+                    params={"fields": PAPER_FIELDS},
+                    json={"ids": chunk},
+                    headers=s2_headers(api_key),
+                    timeout=30,
+                    proxies=no_proxy,
+                )
+                if resp2.status_code == 200:
+                    _s2_limiter.on_success()
+                    data = resp2.json()
+                    for paper_id, paper_data in zip(chunk, data):
+                        if paper_data is not None:
+                            results[paper_id] = paper_data
+                    log_fn(f"      [batch retry] fetched {len([d for d in data if d])} / {len(chunk)} papers")
+                else:
+                    log_fn(f"      [batch retry] failed with {resp2.status_code}")
+            else:
+                log_fn(f"      [batch] HTTP {resp.status_code}")
+        except Exception as e:
+            log_fn(f"      [batch error] {e}")
+
+    return results
 
 
 def _title_sim(a: str, b: str) -> float:
@@ -773,6 +905,166 @@ def abstract_from_pubmed(
         return None, 0.0
 
 
+# ─────────────────────────────────────────────
+# PubMed similar articles (ELink)
+# ─────────────────────────────────────────────
+
+def _pubmed_search_pmid(
+    doi: str, title: str, api_key: str = ""
+) -> Optional[str]:
+    """Resolve a DOI or title to a PMID via ESearch."""
+    base = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+    params: dict = {"db": "pubmed", "retmode": "json", "retmax": 1, "sort": "relevance"}
+    if api_key:
+        params["api_key"] = api_key
+
+    terms = []
+    if doi:
+        terms.append(f"{normalize_doi(doi)}[AID]")
+    if title:
+        terms.append(f"{title}[Title]")
+
+    for term in terms:
+        try:
+            resp = requests.get(
+                f"{base}/esearch.fcgi",
+                params={**params, "term": term},
+                timeout=15,
+            )
+            if resp.status_code != 200:
+                continue
+            ids = ((resp.json() or {}).get("esearchresult") or {}).get("idlist") or []
+            if ids:
+                return ids[0]
+        except Exception:
+            continue
+    return None
+
+
+def pubmed_similar_articles(
+    doi: str = "",
+    title: str = "",
+    pmid: str = "",
+    api_key: str = "",
+    max_results: int = 10,
+) -> list[dict]:
+    """
+    Use PubMed ELink (neighbor_score) to find similar articles.
+    Provide at least one of doi/title/pmid.
+    Returns list of dicts: [{pmid, title, year, doi, abstract}, ...]
+    """
+    base = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+
+    if not pmid:
+        pmid = _pubmed_search_pmid(doi, title, api_key) or ""
+    if not pmid:
+        return []
+
+    try:
+        link_params: dict = {
+            "dbfrom": "pubmed",
+            "db": "pubmed",
+            "id": pmid,
+            "cmd": "neighbor_score",
+            "retmode": "json",
+        }
+        if api_key:
+            link_params["api_key"] = api_key
+
+        resp = requests.get(f"{base}/elink.fcgi", params=link_params, timeout=20)
+        if resp.status_code != 200:
+            return []
+
+        data = resp.json()
+        linksets = (data.get("linksets") or [{}])[0].get("linksetdbs") or []
+
+        scored_ids = []
+        for ls in linksets:
+            if ls.get("linkname") == "pubmed_pubmed":
+                for link in (ls.get("links") or []):
+                    scored_ids.append((link.get("id", ""), int(link.get("score", 0))))
+                break
+
+        scored_ids.sort(key=lambda x: x[1], reverse=True)
+        top_ids = [sid for sid, _ in scored_ids[:max_results] if sid != pmid]
+
+        if not top_ids:
+            return []
+
+        # batch fetch metadata via efetch
+        fetch_params: dict = {
+            "db": "pubmed",
+            "id": ",".join(top_ids),
+            "retmode": "xml",
+        }
+        if api_key:
+            fetch_params["api_key"] = api_key
+
+        f_resp = requests.get(f"{base}/efetch.fcgi", params=fetch_params, timeout=20)
+        if f_resp.status_code != 200:
+            return []
+
+        root = ET.fromstring(f_resp.text)
+        results = []
+        for article in root.findall(".//PubmedArticle"):
+            med = article.find(".//MedlineCitation")
+            art = med.find(".//Article") if med is not None else None
+            if art is None:
+                continue
+
+            a_pmid = ""
+            pmid_el = med.find("PMID") if med is not None else None
+            if pmid_el is not None:
+                a_pmid = (pmid_el.text or "").strip()
+
+            a_title = ""
+            t_el = art.find("ArticleTitle")
+            if t_el is not None:
+                a_title = "".join(t_el.itertext()).strip()
+
+            a_year = None
+            date_el = art.find(".//PubDate/Year")
+            if date_el is not None and date_el.text:
+                try:
+                    a_year = int(date_el.text)
+                except ValueError:
+                    pass
+
+            a_doi = None
+            for eid in (art.findall(".//ELocationID") or []):
+                if eid.attrib.get("EIdType") == "doi":
+                    a_doi = normalize_doi(eid.text or "")
+                    break
+            if not a_doi:
+                aid_list = article.find(".//PubmedData/ArticleIdList")
+                if aid_list is not None:
+                    for aid in aid_list.findall("ArticleId"):
+                        if aid.attrib.get("IdType") == "doi":
+                            a_doi = normalize_doi(aid.text or "")
+                            break
+
+            abs_nodes = art.findall(".//Abstract/AbstractText")
+            abs_parts = []
+            for node in abs_nodes:
+                label = (node.attrib.get("Label") or "").strip()
+                txt = "".join(node.itertext()).strip()
+                if txt:
+                    abs_parts.append(f"{label}: {txt}" if label else txt)
+            a_abstract = clean_abstract_text(" ".join(abs_parts)) if abs_parts else None
+
+            results.append({
+                "pmid": a_pmid,
+                "title": a_title,
+                "year": a_year,
+                "doi": a_doi,
+                "abstract": a_abstract,
+            })
+
+        return results
+    except Exception:
+        return []
+
+
 def abstract_from_crossref(
     doi: str,
     ref_title: str,
@@ -955,6 +1247,8 @@ def build_citation_graph(
     openalex_mailto: str = "",
     llm_api_key: str = "",
     llm_base_url: str = "http://35.220.164.252:3888/v1/messages",
+    enable_pubmed_similar: bool = False,
+    pubmed_similar_max: int = 15,
     verbose: bool = True,
     workers: int = 10,
 ) -> dict:
@@ -1024,9 +1318,25 @@ def build_citation_graph(
     refs_rate_limited = 0
 
     lock = threading.Lock()
+    # ── 3a. pre-extract DOIs and batch-fetch via S2 Batch API ──
+    batch_results: dict[str, dict] = {}
+    if not skip_s2:
+        doi_ids = []
+        for raw_ref in refs_to_process:
+            d = extract_doi_from_text(raw_ref)
+            if d:
+                doi_ids.append(f"DOI:{d}")
+        if doi_ids:
+            log(f"      [batch pre-fetch] {len(doi_ids)} DOIs extracted, batch-fetching...")
+            batch_results = s2_batch_by_ids(doi_ids, api_key, log_fn=log)
+            for bid, bdata in batch_results.items():
+                _s2_cache.put(bid, bdata)
+            log(f"      [batch pre-fetch] got {len(batch_results)} / {len(doi_ids)} papers")
+
+    cache_hits = 0
 
     def process_ref(i, raw_ref):
-        nonlocal doi_backfilled, refs_rate_limited
+        nonlocal doi_backfilled, refs_rate_limited, cache_hits
         nonlocal abstract_backfilled, refs_skipped_by_min_year, refs_skipped_unknown_year
         
         ref_num, ref_title = parse_reference_title(raw_ref, default_ref_num=i+1)
@@ -1042,18 +1352,53 @@ def build_citation_graph(
         s2_status = "skipped"
 
         if not skip_s2:
-            # Strategy: try DOI-based lookup first (faster, higher rate limit),
-            # then fall back to title search
             inline_doi = extract_doi_from_text(raw_ref)
-            if inline_doi:
+
+            # 1) check cache (DOI or title)
+            cache_key = f"DOI:{inline_doi}" if inline_doi else ref_title
+            cached = _s2_cache.get(cache_key)
+            if cached is not None:
+                if cached.get("__not_found__"):
+                    s2_status = "not_found"
+                    log(f"        → cache hit (not_found)")
+                else:
+                    raw = cached
+                    s2_status = "ok"
+                    cache_hits += 1
+                    log(f"        → cache hit")
+
+            # 2) check batch pre-fetch results
+            if not raw and s2_status != "not_found" and inline_doi:
+                bid = f"DOI:{inline_doi}"
+                if bid in batch_results:
+                    raw = batch_results[bid]
+                    s2_status = "ok"
+                    log(f"        → batch pre-fetch hit: DOI:{inline_doi}")
+
+            # 3) individual DOI lookup
+            if not raw and s2_status != "not_found" and inline_doi:
                 raw = s2_get_by_doi(inline_doi, api_key)
                 if raw:
                     with lock:
                         log(f"        → [{i+1}] S2 via DOI:{inline_doi}")
                     s2_status = "ok"
+                    _s2_cache.put(f"DOI:{inline_doi}", raw)
 
-            if not raw:
-                raw, s2_status = s2_search(ref_title, api_key)
+            # 4) title search as last resort
+            if not raw and s2_status not in ("ok", "not_found"):
+                cached_title = _s2_cache.get(ref_title)
+                if cached_title is not None:
+                    if not cached_title.get("__not_found__"):
+                        raw = cached_title
+                        s2_status = "ok"
+                        cache_hits += 1
+                        log(f"        → cache hit (by title)")
+                else:
+                    raw, s2_status = s2_search(ref_title, api_key)
+                    if raw:
+                        _s2_cache.put(ref_title, raw)
+                    elif s2_status == "not_found":
+                        _s2_cache.put_negative(ref_title)
 
         with lock:
             if not raw:
@@ -1187,8 +1532,83 @@ def build_citation_graph(
     results.sort(key=lambda x: x["ref_num"])
     ref_papers.extend(results)
 
-    # ── 4. assemble output ──
-    log(f"[4/4] Assembling output...")
+    # ── 4. PubMed similar articles discovery ──
+    similar_papers: list[dict] = []
+    if enable_pubmed_similar:
+        log(f"[4/5] Discovering similar articles via PubMed ELink...")
+        anchor_doi = anchor_paper.doi or ""
+        anchor_title = anchor_paper.title or ""
+        sim_results = pubmed_similar_articles(
+            doi=anchor_doi,
+            title=anchor_title,
+            api_key=pubmed_api_key,
+            max_results=pubmed_similar_max,
+        )
+
+        existing_dois = {r["paper"].get("doi") for r in ref_papers if r["paper"].get("doi")}
+        existing_titles = {r["paper"].get("title", "").lower().strip() for r in ref_papers}
+        if anchor_doi:
+            existing_dois.add(normalize_doi(anchor_doi))
+
+        for sim in sim_results:
+            sim_doi = sim.get("doi") or ""
+            sim_title = (sim.get("title") or "").strip()
+            if sim_doi and normalize_doi(sim_doi) in existing_dois:
+                log(f"      [similar] skip (already in refs): {sim_title[:60]}")
+                continue
+            if sim_title.lower() in existing_titles:
+                log(f"      [similar] skip (title dup): {sim_title[:60]}")
+                continue
+            if min_year and sim.get("year") and sim["year"] < min_year:
+                log(f"      [similar] skip (year {sim['year']} < {min_year}): {sim_title[:60]}")
+                continue
+
+            s2_raw = None
+            if not skip_s2 and sim_doi:
+                cached = _s2_cache.get(f"DOI:{sim_doi}")
+                if cached and not cached.get("__not_found__"):
+                    s2_raw = cached
+                else:
+                    s2_raw = s2_get_by_doi(sim_doi, api_key)
+                    if s2_raw:
+                        _s2_cache.put(f"DOI:{sim_doi}", s2_raw)
+
+            if s2_raw:
+                p = parse_s2_paper(s2_raw)
+            else:
+                p = Paper(
+                    paper_id=f"pubmed_{sim.get('pmid', '')}",
+                    doi=sim_doi or None,
+                    title=sim_title,
+                    year=sim.get("year"),
+                    venue=None,
+                    url=f"https://pubmed.ncbi.nlm.nih.gov/{sim.get('pmid', '')}/",
+                    authors=[],
+                    abstract=sim.get("abstract"),
+                    tldr=None,
+                    fields_of_study=[],
+                    embedding=None,
+                    citation_count=0,
+                    influential_citation_count=0,
+                    open_access_pdf_url=None,
+                )
+
+            if skip_embedding:
+                p.embedding = None
+
+            similar_papers.append({
+                "pmid": sim.get("pmid", ""),
+                "paper": asdict(p),
+                "discovery_source": "pubmed_similar",
+            })
+            log(f"      [similar] added: {sim_title[:60]} ({sim.get('year', '?')})")
+
+        log(f"      [similar] total new papers discovered: {len(similar_papers)}")
+    else:
+        log(f"[4/5] PubMed similar articles: disabled (use --enable-pubmed-similar)")
+
+    # ── 5. assemble output ──
+    log(f"[5/5] Assembling output... (cache hits: {cache_hits}, cache size: {_s2_cache.size})")
 
     if skip_embedding:
         anchor_paper.embedding = None
@@ -1196,6 +1616,7 @@ def build_citation_graph(
     output = {
         "anchor": asdict(anchor_paper),
         "references": ref_papers,
+        "similar_papers": similar_papers,
         "meta": {
             "source_file": str(input_json),
             "total_refs_in_doc": len(parsed["raw_references"]),
@@ -1215,6 +1636,10 @@ def build_citation_graph(
             "abstract_backfilled_count": abstract_backfilled,
             "abstract_backfill_distribution": abstract_backfill_dist,
             "abstract_backfill_methods": list(abstract_backfill_methods),
+            "s2_cache_hits": cache_hits,
+            "s2_cache_size": _s2_cache.size,
+            "s2_batch_prefetched": len(batch_results),
+            "pubmed_similar_found": len(similar_papers),
         }
     }
 
@@ -1262,8 +1687,19 @@ def main():
                         help="LLM endpoint for llm DOI callback")
     parser.add_argument("--workers", type=int, default=10,
                         help="Number of concurrent workers for reference processing (default: 10)")
+    parser.add_argument("--enable-pubmed-similar", action="store_true",
+                        help="Discover similar articles via PubMed ELink (based on anchor paper)")
+    parser.add_argument("--pubmed-similar-max", type=int, default=15,
+                        help="Max similar articles to fetch from PubMed (default: 15)")
+    parser.add_argument("--cache-dir", default=".s2_cache",
+                        help="Directory for S2 API response cache (default: .s2_cache)")
+    parser.add_argument("--no-cache", action="store_true",
+                        help="Disable S2 disk cache")
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args()
+
+    if not args.no_cache:
+        set_s2_cache_dir(args.cache_dir)
 
     out_path = args.out or str(Path(args.input).with_suffix("")) + "_citation_graph.json"
 
@@ -1283,6 +1719,8 @@ def main():
         openalex_mailto=args.openalex_mailto,
         llm_api_key=args.llm_key,
         llm_base_url=args.llm_base_url,
+        enable_pubmed_similar=args.enable_pubmed_similar,
+        pubmed_similar_max=args.pubmed_similar_max,
         verbose=not args.quiet,
         workers=args.workers,
     )
@@ -1298,9 +1736,14 @@ def main():
           f"unknown year: {result['meta']['refs_skipped_unknown_year']})")
     print(f"  References: {result['meta']['refs_resolved']} resolved / "
           f"{result['meta']['total_refs_in_doc']} total")
+    if result['meta'].get('pubmed_similar_found', 0):
+        print(f"  PubMed similar: {result['meta']['pubmed_similar_found']} new papers discovered")
     if result['meta'].get('refs_rate_limited', 0):
         print(f"  ⚠ S2 rate limited: {result['meta']['refs_rate_limited']} refs "
               f"(consider --s2-key for higher limits)")
+    print(f"  S2 cache: {result['meta'].get('s2_cache_hits', 0)} hits, "
+          f"{result['meta'].get('s2_cache_size', 0)} total entries, "
+          f"{result['meta'].get('s2_batch_prefetched', 0)} batch-prefetched")
     print(f"  DOI: {result['meta']['doi_filled_total']} filled "
           f"({result['meta']['doi_backfilled_count']} backfilled)")
     print(f"  DOI backfill: {result['meta']['doi_backfill_distribution']}")
