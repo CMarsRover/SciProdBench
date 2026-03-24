@@ -9,7 +9,7 @@ from typing import Any
 
 from openai import OpenAI
 
-from extract_epistemic_units_gemini import Config, load_config
+from step03_extract_epistemic_units_gemini import Config, load_config
 
 SKILL_PROMPT_PATH = Path(__file__).parent / "prompts" / "Skill_gemini_fix.md"
 

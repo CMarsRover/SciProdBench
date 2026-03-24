@@ -17,12 +17,12 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
-from validate_epistemic_units_claude import (
+from step04_validate_epistemic_units_claude import (
     load_config,
     load_skill_prompt,
     validate_one,
 )
-from extract_epistemic_units_gemini import load_yaml
+from step03_extract_epistemic_units_gemini import load_yaml
 
 
 class ProgressTracker:

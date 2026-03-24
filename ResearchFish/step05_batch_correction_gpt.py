@@ -16,8 +16,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
-from decoupled_epistemic_review import fix_one, load_skill_prompt
-from extract_epistemic_units_gemini import load_config
+from step05_decoupled_epistemic_review import fix_one, load_skill_prompt
+from step03_extract_epistemic_units_gemini import load_config
 
 
 class ProgressTracker:

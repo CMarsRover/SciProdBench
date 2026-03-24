@@ -81,8 +81,8 @@ SYSTEM_PROMPT = """你是科学文献认识论对齐器。
 # ─────────────────────────────────────────
 
 def load_inputs(eu_path: str, graph_path: str):
-    eu_raw    = json.loads(Path(eu_path).read_text())
-    graph_raw = json.loads(Path(graph_path).read_text())
+    eu_raw    = json.loads(Path(eu_path).read_text(encoding="utf-8"))
+    graph_raw = json.loads(Path(graph_path).read_text(encoding="utf-8"))
     paper_id = eu_raw.get("paper_id") or Path(eu_path).stem.replace("_epistemic_units_corrected", "")
 
     eu_nodes = [
@@ -323,7 +323,7 @@ def main():
     done_ids = set()
     existing_results = []
     if args.resume and Path(args.resume).exists():
-        existing = json.loads(Path(args.resume).read_text())
+        existing = json.loads(Path(args.resume).read_text(encoding="utf-8"))
         existing_results = existing.get("alignments", [])
         done_ids = {a["ref_id"] for a in existing_results}
         print(f"Resuming: {len(done_ids)} refs already done, skipping...")
@@ -363,7 +363,8 @@ def main():
             "alignments":  all_results,
         }
         Path(args.output).write_text(
-            json.dumps(out, ensure_ascii=False, indent=2)
+            json.dumps(out, ensure_ascii=False, indent=2),
+            encoding="utf-8"
         )
 
         if bi < len(batches) - 1:
