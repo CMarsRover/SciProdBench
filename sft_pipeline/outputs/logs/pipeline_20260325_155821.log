@@ -1,0 +1,81 @@
+2026-03-25 15:58:21,879 [INFO] root: Logging to D:\science\github\Deep-Research-Analysis-Agent\sft_pipeline\outputs\logs\pipeline_20260325_155821.log
+2026-03-25 15:58:21,883 [INFO] __main__: 
+============================================================
+SFT Pipeline Starting
+  Mode:          single
+  Align root:    D:\science\github\Deep-Research-Analysis-Agent\output_align
+  Graph root:    D:\science\github\Deep-Research-Analysis-Agent\output_graphs
+  Output root:   D:\science\github\Deep-Research-Analysis-Agent\sft_pipeline\outputs
+  Rebuild noise: False
+  Random seed:   42
+============================================================
+2026-03-25 15:58:21,883 [INFO] __main__: === Stage 0: Building Noise Registry ===
+2026-03-25 15:58:21,884 [INFO] step01_noise_pool_builder: === Noise Pool Builder Start ===
+2026-03-25 15:58:21,922 [DEBUG] step01_noise_pool_builder: Skipping 2023.09.14.557461v2.full: missing align or EU file
+2026-03-25 15:58:21,948 [DEBUG] step01_noise_pool_builder: Skipping Bibliometric analysis of the global research trends of Klebsiella studies from 2000-2019: missing align or EU file
+2026-03-25 15:58:22,075 [DEBUG] step01_noise_pool_builder: Skipping PMC12889062: missing align or EU file
+2026-03-25 15:58:22,076 [DEBUG] step01_noise_pool_builder: Skipping PMC12889079: missing align or EU file
+2026-03-25 15:58:22,145 [INFO] step01_noise_pool_builder: Discovered 173 anchor file triples
+2026-03-25 15:58:22,169 [INFO] step01_noise_pool_builder: Loaded 5 anchors successfully
+2026-03-25 15:58:22,170 [INFO] step01_noise_pool_builder: Global paper index: 384 entries from 5 anchors
+2026-03-25 15:58:22,170 [INFO] step01_noise_pool_builder: Computing similarity for 10 anchor pairs...
+2026-03-25 15:58:22,173 [INFO] step01_noise_pool_builder: Similarity matrix built. LLM calls used: 0
+2026-03-25 15:58:22,173 [INFO] step01_noise_pool_builder: Building noise pool for: 10-year analysis of microbiological profiles and in vitro an...
+2026-03-25 15:58:22,174 [INFO] step01_noise_pool_builder: Building noise pool for: 10.1101_2020.05.04.075119...
+2026-03-25 15:58:22,175 [INFO] step01_noise_pool_builder: Building noise pool for: 10.1101_2020.07.13.189936...
+2026-03-25 15:58:22,176 [INFO] step01_noise_pool_builder: Building noise pool for: 10.1101_2020.08.28.271171_v2...
+2026-03-25 15:58:22,177 [INFO] step01_noise_pool_builder: Building noise pool for: 10.1101_2020.09.11.292474...
+2026-03-25 15:58:22,233 [INFO] step01_noise_pool_builder: Noise registry saved to D:\science\github\Deep-Research-Analysis-Agent\sft_pipeline\outputs\noise_registry.json
+2026-03-25 15:58:22,233 [INFO] __main__: Noise registry built: 5 anchors
+2026-03-25 15:58:22,268 [DEBUG] step01_noise_pool_builder: Skipping 2023.09.14.557461v2.full: missing align or EU file
+2026-03-25 15:58:22,291 [DEBUG] step01_noise_pool_builder: Skipping Bibliometric analysis of the global research trends of Klebsiella studies from 2000-2019: missing align or EU file
+2026-03-25 15:58:22,400 [DEBUG] step01_noise_pool_builder: Skipping PMC12889062: missing align or EU file
+2026-03-25 15:58:22,402 [DEBUG] step01_noise_pool_builder: Skipping PMC12889079: missing align or EU file
+2026-03-25 15:58:22,466 [INFO] step01_noise_pool_builder: Discovered 173 anchor file triples
+2026-03-25 15:58:22,466 [INFO] __main__: Single mode: processing 10-year analysis of microbiological profiles and in vitro antimicrobial suscepti
+2026-03-25 15:58:22,466 [INFO] __main__: Loading anchor: 10-year analysis of microbiological profiles and in vitro an...
+2026-03-25 15:58:22,469 [INFO] __main__: [10-year analysis of microbiological profiles and i] Stage 1: GT Trajectory
+2026-03-25 15:58:22,469 [INFO] step02_gt_trajectory_gen: Generating multi-round trajectory for: 10-year analysis of microbiological profiles and in vitro an...
+2026-03-25 15:58:22,470 [INFO] step02_gt_trajectory_gen:   Found cached multi-round trajectory, skipping.
+2026-03-25 15:58:22,471 [INFO] __main__: [10-year analysis of microbiological profiles and i] Stage 2: Sample Assembly
+2026-03-25 15:58:22,477 [INFO] __main__: [10-year analysis of microbiological profiles and i] Stage 3: Validation
+2026-03-25 15:58:22,478 [DEBUG] step04_quality_validator:   Running LLM quality check for full_coverage_10-year analysis of microbiological profiles a...
+2026-03-25 15:58:22,478 [DEBUG] httpx: load_ssl_context verify=True cert=None trust_env=True http2=False
+2026-03-25 15:58:22,481 [DEBUG] httpx: load_verify_locations cafile='C:\\Users\\LENOVO\\AppData\\Local\\Programs\\Python\\Python310\\lib\\site-packages\\certifi\\cacert.pem'
+2026-03-25 15:58:23,043 [DEBUG] openai._base_client: Request options: {'method': 'post', 'url': '/chat/completions', 'files': None, 'idempotency_key': 'stainless-python-retry-51f55f14-2d7a-4e90-b4ab-0bf91ab153b8', 'content': None, 'json_data': {'messages': [{'role': 'system', 'content': 'You are an SFT training data quality auditor.\nEvaluate the quality of a training sample and output pure JSON only — no markdown fences.'}, {'role': 'user', 'content': 'Evaluate the quality of the following SFT training sample (v2 multi-round format).\n\nSample type:       full_coverage\nResearch question: What are the microbiological profiles and antimicrobial susceptibility patterns of microbial keratitis isolates over a 10-year period in Kent, UK?\nTotal rounds:      3\n\nTurn 1 — Dimension Planning:\nI will approach this research question across 7 epistemic dimensions:\n\n**1. Contrast / Debate (22 references expected):** This dimension will examine the considerable variation in reported microbial keratitis incidence across different regions, particularly comparing UK data with international findings. The sub-question focuses on understanding why incidence rates vary so dramatically, ranging from 3.6 to 52.1 per 100,000 population within the UK alone. Note: competing or contradictory interpretations may be present.\n\n**2. Core Claim (8 references expected):** Here I will evaluate the central assertion that Kent demonstrates a predominance of gram-negative organisms in microbial keratitis cases, which may differ from patterns observed elsewhere. The sub-question addresses whether this micr\n\nRound 1 — Turn0 Query Generation (excerpt):\nTo begin, I will search for literature across the following dimensions:\n\n**Contrast dimension**: I\'ll execute "microbial keratitis epidemiology antimicrobial resistance patterns UK Europe" to capture comparative studies examining resistance patterns across different geographical regions, particularly contrasting UK data with broader European trends. Additionally, "bacterial fungal keratitis isolat\n\nRound 3 — Turn3 Stopping Decision (excerpt):\nAfter Round 3, I assess evidence completeness:\n\n✓ **Evidence**: Covered with 4 references providing solid foundation on microbial keratitis diagnosis, treatment protocols, and clinical outcomes.\n\n✓ **Assumption**: Covered with 1 reference establishing baseline assumptions about keratitis management approaches.\n\n⚠ **Contrast**: Partial coverage with 7 references, but missing specific comparative studies between different diagnostic methods or treatment protocols for microbial keratitis cases.\n\n⚠ **Boundary**: Partial coverage with 2 references. Still lacking clear delineation of when conservati\n\nTurn 4 — Final Report (excerpt):\n## Research Question\nWhat are the microbiological profiles and antimicrobial susceptibility patterns of microbial keratitis isolates over a 10-year period in Kent, UK?\n\n## Evidence ✓\nRecent UK studies have demonstrated evolving trends in causative organisms and antimicrobial resistance patterns in microbial keratitis. These investigations have revealed increased isolation of specific organisms and changing susceptibility profiles over time [14, 2, 30, 6, 25]. Microbial keratitis remains a significant cause of ocular morbidity and potential visual loss worldwide, with pronounced epidemiological\n\nEvaluation criteria:\n  1. Is Turn1 dimension planning logically coherent?\n  2. Does Turn0 generate targeted, specific queries aligned to dimensions?\n  3. Is the stopping decision in Turn3 logically justified?\n  4. Does Turn3 correctly distinguish retrieval gaps vs knowledge boundaries?\n  5. Does Turn4 synthesise evidence from all rounds coherently?\n  6. For knowledge_gap: does Turn3 confirm boundaries after exhaustive search?\n  7. For entity_blur: does Turn1/Turn0 include entity resolution?\n  8. Is the number of rounds appropriate (not too few, not too many)?\n\nOutput JSON only (no code fences):\n{\n  "quality_score":       <float 0.0-1.0>,\n  "turn1_coherence":     <float 0.0-1.0>,\n  "turn0_query_quality": <float 0.0-1.0>,\n  "turn3_decision_quality": <float 0.0-1.0>,\n  "turn4_synthesis":     <float 0.0-1.0>,\n  "issues":              ["issue description 1", "issue description 2"],\n  "passed":              <true | false>,\n  "brief_reason":        "One sentence summary"\n}'}], 'model': 'claude-sonnet-4-20250514', 'max_tokens': 4096, 'temperature': 0.3}}
+2026-03-25 15:58:23,080 [DEBUG] openai._base_client: Sending HTTP Request: POST http://35.220.164.252:3888/v1/chat/completions
+2026-03-25 15:58:23,081 [DEBUG] httpcore.connection: connect_tcp.started host='35.220.164.252' port=3888 local_address=None timeout=5.0 socket_options=None
+2026-03-25 15:58:23,108 [DEBUG] httpcore.connection: connect_tcp.complete return_value=<httpcore._backends.sync.SyncStream object at 0x00000236686F0100>
+2026-03-25 15:58:23,109 [DEBUG] httpcore.http11: send_request_headers.started request=<Request [b'POST']>
+2026-03-25 15:58:23,109 [DEBUG] httpcore.http11: send_request_headers.complete
+2026-03-25 15:58:23,109 [DEBUG] httpcore.http11: send_request_body.started request=<Request [b'POST']>
+2026-03-25 15:58:23,109 [DEBUG] httpcore.http11: send_request_body.complete
+2026-03-25 15:58:23,109 [DEBUG] httpcore.http11: receive_response_headers.started request=<Request [b'POST']>
+2026-03-25 15:58:29,637 [DEBUG] httpcore.http11: receive_response_headers.complete return_value=(b'HTTP/1.1', 200, b'OK', [(b'Server', b'nginx'), (b'Date', b'Wed, 25 Mar 2026 07:58:29 GMT'), (b'Content-Type', b'application/json'), (b'Transfer-Encoding', b'chunked'), (b'Connection', b'keep-alive'), (b'Vary', b'Accept-Encoding'), (b'X-New-Api-Version', b'v0.11.9-alpha.1'), (b'X-Oneapi-Request-Id', b'20260325075820217463965T90NgRYd'), (b'Content-Encoding', b'gzip')])
+2026-03-25 15:58:29,638 [INFO] httpx: HTTP Request: POST http://35.220.164.252:3888/v1/chat/completions "HTTP/1.1 200 OK"
+2026-03-25 15:58:29,638 [DEBUG] httpcore.http11: receive_response_body.started request=<Request [b'POST']>
+2026-03-25 15:58:29,666 [DEBUG] httpcore.http11: receive_response_body.complete
+2026-03-25 15:58:29,667 [DEBUG] httpcore.http11: response_closed.started
+2026-03-25 15:58:29,667 [DEBUG] httpcore.http11: response_closed.complete
+2026-03-25 15:58:29,667 [DEBUG] openai._base_client: HTTP Response: POST http://35.220.164.252:3888/v1/chat/completions "200 OK" Headers({'server': 'nginx', 'date': 'Wed, 25 Mar 2026 07:58:29 GMT', 'content-type': 'application/json', 'transfer-encoding': 'chunked', 'connection': 'keep-alive', 'vary': 'Accept-Encoding', 'x-new-api-version': 'v0.11.9-alpha.1', 'x-oneapi-request-id': '20260325075820217463965T90NgRYd', 'content-encoding': 'gzip'})
+2026-03-25 15:58:29,667 [DEBUG] openai._base_client: request_id: None
+2026-03-25 15:58:29,679 [INFO] step04_quality_validator: Validation complete: 3 passed, 1 rejected (LLM-checked: 1)
+2026-03-25 15:58:29,696 [INFO] step04_quality_validator: Quality report saved to D:\science\github\Deep-Research-Analysis-Agent\sft_pipeline\outputs\validated\10-year analysis of microbiological profiles and in vitro antimicrobial susceptibility_ the Kent mic\quality_report.json
+2026-03-25 15:58:29,697 [INFO] step04_quality_validator:   Pass rate: 75.0%, Avg score: 1.000
+2026-03-25 15:58:29,697 [INFO] __main__: [10-year analysis of microbiological profiles and i] Done: 4 generated, 3 passed
+2026-03-25 15:58:29,697 [INFO] __main__: 
+Single anchor result:
+{
+  "anchor_id": "10-year analysis of microbiological profiles and in vitro antimicrobial susceptibility_ the Kent microbial keratitis study",
+  "status": "success",
+  "samples_generated": 4,
+  "samples_passed": 3,
+  "error": ""
+}
+2026-03-25 15:58:29,699 [INFO] step05_sft_formatter: Formatting records from D:\science\github\Deep-Research-Analysis-Agent\sft_pipeline\outputs\validated\10-year analysis of microbiological profiles and in vitro antimicrobial susceptibility_ the Kent mic\validated_samples.jsonl to SFT format.
+2026-03-25 15:58:29,703 [INFO] step05_sft_formatter: Saved SFT dataset to D:\science\github\Deep-Research-Analysis-Agent\sft_pipeline\outputs\final\single_debug:
+  Train: 3 samples
+  Eval:  0 samples
+2026-03-25 15:58:29,704 [INFO] __main__: Formatted output → D:\science\github\Deep-Research-Analysis-Agent\sft_pipeline\outputs\final\single_debug
+2026-03-25 15:58:29,733 [DEBUG] httpcore.connection: close.started
+2026-03-25 15:58:29,733 [DEBUG] httpcore.connection: close.complete

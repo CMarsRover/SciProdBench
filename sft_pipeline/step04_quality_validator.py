@@ -1,19 +1,22 @@
-# step04_quality_validator.py
+# step04_quality_validator.py  (v2 — Multi-Round SFT Samples)
 """
 Validate SFT samples for quality.
 
-Checks:
-  1. Pool integrity   — GT refs actually in candidate pool
-  2. Turn consistency — Turn2 refs subset of pool, Turn3 consistent with EU status
-  3. Output length    — no empty turns
-  4. LLM spot-check   — 10% sample quality scoring (optional)
+v2 Checks (multi-round structure):
+  1. Multi-round structure integrity   — rounds present, required fields exist
+  2. Turn0 query narration             — each round contains query generation
+  3. Turn3 stopping logic consistency  — intermediate=continue, final=stop
+  4. Output completeness               — Turn1 / Turn4 / per-round output length
+  5. Entity blur resolution            — resolution mention + verbatim check
+
+v1 Legacy checks are delegated to step04_quality_validator_legacy.run_rule_checks().
 """
 
 import json
 import random
 import logging
 from pathlib import Path
-from typing import List, Tuple
+from typing import List, Tuple, Dict, Any
 from collections import Counter
 
 from llm_client import call_llm_json
@@ -22,166 +25,232 @@ from prompts import QUALITY_CHECK_SYSTEM, QUALITY_CHECK_USER
 logger = logging.getLogger(__name__)
 
 
-# ─────────────────────────────────────────
-# Rule-based Checks
-# ─────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────
+# v2 Rule-based Checks
+# ─────────────────────────────────────────────────────────────
 
-def check_pool_integrity(sample: dict) -> List[str]:
+def check_multi_round_structure(sample: dict) -> List[str]:
     """
-    Verify that pool is non-empty and has reasonable GT ratio.
+    v2: Verify multi-round structure integrity.
     """
     issues = []
-    pool      = sample.get("input_candidate_pool", [])
-    stats     = sample.get("pool_stats", {})
-    gt_count  = stats.get("gt_count", 0)
-    total     = stats.get("total", 0)
-
-    if total == 0:
-        issues.append("CRITICAL: candidate pool is empty")
+    rounds = sample.get("rounds", [])
+    if not rounds:
+        issues.append("CRITICAL: no search rounds found in v2 sample")
         return issues
+    # Check each round has required fields
+    for rd in rounds:
+        rid = rd.get("round_id", "?")
+        # ✅ Using step03 actual field names
+        if not rd.get("search_results"):
+            issues.append(f"WARNING: Round {rid} has empty search results")
+        if not rd.get("output_turn0") and not rd.get("output_turn2"):
+            issues.append(f"WARNING: Round {rid} has empty Turn0/Turn2 output")
+        # decision is in a nested field
+        stopping = rd.get("turn3_stopping_decision", {})
+        if "decision" not in stopping:
+            issues.append(f"WARNING: Round {rid} missing stopping decision")
 
-    if gt_count == 0:
-        issues.append("CRITICAL: no GT refs in candidate pool")
-
-    if total > 0 and gt_count / total < 0.10:
+    last_round    = rounds[-1]
+    last_decision = last_round.get("turn3_stopping_decision", {}).get("decision")
+    if last_decision != "stop":
         issues.append(
-            f"WARNING: GT ratio too low ({gt_count}/{total}={gt_count/total:.2f} < 0.10)"
+            f"WARNING: last round does not have decision=stop (got: {last_decision})"
         )
-
-    if total > 300:
-        issues.append(f"WARNING: pool very large ({total} items), may cause context overflow")
-
     return issues
 
 
-def check_output_completeness(sample: dict) -> List[str]:
+def check_turn0_query_present(sample: dict) -> List[str]:
     """
-    Verify all four turns are non-empty.
+    v2: Verify Turn0 query generation is present in each round.
     """
     issues = []
-    min_lengths = {
-        "output_turn1": 50,
-        "output_turn2": 100,
-        "output_turn3": 50,
-        "output_turn4": 100,
-    }
-    for field, min_len in min_lengths.items():
-        val = sample.get(field, "")
-        if not val or len(val.strip()) < min_len:
+    rounds = sample.get("rounds", [])
+    for rd in rounds:
+        rid    = rd.get("round_id", "?")
+        output = rd.get("output_turn0", "")  # ✅ Correct field
+        if "Query Generation" not in output and "queries submitted" not in output.lower():
             issues.append(
-                f"WARNING: {field} too short "
-                f"(len={len(val.strip() if val else '')}, min={min_len})"
+                f"WARNING: Round {rid} Turn0 output missing query generation narration"
             )
     return issues
 
 
-def check_turn2_ref_coverage(sample: dict) -> List[str]:
+def check_turn3_stopping_logic(sample: dict) -> List[str]:
     """
-    Verify Turn2 text references at least some pool_ids or ref_ids
-    that actually exist in the candidate pool.
-    This is a soft check — looks for ref_id substrings in Turn2 text.
+    v2: Verify Turn3 stopping decisions are logically consistent.
+    - For knowledge_gap samples: at least one round must discuss knowledge boundary
+    - For multi-round samples: intermediate rounds must have decision=continue
     """
-    issues = []
-    turn2_text = sample.get("output_turn2", "")
-    pool       = sample.get("input_candidate_pool", [])
-
-    if not turn2_text or not pool:
-        return issues
-
-    gt_items = [item for item in pool if item.get("_is_gt")]
-    if not gt_items:
-        return issues
-
-    # Check that at least 30% of GT refs are mentioned in Turn2
-    mentioned = sum(
-        1 for item in gt_items
-        if item["ref_id"] in turn2_text or item.get("title", "")[:20] in turn2_text
-    )
-    ratio = mentioned / len(gt_items)
-
-    if ratio < 0.30:
-        issues.append(
-            f"WARNING: Turn2 mentions only {mentioned}/{len(gt_items)} "
-            f"GT refs ({ratio:.0%} < 30%)"
-        )
-    return issues
-
-
-def check_turn3_entropy_consistency(sample: dict) -> List[str]:
-    """
-    Verify Turn3 text is consistent with the sample type.
-    knowledge_gap samples should have gap markers in Turn3.
-    """
-    issues = []
-    if sample.get("sample_type") != "knowledge_gap":
-        return issues
-
-    turn3_text = sample.get("output_turn3", "")
-    gap_markers = ["⚠", "gap", "partial", "unresolved", "incomplete", "missing"]
-
-    if not any(marker.lower() in turn3_text.lower() for marker in gap_markers):
-        issues.append(
-            "WARNING: knowledge_gap sample has no gap markers in Turn3"
-        )
-    return issues
-
-
-def check_entity_blur_applied(sample: dict) -> List[str]:
-    """
-    For entity_blur samples, verify the question was actually modified.
-    """
-    issues = []
-    if sample.get("sample_type") != "entity_blur":
-        return issues
-
-    blur_entities = sample.get("blur_entities", [])
-    rq            = sample.get("input_research_question", "")
-
-    if blur_entities:
-        # Check that original entity names don't appear verbatim in the question
-        for entity in blur_entities:
-            if entity.lower() in rq.lower():
+    issues  = []
+    rounds  = sample.get("rounds", [])
+    stype   = sample.get("sample_type", "")
+    if len(rounds) > 1:
+        # Intermediate rounds should have decision=continue
+        for rd in rounds[:-1]:
+            rid = rd.get("round_id", "?")
+            # ✅ Read decision from nested structure
+            dec = rd.get("turn3_stopping_decision", {}).get("decision", "")
+            if dec == "stop":
                 issues.append(
-                    f"WARNING: entity_blur sample still contains '{entity}' in question"
+                    f"WARNING: Round {rid} (non-final) has decision=stop "
+                    "but more rounds follow — inconsistent"
+                )
+    if stype == "knowledge_gap":
+        # At least one round should mention boundary/gap in Turn3
+        all_output = " ".join(
+            rd.get("output_turn3", "") for rd in rounds
+        ).lower()
+        boundary_markers = [
+            "knowledge boundary", "knowledge_boundary",
+            "retrieval gap", "retrieval_gap",
+            "genuinely unknown", "open question",
+        ]
+        if not any(m in all_output for m in boundary_markers):
+            issues.append(
+                "WARNING: knowledge_gap sample has no boundary/gap "
+                "classification in any round's Turn3"
+            )
+    return issues
+
+
+def check_output_completeness_v2(sample: dict) -> List[str]:
+    """
+    v2: Verify Turn1 and Turn4 are non-empty, and all rounds have outputs.
+    """
+    issues = []
+    # Turn1
+    turn1 = sample.get("output_turn1", "")
+    if not turn1 or len(turn1.strip()) < 50:
+        issues.append(
+            f"WARNING: output_turn1 too short (len={len(turn1.strip())})"
+        )
+    # Turn4
+    turn4 = sample.get("output_turn4", "")
+    if not turn4 or len(turn4.strip()) < 100:
+        issues.append(
+            f"WARNING: output_turn4 too short (len={len(turn4.strip())})"
+        )
+    # Each round
+    for rd in sample.get("rounds", []):
+        rid = rd.get("round_id", "?")
+        # ✅ Check each field separately
+        for field in ("output_turn0", "output_turn2", "output_turn3"):
+            val = rd.get(field, "")
+            if len(val.strip()) < 30:
+                issues.append(
+                    f"WARNING: Round {rid} {field} too short "
+                    f"(len={len(val.strip())})"
                 )
     return issues
 
 
+def check_entity_blur_v2(sample: dict) -> List[str]:
+    """
+    v2: For entity_blur samples, verify resolution appears in Turn1 or Round 1 output.
+    """
+    issues = []
+    if sample.get("sample_type") != "entity_blur":
+        return issues
+    blur_entities = sample.get("blur_entities", [])
+    turn1         = sample.get("output_turn1", "")
+    round1_output = (
+        " ".join([
+            sample["rounds"][0].get("output_turn0", ""),
+            sample["rounds"][0].get("output_turn2", ""),
+            sample["rounds"][0].get("output_turn3", ""),
+        ])
+        if sample.get("rounds") else ""
+    )
+    combined = (turn1 + " " + round1_output).lower()
+    # Check entity resolution mention
+    if blur_entities and "resolv" not in combined and "entity" not in combined:
+        issues.append(
+            "WARNING: entity_blur sample has no entity resolution mention "
+            "in Turn1 or Round 1 output"
+        )
+    # Check blurred entities don't appear verbatim in research question
+    rq = sample.get("input_research_question", "")
+    for entity in blur_entities:
+        if entity.lower() in rq.lower():
+            issues.append(
+                f"WARNING: entity '{entity}' still appears verbatim in blurred question"
+            )
+    return issues
+
+
 def run_rule_checks(sample: dict) -> List[str]:
-    """Run all rule-based checks and return combined issues list."""
+    """
+    v2: Run all rule-based checks.
+    Detects v2 multi-round structure automatically; delegates to legacy checks
+    for v1 samples (no 'rounds' key).
+    """
     all_issues = []
-    all_issues.extend(check_pool_integrity(sample))
-    all_issues.extend(check_output_completeness(sample))
-    all_issues.extend(check_turn2_ref_coverage(sample))
-    all_issues.extend(check_turn3_entropy_consistency(sample))
-    all_issues.extend(check_entity_blur_applied(sample))
+    # Detect v2 vs v1 structure
+    is_v2 = "rounds" in sample
+    if is_v2:
+        all_issues.extend(check_multi_round_structure(sample))
+        all_issues.extend(check_turn0_query_present(sample))
+        all_issues.extend(check_turn3_stopping_logic(sample))
+        all_issues.extend(check_output_completeness_v2(sample))
+        all_issues.extend(check_entity_blur_v2(sample))
+    else:
+        # Legacy v1 checks
+        from step04_quality_validator_legacy import run_rule_checks as _legacy_checks
+        all_issues.extend(_legacy_checks(sample))
     return all_issues
 
 
-# ─────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────
 # LLM Spot-check
-# ─────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────
+
+def _build_llm_user_prompt(sample: dict) -> str:
+    """
+    Build the user prompt for LLM quality check (v2 aware).
+
+    Supplies all placeholders required by the v2 QUALITY_CHECK_USER template:
+      {sample_type}, {research_question}, {total_rounds},
+      {turn1}, {turn0_excerpt}, {last_round}, {turn3_excerpt}, {turn4_excerpt}
+    """
+    rq     = sample.get("input_research_question", "")[:300]
+    turn1  = sample.get("output_turn1", "")[:800]
+    turn4  = sample.get("output_turn4", "")[:600]
+    rounds = sample.get("rounds", [])
+
+    # turn0_excerpt: first round's Turn0
+    turn0_excerpt = rounds[0].get("output_turn0", "")[:400] if rounds else ""
+
+    # turn3_excerpt: last round's Turn3
+    turn3_excerpt = (
+        rounds[-1].get("output_turn3", "")  # ✅ Use step03 field name
+        if rounds
+        else sample.get("output_turn3", "")  # v1 fallback
+    )[:600]
+
+    total_rounds = len(rounds) if rounds else 1
+    last_round   = rounds[-1].get("round_id", total_rounds) if rounds else 1
+
+    return QUALITY_CHECK_USER.format(
+        sample_type=sample.get("sample_type", "unknown"),
+        research_question=rq,
+        total_rounds=total_rounds,
+        turn1=turn1,
+        turn0_excerpt=turn0_excerpt,
+        last_round=last_round,
+        turn3_excerpt=turn3_excerpt,
+        turn4_excerpt=turn4,
+    )
+
 
 def llm_quality_check(sample: dict) -> dict:
     """
     LLM-based quality check for one sample.
     Returns quality dict with score and issues.
     """
-    turn1    = sample.get("output_turn1", "")[:800]
-    turn3    = sample.get("output_turn3", "")[:600]
-    rq       = sample.get("input_research_question", "")[:300]
-    stats    = sample.get("pool_stats", {})
-
     result = call_llm_json(
         system_prompt=QUALITY_CHECK_SYSTEM,
-        user_prompt=QUALITY_CHECK_USER.format(
-            sample_type=sample.get("sample_type", "unknown"),
-            research_question=rq,
-            turn1=turn1,
-            turn3_excerpt=turn3,
-            gt_count=stats.get("gt_count", 0),
-            noise_count=stats.get("noise_count", 0),
-        ),
+        user_prompt=_build_llm_user_prompt(sample),
         default={
             "quality_score":    0.5,
             "turn1_coherence":  0.5,
@@ -194,9 +263,9 @@ def llm_quality_check(sample: dict) -> dict:
     return result
 
 
-# ─────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────
 # Main Validator
-# ─────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────
 
 def validate_samples(
     samples: List[dict],
@@ -205,10 +274,10 @@ def validate_samples(
     seed: int = 42,
 ) -> Tuple[List[dict], List[dict]]:
     """
-    Validate all samples.
+    Validate all samples (v1 and v2 structures both supported).
     Returns (passed_samples, rejected_samples).
 
-    llm_check_ratio: fraction of samples to run LLM quality check on
+    llm_check_ratio:  fraction of samples to run LLM quality check on
     quality_threshold: minimum quality_score to pass
     """
     rng = random.Random(seed)
@@ -226,8 +295,8 @@ def validate_samples(
     for sample in samples:
         sid = sample["sample_id"]
 
-        # Rule checks
-        rule_issues = run_rule_checks(sample)
+        # Rule checks (auto-detects v1 / v2)
+        rule_issues     = run_rule_checks(sample)
         critical_issues = [i for i in rule_issues if i.startswith("CRITICAL")]
 
         # LLM check (for selected samples)
@@ -247,9 +316,7 @@ def validate_samples(
         all_issues = rule_issues + llm_issues
 
         # Fail conditions
-        failed = False
-        if critical_issues:
-            failed = True
+        failed = bool(critical_issues)
         if llm_result and quality_score < quality_threshold:
             failed = True
 
@@ -294,28 +361,28 @@ def save_validation_results(
     type_counts   = Counter(s["sample_type"] for s in passed)
     reject_counts = Counter(s["sample_type"] for s in rejected)
 
-    scores = [s["quality_score"] for s in passed if s["quality_score"] > 0]
+    scores    = [s["quality_score"] for s in passed if s["quality_score"] > 0]
     avg_score = sum(scores) / len(scores) if scores else 0.0
 
-    all_issues = []
+    all_issues   = []
     for s in rejected:
         all_issues.extend(s.get("validation_issues", []))
     issue_counts = Counter(all_issues)
 
     report = {
-        "total_passed":         len(passed),
-        "total_rejected":       len(rejected),
-        "pass_rate":            len(passed) / max(1, len(passed) + len(rejected)),
-        "avg_quality_score":    round(avg_score, 3),
-        "passed_by_type":       dict(type_counts),
-        "rejected_by_type":     dict(reject_counts),
+        "total_passed":          len(passed),
+        "total_rejected":        len(rejected),
+        "pass_rate":             len(passed) / max(1, len(passed) + len(rejected)),
+        "avg_quality_score":     round(avg_score, 3),
+        "passed_by_type":        dict(type_counts),
+        "rejected_by_type":      dict(reject_counts),
         "top_rejection_reasons": dict(issue_counts.most_common(10)),
     }
 
     report_path = output_dir / "quality_report.json"
     report_path.write_text(
         json.dumps(report, ensure_ascii=False, indent=2),
-        encoding="utf-8"
+        encoding="utf-8",
     )
     logger.info(f"Quality report saved to {report_path}")
     logger.info(f"  Pass rate: {report['pass_rate']:.1%}, Avg score: {avg_score:.3f}")

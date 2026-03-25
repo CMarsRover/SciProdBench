@@ -24,7 +24,7 @@ API_CONFIG = {
     "max_retries": 3,
     "retry_delay": 2.0,      # 秒，指数退避基数
     "temperature": 0.3,
-    "max_tokens":  2048,
+    "max_tokens":  4096,
 }
 
 CACHE_DIR = Path("llm_cache")

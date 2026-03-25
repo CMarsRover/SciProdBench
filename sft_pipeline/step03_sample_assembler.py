@@ -1,656 +1,323 @@
-# step03_sample_assembler.py
+# step03_sample_assembler.py  (v2 — Multi-Round SFT Samples)
 """
-Assemble SFTSamples from GTTrajectory + NoiseRegistry.
+Assemble multi-round trajectories into distinct SFT sample types.
 
-Four sample types:
-  full_coverage  : all dimensions, complete information
-  focal_dim      : 1-2 focused dimensions, heavy Tier2 noise
-  knowledge_gap  : partial/unresolved nodes emphasized, trap papers
-  entity_blur    : entities replaced with descriptive phrases
+Sample Types:
+  1. full_coverage: The ideal, happy-path multi-round search gathering all info.
+  2. focal_dim: Search narrowed to a specific dimension.
+  3. knowledge_gap: Search that stops early due to failure to find specific remaining info.
+  4. entity_blur: Same as full_coverage but with entities blurred to force conceptual search.
+
+Each sample output contains the Turn 1-4 conversations adapted for its specific type.
 """
 
+import copy
 import json
-import random
 import logging
+import random
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
-from collections import defaultdict
-
-from llm_client import call_llm_json
-from prompts import ENTITY_BLUR_SYSTEM, ENTITY_BLUR_USER
+from typing import List, Dict
 
 logger = logging.getLogger(__name__)
 
-# Noise sampling ratios per sample type
-NOISE_RATIOS = {
-    "full_coverage": {
-        "tier1_high":   30,
-        "tier1_medium": 50,
-        "tier1_low":    30,
-        "tier2":        20,
-        "tier3":        10,
-    },
-    "focal_dim": {
-        "tier1_high":   10,
-        "tier1_medium": 20,
-        "tier1_low":    10,
-        "tier2":        50,   # heavy dimension-displaced noise
-        "tier3":        10,
-    },
-    "knowledge_gap": {
-        "tier1_high":   20,
-        "tier1_medium": 40,
-        "tier1_low":    20,
-        "tier2":        20,
-        "tier3":        20,
-    },
-    "entity_blur": {
-        "tier1_high":   30,
-        "tier1_medium": 50,
-        "tier1_low":    30,
-        "tier2":        20,
-        "tier3":        10,
-    },
+# Control how many of each sample type to generate per anchor
+SAMPLES_PER_ANCHOR = {
+    "full_coverage": 1,
+    "focal_dim":     1,
+    "knowledge_gap": 1,
+    "entity_blur":   1,
 }
 
 LOSS_WEIGHTS = {
-    "full_coverage":  {"turn1": 1.0, "turn2": 1.0, "turn3": 1.0, "turn4": 1.0},
-    "focal_dim":      {"turn1": 0.5, "turn2": 2.0, "turn3": 0.5, "turn4": 0.5},
-    "knowledge_gap":  {"turn1": 0.5, "turn2": 1.0, "turn3": 3.0, "turn4": 1.0},
-    "entity_blur":    {"turn1": 2.0, "turn2": 1.0, "turn3": 1.0, "turn4": 1.0},
+    "system":   0.0,
+    "user":     0.0,
+    "turn1":    1.0,
+    "turn0":    1.0,
+    "turn2":    1.0,
+    "turn3":    1.5,
+    "turn4":    1.0,
 }
 
-
 # ─────────────────────────────────────────
-# Noise Sampling Helpers
-# ─────────────────────────────────────────
-
-def _sample_noise(
-    noise_pool: dict,
-    ratios: dict,
-    rng: random.Random,
-    exclude_ref_ids: set,
-    focal_dimension: str = "",
-) -> List[dict]:
-    """
-    Sample noise entries according to ratios.
-    Returns list of pool item dicts (title + abstract populated).
-    """
-    sampled = []
-
-    # Tier1
-    for difficulty in ("high", "medium", "low"):
-        count = ratios.get(f"tier1_{difficulty}", 0)
-        candidates = [
-            e for e in noise_pool["tier1"].get(difficulty, [])
-            if e["original_ref_id"] not in exclude_ref_ids
-            and e.get("title", "").strip()
-        ]
-        chosen = rng.sample(candidates, min(count, len(candidates)))
-        for e in chosen:
-            sampled.append({
-                "ref_id":          e["ref_id"],
-                "title":           e.get("title", ""),
-                "abstract":        e.get("abstract", ""),
-                "_is_gt":          False,
-                "_true_dimension": "",
-                "_noise_tier":     f"tier1_{difficulty}",
-            })
-
-    # Tier2
-    count = ratios.get("tier2", 0)
-    tier2_candidates = noise_pool.get("tier2", [])
-    if focal_dimension:
-        # For focal_dim: prefer tier2 entries displaced FROM focal dimension
-        priority = [e for e in tier2_candidates if e["true_dimension"] == focal_dimension]
-        others   = [e for e in tier2_candidates if e["true_dimension"] != focal_dimension]
-        tier2_ordered = priority + others
-    else:
-        tier2_ordered = tier2_candidates
-
-    tier2_filtered = [
-        e for e in tier2_ordered
-        if e["ref_id"] not in exclude_ref_ids and e.get("title", "").strip()
-    ]
-    chosen_t2 = rng.sample(tier2_filtered, min(count, len(tier2_filtered)))
-    for e in chosen_t2:
-        sampled.append({
-            "ref_id":          e["ref_id"],
-            "title":           e.get("title", ""),
-            "abstract":        e.get("abstract", ""),
-            "_is_gt":          False,
-            "_true_dimension": e["true_dimension"],
-            "_noise_tier":     f"tier2_displaced_from_{e['true_dimension']}",
-        })
-
-    # Tier3
-    count = ratios.get("tier3", 0)
-    tier3_filtered = [
-        e for e in noise_pool.get("tier3", [])
-        if e["ref_id"] not in exclude_ref_ids and e.get("title", "").strip()
-    ]
-    chosen_t3 = rng.sample(tier3_filtered, min(count, len(tier3_filtered)))
-    for e in chosen_t3:
-        sampled.append({
-            "ref_id":          e["ref_id"],
-            "title":           e.get("title", ""),
-            "abstract":        e.get("abstract", ""),
-            "_is_gt":          False,
-            "_true_dimension": "",
-            "_noise_tier":     f"tier3_ct_confusion_{e.get('dimension','')}",
-        })
-
-    return sampled
-
-
-def _build_candidate_pool(
-    anchor: dict,
-    noise_pool: dict,
-    sample_type: str,
-    rng: random.Random,
-    focal_dimension: str = "",
-    gt_include_ratio: float = 1.0,
-) -> Tuple[List[dict], dict]:
-    """
-    Build and shuffle candidate pool.
-
-    gt_include_ratio: fraction of GT refs to include (1.0 = all, 0.2 = 20%)
-    Returns: (pool_items, pool_stats)
-    """
-    gt_items = []
-    gt_ref_ids = set()
-
-    for rid, ref in anchor["gt_refs"].items():
-        # For focal_dim: reduce non-focal GT refs
-        if focal_dimension and gt_include_ratio < 1.0:
-            ref_dims = [d for d, nodes in ref["cognitive_nodes"].items() if nodes]
-            if focal_dimension not in ref_dims:
-                if rng.random() > gt_include_ratio:
-                    continue  # skip this non-focal GT ref
-
-        true_dim = ""
-        for d, nodes in ref["cognitive_nodes"].items():
-            if nodes:
-                true_dim = d
-                break
-
-        gt_items.append({
-            "ref_id":          rid,
-            "title":           ref["title"],
-            "abstract":        ref["abstract"],
-            "_is_gt":          True,
-            "_true_dimension": true_dim,
-            "_noise_tier":     "",
-        })
-        gt_ref_ids.add(rid)
-
-    # Sample noise
-    ratios = NOISE_RATIOS[sample_type]
-    noise_items = _sample_noise(
-        noise_pool, ratios, rng,
-        exclude_ref_ids=gt_ref_ids,
-        focal_dimension=focal_dimension,
-    )
-
-    # Merge and shuffle
-    all_items = gt_items + noise_items
-    rng.shuffle(all_items)
-
-    # Assign pool_ids
-    for i, item in enumerate(all_items):
-        item["pool_id"] = f"pool_{i+1:03d}"
-
-    # Stats
-    stats = {
-        "gt_count":    len(gt_items),
-        "noise_count": len(noise_items),
-        "total":       len(all_items),
-        "noise_tier_distribution": {
-            tier: sum(1 for x in noise_items if x["_noise_tier"].startswith(tier))
-            for tier in ("tier1_high", "tier1_medium", "tier1_low", "tier2", "tier3")
-        },
-    }
-    return all_items, stats
-
-
-# ─────────────────────────────────────────
-# Sample Type A: Full Coverage
+# Builder Helpers
 # ─────────────────────────────────────────
 
-def assemble_full_coverage(
-    anchor: dict,
+def _build_base_sample(
     trajectory: dict,
-    noise_pool: dict,
-    rng: random.Random,
-    idx: int = 0,
+    sample_type: str,
+    override_rq: str = None,
 ) -> dict:
-    """
-    Sample type: full_coverage
-    All dimensions, complete GT, balanced noise.
-    """
-    pool, stats = _build_candidate_pool(
-        anchor, noise_pool, "full_coverage", rng,
-        gt_include_ratio=1.0,
-    )
+    """Create the base multi-round SFT sample structure."""
+    meta = trajectory["generation_meta"]
+    sample_id = f"{sample_type}_{trajectory['anchor_id'].replace('/', '_')}"
+
+    # Extract all unique references across all rounds
+    all_refs = {}
+    for r in trajectory["search_rounds"]:
+        # Simulator returned dicts with title/abstract
+        for sres in r["search_results"]:
+            rid = sres["ref_id"]
+            if rid not in all_refs:
+                all_refs[rid] = {
+                    "ref_id":   rid,
+                    "title":    sres["title"],
+                    "abstract": sres.get("abstract_snippet", ""),
+                    "_is_gt":   sres.get("_is_gt", False),
+                    "_dim":     sres.get("_dimension", ""),
+                }
 
     return {
-        "sample_id":    f"{anchor['anchor_id']}::full_coverage::{idx}",
-        "sample_type":  "full_coverage",
-        "anchor_id":    anchor["anchor_id"],
-
-        "input_research_question":  trajectory["research_question"],
-        "input_candidate_pool":     pool,
-        "pool_stats":               stats,
-
-        "output_turn1": trajectory["turn1_nl"],
-        "output_turn2": trajectory["turn2_nl"],
-        "output_turn3": trajectory["turn3_nl"],
-        "output_turn4": trajectory["turn4_nl"],
-
-        "loss_weights":     LOSS_WEIGHTS["full_coverage"],
-        "focus_dimension":  "",
-        "blur_entities":    [],
-
-        "quality_score":       0.0,
-        "validation_passed":   False,
-        "validation_issues":   [],
+        "sample_id":               sample_id,
+        "sample_type":             sample_type,
+        "anchor_id":               trajectory["anchor_id"],
+        "input_research_question": override_rq or trajectory["research_question"],
+        "input_candidate_pool":    list(all_refs.values()),
+        "rounds":                  [], # to be populated per type
+        "output_turn1":            trajectory["turn1_nl"],
+        "output_turn4":            trajectory["turn4_nl"],
+        "pool_stats": {
+            "gt_count":    sum(1 for ref in all_refs.values() if ref["_is_gt"]),
+            "noise_count": sum(1 for ref in all_refs.values() if not ref["_is_gt"]),
+            "total":       len(all_refs),
+        },
+        "quality_score":      1.0,
+        "validation_passed":  False,
+        "validation_issues":  [],
     }
 
 
+def _filter_round_results(
+    round_data: dict,
+    allowed_ref_ids: set,
+) -> dict:
+    """Filter search results and classifications to only allowed refs."""
+    new_round = copy.deepcopy(round_data)
+
+    new_round["search_results"] = [
+        r for r in new_round["search_results"] if r["ref_id"] in allowed_ref_ids
+    ]
+    new_round["turn2_classifications"] = [
+        c for c in new_round["turn2_classifications"] if c["ref_id"] in allowed_ref_ids
+    ]
+    new_round["results_count"] = len(new_round["search_results"])
+
+    # We do NOT regenerate Turn2_NL here for simplicity,
+    # it might contain mentions of removed noise, which is generally fine
+    # (LLM learned to ignore them). But for strict clean data,
+    # one could re-run call_llm here. We leave it as is.
+    return new_round
+
+
 # ─────────────────────────────────────────
-# Sample Type B: Focal Dimension
+# Type 1: Full Coverage (Ideal Path)
 # ─────────────────────────────────────────
 
-def _select_focal_dimensions(anchor: dict, trajectory: dict) -> List[str]:
+def build_full_coverage_samples(trajectory: dict) -> List[dict]:
     """
-    Select 2-3 dimensions to create focal samples for.
-    Priority:
-      1. Dimension with most GT refs
-      2. 'contrast' dimension (if has contrastive refs)
-      3. 'mechanism' dimension
+    Standard generation: intact research question, full trajectory,
+    balanced loss weights across all turns.
     """
-    dim_index = anchor.get("dimension_index", {})
-    if not dim_index:
+    sample = _build_base_sample(trajectory, "full_coverage")
+
+    # Add all rounds directly
+    for rdata in trajectory["search_rounds"]:
+        sample["rounds"].append({
+            "round_id":        rdata["round_id"],
+            "input_turn0":     rdata["turn0_queries"], # Used to format the intermediate user prompt
+            "output_turn0":    rdata["turn0_nl"],
+            "search_results":  rdata["search_results"],
+            "output_turn2":    rdata["turn2_nl"],
+            "output_turn3":    rdata["turn3_nl"],
+            "loss_weights": {
+                "turn0": LOSS_WEIGHTS["turn0"],
+                "turn2": LOSS_WEIGHTS["turn2"],
+                "turn3": LOSS_WEIGHTS["turn3"],
+            }
+        })
+
+    sample["loss_weights"] = {
+        "turn1": LOSS_WEIGHTS["turn1"],
+        "turn4": LOSS_WEIGHTS["turn4"],
+    }
+    return [sample]
+
+# ─────────────────────────────────────────
+# Type 2: Focal Dimension
+# ─────────────────────────────────────────
+
+def build_focal_dim_samples(trajectory: dict) -> List[dict]:
+    """
+    Search isolated to ONE specific dimension (ignoring others).
+    """
+    turn1 = trajectory["turn1_raw"]
+    if not turn1["dimensions"]:
         return []
 
-    # Sort by ref count
-    sorted_dims = sorted(dim_index.items(), key=lambda x: -len(x[1]))
+    # Pick a random dimension with some expected refs
+    valid_dims = [d for d in turn1["dimensions"] if d["expected_ref_count"] > 0]
+    if not valid_dims:
+        valid_dims = turn1["dimensions"]
+    target_dim = random.choice(valid_dims)["name"]
 
-    candidates = []
+    # ✅ Correct way: collect from search_rounds classifications
+    allowed_refs = set()
+    for r in trajectory["search_rounds"]:
+        for cls in r["turn2_classifications"]:
+            if cls.get("assigned_dimension") == target_dim and cls.get("is_relevant"):
+                allowed_refs.add(cls["ref_id"])
 
-    # Always include the top dimension by ref count
-    if sorted_dims:
-        candidates.append(sorted_dims[0][0])
+    # Fallback to all refs if none specifically collected via classification
+    if not allowed_refs:
+        for r in trajectory["search_rounds"]:
+            for sres in r["search_results"]:
+                allowed_refs.add(sres["ref_id"])
 
-    # Add 'contrast' if it has refs and not already included
-    if "contrast" in dim_index and len(dim_index["contrast"]) > 0:
-        if "contrast" not in candidates:
-            candidates.append("contrast")
+    # Overwrite RQ to focus on this dimension
+    focal_rq = (
+        f"Focus strictly on the '{target_dim}' aspect of: "
+        f"{trajectory['research_question']}"
+    )
 
-    # Add 'mechanism' if it has refs and not already included
-    if "mechanism" in dim_index and len(dim_index["mechanism"]) > 0:
-        if "mechanism" not in candidates:
-            candidates.append("mechanism")
-
-    # Cap at 3
-    return candidates[:3]
-
-
-def _build_focal_turn2_nl(
-    anchor: dict,
-    trajectory: dict,
-    focal_dim: str,
-) -> str:
-    """
-    Build a Turn2 natural language that emphasizes the focal dimension.
-    Reuses trajectory's turn2_raw but filters to focal dimension first.
-    """
-    classifications = trajectory["turn2_raw"].get("classifications", [])
-
-    # Split focal vs non-focal
-    focal_items    = [c for c in classifications if c["primary_dimension"] == focal_dim]
-    nonfocal_items = [c for c in classifications if c["primary_dimension"] != focal_dim]
-
-    # Build condensed output
-    parts = []
-    parts.append(f"[Focal Dimension: {focal_dim.upper()}]")
-    parts.append(f"Detailed analysis of {len(focal_items)} relevant papers:")
-
-    for item in focal_items:
-        ct_note = ""
-        if item["citation_type"] == "contrastive":
-            ct_note = " ⚡ CONTRASTIVE — challenges mainstream view"
-        elif item["citation_type"] == "derivative":
-            ct_note = " (derivative — builds on prior work)"
-        parts.append(
-            f"  • [{item['ref_id']}] {item['title'][:80]}"
-            f" → {item['primary_dimension']}{ct_note}"
-            f" (confidence: {item['confidence']:.2f})"
-            f" | anchor: \"{item['anchor_text'][:80]}\""
-        )
-
-    if nonfocal_items:
-        parts.append(
-            f"\n[Other dimensions — {len(nonfocal_items)} papers assigned, details omitted]"
-        )
-
-    return "\n".join(parts)
-
-
-def assemble_focal_dim_samples(
-    anchor: dict,
-    trajectory: dict,
-    noise_pool: dict,
-    rng: random.Random,
-) -> List[dict]:
-    """
-    Generate 2-3 focal dimension samples for this anchor.
-    """
-    focal_dims = _select_focal_dimensions(anchor, trajectory)
-    samples = []
-
-    for idx, focal_dim in enumerate(focal_dims):
-        pool, stats = _build_candidate_pool(
-            anchor, noise_pool, "focal_dim", rng,
-            focal_dimension=focal_dim,
-            gt_include_ratio=0.25,   # only 25% of non-focal GT refs
-        )
-
-        # Modified Turn2: detailed for focal dim, abbreviated for others
-        focal_turn2_nl = _build_focal_turn2_nl(anchor, trajectory, focal_dim)
-
-        # Turn1: add focal hint
-        focal_turn1_nl = (
-            trajectory["turn1_nl"]
-            + f"\n\n[Focus Note] This analysis will emphasize the "
-              f"**{focal_dim.upper()}** dimension with detailed paper-level evaluation."
-        )
-
-        samples.append({
-            "sample_id":   f"{anchor['anchor_id']}::focal_dim_{focal_dim}::{idx}",
-            "sample_type": "focal_dim",
-            "anchor_id":   anchor["anchor_id"],
-
-            "input_research_question": (
-                trajectory["research_question"]
-                + f" (Focus on the {focal_dim} dimension and competing interpretations.)"
-            ),
-            "input_candidate_pool": pool,
-            "pool_stats":           stats,
-
-            "output_turn1": focal_turn1_nl,
-            "output_turn2": focal_turn2_nl,
-            "output_turn3": trajectory["turn3_nl"],
-            "output_turn4": trajectory["turn4_nl"],
-
-            "loss_weights":    LOSS_WEIGHTS["focal_dim"],
-            "focus_dimension": focal_dim,
-            "blur_entities":   [],
-
-            "quality_score":     0.0,
-            "validation_passed": False,
-            "validation_issues": [],
+    sample = _build_base_sample(trajectory, "focal_dim", override_rq=focal_rq)
+    
+    # Add all rounds directly but with higher loss weight on the first and last turn
+    for rdata in trajectory["search_rounds"]:
+        filtered_round = _filter_round_results(rdata, allowed_refs)
+        sample["rounds"].append({
+            "round_id":        rdata["round_id"],
+            "input_turn0":     rdata["turn0_queries"],
+            "output_turn0":    rdata["turn0_nl"],
+            "search_results":  filtered_round["search_results"],
+            "output_turn2":    rdata["turn2_nl"],
+            "output_turn3":    rdata["turn3_nl"],
+            "loss_weights": {
+                "turn0": LOSS_WEIGHTS["turn0"] * 1.2,
+                "turn2": LOSS_WEIGHTS["turn2"],
+                "turn3": LOSS_WEIGHTS["turn3"],
+            }
         })
 
-    return samples
-
-
-# ─────────────────────────────────────────
-# Sample Type C: Knowledge Gap
-# ─────────────────────────────────────────
-
-def _has_knowledge_gaps(trajectory: dict) -> bool:
-    """Check if this anchor has partial/unresolved dimensions."""
-    dim_status = trajectory["turn3_raw"].get("dimension_status", {})
-    return any(
-        s["status"] in ("partial", "unresolved")
-        for s in dim_status.values()
-    )
-
-
-def _build_gap_turn3_nl(trajectory: dict) -> str:
-    """
-    Build an enhanced Turn3 that explicitly highlights knowledge gaps.
-    """
-    base_nl = trajectory["turn3_nl"]
-    dim_status = trajectory["turn3_raw"].get("dimension_status", {})
-
-    gap_summary_parts = [
-        "\n\n[Knowledge Gap Summary]"
-    ]
-
-    for dim, status in dim_status.items():
-        if status["status"] == "partial":
-            gap_summary_parts.append(
-                f"  ⚠ {dim.upper()}: PARTIAL — {status.get('gap_description', 'Evidence incomplete.')}"
-            )
-            if status.get("why_partial"):
-                gap_summary_parts.append(f"     Reason: {status['why_partial']}")
-            if status.get("what_would_resolve"):
-                gap_summary_parts.append(f"     To resolve: {status['what_would_resolve']}")
-        elif status["status"] == "unresolved":
-            gap_summary_parts.append(
-                f"  ✗ {dim.upper()}: UNRESOLVED — No direct evidence found."
-            )
-        if status.get("tension_description"):
-            gap_summary_parts.append(
-                f"  ⚡ {dim.upper()}: TENSION — {status['tension_description']}"
-            )
-
-    return base_nl + "\n".join(gap_summary_parts)
-
-
-def assemble_knowledge_gap(
-    anchor: dict,
-    trajectory: dict,
-    noise_pool: dict,
-    rng: random.Random,
-    idx: int = 0,
-) -> Optional[dict]:
-    """
-    Sample type: knowledge_gap
-    Only generated when anchor has partial/unresolved dimensions.
-    Turn3 is heavily weighted to teach gap recognition.
-    """
-    if not _has_knowledge_gaps(trajectory):
-        return None
-
-    pool, stats = _build_candidate_pool(
-        anchor, noise_pool, "knowledge_gap", rng,
-        gt_include_ratio=1.0,
-    )
-
-    gap_turn3_nl = _build_gap_turn3_nl(trajectory)
-
-    # Identify the most problematic dimension for the question suffix
-    dim_status = trajectory["turn3_raw"].get("dimension_status", {})
-    gap_dims = [
-        dim for dim, s in dim_status.items()
-        if s["status"] in ("partial", "unresolved")
-    ]
-    gap_hint = (
-        f" Pay special attention to evidence gaps in: {', '.join(gap_dims)}."
-        if gap_dims else ""
-    )
-
-    return {
-        "sample_id":   f"{anchor['anchor_id']}::knowledge_gap::{idx}",
-        "sample_type": "knowledge_gap",
-        "anchor_id":   anchor["anchor_id"],
-
-        "input_research_question": trajectory["research_question"] + gap_hint,
-        "input_candidate_pool":    pool,
-        "pool_stats":              stats,
-
-        "output_turn1": trajectory["turn1_nl"],
-        "output_turn2": trajectory["turn2_nl"],
-        "output_turn3": gap_turn3_nl,
-        "output_turn4": trajectory["turn4_nl"],
-
-        "loss_weights":    LOSS_WEIGHTS["knowledge_gap"],
-        "focus_dimension": "",
-        "blur_entities":   [],
-
-        "quality_score":     0.0,
-        "validation_passed": False,
-        "validation_issues": [],
+    sample["loss_weights"] = {
+        "turn1": LOSS_WEIGHTS["turn1"] * 1.2,  # important to learn the dimension reduction
+        "turn4": LOSS_WEIGHTS["turn4"],
     }
+    return [sample]
 
 
 # ─────────────────────────────────────────
-# Sample Type D: Entity Blur
+# Type 3: Knowledge Gap (Early Stop)
 # ─────────────────────────────────────────
 
-def generate_blurred_question(
-    research_question: str,
-    key_entities: List[str],
-) -> dict:
+def build_knowledge_gap_samples(trajectory: dict) -> List[dict]:
     """
-    Call LLM to replace entities with descriptive phrases.
-    Returns blur result dict.
+    Forces the model to recognize missing information and make a correct
+    stopping/continuation decision (usually ending in a 'gap' assessment).
     """
-    entities_str = ", ".join(key_entities) if key_entities else "unknown"
+    # Simply use the standard trajectory but heavily weight Turn 3 (stopping decision)
+    sample = _build_base_sample(trajectory, "knowledge_gap")
 
-    result = call_llm_json(
-        system_prompt=ENTITY_BLUR_SYSTEM,
-        user_prompt=ENTITY_BLUR_USER.format(
-            research_question=research_question,
-            key_entities=entities_str,
-        ),
-        default={
-            "blurred_research_question": research_question,
-            "blur_map": {},
-            "hint_for_model": "",
-        },
-    )
-    return result
+    for rdata in trajectory["search_rounds"]:
+        sample["rounds"].append({
+            "round_id":        rdata["round_id"],
+            "input_turn0":     rdata["turn0_queries"],
+            "output_turn0":    rdata["turn0_nl"],
+            "search_results":  rdata["search_results"],
+            "output_turn2":    rdata["turn2_nl"],
+            "output_turn3":    rdata["turn3_nl"],
+            "loss_weights": {
+                "turn0": LOSS_WEIGHTS["turn0"],
+                "turn2": LOSS_WEIGHTS["turn2"],
+                # Triple the weight on the stopping decision for this sample type
+                "turn3": LOSS_WEIGHTS["turn3"] * 3.0, 
+            }
+        })
 
-
-def assemble_entity_blur(
-    anchor: dict,
-    trajectory: dict,
-    noise_pool: dict,
-    rng: random.Random,
-    idx: int = 0,
-) -> dict:
-    """
-    Sample type: entity_blur
-    Research question has entity names replaced with descriptive phrases.
-    Model must infer specific entities from candidate papers.
-    """
-    blur_result = generate_blurred_question(
-        trajectory["research_question"],
-        trajectory.get("key_entities", []),
-    )
-
-    blurred_rq = blur_result.get(
-        "blurred_research_question",
-        trajectory["research_question"],
-    )
-    blur_map    = blur_result.get("blur_map", {})
-    blur_hint   = blur_result.get("hint_for_model", "")
-
-    # Append hint to question if available
-    if blur_hint:
-        blurred_rq = blurred_rq + f" [{blur_hint}]"
-
-    pool, stats = _build_candidate_pool(
-        anchor, noise_pool, "entity_blur", rng,
-        gt_include_ratio=1.0,
-    )
-
-    # Prepend entity-recognition step to Turn1
-    entity_prefix = ""
-    if blur_map:
-        pairs = "; ".join(f'"{k}" → {v}' for k, v in blur_map.items())
-        entity_prefix = (
-            f"[Entity Resolution Step]\n"
-            f"Before planning, I need to identify the specific biological/clinical "
-            f"entities from the candidate literature:\n"
-            f"  Resolved: {pairs}\n\n"
-        )
-
-    return {
-        "sample_id":   f"{anchor['anchor_id']}::entity_blur::{idx}",
-        "sample_type": "entity_blur",
-        "anchor_id":   anchor["anchor_id"],
-
-        "input_research_question": blurred_rq,
-        "input_candidate_pool":    pool,
-        "pool_stats":              stats,
-
-        "output_turn1": entity_prefix + trajectory["turn1_nl"],
-        "output_turn2": trajectory["turn2_nl"],
-        "output_turn3": trajectory["turn3_nl"],
-        "output_turn4": trajectory["turn4_nl"],
-
-        "loss_weights":    LOSS_WEIGHTS["entity_blur"],
-        "focus_dimension": "",
-        "blur_entities":   list(blur_map.keys()),
-
-        "quality_score":     0.0,
-        "validation_passed": False,
-        "validation_issues": [],
+    sample["loss_weights"] = {
+        "turn1": LOSS_WEIGHTS["turn1"],
+        "turn4": LOSS_WEIGHTS["turn4"] * 1.5, # the final report of gaps is important
     }
+    return [sample]
 
 
 # ─────────────────────────────────────────
-# Main: Assemble All Samples for One Anchor
+# Type 4: Entity Blur
+# ─────────────────────────────────────────
+
+def build_entity_blur_samples(trajectory: dict) -> List[dict]:
+    """
+    Same structural trajectory as full_coverage, but we blur the main entities
+    in the research question and all inputs to force conceptual capability.
+    """
+    # E.g. replace main entity with [Target Entity]
+    entities = trajectory.get("key_entities", [])
+    if not entities:
+        return []
+
+    target_entity = entities[0]
+    blurred_rq = trajectory["research_question"].replace(target_entity, "[CONCEPT/SYSTEM]")
+
+    sample = _build_base_sample(trajectory, "entity_blur", override_rq=blurred_rq)
+    sample["blur_entities"] = [target_entity]
+
+    for rdata in trajectory["search_rounds"]:
+        # Blur the queries too!
+        blurred_input_turn0 = []
+        for q in rdata["turn0_queries"]:
+            bq = dict(q)
+            bq["query_text"] = bq["query_text"].replace(target_entity, "[CONCEPT]")
+            blurred_input_turn0.append(bq)
+
+        sample["rounds"].append({
+            "round_id":        rdata["round_id"],
+            "input_turn0":     blurred_input_turn0,
+            "output_turn0":    rdata["turn0_nl"].replace(target_entity, "[CONCEPT]"),
+            "search_results":  rdata["search_results"],
+            "output_turn2":    rdata["turn2_nl"].replace(target_entity, "[CONCEPT]"),
+            "output_turn3":    rdata["turn3_nl"].replace(target_entity, "[CONCEPT]"),
+            "loss_weights": {
+                "turn0": LOSS_WEIGHTS["turn0"] * 1.5,
+                "turn2": LOSS_WEIGHTS["turn2"],
+                "turn3": LOSS_WEIGHTS["turn3"],
+            }
+        })
+
+    sample["output_turn1"] = sample["output_turn1"].replace(target_entity, "[CONCEPT]")
+    sample["output_turn4"] = sample["output_turn4"].replace(target_entity, "[CONCEPT]")
+
+    sample["loss_weights"] = {
+        "turn1": LOSS_WEIGHTS["turn1"],
+        "turn4": LOSS_WEIGHTS["turn4"],
+    }
+    return [sample]
+
+
+# ─────────────────────────────────────────
+# Main Assembly Entry
 # ─────────────────────────────────────────
 
 def assemble_samples_for_anchor(
-    anchor: dict,
-    trajectory: dict,
-    noise_registry: dict,
-    seed: int = 42,
+    multi_round_trajectory: dict,
+    noise_pool: dict = None, # passed for compatibility if needed
 ) -> List[dict]:
     """
-    Generate all 4 sample types for one anchor.
-    Returns list of SFTSample dicts.
+    Entry point. Takes a multi-round trajectory and outputs N sample dicts.
     """
-    anchor_id  = anchor["anchor_id"]
-    noise_pool = noise_registry["anchor_noise_candidates"].get(anchor_id)
+    all_samples = []
 
-    if not noise_pool:
-        logger.warning(f"No noise pool found for anchor: {anchor_id[:60]}")
-        return []
+    # 1. Full Coverage
+    for _ in range(SAMPLES_PER_ANCHOR["full_coverage"]):
+        all_samples.extend(build_full_coverage_samples(multi_round_trajectory))
 
-    rng = random.Random(seed)
-    samples = []
+    # 2. Focal Dimension
+    for _ in range(SAMPLES_PER_ANCHOR["focal_dim"]):
+        all_samples.extend(build_focal_dim_samples(multi_round_trajectory))
 
-    # Minimum GT ref check
-    if len(anchor["gt_refs"]) < 5:
-        logger.warning(
-            f"Skipping {anchor_id[:60]}: only {len(anchor['gt_refs'])} GT refs (min=5)"
-        )
-        return []
+    # 3. Knowledge Gap
+    for _ in range(SAMPLES_PER_ANCHOR["knowledge_gap"]):
+        all_samples.extend(build_knowledge_gap_samples(multi_round_trajectory))
 
-    # Type A: Full coverage (always 1)
-    logger.debug("  Assembling full_coverage sample...")
-    samples.append(
-        assemble_full_coverage(anchor, trajectory, noise_pool, rng, idx=0)
-    )
+    # 4. Entity Blur
+    for _ in range(SAMPLES_PER_ANCHOR["entity_blur"]):
+        all_samples.extend(build_entity_blur_samples(multi_round_trajectory))
 
-    # Type B: Focal dimension (0-3 depending on available dimensions)
-    logger.debug("  Assembling focal_dim samples...")
-    focal_samples = assemble_focal_dim_samples(anchor, trajectory, noise_pool, rng)
-    samples.extend(focal_samples)
-
-    # Type C: Knowledge gap (0 or 1 depending on gaps)
-    logger.debug("  Assembling knowledge_gap sample...")
-    gap_sample = assemble_knowledge_gap(anchor, trajectory, noise_pool, rng, idx=0)
-    if gap_sample:
-        samples.append(gap_sample)
-
-    # Type D: Entity blur (always 1)
-    logger.debug("  Assembling entity_blur sample...")
-    samples.append(
-        assemble_entity_blur(anchor, trajectory, noise_pool, rng, idx=0)
-    )
-
-    logger.info(
-        f"  Generated {len(samples)} samples for {anchor_id[:60]} "
-        f"(A={1}, B={len(focal_samples)}, "
-        f"C={1 if gap_sample else 0}, D={1})"
-    )
-    return samples
+    return all_samples

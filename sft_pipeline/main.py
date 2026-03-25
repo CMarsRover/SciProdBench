@@ -153,12 +153,17 @@ def process_single_anchor(
 
         # ── Stage 1: GT Trajectory ───────────────────────────────
         logger.info(f"[{anchor_id[:50]}] Stage 1: GT Trajectory")
-        trajectory = generate_gt_trajectory(anchor, GT_TRAJECTORIES_DIR)
+        # Extract noise pool for this anchor
+        anchor_noise = noise_registry.get("anchor_noise_candidates", {}).get(anchor_id, {})
+        trajectory = generate_gt_trajectory(anchor, GT_TRAJECTORIES_DIR, noise_pool=anchor_noise)
 
         # ── Stage 2: Sample Assembly ─────────────────────────────
         logger.info(f"[{anchor_id[:50]}] Stage 2: Sample Assembly")
         samples = assemble_samples_for_anchor(
-            anchor, trajectory, noise_registry, seed=seed
+            multi_round_trajectory=trajectory,
+            noise_pool=noise_registry.get(
+                "anchor_noise_candidates", {}
+            ).get(anchor["anchor_id"], {}),
         )
         result["samples_generated"] = len(samples)
 

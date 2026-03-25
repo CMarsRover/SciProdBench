@@ -23,6 +23,51 @@ ALL_DIMENSIONS = [
     "boundary", "contrast", "open", "formulation"
 ]
 
+def _extract_anchor_intro_from_eu(eu_nodes: dict, gt_refs: dict) -> str:
+    """
+    由于没有parsed_pdf，从EU节点和citation_context重建intro语境。
+    
+    Strategy:
+      1. 优先使用 source_section="INTRODUCTION" 的EU节点文本
+      2. 补充contrast/assumption节点（通常来自intro）
+      3. 加入最高频被引用的citation_context片段
+    """
+    parts = []
+    
+    # 来自INTRODUCTION section的EU节点
+    intro_eus = [
+        eu for eu in eu_nodes.values()
+        if eu.get("source_section", "").upper() in ("INTRODUCTION", "INTRO")
+    ]
+    for eu in intro_eus[:3]:
+        parts.append(eu["text"][:200])
+    
+    # 如果没有INTRODUCTION节点，用contrast/open节点（通常描述背景）
+    if not parts:
+        bg_eus = [
+            eu for eu in eu_nodes.values()
+            if eu.get("dimension") in ("contrast", "open", "assumption")
+        ]
+        for eu in bg_eus[:2]:
+            parts.append(eu["text"][:200])
+    
+    # 加入出现在最多引用的citation_context（背景性陈述）
+    ctx_freq: dict = {}
+    for ref in gt_refs.values():
+        ctx = ref.get("citation_context", "")
+        if ctx and len(ctx) > 50:
+            # 取前100字作为key
+            key = ctx[:100]
+            ctx_freq[key] = ctx_freq.get(key, 0) + 1
+    
+    # 最常见的citation_context很可能是intro的背景句
+    if ctx_freq:
+        most_common_ctx = max(ctx_freq, key=ctx_freq.get)
+        parts.append(most_common_ctx[:300])
+    
+    return " ".join(parts)
+
+
 
 # ─────────────────────────────────────────
 # Data Loading
@@ -87,8 +132,20 @@ def load_single_anchor(
 
         # ── Anchor meta ──────────────────────────────────────────
         anchor_paper = graph.get("anchor", {})
+        
+        # 修复: 从 paper_id 字段（即文件路径名）提取真实标题
+        # aligned_data["paper_id"] 就是真实标题（Kent论文验证过）
+        anchor_id    = aligned.get("paper_id", "")
+        anchor_title = anchor_paper.get("title", "")
+        
+        # 如果title是无意义的占位符，用paper_id代替
+        PLACEHOLDER_TITLES = {"article", "paper", "manuscript", "", "unknown"}
+        if anchor_title.lower().strip() in PLACEHOLDER_TITLES:
+            anchor_title = anchor_id   # ← paper_id就是真实标题
+        
+        # abstract：尝试从references的citation_context里重建
         anchor_abstract = anchor_paper.get("abstract") or ""
-        anchor_title    = anchor_paper.get("title", anchor_id)
+        anchor_intro = _extract_anchor_intro_from_eu(eu_nodes, gt_refs)
 
         # dimension_index: dimension -> [ref_id]
         dimension_index = defaultdict(list)
@@ -101,6 +158,7 @@ def load_single_anchor(
             "anchor_id":       anchor_id,
             "anchor_title":    anchor_title,
             "anchor_abstract": anchor_abstract,
+            "anchor_intro":    anchor_intro,
             "eu_nodes":        eu_nodes,
             "gt_refs":         gt_refs,
             "dimension_index": dict(dimension_index),
