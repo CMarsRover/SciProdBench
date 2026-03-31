@@ -2,7 +2,7 @@
 
 > **版本历史**
 > - v0.1.0：初始实现，keyword 查询由算法（TF-IDF 词袋拼接）生成
-> - v0.2.0：**查询质量改进**，keyword 查询改为 LLM 生成，每簇固定 2 条查询（1 kw + 1 sem），TF-IDF 输入源改为 title + abstract
+> - v0.2.0：**查询质量改进**，keyword 查询改为 LLM 生成，每簇固定 1 条查询（1 sem），TF-IDF 输入源改为 title + abstract
 
 ## 1. 模块职责
 

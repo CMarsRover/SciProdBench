@@ -60,32 +60,43 @@
 
 ## Module 04 — 混合检索工具链 Hybrid Search Skills
 
-- [ ] 设计检索工具链接口
-- [ ] 实现精确匹配（DOI / 标题）
-- [ ] 实现语义搜索
-- [ ] 实现 Web 搜索 / API 调用
-- [ ] 定义 `search_results.json` 输出格式
-- [ ] 验证返回结果格式和召回率
-- [ ] 编写 README 文档
+- [x] 设计 Module 04 的详细方案（工具链架构、适配器接口、数据结构）→ `plans/module04_design.md` ✅
+- [x] 实现 `SearchConfig` 配置类 → `config.py`
+- [x] 实现 `BaseSearchAdapter` 基类和适配器 → `adapters.py`
+  - [x] `SerperAdapter`（Google 搜索，默认）
+  - [x] `TavilyAdapter`（Tavily AI 搜索）
+  - [x] `MockAdapter`（测试用，确定性输出）
+- [x] 实现 `SearchDispatcher`（路由查询到对应适配器）→ `dispatcher.py`
+- [x] 实现 `SearchEngine` 主引擎（遍历 query_trees → 执行搜索 → 组装输出）→ `engine.py`
+- [x] 定义 `search_results.json` 输出格式 → `engine.py`
+- [x] 实现 CLI 入口（单篇 / 批量 / provider 选择）→ `cli.py` + `__main__.py`
+- [x] 编写单元测试（≥ 20 tests，全部使用 Mock 模式）→ `tests/test_engine.py`
+- [x] 编写 README 文档 → `module04_search_skills/README.md`
 
 ---
 
 ## Module 05 — 动态判定与守门智能体 The Judge Agent
 
 - [ ] 设计数据质量评估逻辑
-- [ ] 实现"核心死磕，边缘平替"判定策略
-- [ ] 定义 `judged_results.json` 输出格式
-- [ ] 构建测试集，验证分类准确率
-- [ ] 编写 README 文档
+- [x] 实现"核心死磕，边缘平替"判定策略
+- [x] 定义 `judged_results.json` 输出格式
+- [x] 构建测试集，验证分类准确率
+- [x] 编写 README 文档
 
 ---
 
 ## Module 06 — 严谨溯源合成智能体 Grounded Synthesizer Agent
 
-- [ ] 设计 SFT 数据生成逻辑（思考轨迹 + 回答 + 溯源）
-- [ ] 实现溯源格式化和引用验证
-- [ ] 编写正则检验脚本，验证输出格式
-- [ ] 编写 README 文档
+- [x] 设计 Module 06 的详细方案（输入输出、CoT 范式、Prompt、数据结构）→ `plans/module06_design.md`
+- [ ] 实现 `SynthesizerConfig` 配置类 → `config.py`
+- [ ] 实现 `ContextBuilder`（按 subtask 构建搜索轮次，分配 cite_key）→ `builder.py`
+- [ ] 实现英文 Prompt 模板（System Prompt + User Prompt 模板）→ `prompts.py`
+- [ ] 实现 `CitationValidator`（验证 `[ref_XX]` / `[extra_N]` 引用有效性）→ `validator.py`
+- [ ] 实现 `OutputFormatter`（格式化 JSONL 输出 + synthesis_report）→ `formatter.py`
+- [ ] 实现 `SynthesizerEngine` 主引擎（串联 ContextBuilder → LLM → Validator → Formatter）→ `engine.py`
+- [ ] 实现 CLI 入口（单篇 / 批量 / Mock 模式）→ `cli.py` + `__main__.py`
+- [ ] 编写单元测试（≥ 20 tests，使用 MockLLM）→ `tests/test_engine.py`
+- [ ] 编写 README 文档 → `module06_synthesizer_agent/README.md`
 
 ---
 

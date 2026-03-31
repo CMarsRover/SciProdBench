@@ -198,3 +198,60 @@ anchor_bundle.json                                                    SFT 训练
 - **模块可替换性**：每个模块的实现可独立替换
 - **独立可验证性**：每个模块必须有独立的测试方案
 - **开源代码复用**：优先使用现有开源库
+
+---
+
+## model_llm — 统一 LLM 接口
+
+> 源文件：[`sft_pipeline/model_llm/`](sft_pipeline/model_llm/)
+
+**所有需要调用大模型的模块（Module 03、05、06 等）必须从此包导入，禁止各模块自行封装 HTTP 调用。**
+
+### 导入方式
+
+```python
+from sft_pipeline.model_llm import LLMConfig, OpenAICompatibleLLM, MockLLM
+```
+
+### LLMConfig
+
+| 字段 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `base_url` | `str` | — | OpenAI 兼容 API 的 base URL |
+| `model` | `str` | `"gpt-4o"` | 模型名称 |
+| `temperature` | `float` | `0.3` | 采样温度 |
+| `max_tokens` | `int` | `4000` | 最大生成 token 数 |
+| `retry_count` | `int` | `3` | JSON 解析失败时的最大重试次数 |
+| `api_key` | `str` | `""` | 直接配置的 API key（优先级高于环境变量） |
+| `api_key_env` | `str` | `"LLM_API_KEY"` | 回退读取的环境变量名 |
+
+### LLMInterface 调用方法
+
+| 方法签名 | 返回值 | 说明 |
+|----------|--------|------|
+| `generate(prompt, system_prompt, temperature, max_tokens)` | `str` | 返回原始文本 |
+| `generate_json(prompt, system_prompt, temperature, max_tokens)` | `dict` | 返回解析后的 JSON，内部自动重试 |
+
+### 可用实现
+
+| 类 | 用途 |
+|----|------|
+| [`OpenAICompatibleLLM`](sft_pipeline/model_llm/interface.py:120) | 正式调用，支持任何兼容 `/v1/chat/completions` 的服务 |
+| [`MockLLM`](sft_pipeline/model_llm/interface.py:196) | 单元测试用，无需真实 API，通过 `.call_log` 可查看调用记录 |
+
+### 使用示例
+
+```python
+from sft_pipeline.model_llm import LLMConfig, OpenAICompatibleLLM, MockLLM
+
+# 正式调用
+cfg = LLMConfig(base_url="http://your-endpoint/v1/", api_key="sk-xxx")
+llm = OpenAICompatibleLLM(config=cfg)
+text = llm.generate("Summarize the paper.")
+data = llm.generate_json("Return JSON with key 'result'.")
+
+# 单元测试用 Mock（无需真实 API）
+mock = MockLLM(responses={"summarize": '{"subtasks": ["task1"]}'})
+result = mock.generate_json("please summarize this")
+assert mock.call_log[0]["method"] == "generate_json"
+```
