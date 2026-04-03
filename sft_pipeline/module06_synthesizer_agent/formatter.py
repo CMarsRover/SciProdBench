@@ -51,6 +51,8 @@ class OutputFormatter:
         # 确保父目录存在
         self.output_path.parent.mkdir(parents=True, exist_ok=True)
         self.report_path.parent.mkdir(parents=True, exist_ok=True)
+        # 每次初始化时清空输出文件，避免追加到旧数据
+        self.output_path.write_text("", encoding="utf-8")
 
     def build_entry(
         self,

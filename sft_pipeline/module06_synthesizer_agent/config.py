@@ -16,11 +16,11 @@ class SynthesizerConfig:
     """
 
     # LLM 配置（通过 model_llm 模块）
-    llm_base_url: str = ""
-    llm_model: str = "gpt-4o"
+    llm_base_url: str = "http://35.220.164.252:3888/v1/"
+    llm_model: str = "claude-sonnet-4-20250514"
     llm_temperature: float = 0.3
-    llm_max_tokens: int = 8000
-    llm_api_key: str = ""
+    llm_max_tokens: int = 20000
+    llm_api_key: str = "sk-MrzXpVXZzWoqXZ1976S2ZcgZXoLFQxqS2M3Uk9O8ph1WdDmH"
     llm_api_key_env: str = "LLM_API_KEY"
 
     # 重试配置

@@ -2,6 +2,7 @@
 CLI 入口：支持单篇处理和批量处理。
 
 用法示例：
+    python -m sft_pipeline.module06_synthesizer_agent --input sft_pipeline/sft/10.1101_2020.05.04.075119
     # 单篇处理（Mock 模式，测试用）
     python -m sft_pipeline.module06_synthesizer_agent \\
         --input sft_pipeline/sft/10.1101_2020.05.04.075119 \\
@@ -62,28 +63,28 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--model",
-        default="gpt-4o",
+        default=None,
         metavar="MODEL",
-        help="LLM 模型名称（默认 gpt-4o）",
+        help="LLM 模型名称（默认使用 SynthesizerConfig 中的值）",
     )
     parser.add_argument(
         "--base-url",
-        default="",
+        default=None,
         metavar="URL",
-        help="LLM API base URL（OpenAI 兼容）",
+        help="LLM API base URL（OpenAI 兼容；默认使用 SynthesizerConfig 中的值）",
     )
     parser.add_argument(
         "--api-key",
-        default="",
+        default=None,
         metavar="KEY",
         help="LLM API Key（优先级高于环境变量 LLM_API_KEY）",
     )
     parser.add_argument(
         "--max-tokens",
         type=int,
-        default=8000,
+        default=None,
         metavar="N",
-        help="LLM 最大生成 token 数（默认 8000）",
+        help="LLM 最大生成 token 数（默认使用 SynthesizerConfig 中的值）",
     )
     parser.add_argument(
         "--max-articles-per-round",
@@ -124,16 +125,22 @@ def main(argv: list[str] | None = None) -> int:
     )
     logger = logging.getLogger(__name__)
 
-    # 构建配置
-    config = SynthesizerConfig(
-        llm_model=args.model,
-        llm_base_url=args.base_url,
-        llm_api_key=args.api_key,
-        llm_max_tokens=args.max_tokens,
-        max_articles_per_round=args.max_articles_per_round,
-        skip_invalid=args.skip_invalid,
-        mock=args.mock,
-    )
+    # 构建配置：只在 CLI 显式传入时才覆盖 SynthesizerConfig 默认值
+    config_kwargs: dict = {
+        "max_articles_per_round": args.max_articles_per_round,
+        "skip_invalid": args.skip_invalid,
+        "mock": args.mock,
+    }
+    if args.model is not None:
+        config_kwargs["llm_model"] = args.model
+    if args.base_url is not None:
+        config_kwargs["llm_base_url"] = args.base_url
+    if args.api_key is not None:
+        config_kwargs["llm_api_key"] = args.api_key
+    if args.max_tokens is not None:
+        config_kwargs["llm_max_tokens"] = args.max_tokens
+
+    config = SynthesizerConfig(**config_kwargs)
 
     engine = SynthesizerEngine(config)
 

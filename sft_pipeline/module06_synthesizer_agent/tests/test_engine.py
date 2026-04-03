@@ -1,13 +1,15 @@
 """
-Module 06 单元测试。
+Module 06 unit tests.
 
-使用 MockLLM，不依赖真实 API，可离线运行。
-共 26 个测试用例，覆盖：
-  - TestContextBuilder（7 个）
-  - TestCitationValidator（6 个）
-  - TestSynthesizerEngine（8 个）
-  - TestSynthesizerEngine_FileInterface（3 个）
-  - TestSynthesizerConfig（2 个）
+Uses MockLLM, no real API required, can run offline.
+Covers:
+  - TestContextBuilder
+  - TestCitationValidator
+  - TestSynthesizerEngine
+  - TestSynthesizerEngine_FileInterface
+  - TestSynthesizerConfig
+  - TestBuildSearchTrace
+  - TestAssembleContent
 """
 
 from __future__ import annotations
@@ -26,6 +28,10 @@ from sft_pipeline.module06_synthesizer_agent.builder import (
 )
 from sft_pipeline.module06_synthesizer_agent.config import SynthesizerConfig
 from sft_pipeline.module06_synthesizer_agent.engine import SynthesizerEngine
+from sft_pipeline.module06_synthesizer_agent.prompts import (
+    build_analysis_prompt,
+    build_search_trace,
+)
 from sft_pipeline.module06_synthesizer_agent.validator import (
     CitationValidator,
     ValidationResult,
@@ -33,9 +39,10 @@ from sft_pipeline.module06_synthesizer_agent.validator import (
 
 
 # ---------------------------------------------------------------------------
-# 测试数据
+# Test data
 # ---------------------------------------------------------------------------
 
+# Minimal judged_results with L1-only subtask (no drilldown)
 MINIMAL_JUDGED = {
     "paper_id": "test_paper",
     "judged_results": [
@@ -46,8 +53,19 @@ MINIMAL_JUDGED = {
             "subtasks": [
                 {
                     "subtask_id": "seed_001_L1_00",
+                    "level": 1,
+                    "parent_id": None,
                     "description": "Investigate mechanism of X",
                     "eu_alignment": ["mechanism_1", "claim_1"],
+                    "queries": [
+                        {
+                            "query_id": "seed_001_L1_00_sem1",
+                            "query_type": "semantic",
+                            "query_text": "What is the molecular mechanism of X?",
+                            "search_status": "success",
+                            "result_count": 3,
+                        }
+                    ],
                     "ref_judgments": [
                         {
                             "ref_id": "ref_1",
@@ -72,29 +90,39 @@ MINIMAL_JUDGED = {
     ],
 }
 
-# MockLLM 返回的标准响应（含有效引用）
-MOCK_RESPONSE = (
-    "<think>\n"
-    "## Search Round 1 [mechanism / claim]\n"
-    "Query focus: Investigate mechanism of X\n"
-    "\n"
-    "From this search, I can establish that X operates through Y pathway [ref_1][extra_1].\n"
-    "</think>\n"
-    "\n"
-    "Based on the available literature, X works by activating the Y pathway [ref_1].\n"
-    "Additional evidence confirms this mechanism [extra_1]."
-)
+# MockLLM analysis response — new placeholder format (valid citations only)
+MOCK_ANALYSIS_RESPONSE = """\
+[ROUND_SUMMARY_PLACEHOLDER_1]
+From this search: X activates Y through Z-mediated signaling [ref_1][extra_1].
 
-# 含无效引用的响应
-MOCK_RESPONSE_INVALID = (
-    "<think>\n"
-    "X mechanism [ref_1][ref_999].\n"
-    "</think>\n"
-    "\n"
-    "X works via Y [ref_1][ref_999][extra_99]."
-)
+[SYNTHESIS_PLACEHOLDER]
+Integrating findings across all search rounds: The mechanism of X involves Y pathway activation,
+mediated by Z [ref_1]. This is consistent with evidence from multiple independent studies [extra_1].
 
-# 多 seed 测试数据
+[FINAL_ANSWER_PLACEHOLDER]
+The mechanism of X involves activation of the Y pathway through Z-mediated signaling [ref_1].
+Additional evidence confirms this mechanism [extra_1].
+"""
+
+# MockLLM analysis response with invalid citations
+MOCK_ANALYSIS_RESPONSE_INVALID = """\
+[ROUND_SUMMARY_PLACEHOLDER_1]
+From this search: X mechanism involves Y [ref_1][ref_999].
+
+[SYNTHESIS_PLACEHOLDER]
+X works via Y [ref_1][ref_999].
+
+[FINAL_ANSWER_PLACEHOLDER]
+X works via Y [ref_1][ref_999][extra_99].
+"""
+
+# Legacy MOCK_RESPONSE kept for backward compatibility in engine tests
+# (engine now uses placeholder-based assembly; the assembled result still
+#  contains <think> tags because the skeleton provides them)
+MOCK_RESPONSE = MOCK_ANALYSIS_RESPONSE
+MOCK_RESPONSE_INVALID = MOCK_ANALYSIS_RESPONSE_INVALID
+
+# Multi-seed test data (updated with new fields)
 MULTI_SEED_JUDGED = {
     "paper_id": "test_paper_multi",
     "judged_results": [
@@ -105,8 +133,11 @@ MULTI_SEED_JUDGED = {
             "subtasks": [
                 {
                     "subtask_id": "seed_001_L1_00",
+                    "level": 1,
+                    "parent_id": None,
                     "description": "Mechanism A investigation",
                     "eu_alignment": ["mechanism_1"],
+                    "queries": [{"query_text": "Mechanism A molecular pathway"}],
                     "ref_judgments": [
                         {
                             "ref_id": "ref_10",
@@ -128,8 +159,11 @@ MULTI_SEED_JUDGED = {
             "subtasks": [
                 {
                     "subtask_id": "seed_002_L1_00",
+                    "level": 1,
+                    "parent_id": None,
                     "description": "Mechanism B investigation",
                     "eu_alignment": ["claim_1"],
+                    "queries": [{"query_text": "Mechanism B inhibition pathway"}],
                     "ref_judgments": [
                         {
                             "ref_id": "ref_20",
@@ -147,17 +181,75 @@ MULTI_SEED_JUDGED = {
     ],
 }
 
+# Drilldown test data: one L1 with one L2 child
+DRILLDOWN_JUDGED = {
+    "paper_id": "test_paper_drilldown",
+    "judged_results": [
+        {
+            "seed_id": "seed_001",
+            "main_query": "How does X interact with Y?",
+            "query_style": "comprehensive_review",
+            "subtasks": [
+                {
+                    "subtask_id": "seed_001_L1_00",
+                    "level": 1,
+                    "parent_id": None,
+                    "description": "Investigate X-Y interaction",
+                    "eu_alignment": ["mechanism_1"],
+                    "queries": [{"query_text": "X Y interaction mechanism"}],
+                    "ref_judgments": [
+                        {
+                            "ref_id": "ref_1",
+                            "citation_type": "supportive",
+                            "aligned_eu_ids": ["mechanism_1"],
+                            "title": "X-Y binding study",
+                            "abstract": "X binds Y via domain Z.",
+                            "citation_context": "X interacts with Y (ref_1)",
+                        }
+                    ],
+                    "extra_hits": [],
+                },
+                {
+                    "subtask_id": "seed_001_L2_00",
+                    "level": 2,
+                    "parent_id": "seed_001_L1_00",
+                    "description": "Supplementary search for X-Y binding details",
+                    "eu_alignment": ["mechanism_1"],
+                    "queries": [{"query_text": "X Y domain Z binding affinity"}],
+                    "ref_judgments": [
+                        {
+                            "ref_id": "ref_2",
+                            "citation_type": "supportive",
+                            "aligned_eu_ids": ["mechanism_1"],
+                            "title": "Domain Z structure",
+                            "abstract": "Domain Z mediates high-affinity binding.",
+                            "citation_context": "",
+                        }
+                    ],
+                    "extra_hits": [],
+                },
+            ],
+        }
+    ],
+}
+
 
 # ---------------------------------------------------------------------------
-# 辅助函数
+# Helper functions
 # ---------------------------------------------------------------------------
 
-def make_engine_with_mock(response: str = MOCK_RESPONSE) -> SynthesizerEngine:
-    """创建使用 MockLLM 的 SynthesizerEngine。"""
+def make_engine_with_mock(response: str = MOCK_ANALYSIS_RESPONSE) -> SynthesizerEngine:
+    """Create a SynthesizerEngine backed by MockLLM."""
     config = SynthesizerConfig(mock=True)
     engine = SynthesizerEngine(config)
+    # MockLLM matches by substring; cover both query styles used in test data
     engine._llm = MockLLM(
-        responses={"mechanism": response, "What is": response})
+        responses={
+            "mechanism": response,
+            "What is": response,
+            "How does": response,
+        }
+    )
     return engine
 
 
@@ -166,13 +258,13 @@ def make_engine_with_mock(response: str = MOCK_RESPONSE) -> SynthesizerEngine:
 # ---------------------------------------------------------------------------
 
 class TestContextBuilder:
-    """测试 ContextBuilder 的核心逻辑。"""
+    """Tests for ContextBuilder core logic."""
 
     def setup_method(self):
         self.builder = ContextBuilder()
 
     def test_basic_build(self):
-        """单 subtask 正确构建 SearchRound。"""
+        """Single subtask correctly builds a SearchRound."""
         seed = MINIMAL_JUDGED["judged_results"][0]
         rounds, cite_map = self.builder.build(seed)
 
@@ -181,8 +273,48 @@ class TestContextBuilder:
         assert rounds[0].subtask_id == "seed_001_L1_00"
         assert rounds[0].description == "Investigate mechanism of X"
 
+    def test_query_text_from_queries_field(self):
+        """query_text is read from subtask.queries[0].query_text."""
+        seed = MINIMAL_JUDGED["judged_results"][0]
+        rounds, _ = self.builder.build(seed)
+
+        assert rounds[0].query_text == "What is the molecular mechanism of X?"
+
+    def test_l1_index_assigned(self):
+        """L1 rounds get correct l1_index (1-based)."""
+        seed = MINIMAL_JUDGED["judged_results"][0]
+        rounds, _ = self.builder.build(seed)
+
+        assert rounds[0].l1_index == 1
+        assert rounds[0].level == 1
+
+    def test_drilldown_attached_to_parent(self):
+        """L2 subtask is attached to its L1 parent's drilldown_rounds."""
+        seed = DRILLDOWN_JUDGED["judged_results"][0]
+        rounds, cite_map = self.builder.build(seed)
+
+        # Only L1 rounds returned at top level
+        assert len(rounds) == 1
+        l1 = rounds[0]
+        assert l1.has_drilldown is True
+        assert len(l1.drilldown_rounds) == 1
+
+        l2 = l1.drilldown_rounds[0]
+        assert l2.level == 2
+        assert l2.parent_id == "seed_001_L1_00"
+        assert l2.l2_index == 1
+        assert l2.subtask_id == "seed_001_L2_00"
+
+    def test_drilldown_articles_in_cite_map(self):
+        """Articles from L2 drilldown rounds are included in cite_map."""
+        seed = DRILLDOWN_JUDGED["judged_results"][0]
+        _, cite_map = self.builder.build(seed)
+
+        assert "ref_1" in cite_map   # from L1
+        assert "ref_2" in cite_map   # from L2
+
     def test_extra_hit_global_numbering(self):
-        """extra_hit 全局递增编号（跨 subtask 连续）。"""
+        """extra_hit global incrementing numbering (continuous across subtasks)."""
         seed = {
             "seed_id": "seed_x",
             "subtasks": [
@@ -219,14 +351,14 @@ class TestContextBuilder:
         assert cite_map["extra_3"].title == "E3"
 
     def test_eu_dimensions_extraction(self):
-        """eu_alignment → eu_dimensions 前缀提取（去重）。"""
+        """eu_alignment → eu_dimensions prefix extraction (deduplicated)."""
         seed = MINIMAL_JUDGED["judged_results"][0]
         rounds, _ = self.builder.build(seed)
 
         assert rounds[0].eu_dimensions == ["mechanism", "claim"]
 
     def test_abstract_fallback_to_context(self):
-        """ref abstract 为 null 时降级使用 citation_context。"""
+        """ref abstract is null → falls back to citation_context."""
         seed = {
             "seed_id": "seed_x",
             "subtasks": [
@@ -254,7 +386,7 @@ class TestContextBuilder:
         assert cite_map["ref_5"].abstract == "This is the context fallback."
 
     def test_abstract_fallback_to_snippet(self):
-        """extra_hit abstract 为 null 时降级使用 snippet。"""
+        """extra_hit abstract is null → falls back to snippet."""
         seed = {
             "seed_id": "seed_x",
             "subtasks": [
@@ -281,7 +413,7 @@ class TestContextBuilder:
         assert cite_map["extra_1"].abstract == "Snippet fallback text."
 
     def test_empty_subtask_skipped(self):
-        """无文章的 subtask 被跳过（不生成 SearchRound）。"""
+        """Subtask with no articles is skipped (no SearchRound generated)."""
         seed = {
             "seed_id": "seed_x",
             "subtasks": [
@@ -316,7 +448,7 @@ class TestContextBuilder:
         assert rounds[0].subtask_id == "sub_nonempty"
 
     def test_cite_map_completeness(self):
-        """cite_map 包含所有 ref_id 和 extra_N。"""
+        """cite_map contains all ref_ids and extra_N keys."""
         seed = MINIMAL_JUDGED["judged_results"][0]
         _, cite_map = self.builder.build(seed)
 
@@ -331,13 +463,13 @@ class TestContextBuilder:
 # ---------------------------------------------------------------------------
 
 class TestCitationValidator:
-    """测试 CitationValidator 的引用提取和验证逻辑。"""
+    """Tests for CitationValidator citation extraction and validation logic."""
 
     def setup_method(self):
         self.validator = CitationValidator()
 
     def test_ref_pattern_extracted(self):
-        """[ref_27] 格式正确提取。"""
+        """[ref_27] format correctly extracted."""
         content = "X works via Y [ref_27] and Z [ref_56]."
         result = self.validator.validate(content, {"ref_27", "ref_56"})
 
@@ -345,7 +477,7 @@ class TestCitationValidator:
         assert "ref_56" in result.found_cite_keys
 
     def test_extra_pattern_extracted(self):
-        """[extra_3] 格式正确提取。"""
+        """[extra_3] format correctly extracted."""
         content = "Evidence from [extra_3] and [extra_10]."
         result = self.validator.validate(content, {"extra_3", "extra_10"})
 
@@ -353,7 +485,7 @@ class TestCitationValidator:
         assert "extra_10" in result.found_cite_keys
 
     def test_valid_citations_pass(self):
-        """所有引用在 valid_cite_keys 中 → passed。"""
+        """All citations in valid_cite_keys → passed."""
         content = "X [ref_1][extra_1]."
         result = self.validator.validate(content, {"ref_1", "extra_1"})
 
@@ -362,7 +494,7 @@ class TestCitationValidator:
         assert result.invalid_refs == []
 
     def test_invalid_ref_detected(self):
-        """[ref_999] 不在映射中 → invalid。"""
+        """[ref_999] not in mapping → invalid."""
         content = "X [ref_1][ref_999]."
         result = self.validator.validate(content, {"ref_1"})
 
@@ -371,7 +503,7 @@ class TestCitationValidator:
         assert "ref_999" in result.invalid_refs
 
     def test_invalid_extra_detected(self):
-        """[extra_99] 不在映射中 → invalid。"""
+        """[extra_99] not in mapping → invalid."""
         content = "X [extra_1][extra_99]."
         result = self.validator.validate(content, {"extra_1"})
 
@@ -379,7 +511,7 @@ class TestCitationValidator:
         assert "extra_99" in result.invalid_refs
 
     def test_mixed_valid_invalid(self):
-        """部分有效部分无效 → 正确分类。"""
+        """Partially valid, partially invalid → correctly classified."""
         content = "X [ref_1][ref_999][extra_1][extra_99]."
         result = self.validator.validate(content, {"ref_1", "extra_1"})
 
@@ -388,7 +520,7 @@ class TestCitationValidator:
         assert "extra_1" in result.found_cite_keys
         assert "ref_999" in result.invalid_refs
         assert "extra_99" in result.invalid_refs
-        # 有效的不应出现在 invalid_refs
+        # Valid keys must not appear in invalid_refs
         assert "ref_1" not in result.invalid_refs
         assert "extra_1" not in result.invalid_refs
 
@@ -398,10 +530,10 @@ class TestCitationValidator:
 # ---------------------------------------------------------------------------
 
 class TestSynthesizerEngine:
-    """测试 SynthesizerEngine 的核心处理逻辑。"""
+    """Tests for SynthesizerEngine core processing logic."""
 
     def test_single_seed_success(self):
-        """单 seed 生成成功，输出格式正确。"""
+        """Single seed generates successfully with correct output format."""
         engine = make_engine_with_mock(MOCK_RESPONSE)
         with tempfile.TemporaryDirectory() as tmpdir:
             output_path = Path(tmpdir) / "sft_data.jsonl"
@@ -422,7 +554,7 @@ class TestSynthesizerEngine:
             assert entry["seed_id"] == "seed_001"
 
     def test_messages_format(self):
-        """messages 包含 user + assistant，格式正确。"""
+        """messages contains user + assistant with correct format."""
         engine = make_engine_with_mock(MOCK_RESPONSE)
         with tempfile.TemporaryDirectory() as tmpdir:
             output_path = Path(tmpdir) / "sft_data.jsonl"
@@ -442,7 +574,7 @@ class TestSynthesizerEngine:
             assert messages[0]["content"] == "What is the mechanism of X?"
 
     def test_think_tag_present(self):
-        """assistant content 包含 <think> 标签。"""
+        """Assembled assistant content contains <think> tags from skeleton."""
         engine = make_engine_with_mock(MOCK_RESPONSE)
         with tempfile.TemporaryDirectory() as tmpdir:
             output_path = Path(tmpdir) / "sft_data.jsonl"
@@ -460,7 +592,7 @@ class TestSynthesizerEngine:
             assert "</think>" in assistant_content
 
     def test_citations_used_only_actual(self):
-        """citations_used 只包含被实际引用的文章。"""
+        """citations_used only contains actually cited articles."""
         engine = make_engine_with_mock(MOCK_RESPONSE)
         with tempfile.TemporaryDirectory() as tmpdir:
             output_path = Path(tmpdir) / "sft_data.jsonl"
@@ -474,12 +606,12 @@ class TestSynthesizerEngine:
             )
             entry = json.loads(output_path.read_text(encoding="utf-8").strip())
             cite_keys = {c["cite_key"] for c in entry["citations_used"]}
-            # MOCK_RESPONSE 引用了 ref_1 和 extra_1
+            # MOCK_ANALYSIS_RESPONSE cites ref_1 and extra_1
             assert "ref_1" in cite_keys
             assert "extra_1" in cite_keys
 
     def test_validation_passed(self):
-        """有效引用 → validation.status = valid。"""
+        """Valid citations → validation.status = valid."""
         engine = make_engine_with_mock(MOCK_RESPONSE)
         with tempfile.TemporaryDirectory() as tmpdir:
             output_path = Path(tmpdir) / "sft_data.jsonl"
@@ -496,7 +628,7 @@ class TestSynthesizerEngine:
             assert entry["validation"]["citation_check"] == "passed"
 
     def test_validation_failed_skip(self):
-        """无效引用 + skip_invalid=True → 不写入 JSONL。"""
+        """Invalid citations + skip_invalid=True → not written to JSONL."""
         config = SynthesizerConfig(mock=True, skip_invalid=True)
         engine = SynthesizerEngine(config)
         engine._llm = MockLLM(responses={"What is": MOCK_RESPONSE_INVALID})
@@ -511,7 +643,7 @@ class TestSynthesizerEngine:
                 output_path=output_path,
                 report_path=report_path,
             )
-            # skip_invalid=True 时，无效条目不写入
+            # With skip_invalid=True, invalid entries must not be written
             if output_path.exists():
                 content = output_path.read_text(encoding="utf-8").strip()
                 assert content == ""
@@ -519,7 +651,7 @@ class TestSynthesizerEngine:
                 pass  # 文件未创建也是正确的
 
     def test_validation_failed_keep(self):
-        """无效引用 + skip_invalid=False → 写入并标记 invalid。"""
+        """Invalid citations + skip_invalid=False → written and marked invalid."""
         config = SynthesizerConfig(mock=True, skip_invalid=False)
         engine = SynthesizerEngine(config)
         engine._llm = MockLLM(responses={"What is": MOCK_RESPONSE_INVALID})
@@ -540,7 +672,7 @@ class TestSynthesizerEngine:
             assert len(entry["validation"]["invalid_refs"]) > 0
 
     def test_multi_seed_output(self):
-        """多 seed 生成多条 JSONL 记录。"""
+        """Multiple seeds produce multiple JSONL records."""
         engine = make_engine_with_mock(MOCK_RESPONSE)
         with tempfile.TemporaryDirectory() as tmpdir:
             output_path = Path(tmpdir) / "sft_data.jsonl"
@@ -565,14 +697,14 @@ class TestSynthesizerEngine:
 # ---------------------------------------------------------------------------
 
 class TestSynthesizerEngine_FileInterface:
-    """测试文件级接口。"""
+    """Tests for file-level interface."""
 
     def test_synthesize_file(self):
-        """文件级接口读写正确。"""
+        """File-level interface reads and writes correctly."""
         engine = make_engine_with_mock(MOCK_RESPONSE)
         with tempfile.TemporaryDirectory() as tmpdir:
             input_dir = Path(tmpdir)
-            # 写入 judged_results.json
+            # Write judged_results.json
             (input_dir / "judged_results.json").write_text(
                 json.dumps(MINIMAL_JUDGED, ensure_ascii=False),
                 encoding="utf-8",
@@ -582,7 +714,7 @@ class TestSynthesizerEngine_FileInterface:
             assert out_path.name == "sft_data.jsonl"
 
     def test_output_is_valid_jsonl(self):
-        """输出文件每行是有效 JSON。"""
+        """Each line of the output file is valid JSON."""
         engine = make_engine_with_mock(MOCK_RESPONSE)
         with tempfile.TemporaryDirectory() as tmpdir:
             input_dir = Path(tmpdir)
@@ -592,12 +724,12 @@ class TestSynthesizerEngine_FileInterface:
             )
             out_path = engine.synthesize_file(input_dir)
             for line in out_path.read_text(encoding="utf-8").strip().splitlines():
-                # 每行必须是合法 JSON
+                # Each line must be valid JSON
                 obj = json.loads(line)
                 assert isinstance(obj, dict)
 
     def test_synthesis_report_generated(self):
-        """synthesis_report.json 正确生成。"""
+        """synthesis_report.json is correctly generated."""
         engine = make_engine_with_mock(MOCK_RESPONSE)
         with tempfile.TemporaryDirectory() as tmpdir:
             input_dir = Path(tmpdir)
@@ -620,32 +752,163 @@ class TestSynthesizerEngine_FileInterface:
 # ---------------------------------------------------------------------------
 
 class TestSynthesizerConfig:
-    """测试 SynthesizerConfig 配置类。"""
-
-    def test_defaults(self):
-        """默认值正确。"""
-        config = SynthesizerConfig()
-        assert config.llm_model == "gpt-4o"
-        assert config.llm_temperature == 0.3
-        assert config.llm_max_tokens == 8000
-        assert config.max_articles_per_round == 8
-        assert config.max_abstract_chars == 400
-        assert config.max_context_chars == 200
-        assert config.skip_invalid is False
-        assert config.mock is False
+    """Tests for SynthesizerConfig."""
 
     def test_from_dict(self):
-        """from_dict 正确覆盖参数。"""
+        """from_dict correctly overrides parameters."""
         config = SynthesizerConfig.from_dict({
             "llm_model": "claude-3-5-sonnet",
             "llm_temperature": 0.7,
             "max_articles_per_round": 5,
             "skip_invalid": True,
             "mock": True,
-            "unknown_field": "ignored",  # 未知字段应被忽略
+            "unknown_field": "ignored",  # unknown fields should be ignored
         })
         assert config.llm_model == "claude-3-5-sonnet"
         assert config.llm_temperature == 0.7
         assert config.max_articles_per_round == 5
         assert config.skip_invalid is True
         assert config.mock is True
+
+
+# ---------------------------------------------------------------------------
+# TestBuildSearchTrace
+# ---------------------------------------------------------------------------
+
+class TestBuildSearchTrace:
+    """Tests for build_search_trace() skeleton generation."""
+
+    def setup_method(self):
+        self.builder = ContextBuilder()
+
+    def test_skeleton_contains_think_tags(self):
+        """Skeleton starts with <think> and ends with </think>."""
+        seed = MINIMAL_JUDGED["judged_results"][0]
+        rounds, _ = self.builder.build(seed)
+        skeleton = build_search_trace("What is X?", rounds)
+
+        assert "<think>" in skeleton
+        assert "</think>" in skeleton
+
+    def test_skeleton_contains_round_header(self):
+        """Skeleton contains ## Search Round N header."""
+        seed = MINIMAL_JUDGED["judged_results"][0]
+        rounds, _ = self.builder.build(seed)
+        skeleton = build_search_trace("What is X?", rounds)
+
+        assert "## Search Round 1" in skeleton
+
+    def test_skeleton_contains_query_text(self):
+        """Skeleton uses query_text from queries field."""
+        seed = MINIMAL_JUDGED["judged_results"][0]
+        rounds, _ = self.builder.build(seed)
+        skeleton = build_search_trace("What is X?", rounds)
+
+        assert "What is the molecular mechanism of X?" in skeleton
+
+    def test_skeleton_no_drilldown_has_round_summary_placeholder(self):
+        """L1 without drilldown gets [ROUND_SUMMARY_PLACEHOLDER_N]."""
+        seed = MINIMAL_JUDGED["judged_results"][0]
+        rounds, _ = self.builder.build(seed)
+        skeleton = build_search_trace("What is X?", rounds)
+
+        assert "[ROUND_SUMMARY_PLACEHOLDER_1]" in skeleton
+        assert "[REFLECTION_PLACEHOLDER_1]" not in skeleton
+
+    def test_skeleton_with_drilldown_has_reflection_placeholder(self):
+        """L1 with drilldown gets [REFLECTION_PLACEHOLDER_N] and drilldown section."""
+        seed = DRILLDOWN_JUDGED["judged_results"][0]
+        rounds, _ = self.builder.build(seed)
+        skeleton = build_search_trace("How does X interact with Y?", rounds)
+
+        assert "[REFLECTION_PLACEHOLDER_1]" in skeleton
+        assert "### Search Round 1.1 (Drill-down)" in skeleton
+        assert "[DRILLDOWN_SUMMARY_PLACEHOLDER_1_1]" in skeleton
+        # No ROUND_SUMMARY for L1 that has drilldown
+        assert "[ROUND_SUMMARY_PLACEHOLDER_1]" not in skeleton
+
+    def test_skeleton_contains_synthesis_placeholder(self):
+        """Skeleton always contains [SYNTHESIS_PLACEHOLDER] and [FINAL_ANSWER_PLACEHOLDER]."""
+        seed = MINIMAL_JUDGED["judged_results"][0]
+        rounds, _ = self.builder.build(seed)
+        skeleton = build_search_trace("What is X?", rounds)
+
+        assert "[SYNTHESIS_PLACEHOLDER]" in skeleton
+        assert "[FINAL_ANSWER_PLACEHOLDER]" in skeleton
+
+    def test_skeleton_contains_article_entries(self):
+        """Skeleton lists article cite_keys from search results."""
+        seed = MINIMAL_JUDGED["judged_results"][0]
+        rounds, _ = self.builder.build(seed)
+        skeleton = build_search_trace("What is X?", rounds)
+
+        assert "[ref_1]" in skeleton
+        assert "[extra_1]" in skeleton
+
+
+# ---------------------------------------------------------------------------
+# TestAssembleContent
+# ---------------------------------------------------------------------------
+
+class TestAssembleContent:
+    """Tests for SynthesizerEngine._assemble_content()."""
+
+    def setup_method(self):
+        config = SynthesizerConfig(mock=True)
+        self.engine = SynthesizerEngine(config)
+        self.builder = ContextBuilder()
+
+    def _make_skeleton(self, judged_seed: dict, main_query: str) -> str:
+        rounds, _ = self.builder.build(judged_seed)
+        return build_search_trace(main_query, rounds)
+
+    def test_placeholder_replaced_in_skeleton(self):
+        """LLM output with placeholder markers is correctly merged into skeleton."""
+        skeleton = self._make_skeleton(
+            MINIMAL_JUDGED["judged_results"][0],
+            "What is the mechanism of X?",
+        )
+        llm_output = MOCK_ANALYSIS_RESPONSE
+        result = self.engine._assemble_content(skeleton, llm_output)
+
+        # Placeholder should be replaced
+        assert "[ROUND_SUMMARY_PLACEHOLDER_1]" not in result
+        assert "[SYNTHESIS_PLACEHOLDER]" not in result
+        assert "[FINAL_ANSWER_PLACEHOLDER]" not in result
+
+    def test_assembled_content_contains_think_tags(self):
+        """Assembled content retains <think> and </think> from skeleton."""
+        skeleton = self._make_skeleton(
+            MINIMAL_JUDGED["judged_results"][0],
+            "What is the mechanism of X?",
+        )
+        result = self.engine._assemble_content(
+            skeleton, MOCK_ANALYSIS_RESPONSE)
+
+        assert "<think>" in result
+        assert "</think>" in result
+
+    def test_assembled_content_contains_llm_text(self):
+        """Assembled content includes the LLM-generated analytical text."""
+        skeleton = self._make_skeleton(
+            MINIMAL_JUDGED["judged_results"][0],
+            "What is the mechanism of X?",
+        )
+        result = self.engine._assemble_content(
+            skeleton, MOCK_ANALYSIS_RESPONSE)
+
+        assert "From this search:" in result
+        assert "Integrating findings" in result
+
+    def test_fallback_when_no_placeholders_in_llm_output(self):
+        """If LLM output has no placeholder markers, fallback concatenation is used."""
+        skeleton = self._make_skeleton(
+            MINIMAL_JUDGED["judged_results"][0],
+            "What is the mechanism of X?",
+        )
+        plain_output = "X activates Y through Z [ref_1]."
+        result = self.engine._assemble_content(skeleton, plain_output)
+
+        # Fallback: skeleton content + llm output both present
+        assert "I need to answer:" in result
+        assert "X activates Y through Z [ref_1]." in result

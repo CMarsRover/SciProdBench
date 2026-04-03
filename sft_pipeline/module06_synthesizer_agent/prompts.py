@@ -1,5 +1,11 @@
 """
-Prompt 模板（英文）：用于指导 LLM 生成结构化 CoT + 溯源回答。
+Prompt templates (English): guide the LLM to fill in analytical placeholders
+in a structured Tree-of-Thought search trace.
+
+New architecture:
+  1. build_search_trace()   — deterministically generates the fixed skeleton with PLACEHOLDERs
+  2. build_analysis_prompt() — asks the LLM to fill in each placeholder
+  3. SYSTEM_PROMPT           — system-level instructions for the LLM
 """
 
 from __future__ import annotations
@@ -12,101 +18,152 @@ from .builder import SearchRound, ArticleEntry
 # ---------------------------------------------------------------------------
 
 SYSTEM_PROMPT = """\
-You are a rigorous scientific researcher conducting a deep literature review. \
-You have access to a set of research articles retrieved through multiple search rounds.
-Your task is to synthesize these findings into a comprehensive, well-cited answer.
+You are a rigorous scientific researcher conducting a deep literature review.
+You have already executed a series of literature searches (the search trace is provided).
+Your task is to fill in the analytical sections of the research trace.
 
 CRITICAL RULES:
-1. Every factual claim MUST be followed by one or more citation keys in square brackets.
-   - Use [ref_XX] for articles from the knowledge base (e.g., [ref_27], [ref_56])
-   - Use [extra_N] for additional search results (e.g., [extra_1], [extra_3])
-2. Only cite articles that are explicitly listed in the search results below.
-   Do NOT fabricate or hallucinate citation keys.
-3. In your thinking process, simulate the research workflow:
-   - For each search round, briefly note what you were looking for
-   - Summarize key findings from the retrieved articles
-   - Identify what additional information you still need
-4. Your response MUST follow this exact format:
-   <think>
-   [Your structured reasoning process, organized by search rounds]
-   </think>
-
-   [Your final answer with inline citations]
+1. Fill in EACH placeholder marked as [REFLECTION_PLACEHOLDER_N], [DRILLDOWN_SUMMARY_PLACEHOLDER_N_M],
+   [ROUND_SUMMARY_PLACEHOLDER_N], [SYNTHESIS_PLACEHOLDER], and [FINAL_ANSWER_PLACEHOLDER].
+2. [REFLECTION_PLACEHOLDER_N]: Based on the search results above it, explain what is still unclear
+   or insufficient, and why a deeper search is needed. Reference specific papers by cite key.
+   Do NOT mention confidence scores or internal metrics — reason only from the content of the papers.
+3. [DRILLDOWN_SUMMARY_PLACEHOLDER_N_M]: Summarize what the drill-down search revealed.
+   Start with "From this drill-down: ..."
+4. [ROUND_SUMMARY_PLACEHOLDER_N]: Summarize key findings from this search round.
+   Start with "From this search: ..."
+5. [SYNTHESIS_PLACEHOLDER]: Integrate findings from ALL search rounds into a coherent synthesis.
+6. [FINAL_ANSWER_PLACEHOLDER]: Write the complete, well-cited final answer to the research question.
+7. Every factual claim MUST be followed by citation keys in square brackets, e.g. [ref_27] or [extra_1].
+8. Only cite papers that explicitly appear in the search results. Do NOT fabricate citations.
 """
 
 
 # ---------------------------------------------------------------------------
-# User Prompt 构建函数
+# build_search_trace
 # ---------------------------------------------------------------------------
 
-def build_user_prompt(
+def build_search_trace(
     main_query: str,
     search_rounds: list[SearchRound],
 ) -> str:
-    """构建用户 Prompt。
+    """Generate the fixed skeleton text (deterministic, pipeline-generated).
+
+    The skeleton contains all search results verbatim, plus PLACEHOLDER markers
+    for the LLM to fill in.
 
     Args:
-        main_query:    seed 的主查询问题
-        search_rounds: ContextBuilder 输出的搜索轮次列表
+        main_query:    the main research question
+        search_rounds: L1-only SearchRound list from ContextBuilder.build()
+                       (each L1's drilldown_rounds contains its L2 children)
 
     Returns:
-        格式化的英文 User Prompt 字符串
+        Full skeleton string starting with <think> and ending after [FINAL_ANSWER_PLACEHOLDER]
     """
-    n = len(search_rounds)
     lines: list[str] = []
 
-    lines.append(f"Research Question: {main_query}")
+    lines.append("<think>")
+    lines.append(f"I need to answer: {main_query}")
     lines.append("")
-    lines.append(
-        f"I have conducted {n} search round{'s' if n != 1 else ''} "
-        "to gather relevant literature."
-    )
-    lines.append("Here are the results:")
 
-    for sr in search_rounds:
+    for l1_sr in search_rounds:
+        n = l1_sr.l1_index  # L1 display index (1, 2, 3 ...)
+
+        # --- L1 header ---
+        dim_hint = " / ".join(l1_sr.eu_dimensions) if l1_sr.eu_dimensions else "general"
+        lines.append(f"## Search Round {n} [{dim_hint}]")
+        lines.append(f"Query focus: {l1_sr.query_text or l1_sr.description}")
+        lines.append("Search results:")
+
+        for article in l1_sr.articles:
+            lines.extend(_format_article_lines(article, indent=""))
+
         lines.append("")
-        lines.append("---")
-        lines.append("")
 
-        # 搜索轮次标题
-        dim_hint = " / ".join(sr.eu_dimensions) if sr.eu_dimensions else "general"
-        lines.append(f"## Search Round {sr.round_index} [{dim_hint}]")
-        lines.append(f"Query focus: {sr.description}")
-        lines.append("")
-        lines.append("Retrieved articles:")
+        if l1_sr.has_drilldown:
+            # Insert [Reflection] placeholder before L2 content
+            lines.append(f"[REFLECTION_PLACEHOLDER_{n}]")
+            lines.append("")
 
-        for article in sr.articles:
-            lines.append(_format_article(article))
+            # --- L2 drilldown rounds ---
+            for l2_sr in l1_sr.drilldown_rounds:
+                m = l2_sr.l2_index  # L2 index within parent (1, 2 ...)
+                l2_dim_hint = " / ".join(
+                    l2_sr.eu_dimensions) if l2_sr.eu_dimensions else "general"
+                lines.append(
+                    f"  ### Search Round {n}.{m} (Drill-down) [{l2_dim_hint}]")
+                lines.append(
+                    f"  Query focus: {l2_sr.query_text or l2_sr.description}")
+                lines.append("  Search results:")
 
+                for article in l2_sr.articles:
+                    lines.extend(_format_article_lines(article, indent="  "))
+
+                lines.append("")
+                lines.append(f"  [DRILLDOWN_SUMMARY_PLACEHOLDER_{n}_{m}]")
+                lines.append("")
+
+        else:
+            # No drilldown: only a round summary placeholder
+            lines.append(f"[ROUND_SUMMARY_PLACEHOLDER_{n}]")
+            lines.append("")
+
+    lines.append("## Synthesis")
+    lines.append("[SYNTHESIS_PLACEHOLDER]")
+    lines.append("</think>")
     lines.append("")
-    lines.append("---")
-    lines.append("")
-    lines.append(
-        "Based on the above search results, please provide a comprehensive answer "
-        "to the research question. Remember to cite every factual claim."
-    )
+    lines.append("[FINAL_ANSWER_PLACEHOLDER]")
 
     return "\n".join(lines)
 
 
-def _format_article(article: ArticleEntry) -> str:
-    """格式化单篇文章条目。"""
-    parts: list[str] = []
+# ---------------------------------------------------------------------------
+# build_analysis_prompt
+# ---------------------------------------------------------------------------
 
-    # 标题行
+def build_analysis_prompt(main_query: str, trace_skeleton: str) -> str:
+    """Build the prompt that asks the LLM to fill in all placeholders.
+
+    Args:
+        main_query:      the main research question
+        trace_skeleton:  output of build_search_trace()
+
+    Returns:
+        Full user prompt string (English)
+    """
+    return (
+        f"Research Question: {main_query}\n\n"
+        "Below is your literature search trace. "
+        "Fill in each placeholder with the appropriate analytical content.\n\n"
+        f"{trace_skeleton}\n\n"
+        "Now fill in all placeholders above. "
+        "Output the content for each placeholder in order, "
+        "keeping the placeholder marker on its own line before the content."
+    )
+
+
+# ---------------------------------------------------------------------------
+# Internal helpers
+# ---------------------------------------------------------------------------
+
+def _format_article_lines(article: ArticleEntry, indent: str = "") -> list[str]:
+    """Format a single article entry as a list of indented lines."""
+    lines: list[str] = []
+
+    # Title line with citation type
     if article.citation_type and article.citation_type != "unknown":
-        parts.append(
-            f'[{article.cite_key}] "{article.title}" ({article.citation_type})'
+        lines.append(
+            f'{indent}- [{article.cite_key}] "{article.title}" ({article.citation_type})'
         )
     else:
-        parts.append(f'[{article.cite_key}] "{article.title}"')
+        lines.append(f'{indent}- [{article.cite_key}] "{article.title}"')
 
-    # 引用上下文（仅 ref_judgment 有）
+    # Citation context (ref_judgment only)
     if article.citation_context:
-        parts.append(f'  Original context: "{article.citation_context}"')
+        lines.append(f'{indent}  Context: "{article.citation_context}"')
 
     # Abstract
     if article.abstract:
-        parts.append(f"  Abstract: {article.abstract}")
+        lines.append(f"{indent}  Abstract: {article.abstract}")
 
-    return "\n".join(parts)
+    return lines

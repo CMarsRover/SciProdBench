@@ -1,12 +1,13 @@
 """
-ContextBuilder：将 judged_results 中的 seed 转换为结构化的搜索轮次上下文。
+ContextBuilder: converts a seed from judged_results into structured search-round context.
 
-核心职责：
-  - 遍历 seed 下所有 subtask，每个 subtask = 一个 SearchRound
-  - 为 ref_judgments 分配 cite_key = ref_id（如 "ref_27"）
-  - 为 extra_hits 分配 cite_key = "extra_N"（全局递增编号）
-  - 从 eu_alignment 提取 eu_dimensions（维度前缀）
-  - 构建 cite_key → ArticleEntry 的全局映射
+Core responsibilities:
+  - Traverse all subtasks under a seed; each subtask = one SearchRound
+  - Assign cite_key = ref_id for ref_judgments (e.g. "ref_27")
+  - Assign cite_key = "extra_N" for extra_hits (globally incrementing)
+  - Extract eu_dimensions (dimension prefixes) from eu_alignment
+  - Build a global cite_key → ArticleEntry mapping
+  - Detect L1/L2 hierarchy and attach L2 drilldown rounds to their parent L1
 """
 
 from __future__ import annotations
@@ -19,32 +20,47 @@ logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
-# 数据结构
+# Data structures
 # ---------------------------------------------------------------------------
 
 @dataclass
 class ArticleEntry:
-    """单篇文章条目，统一 ref_judgment 和 extra_hit 的视图。"""
-    cite_key: str           # "ref_27" 或 "extra_1"（短格式）
+    """Single article entry, unifying the view of ref_judgment and extra_hit."""
+    cite_key: str           # "ref_27" or "extra_1" (short format)
     title: str
-    abstract: str           # 可能为空，降级使用 citation_context 或 snippet
+    abstract: str           # may be empty; falls back to citation_context or snippet
     citation_type: str      # "supportive" / "contrastive" / "derivative" / "unknown"
-    citation_context: str   # 引用上下文（ref_judgment 专有，extra_hit 为空）
-    source: str             # "ref_judgment" 或 "extra_hit"
-    # 用于 citations_used 输出
-    ref_id: Optional[str]   # ref_judgment 的 ref_id
-    url: Optional[str]      # extra_hit 的 URL
-    doi: Optional[str]      # ref_judgment 的 DOI
+    # citation context (ref_judgment only; empty for extra_hit)
+    citation_context: str
+    source: str             # "ref_judgment" or "extra_hit"
+    # for citations_used output
+    ref_id: Optional[str]   # ref_judgment's ref_id
+    url: Optional[str]      # extra_hit's URL
+    doi: Optional[str]      # ref_judgment's DOI
 
 
 @dataclass
 class SearchRound:
-    """一个 subtask 对应一个搜索轮次。"""
-    round_index: int          # 从 1 开始
+    """One subtask corresponds to one search round."""
+    round_index: int          # globally incrementing, shared by L1 and L2
     subtask_id: str
-    description: str          # subtask 的描述，作为搜索方向提示
-    eu_dimensions: list[str]  # 从 eu_alignment 提取的维度前缀，如 ["claim", "mechanism"]
+    description: str          # subtask description, used as search direction hint
+    eu_dimensions: list[str]  # dimension prefixes extracted from eu_alignment
     articles: list[ArticleEntry] = field(default_factory=list)
+    # --- new fields for Tree-of-Thought hierarchy ---
+    level: int = 1                              # 1 = L1, 2 = L2
+    # L2's parent subtask_id; None for L1
+    parent_id: Optional[str] = None
+    # from subtask.queries[0].query_text; falls back to description
+    query_text: str = ""
+    # whether this L1 has L2 child searches
+    has_drilldown: bool = False
+    drilldown_rounds: list["SearchRound"] = field(
+        default_factory=list)  # L2 children
+    # display index for L1 (Round 1, Round 2 ...)
+    l1_index: int = 0
+    # display index for L2 within parent (1.1, 1.2 ...)
+    l2_index: int = 0
 
 
 # ---------------------------------------------------------------------------
@@ -52,12 +68,13 @@ class SearchRound:
 # ---------------------------------------------------------------------------
 
 class ContextBuilder:
-    """将 seed 数据转换为结构化搜索轮次上下文。
+    """Converts seed data into structured search-round context.
 
     Usage::
 
         builder = ContextBuilder(max_articles_per_round=8)
         search_rounds, cite_map = builder.build(seed)
+        # search_rounds: L1-only list; each L1's drilldown_rounds contains its L2 children
     """
 
     def __init__(
@@ -74,19 +91,27 @@ class ContextBuilder:
         self,
         seed: dict,
     ) -> tuple[list[SearchRound], dict[str, ArticleEntry]]:
-        """构建搜索轮次上下文。
+        """Build search-round context.
 
         Args:
-            seed: judged_results 中的一个 seed 条目
+            seed: a seed entry from judged_results
 
         Returns:
-            - search_rounds: 按 subtask 顺序排列的 SearchRound 列表（跳过空 subtask）
-            - cite_map: cite_key → ArticleEntry 的全局映射
+            - search_rounds: L1-only SearchRound list; each L1's drilldown_rounds
+                             contains its L2 children (empty subtasks are skipped)
+            - cite_map: global cite_key → ArticleEntry mapping
         """
         subtasks = seed.get("subtasks", [])
-        search_rounds: list[SearchRound] = []
         cite_map: dict[str, ArticleEntry] = {}
-        extra_counter = 0  # 全局递增 extra_hit 编号
+        extra_counter = 0  # global incrementing extra_hit counter
+
+        # --- Pass 1: build all SearchRounds (both L1 and L2) ---
+        all_rounds: dict[str, SearchRound] = {}   # subtask_id → SearchRound
+        l1_rounds: list[SearchRound] = []          # ordered L1 list
+        # L2 list (to be attached later)
+        l2_rounds: list[SearchRound] = []
+
+        l1_display_index = 0  # L1 display counter
 
         for subtask in subtasks:
             subtask_id = subtask.get("subtask_id", "")
@@ -95,62 +120,115 @@ class ContextBuilder:
             ref_judgments = subtask.get("ref_judgments", [])
             extra_hits = subtask.get("extra_hits", [])
 
-            # 提取 eu_dimensions
+            # Determine level and parent_id
+            level = subtask.get("level", 1)
+            parent_id = subtask.get("parent_id", None)
+
+            # Infer level from subtask_id if not explicitly provided
+            if level == 1 and parent_id is None:
+                # Check subtask_id pattern: seed_XXX_L2_YY → L2
+                if "_L2_" in subtask_id:
+                    level = 2
+                    # Try to infer parent_id from subtask_id pattern
+                    # e.g. "seed_001_L2_00" → parent could be "seed_001_L1_00"
+                    # but we rely on explicit parent_id field; leave as None if absent
+
+            # Extract eu_dimensions
             eu_dimensions = self._extract_eu_dimensions(eu_alignment)
 
-            # 构建文章列表
+            # Extract query_text from queries field
+            query_text = self._extract_query_text(subtask, description)
+
+            # Build article list
             articles: list[ArticleEntry] = []
 
-            # 处理 ref_judgments
+            # Process ref_judgments
             for ref_j in ref_judgments:
                 entry = self._build_ref_entry(ref_j)
                 if entry is not None:
                     articles.append(entry)
                     cite_map[entry.cite_key] = entry
 
-            # 处理 extra_hits
+            # Process extra_hits
             for extra_h in extra_hits:
                 extra_counter += 1
                 entry = self._build_extra_entry(extra_h, extra_counter)
                 articles.append(entry)
                 cite_map[entry.cite_key] = entry
 
-            # 跳过无文章的 subtask
+            # Skip subtasks with no articles
             if not articles:
                 logger.debug(
-                    "subtask %s 无任何文章，跳过该 SearchRound", subtask_id
+                    "subtask %s has no articles, skipping SearchRound", subtask_id
                 )
                 continue
 
-            # 裁剪：每轮最多展示 max_articles_per_round 篇
+            # Truncate: at most max_articles_per_round per round
             if len(articles) > self.max_articles_per_round:
                 logger.debug(
-                    "subtask %s 文章数 %d 超过上限 %d，截断",
+                    "subtask %s article count %d exceeds limit %d, truncating",
                     subtask_id, len(articles), self.max_articles_per_round,
                 )
                 articles = articles[: self.max_articles_per_round]
 
-            round_index = len(search_rounds) + 1
-            search_rounds.append(
-                SearchRound(
-                    round_index=round_index,
-                    subtask_id=subtask_id,
-                    description=description,
-                    eu_dimensions=eu_dimensions,
-                    articles=articles,
-                )
+            sr = SearchRound(
+                round_index=0,          # filled in below
+                subtask_id=subtask_id,
+                description=description,
+                eu_dimensions=eu_dimensions,
+                articles=articles,
+                level=level,
+                parent_id=parent_id,
+                query_text=query_text,
+                has_drilldown=False,    # filled in pass 2
+                drilldown_rounds=[],    # filled in pass 2
+                l1_index=0,             # filled in below
+                l2_index=0,             # filled in pass 2
             )
 
-        return search_rounds, cite_map
+            all_rounds[subtask_id] = sr
+
+            if level == 2:
+                l2_rounds.append(sr)
+            else:
+                l1_display_index += 1
+                sr.l1_index = l1_display_index
+                sr.round_index = l1_display_index
+                l1_rounds.append(sr)
+
+        # --- Pass 2: attach L2 rounds to their parent L1 ---
+        for l2_sr in l2_rounds:
+            parent_id = l2_sr.parent_id
+            if parent_id and parent_id in all_rounds:
+                parent_sr = all_rounds[parent_id]
+                parent_sr.has_drilldown = True
+                l2_index = len(parent_sr.drilldown_rounds) + 1
+                l2_sr.l2_index = l2_index
+                l2_sr.l1_index = parent_sr.l1_index
+                l2_sr.round_index = l2_index  # local index within parent
+                parent_sr.drilldown_rounds.append(l2_sr)
+            else:
+                # No parent found: treat as orphan L1
+                logger.warning(
+                    "L2 subtask %s has no matching parent_id=%s, treating as L1",
+                    l2_sr.subtask_id, parent_id,
+                )
+                l1_display_index += 1
+                l2_sr.level = 1
+                l2_sr.l1_index = l1_display_index
+                l2_sr.round_index = l1_display_index
+                l1_rounds.append(l2_sr)
+
+        return l1_rounds, cite_map
 
     # ------------------------------------------------------------------
-    # 内部方法
+    # Internal methods
     # ------------------------------------------------------------------
 
     def _extract_eu_dimensions(self, eu_alignment: list[str]) -> list[str]:
-        """从 eu_alignment 提取维度前缀（去重）。
+        """Extract dimension prefixes from eu_alignment (deduplicated).
 
-        例：["claim_1", "mechanism_1", "claim_2"] → ["claim", "mechanism"]
+        Example: ["claim_1", "mechanism_1", "claim_2"] → ["claim", "mechanism"]
         """
         dims: list[str] = []
         seen: set[str] = set()
@@ -163,35 +241,49 @@ class ContextBuilder:
                     seen.add(dim)
         return dims
 
-    def _build_ref_entry(self, ref_j: dict) -> Optional[ArticleEntry]:
-        """从 ref_judgment 构建 ArticleEntry。
+    def _extract_query_text(self, subtask: dict, fallback: str) -> str:
+        """Extract query_text from subtask.queries[0].query_text.
 
-        abstract 降级规则：
-          优先使用 abstract，为空时使用 citation_context，两者均为空时仍保留（标题作为弱证据）。
+        Priority: subtask.queries[0].query_text > subtask.description > subtask_id
+        """
+        queries = subtask.get("queries", [])
+        if queries:
+            qt = queries[0].get("query_text", "") or ""
+            if qt:
+                return qt
+        return fallback or subtask.get("subtask_id", "")
+
+    def _build_ref_entry(self, ref_j: dict) -> Optional[ArticleEntry]:
+        """Build ArticleEntry from ref_judgment.
+
+        Abstract fallback rule:
+          Use abstract first; fall back to citation_context if empty;
+          keep entry even if both are empty (title serves as weak evidence).
         """
         ref_id = ref_j.get("ref_id", "")
         if not ref_id:
-            logger.warning("ref_judgment 缺少 ref_id，跳过：%s", ref_j)
+            logger.warning("ref_judgment missing ref_id, skipping: %s", ref_j)
             return None
 
         title = ref_j.get("title", "")
         raw_abstract = ref_j.get("abstract") or ""
         citation_context = ref_j.get("citation_context") or ""
         citation_type = ref_j.get("citation_type", "unknown")
-        doi = ref_j.get("doi") or ref_j.get("ref_id")  # 有些 ref_id 本身就是 DOI
+        doi = ref_j.get("doi") or ref_j.get("ref_id")
 
-        # abstract 降级
+        # abstract fallback
         if raw_abstract:
             abstract = raw_abstract[: self.max_abstract_chars]
         elif citation_context:
             abstract = citation_context[: self.max_abstract_chars]
-            logger.debug("ref %s abstract 为空，降级使用 citation_context", ref_id)
+            logger.debug(
+                "ref %s abstract empty, falling back to citation_context", ref_id)
         else:
             abstract = ""
             logger.debug(
-                "ref %s abstract 和 citation_context 均为空，仅保留标题", ref_id)
+                "ref %s abstract and citation_context both empty, keeping title only", ref_id)
 
-        # citation_context 截断
+        # citation_context truncation
         ctx = citation_context[: self.max_context_chars] if citation_context else ""
 
         return ArticleEntry(
@@ -207,10 +299,11 @@ class ContextBuilder:
         )
 
     def _build_extra_entry(self, extra_h: dict, counter: int) -> ArticleEntry:
-        """从 extra_hit 构建 ArticleEntry。
+        """Build ArticleEntry from extra_hit.
 
-        abstract 降级规则：
-          优先使用 abstract，为空时使用 snippet，两者均为空时仍保留（标题作为弱证据）。
+        Abstract fallback rule:
+          Use abstract first; fall back to snippet if empty;
+          keep entry even if both are empty (title serves as weak evidence).
         """
         cite_key = f"extra_{counter}"
         title = extra_h.get("title", "")
@@ -218,15 +311,17 @@ class ContextBuilder:
         snippet = extra_h.get("snippet") or ""
         url = extra_h.get("url") or ""
 
-        # abstract 降级
+        # abstract fallback
         if raw_abstract:
             abstract = raw_abstract[: self.max_abstract_chars]
         elif snippet:
             abstract = snippet[: self.max_abstract_chars]
-            logger.debug("extra_hit %s abstract 为空，降级使用 snippet", cite_key)
+            logger.debug(
+                "extra_hit %s abstract empty, falling back to snippet", cite_key)
         else:
             abstract = ""
-            logger.debug("extra_hit %s abstract 和 snippet 均为空，仅保留标题", cite_key)
+            logger.debug(
+                "extra_hit %s abstract and snippet both empty, keeping title only", cite_key)
 
         return ArticleEntry(
             cite_key=cite_key,
