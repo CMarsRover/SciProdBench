@@ -46,6 +46,7 @@
 | 开始审查前 | `list_context()` | 获取全部 section 清单，建立论文结构认知 |
 | A类：formulation 归类验证 | `get_context(Methods)` | 确认 Methods 是否有真正的数学形式化内容 |
 | A类：mechanism 在 Introduction | `get_context(Introduction, 含该句位置)` | 确认该句是背景综述还是本文贡献 |
+| **A类：contrast 误分类检查** | `get_context(source_section, 含该句位置)` | **判断是实验内组间比较(应为evidence)还是外部文献对比(contrast)** |
 | C类：trigger 替代短语寻找 | `search_triggers(含数值的正则)` | 找原文中含量化值的短语作为替代 trigger |
 | D类：contrast 概念性检查 | `get_context(Introduction, 含该句位置)` | 确认是概念对比还是方法对比 |
 | E类：缺失 formulation 节点 | `search_triggers("formulate\|ODE\|model\|equation\|agent-based")` + `get_context(Methods)` | 找真正的 formulation 候选句 |
@@ -88,10 +89,24 @@
     │       → 从返回片段中找与该 evidence 节点相关的含数值短语
     │       → 若找到 → C类问题，给出具体替代 trigger
     │
-    └─ dimension = contrast AND trigger = "whereas"?
+    ├─ dimension = contrast AND trigger = "whereas"?
+    │       调用 get_context(source_section, 含该句位置)
+    │       → 判断对比的是方法/算法之间，还是概念定义之间
+    │       → 若是概念定义 → D类问题（检索价值低）
+    │
+    └─ dimension = contrast AND trigger 含 "compared to" 或 "vs"?
+            **关键检查：实验内对比 vs 外部文献对比**
             调用 get_context(source_section, 含该句位置)
-            → 判断对比的是方法/算法之间，还是概念定义之间
-            → 若是概念定义 → D类问题（检索价值低）
+            → 读取完整上下文，判断：
+              - 对比的对象是本文实验中的不同组/条件？（如 treatment vs control, group A vs B）
+              - 还是对比外部文献/理论？（如 "unlike prior reports", "contrary to [citation]"）
+            → 若是实验内组间比较 → **A类问题：应改为 evidence**
+            → 理由：实验内的数据比较属于 evidence，不是 contrast
+            → 示例：
+              - "Spontaneous persisters showed higher levels compared to induced persisters"
+                → 这是同一实验的组间比较，应为 evidence
+              - "Unlike several reports of SOS activation, we observed no activation"
+                → 这是与外部文献的对比，正确归类为 contrast
 ```
 
 **A/B 类输出格式：**
