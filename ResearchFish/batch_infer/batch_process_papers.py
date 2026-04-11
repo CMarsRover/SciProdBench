@@ -198,8 +198,8 @@ def main():
     logger.info(f"Target output directory: {output_dir}")
     
     current_dir = Path(__file__).parent.resolve()
-    v1_script = current_dir / "citation_graph_builder.py"
-    v2_script = current_dir / "citation_graph_builder_v2.py"
+    v1_script = current_dir / "step01_citation_graph_builder.py"
+    v2_script = current_dir / "step01_citation_graph_builder_v2.py"
     
     if not v1_script.exists() or not v2_script.exists():
         logger.error("Could not find citation_graph_builder(v2).py in the script's directory.")
