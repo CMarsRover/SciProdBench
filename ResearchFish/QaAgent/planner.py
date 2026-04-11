@@ -1,0 +1,416 @@
+"""
+planner.py – 规划器
+====================
+把大目标拆成小步骤，不让 agent 乱撞。
+根据图谱特征、维度分布、历史记忆（失败模式 + 跨论文知识）自动规划。
+
+决策链:
+  1. _analyze_graph      → 图谱静态特征
+  2. _gather_insights     → 从 Memory 获取失败模式 + 跨论文迁移
+  3. _select_strategies   → 融合特征 + 记忆选策略
+  4. _strategy_params     → 基于脆弱维度调参
+  5. create_plan          → 组装完整执行计划
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from .memory import Memory
+from .schemas import Dimension, KnowledgeGraph
+
+
+@dataclass
+class PlanStep:
+    """规划中的一个步骤。"""
+    step_id: int
+    action: str  # "sample" | "generate" | "filter" | "evaluate" | "rewrite"
+    params: dict[str, Any] = field(default_factory=dict)
+    description: str = ""
+    completed: bool = False
+    result: Any = None
+
+
+@dataclass
+class Plan:
+    """完整的执行计划。"""
+    paper_id: str
+    steps: list[PlanStep] = field(default_factory=list)
+    target_question_count: int = 10
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def progress(self) -> float:
+        if not self.steps:
+            return 0.0
+        return sum(1 for s in self.steps if s.completed) / len(self.steps)
+
+    @property
+    def current_step(self) -> PlanStep | None:
+        for s in self.steps:
+            if not s.completed:
+                return s
+        return None
+
+    def mark_complete(self, step_id: int, result: Any = None) -> None:
+        for s in self.steps:
+            if s.step_id == step_id:
+                s.completed = True
+                s.result = result
+                break
+
+
+class Planner:
+    """根据图谱特征自动规划执行步骤。"""
+
+    def __init__(self, memory: Memory | None = None):
+        self.memory = memory
+
+    def create_plan(
+        self,
+        graph: KnowledgeGraph,
+        target_questions: int = 10,
+        strategies: list[str] | None = None,
+    ) -> Plan:
+        """分析图谱特征，创建执行计划。"""
+        profile = self._analyze_graph(graph)
+        insights = self._gather_insights(graph)
+
+        plan = Plan(
+            paper_id=graph.paper_id,
+            target_question_count=target_questions,
+            metadata={
+                "profile": profile,
+                "insights": insights,
+            },
+        )
+
+        selected_strategies = strategies or self._select_strategies(
+            graph, profile, insights
+        )
+        step_id = 0
+
+        fragile_dims = insights.get("fragile_dims", [])
+        has_citations = profile.get("has_citations", False)
+
+        # 交替分配 citation_aware：约一半策略感知引用，一半不感知
+        # citation_anchored 策略本身始终 citation_aware=True，不参与轮换
+        citation_toggle = True  # 第一个普通策略从 True 开始
+
+        for strategy in selected_strategies:
+            if strategy == "citation_anchored":
+                ca = True
+            else:
+                ca = (citation_toggle and has_citations)
+                citation_toggle = not citation_toggle  # 下一个翻转
+
+            strategy_params = self._strategy_params(
+                strategy, graph, profile, fragile_dims, citation_aware=ca
+            )
+
+            plan.steps.append(PlanStep(
+                step_id=step_id,
+                action="sample",
+                params={"strategy": strategy, **strategy_params},
+                description=f"使用 {strategy} 策略采样子图",
+            ))
+            step_id += 1
+
+            questions_per_strategy = max(
+                1, target_questions // len(selected_strategies)
+            )
+            plan.steps.append(PlanStep(
+                step_id=step_id,
+                action="generate",
+                params={
+                    "max_questions": questions_per_strategy,
+                    "avoid_fragile_dims": fragile_dims[:3],
+                },
+                description=(
+                    f"从子图生成 {questions_per_strategy} 个问题"
+                    + (f"（注意脆弱维度: {fragile_dims[:3]}）" if fragile_dims else "")
+                ),
+            ))
+            step_id += 1
+
+            plan.steps.append(PlanStep(
+                step_id=step_id,
+                action="filter",
+                params={},
+                description="规则过滤不合格问题",
+            ))
+            step_id += 1
+
+            plan.steps.append(PlanStep(
+                step_id=step_id,
+                action="evaluate",
+                params={},
+                description="六维 rubric 评估",
+            ))
+            step_id += 1
+
+            max_rw = 3 if fragile_dims else 2
+            plan.steps.append(PlanStep(
+                step_id=step_id,
+                action="rewrite",
+                params={
+                    "max_rewrites": max_rw,
+                    "fragile_dims": fragile_dims,
+                },
+                description=f"根据评估反馈改写问题 (最多 {max_rw} 轮)",
+            ))
+            step_id += 1
+
+        return plan
+
+    # ── 图谱分析 ──────────────────────────────────────────────
+
+    # 认知层级划分（对应 DAG 的不同深度）
+    _HIGH_LEVEL_DIMS  = frozenset({"claim", "formulation", "assumption"})
+    _MID_LEVEL_DIMS   = frozenset({"mechanism", "boundary"})
+    _LOW_LEVEL_DIMS   = frozenset({"evidence", "experiment", "contrast", "open"})
+
+    def _analyze_graph(self, graph: KnowledgeGraph) -> dict[str, Any]:
+        """分析图谱特征，增加层级分布分析。"""
+        dim_counts: dict[str, int] = {}
+        for node in graph.nodes.values():
+            dim = node.dimension.value
+            dim_counts[dim] = dim_counts.get(dim, 0) + 1
+
+        avg_confidence = 0.0
+        if graph.nodes:
+            avg_confidence = sum(
+                n.confidence for n in graph.nodes.values()
+            ) / len(graph.nodes)
+
+        nodes_with_citations = sum(
+            1 for n in graph.nodes.values() if n.citations
+        )
+
+        # 统计各层级的节点数量
+        high_level_count = sum(
+            cnt for dim, cnt in dim_counts.items()
+            if dim in self._HIGH_LEVEL_DIMS
+        )
+        mid_level_count = sum(
+            cnt for dim, cnt in dim_counts.items()
+            if dim in self._MID_LEVEL_DIMS
+        )
+        low_level_count = sum(
+            cnt for dim, cnt in dim_counts.items()
+            if dim in self._LOW_LEVEL_DIMS
+        )
+
+        # 估算图谱实际深度（通过各层级是否存在来判断）
+        layers_present = sum([
+            high_level_count > 0,
+            mid_level_count > 0,
+            low_level_count > 0,
+        ])
+
+        return {
+            "total_nodes": len(graph.nodes),
+            "total_edges": len(graph.edges),
+            "citation_edge_count": len(graph.citation_edges),
+            "dimension_counts": dim_counts,
+            "dimensions_present": list(graph.dimensions_present),
+            "avg_confidence": round(avg_confidence, 3),
+            "has_citations": len(graph.cited_papers) > 0,
+            "cited_paper_count": len(graph.cited_papers),
+            "nodes_with_citations": nodes_with_citations,
+            "high_level_count": high_level_count,
+            "mid_level_count": mid_level_count,
+            "low_level_count": low_level_count,
+            "layers_present": layers_present,
+        }
+
+    # ── Memory 洞察收集 ───────────────────────────────────────
+
+    def _gather_insights(self, graph: KnowledgeGraph) -> dict[str, Any]:
+        """从 Memory 中收集失败模式分布 + 跨论文迁移知识。"""
+        insights: dict[str, Any] = {
+            "fragile_dims": [],
+            "failure_distribution": {},
+            "cross_paper": {},
+            "best_strategy_from_memory": None,
+        }
+
+        if not self.memory:
+            return insights
+
+        insights["best_strategy_from_memory"] = self.memory.get_best_strategy(
+            graph.paper_id
+        )
+
+        fail_dist = self.memory.get_failure_distribution(paper_id=graph.paper_id)
+        if not fail_dist:
+            fail_dist = self.memory.get_failure_distribution(paper_id=None)
+        insights["failure_distribution"] = fail_dist
+        insights["fragile_dims"] = self.memory.get_fragile_dims(
+            paper_id=graph.paper_id, threshold=0.3
+        )
+        if not insights["fragile_dims"]:
+            insights["fragile_dims"] = self.memory.get_fragile_dims(
+                paper_id=None, threshold=0.3
+            )
+
+        cited_ids = list(graph.cited_papers.keys())
+        if cited_ids:
+            insights["cross_paper"] = self.memory.get_cross_paper_insights(
+                current_paper_id=graph.paper_id,
+                cited_paper_ids=cited_ids,
+            )
+
+        return insights
+
+    # ── 策略选择 ──────────────────────────────────────────────
+
+    def _select_strategies(
+        self,
+        graph: KnowledgeGraph,
+        profile: dict[str, Any],
+        insights: dict[str, Any] | None = None,
+    ) -> list[str]:
+        """根据图谱特征 + Memory 洞察选择采样策略。
+
+        决策逻辑:
+          0. 图谱含高层节点(claim/assumption) → 优先插入 top_down 策略
+          1. 优先用 Memory 中该论文的历史最优策略
+          2. 跨论文迁移：被引论文的最优策略作为候选
+          3. 基于图谱特征的默认规则（兼顾多层级覆盖）
+          4. 失败模式驱动：避免对脆弱维度不利的策略
+        """
+        insights = insights or {}
+        strategies: list[str] = []
+
+        # ── 0. 高层节点存在时，优先插入 citation_anchored 策略 ──
+        # top_down 已停用；citation_anchored 同样能覆盖 claim/assumption 层
+        if profile.get("high_level_count", 0) > 0:
+            if profile.get("has_citations") and "citation_anchored" not in strategies:
+                strategies.append("citation_anchored")
+
+        best = insights.get("best_strategy_from_memory")
+        if best and best not in strategies:
+            strategies.append(best)
+
+        cross = insights.get("cross_paper", {})
+        for cp_strat in cross.get("best_strategies", []):
+            s = cp_strat.get("strategy")
+            if s and s not in strategies:
+                strategies.append(s)
+
+        dims = profile["dimensions_present"]
+
+        # citation_anchored：有被引文献时加入，专门生成引用关系类问题
+        if profile.get("has_citations") and "citation_anchored" not in strategies:
+            strategies.append("citation_anchored")
+
+        # BFS：图谱有足够边时加入，种子将自动偏向高层节点
+        if profile["total_edges"] > 5 and "bfs" not in strategies:
+            strategies.append("bfs")
+
+        # dimension_cover：维度多时确保覆盖 claim+evidence 等关键维度组合
+        if len(dims) >= 3 and "dimension_cover" not in strategies:
+            strategies.append("dimension_cover")
+
+        if profile["avg_confidence"] < 0.5 and "entropy_driven" not in strategies:
+            strategies.append("entropy_driven")
+
+        # path 策略已停用
+
+        fragile = set(insights.get("fragile_dims", []))
+        if fragile:
+            fail_dist = insights.get("failure_distribution", {})
+            strategy_penalty: dict[str, int] = {}
+            for dim in fragile:
+                prone = fail_dist.get(dim, {}).get("strategies_most_prone", [])
+                for s in prone:
+                    strategy_penalty[s] = strategy_penalty.get(s, 0) + 1
+
+            if strategy_penalty:
+                worst = max(strategy_penalty, key=strategy_penalty.get)
+                if worst in strategies and len(strategies) > 2:
+                    strategies.remove(worst)
+                    strategies.append(worst)
+
+        if not strategies:
+            strategies = ["citation_anchored", "bfs", "entropy_driven"]
+
+        return list(dict.fromkeys(strategies))
+
+    # ── 参数生成 ──────────────────────────────────────────────
+
+    def _strategy_params(
+        self,
+        strategy: str,
+        graph: KnowledgeGraph,
+        profile: dict[str, Any],
+        fragile_dims: list[str] | None = None,
+        citation_aware: bool = False,
+    ) -> dict[str, Any]:
+        """为每种策略生成参数，并基于脆弱维度微调。
+
+        深度设计原则:
+          - top_down/citation_anchored: 图谱层级越多深度越大 (最高 5)
+          - bfs:      默认 depth=3，存在高层节点时升至 4
+          - path:     默认 length=5，含 mechanism 脆弱维度时升至 6
+
+        citation_aware 会透传到采样器，控制是否对引用丰富的节点加权，
+        并在后续 QuestionGenerator 中决定是否注入被引文献上下文。
+        """
+        max_nodes = min(15, max(6, profile["total_nodes"] // 2))
+        fragile = set(fragile_dims or [])
+        layers = profile.get("layers_present", 1)
+
+        if strategy == "top_down":
+            depth = min(5, max(3, layers + 1))
+            if "mechanism_alignment" in fragile or "boundary_alignment" in fragile:
+                depth = min(5, depth + 1)
+            return {
+                "max_depth": depth,
+                "max_nodes": max_nodes,
+                "citation_aware": citation_aware,
+            }
+        elif strategy == "citation_anchored":
+            depth = min(4, max(2, layers))
+            return {
+                "max_depth": depth,
+                "max_nodes": max_nodes,
+                # citation_anchored 始终 citation_aware
+                "citation_aware": True,
+            }
+        elif strategy == "bfs":
+            depth = 4 if profile.get("high_level_count", 0) > 0 else 3
+            return {
+                "max_depth": depth,
+                "max_nodes": max_nodes,
+                "citation_aware": citation_aware,
+            }
+        elif strategy == "dimension_cover":
+            dims = profile["dimensions_present"]
+            core_dims = {"claim", "evidence"}
+            required = core_dims & set(dims)
+            if "boundary_alignment" in fragile and "boundary" in dims:
+                required.add("boundary")
+            if "mechanism_alignment" in fragile and "mechanism" in dims:
+                required.add("mechanism")
+            for extra in ["mechanism", "assumption", "experiment"]:
+                if extra in dims and extra not in required and len(required) < 4:
+                    required.add(extra)
+            return {
+                "required_dims": list(required),
+                "max_nodes": max_nodes,
+                "citation_aware": citation_aware,
+            }
+        elif strategy == "entropy_driven":
+            return {
+                "max_nodes": max_nodes,
+                "citation_aware": citation_aware,
+            }
+        elif strategy == "path":
+            length = 6 if "mechanism_alignment" in fragile else 5
+            return {
+                "max_length": length,
+                "citation_aware": citation_aware,
+            }
+        return {"citation_aware": citation_aware}

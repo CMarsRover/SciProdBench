@@ -1,0 +1,2771 @@
+
+================================================================================
+  Multi-Agent LLM Config
+================================================================================
+  Orchestrator : claude-sonnet-4-6                        @ http://35.220.164.252:3888/v1
+  Generator    : gpt-5.4                                  @ http://35.220.164.252:3888/v1
+  Rewriter     : gemini-3-flash-preview-thinking          @ http://35.220.164.252:3888/v1
+
+================================================================================
+  STEP 1: GraphReader — 加载知识图谱
+================================================================================
+
+  [TOOL] GraphReader.load_from_hierarchy
+         hierarchy_path: output/10.1101_2023.06.07.544120/vlm/10.1101_2023.06.07.544120_hierarchy.json
+         paper_graph_path: output/10.1101_2023.06.07.544120/vlm/10.1101_2023.06.07.544120_paper_graph.json
+         => 加载中（含引用对齐边）...
+
+  [TOOL] GraphReader.load_from_hierarchy
+         => nodes=21, edges=22, citation_edges=10, cited_papers=17, dims={'contrast', 'assumption', 'mechanism', 'evidence', 'boundary', 'open', 'claim', 'experiment'}
+
+  [TOOL] GraphReader.load_from_paper_graph
+         path: output/10.1101_2023.06.07.544120/vlm/10.1101_2023.06.07.544120_paper_graph.json
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_paper_graph
+         => nodes=21, edges=22, cited_papers=17
+
+  使用 hierarchy 图: 10.1101_2023.06.07.544120
+  节点明细:
+    assumption     : 1
+    boundary       : 2
+    claim          : 3
+    contrast       : 1
+    evidence       : 4
+    experiment     : 5
+    mechanism      : 3
+    open           : 2
+  边类型明细:
+    composes       : 2
+    constrains     : 1
+    entails        : 1
+    explains       : 4
+    limits         : 2
+    produces       : 5
+    rebuts         : 1
+    supports       : 6
+  引用对齐边: 10
+    CITED_SUPPORTING         : 10
+  被引文献: 17
+    ref_1: Arunrut N, Phromjai J, Gangnonngiw W, Kanthong N, Sriurairat...
+    ref_2: The interplay between viruses and RNAi pathways in insects...
+    ref_3: Markedly reduced severity of Dengue virus infection in mosqu...
+    ref_4: Crustacean immunity...
+    ref_5: Research progress on viral accommodation 2009 to 2019...
+
+================================================================================
+  STEP 2: HookManager — 注册钩子
+================================================================================
+  已注册: MetricsHook + TraceHook (全部事件)
+
+================================================================================
+  STEP 3: Memory — 初始化跨会话记忆
+================================================================================
+
+  [TOOL] Memory.__init__
+         dir: /var/folders/x_/fp1ggl751tg8gckjq21ky9sw0000gn/T/qa_memory_bnzqb528
+         => 记忆存储已创建
+
+  [TOOL] Memory.save_paper_profile
+         paper_id: 10.1101_2023.06.07.544120
+         dims: {'experiment': 5, 'claim': 3, 'mechanism': 3, 'evidence': 4, 'assumption': 1, 'b...
+         cited_papers: 17
+         => 论文特征已保存（引用 17 篇文献）
+
+================================================================================
+  STEP 4: Planner — 规划执行步骤
+================================================================================
+
+  [TOOL] Planner.create_plan
+         target: 8
+         strategies: auto
+         => 生成 30 个步骤
+
+  完整执行计划:
+    Step  0 [sample    ] 使用 top_down 策略采样子图
+              params: {'strategy': 'top_down', 'max_depth': 4, 'max_nodes': 10, 'citation_aware': True}
+    Step  1 [generate  ] 从子图生成 1 个问题
+              params: {'max_questions': 1, 'avoid_fragile_dims': []}
+    Step  2 [filter    ] 规则过滤不合格问题
+    Step  3 [evaluate  ] 六维 rubric 评估
+    Step  4 [rewrite   ] 根据评估反馈改写问题 (最多 2 轮)
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step  5 [sample    ] 使用 citation_anchored 策略采样子图
+              params: {'strategy': 'citation_anchored', 'max_depth': 3, 'max_nodes': 10, 'citation_aware': True}
+    Step  6 [generate  ] 从子图生成 1 个问题
+              params: {'max_questions': 1, 'avoid_fragile_dims': []}
+    Step  7 [filter    ] 规则过滤不合格问题
+    Step  8 [evaluate  ] 六维 rubric 评估
+    Step  9 [rewrite   ] 根据评估反馈改写问题 (最多 2 轮)
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 10 [sample    ] 使用 bfs 策略采样子图
+              params: {'strategy': 'bfs', 'max_depth': 4, 'max_nodes': 10, 'citation_aware': False}
+    Step 11 [generate  ] 从子图生成 1 个问题
+              params: {'max_questions': 1, 'avoid_fragile_dims': []}
+    Step 12 [filter    ] 规则过滤不合格问题
+    Step 13 [evaluate  ] 六维 rubric 评估
+    Step 14 [rewrite   ] 根据评估反馈改写问题 (最多 2 轮)
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 15 [sample    ] 使用 dimension_cover 策略采样子图
+              params: {'strategy': 'dimension_cover', 'required_dims': "['claim', 'mechanism', 'evidence', 'assu", 'max_nodes': 10, 'citation_aware': True}
+    Step 16 [generate  ] 从子图生成 1 个问题
+              params: {'max_questions': 1, 'avoid_fragile_dims': []}
+    Step 17 [filter    ] 规则过滤不合格问题
+    Step 18 [evaluate  ] 六维 rubric 评估
+    Step 19 [rewrite   ] 根据评估反馈改写问题 (最多 2 轮)
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 20 [sample    ] 使用 entropy_driven 策略采样子图
+              params: {'strategy': 'entropy_driven', 'max_nodes': 10, 'citation_aware': False}
+    Step 21 [generate  ] 从子图生成 1 个问题
+              params: {'max_questions': 1, 'avoid_fragile_dims': []}
+    Step 22 [filter    ] 规则过滤不合格问题
+    Step 23 [evaluate  ] 六维 rubric 评估
+    Step 24 [rewrite   ] 根据评估反馈改写问题 (最多 2 轮)
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 25 [sample    ] 使用 path 策略采样子图
+              params: {'strategy': 'path', 'max_length': 5, 'citation_aware': True}
+    Step 26 [generate  ] 从子图生成 1 个问题
+              params: {'max_questions': 1, 'avoid_fragile_dims': []}
+    Step 27 [filter    ] 规则过滤不合格问题
+    Step 28 [evaluate  ] 六维 rubric 评估
+    Step 29 [rewrite   ] 根据评估反馈改写问题 (最多 2 轮)
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+
+  图谱分析:
+    总节点: 21
+    总边:   22
+    引用对齐边: 10
+    维度:   ['contrast', 'assumption', 'mechanism', 'evidence', 'boundary', 'open', 'claim', 'experiment']
+    平均置信度: 0.0
+
+  Memory 洞察:
+    历史最优策略: None
+    脆弱维度: 暂无（首次运行）
+    跨论文迁移: 无（被引论文尚未被 QaAgent 处理）
+
+================================================================================
+  STEP 5: ContextManager — 初始化上下文
+================================================================================
+
+  [TOOL] ContextManager.add
+         role: system
+         => tokens=12
+
+================================================================================
+  STEP 6: RubricRegistry — 初始化评估体系
+================================================================================
+  核心层 Rubrics:
+    structure_alignment: 7 项
+      - struct_01: 子图节点均存在于原图
+      - struct_02: 子图边均存在于原图
+      - struct_03: 每条边的 relation_type 符合维度约束表
+      - struct_04: 子图无环（DAG 性质保持）
+      - struct_05: 不存在悬挂节点（度为0且非seed）
+      - struct_06: 问题不含未锚定指代（该研究体系/该模型/上述方法等）
+      - struct_07: 问题不预设未给定事实（辅助检查）
+    evidence_alignment: 6 项
+      - evid_01: evidence 节点含有可验证的观测事实
+      - evid_02: supports 边有非空 evidence_text
+      - evid_03: evidence_text 可在 evidence 节点文本中找到对应
+      - evid_04: evidence 支撑的 claim 在语义上相关
+      - evid_05: 问题不预设未给定事实（前提泄漏检查）
+      - evid_06: 问题涉及比较时双方条件须显式给出（比较完整性）
+    mechanism_alignment: 4 项
+      - mech_01: mechanism 节点含因果链条标志词
+      - mech_02: mechanism 非 claim 的简单复述
+      - mech_03: explains 边提供了因果解释而非关联描述
+      - mech_04: mechanism 包含实体+活动+状态变化三要素
+    boundary_alignment: 3 项
+      - bound_01: boundary 节点含有局限/失效条件描述
+      - bound_02: boundary 通过 constrains/limits 边连接相关节点
+      - bound_03: boundary 确实降低了结论强度（非空泛声明）
+    citation_alignment: 5 项
+      - cite_01: 引用文献与所支撑 EU 节点语义相关
+      - cite_02: citation_context / anchor_text 指向具体概念而非泛化背景
+      - cite_03: 批量引用已适当处理（过滤或降低置信度）
+      - cite_04: citation_type 与对齐目标 dimension 一致
+      - cite_05: 引用对齐边 anchor_text 与节点语义匹配
+    counterfactual_robustness: 5 项
+      - cf_01: 移除 seed 节点后子图断裂（seed 是关键节点）
+      - cf_02: 移除最高置信度 evidence 后 claim 仍有支撑路径
+      - cf_03: 问题蕴含反事实思维（若 X 不成立会怎样）
+      - cf_04: 回答需多步推理（非单节点摘抄）
+      - cf_05: 问题引导考虑替代解释或竞争假说
+
+  动态层: 1 个注册
+  通过阈值: 0.8
+  权重: {'structure_alignment': 1.0, 'evidence_alignment': 1.2, 'mechanism_alignment': 1.0, 'boundary_alignment': 0.8, 'counterfactual_robustness': 1.0, 'citation_alignment': 0.9}
+
+================================================================================
+  STEP 7: PromptBuilder — 构建提示
+================================================================================
+  System prompt 长度: 1127 字符
+  前 200 字符:
+    你是一个基于知识图谱的科学问题生成专家。
+
+    ## 角色
+    你根据论文的认知图谱（Epistemic Graph）采样子图，并反向生成高质量的科学问题。
+    问题必须能够通过子图中的节点和边关系来回答。
+
+    ## 九维度定义
+
+    | 维度 | 核心判断问题 |
+    |------|-------------|
+    | experiment  | 本文执行的具体操作/流程 |
+    | evidence    | 支撑或反驳
+    ...
+
+================================================================================
+  STEP 8-12: Agent Loop — 迭代采样→生成→过滤→评估→改写
+================================================================================
+  自动采样策略顺序: ['top_down', 'citation_anchored', 'bfs', 'dimension_cover', 'entropy_driven', 'path']
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — 策略: top_down
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=top_down)
+
+  [TOOL] SubgraphSampler.sample_top_down
+         max_depth: 4
+         max_nodes: 10
+         citation_aware: True
+         => nodes=10, edges=11
+
+  子图节点:
+    experiment_4         [experiment  ] conf=0.00 | The seriousness of CPE was assessed using a grid of 100 squa...
+    claim_2              [claim       ] conf=0.00 | We also show that a cvcDNA preparation derived from the DENV...
+    claim_3              [claim       ] conf=0.00 cites=['Goic et al. 2016'] | We have confirmed that DENV-2 infections in C6/36 cell cultu...
+    experiment_3         [experiment  ] conf=0.00 | naive C6/36 cells... transfected using liposome Escort IV tr...
+    mechanism_1          [mechanism   ] conf=0.00 | insect viral infections induce the production of viral copy ...
+    mechanism_2          [mechanism   ] conf=0.00 | The vcDNA... produces small interfering RNA (siRNA) transcri...
+    mechanism_3          [mechanism   ] conf=0.00 | vcDNA fragments may be integrated into the cell genomic DNA ...
+    evidence_1           [evidence    ] conf=0.00 | The result in Fig. 2. showed the presence of linear DNA ampl...
+    evidence_4           [evidence    ] conf=0.00 | CPE can be readily observed on day 2 in untreated cells. Thi...
+    boundary_2           [boundary    ] conf=0.00 | no statistical analysis was carried out to determine whether...
+  子图边:
+    experiment_3         --[produces    ]--> evidence_4           conf=0.90
+    experiment_4         --[produces    ]--> evidence_4           conf=0.90
+    evidence_4           --[supports    ]--> claim_2              conf=0.90
+    mechanism_1          --[explains    ]--> claim_3              conf=0.85
+    mechanism_2          --[explains    ]--> claim_3              conf=0.85
+    mechanism_1          --[composes    ]--> mechanism_2          conf=0.80
+    boundary_2           --[limits      ]--> experiment_4         conf=0.80
+    mechanism_3          --[explains    ]--> claim_3              conf=0.80
+    mechanism_1          --[composes    ]--> mechanism_3          conf=0.85
+    evidence_4           --[supports    ]--> mechanism_2          conf=0.88
+    evidence_1           --[supports    ]--> mechanism_1          conf=0.85
+  子图引用对齐边: 6
+    claim_2              --[CITED_SUPPORTING    ]--> ref_5      conf=0.85 | Research progress on viral accommodation
+    mechanism_2          --[CITED_SUPPORTING    ]--> ref_6      conf=0.82 | Viral accommodation: A New mechanism for
+    mechanism_1          --[CITED_SUPPORTING    ]--> ref_9      conf=0.85 | Host reverse transcriptase is required t
+    claim_3              --[CITED_SUPPORTING    ]--> ref_10     conf=0.92 | Virus-derived DNA drives mosquito vector
+    mechanism_2          --[CITED_SUPPORTING    ]--> ref_10     conf=0.88 | Virus-derived DNA drives mosquito vector
+    mechanism_1          --[CITED_SUPPORTING    ]--> ref_16     conf=0.95 | Shrimp parvovirus circular DNA fragments
+  子图关联文献: 5
+  子图维度: {'mechanism', 'boundary', 'evidence', 'claim', 'experiment'}
+
+  [8b] LLM 生成问题
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         => 生成 5 个问题
+    [q_951af599] dims=['experiment', 'evidence', 'claim', 'boundary']
+      template: llm_generated
+      text: How strongly does the reduction in cytopathic effect observed after transfecting naive C6/36 cells with RCA-amplified DE
+    [q_05e89ef0] dims=['evidence', 'mechanism', 'claim']
+      template: llm_generated
+      text: To what extent does the exonuclease V result demonstrating loss of linear DNA amplicons provide sufficient evidence for 
+    [q_18a4047d] dims=['mechanism', 'claim', 'evidence', 'open']
+      template: llm_generated
+      text: If vcDNA production by host reverse transcriptase is accepted, what additional evidence would still be needed to disting
+    [q_6535027d] dims=['boundary', 'experiment', 'evidence', 'claim']
+      template: llm_generated
+      text: Given that no statistical analysis was performed on the quantified infected-area measurements, how much confidence shoul
+    [q_a58acffa] dims=['claim', 'mechanism', 'contrast', 'boundary']
+      template: llm_generated
+      text: How directly do the cited studies on viral accommodation and mosquito vector tolerance support this paper's claims about
+
+  [PromptBuilder] Generation prompt 长度: 4269 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_951af599
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_05e89ef0
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_18a4047d
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_6535027d
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_a58acffa
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_951af599 ===
+    text: How strongly does the reduction in cytopathic effect observed after transfecting naive C6/36 cells w
+    overall: 0.8042 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7750
+            证据对齐评估: 5/6 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.3833
+            机制对齐评估: 1/4 通过
+              [✗] mech_01: 1/3 mechanism 含因果标志词
+              [✓] mech_02: 0/3 mechanism 疑似复述 claim
+              [✗] mech_03: 0/3 explains 边含因果解释
+              [✗] mech_04: 0/3 mechanism 含三要素
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估: 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: 1/1 boundary 描述具体
+    [FAIL ✗] citation_alignment: 0.7750
+            引用对齐评估: 5/5 通过 (cite_edges=6, papers=5)
+              [✓] cite_01: 3/6 引用-节点对语义相关
+              [✓] cite_02: 6/6 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 6/6 citation edge type 与 node dimension 一致
+              [✓] cite_05: 3/6 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 问题明确要求比较两种情形：若CPE下降代表复制被抑制，或仅仅是可见细胞损伤被延后，属于改变关键解释后的结论是否仍成立的反事实推理。
+              [✓] cf_04: 回答需要结合experiment_3、experiment_4、evidence_4、claim_2以及boundary_2，判断CPE观察对'复制抑制'的支持力度，并区分表型延迟与真实抗病毒效应，不能只摘抄单一节点。
+              [✓] cf_05: 问题显式提出竞争性解释：抑制DENV-2复制 versus 仅延迟细胞病变，因此需要考虑并比较替代解释。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+    === 问题 q_05e89ef0 ===
+    text: To what extent does the exonuclease V result demonstrating loss of linear DNA amplicons provide suff
+    overall: 0.7838 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8500
+            结构对齐评估: 6/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✗] struct_06: 未锚定指代: ['the mechanism']
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7750
+            证据对齐评估: 5/6 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.3833
+            机制对齐评估: 1/4 通过
+              [✗] mech_01: 1/3 mechanism 含因果标志词
+              [✓] mech_02: 0/3 mechanism 疑似复述 claim
+              [✗] mech_03: 0/3 explains 边含因果解释
+              [✗] mech_04: 0/3 mechanism 含三要素
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估: 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: 1/1 boundary 描述具体
+    [FAIL ✗] citation_alignment: 0.7750
+            引用对齐评估: 5/5 通过 (cite_edges=6, papers=5)
+              [✓] cite_01: 3/6 引用-节点对语义相关
+              [✓] cite_02: 6/6 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 6/6 citation edge type 与 node dimension 一致
+              [✓] cite_05: 3/6 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 问题询问该证据对某机制是否“足够”，天然要求考虑若去除或削弱 exonuclease V 结果时，该机制结论是否仍成立。
+              [✓] cf_04: 需要把 evidence_1 与 mechanism_1、claim_3 的关系结合起来，并评估“证据充分性”而非直接摘抄单一节点。
+              [✓] cf_05: “provide sufficient evidence for the mechanism” 隐含要判断该结果是否排除了其他可能解释，因此需要考虑竞争机制或替代来源。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+    === 问题 q_18a4047d ===
+    text: If vcDNA production by host reverse transcriptase is accepted, what additional evidence would still 
+    overall: 0.8042 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7750
+            证据对齐评估: 5/6 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.3833
+            机制对齐评估: 1/4 通过
+              [✗] mech_01: 1/3 mechanism 含因果标志词
+              [✓] mech_02: 0/3 mechanism 疑似复述 claim
+              [✗] mech_03: 0/3 explains 边含因果解释
+              [✗] mech_04: 0/3 mechanism 含三要素
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估: 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: 1/1 boundary 描述具体
+    [FAIL ✗] citation_alignment: 0.7750
+            引用对齐评估: 5/5 通过 (cite_edges=6, papers=5)
+              [✓] cite_01: 3/6 引用-节点对语义相关
+              [✓] cite_02: 6/6 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 6/6 citation edge type 与 node dimension 一致
+              [✓] cite_05: 3/6 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 问题明确设定了一个前提变化（接受host RT产生vcDNA），并追问在此条件下还需什么证据来区分不同机制解释，属于典型的条件改变后结论是否仍成立的反事实思考。
+              [✓] cf_04: 回答需要综合claim 3、mechanism_1/2/3以及evidence_4等信息，比较即时RNAi保护与后期EVE整合两条机制链，而非摘抄单一节点。
+              [✓] cf_05: 问题显式要求区分两种竞争性解释：即时RNAi介导保护 versus 后续vcDNA整合为EVE，明显是在考虑替代解释并要求进一步排除。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+    === 问题 q_6535027d ===
+    text: Given that no statistical analysis was performed on the quantified infected-area measurements, how m
+    overall: 0.8042 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7750
+            证据对齐评估: 5/6 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.3833
+            机制对齐评估: 1/4 通过
+              [✗] mech_01: 1/3 mechanism 含因果标志词
+              [✓] mech_02: 0/3 mechanism 疑似复述 claim
+              [✗] mech_03: 0/3 explains 边含因果解释
+              [✗] mech_04: 0/3 mechanism 含三要素
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估: 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: 1/1 boundary 描述具体
+    [FAIL ✗] citation_alignment: 0.7750
+            引用对齐评估: 5/5 通过 (cite_edges=6, papers=5)
+              [✓] cite_01: 3/6 引用-节点对语义相关
+              [✓] cite_02: 6/6 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 6/6 citation edge type 与 node dimension 一致
+              [✓] cite_05: 3/6 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 问题要求评估：若关键证据条件（感染面积测量缺乏统计分析）改变或不足，基于该CPE assay得出的抗病毒结论还能有多大可信度，属于典型反事实思考。
+              [✓] cf_04: 回答需要结合experiment_4/evidence_4对claim_2的支持关系，以及boundary_2对experiment_4的限制，再进一步推断证据强度，不是单一节点可直接摘抄。
+              [✓] cf_05: 问题在质疑将CPE assay作为抗病毒效应证据的信心，隐含要求考虑观察到的差异是否可能来自统计不足、测量波动或其他非特异因素，而非唯一归因于cvcDNA效应。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+    === 问题 q_a58acffa ===
+    text: How directly do the cited studies on viral accommodation and mosquito vector tolerance support this 
+    overall: 0.8042 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7750
+            证据对齐评估: 5/6 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.3833
+            机制对齐评估: 1/4 通过
+              [✗] mech_01: 1/3 mechanism 含因果标志词
+              [✓] mech_02: 0/3 mechanism 疑似复述 claim
+              [✗] mech_03: 0/3 explains 边含因果解释
+              [✗] mech_04: 0/3 mechanism 含三要素
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估: 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: 1/1 boundary 描述具体
+    [FAIL ✗] citation_alignment: 0.7750
+            引用对齐评估: 5/5 通过 (cite_edges=6, papers=5)
+              [✓] cite_01: 3/6 引用-节点对语义相关
+              [✓] cite_02: 6/6 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 6/6 citation edge type 与 node dimension 一致
+              [✓] cite_05: 3/6 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 问题要求判断外部研究对本文具体主张的支持有多直接、以及证据在哪些方面不足，天然涉及反事实：如果这些外部证据不适用于C6/36+DENV-2+cvcDNA/RT这一特定系统，结论还能否成立。
+              [✓] cf_04: 需要综合claim_2、claim_3、mechanism_1/2/3、evidence_4以及boundary_2，比较外部关于viral accommodation/蚊媒耐受的机制性支持与本文具体实验系统之间的对应关系，不能靠单一节点直接摘抄。
+              [✓] cf_05: 问题明确追问外部证据‘fall short’之处，促使评估是否存在其他解释，如观察到的保护效应未必足以证明cvcDNA介导或内源RT驱动的适应性免疫，因而包含对竞争解释的考虑。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+  [8e] LLM 改写迭代提升
+
+    [q_951af599] 已通过 (score=0.8042), 无需改写
+
+    [q_05e89ef0] 未通过 (score=0.7838), 开始 LLM 迭代改写...
+      失败维度: ['evidence_alignment', 'mechanism_alignment', 'boundary_alignment', 'citation_alignment']
+
+      --- LLM 改写轮次 1 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['evidence_alignment', 'mechanism_alignment', 'boundary_alignment', 'citation_al...
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=1
+      BEFORE: To what extent does the exonuclease V result demonstrating loss of linear DNA amplicons provide sufficient evidence for 
+      AFTER:  在DENV-2感染的C6/36细胞中，外切核酸
+      再评估: 0.7838 → 0.7093 (Δ=-0.0746) FAIL ✗
+        structure_alignment           : 0.8500 → 1.0000 ↑
+        counterfactual_robustness     : 0.9250 → 0.2250 ↓
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 0
+         failed: ['evidence_alignment', 'mechanism_alignment', 'boundary_alignment', 'citation_al...
+         delta: -0.0746
+         => 改写模式已保存 (effective=False)
+
+      --- LLM 改写轮次 2 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['evidence_alignment', 'mechanism_alignment', 'boundary_alignment', 'citation_al...
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=2
+      BEFORE: 在DENV-2感染的C6/36细胞中，外切核酸
+      AFTER:  在登革病毒2型（DENV-2）感染的白纹伊蚊
+      再评估: 0.7093 → 0.7093 (Δ=+0.0000) FAIL ✗
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 1
+         failed: ['evidence_alignment', 'mechanism_alignment', 'boundary_alignment', 'citation_al...
+         delta: 0.0
+         => 改写模式已保存 (effective=False)
+
+      --- LLM 改写轮次 3 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['evidence_alignment', 'mechanism_alignment', 'boundary_alignment', 'citation_al...
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=3
+      BEFORE: 在登革病毒2型（DENV-2）感染的白纹伊蚊
+      AFTER:  在白纹伊蚊（Aedes albopictus）感染登革病毒2型（D
+      再评估: 0.7093 → 0.7093 (Δ=+0.0000) FAIL ✗
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 2
+         failed: ['evidence_alignment', 'mechanism_alignment', 'boundary_alignment', 'citation_al...
+         delta: 0.0
+         => 改写模式已保存 (effective=False)
+
+    [q_18a4047d] 已通过 (score=0.8042), 无需改写
+
+    [q_6535027d] 已通过 (score=0.8042), 无需改写
+
+    [q_a58acffa] 已通过 (score=0.8042), 无需改写
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: top_down
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: evidence_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: top_down
+         avg_score: 0.7852
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — 策略: citation_anchored
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=citation_anchored)
+
+  [TOOL] SubgraphSampler.sample_citation_anchored
+         max_depth: 3
+         max_nodes: 10
+         => nodes=10, edges=12
+
+  子图节点:
+    experiment_4         [experiment  ] conf=0.00 | The seriousness of CPE was assessed using a grid of 100 squa...
+    claim_1              [claim       ] conf=0.00 | Thus, in this communication, we show that cvcDNA homologous ...
+    claim_3              [claim       ] conf=0.00 cites=['Goic et al. 2016'] | We have confirmed that DENV-2 infections in C6/36 cell cultu...
+    experiment_3         [experiment  ] conf=0.00 | naive C6/36 cells... transfected using liposome Escort IV tr...
+    mechanism_1          [mechanism   ] conf=0.00 | insect viral infections induce the production of viral copy ...
+    mechanism_2          [mechanism   ] conf=0.00 | The vcDNA... produces small interfering RNA (siRNA) transcri...
+    mechanism_3          [mechanism   ] conf=0.00 | vcDNA fragments may be integrated into the cell genomic DNA ...
+    evidence_1           [evidence    ] conf=0.00 | The result in Fig. 2. showed the presence of linear DNA ampl...
+    evidence_4           [evidence    ] conf=0.00 | CPE can be readily observed on day 2 in untreated cells. Thi...
+    contrast_1           [contrast    ] conf=0.00 cites=['Cerenius et al. 2010'] | It was formerly believed that invertebrates were incapable o...
+  子图边:
+    experiment_3         --[produces    ]--> evidence_4           conf=0.90
+    experiment_4         --[produces    ]--> evidence_4           conf=0.90
+    evidence_1           --[supports    ]--> claim_1              conf=0.88
+    mechanism_1          --[explains    ]--> claim_3              conf=0.85
+    mechanism_2          --[explains    ]--> claim_3              conf=0.85
+    mechanism_1          --[composes    ]--> mechanism_2          conf=0.80
+    claim_3              --[rebuts      ]--> contrast_1           conf=0.95
+    mechanism_3          --[explains    ]--> claim_3              conf=0.80
+    mechanism_1          --[composes    ]--> mechanism_3          conf=0.85
+    evidence_4           --[supports    ]--> mechanism_2          conf=0.88
+    mechanism_1          --[explains    ]--> claim_1              conf=0.85
+    evidence_1           --[supports    ]--> mechanism_1          conf=0.85
+  子图引用对齐边: 5
+    mechanism_2          --[CITED_SUPPORTING    ]--> ref_6      conf=0.82 | Viral accommodation: A New mechanism for
+    mechanism_1          --[CITED_SUPPORTING    ]--> ref_9      conf=0.85 | Host reverse transcriptase is required t
+    claim_3              --[CITED_SUPPORTING    ]--> ref_10     conf=0.92 | Virus-derived DNA drives mosquito vector
+    mechanism_2          --[CITED_SUPPORTING    ]--> ref_10     conf=0.88 | Virus-derived DNA drives mosquito vector
+    mechanism_1          --[CITED_SUPPORTING    ]--> ref_16     conf=0.95 | Shrimp parvovirus circular DNA fragments
+  子图关联文献: 4
+  子图维度: {'contrast', 'mechanism', 'evidence', 'claim', 'experiment'}
+
+  [8b] LLM 生成问题
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         => 生成 5 个问题
+    [q_ce60c5aa] dims=['evidence', 'claim', 'experiment']
+      template: llm_generated
+      text: How strongly does the exonuclease V–sensitive amplicon pattern support the claim that DENV-2-homologous cvcDNA was isola
+    [q_944fa63b] dims=['experiment', 'evidence', 'mechanism', 'claim']
+      template: llm_generated
+      text: To what extent does the reduced cytopathic effect observed after transfecting naive C6/36 cells with DENV-2-cvcDNA suppo
+    [q_2e1271ba] dims=['mechanism', 'claim', 'contrast']
+      template: llm_generated
+      text: If host reverse transcriptase activity were blocked, which parts of the paper’s causal model for adaptive antiviral immu
+    [q_b1d83e2a] dims=['claim', 'contrast', 'evidence', 'mechanism']
+      template: llm_generated
+      text: How does the paper’s claim that DENV-2 infection elicits a specific adaptive immune response in C6/36 cells directly cha
+    [q_fe1fb28a] dims=['citation', 'claim', 'mechanism', 'evidence']
+      template: llm_generated
+      text: Does the cited literature provide sufficient support for extending the observed cvcDNA finding to a broader adaptive imm
+
+  [PromptBuilder] Generation prompt 长度: 4408 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_ce60c5aa
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_944fa63b
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_2e1271ba
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_b1d83e2a
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_fe1fb28a
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_ce60c5aa ===
+    text: How strongly does the exonuclease V–sensitive amplicon pattern support the claim that DENV-2-homolog
+    overall: 0.8411 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7750
+            证据对齐评估: 5/6 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.4458
+            机制对齐评估: 1/4 通过
+              [✗] mech_01: 1/3 mechanism 含因果标志词
+              [✓] mech_02: 0/3 mechanism 疑似复述 claim
+              [✗] mech_03: 1/4 explains 边含因果解释
+              [✗] mech_04: 0/3 mechanism 含三要素
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] citation_alignment: 0.7300
+            引用对齐评估: 4/5 通过 (cite_edges=5, papers=4)
+              [✗] cite_01: 2/5 引用-节点对语义相关
+              [✓] cite_02: 5/5 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 5/5 citation edge type 与 node dimension 一致
+              [✓] cite_05: 2/5 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: 问题明确要求判断该证据在另一种条件下是否仍能支持结论：若扩增模式可由残余线性DNA或非环状模板解释，则“分离到cvcDNA”的结论会被削弱。
+              [✓] cf_04: 回答需要把 exonuclease V敏感性、amplicon模式、claim_1、以及 evidence_1 对线性DNA/cvcDNA的区分作用结合起来，不能只摘抄单一节点。
+              [✓] cf_05: 问题显式提出竞争解释：残余线性DNA或其他非环状模板，因此需要比较并排除替代假说，而不是默认唯一解释。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+
+    === 问题 q_944fa63b ===
+    text: To what extent does the reduced cytopathic effect observed after transfecting naive C6/36 cells with
+    overall: 0.8411 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7750
+            证据对齐评估: 5/6 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.4458
+            机制对齐评估: 1/4 通过
+              [✗] mech_01: 1/3 mechanism 含因果标志词
+              [✓] mech_02: 0/3 mechanism 疑似复述 claim
+              [✗] mech_03: 1/4 explains 边含因果解释
+              [✗] mech_04: 0/3 mechanism 含三要素
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] citation_alignment: 0.7300
+            引用对齐评估: 4/5 通过 (cite_edges=5, papers=4)
+              [✗] cite_01: 2/5 引用-节点对语义相关
+              [✓] cite_02: 5/5 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 5/5 citation edge type 与 node dimension 一致
+              [✓] cite_05: 2/5 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: 问题明确要求比较RNAi保护机制与“转染本身”或“cvcDNA剂量”这类条件变化下结论是否仍成立，属于反事实式判断。
+              [✓] cf_04: 回答需要结合experiment_3、evidence_4、mechanism_2及剂量/转染因素，评估观察到的CPE下降对机制解释的支持强弱，不能只摘抄单一节点。
+              [✓] cf_05: 问题显式提出RNAi机制之外的替代解释——非特异性转染效应或剂量效应——要求进行竞争假说比较。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+
+    === 问题 q_2e1271ba ===
+    text: If host reverse transcriptase activity were blocked, which parts of the paper’s causal model for ada
+    overall: 0.8411 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7750
+            证据对齐评估: 5/6 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.4458
+            机制对齐评估: 1/4 通过
+              [✗] mech_01: 1/3 mechanism 含因果标志词
+              [✓] mech_02: 0/3 mechanism 疑似复述 claim
+              [✗] mech_03: 1/4 explains 边含因果解释
+              [✗] mech_04: 0/3 mechanism 含三要素
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] citation_alignment: 0.7300
+            引用对齐评估: 4/5 通过 (cite_edges=5, papers=4)
+              [✗] cite_01: 2/5 引用-节点对语义相关
+              [✓] cite_02: 5/5 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 5/5 citation edge type 与 node dimension 一致
+              [✓] cite_05: 2/5 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: 问题明确设定了反事实条件‘如果宿主逆转录酶被阻断’，要求判断因果模型中哪些环节会先失效，属于典型的条件改变后果推理。
+              [✓] cf_04: 需要结合机制链条进行多步推理：宿主RT影响vcDNA产生，而vcDNA又连接到siRNA保护和EVE整合，因此不能只摘抄单一节点。
+              [✓] cf_05: 问题要求在vcDNA生产、siRNA介导保护、EVE整合这几种可能失效环节之间比较先后，实际上引导评估竞争性解释与替代路径，而非默认唯一答案。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+
+    === 问题 q_b1d83e2a ===
+    text: How does the paper’s claim that DENV-2 infection elicits a specific adaptive immune response in C6/3
+    overall: 0.7778 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7750
+            证据对齐评估: 5/6 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.4458
+            机制对齐评估: 1/4 通过
+              [✗] mech_01: 1/3 mechanism 含因果标志词
+              [✓] mech_02: 0/3 mechanism 疑似复述 claim
+              [✗] mech_03: 1/4 explains 边含因果解释
+              [✗] mech_04: 0/3 mechanism 含三要素
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] citation_alignment: 0.7300
+            引用对齐评估: 4/5 通过 (cite_edges=5, papers=4)
+              [✗] cite_01: 2/5 引用-节点对语义相关
+              [✓] cite_02: 5/5 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 5/5 citation edge type 与 node dimension 一致
+              [✓] cite_05: 2/5 anchor_text 与节点语义匹配
+    [FAIL ✗] counterfactual_robustness: 0.4283
+            反事实评估 (LLM): 2/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✗] cf_03: 问题要求说明该主张如何反驳旧观点并指出关键证据，主要是在总结现有支持关系，没有明确要求分析若关键证据或前提改变/缺失时结论会如何变化。
+              [✓] cf_04: 需要结合 claim_3、contrast_1、evidence_4 以及 mechanism_2 等多节点多边，先识别反驳关系，再判断哪项证据对该反驳最关键，属于多步推理。
+              [✗] cf_05: 问题默认论文主张构成对旧观点的挑战，只要求找出最关键证据，没有显式或隐含要求讨论其他竞争解释或排除替代假说。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+
+    === 问题 q_fe1fb28a ===
+    text: Does the cited literature provide sufficient support for extending the observed cvcDNA finding to a 
+    overall: 0.8411 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7750
+            证据对齐评估: 5/6 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.4458
+            机制对齐评估: 1/4 通过
+              [✗] mech_01: 1/3 mechanism 含因果标志词
+              [✓] mech_02: 0/3 mechanism 疑似复述 claim
+              [✗] mech_03: 1/4 explains 边含因果解释
+              [✗] mech_04: 0/3 mechanism 含三要素
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] citation_alignment: 0.7300
+            引用对齐评估: 4/5 通过 (cite_edges=5, papers=4)
+              [✗] cite_01: 2/5 引用-节点对语义相关
+              [✓] cite_02: 5/5 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 5/5 citation edge type 与 node dimension 一致
+              [✓] cite_05: 2/5 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: 问题明确要求判断：若不引入先前关于RT依赖和病毒来源DNA耐受的假设，仅凭当前引文是否还能支持更广义的适应性免疫模型，属于改变关键前提后的结论稳健性评估。
+              [✓] cf_04: 需要综合当前实验对cvcDNA的证据、对保护效应的支持，以及机制层面RT、siRNA、EVE与claim_3之间的关系，还要区分哪些来自本文、哪些依赖既有文献，不能由单一节点直接摘抄得出。
+              [✓] cf_05: 问题显式提出两种解释路径：一是现有文献足以支持推广到更广泛模型，二是论证依赖外部假设，因此要求比较竞争性解释并评估是否存在替代说明。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+
+  [8e] LLM 改写迭代提升
+
+    [q_ce60c5aa] 已通过 (score=0.8411), 无需改写
+
+    [q_944fa63b] 已通过 (score=0.8411), 无需改写
+
+    [q_2e1271ba] 已通过 (score=0.8411), 无需改写
+
+    [q_b1d83e2a] 未通过 (score=0.7778), 开始 LLM 迭代改写...
+      失败维度: ['evidence_alignment', 'mechanism_alignment', 'citation_alignment', 'counterfactual_robustness']
+
+      --- LLM 改写轮次 1 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['evidence_alignment', 'mechanism_alignment', 'citation_alignment', 'counterfact...
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=1
+      BEFORE: How does the paper’s claim that DENV-2 infection elicits a specific adaptive immune response in C6/36 cells directly cha
+      AFTER:  在关于 DENV-2 感染 C6/36 细胞的研究中
+      再评估: 0.7778 → 0.7461 (Δ=-0.0316) FAIL ✗
+        counterfactual_robustness     : 0.4283 → 0.1950 ↓
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 0
+         failed: ['evidence_alignment', 'mechanism_alignment', 'citation_alignment', 'counterfact...
+         delta: -0.0316
+         => 改写模式已保存 (effective=False)
+
+      --- LLM 改写轮次 2 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['evidence_alignment', 'mechanism_alignment', 'citation_alignment', 'counterfact...
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=2
+      BEFORE: 在关于 DENV-2 感染 C6/36 细胞的研究中
+      AFTER:  In the context of DENV-2 infection in C6/36 cells, how does the virus
+      再评估: 0.7461 → 0.7461 (Δ=+0.0000) FAIL ✗
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 1
+         failed: ['evidence_alignment', 'mechanism_alignment', 'citation_alignment', 'counterfact...
+         delta: 0.0
+         => 改写模式已保存 (effective=False)
+
+      --- LLM 改写轮次 3 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['evidence_alignment', 'mechanism_alignment', 'citation_alignment', 'counterfact...
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=3
+      BEFORE: In the context of DENV-2 infection in C6/36 cells, how does the virus
+      AFTER:  在 DENV-2 感染白纹伊蚊 C6/36 细胞的过程中，
+      再评估: 0.7461 → 0.7461 (Δ=+0.0000) FAIL ✗
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 2
+         failed: ['evidence_alignment', 'mechanism_alignment', 'citation_alignment', 'counterfact...
+         delta: 0.0
+         => 改写模式已保存 (effective=False)
+
+    [q_fe1fb28a] 已通过 (score=0.8411), 无需改写
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: citation_anchored
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: evidence_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: citation_anchored
+         avg_score: 0.8221
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — 策略: bfs
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=bfs)
+
+  [TOOL] SubgraphSampler.sample_bfs
+         seed: claim_1
+         depth: 4
+         max_nodes: 10
+         citation_aware: False
+         => nodes=10, edges=11
+
+  子图节点:
+    experiment_5         [experiment  ] conf=0.00 | all eight contig sequences were examined for circular forms ...
+    claim_1              [claim       ] conf=0.00 | Thus, in this communication, we show that cvcDNA homologous ...
+    experiment_1         [experiment  ] conf=0.00 | The cell layers were then challenged with DENV-2 stock at 10...
+    experiment_2         [experiment  ] conf=0.00 | Total DNA was initially exposed to exonuclease V, which dige...
+    mechanism_1          [mechanism   ] conf=0.00 | insect viral infections induce the production of viral copy ...
+    evidence_1           [evidence    ] conf=0.00 | The result in Fig. 2. showed the presence of linear DNA ampl...
+    evidence_2           [evidence    ] conf=0.00 | BLASTN output of the CCDENV21 sample with 450,310 contigs sh...
+    evidence_3           [evidence    ] conf=0.00 | The results showed that contigs k141_43783 (2061 bp) and k14...
+    assumption_1         [assumption  ] conf=0.00 | cvcDNA constructs would vary in size and sequence....
+    boundary_1           [boundary    ] conf=0.00 | however, for contigs that contained only unidirectional DENV...
+  子图边:
+    experiment_1         --[produces    ]--> evidence_2           conf=0.90
+    experiment_2         --[produces    ]--> evidence_1           conf=0.90
+    experiment_5         --[produces    ]--> evidence_3           conf=0.90
+    evidence_1           --[supports    ]--> claim_1              conf=0.88
+    evidence_2           --[supports    ]--> claim_1              conf=0.85
+    evidence_3           --[supports    ]--> claim_1              conf=0.85
+    boundary_1           --[constrains  ]--> assumption_1         conf=0.75
+    assumption_1         --[entails     ]--> claim_1              conf=0.70
+    boundary_1           --[limits      ]--> experiment_5         conf=0.80
+    mechanism_1          --[explains    ]--> claim_1              conf=0.85
+    evidence_1           --[supports    ]--> mechanism_1          conf=0.85
+  子图引用对齐边: 4
+    mechanism_1          --[CITED_SUPPORTING    ]--> ref_9      conf=0.85 | Host reverse transcriptase is required t
+    evidence_2           --[CITED_SUPPORTING    ]--> ref_13     conf=0.75 | MEGAHIT: an ultra-fast single-node solut
+    mechanism_1          --[CITED_SUPPORTING    ]--> ref_16     conf=0.95 | Shrimp parvovirus circular DNA fragments
+    boundary_1           --[CITED_SUPPORTING    ]--> ref_16     conf=0.88 | Shrimp parvovirus circular DNA fragments
+  子图关联文献: 3
+  子图维度: {'assumption', 'mechanism', 'evidence', 'boundary', 'claim', 'experiment'}
+
+  [8b] LLM 生成问题
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         => 生成 5 个问题
+    [q_66827cad] dims=['experiment', 'evidence', 'claim']
+      template: llm_generated
+      text: How does the loss of elongation-factor amplicons after exonuclease V treatment support the inference that the DENV-2-rel
+    [q_600459ba] dims=['mechanism', 'evidence', 'claim']
+      template: llm_generated
+      text: In what way does the proposed reverse-transcriptase-mediated production of viral copy DNA explain the reported isolation
+    [q_4353fe42] dims=['experiment', 'evidence', 'claim']
+      template: llm_generated
+      text: Why do the complementary 141-bp overlaps found in two DENV-2-matching contigs strengthen the claim that circular viral-c
+    [q_642003e6] dims=['assumption', 'boundary', 'evidence', 'claim']
+      template: llm_generated
+      text: How does the assumption that cvcDNA constructs vary in size and sequence shape the interpretation of the detected DENV-2
+    [q_46876740] dims=['experiment', 'evidence', 'boundary', 'claim']
+      template: llm_generated
+      text: Given that infection with DENV-2 produced multiple DENV-2-matching contigs, what limits the ability to decide whether so
+
+  [PromptBuilder] Generation prompt 长度: 4132 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_66827cad
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_600459ba
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_4353fe42
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_642003e6
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_46876740
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_66827cad ===
+    text: How does the loss of elongation-factor amplicons after exonuclease V treatment support the inference
+    overall: 0.8346 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7000
+            证据对齐评估: 4/6 通过
+              [✗] evid_01: 0/3 evidence 含可验证事实
+              [✓] evid_02: 4/4 supports 边有 evidence_text
+              [✓] evid_03: 4/4 evidence_text 可溯源
+              [✗] evid_04: 0/4 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 0.8000
+            机制对齐评估: 3/4 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 1/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估: 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: 1/1 boundary 描述具体
+    [PASS ✓] citation_alignment: 0.8375
+            引用对齐评估: 5/5 通过 (cite_edges=4, papers=3)
+              [✓] cite_01: 3/4 引用-节点对语义相关
+              [✓] cite_02: 4/4 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 3/4 citation edge type 与 node dimension 一致
+              [✓] cite_05: 3/4 anchor_text 与节点语义匹配
+    [FAIL ✗] counterfactual_robustness: 0.7667
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 问题要求解释‘经 exonuclease V 处理后 elongation-factor 扩增子消失’如何支持‘样本含环状而非线性分子’的推断，本质上涉及若 DNA 是线性的则会被消化、若结论不成立则应观察到不同结果的反事实关系。
+              [✓] cf_04: 回答需结合 exonuclease V 选择性消化线性 DNA 的实验原理、EF 基因扩增子作为线性 DNA 对照的消失，以及剩余 DENV-2 相关 DNA 仍可检测这一对比，属于多步推理，不能仅摘抄单一节点。
+              [✗] cf_05: 问题主要沿着作者给定解释路径，要求说明该证据如何支持环状分子推断，但未显式促使评估其他可能解释或竞争假说。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+
+    === 问题 q_600459ba ===
+    text: In what way does the proposed reverse-transcriptase-mediated production of viral copy DNA explain th
+    overall: 0.7827 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8500
+            结构对齐评估: 6/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✗] struct_06: 未锚定指代: ['the study', 'that mechanism']
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7000
+            证据对齐评估: 4/6 通过
+              [✗] evid_01: 0/3 evidence 含可验证事实
+              [✓] evid_02: 4/4 supports 边有 evidence_text
+              [✓] evid_03: 4/4 evidence_text 可溯源
+              [✗] evid_04: 0/4 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 0.8000
+            机制对齐评估: 3/4 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 1/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估: 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: 1/1 boundary 描述具体
+    [PASS ✓] citation_alignment: 0.8375
+            引用对齐评估: 5/5 通过 (cite_edges=4, papers=3)
+              [✓] cite_01: 3/4 引用-节点对语义相关
+              [✓] cite_02: 4/4 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 3/4 citation edge type 与 node dimension 一致
+              [✓] cite_05: 3/4 anchor_text 与节点语义匹配
+    [FAIL ✗] counterfactual_robustness: 0.5333
+            反事实评估 (LLM): 3/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✗] cf_03: 问题要求说明既有机制如何解释结果、以及哪项观察支持该机制，属于正向解释与证据对应，不要求讨论若机制或证据改变时结论是否仍成立。
+              [✓] cf_04: 需要把机制节点（RT介导产生vcDNA）与结论（分离到DENV-2同源cvcDNA）及支持性观察（如evidence_1支持mechanism_1）结合起来，进行机制-现象-证据的多步整合。
+              [✗] cf_05: 问题默认采用所给机制作为解释，并只要求指出支持该机制的观察，没有要求比较或排除其他来源/替代解释。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+
+    === 问题 q_4353fe42 ===
+    text: Why do the complementary 141-bp overlaps found in two DENV-2-matching contigs strengthen the claim t
+    overall: 0.8346 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7000
+            证据对齐评估: 4/6 通过
+              [✗] evid_01: 0/3 evidence 含可验证事实
+              [✓] evid_02: 4/4 supports 边有 evidence_text
+              [✓] evid_03: 4/4 evidence_text 可溯源
+              [✗] evid_04: 0/4 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 0.8000
+            机制对齐评估: 3/4 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 1/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估: 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: 1/1 boundary 描述具体
+    [PASS ✓] citation_alignment: 0.8375
+            引用对齐评估: 5/5 通过 (cite_edges=4, papers=3)
+              [✓] cite_01: 3/4 引用-节点对语义相关
+              [✓] cite_02: 4/4 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 3/4 citation edge type 与 node dimension 一致
+              [✓] cite_05: 3/4 anchor_text 与节点语义匹配
+    [FAIL ✗] counterfactual_robustness: 0.7667
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✗] cf_03: 问题主要要求说明重叠序列为何支持现有结论，以及计算上如何检测；并未要求讨论如果没有141-bp重叠或重叠不互补时结论会如何改变。
+              [✓] cf_04: 需要结合evidence_3中141-bp互补末端重叠、experiment_5中对contig内部重叠的计算搜索，以及claim_1中‘已表征cvcDNA’这一结论，进行多步推理而非单点摘抄。
+              [✓] cf_05: 问题中的‘strengthen the claim’隐含需要说明该证据为何比其他情况更能支持环状vcDNA，并涉及与boundary_1所述单向DENV-2序列等替代来源解释相区分。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+
+    === 问题 q_642003e6 ===
+    text: How does the assumption that cvcDNA constructs vary in size and sequence shape the interpretation of
+    overall: 0.8663 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7000
+            证据对齐评估: 4/6 通过
+              [✗] evid_01: 0/3 evidence 含可验证事实
+              [✓] evid_02: 4/4 supports 边有 evidence_text
+              [✓] evid_03: 4/4 evidence_text 可溯源
+              [✗] evid_04: 0/4 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 0.8000
+            机制对齐评估: 3/4 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 1/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估: 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: 1/1 boundary 描述具体
+    [PASS ✓] citation_alignment: 0.8375
+            引用对齐评估: 5/5 通过 (cite_edges=4, papers=3)
+              [✓] cite_01: 3/4 引用-节点对语义相关
+              [✓] cite_02: 4/4 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 3/4 citation edge type 与 node dimension 一致
+              [✓] cite_05: 3/4 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 问题要求评估一个关键假设（cvcDNA大小和序列可变）如何影响解释，并进一步问当仅有单向病毒序列时该解释如何受限，明显涉及在前提改变或证据不足时结论是否仍成立。
+              [✓] cf_04: 回答需要结合assumption_1、evidence_2、evidence_3和boundary_1：先说明可变性假设如何支持对DENV-2匹配contig的解释，再说明缺乏互补重叠、仅有单向序列时为何无法判定来源，属于多步推理。
+              [✓] cf_05: 问题明确引导考虑替代解释：当contig只有单向病毒序列时，不能确定其来自感染病毒还是cvcDNA，因此需要比较竞争性来源解释而非接受单一路径。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+
+    === 问题 q_46876740 ===
+    text: Given that infection with DENV-2 produced multiple DENV-2-matching contigs, what limits the ability 
+    overall: 0.8663 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7000
+            证据对齐评估: 4/6 通过
+              [✗] evid_01: 0/3 evidence 含可验证事实
+              [✓] evid_02: 4/4 supports 边有 evidence_text
+              [✓] evid_03: 4/4 evidence_text 可溯源
+              [✗] evid_04: 0/4 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 0.8000
+            机制对齐评估: 3/4 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 1/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估: 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: 1/1 boundary 描述具体
+    [PASS ✓] citation_alignment: 0.8375
+            引用对齐评估: 5/5 通过 (cite_edges=4, papers=3)
+              [✓] cite_01: 3/4 引用-节点对语义相关
+              [✓] cite_02: 4/4 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 3/4 citation edge type 与 node dimension 一致
+              [✓] cite_05: 3/4 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 问题要求分析在关键判别条件不足时（无法区分感染病毒来源与内源病毒元件来源），更广泛结论的置信度会如何变化，属于典型反事实后果推理。
+              [✓] cf_04: 回答需结合evidence_2中DENV-2匹配contigs、boundary_1中无法判定单向序列来源的限制，以及claim_1中总体主张，进行从证据限制到结论置信度的多步推理。
+              [✓] cf_05: 问题显式要求比较两种来源解释：感染病毒 vs 内源病毒元件，属于对替代解释/竞争假说的考虑。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+
+  [8e] LLM 改写迭代提升
+
+    [q_66827cad] 已通过 (score=0.8346), 无需改写
+
+    [q_600459ba] 未通过 (score=0.7827), 开始 LLM 迭代改写...
+      失败维度: ['evidence_alignment', 'boundary_alignment', 'counterfactual_robustness']
+
+      --- LLM 改写轮次 1 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['evidence_alignment', 'boundary_alignment', 'counterfactual_robustness']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=1
+      BEFORE: In what way does the proposed reverse-transcriptase-mediated production of viral copy DNA explain the reported isolation
+      AFTER:  在DENV-2感染的C6/36细胞中，研究者
+      再评估: 0.7827 → 0.7714 (Δ=-0.0113) FAIL ✗
+        structure_alignment           : 0.8500 → 1.0000 ↑
+        counterfactual_robustness     : 0.5333 → 0.3000 ↓
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 0
+         failed: ['evidence_alignment', 'boundary_alignment', 'counterfactual_robustness']
+         delta: -0.0113
+         => 改写模式已保存 (effective=False)
+
+      --- LLM 改写轮次 2 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['evidence_alignment', 'boundary_alignment', 'counterfactual_robustness']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=2
+      BEFORE: 在DENV-2感染的C6/36细胞中，研究者
+      AFTER:  在DENV-2感染的C6/36细胞中，研究者发现病毒
+      再评估: 0.7714 → 0.7714 (Δ=+0.0000) FAIL ✗
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 1
+         failed: ['evidence_alignment', 'boundary_alignment', 'counterfactual_robustness']
+         delta: 0.0
+         => 改写模式已保存 (effective=False)
+
+      --- LLM 改写轮次 3 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['evidence_alignment', 'boundary_alignment', 'counterfactual_robustness']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=3
+      BEFORE: 在DENV-2感染的C6/36细胞中，研究者发现病毒
+      AFTER:  在DENV-2（登革病毒2型）感染的白纹伊蚊C
+      再评估: 0.7714 → 0.7714 (Δ=+0.0000) FAIL ✗
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 2
+         failed: ['evidence_alignment', 'boundary_alignment', 'counterfactual_robustness']
+         delta: 0.0
+         => 改写模式已保存 (effective=False)
+
+    [q_4353fe42] 已通过 (score=0.8346), 无需改写
+
+    [q_642003e6] 已通过 (score=0.8663), 无需改写
+
+    [q_46876740] 已通过 (score=0.8663), 无需改写
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: bfs
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: evidence_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: bfs
+         avg_score: 0.8346
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — 策略: dimension_cover
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=dimension_cover)
+
+  [TOOL] SubgraphSampler.sample_dimension_cover
+         required: ['claim', 'mechanism', 'evidence', 'assumption']
+         max_nodes: 10
+         citation_aware: True
+         => nodes=10, edges=9
+
+  子图节点:
+    claim_1              [claim       ] conf=0.00 | Thus, in this communication, we show that cvcDNA homologous ...
+    claim_3              [claim       ] conf=0.00 cites=['Goic et al. 2016'] | We have confirmed that DENV-2 infections in C6/36 cell cultu...
+    mechanism_1          [mechanism   ] conf=0.00 | insect viral infections induce the production of viral copy ...
+    mechanism_2          [mechanism   ] conf=0.00 | The vcDNA... produces small interfering RNA (siRNA) transcri...
+    evidence_1           [evidence    ] conf=0.00 | The result in Fig. 2. showed the presence of linear DNA ampl...
+    evidence_2           [evidence    ] conf=0.00 | BLASTN output of the CCDENV21 sample with 450,310 contigs sh...
+    evidence_3           [evidence    ] conf=0.00 | The results showed that contigs k141_43783 (2061 bp) and k14...
+    assumption_1         [assumption  ] conf=0.00 | cvcDNA constructs would vary in size and sequence....
+    open_1               [open        ] conf=0.00 | This preliminary work lays the groundwork for further studie...
+    open_2               [open        ] conf=0.00 cites=['2020', '2022', 'Flegel'] | a procedure for selecting single-cell clones free of DENV-2 ...
+  子图边:
+    evidence_1           --[supports    ]--> claim_1              conf=0.88
+    evidence_2           --[supports    ]--> claim_1              conf=0.85
+    evidence_3           --[supports    ]--> claim_1              conf=0.85
+    mechanism_1          --[explains    ]--> claim_3              conf=0.85
+    mechanism_2          --[explains    ]--> claim_3              conf=0.85
+    mechanism_1          --[composes    ]--> mechanism_2          conf=0.80
+    assumption_1         --[entails     ]--> claim_1              conf=0.70
+    mechanism_1          --[explains    ]--> claim_1              conf=0.85
+    evidence_1           --[supports    ]--> mechanism_1          conf=0.85
+  子图引用对齐边: 8
+    open_1               --[CITED_SUPPORTING    ]--> ref_5      conf=0.75 | Research progress on viral accommodation
+    mechanism_2          --[CITED_SUPPORTING    ]--> ref_6      conf=0.82 | Viral accommodation: A New mechanism for
+    mechanism_1          --[CITED_SUPPORTING    ]--> ref_9      conf=0.85 | Host reverse transcriptase is required t
+    claim_3              --[CITED_SUPPORTING    ]--> ref_10     conf=0.92 | Virus-derived DNA drives mosquito vector
+    mechanism_2          --[CITED_SUPPORTING    ]--> ref_10     conf=0.88 | Virus-derived DNA drives mosquito vector
+    evidence_2           --[CITED_SUPPORTING    ]--> ref_13     conf=0.75 | MEGAHIT: an ultra-fast single-node solut
+    open_1               --[CITED_SUPPORTING    ]--> ref_15     conf=0.82 | Persistent expression of shrimp-virus an
+    mechanism_1          --[CITED_SUPPORTING    ]--> ref_16     conf=0.95 | Shrimp parvovirus circular DNA fragments
+  子图关联文献: 7
+  子图维度: {'assumption', 'mechanism', 'evidence', 'open', 'claim'}
+
+  [8b] LLM 生成问题
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         => 生成 5 个问题
+    [q_4331218d] dims=['evidence', 'claim', 'mechanism']
+      template: llm_generated
+      text: How strongly do the exonuclease V digestion result and the DENV-2-matching contigs together justify the claim that DENV-
+    [q_8163d88d] dims=['evidence', 'claim', 'assumption']
+      template: llm_generated
+      text: Given the reported 141 bp complementary overlap between two DENV-2-matching contigs, what additional inference is needed
+    [q_60d11e64] dims=['claim', 'mechanism', 'evidence', 'contrast']
+      template: llm_generated
+      text: To what extent does the cited study showing that host reverse transcriptase is required for persistent dengue infection 
+    [q_5e9ab59c] dims=['mechanism', 'evidence', 'claim', 'open']
+      template: llm_generated
+      text: If vcDNA generation by host reverse transcriptase is the first step and siRNA-mediated RNAi protection is the downstream
+    [q_69663fa9] dims=['assumption', 'evidence', 'open', 'claim']
+      template: llm_generated
+      text: How could the need to isolate DENV-2-free single-cell clones change the interpretation of the assumption that cvcDNA con
+
+  [PromptBuilder] Generation prompt 长度: 3969 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_4331218d
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_8163d88d
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_60d11e64
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_5e9ab59c
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_69663fa9
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_4331218d ===
+    text: How strongly do the exonuclease V digestion result and the DENV-2-matching contigs together justify 
+    overall: 0.8366 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9000
+            结构对齐评估: 6/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['open_1', 'open_2']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7000
+            证据对齐评估: 4/6 通过
+              [✗] evid_01: 0/3 evidence 含可验证事实
+              [✓] evid_02: 4/4 supports 边有 evidence_text
+              [✓] evid_03: 4/4 evidence_text 可溯源
+              [✗] evid_04: 0/4 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.5083
+            机制对齐评估: 2/4 通过
+              [✓] mech_01: 1/2 mechanism 含因果标志词
+              [✓] mech_02: 0/2 mechanism 疑似复述 claim
+              [✗] mech_03: 1/3 explains 边含因果解释
+              [✗] mech_04: 0/2 mechanism 含三要素
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] citation_alignment: 0.7188
+            引用对齐评估: 3/5 通过 (cite_edges=8, papers=7)
+              [✗] cite_01: 3/8 引用-节点对语义相关
+              [✓] cite_02: 8/8 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 8/8 citation edge type 与 node dimension 一致
+              [✗] cite_05: 3/8 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 问题要求评估若外切酶V消化证据或DENV-2匹配contigs不足/不成立时，是否还能支持“分离到cvcDNA”这一结论，明显包含关键证据变化下结论是否成立的反事实思维。
+              [✓] cf_04: 需要综合evidence_1中的消化结果、evidence_2和evidence_3中的contig匹配/重叠信息，以及claim_1的目标结论，并比较其对排除残留线性病毒或宿主DNA的支持力度，不是单句摘抄可答。
+              [✓] cf_05: 问题显式提出竞争性解释——可能只是残留线性病毒DNA或宿主DNA幸存于制备过程——因此回答时必须考虑并排除替代解释。
+    --- 动态层 (1 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+
+    === 问题 q_8163d88d ===
+    text: Given the reported 141 bp complementary overlap between two DENV-2-matching contigs, what additional
+    overall: 0.8366 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9000
+            结构对齐评估: 6/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['open_1', 'open_2']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7000
+            证据对齐评估: 4/6 通过
+              [✗] evid_01: 0/3 evidence 含可验证事实
+              [✓] evid_02: 4/4 supports 边有 evidence_text
+              [✓] evid_03: 4/4 evidence_text 可溯源
+              [✗] evid_04: 0/4 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.5083
+            机制对齐评估: 2/4 通过
+              [✓] mech_01: 1/2 mechanism 含因果标志词
+              [✓] mech_02: 0/2 mechanism 疑似复述 claim
+              [✗] mech_03: 1/3 explains 边含因果解释
+              [✗] mech_04: 0/2 mechanism 含三要素
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] citation_alignment: 0.7188
+            引用对齐评估: 3/5 通过 (cite_edges=8, papers=7)
+              [✗] cite_01: 3/8 引用-节点对语义相关
+              [✓] cite_02: 8/8 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 8/8 citation edge type 与 node dimension 一致
+              [✗] cite_05: 3/8 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 问题要求从“141 bp 重叠”推到“存在环状 vcDNA”所需的额外推断，并追问该推断在何处会失效，明确涉及关键证据不足或条件改变时结论是否仍成立。
+              [✓] cf_04: 回答需要把 evidence_3 的序列重叠、claim_1 的环状 vcDNA 结论、以及可能的机制/假设区分开来，判断从局部重叠到分子拓扑结论之间缺少哪一步，不是单节点可直接摘抄。
+              [✓] cf_05: 问题显式要求指出推断可能失败之处，这会自然引入替代解释，如组装伪影、重复序列、线性 DNA 末端同源或非真正环化等竞争假说。
+    --- 动态层 (1 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+
+    === 问题 q_60d11e64 ===
+    text: To what extent does the cited study showing that host reverse transcriptase is required for persiste
+    overall: 0.8366 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9000
+            结构对齐评估: 6/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['open_1', 'open_2']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7000
+            证据对齐评估: 4/6 通过
+              [✗] evid_01: 0/3 evidence 含可验证事实
+              [✓] evid_02: 4/4 supports 边有 evidence_text
+              [✓] evid_03: 4/4 evidence_text 可溯源
+              [✗] evid_04: 0/4 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.5083
+            机制对齐评估: 2/4 通过
+              [✓] mech_01: 1/2 mechanism 含因果标志词
+              [✓] mech_02: 0/2 mechanism 疑似复述 claim
+              [✗] mech_03: 1/3 explains 边含因果解释
+              [✗] mech_04: 0/2 mechanism 含三要素
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] citation_alignment: 0.7188
+            引用对齐评估: 3/5 通过 (cite_edges=8, papers=7)
+              [✗] cite_01: 3/8 引用-节点对语义相关
+              [✓] cite_02: 8/8 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 8/8 citation edge type 与 node dimension 一致
+              [✗] cite_05: 3/8 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 问题要求判断：若被引研究只证明RT依赖的持续感染，而不支持vcDNA/适应性免疫机制，则本文更强结论是否仍成立，属于典型的改变证据支撑范围后的后果推理。
+              [✓] cf_04: 回答需比较被引研究的证据范围与本文claim_3的更强表述，并结合mechanism_1、claim_1、claim_3及证据节点，判断支持是直接还是仅限较弱命题，不能靠单一节点摘抄完成。
+              [✓] cf_05: 问题明确提出竞争性解释：该研究也许只支持“持续感染依赖RT”这一较窄解释，而非“特异性适应性免疫涉及vcDNA产生”，因此需要评估替代解释。
+    --- 动态层 (1 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+
+    === 问题 q_5e9ab59c ===
+    text: If vcDNA generation by host reverse transcriptase is the first step and siRNA-mediated RNAi protecti
+    overall: 0.8163 | PASS
+    --- 核心层六维得分 ---
+    [FAIL ✗] structure_alignment: 0.7500
+            结构对齐评估: 5/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['open_1', 'open_2']
+              [✗] struct_06: 未锚定指代: ['this study']
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7000
+            证据对齐评估: 4/6 通过
+              [✗] evid_01: 0/3 evidence 含可验证事实
+              [✓] evid_02: 4/4 supports 边有 evidence_text
+              [✓] evid_03: 4/4 evidence_text 可溯源
+              [✗] evid_04: 0/4 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.5083
+            机制对齐评估: 2/4 通过
+              [✓] mech_01: 1/2 mechanism 含因果标志词
+              [✓] mech_02: 0/2 mechanism 疑似复述 claim
+              [✗] mech_03: 1/3 explains 边含因果解释
+              [✗] mech_04: 0/2 mechanism 含三要素
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] citation_alignment: 0.7188
+            引用对齐评估: 3/5 通过 (cite_edges=8, papers=7)
+              [✗] cite_01: 3/8 引用-节点对语义相关
+              [✓] cite_02: 8/8 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 8/8 citation edge type 与 node dimension 一致
+              [✗] cite_05: 3/8 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 问题要求检视从DENV-2刺激到适应性保护的因果链中‘仍缺什么证据’，隐含要判断若RT生成vcDNA或下游siRNA/RNAi环节未被直接证明，则结论是否还能成立。
+              [✓] cf_04: 需要综合claim、mechanism、evidence与open节点，区分本研究直接证据与既有文献移植的机制，并定位因果链中缺失的中间证据，不能靠单句摘抄完成。
+              [✓] cf_05: 问题明确质疑是否只是依赖先前文献的机制转移来解释保护效应，因此会引导考虑竞争解释，如本研究观察到的保护未必由所述vcDNA→siRNA→RNAi路径直接导致。
+    --- 动态层 (1 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+
+    === 问题 q_69663fa9 ===
+    text: How could the need to isolate DENV-2-free single-cell clones change the interpretation of the assump
+    overall: 0.8366 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9000
+            结构对齐评估: 6/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['open_1', 'open_2']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7000
+            证据对齐评估: 4/6 通过
+              [✗] evid_01: 0/3 evidence 含可验证事实
+              [✓] evid_02: 4/4 supports 边有 evidence_text
+              [✓] evid_03: 4/4 evidence_text 可溯源
+              [✗] evid_04: 0/4 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.5083
+            机制对齐评估: 2/4 通过
+              [✓] mech_01: 1/2 mechanism 含因果标志词
+              [✓] mech_02: 0/2 mechanism 疑似复述 claim
+              [✗] mech_03: 1/3 explains 边含因果解释
+              [✗] mech_04: 0/2 mechanism 含三要素
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] citation_alignment: 0.7188
+            引用对齐评估: 3/5 通过 (cite_edges=8, papers=7)
+              [✗] cite_01: 3/8 引用-节点对语义相关
+              [✓] cite_02: 8/8 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 8/8 citation edge type 与 node dimension 一致
+              [✗] cite_05: 3/8 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: The question explicitly asks how interpretation would change if isolation of DENV-2-free single-cell clones is required, i.e., whether the conclusion about cvcDNA size/sequence variation still holds under a changed evidential condition.
+              [✓] cf_04: Answering requires combining the assumption of clone variability, the open need for DENV-2-free single-cell cloning, and the current evidence from mixed cell populations to assess what can and cannot be concluded.
+              [✓] cf_05: It explicitly contrasts true clone-to-clone heterogeneity with mixed-population artifacts, forcing consideration of an alternative explanation rather than accepting the stated assumption at face value.
+    --- 动态层 (1 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+
+  [8e] LLM 改写迭代提升
+
+    [q_4331218d] 已通过 (score=0.8366), 无需改写
+
+    [q_8163d88d] 已通过 (score=0.8366), 无需改写
+
+    [q_60d11e64] 已通过 (score=0.8366), 无需改写
+
+    [q_5e9ab59c] 已通过 (score=0.8163), 无需改写
+
+    [q_69663fa9] 已通过 (score=0.8366), 无需改写
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: dimension_cover
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: evidence_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: dimension_cover
+         avg_score: 0.8326
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 4 — 策略: entropy_driven
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=entropy_driven)
+
+  [TOOL] SubgraphSampler.sample_entropy_driven
+         max_nodes: 10
+         citation_aware: False
+         => nodes=6, edges=3
+
+  子图节点:
+    experiment_1         [experiment  ] conf=0.00 | The cell layers were then challenged with DENV-2 stock at 10...
+    experiment_2         [experiment  ] conf=0.00 | Total DNA was initially exposed to exonuclease V, which dige...
+    experiment_3         [experiment  ] conf=0.00 | naive C6/36 cells... transfected using liposome Escort IV tr...
+    evidence_1           [evidence    ] conf=0.00 | The result in Fig. 2. showed the presence of linear DNA ampl...
+    evidence_2           [evidence    ] conf=0.00 | BLASTN output of the CCDENV21 sample with 450,310 contigs sh...
+    evidence_4           [evidence    ] conf=0.00 | CPE can be readily observed on day 2 in untreated cells. Thi...
+  子图边:
+    experiment_1         --[produces    ]--> evidence_2           conf=0.90
+    experiment_2         --[produces    ]--> evidence_1           conf=0.90
+    experiment_3         --[produces    ]--> evidence_4           conf=0.90
+  子图引用对齐边: 1
+    evidence_2           --[CITED_SUPPORTING    ]--> ref_13     conf=0.75 | MEGAHIT: an ultra-fast single-node solut
+  子图关联文献: 1
+  子图维度: {'experiment', 'evidence'}
+
+  [8b] LLM 生成问题
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         => 生成 5 个问题
+    [q_87aa058f] dims=['experiment', 'evidence']
+      template: llm_generated
+      text: How does the disappearance of elongation factor gene amplicons after exonuclease V treatment support the interpretation 
+    [q_fd3ad479] dims=['experiment', 'evidence']
+      template: llm_generated
+      text: What can be inferred about the effectiveness of the DENV-2 challenge and subsequent sequence recovery from the finding t
+    [q_d7561998] dims=['experiment', 'evidence']
+      template: llm_generated
+      text: In the transfection-and-challenge setup using naive C6/36 cells, how does the reduced cytopathic effect in cells treated
+    [q_5d1d800a] dims=['experiment', 'evidence']
+      template: llm_generated
+      text: Why is the comparison between DNA samples before and after exonuclease V digestion critical for interpreting whether the
+    [q_883d3d93] dims=['experiment', 'evidence']
+      template: llm_generated
+      text: How does the observation of only minor cytopathic effect on day 2 in DENV-2-cvcDNA-treated cells, despite a high-copy DE
+
+  [PromptBuilder] Generation prompt 长度: 2351 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_87aa058f
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_fd3ad479
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_d7561998
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_5d1d800a
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_883d3d93
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_87aa058f ===
+    text: How does the disappearance of elongation factor gene amplicons after exonuclease V treatment support
+    overall: 0.8728 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7500
+            证据对齐评估: 4/6 通过
+              [✗] evid_01: 1/3 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/1 anchor_text 与节点语义匹配
+    [FAIL ✗] counterfactual_robustness: 0.7667
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题围绕‘若外切酶V确实只去除线性DNA，则扩增子应消失’这一条件性关系展开，隐含了关键机制改变时结论是否仍成立的反事实判断。
+              [✓] cf_04: 需要结合实验机制（外切酶V消化线性DNA、保留环状DNA）与证据（EF基因扩增子处理后消失）进行多步推理，而非直接摘抄单一事实。
+              [✗] cf_05: 问题主要要求支持既定解释，没有明确引导评估其他可能原因，如PCR失败、样本降解或非选择性消化等替代解释。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+    === 问题 q_fd3ad479 ===
+    text: What can be inferred about the effectiveness of the DENV-2 challenge and subsequent sequence recover
+    overall: 0.8095 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7500
+            证据对齐评估: 4/6 通过
+              [✗] evid_01: 1/3 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/1 anchor_text 与节点语义匹配
+    [FAIL ✗] counterfactual_robustness: 0.3000
+            反事实评估 (LLM): 2/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✗] cf_03: 问题是在现有结果基础上做正向推断，并未要求考虑若DENV-2挑战无效或未恢复到匹配序列时结论会怎样变化。
+              [✗] cf_04: 答案基本可直接依据单一证据节点：450,310个contigs中有5个匹配DENV-2，最多做简单概括，不需要明显的多步推理。
+              [✗] cf_05: 问题默认将5个DENV-2匹配contigs视为挑战和序列恢复有效性的依据，没有显式引导讨论污染、偶然匹配或其他替代解释。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+    === 问题 q_d7561998 ===
+    text: In the transfection-and-challenge setup using naive C6/36 cells, how does the reduced cytopathic eff
+    overall: 0.7769 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.5500
+            证据对齐评估: 3/6 通过
+              [✗] evid_01: 1/3 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✗] evid_06: 比较标记 ['compared with'] 但仅 1 处条件具化，需≥2 处分别说明 A/B 条件
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/1 anchor_text 与节点语义匹配
+    [FAIL ✗] counterfactual_robustness: 0.3000
+            反事实评估 (LLM): 2/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✗] cf_03: 问题主要要求根据已观察到的‘处理组CPE降低’来判断治疗对病毒损伤的影响，是对现有结果的正向解释，没有明确要求考虑若处理无效或条件改变时结论如何变化。
+              [✗] cf_04: 答案基本可直接由evidence_4得出：与未处理细胞相比，DENV-2-cvcDNA处理后CPE减轻，说明病毒损伤降低。推理较短，不需要综合多个节点形成复杂链条。
+              [✗] cf_05: 问题默认将CPE降低解释为治疗减轻病毒损伤，没有要求讨论其他可能原因，如转染效应、细胞状态差异或观察时间因素。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+    === 问题 q_5d1d800a ===
+    text: Why is the comparison between DNA samples before and after exonuclease V digestion critical for inte
+    overall: 0.9044 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7500
+            证据对齐评估: 4/6 通过
+              [✗] evid_01: 1/3 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/1 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题要求比较外切酶V消化前后PCR结果，并判断若消化后信号变化不同，关于线性而非环状DNA来源的结论是否还能成立，包含明确的条件改变后果推理。
+              [✓] cf_04: 回答需要结合外切酶V选择性降解线性DNA而保留环状DNA的实验机制，以及消化前后PCR产物是否存在这一证据，不能仅靠单一事实直接摘抄。
+              [✓] cf_05: 问题实质上是在区分PCR产物究竟来自线性DNA还是环状DNA，要求通过前后对比来排除环状DNA这一替代解释。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+    === 问题 q_883d3d93 ===
+    text: How does the observation of only minor cytopathic effect on day 2 in DENV-2-cvcDNA-treated cells, de
+    overall: 0.8728 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [FAIL ✗] evidence_alignment: 0.7500
+            证据对齐评估: 4/6 通过
+              [✗] evid_01: 1/3 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/1 anchor_text 与节点语义匹配
+    [FAIL ✗] counterfactual_robustness: 0.7667
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题要求根据“高剂量攻击下仅有轻微CPE”来解释转染结果，隐含需要思考若未观察到该现象、或CPE更强时，结论会如何改变。
+              [✓] cf_04: 回答需要结合experiment_3中的高拷贝DENV-2挑战与evidence_4中treated/untreated细胞CPE差异，进行因果性解释，而非单纯摘抄单一事实。
+              [✗] cf_05: 问题主要引导对观察结果作正向解释，没有明确要求评估其他可能原因，如转染毒性、感染效率差异或观察时间点影响等替代解释。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+  [8e] LLM 改写迭代提升
+
+    [q_87aa058f] 已通过 (score=0.8728), 无需改写
+
+    [q_fd3ad479] 已通过 (score=0.8095), 无需改写
+
+    [q_d7561998] 未通过 (score=0.7769), 开始 LLM 迭代改写...
+      失败维度: ['evidence_alignment', 'citation_alignment', 'counterfactual_robustness']
+
+      --- LLM 改写轮次 1 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['evidence_alignment', 'citation_alignment', 'counterfactual_robustness']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=1
+      BEFORE: In the transfection-and-challenge setup using naive C6/36 cells, how does the reduced cytopathic effect in cells treated
+      AFTER:  In the transfection-and-challenge assay using naive C6/36 cells, how does the observed
+      再评估: 0.7769 → 0.8095 (Δ=+0.0325) PASS ✓
+        evidence_alignment            : 0.5500 → 0.7500 ↑
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 0
+         failed: ['evidence_alignment', 'citation_alignment', 'counterfactual_robustness']
+         delta: 0.0325
+         => 改写模式已保存 (effective=True)
+      LLM 改写成功! 经过 1 轮达到通过标准
+
+    [q_5d1d800a] 已通过 (score=0.9044), 无需改写
+
+    [q_883d3d93] 已通过 (score=0.8728), 无需改写
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: entropy_driven
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: evidence_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 4 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: entropy_driven
+         avg_score: 0.8538
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 5 — 策略: path
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=path)
+
+  [TOOL] SubgraphSampler.sample_path
+         start_node: assumption_1
+         max_length: 5
+         citation_aware: True
+         => nodes=2, edges=1
+
+  子图节点:
+    claim_1              [claim       ] conf=0.00 | Thus, in this communication, we show that cvcDNA homologous ...
+    assumption_1         [assumption  ] conf=0.00 | cvcDNA constructs would vary in size and sequence....
+  子图边:
+    assumption_1         --[entails     ]--> claim_1              conf=0.70
+  子图引用对齐边: 0
+  子图关联文献: 0
+  子图维度: {'claim', 'assumption'}
+
+  [8b] LLM 生成问题
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         => 生成 5 个问题
+    [q_259a5105] dims=['assumption', 'claim']
+      template: llm_generated
+      text: How strongly does the claim that DENV-2-homologous cvcDNA can be isolated and characterized from challenged C6/36 cells 
+    [q_4539f178] dims=['assumption', 'claim', 'boundary']
+      template: llm_generated
+      text: If cvcDNA constructs were found to be highly uniform rather than variable in size and sequence, would that undermine the
+    [q_0a4479e9] dims=['assumption', 'claim', 'evidence']
+      template: llm_generated
+      text: What alternative explanations for the detected DENV-2-homologous nucleic acids would need to be ruled out before the ass
+    [q_5b15fd59] dims=['assumption', 'claim', 'contrast']
+      template: llm_generated
+      text: Does prior cited literature on viral cvcDNA diversity provide sufficient external support for assuming that cvcDNA const
+    [q_fb71b1d4] dims=['assumption', 'claim', 'boundary', 'contrast']
+      template: llm_generated
+      text: If the key cited studies used to justify sequence and size variability of cvcDNA were shown to be methodologically weak 
+
+  [PromptBuilder] Generation prompt 长度: 805 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_259a5105
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_4539f178
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_0a4479e9
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_5b15fd59
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_fb71b1d4
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_259a5105 ===
+    text: How strongly does the claim that DENV-2-homologous cvcDNA can be isolated and characterized from cha
+    overall: 0.9582 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，跳过证据对齐检查
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] citation_alignment: 1.0000
+            引用对齐评估: 5/5 通过 (cite_edges=0, papers=0)
+              [✓] cite_01: 0/0 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 0/0 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] counterfactual_robustness: 0.6917
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题询问该结论对某一假设的依赖强度，天然要求考虑如果该假设不成立或发生变化时，结论是否仍然成立。
+              [✓] cf_04: 需要结合假设节点、结论节点及其蕴含关系，评估依赖程度，而非直接摘抄单一节点内容。
+              [✗] cf_05: 问题聚焦于单一假设对结论的影响，没有显式或隐含要求比较其他替代解释或竞争假说。
+    --- 动态层 (1 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+
+    === 问题 q_4539f178 ===
+    text: If cvcDNA constructs were found to be highly uniform rather than variable in size and sequence, woul
+    overall: 0.9898 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，跳过证据对齐检查
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] citation_alignment: 1.0000
+            引用对齐评估: 5/5 通过 (cite_edges=0, papers=0)
+              [✓] cite_01: 0/0 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 0/0 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题明确设置了反事实条件：若cvcDNA构建体并非大小和序列可变而是高度一致，原有解释是否仍成立。
+              [✓] cf_04: 需要结合assumption_1与claim_1，判断前提变化如何影响结论解释，不能仅摘抄单一节点。
+              [✓] cf_05: 问题要求评估该材料是否还能被解释为真正的DENV-2同源cvcDNA，隐含需要考虑均一性可能支持其他解释而非原解释。
+    --- 动态层 (1 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+
+    === 问题 q_0a4479e9 ===
+    text: What alternative explanations for the detected DENV-2-homologous nucleic acids would need to be rule
+    overall: 0.9898 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，跳过证据对齐检查
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] citation_alignment: 1.0000
+            引用对齐评估: 5/5 通过 (cite_edges=0, papers=0)
+              [✓] cite_01: 0/0 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 0/0 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题要求在“variable cvcDNA constructs”这一前提不足或被其他解释取代时，评估 claim of successful isolation and characterization 是否还能成立，属于典型反事实思维。
+              [✓] cf_04: 回答需要结合 claim、assumption 及其蕴含关系，并进一步推理哪些替代来源会削弱该论证，不是从单一节点直接摘抄即可。
+              [✓] cf_05: 问题显式询问在接受该假设前需要排除哪些 alternative explanations，直接要求考虑竞争假说和替代解释。
+    --- 动态层 (1 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+
+    === 问题 q_5b15fd59 ===
+    text: Does prior cited literature on viral cvcDNA diversity provide sufficient external support for assumi
+    overall: 0.9898 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，跳过证据对齐检查
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] citation_alignment: 1.0000
+            引用对齐评估: 5/5 通过 (cite_edges=0, papers=0)
+              [✓] cite_01: 0/0 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 0/0 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题在问既有文献是否足以支持该假设，隐含需要考虑若外部文献支持不足，则该关于尺寸和序列变异的假设是否还能成立。
+              [✓] cf_04: 需要结合来源子图中的假设、结论及“外部文献支持是否足够”这一证据评价，不能仅从单一节点直接摘抄得到答案。
+              [✓] cf_05: 问题要求判断文献支持是否充分，隐含需要考虑该假设是否也可能缺乏外部支撑或存在其他解释，不是默认唯一解释路径。
+    --- 动态层 (1 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+
+    === 问题 q_fb71b1d4 ===
+    text: If the key cited studies used to justify sequence and size variability of cvcDNA were shown to be me
+    overall: 0.9898 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 7/7 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，跳过证据对齐检查
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] citation_alignment: 1.0000
+            引用对齐评估: 5/5 通过 (cite_edges=0, papers=0)
+              [✓] cite_01: 0/0 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 0/0 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题明确设定了反事实条件：若关键引文研究在方法上薄弱或不适用于C6/36细胞，主张还能在多大程度上成立，要求评估前提变化对结论的影响。
+              [✓] cf_04: 需要把'序列和大小可变'这一前提、其对isolating/characterizing DENV-2-homologous cvcDNA主张的支撑作用，以及证据失效后的剩余说服力联系起来，不能直接摘抄单一节点作答。
+              [✓] cf_05: 问题要求在原有依据被削弱时评估结论是否仍可信，这会自然引出是否存在其他支持证据或替代解释，而非默认唯一解释路径。
+    --- 动态层 (1 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+
+  [8e] LLM 改写迭代提升
+
+    [q_259a5105] 已通过 (score=0.9582), 无需改写
+
+    [q_4539f178] 已通过 (score=0.9898), 无需改写
+
+    [q_0a4479e9] 已通过 (score=0.9898), 无需改写
+
+    [q_5b15fd59] 已通过 (score=0.9898), 无需改写
+
+    [q_fb71b1d4] 已通过 (score=0.9898), 无需改写
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: path
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: counterfactual_robustness)
+
+--------------------------------------------------------------------------------
+  >> 迭代 5 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: path
+         avg_score: 0.9835
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+================================================================================
+  STEP 13: Context — 最终上下文窗口
+================================================================================
+  总 tokens: 154
+  总 entries: 13
+    Turn 0 [system    ] prio=0.9 tokens=12 | 论文 10.1101_2023.06.07.544120 | 节点=21 边=22
+    Turn 1 [sample    ] prio=0.4 tokens=14 | iter=0 strategy=top_down nodes=10 edges=11 cite_edges=6
+    Turn 1 [evaluate  ] prio=0.7 tokens=9 | iter=0: 5 评估, pass=4, best=0.804
+    Turn 2 [sample    ] prio=0.4 tokens=17 | iter=1 strategy=citation_anchored nodes=10 edges=12 cite_edges=5
+    Turn 2 [evaluate  ] prio=0.7 tokens=9 | iter=1: 5 评估, pass=4, best=0.841
+    Turn 3 [sample    ] prio=0.4 tokens=13 | iter=2 strategy=bfs nodes=10 edges=11 cite_edges=4
+    Turn 3 [evaluate  ] prio=0.7 tokens=9 | iter=2: 5 评估, pass=4, best=0.866
+    Turn 4 [sample    ] prio=0.4 tokens=16 | iter=3 strategy=dimension_cover nodes=10 edges=9 cite_edges=8
+    Turn 4 [evaluate  ] prio=0.7 tokens=9 | iter=3: 5 评估, pass=5, best=0.837
+    Turn 5 [sample    ] prio=0.4 tokens=15 | iter=4 strategy=entropy_driven nodes=6 edges=3 cite_edges=1
+    Turn 5 [evaluate  ] prio=0.7 tokens=9 | iter=4: 5 评估, pass=4, best=0.904
+    Turn 6 [sample    ] prio=0.4 tokens=13 | iter=5 strategy=path nodes=2 edges=1 cite_edges=0
+    Turn 6 [evaluate  ] prio=0.7 tokens=9 | iter=5: 5 评估, pass=5, best=0.990
+
+================================================================================
+  STEP 14: Memory — 记忆查询
+================================================================================
+
+  [TOOL] Memory.get_best_strategy
+         paper_id: 10.1101_2023.06.07.544120
+         => 最佳策略: path
+
+  [TOOL] Memory.query
+         category: question
+         => 共 30 个问题
+
+  保存的问题 (按分数排序):
+    [0.9898] If cvcDNA constructs were found to be highly uniform rather than variable in siz
+    [0.9898] What alternative explanations for the detected DENV-2-homologous nucleic acids w
+    [0.9898] Does prior cited literature on viral cvcDNA diversity provide sufficient externa
+    [0.9898] If the key cited studies used to justify sequence and size variability of cvcDNA
+    [0.9582] How strongly does the claim that DENV-2-homologous cvcDNA can be isolated and ch
+
+  策略效果对比:
+    path                : avg=0.9835, count=5
+    entropy_driven      : avg=0.8538, count=5
+    bfs                 : avg=0.8346, count=5
+    dimension_cover     : avg=0.8326, count=5
+    citation_anchored   : avg=0.8221, count=5
+    top_down            : avg=0.7852, count=5
+
+  论文特征:
+    维度分布: {'experiment': 5, 'claim': 3, 'mechanism': 3, 'evidence': 4, 'assumption': 1, 'boundary': 2, 'contrast': 1, 'open': 2}
+    边数: 22
+    全局熵: 1.0
+    被引论文: 17 篇
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: Rubric 失败模式分布
+--------------------------------------------------------------------------------
+  维度失败率排行 (降序):
+    evidence_alignment            : ████████████████     83.3% (fails=25/30, avg=0.7767, prone=['top_down', 'citation_anchored', 'bfs'])
+    citation_alignment            : █████████████        66.7% (fails=20/30, avg=0.7685, prone=['top_down', 'citation_anchored', 'dimension_cover'])
+    mechanism_alignment           : ██████████           50.0% (fails=15/30, avg=0.6896, prone=['top_down', 'citation_anchored', 'dimension_cover'])
+    boundary_alignment            : ██████               33.3% (fails=10/30, avg=0.8833, prone=['top_down', 'bfs'])
+    counterfactual_robustness     : ██████               30.0% (fails=9/30, avg=0.8408, prone=['entropy_driven', 'bfs', 'citation_anchored'])
+    structure_alignment           :                       3.3% (fails=1/30, avg=0.9683, prone=['dimension_cover'])
+
+  脆弱维度 (fail_rate ≥ 30%): ['evidence_alignment', 'citation_alignment', 'mechanism_alignment', 'boundary_alignment', 'counterfactual_robustness']
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: 改写模式学习
+--------------------------------------------------------------------------------
+  总记录: 10 | 有效: 1 | 无效: 9
+
+  有效改写模式 (按 Δ 降序):
+    Δ=+0.0325 | failed=['evidence_alignment', 'citation_alignment', 'counterfactual_robustness'] | type=llm
+      evidence_alignment: 0.5500 → 0.7500 ↑0.2000
+
+  无效改写模式 (Δ ≤ 0.01):
+    Δ=+0.0000 | failed=['evidence_alignment', 'mechanism_alignment', 'boundary_alignment', 'citation_alignment', 'counterfactual_robustness'] | type=llm
+    Δ=+0.0000 | failed=['evidence_alignment', 'mechanism_alignment', 'boundary_alignment', 'citation_alignment', 'counterfactual_robustness'] | type=llm
+    Δ=+0.0000 | failed=['evidence_alignment', 'mechanism_alignment', 'citation_alignment', 'counterfactual_robustness'] | type=llm
+
+  针对脆弱维度 ['evidence_alignment', 'citation_alignment', 'mechanism_alignment', 'boundary_alignment', 'counterfactual_robustness'] 的有效改写:
+    Δ=+0.0325 | ['evidence_alignment', 'citation_alignment', 'counterfactual_robustness'] → text: ...In the transfection-and-challenge assay using naive C6/36 cells, how does the ob...
+
+--------------------------------------------------------------------------------
+  >> Memory — P2: 跨论文知识迁移
+--------------------------------------------------------------------------------
+  被引论文总数: 17
+  已处理过的被引论文: 0
+  无可迁移知识（被引论文尚未被 QaAgent 处理）
+  提示: 先对被引论文运行 QaAgent，即可在处理当前论文时获得迁移知识
+
+================================================================================
+  STEP 15: Hooks — 事件调用轨迹
+================================================================================
+  总事件数: 80
+    [ 0.119s] on_iteration_start             | iteration=0, strategy=top_down
+    [ 0.119s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='10.110
+    [10.326s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_951af599', text=
+    [10.328s] on_question_filtered           | passed_count=5, total_count=5
+    [15.858s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_951af599', text='H
+    [21.185s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_05e89ef0', text='T
+    [26.101s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_18a4047d', text='I
+    [32.110s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_6535027d', text='G
+    [38.725s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_a58acffa', text="H
+    [51.629s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_05e89ef0', text='在
+    [56.271s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_05e89ef0', text='在
+    [68.731s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_05e89ef0', text='在
+    [74.114s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_05e89ef0', text='在
+    [86.330s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_05e89ef0', text='在
+    [90.202s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_05e89ef0', text='在
+    [90.216s] on_iteration_end               | iteration=0, result={'iteration': 0, 'strategy': 'top_down',
+    [90.216s] on_iteration_start             | iteration=1, strategy=citation_anchored
+    [90.216s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='10.110
+    [99.270s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_ce60c5aa', text=
+    [99.271s] on_question_filtered           | passed_count=5, total_count=5
+    [104.402s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_ce60c5aa', text='H
+    [108.658s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_944fa63b', text='T
+    [113.716s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_2e1271ba', text='I
+    [119.108s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_b1d83e2a', text='H
+    [124.860s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_fe1fb28a', text='D
+    [136.836s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_b1d83e2a', text='在
+    [140.789s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_b1d83e2a', text='在
+    [153.678s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_b1d83e2a', text='I
+    [160.376s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_b1d83e2a', text='I
+    [172.732s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_b1d83e2a', text='在
+    [177.303s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_b1d83e2a', text='在
+    [177.348s] on_iteration_end               | iteration=1, result={'iteration': 1, 'strategy': 'citation_a
+    [177.348s] on_iteration_start             | iteration=2, strategy=bfs
+    [177.348s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='10.110
+    [188.139s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_66827cad', text=
+    [188.142s] on_question_filtered           | passed_count=5, total_count=5
+    [194.236s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_66827cad', text='H
+    [199.254s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_600459ba', text='I
+    [206.619s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_4353fe42', text='W
+    [212.150s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_642003e6', text='H
+    [217.656s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_46876740', text='G
+    [228.324s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_600459ba', text='在
+    [233.033s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_600459ba', text='在
+    [246.587s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_600459ba', text='在
+    [251.035s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_600459ba', text='在
+    [263.535s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_600459ba', text='在
+    [268.723s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_600459ba', text='在
+    [268.742s] on_iteration_end               | iteration=2, result={'iteration': 2, 'strategy': 'bfs', 'gen
+    [268.742s] on_iteration_start             | iteration=3, strategy=dimension_cover
+    [268.742s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='10.110
+    [280.005s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_4331218d', text=
+    [280.006s] on_question_filtered           | passed_count=5, total_count=5
+    [285.048s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_4331218d', text='H
+    [291.762s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_8163d88d', text='G
+    [297.119s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_60d11e64', text="T
+    [303.970s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_5e9ab59c', text='I
+    [308.967s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_69663fa9', text='H
+    [308.976s] on_iteration_end               | iteration=3, result={'iteration': 3, 'strategy': 'dimension_
+    [308.976s] on_iteration_start             | iteration=4, strategy=entropy_driven
+    [308.976s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='10.110
+    [317.041s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_87aa058f', text=
+    [317.042s] on_question_filtered           | passed_count=5, total_count=5
+    [322.358s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_87aa058f', text='H
+    [327.135s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_fd3ad479', text='W
+    [332.624s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_d7561998', text='I
+    [337.841s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_5d1d800a', text='W
+    [343.184s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_883d3d93', text='H
+    [357.067s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_d7561998', text='I
+    [361.651s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_d7561998', text='I
+    [361.667s] on_iteration_end               | iteration=4, result={'iteration': 4, 'strategy': 'entropy_dr
+    [361.667s] on_iteration_start             | iteration=5, strategy=path
+    [361.667s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='10.110
+    [369.562s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_259a5105', text=
+    [369.563s] on_question_filtered           | passed_count=5, total_count=5
+    [373.888s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_259a5105', text='H
+    [378.085s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_4539f178', text='I
+    [384.551s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_0a4479e9', text='W
+    [389.376s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_5b15fd59', text='D
+    [394.514s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_fb71b1d4', text="I
+    [394.538s] on_iteration_end               | iteration=5, result={'iteration': 5, 'strategy': 'path', 'ge
+
+================================================================================
+  STEP 16: MetricsHook — 最终汇总
+================================================================================
+  总迭代: 40
+  平均得分: 0.8283
+  最佳得分: 0.9898
+  平均过滤通过率: 100.0%
+
+================================================================================
+  FINAL SUMMARY
+================================================================================
+  论文: 10.1101_2023.06.07.544120
+  总耗时: 394.54s
+  迭代汇总:
+    Iter 0 [top_down            ]: gen=5, filter=5, pass=4/5, avg=0.7852, best=0.8042
+    Iter 1 [citation_anchored   ]: gen=5, filter=5, pass=4/5, avg=0.8221, best=0.8411
+    Iter 2 [bfs                 ]: gen=5, filter=5, pass=4/5, avg=0.8346, best=0.8663
+    Iter 3 [dimension_cover     ]: gen=5, filter=5, pass=5/5, avg=0.8326, best=0.8366
+    Iter 4 [entropy_driven      ]: gen=5, filter=5, pass=5/5, avg=0.8538, best=0.9044
+    Iter 5 [path                ]: gen=5, filter=5, pass=5/5, avg=0.9835, best=0.9898
+
+  总计:
+    生成问题: 30
+    过滤后:   30
+    最终问题: 30
+    通过问题: 27
+
+================================================================================
+  PASSED QUESTIONS + SOURCE SUBGRAPH
+================================================================================
+
+  [1] q_951af599  score=0.8042  strategy=top_down
+      How strongly does the reduction in cytopathic effect observed after transfecting naive C6/36 cells with RCA-amplified DENV-2-derived cvcDNA support the claim that this preparation suppresses DENV-2 re
+      ── 来源子图: seed=claim_2, nodes=10, edges=11, dims=['boundary', 'claim', 'evidence', 'experiment', 'mechanism']
+
+  [2] q_18a4047d  score=0.8042  strategy=top_down
+      If vcDNA production by host reverse transcriptase is accepted, what additional evidence would still be needed to distinguish between an immediate RNAi-mediated protective effect and later integration 
+      ── 来源子图: seed=claim_2, nodes=10, edges=11, dims=['boundary', 'claim', 'evidence', 'experiment', 'mechanism']
+
+  [3] q_6535027d  score=0.8042  strategy=top_down
+      Given that no statistical analysis was performed on the quantified infected-area measurements, how much confidence should be placed in using the square-grid CPE assay as evidence for the antiviral eff
+      ── 来源子图: seed=claim_2, nodes=10, edges=11, dims=['boundary', 'claim', 'evidence', 'experiment', 'mechanism']
+
+  [4] q_a58acffa  score=0.8042  strategy=top_down
+      How directly do the cited studies on viral accommodation and mosquito vector tolerance support this paper's claims about cvcDNA-mediated protection and endogenous reverse-transcriptase-driven adaptive
+      ── 来源子图: seed=claim_2, nodes=10, edges=11, dims=['boundary', 'claim', 'evidence', 'experiment', 'mechanism']
+
+  [5] q_ce60c5aa  score=0.8411  strategy=citation_anchored
+      How strongly does the exonuclease V–sensitive amplicon pattern support the claim that DENV-2-homologous cvcDNA was isolated from challenged C6/36 cells, rather than reflecting residual linear DNA or a
+      ── 来源子图: seed=mechanism_2, nodes=10, edges=12, dims=['claim', 'contrast', 'evidence', 'experiment', 'mechanism']
+
+  [6] q_944fa63b  score=0.8411  strategy=citation_anchored
+      To what extent does the reduced cytopathic effect observed after transfecting naive C6/36 cells with DENV-2-cvcDNA support the proposed RNAi-based protective mechanism, as opposed to a nonspecific eff
+      ── 来源子图: seed=mechanism_2, nodes=10, edges=12, dims=['claim', 'contrast', 'evidence', 'experiment', 'mechanism']
+
+  [7] q_2e1271ba  score=0.8411  strategy=citation_anchored
+      If host reverse transcriptase activity were blocked, which parts of the paper’s causal model for adaptive antiviral immunity in C6/36 cells would fail first: vcDNA production, siRNA-mediated protectio
+      ── 来源子图: seed=mechanism_2, nodes=10, edges=12, dims=['claim', 'contrast', 'evidence', 'experiment', 'mechanism']
+
+  [8] q_fe1fb28a  score=0.8411  strategy=citation_anchored
+      Does the cited literature provide sufficient support for extending the observed cvcDNA finding to a broader adaptive immunity model in mosquitoes, or does the argument depend on assumptions imported f
+      ── 来源子图: seed=mechanism_2, nodes=10, edges=12, dims=['claim', 'contrast', 'evidence', 'experiment', 'mechanism']
+
+  [9] q_66827cad  score=0.8346  strategy=bfs
+      How does the loss of elongation-factor amplicons after exonuclease V treatment support the inference that the DENV-2-related DNA isolated from challenged C6/36 cells includes circular rather than line
+      ── 来源子图: seed=claim_1, nodes=10, edges=11, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment', 'mechanism']
+
+  [10] q_4353fe42  score=0.8346  strategy=bfs
+      Why do the complementary 141-bp overlaps found in two DENV-2-matching contigs strengthen the claim that circular viral-copy DNA was characterized, and how was this tested computationally on the assemb
+      ── 来源子图: seed=claim_1, nodes=10, edges=11, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment', 'mechanism']
+
+  [11] q_642003e6  score=0.8663  strategy=bfs
+      How does the assumption that cvcDNA constructs vary in size and sequence shape the interpretation of the detected DENV-2-matching contigs, and how is that interpretation constrained when a contig cont
+      ── 来源子图: seed=claim_1, nodes=10, edges=11, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment', 'mechanism']
+
+  [12] q_46876740  score=0.8663  strategy=bfs
+      Given that infection with DENV-2 produced multiple DENV-2-matching contigs, what limits the ability to decide whether some of these sequences came from the infecting virus or from endogenous viral ele
+      ── 来源子图: seed=claim_1, nodes=10, edges=11, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment', 'mechanism']
+
+  [13] q_4331218d  score=0.8366  strategy=dimension_cover
+      How strongly do the exonuclease V digestion result and the DENV-2-matching contigs together justify the claim that DENV-2-homologous cvcDNA was isolated from challenged C6/36 cells, rather than residu
+      ── 来源子图: seed=claim_3, nodes=10, edges=9, dims=['assumption', 'claim', 'evidence', 'mechanism', 'open']
+
+  [14] q_8163d88d  score=0.8366  strategy=dimension_cover
+      Given the reported 141 bp complementary overlap between two DENV-2-matching contigs, what additional inference is needed to move from sequence overlap evidence to the stronger conclusion that a circul
+      ── 来源子图: seed=claim_3, nodes=10, edges=9, dims=['assumption', 'claim', 'evidence', 'mechanism', 'open']
+
+  [15] q_60d11e64  score=0.8366  strategy=dimension_cover
+      To what extent does the cited study showing that host reverse transcriptase is required for persistent dengue infection in C6/36 cells actually support this paper's claim of a specific adaptive immune
+      ── 来源子图: seed=claim_3, nodes=10, edges=9, dims=['assumption', 'claim', 'evidence', 'mechanism', 'open']
+
+  [16] q_5e9ab59c  score=0.8163  strategy=dimension_cover
+      If vcDNA generation by host reverse transcriptase is the first step and siRNA-mediated RNAi protection is the downstream step, what evidence is still missing to establish the full causal chain from DE
+      ── 来源子图: seed=claim_3, nodes=10, edges=9, dims=['assumption', 'claim', 'evidence', 'mechanism', 'open']
+
+  [17] q_69663fa9  score=0.8366  strategy=dimension_cover
+      How could the need to isolate DENV-2-free single-cell clones change the interpretation of the assumption that cvcDNA constructs vary in size and sequence, and does the current evidence distinguish tru
+      ── 来源子图: seed=claim_3, nodes=10, edges=9, dims=['assumption', 'claim', 'evidence', 'mechanism', 'open']
+
+  [18] q_87aa058f  score=0.8728  strategy=entropy_driven
+      How does the disappearance of elongation factor gene amplicons after exonuclease V treatment support the interpretation that the digestion step selectively removed linear DNA while leaving circular DN
+      ── 来源子图: seed=experiment_1, nodes=6, edges=3, dims=['evidence', 'experiment']
+
+  [19] q_fd3ad479  score=0.8095  strategy=entropy_driven
+      What can be inferred about the effectiveness of the DENV-2 challenge and subsequent sequence recovery from the finding that infection generated 450,310 contigs, including five contigs matching DENV-2?
+      ── 来源子图: seed=experiment_1, nodes=6, edges=3, dims=['evidence', 'experiment']
+
+  [20] q_d7561998  score=0.8095  strategy=entropy_driven
+      In the transfection-and-challenge assay using naive C6/36 cells, how does the observed
+      ── 来源子图: seed=experiment_1, nodes=6, edges=3, dims=['evidence', 'experiment']
+
+  [21] q_5d1d800a  score=0.9044  strategy=entropy_driven
+      Why is the comparison between DNA samples before and after exonuclease V digestion critical for interpreting whether the detected PCR products originate from linear rather than circular DNA species?
+      ── 来源子图: seed=experiment_1, nodes=6, edges=3, dims=['evidence', 'experiment']
+
+  [22] q_883d3d93  score=0.8728  strategy=entropy_driven
+      How does the observation of only minor cytopathic effect on day 2 in DENV-2-cvcDNA-treated cells, despite a high-copy DENV-2 challenge, shape the interpretation of the outcome of the transfection expe
+      ── 来源子图: seed=experiment_1, nodes=6, edges=3, dims=['evidence', 'experiment']
+
+  [23] q_259a5105  score=0.9582  strategy=path
+      How strongly does the claim that DENV-2-homologous cvcDNA can be isolated and characterized from challenged C6/36 cells depend on the assumption that cvcDNA constructs vary in both size and sequence?
+      ── 来源子图: seed=assumption_1, nodes=2, edges=1, dims=['assumption', 'claim']
+
+  [24] q_4539f178  score=0.9898  strategy=path
+      If cvcDNA constructs were found to be highly uniform rather than variable in size and sequence, would that undermine the interpretation that the isolated material from DENV-2-challenged C6/36 cells is
+      ── 来源子图: seed=assumption_1, nodes=2, edges=1, dims=['assumption', 'claim']
+
+  [25] q_0a4479e9  score=0.9898  strategy=path
+      What alternative explanations for the detected DENV-2-homologous nucleic acids would need to be ruled out before the assumption of variable cvcDNA constructs can validly support the claim of successfu
+      ── 来源子图: seed=assumption_1, nodes=2, edges=1, dims=['assumption', 'claim']
+
+  [26] q_5b15fd59  score=0.9898  strategy=path
+      Does prior cited literature on viral cvcDNA diversity provide sufficient external support for assuming that cvcDNA constructs should vary in size and sequence in this DENV-2 and C6/36 cell context?
+      ── 来源子图: seed=assumption_1, nodes=2, edges=1, dims=['assumption', 'claim']
+
+  [27] q_fb71b1d4  score=0.9898  strategy=path
+      If the key cited studies used to justify sequence and size variability of cvcDNA were shown to be methodologically weak or not applicable to mosquito C6/36 cells, how much of the paper's claim about i
+      ── 来源子图: seed=assumption_1, nodes=2, edges=1, dims=['assumption', 'claim']
+
+  结果已保存: /Users/yangyajie/Desktop/DRA/ResearchFish/QaAgent/e2e_passed_questions_20260411_200459.json
+  所有组件验证通过 ✓

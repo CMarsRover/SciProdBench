@@ -7,131 +7,342 @@ content: |
       - Use the trigger phrases listed per dimension to determine assignment, not semantic guessing. 
       - All extracted units must conform to the JSON schema at the end of this guide. No missing fields. No ad-hoc extensions. 
       - Each node requires both a description and search_queries. English queries must be academic keyword phrases for BM25/vector retrieval, not complete sentences or questions.
-    Eight Epistemic Dimensions: 
-    - formulation: 
-      - Definition:    
-        The translation of a biological question into a computable mathematical or engineering formulation.
-        - Paper Section Target:  
-        - Introduction §3 (Why is it hard to formulate the problem?)  
-        - Methods §1（Problem Statement / Preliminaries ）  
-        - Abstract 1–2 sentences
-        - Trigger Phrases:  
-          `we formulate ... as` / `can be modeled as` / `defined as an optimization` /  
-          `the problem is to find` / `formally, given ... we seek` /  
-          `we frame this as` / `treated as a sequence design problem`
-    - claim: 
-      - Definition:  
-        The central falsifiable assertion of the paper, typically a performance claim
-        or biological conclusion.
-      - Paper Section Target:  
-        - Abstract last 1–2 sentences  
-        - Introduction last paragraph (Summary of Contributions)  
-        - Discussion first paragraph (answer to research question)
-      - Trigger Phrases:  
-        `we demonstrate` / `we show that` / `our method achieves` /  
-        `outperforms` / `we present` / `results indicate that` /  
-        `we propose ... which` / `significantly improves`
-    - mechanism:
-      - Definition:  
-        The causal chain explaining why a method works or how a biological process operates.
-      - Paper Section Target:  
-        - Methods: The algorithm design 
-        - Results: The experimental description verifying the mechanism  
-        - Discussion: The mechanism explanation paragraph, containing because / due to  
-      - Trigger Phrases:  
-        `because` / `due to` / `mediated by` / `achieved through` /  
-        `the mechanism involves` / `this is explained by` /  
-        `enabled by` / `driven by` / `relies on` 
     
+    Night Epistemic Dimensions: 
+    - experiment:
+      Definition:
+        A concrete operational procedure performed to generate observations.
+        Describes WHAT was done (protocol, instrument, conditions, sample),
+        NOT what was found (→ evidence) and NOT why it works (→ mechanism).
+        DAG role: Experiment nodes are the origin of Evidence (produces edge)
+        and depend on Assumptions (requires edge) and are scoped by
+        Boundaries (limits edge). Formulation can guide Experiment design
+        (guides edge: Formulation → Experiment).
+
+        A valid Experiment MUST contain:
+          1. A concrete action or procedure (performed, conducted, measured)
+          2. An identifiable subject/sample (cells, sequences, proteins, datasets)
+          3. Conditions or parameters (concentration, timepoint, threshold)
+
+        What is NOT an experiment:
+          - Observed numerical results → evidence
+          - Causal explanation of why the procedure works → mechanism
+          - Computational problem definition → formulation
+          - Statement about what was assumed → assumption
+
+      Paper Section Target:
+        - Methods: Full section (primary target)
+        - Results: First sentence of a subsection (often restates the experiment
+          before reporting results — extract experiment separately from evidence)
+
+      Trigger Phrases:
+        `we performed` / `we conducted` / `we measured` / `cells were treated with` /
+        `samples were incubated` / `we sequenced` / `we applied` / `we trained` /
+        `using [instrument/tool/dataset]` / `we ran` / `protocol` / `assay` /
+        `we compared [method] against` / `we evaluated on`
+
+      Examples of CORRECT experiment:
+        - "Cells were treated with 5 µg/mL ampicillin for 3 hours at 37°C."
+          → experiment (procedure + sample + conditions)
+        - "We trained the model on 80% of the dataset using 5-fold cross-validation."
+          → experiment (procedure + subject + parameters)
+
+      Examples of INCORRECT experiment (should be other dimensions):
+        - "Ampicillin treatment increased persister frequency 10-fold." → evidence
+        - "Antibiotic stress activates HipA through membrane disruption." → mechanism
+        - "We formulate training as a sequence optimization problem." → formulation 
+        
+    - formulation:
+        Definition:
+          The translation of a biological question into a computable mathematical
+          or engineering formulation. This includes optimization objectives, probabilistic
+          models, differential equations, or algorithmic problem statements.
+  
+          CRITICAL — Record formulation_type in properties:
+            "empirical_summary" → PATH A: equation/model constructed from observed data
+                                  (formalizes edge: Claim → this Formulation)
+            "axiomatic"         → PATH B: equation/model stated as first principle
+                                  (derives edge: this Formulation → Claim)
+  
+          If uncertain, default to "empirical_summary" for bioinformatics papers,
+          as most computational biology methods are data-driven.
+  
+        Paper Section Target:
+          - Introduction §3 (Why is it hard to formulate the problem?)
+          - Methods §1 (Problem Statement / Preliminaries)
+          - Abstract 1–2 sentences
+  
+        Trigger Phrases:
+          `we formulate ... as` / `can be modeled as` / `defined as an optimization` /
+          `the problem is to find` / `formally, given ... we seek` /
+          `we frame this as` / `treated as a sequence design problem` /
+          `from equation (X) it follows` / `the model predicts` / `solving yields`
+  
+    - claim:
+        Definition:
+          The central falsifiable assertion of the paper, typically a performance claim
+          or biological conclusion. Has a truth value (true/false); can be directly
+          supported or refuted by evidence.
+  
+          CLAIM vs FORMULATION:
+            If the sentence makes an assertion that can be answered YES/NO → claim
+            If the sentence defines a mathematical object or optimization problem → formulation
+            If a claim is the logical consequence of a formulation → record derives edge
+            If a claim is summarized by a formulation → record formalizes edge
+  
+        Paper Section Target:
+          - Abstract last 1–2 sentences
+          - Introduction last paragraph (Summary of Contributions)
+          - Discussion first paragraph (answer to research question)
+  
+        Trigger Phrases:
+          `we demonstrate` / `we show that` / `our method achieves` /
+          `outperforms` / `we present` / `results indicate that` /
+          `we propose ... which` / `significantly improves`
+  
+    - mechanism:
+        Definition:
+          A causal chain describing HOW a biological process operates, structured as:
+          "Entity E₁ acts on Entity E₂ through Activity A, producing a change
+          from State S to State T"
+  
+          CRITICAL: Mechanism is NOT a propositional claim (yes/no question).
+          Mechanism answers "HOW does it work?" not "IS it true?"
+          Mechanism has no direct truth value — it is evaluated as
+          complete/incomplete/incorrect, not true/false.
+  
+          DAG role: Mechanism nodes are explained by evidence at the step level
+          (supports edge to Mechanism.step), and explain Claim nodes
+          (explains edge: Mechanism → Claim).
+  
+          A valid mechanism MUST contain:
+            1. Entities (molecules, proteins, cells, structures)
+            2. Activities/processes (binding, phosphorylation, transport, synthesis)
+            3. Causal connection (A causes B, A leads to B, A results in B)
+            4. State change (from condition X to condition Y)
+  
+          What is NOT a mechanism:
+            - Methodological limitations → boundary
+            - Statements about difficulty or challenges → boundary
+            - Claims about what is unknown → open
+            - Performance assertions → claim
+            - Statements that a mechanism exists but is uncharacterized → open
+  
+        Paper Section Target:
+          - Results: Experimental findings describing causal pathways
+          - Discussion: Mechanistic explanations with "because/due to/mediated by"
+          - NOT Introduction (background mechanisms from literature are
+            not this paper's contribution)
+  
+        Trigger Phrases:
+          `mediated by` / `achieved through` / `the mechanism involves` /
+          `this is explained by` / `enabled by` / `driven by` / `results in` /
+          `leads to` / `causes` / `through the action of` / `via`
+  
+        Examples of CORRECT mechanism:
+          - "Unsaturated fatty acids increase membrane fluidity, which enables
+            persister cells to tolerate antibiotics."
+            → mechanism (entity→activity→state change)
+          - "The toxin HipA phosphorylates GltX, inhibiting translation and
+            inducing dormancy."
+            → mechanism
+  
+        Examples of INCORRECT mechanism (should be other dimensions):
+          - "Pinpointing the mechanism is challenging because multiple mutations
+            are involved." → boundary (methodological limitation)
+          - "The mechanism remains unknown." → open
+          - "Our results show that membrane changes are important." → claim
+  
     - evidence:
-      - Definition:  
-        Direct experimental data supporting the claim. Contains only values, statistics,
-        and comparisons. No interpretation.
-      - Paper Section Target:  
-        - Results: The full section, only reporting data  
-        - Figures / Tables: The title and figure caption  
-        - Abstract: The key numerical sentence
-      - Trigger Phrases:  
-        `showed` / `measured` / `observed` / `p < ` / `fold change` /  
+        Definition:
+          Direct experimental data supporting the claim. Contains only values,
+          statistics, and comparisons. No interpretation.
+  
+          IMPORTANT: Intra-experimental comparisons belong to evidence, NOT contrast.
+          If the comparison is between treatment groups, conditions, or samples within
+          the SAME experiment (e.g., "group A vs group B", "treated vs control",
+          "spontaneous vs induced persisters"), it is evidence.
+  
+          DAG role: Evidence supports Claim (polarity: +/−) or validates individual
+          steps of a Mechanism. Evidence can also update Assumption (updates edge)
+          or relate to other Evidence (replicates/supersedes edges).
+  
+        Paper Section Target:
+          - Results: The full section, only reporting data
+          - Figures / Tables: The title and figure caption
+          - Abstract: The key numerical sentence
+  
+        Trigger Phrases:
+          `showed` / `measured` / `observed` / `p < ` / `fold change` /
+          `compared to [experimental condition]` / `higher than` / `lower than` /
+          `increased` / `decreased` / `vs` / `versus`
+  
+        Examples of CORRECT evidence (intra-experimental comparison):
+          - "Spontaneous persisters show a higher level of unsaturated fatty acids
+            compared to induced persisters or normally growing cells."
+            → evidence (same experiment, different conditions)
+          - "Treatment group showed 2-fold increase compared to control group."
+            → evidence
+  
     - assumption:
-      - Definition:  
-        Unstated or unvalidated premises on which the method or conclusion depends.
-      - Paper Section Target:  
-        - Introduction §3 (Why is it hard)   
-        - Methods ("we assume" statements)  
-        - Discussion (limitation section, acknowledging assumptions)
-      - Trigger Phrases:  
-        `we assume` / `assuming that` / `under the premise` /  
-        `requires that` / `is valid when` / `provided that` /  
-        `this approach presupposes` / `conditioned on` 
+        Definition:
+          Unstated or unvalidated premises on which the method or conclusion depends.
+  
+          DAG role: Assumptions are required by Experiments (requires edge) and
+          constrained by Boundaries (constrains edge). Assumptions entail Claims
+          (entails edge). High-confidence Claims can be demoted to Assumptions in
+          downstream reasoning (grounds edge: Claim → Assumption). Evidence can
+          revise Assumptions (updates edge).
+  
+        Paper Section Target:
+          - Introduction §3 (Why is it hard)
+          - Methods ("we assume" statements)
+          - Discussion (limitation section, acknowledging assumptions)
+  
+        Trigger Phrases:
+          `we assume` / `assuming that` / `under the premise` /
+          `requires that` / `is valid when` / `provided that` /
+          `this approach presupposes` / `conditioned on`
+  
     - boundary:
-      - Definition:  
-        The scenarios where the method or conclusion fails, does not apply, or is restricted.
-      - Paper Section Target:  
-        - Discussion (Limitations subsection)  
-        - Methods (scope section)  
-        - Discussion (unexpected results explanation)  
-      - Trigger Phrases:  
-        `limitation` / `does not` / `cannot` / `fails when` /  
-        `is not applicable` / `restricted to` / `may not generalize` /  
-        `only valid for` / `a caveat is` / `should be noted that`
+        Definition:
+          The scenarios where the method or conclusion fails, does not apply,
+          or is restricted.
+  
+          DAG role: Boundary limits Experiments (limits edge) and constrains
+          Assumptions (constrains edge). A boundary node defines the SCOPE of
+          validity of the paper's contributions.
+  
+          IMPORTANT: A statement about difficulty or challenge in understanding
+          a mechanism is a boundary, not a mechanism node.
+  
+        Paper Section Target:
+          - Discussion (Limitations subsection)
+          - Methods (scope section)
+          - Discussion (unexpected results explanation)
+  
+        Trigger Phrases:
+          `limitation` / `does not` / `cannot` / `fails when` /
+          `is not applicable` / `restricted to` / `may not generalize` /
+          `only valid for` / `a caveat is` / `should be noted that`
+  
     - contrast:
-      - Definition:  
-        The differences between this paper's approach and prior work, including
-        prior deficiencies and this paper's improvements.
-      - Paper Section Target:  
-        - Introduction §4 (Why hasn't it been solved before)  
-        - Related Work (Independent section or end of Introduction)  
-        - Discussion (comparison section, similar and opposing findings)  
-      - Trigger Phrases:  
-        `unlike` / `in contrast to` / `compared to` / `whereas` /  
-        `previous methods` / `existing approaches fail` / `superior to` /  
-        `outperforms` / `in contrast with prior work` / `differs from`
+        Definition:
+          The differences between this paper's findings/approach and EXTERNAL sources:
+          prior literature, established theories, other researchers' conclusions,
+          or widely-held assumptions in the field.
+  
+          CRITICAL DISTINCTION:
+            contrast  = comparison with EXTERNAL references (other papers, theories,
+                        prior work, established knowledge)
+            evidence  = comparison within the SAME experiment (treatment vs control,
+                        group A vs B)
+  
+          DAG role: Contrast nodes capture the scholarly disagreement structure.
+          They correspond to contradicts or rebuts edges between Claims from
+          different papers. Direction matters:
+            contradicts: this paper's Claim → prior Claim (challenger → challenged)
+            rebuts:      this paper's Claim → prior Claim (explicit rebuttal)
+  
+          If the sentence compares experimental conditions/groups within THIS study,
+          it is evidence, NOT contrast. Contrast requires explicit or implicit
+          reference to external literature or established knowledge.
+  
+        Paper Section Target:
+          - Introduction §4 (Why hasn't it been solved before)
+          - Related Work (Independent section or end of Introduction)
+          - Discussion (comparison section, similar and opposing findings from
+            OTHER studies)
+  
+        Trigger Phrases:
+          `unlike [previous reports/studies/methods]` /
+          `in contrast to [prior work/literature]` /
+          `whereas [other researchers/methods]` / `previous methods` /
+          `existing approaches fail` /
+          `superior to [baseline/prior methods]` / `in contrast with prior work` /
+          `differs from [established theory/prior findings]` /
+          `contrary to [reports/literature]`
+  
+        Examples of CORRECT contrast (external reference):
+          - "Unlike several reports of SOS response activation in persistence,
+            we observed no SOS activation."
+            → contrast (references external literature; contradicts edge)
+          - "In contrast to prior methods that assume X, our approach does not
+            require this assumption."
+            → contrast (rebuts edge toward prior method's assumption)
+  
+        Examples of INCORRECT contrast (should be evidence):
+          - "Spontaneous persisters showed higher levels compared to induced
+            persisters."
+            → evidence (intra-experimental comparison), NOT contrast
+  
     - open:
-      - Definition:  
-        Unresolved questions in the current knowledge base, typically pointing to
-        future research directions.
-      - Paper Section Target:  
-        - Discussion last paragraph  
-        - Future Work (Independent section or end of Introduction)  
-        - Conclusion last 1–2 sentences  
-      - Trigger Phrases:  
-        `remains unclear` / `open question` / `future work` /  
-        `we are currently` / `remains to be` / `it would be interesting` /  
-        `warrants further investigation` / `not yet addressed` /  
-        `an important direction` 
-    JSON Schema:
-      - Every extracted EpistemicUnit must strictly conform to this structure.
-      ```json
-      {
-        "labels": ["EpistemicUnit", "<dimension>"],
-        "properties": {
-          "paper_id": "",
-          "local_id": "<dimension_local_id, e.g. claim_1 / mechanism_2>",
-          "dimension": "",
-          "text": "",
-          "source_section": "",
-          "source_sent_ids": [""],
-          "trigger_phrase": "",
-          "search_queries": {
-            "local_db": "<academic keyword phrases, 4-8 words, suitable for BM25/vector retrieval>",
-            "web_search": "<search query, suitable for Serper/Google>",
-            "web_browse": null
-          },
-          "status": "unresolved",
-          "citations": [],
-          "confidence": 0.0,
-          "reproducibility_note": null,
-          "created_by": "LLM",
-          "created_at": ""
+        Definition:
+          Unresolved questions in the current knowledge base, typically pointing
+          to future research directions.
+  
+          DAG role: Open nodes mark the frontier of the paper's knowledge graph —
+          they are Claim-shaped gaps: the proposition is implied but no supports
+          edge exists yet.
+  
+        Paper Section Target:
+          - Discussion last paragraph
+          - Future Work (Independent section or end of Introduction)
+          - Conclusion last 1–2 sentences
+  
+        Trigger Phrases:
+          `remains unclear` / `open question` / `future work` /
+          `we are currently` / `remains to be` / `it would be interesting` /
+          `warrants further investigation` / `not yet addressed` /
+          `an important direction`
+  
+      JSON Schema:
+        - Every extracted EpistemicUnit must strictly conform to this structure.
+        ```json
+        {
+          "labels": ["EpistemicUnit", "<dimension>"],
+          "properties": {
+            "paper_id": "",
+            "local_id": "<dimension_local_id, e.g. claim_1 / mechanism_2>",
+            "dimension": "",
+            "text": "",
+            "source_section": "",
+            "source_sent_ids": [""],
+            "trigger_phrase": "",
+            "search_queries": {
+              "local_db": "<academic keyword phrases, 4-8 words, suitable for BM25/vector retrieval>",
+              "web_search": "<search query, suitable for Serper/Google>",
+              "web_browse": null
+            },
+            "status": "unresolved",
+            "citations": [],
+            "confidence": 0.0,
+            "reproducibility_note": null,
+            "created_by": "LLM",
+            "created_at": ""
+          }
         }
-      }
-      ```
-    Prohibited Behaviors
-      - Do NOT free-scan full text; always target specific sections.
-      - Do NOT write search_queries as complete questions.
-      - Do NOT merge two dimensions into one node.
-      - Do NOT include mechanism or contrast language in evidence nodes.
-      - confidence MUST be initialized to 0.0.
-      - web_browse MUST be initialized to null.
+        ```
+      Prohibited Behaviors
+        - Do NOT free-scan full text; always target specific sections.
+        - Do NOT write search_queries as complete questions.
+        - Do NOT merge two dimensions into one node.
+        - Do NOT include mechanism or contrast language in evidence nodes.
+        - confidence MUST be initialized to 0.0.
+        - web_browse MUST be initialized to null.
+        - **CRITICAL: Do NOT classify intra-experimental comparisons as contrast.**
+          If comparing conditions/groups within the same experiment (e.g., "treatment vs control",
+          "group A showed higher X than group B"), classify as evidence, NOT contrast.
+          Contrast is ONLY for comparisons with external literature, prior work, or established theories.
+          Ask yourself: "Is this comparing to something OUTSIDE this paper's experiments?"
+          - YES → contrast
+          - NO (comparing within this study's experimental design) → evidence
+
+        - **CRITICAL: Do NOT classify methodological statements as mechanism.**
+          Mechanism must describe a causal chain: Entity → Activity → State Change.
+          Ask yourself: "Does this sentence describe HOW a process works (entities, activities, causation)?"
+          - YES (describes causal pathway with entities and activities) → mechanism
+          - NO (describes difficulty, limitation, or challenge) → boundary
+          - NO (states something is unknown) → open
+          - NO (makes a performance/importance claim) → claim
 

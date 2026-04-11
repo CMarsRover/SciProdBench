@@ -1,0 +1,263 @@
+"""
+schemas.py – 数据模型定义
+=========================
+所有 QaAgent 内部流转的数据结构。
+与上游 ResearchFish 的 epistemic_units / hierarchy / paper_graph 格式对齐。
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any
+
+
+# ── 维度枚举 ──────────────────────────────────────────────────
+
+class Dimension(str, Enum):
+    EXPERIMENT  = "experiment"
+    EVIDENCE    = "evidence"
+    CLAIM       = "claim"
+    MECHANISM   = "mechanism"
+    ASSUMPTION  = "assumption"
+    BOUNDARY    = "boundary"
+    FORMULATION = "formulation"
+    CONTRAST    = "contrast"
+    OPEN        = "open"
+
+
+# ── 认知节点 ──────────────────────────────────────────────────
+
+@dataclass
+class EpistemicNode:
+    local_id: str
+    dimension: Dimension
+    text: str
+    source_section: str = ""
+    trigger_phrase: str = ""
+    citations: list[str] = field(default_factory=list)
+    confidence: float = 0.0
+    status: str = "unresolved"
+    search_queries: dict[str, str | None] = field(default_factory=dict)
+    source_sent_ids: list[str] = field(default_factory=list)
+
+    @classmethod
+    def from_raw(cls, raw: dict) -> EpistemicNode:
+        props = raw.get("properties", raw)
+        return cls(
+            local_id=props["local_id"],
+            dimension=Dimension(props["dimension"]),
+            text=props["text"],
+            source_section=props.get("source_section", ""),
+            trigger_phrase=props.get("trigger_phrase", ""),
+            citations=props.get("citations", []),
+            confidence=float(props.get("confidence", 0.0)),
+            status=props.get("status", "unresolved"),
+            search_queries=props.get("search_queries", {}),
+            source_sent_ids=props.get("source_sent_ids", []),
+        )
+
+
+# ── 层级边 ────────────────────────────────────────────────────
+
+@dataclass
+class HierarchyEdge:
+    source: str
+    target: str
+    relation_type: str
+    confidence: float = 0.75
+    evidence_text: str = ""
+    rationale: str = ""
+    attributes: dict[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def from_raw(cls, raw: dict) -> HierarchyEdge:
+        return cls(
+            source=raw["source"],
+            target=raw["target"],
+            relation_type=raw["relation_type"],
+            confidence=float(raw.get("confidence", 0.75)),
+            evidence_text=raw.get("evidence_text", ""),
+            rationale=raw.get("rationale", ""),
+            attributes=raw.get("attributes", {}),
+        )
+
+
+# ── 引用信息 ──────────────────────────────────────────────────
+
+@dataclass
+class CitedPaper:
+    ref_id: str
+    ref_num: int = 0
+    title: str = ""
+    citation_type: str = "supportive"
+    citation_context: str = ""
+    abstract: str = ""
+
+    @classmethod
+    def from_raw(cls, raw: dict) -> CitedPaper:
+        p = raw.get("paper", raw)
+        return cls(
+            ref_id=p.get("paper_id", f"ref_{raw.get('ref_num', 0)}"),
+            ref_num=raw.get("ref_num", 0),
+            title=p.get("title", ""),
+            citation_type=p.get("citation_type", "supportive"),
+            citation_context=(p.get("citation_context") or "")[:500],
+            abstract=(p.get("abstract") or "")[:300],
+        )
+
+
+# ── 引用对齐边 ────────────────────────────────────────────────
+
+@dataclass
+class CitationEdge:
+    """EU 节点 → 被引文献 的引用对齐关系。
+
+    与 HierarchyEdge (EU→EU) 分开存储，因为 target 指向的是
+    CitedPaper (ref_id) 而非 EpistemicNode (local_id)。
+    """
+    source_node: str        # EU local_id, e.g. "mechanism_1"
+    target_paper: str       # CitedPaper ref_id, e.g. "ref_9"
+    relation_type: str      # CITED_SUPPORTING / CITED_DERIVATIVE / CITED_CONTRASTING
+    anchor_text: str = ""
+    confidence: float = 0.75
+
+    @classmethod
+    def from_raw(cls, raw: dict) -> CitationEdge:
+        props = raw.get("properties", {})
+        start_lid = raw.get("start", "").split(":")[-1]
+        end_lid = raw.get("end", "").split(":")[-1]
+        return cls(
+            source_node=start_lid,
+            target_paper=end_lid,
+            relation_type=raw.get("type", "CITED_SUPPORTING"),
+            anchor_text=(props.get("anchor_text") or "")[:500],
+            confidence=float(props.get("confidence", 0.75)),
+        )
+
+
+# ── 完整知识图谱 ──────────────────────────────────────────────
+
+@dataclass
+class KnowledgeGraph:
+    paper_id: str
+    nodes: dict[str, EpistemicNode] = field(default_factory=dict)
+    edges: list[HierarchyEdge] = field(default_factory=list)
+    cited_papers: dict[str, CitedPaper] = field(default_factory=dict)
+    citation_edges: list[CitationEdge] = field(default_factory=list)
+    anchor: dict[str, Any] = field(default_factory=dict)
+
+    def get_neighbors(self, node_id: str) -> list[str]:
+        out: list[str] = []
+        for e in self.edges:
+            if e.source == node_id:
+                out.append(e.target)
+            elif e.target == node_id:
+                out.append(e.source)
+        return out
+
+    def get_outgoing(self, node_id: str) -> list[HierarchyEdge]:
+        return [e for e in self.edges if e.source == node_id]
+
+    def get_incoming(self, node_id: str) -> list[HierarchyEdge]:
+        return [e for e in self.edges if e.target == node_id]
+
+    def get_citation_edges(self, node_id: str) -> list[CitationEdge]:
+        return [ce for ce in self.citation_edges if ce.source_node == node_id]
+
+    def get_cited_papers_for_node(self, node_id: str) -> list[CitedPaper]:
+        refs = {ce.target_paper for ce in self.citation_edges if ce.source_node == node_id}
+        return [self.cited_papers[r] for r in refs if r in self.cited_papers]
+
+    def subgraph(self, node_ids: set[str]) -> KnowledgeGraph:
+        sub_nodes = {k: v for k, v in self.nodes.items() if k in node_ids}
+        sub_edges = [
+            e for e in self.edges
+            if e.source in node_ids and e.target in node_ids
+        ]
+        sub_citation_edges = [
+            ce for ce in self.citation_edges if ce.source_node in node_ids
+        ]
+        relevant_refs = {ce.target_paper for ce in sub_citation_edges}
+        for node in sub_nodes.values():
+            for cit in node.citations:
+                ref_key = f"ref_{cit}" if not str(cit).startswith("ref_") else str(cit)
+                relevant_refs.add(ref_key)
+        sub_cited = {k: v for k, v in self.cited_papers.items() if k in relevant_refs}
+        return KnowledgeGraph(
+            paper_id=self.paper_id,
+            nodes=sub_nodes,
+            edges=sub_edges,
+            cited_papers=sub_cited,
+            citation_edges=sub_citation_edges,
+            anchor=self.anchor,
+        )
+
+    @property
+    def dimensions_present(self) -> set[str]:
+        return {n.dimension.value for n in self.nodes.values()}
+
+
+# ── 子图切片 ──────────────────────────────────────────────────
+
+@dataclass
+class SubgraphSlice:
+    """从完整图谱中采样的子图 + 元信息"""
+    graph: KnowledgeGraph
+    seed_node: str
+    sampling_strategy: str
+    depth: int = 2
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+
+# ── 生成的问题 ────────────────────────────────────────────────
+
+@dataclass
+class GeneratedQuestion:
+    question_id: str
+    text: str
+    source_subgraph: SubgraphSlice | None = None
+    target_dimensions: list[str] = field(default_factory=list)
+    expected_answer_elements: list[str] = field(default_factory=list)
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+
+# ── Rubric 评分结果 ───────────────────────────────────────────
+
+class RubricDimension(str, Enum):
+    STRUCTURE   = "structure_alignment"
+    EVIDENCE    = "evidence_alignment"
+    MECHANISM   = "mechanism_alignment"
+    BOUNDARY    = "boundary_alignment"
+    COUNTERFACT = "counterfactual_robustness"
+    CITATION    = "citation_alignment"
+
+
+@dataclass
+class DimensionScore:
+    dimension: RubricDimension
+    score: float  # 0.0 – 1.0
+    passed: bool
+    details: str = ""
+    sub_items: list[dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass
+class RubricResult:
+    """六维评分完整结果"""
+    question_id: str
+    scores: dict[RubricDimension, DimensionScore] = field(default_factory=dict)
+    overall_score: float = 0.0
+    passed: bool = False
+    dynamic_items: list[dict[str, Any]] = field(default_factory=list)
+
+    def compute_overall(self, weights: dict[RubricDimension, float] | None = None):
+        if not self.scores:
+            return
+        w = weights or {d: 1.0 for d in RubricDimension}
+        total_w = sum(w.get(d, 1.0) for d in self.scores)
+        if total_w == 0:
+            return
+        self.overall_score = sum(
+            s.score * w.get(d, 1.0) for d, s in self.scores.items()
+        ) / total_w
+        self.passed = all(s.passed for s in self.scores.values())

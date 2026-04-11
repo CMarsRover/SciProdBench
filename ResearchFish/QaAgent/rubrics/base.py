@@ -1,0 +1,258 @@
+"""
+base.py – Rubric 基类与注册表
+==============================
+两层架构：
+  CoreRubric  : 核心层，六维不变，所有论文共享同一组评估项。
+  DynamicRubric: 动态层，根据子图特征动态生成评估条目。
+
+LLMJudgeMixin : 混入类，为需要LLM语义判断的Rubric提供共享基础设施。
+"""
+from __future__ import annotations
+
+import json
+import re
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
+from typing import Any
+
+from ..schemas import (
+    DimensionScore,
+    GeneratedQuestion,
+    KnowledgeGraph,
+    RubricDimension,
+    SubgraphSlice,
+)
+
+
+# ── LLM 混入基础设施 ──────────────────────────────────────────
+
+class LLMJudgeMixin:
+    """为需要LLM语义判断的Rubric提供共享基础设施。
+
+    使用方法:
+        class MyRubric(LLMJudgeMixin, CoreRubric):
+            def __init__(self, pass_threshold=0.6, llm_config=None):
+                self._init_llm(llm_config)
+                super().__init__(pass_threshold)
+    """
+
+    def _init_llm(self, llm_config: Any) -> None:
+        """在子类 __init__ 中调用，初始化 LLM 相关状态。"""
+        self._llm_config = llm_config
+        self._client: Any = None
+
+    @property
+    def client(self) -> Any:
+        if self._client is None and self._llm_config and self._llm_config.api_key:
+            from openai import OpenAI
+            kwargs: dict[str, Any] = {"api_key": self._llm_config.api_key}
+            if self._llm_config.api_base_url:
+                kwargs["base_url"] = self._llm_config.api_base_url
+            self._client = OpenAI(**kwargs)
+        return self._client
+
+    @property
+    def use_llm(self) -> bool:
+        return self.client is not None
+
+    def _build_subgraph_context(self, subgraph: Any) -> str:
+        """将子图格式化为简洁的文本描述供LLM参考（最多12节点/15边）。"""
+        sg = subgraph.graph
+        nodes_brief = [
+            f"  {nid} [{n.dimension.value}]: {n.text[:120]}"
+            for nid, n in list(sg.nodes.items())[:12]
+        ]
+        edges_brief = [
+            f"  {e.source} --[{e.relation_type}]--> {e.target}"
+            for e in sg.edges[:15]
+        ]
+        return (
+            "节点:\n" + "\n".join(nodes_brief) + "\n"
+            "边:\n" + "\n".join(edges_brief)
+        )
+
+    def _call_llm_judge(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        keys: list[str],
+    ) -> dict[str, dict[str, Any]]:
+        """调用LLM并解析JSON输出，失败时返回failed状态。"""
+        try:
+            resp = self.client.chat.completions.create(
+                model=self._llm_config.model_name,
+                temperature=0.0,
+                max_tokens=512,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+            )
+            raw = (resp.choices[0].message.content or "").strip()
+            return self._parse_llm_output(raw, keys)
+        except Exception as e:
+            return {k: {"passed": False, "reason": f"LLM调用失败: {e}"} for k in keys}
+
+    @staticmethod
+    def _parse_llm_output(
+        raw: str,
+        keys: list[str],
+    ) -> dict[str, dict[str, Any]]:
+        """解析LLM返回的JSON字符串。"""
+        json_match = re.search(r"\{.*\}", raw, re.DOTALL)
+        if not json_match:
+            return {k: {"passed": False, "reason": "LLM输出无法解析"} for k in keys}
+        try:
+            data = json.loads(json_match.group())
+        except json.JSONDecodeError:
+            return {k: {"passed": False, "reason": "JSON解析失败"} for k in keys}
+        result: dict[str, dict[str, Any]] = {}
+        for k in keys:
+            item = data.get(k, {})
+            result[k] = {
+                "passed": bool(item.get("passed", False)),
+                "reason": str(item.get("reason", "无理由")),
+            }
+        return result
+
+
+# ── 评估项 ────────────────────────────────────────────────────
+
+@dataclass
+class RubricItem:
+    """单条评估项（核心层或动态层共用）"""
+    item_id: str
+    description: str
+    weight: float = 1.0
+    is_dynamic: bool = False
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+
+# ── 核心层基类 ────────────────────────────────────────────────
+
+class CoreRubric(ABC):
+    """核心层 Rubric 基类 — 六维之一，固定不变。"""
+
+    dimension: RubricDimension
+    pass_threshold: float = 0.6
+
+    def __init__(self, pass_threshold: float = 0.6):
+        self.pass_threshold = pass_threshold
+        self._core_items = self._define_core_items()
+
+    @abstractmethod
+    def _define_core_items(self) -> list[RubricItem]:
+        """定义该维度的核心评估项（跨论文不变）。"""
+
+    @abstractmethod
+    def evaluate(
+        self,
+        question: GeneratedQuestion,
+        subgraph: SubgraphSlice,
+        full_graph: KnowledgeGraph,
+    ) -> DimensionScore:
+        """执行评估，返回该维度的得分。"""
+
+    def _make_score(
+        self,
+        score: float,
+        details: str,
+        sub_items: list[dict[str, Any]] | None = None,
+    ) -> DimensionScore:
+        return DimensionScore(
+            dimension=self.dimension,
+            score=round(max(0.0, min(1.0, score)), 4),
+            passed=score >= self.pass_threshold,
+            details=details,
+            sub_items=sub_items or [],
+        )
+
+
+# ── 动态层基类 ────────────────────────────────────────────────
+
+class DynamicRubric(ABC):
+    """动态层 Rubric 基类 — 根据子图特征动态选择评估条目。"""
+
+    @abstractmethod
+    def generate_items(
+        self,
+        subgraph: SubgraphSlice,
+        full_graph: KnowledgeGraph,
+    ) -> list[RubricItem]:
+        """根据子图内容动态生成评估条目。"""
+
+    @abstractmethod
+    def evaluate_item(
+        self,
+        item: RubricItem,
+        question: GeneratedQuestion,
+        subgraph: SubgraphSlice,
+        full_graph: KnowledgeGraph,
+    ) -> dict[str, Any]:
+        """评估单条动态项，返回 {score, passed, details}。"""
+
+
+# ── 注册表 ────────────────────────────────────────────────────
+
+class RubricRegistry:
+    """管理核心层和动态层 rubric 的注册与检索。"""
+
+    def __init__(self):
+        self._core: dict[RubricDimension, CoreRubric] = {}
+        self._dynamic: list[DynamicRubric] = []
+
+    def register_core(self, rubric: CoreRubric) -> None:
+        self._core[rubric.dimension] = rubric
+
+    def register_dynamic(self, rubric: DynamicRubric) -> None:
+        self._dynamic.append(rubric)
+
+    @property
+    def core_rubrics(self) -> dict[RubricDimension, CoreRubric]:
+        return dict(self._core)
+
+    @property
+    def dynamic_rubrics(self) -> list[DynamicRubric]:
+        return list(self._dynamic)
+
+    def get_core(self, dim: RubricDimension) -> CoreRubric | None:
+        return self._core.get(dim)
+
+    def build_default(
+        self,
+        pass_threshold: float = 0.6,
+        llm_config: Any = None,
+    ) -> RubricRegistry:
+        """注册全部六维核心 rubric + 默认动态 rubric。
+
+        Args:
+            pass_threshold: 各维度通过阈值
+            llm_config: LLMConfig, 传入后 counterfactual 等维度使用 LLM 判断
+        """
+        from .structure import StructureAlignmentRubric
+        from .evidence import EvidenceAlignmentRubric
+        from .mechanism import MechanismAlignmentRubric
+        from .boundary import BoundaryAlignmentRubric
+        from .counterfactual import CounterfactualRubric
+        from .citation import CitationAlignmentRubric
+
+        # 纯规则维度
+        for cls in (StructureAlignmentRubric, CitationAlignmentRubric):
+            self.register_core(cls(pass_threshold=pass_threshold))
+
+        # LLM+规则混合维度：传入 llm_config 以启用语义层判断
+        for cls in (
+            EvidenceAlignmentRubric,
+            MechanismAlignmentRubric,
+            BoundaryAlignmentRubric,
+        ):
+            self.register_core(cls(
+                pass_threshold=pass_threshold,
+                llm_config=llm_config,
+            ))
+
+        self.register_core(CounterfactualRubric(
+            pass_threshold=pass_threshold,
+            llm_config=llm_config,
+        ))
+        return self
