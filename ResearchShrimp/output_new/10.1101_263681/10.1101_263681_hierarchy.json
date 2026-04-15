@@ -1,0 +1,213 @@
+{
+  "paper_id": "10.1101_263681",
+  "generated_at": "2026-04-12T02:11:02.689031+00:00",
+  "generator": {
+    "model": "gpt-5.4",
+    "config": "config/gpt.yaml",
+    "prompt_version": "2.0"
+  },
+  "source_file": "10.1101_263681_epistemic_units_corrected.json",
+  "statistics": {
+    "total_units": 8,
+    "units_by_dimension": {
+      "assumption": 2,
+      "claim": 1,
+      "experiment": 1,
+      "mechanism": 1,
+      "evidence": 1,
+      "contrast": 1,
+      "open": 1
+    },
+    "total_edges": 4,
+    "edges_by_type": {
+      "produces": 1,
+      "supports": 2,
+      "explains": 1
+    }
+  },
+  "units": [
+    {
+      "local_id": "assumption_2",
+      "dimension": "assumption",
+      "text": "V_{e} of rod-shaped cells, defined as having a compactness value \\leq 0.7, were computed using the combined formulas for cylinders and spheres: V_{e} = (\\pi (W/2)^{2}(L - W)) + (4/3\\pi (W/2)^{3}).",
+      "source_section": "INTRODUCTION",
+      "source_sent_ids": [
+        "sub::INTRODUCTION::11::chunk_0::sent_2"
+      ],
+      "trigger_phrase": "defined as",
+      "citations": []
+    },
+    {
+      "local_id": "claim_1",
+      "dimension": "claim",
+      "text": "reduced fitness is a consequence of the production of non-viable cells that arise from unequal septation, but primarily from differential growth (elongation) of daughter cells due to heterogeneity in cell wall synthesis.",
+      "source_section": "ABSTRACT",
+      "source_sent_ids": [
+        "sec::ABSTRACT::chunk_0::sent_3"
+      ],
+      "trigger_phrase": "we show that",
+      "citations": []
+    },
+    {
+      "local_id": "experiment_1",
+      "dimension": "experiment",
+      "text": "To confirm this result, we performed time lapse microscopy of cells grown on agar pads to measure the probability p to pass to the next generation.",
+      "source_section": "RESULTS",
+      "source_sent_ids": [
+        "sec::RESULTS::chunk_1::sent_3"
+      ],
+      "trigger_phrase": "we performed",
+      "citations": []
+    },
+    {
+      "local_id": "mechanism_1",
+      "dimension": "mechanism",
+      "text": "Since elongation rate was unchanged upon deletion of mreB, the reduced fitness of the mutant was likely due to production of non-viable cells.",
+      "source_section": "RESULTS",
+      "source_sent_ids": [
+        "sec::RESULTS::chunk_0::sent_13"
+      ],
+      "trigger_phrase": "due to",
+      "citations": []
+    },
+    {
+      "local_id": "evidence_1",
+      "dimension": "evidence",
+      "text": "We thus measured cell viability in LB broth with a \"live / dead\" assay and showed that 95% of ancestral SBW25 cells were viable, while the fraction of viable \\Delta mreB mutant cells was reduced to 81%.",
+      "source_section": "RESULTS",
+      "source_sent_ids": [
+        "sec::RESULTS::chunk_1::sent_1"
+      ],
+      "trigger_phrase": "95% of ancestral SBW25 cells were viable",
+      "citations": []
+    },
+    {
+      "local_id": "assumption_1",
+      "dimension": "assumption",
+      "text": "Assuming that turgor pressure and membrane tension are the same, \\Delta P_{S} = \\Delta P_{C} and T_{S} = T_{C}, we obtain R_{s} = 2R_{c}.",
+      "source_section": "INTRODUCTION",
+      "source_sent_ids": [
+        "sub::INTRODUCTION::12::chunk_0::sent_3"
+      ],
+      "trigger_phrase": "Assuming that",
+      "citations": []
+    },
+    {
+      "local_id": "contrast_1",
+      "dimension": "contrast",
+      "text": "2006), the standard view is that Pbp1B contributes to divisome function (particularly through interaction with PBP3), whereas Pbp1A contributes to cell elongation (Egan et al.",
+      "source_section": "INTRODUCTION",
+      "source_sent_ids": [
+        "sec::INTRODUCTION::chunk_1::sent_X"
+      ],
+      "trigger_phrase": "whereas",
+      "citations": [
+        "Egan et al. 2012"
+      ]
+    },
+    {
+      "local_id": "open_1",
+      "dimension": "open",
+      "text": "Future work is planned to test these competing hypotheses aided by the fact that deletion of mreB in SBW25 is not lethal.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION::chunk_2::sent_X"
+      ],
+      "trigger_phrase": "Future work",
+      "citations": []
+    }
+  ],
+  "hierarchy": {
+    "edges": [
+      {
+        "source": "experiment_1",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "attributes": {},
+        "confidence": 0.94,
+        "evidence_text": "we performed time lapse microscopy of cells grown on agar pads to measure the probability p to pass to the next generation / We thus measured cell viability in LB broth with a \"live / dead\" assay and showed that 95% of ancestral SBW25 cells were viable, while the fraction of viable Δ mreB mutant cells was reduced to 81%",
+        "rationale": "experiment_1描述了为确认结果而进行的测量实验，evidence_1给出了该类 viability 测量得到的具体结果，因此实验产生证据的关系明确。",
+        "relation_label": "实验产生证据"
+      },
+      {
+        "source": "evidence_1",
+        "target": "mechanism_1",
+        "relation_type": "supports",
+        "attributes": {
+          "polarity": "+",
+          "step": "reduced viability in ΔmreB supports the step that reduced fitness is due to production of non-viable cells"
+        },
+        "confidence": 0.89,
+        "evidence_text": "the fraction of viable Δ mreB mutant cells was reduced to 81% / the reduced fitness of the mutant was likely due to production of non-viable cells",
+        "rationale": "evidence_1直接显示ΔmreB突变体存活率下降，这与mechanism_1中“适应度下降源于非存活细胞产生”的因果步骤一致，构成正向支持。",
+        "relation_label": "证据支撑命题/机制"
+      },
+      {
+        "source": "mechanism_1",
+        "target": "claim_1",
+        "relation_type": "explains",
+        "attributes": {},
+        "confidence": 0.76,
+        "evidence_text": "the reduced fitness of the mutant was likely due to production of non-viable cells / reduced fitness is a consequence of the production of non-viable cells that arise from unequal septation",
+        "rationale": "mechanism_1提供了claim_1前半部分的因果解释，即适应度下降与非存活细胞产生有关，因此可视为对该命题的机制性说明。",
+        "relation_label": "机制解释命题"
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "attributes": {
+          "polarity": "+"
+        },
+        "confidence": 0.78,
+        "evidence_text": "the fraction of viable Δ mreB mutant cells was reduced to 81%",
+        "rationale": "evidence_1直接提供了ΔmreB突变体存活率下降的数据，支持claim_1中“reduced fitness is a consequence of the production of non-viable cells”的核心判断。",
+        "relation_label": "证据支撑命题/机制"
+      }
+    ],
+    "layers": {
+      "layer_0_foundation": [
+        "assumption_2",
+        "assumption_1"
+      ],
+      "layer_1_operation": [
+        "experiment_1"
+      ],
+      "layer_2_observation": [
+        "evidence_1"
+      ],
+      "layer_3_assertion": [
+        "claim_1",
+        "mechanism_1"
+      ],
+      "layer_4_formalization": [],
+      "layer_5_contrast": [
+        "contrast_1"
+      ],
+      "isolated": [
+        "open_1"
+      ]
+    },
+    "validation": {
+      "is_dag": true,
+      "has_cycles": false,
+      "orphan_units": [
+        "contrast_1",
+        "assumption_2",
+        "assumption_1",
+        "open_1"
+      ],
+      "root_units": [
+        "experiment_1"
+      ],
+      "leaf_units": [
+        "claim_1"
+      ]
+    }
+  },
+  "_review": {
+    "expert_verified": false,
+    "expert_notes": null,
+    "verified_at": null
+  }
+}

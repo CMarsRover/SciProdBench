@@ -1,0 +1,106 @@
+{
+  "paper_id": "Global alignment for relation extraction in Microbiology",
+  "generated_at": "2026-04-12T02:14:55.587133+00:00",
+  "generator": {
+    "model": "gpt-5.4",
+    "config": "config/gpt.yaml",
+    "prompt_version": "2.0"
+  },
+  "source_file": "Global alignment for relation extraction in Microbiology_epistemic_units_corrected.json",
+  "statistics": {
+    "total_units": 3,
+    "units_by_dimension": {
+      "evidence": 1,
+      "claim": 1,
+      "open": 1
+    },
+    "total_edges": 1,
+    "edges_by_type": {
+      "supports": 1
+    }
+  },
+  "units": [
+    {
+      "local_id": "evidence_1",
+      "dimension": "evidence",
+      "text": "Results show that the SVM method obtains much better performance (+14.2pt F1) on the smaller corpus (LLL, 926 training examples) whereas the LSTM method obtains better performance (+3.3pt F1) on the larger corpus (BB-rel, 2434 training examples).",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sent_0"
+      ],
+      "trigger_phrase": "whereas",
+      "citations": []
+    },
+    {
+      "local_id": "claim_1",
+      "dimension": "claim",
+      "text": "on small corpora, it is worth studying further kernel-based methods coupled with the SDP-GA.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sent_1"
+      ],
+      "trigger_phrase": "kernel-based methods coupled with the SDP-GA",
+      "citations": []
+    },
+    {
+      "local_id": "open_1",
+      "dimension": "open",
+      "text": "As future work, we plan to explore more recent transfer-learning based neural methods such as BERT-style Transformers.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sent_2"
+      ],
+      "trigger_phrase": "future work",
+      "citations": []
+    }
+  ],
+  "hierarchy": {
+    "edges": [
+      {
+        "source": "evidence_1",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "attributes": {
+          "polarity": "+"
+        },
+        "confidence": 0.84,
+        "evidence_text": "the SVM method obtains much better performance (+14.2pt F1) on the smaller corpus (LLL, 926 training examples)",
+        "rationale": "evidence_1给出在小语料上SVM显著优于LSTM的结果，这直接支持claim_1关于在小规模语料上值得进一步研究kernel-based methods coupled with the SDP-GA的判断。",
+        "relation_label": "证据支撑命题/机制"
+      }
+    ],
+    "layers": {
+      "layer_0_foundation": [],
+      "layer_1_operation": [],
+      "layer_2_observation": [
+        "evidence_1"
+      ],
+      "layer_3_assertion": [
+        "claim_1"
+      ],
+      "layer_4_formalization": [],
+      "layer_5_contrast": [],
+      "isolated": [
+        "open_1"
+      ]
+    },
+    "validation": {
+      "is_dag": true,
+      "has_cycles": false,
+      "orphan_units": [
+        "open_1"
+      ],
+      "root_units": [
+        "evidence_1"
+      ],
+      "leaf_units": [
+        "claim_1"
+      ]
+    }
+  },
+  "_review": {
+    "expert_verified": false,
+    "expert_notes": null,
+    "verified_at": null
+  }
+}

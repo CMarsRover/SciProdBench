@@ -1,0 +1,254 @@
+{
+  "paper_id": "s41586-025-09273-8",
+  "generated_at": "2026-04-12T02:27:33.328614+00:00",
+  "generator": {
+    "model": "gpt-5.4",
+    "config": "config/gpt.yaml",
+    "prompt_version": "2.0"
+  },
+  "source_file": "s41586-025-09273-8_epistemic_units_corrected.json",
+  "statistics": {
+    "total_units": 10,
+    "units_by_dimension": {
+      "experiment": 2,
+      "claim": 2,
+      "mechanism": 2,
+      "boundary": 1,
+      "evidence": 1,
+      "open": 2
+    },
+    "total_edges": 6,
+    "edges_by_type": {
+      "limits": 1,
+      "explains": 2,
+      "composes": 1,
+      "refines": 1,
+      "supports": 1
+    }
+  },
+  "units": [
+    {
+      "local_id": "experiment_1",
+      "dimension": "experiment",
+      "text": "We performed a case-crossover study in a population-based dynamic cohort to investigate therapeutic drug classes and individual drugs that might affect colonization resistance.",
+      "source_section": "sub::DISCUSSION::5",
+      "source_sent_ids": [
+        "sec::DISCUSSION:chunk_1"
+      ],
+      "trigger_phrase": "we performed",
+      "citations": []
+    },
+    {
+      "local_id": "claim_1",
+      "dimension": "claim",
+      "text": "Nearly half of the non-antibiotic medications identified in the epidemiological study altered microbiome composition, susceptibility to infection or both in mice.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION:chunk_0"
+      ],
+      "trigger_phrase": "Nearly half of the non-antibiotic medications identified in the epidemiological study altered microbiome composition",
+      "citations": []
+    },
+    {
+      "local_id": "claim_2",
+      "dimension": "claim",
+      "text": "Digoxin alters the risk of infection in mice by inducing the expression of beta-defensins that reconfigure the gut microbiome.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION:chunk_0"
+      ],
+      "trigger_phrase": "alters the risk of infection in mice by inducing the expression of beta-defensins",
+      "citations": []
+    },
+    {
+      "local_id": "mechanism_1",
+      "dimension": "mechanism",
+      "text": "In the context of a mouse gut microbiome, immune reprogramming is mediated by SFB (Segmented Filamentous Bacteria).",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION:chunk_0"
+      ],
+      "trigger_phrase": "immune reprogramming is mediated by SFB",
+      "citations": []
+    },
+    {
+      "local_id": "mechanism_2",
+      "dimension": "mechanism",
+      "text": "Xenobiotic compounds such as digoxin serve as inducing signals for the expression of beta-defensins in the GI tract.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION:chunk_0"
+      ],
+      "trigger_phrase": "serve as inducing signals",
+      "citations": []
+    },
+    {
+      "local_id": "boundary_1",
+      "dimension": "boundary",
+      "text": "The epidemiological study design has limitations, including the high frequency of chronic medications prescribed in both case and control windows.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION:chunk_1"
+      ],
+      "trigger_phrase": "limitations",
+      "citations": []
+    },
+    {
+      "local_id": "evidence_3",
+      "dimension": "evidence",
+      "text": "BD-39 expression returns to baseline levels after extended treatment with digoxin, indicating attenuation over time.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION:chunk_0"
+      ],
+      "trigger_phrase": "BD-39 expression returns to baseline levels after extended treatment with digoxin",
+      "citations": []
+    },
+    {
+      "local_id": "experiment_2",
+      "dimension": "experiment",
+      "text": "A subset of drugs was identified with an odds ratio > 1.5 and P < 0.05 for further investigation in mouse models.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION:chunk_1"
+      ],
+      "trigger_phrase": "P < 0.05",
+      "citations": []
+    },
+    {
+      "local_id": "open_1",
+      "dimension": "open",
+      "text": "Whether digoxin-dependent BD-39 expression and consequent microbiome remodelling is adaptive or accidental remains unclear.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION:chunk_0"
+      ],
+      "trigger_phrase": "remains unclear",
+      "citations": []
+    },
+    {
+      "local_id": "open_2",
+      "dimension": "open",
+      "text": "Further studies will be necessary to define how the associations found in this cohort extend to other populations.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION:chunk_1"
+      ],
+      "trigger_phrase": "Further studies will also be necessary",
+      "citations": []
+    }
+  ],
+  "hierarchy": {
+    "edges": [
+      {
+        "source": "boundary_1",
+        "target": "experiment_1",
+        "relation_type": "limits",
+        "attributes": {},
+        "confidence": 0.93,
+        "evidence_text": "The epidemiological study design has limitations, including the high frequency of chronic medications prescribed in both case and control windows.",
+        "rationale": "boundary_1明确指出流行病学研究设计的局限性，直接限制了experiment_1这一病例交叉研究的解释范围与适用性。",
+        "relation_label": "边界限制实验"
+      },
+      {
+        "source": "mechanism_2",
+        "target": "claim_2",
+        "relation_type": "explains",
+        "attributes": {},
+        "confidence": 0.95,
+        "evidence_text": "Xenobiotic compounds such as digoxin serve as inducing signals for the expression of beta-defensins in the GI tract.",
+        "rationale": "mechanism_2给出了地高辛诱导β-防御素表达这一因果步骤，直接解释了claim_2中“通过诱导beta-defensins改变感染风险”的命题。",
+        "relation_label": "机制解释命题"
+      },
+      {
+        "source": "mechanism_1",
+        "target": "claim_2",
+        "relation_type": "explains",
+        "attributes": {},
+        "confidence": 0.74,
+        "evidence_text": "In the context of a mouse gut microbiome, immune reprogramming is mediated by SFB (Segmented Filamentous Bacteria).",
+        "rationale": "mechanism_1补充了小鼠肠道微生物背景下免疫重编程的中介环节，可作为claim_2所述微生物组重构与感染风险变化的机制性解释。",
+        "relation_label": "机制解释命题"
+      },
+      {
+        "source": "mechanism_2",
+        "target": "mechanism_1",
+        "relation_type": "composes",
+        "attributes": {},
+        "confidence": 0.63,
+        "evidence_text": "serve as inducing signals for the expression of beta-defensins in the GI tract",
+        "rationale": "mechanism_2描述上游的外源化合物诱导信号，mechanism_1描述下游的微生物介导免疫重编程，两者可组成同一更长的因果链条。",
+        "relation_label": "子机制组成母机制"
+      },
+      {
+        "source": "claim_2",
+        "target": "claim_1",
+        "relation_type": "refines",
+        "attributes": {},
+        "confidence": 0.88,
+        "evidence_text": "Nearly half of the non-antibiotic medications identified in the epidemiological study altered microbiome composition, susceptibility to infection or both in mice.",
+        "rationale": "claim_2聚焦于地高辛这一具体药物及其作用机制，是对claim_1关于非抗生素药物总体效应的更具体细化。",
+        "relation_label": "命题层级细化"
+      },
+      {
+        "source": "evidence_3",
+        "target": "mechanism_2",
+        "relation_type": "supports",
+        "attributes": {
+          "polarity": "+",
+          "step": "extended digoxin treatment induces beta-defensin expression transiently before attenuation to baseline"
+        },
+        "confidence": 0.72,
+        "evidence_text": "BD-39 expression returns to baseline levels after extended treatment with digoxin, indicating attenuation over time.",
+        "rationale": "evidence_3提供了digoxin与β-defensin（BD-39）表达变化之间的直接观测，支持mechanism_2中“digoxin作为诱导信号”的机制步骤，只是同时表明该效应会随时间衰减。",
+        "relation_label": "证据支撑命题/机制"
+      }
+    ],
+    "layers": {
+      "layer_0_foundation": [
+        "boundary_1"
+      ],
+      "layer_1_operation": [
+        "experiment_1",
+        "experiment_2"
+      ],
+      "layer_2_observation": [
+        "evidence_3"
+      ],
+      "layer_3_assertion": [
+        "claim_1",
+        "claim_2",
+        "mechanism_1",
+        "mechanism_2"
+      ],
+      "layer_4_formalization": [],
+      "layer_5_contrast": [],
+      "isolated": [
+        "open_1",
+        "open_2"
+      ]
+    },
+    "validation": {
+      "is_dag": true,
+      "has_cycles": false,
+      "orphan_units": [
+        "open_1",
+        "open_2",
+        "experiment_2"
+      ],
+      "root_units": [
+        "evidence_3",
+        "boundary_1"
+      ],
+      "leaf_units": [
+        "claim_1",
+        "experiment_1"
+      ]
+    }
+  },
+  "_review": {
+    "expert_verified": false,
+    "expert_notes": null,
+    "verified_at": null
+  }
+}

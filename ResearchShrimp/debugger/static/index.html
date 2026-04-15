@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResearchShrimp Debugger</title>
+<style>
+/* ─── Reset & Base ──────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace; font-size: 13px; background: #0d1117; color: #c9d1d9; overflow: hidden; }
+
+/* ─── Layout ────────────────────────────────────────────────────── */
+#app { display: flex; flex-direction: column; height: 100vh; }
+#header { display: flex; align-items: center; gap: 12px; padding: 0 16px; height: 44px; background: #161b22; border-bottom: 1px solid #30363d; flex-shrink: 0; }
+#body { display: flex; flex: 1; overflow: hidden; }
+#sidebar { width: 240px; flex-shrink: 0; flex-grow: 0; min-width: 160px; background: #161b22; border-right: 1px solid #30363d; display: flex; flex-direction: column; overflow-y: auto; }
+#timeline-pane { flex: 1; min-width: 240px; display: flex; flex-direction: column; overflow: hidden; }
+#ksq-pane { flex-basis: 340px; flex-shrink: 0; flex-grow: 0; min-width: 200px; background: #161b22; border-left: 1px solid #30363d; display: flex; flex-direction: column; overflow: hidden; }
+#ksq-pane-header { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid #30363d; flex-shrink: 0; }
+#ksq-pane-header span { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #8b949e; letter-spacing: 0.6px; }
+#ksq-zoom-controls { display: flex; gap: 4px; }
+#ksq-zoom-controls button { background: #0d1117; border: 1px solid #30363d; color: #8b949e; border-radius: 3px; cursor: pointer; padding: 1px 7px; font-size: 11px; font-family: inherit; }
+#ksq-zoom-controls button:hover { color: #c9d1d9; border-color: #58a6ff; }
+#inspector-pane { flex-basis: 320px; flex-shrink: 0; flex-grow: 0; min-width: 200px; background: #161b22; border-left: 1px solid #30363d; display: flex; flex-direction: column; overflow: hidden; }
+.resize-handle { width: 4px; flex-shrink: 0; cursor: col-resize; background: transparent; transition: background 0.15s; position: relative; z-index: 10; }
+.resize-handle:hover, .resize-handle.rh-active { background: #58a6ff; }
+#footer { display: flex; align-items: center; gap: 12px; padding: 0 12px; height: 44px; background: #161b22; border-top: 1px solid #30363d; flex-shrink: 0; }
+
+/* ─── Header ────────────────────────────────────────────────────── */
+#header h1 { font-size: 14px; font-weight: 700; color: #f0f6fc; letter-spacing: 0.5px; }
+#conn-badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+.conn-ok { background: #0f4429; color: #3fb950; border: 1px solid #3fb950; }
+.conn-err { background: #490202; color: #f85149; border: 1px solid #f85149; }
+.conn-connecting { background: #2d2503; color: #e3b341; border: 1px solid #e3b341; }
+.conn-static { background: #1e0f3a; color: #bc8cff; border: 1px solid #bc8cff; }
+#header-stats { margin-left: auto; font-size: 11px; color: #8b949e; display: flex; gap: 16px; }
+#header-stats span { display: flex; align-items: center; gap: 4px; }
+
+/* ─── Buttons ───────────────────────────────────────────────────── */
+.btn { padding: 4px 12px; border-radius: 4px; border: 1px solid #30363d; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 600; transition: opacity 0.15s; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-green { background: #1a3a1a; color: #3fb950; border-color: #3fb950; }
+.btn-green:not(:disabled):hover { background: #236523; }
+.btn-yellow { background: #2d2503; color: #e3b341; border-color: #e3b341; }
+.btn-yellow:not(:disabled):hover { background: #3d3204; }
+.btn-blue { background: #0d2344; color: #58a6ff; border-color: #58a6ff; }
+.btn-blue:not(:disabled):hover { background: #112f5a; }
+.btn-red { background: #3a0c0c; color: #f85149; border-color: #f85149; }
+.btn-red:not(:disabled):hover { background: #4a0f0f; }
+.btn-purple { background: #1e0f3a; color: #bc8cff; border-color: #bc8cff; }
+.btn-purple:not(:disabled):hover { background: #280f4d; }
+
+/* ─── Sidebar ───────────────────────────────────────────────────── */
+.sidebar-section { padding: 10px 12px; border-bottom: 1px solid #30363d; }
+.sidebar-section h3 { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #8b949e; letter-spacing: 0.8px; margin-bottom: 8px; }
+label { display: block; font-size: 11px; color: #8b949e; margin-bottom: 3px; }
+select, input[type=text], textarea { width: 100%; padding: 5px 8px; background: #0d1117; border: 1px solid #30363d; border-radius: 4px; color: #c9d1d9; font-family: inherit; font-size: 12px; outline: none; }
+select:focus, input:focus, textarea:focus { border-color: #58a6ff; }
+textarea { resize: vertical; min-height: 60px; }
+.ctrl-row { display: flex; gap: 6px; margin-top: 8px; }
+
+/* ─── KSQ Graph ─────────────────────────────────────────────────── */
+#ksq-list { padding: 4px 0; }
+.ksq-node { padding: 4px 12px 4px 20px; display: flex; align-items: baseline; gap: 6px; font-size: 11.5px; cursor: default; border-left: 2px solid transparent; }
+.ksq-node:hover { background: #1c2128; }
+.ksq-status { font-size: 14px; flex-shrink: 0; }
+.ksq-id { color: #8b949e; font-size: 10px; flex-shrink: 0; }
+.ksq-q { color: #c9d1d9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.ksq-attempts { font-size: 10px; color: #8b949e; flex-shrink: 0; }
+.ksq-pending { border-left-color: #30363d; }
+.ksq-in_progress { border-left-color: #58a6ff; background: #0d1f3a; }
+.ksq-completed { border-left-color: #3fb950; }
+.ksq-partial { border-left-color: #e3b341; }
+.ksq-deleted { border-left-color: transparent; opacity: 0.35; }
+.ksq-blocked { border-left-color: #8b949e; }
+
+/* ─── KSQ SVG Graph ──────────────────────────────────────────────── */
+#ksq-svg-wrap { flex: 1; overflow: auto; position: relative; }
+#ksq-svg { display: block; cursor: grab; user-select: none; }
+#ksq-svg:active { cursor: grabbing; }
+.ksq-g { cursor:pointer; }
+.ksq-g:hover rect { opacity:0.8; }
+@keyframes ksq-flash-correct { 0%,100%{} 30%,70%{ filter:drop-shadow(0 0 5px #d29922); } }
+@keyframes ksq-flash-harness { 0%,100%{} 30%,70%{ filter:drop-shadow(0 0 5px #f0883e); } }
+.ksq-flash-correct { animation: ksq-flash-correct 0.55s ease-in-out 3; }
+.ksq-flash-harness { animation: ksq-flash-harness 0.55s ease-in-out 3; }
+
+/* ─── Toast ──────────────────────────────────────────────────────── */
+#toast { position:fixed; bottom:56px; left:50%; transform:translateX(-50%); padding:6px 18px; background:#0f3a1a; color:#3fb950; border:1px solid #3fb950; border-radius:6px; font-size:12px; font-weight:600; pointer-events:none; opacity:0; transition:opacity 0.2s; z-index:9999; white-space:nowrap; }
+#toast.show { opacity:1; }
+
+/* ─── Stats ─────────────────────────────────────────────────────── */
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.stat-cell { background: #0d1117; border-radius: 4px; padding: 5px 8px; }
+.stat-val { font-size: 20px; font-weight: 700; color: #f0f6fc; }
+.stat-label { font-size: 10px; color: #8b949e; }
+
+/* ─── Timeline ──────────────────────────────────────────────────── */
+#timeline-header { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: #161b22; border-bottom: 1px solid #30363d; flex-shrink: 0; }
+#timeline-header span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #8b949e; }
+#filter-bar { display: flex; gap: 4px; flex-wrap: wrap; padding: 6px 12px; background: #161b22; border-bottom: 1px solid #30363d; flex-shrink: 0; }
+.filter-chip { padding: 2px 8px; border-radius: 10px; font-size: 10px; cursor: pointer; border: 1px solid; opacity: 0.55; transition: opacity 0.15s; }
+.filter-chip.active { opacity: 1; }
+#timeline { flex: 1; overflow-y: auto; padding: 4px 0; }
+#timeline:empty::after { content: "No events yet. Start a run to see the live trace."; display: block; padding: 32px; color: #8b949e; text-align: center; font-size: 12px; }
+.tl-item { padding: 5px 12px; border-left: 3px solid transparent; cursor: pointer; }
+.tl-item:hover { background: #1c2128; }
+.tl-item.selected { background: #1a2335; }
+.tl-ts { font-size: 10px; color: #6e7681; display: inline-block; width: 84px; flex-shrink: 0; }
+.tl-badge { display: inline-block; padding: 1px 7px; border-radius: 9px; font-size: 10px; font-weight: 700; letter-spacing: 0.3px; margin-right: 6px; }
+.tl-summary { color: #c9d1d9; font-size: 12px; }
+.tl-sub { padding: 3px 12px 3px 96px; font-size: 11px; color: #8b949e; border-left: 3px solid transparent; }
+
+/* ─── Event colors ──────────────────────────────────────────────── */
+.ev-KSQ_CREATED    { border-left-color: #58a6ff; } .badge-KSQ_CREATED    { background:#0d2344; color:#58a6ff; border:1px solid #58a6ff; }
+.ev-KSQ_STARTED    { border-left-color: #79c0ff; } .badge-KSQ_STARTED    { background:#0a1e35; color:#79c0ff; border:1px solid #79c0ff; }
+.ev-KSQ_DONE       { border-left-color: #e3b341; } .badge-KSQ_DONE       { background:#2d2503; color:#e3b341; border:1px solid #e3b341; }
+.ev-KSQ_APPROVED   { border-left-color: #3fb950; } .badge-KSQ_APPROVED   { background:#0f3a1a; color:#3fb950; border:1px solid #3fb950; }
+.ev-KSQ_ROLLED_BACK{ border-left-color: #f85149; } .badge-KSQ_ROLLED_BACK{ background:#490202; color:#f85149; border:1px solid #f85149; }
+.ev-KSQ_SPAWNED    { border-left-color: #bc8cff; } .badge-KSQ_SPAWNED    { background:#1e0f3a; color:#bc8cff; border:1px solid #bc8cff; }
+.ev-GRAPH_CORRECTED{ border-left-color: #d29922; } .badge-GRAPH_CORRECTED{ background:#2d1e02; color:#d29922; border:1px solid #d29922; }
+.ev-PATH_HARNESS_TRIGGERED { border-left-color: #f0883e; } .badge-PATH_HARNESS_TRIGGERED { background:#3a1a02; color:#f0883e; border:1px solid #f0883e; }
+.ev-TRAJECTORY_DONE{ border-left-color: #56d364; } .badge-TRAJECTORY_DONE{ background:#0d3a12; color:#56d364; border:1px solid #56d364; }
+.ev-llm_call_start { border-left-color: #6e7681; } .badge-llm_call_start { background:#1c2128; color:#8b949e; border:1px solid #6e7681; }
+.ev-llm_call_done  { border-left-color: #6e7681; } .badge-llm_call_done  { background:#1c2128; color:#8b949e; border:1px solid #6e7681; }
+.ev-run_started    { border-left-color: #3fb950; } .badge-run_started    { background:#0f3a1a; color:#3fb950; border:1px solid #3fb950; }
+.ev-run_done       { border-left-color: #56d364; } .badge-run_done       { background:#0d3a12; color:#56d364; border:1px solid #56d364; }
+.ev-run_error      { border-left-color: #f85149; } .badge-run_error      { background:#490202; color:#f85149; border:1px solid #f85149; }
+.ev-injection_applied { border-left-color: #bc8cff; } .badge-injection_applied { background:#1e0f3a; color:#bc8cff; border:1px solid #bc8cff; }
+.ev-system         { border-left-color: #8b949e; } .badge-system         { background:#1c2128; color:#8b949e; border:1px solid #8b949e; }
+.tl-item.ev-paused { background: #2d2503 !important; border-left-color: #e3b341 !important; }
+.tl-item.ev-resumed { background: #0f3a1a !important; border-left-color: #3fb950 !important; }
+
+/* ─── Inspector ─────────────────────────────────────────────────── */
+#inspector-header { padding: 8px 12px; background: #161b22; border-bottom: 1px solid #30363d; font-size: 10px; font-weight: 700; text-transform: uppercase; color: #8b949e; letter-spacing: 0.6px; flex-shrink: 0; }
+#inspector-body { flex: 1; overflow-y: auto; padding: 8px; }
+#inspector-body:empty::after { content: "Click a timeline event to inspect details."; display: block; padding: 24px 12px; color: #8b949e; font-size: 12px; }
+.insp-section { margin-bottom: 10px; }
+.insp-title { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #8b949e; letter-spacing: 0.6px; margin-bottom: 4px; }
+.insp-block { background: #0d1117; border: 1px solid #30363d; border-radius: 4px; padding: 8px; font-size: 11.5px; color: #c9d1d9; word-break: break-word; white-space: pre-wrap; }
+.insp-kv { display: flex; gap: 8px; margin-bottom: 3px; font-size: 11.5px; }
+.insp-k { color: #8b949e; flex-shrink: 0; min-width: 90px; }
+.insp-v { color: #c9d1d9; word-break: break-all; }
+.insp-ok { color: #3fb950; } .insp-fail { color: #f85149; } .insp-warn { color: #e3b341; }
+
+/* ─── Footer / inject bar ───────────────────────────────────────── */
+#footer { gap: 10px; }
+#pause-indicator { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 4px; display: none; }
+.paused-indicator { background: #2d2503; color: #e3b341; border: 1px solid #e3b341; display: flex !important; }
+#inject-input { flex: 1; padding: 5px 10px; background: #0d1117; border: 1px solid #30363d; border-radius: 4px; color: #c9d1d9; font-family: inherit; font-size: 12px; outline: none; }
+#inject-input:focus { border-color: #bc8cff; }
+#inject-input::placeholder { color: #6e7681; }
+
+/* ─── Scrollbar ─────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #58a6ff; }
+
+/* ─── Session Loader Modal ───────────────────────────────────────── */
+#session-modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.65); z-index: 1000;
+  align-items: center; justify-content: center;
+}
+#session-modal-overlay.open { display: flex; }
+#session-modal {
+  background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+  width: 520px; max-height: 72vh; display: flex; flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+#session-modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid #30363d;
+}
+#session-modal-header h2 { font-size: 13px; font-weight: 700; color: #f0f6fc; }
+#session-modal-close {
+  background: none; border: none; color: #8b949e; font-size: 18px;
+  cursor: pointer; padding: 0 4px; line-height: 1;
+}
+#session-modal-close:hover { color: #f0f6fc; }
+#session-list { flex: 1; overflow-y: auto; padding: 8px; }
+.session-item {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 10px 12px; border-radius: 6px; cursor: pointer;
+  border: 1px solid transparent; margin-bottom: 6px;
+  transition: background 0.1s, border-color 0.1s;
+}
+.session-item:hover { background: #1c2128; border-color: #30363d; }
+.session-item-row1 { display: flex; align-items: center; justify-content: space-between; }
+.session-item-id { font-size: 12px; color: #58a6ff; font-weight: 600; font-family: monospace; }
+.session-item-gold { font-size: 10px; color: #3fb950; background: #0d1117;
+  border: 1px solid #238636; border-radius: 3px; padding: 1px 5px; }
+.session-item-row2 { display: flex; gap: 12px; }
+.session-item-meta { font-size: 11px; color: #8b949e; }
+.session-item-ts { font-size: 10px; color: #6e7681; font-family: monospace; }
+#session-modal-empty { padding: 24px; text-align: center; color: #8b949e; font-size: 12px; }
+.session-item-actions { display: flex; gap: 6px; align-items: center; }
+.session-item-delete { background: none; border: 1px solid #490202; color: #f85149; border-radius: 3px; cursor: pointer; font-size: 10px; padding: 2px 7px; font-family: inherit; opacity: 0; transition: opacity 0.15s; }
+.session-item:hover .session-item-delete { opacity: 1; }
+.session-item-delete:hover { background: #490202; }
+
+/* ─── Misc ───────────────────────────────────────────────────────── */
+.mono { font-family: monospace; }
+.dim { color: #6e7681; }
+.tag-tool { display: inline-block; padding: 1px 5px; background: #1e0f3a; color: #bc8cff; border-radius: 3px; font-size: 10px; margin-right: 3px; margin-bottom: 2px; }
+.tag-model { display: inline-block; padding: 1px 5px; background: #0d2344; color: #58a6ff; border-radius: 3px; font-size: 10px; }
+.separator { height: 1px; background: #30363d; margin: 6px 0; }
+.insp-block-wrap { position: relative; margin-bottom: 4px; }
+.insp-copy-btn { position: absolute; top: 4px; right: 4px; background: #0d1117; border: 1px solid #30363d; color: #8b949e; border-radius: 3px; cursor: pointer; font-size: 10px; padding: 1px 5px; opacity: 0; transition: opacity 0.15s; font-family: inherit; }
+.insp-block-wrap:hover .insp-copy-btn { opacity: 1; }
+.insp-copy-btn:hover { color: #c9d1d9; border-color: #58a6ff; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── Header ─────────────────────────────────────────────────── -->
+  <div id="header">
+    <h1>🦐 ResearchShrimp Debugger</h1>
+    <span id="conn-badge" class="conn-badge conn-connecting">Connecting…</span>
+    <div style="display:flex;gap:6px;margin-left:8px">
+      <button id="btn-start"  class="btn btn-green  live-only" onclick="apiRun()">▶ Start</button>
+      <button id="btn-pause"  class="btn btn-yellow live-only" onclick="apiPause()"  disabled>⏸ Pause</button>
+      <button id="btn-resume" class="btn btn-blue   live-only" onclick="apiResume()" disabled>▶ Resume</button>
+      <button id="btn-stop"   class="btn btn-red    live-only" onclick="apiStop()"   disabled>■ Stop</button>
+      <button class="btn btn-purple" onclick="clearTimeline()" title="Clear timeline display">⌫ Clear</button>
+      <button class="btn btn-blue"   onclick="openSessionLoader()" title="Load a previous research session">📂 Load</button>
+      <button class="btn btn-blue" onclick="copyTrajectory()" title="Copy full research trajectory (events + KSQ answers) to clipboard for sharing with Claude">⎘ Copy Traj</button>
+      <button class="btn btn-purple live-only" onclick="exportAsStaticHTML()" title="Export a self-contained HTML file to share with others (no server required)">📤 Export HTML</button>
+    </div>
+    <div id="header-stats">
+      <span>🔁 <b id="stat-iter">0</b> iter</span>
+      <span>📋 <b id="stat-events">0</b> events</span>
+      <span>🤖 <b id="stat-llm">0</b> LLM calls</span>
+      <span id="stat-time" class="dim"></span>
+    </div>
+  </div>
+
+  <!-- ── Body ───────────────────────────────────────────────────── -->
+  <div id="body">
+
+    <!-- ── Sidebar ─────────────────────────────────────────────── -->
+    <div id="sidebar">
+
+      <!-- Control section -->
+      <div class="sidebar-section live-only">
+        <h3>Run Config</h3>
+        <label>Paper (seed)</label>
+        <select id="paper-sel" onchange="onPaperChange()">
+          <option value="">— loading papers… —</option>
+        </select>
+        <div id="query-picker-wrap" style="margin-top:6px;display:none">
+          <label>Preset Query <span class="dim">(test)</span></label>
+          <select id="query-picker" onchange="onQueryPick()">
+            <option value="">— pick a query —</option>
+          </select>
+        </div>
+        <div style="margin-top:8px">
+          <label>Query</label>
+          <textarea id="query-input" rows="4" placeholder="Enter your research question…"></textarea>
+        </div>
+        <div style="margin-top:6px">
+          <label>Query ID <span class="dim">(auto-generated if blank)</span></label>
+          <input id="qid-input" type="text" placeholder="e.g. debug_001">
+        </div>
+      </div>
+
+      <!-- Stats section -->
+      <div class="sidebar-section">
+        <h3>Stats</h3>
+        <div class="stat-grid">
+          <div class="stat-cell"><div class="stat-val" id="s-iter">0</div><div class="stat-label">Iterations</div></div>
+          <div class="stat-cell"><div class="stat-val" id="s-events">0</div><div class="stat-label">Events</div></div>
+          <div class="stat-cell"><div class="stat-val" id="s-llm">0</div><div class="stat-label">LLM Calls</div></div>
+          <div class="stat-cell"><div class="stat-val" id="s-ksq">0</div><div class="stat-label">KSQs</div></div>
+        </div>
+        <div style="margin-top:8px;font-size:11px;color:#8b949e" id="s-query-id"></div>
+      </div>
+
+      <!-- KSQ graph section removed — now in dedicated #ksq-pane between timeline and inspector -->
+
+    </div>
+
+    <div class="resize-handle" id="rh-sidebar-timeline"></div>
+
+    <!-- ── Timeline ────────────────────────────────────────────── -->
+    <div id="timeline-pane">
+      <div id="timeline-header">
+        <span>Live Event Timeline</span>
+        <label style="margin-left:auto;display:flex;align-items:center;gap:5px;font-size:11px;color:#8b949e;cursor:pointer">
+          <input type="checkbox" id="auto-scroll" checked style="width:auto"> Auto-scroll
+        </label>
+        <label style="margin-left:12px;display:flex;align-items:center;gap:5px;font-size:11px;color:#8b949e;cursor:pointer">
+          <input type="checkbox" id="show-llm" checked style="width:auto"> Show LLM calls
+        </label>
+      </div>
+      <div id="filter-bar">
+        <span class="filter-chip active" style="background:#0d2344;color:#58a6ff;border-color:#58a6ff"   data-type="KSQ_CREATED"     onclick="toggleFilter(this)">KSQ_CREATED</span>
+        <span class="filter-chip active" style="background:#0a1e35;color:#79c0ff;border-color:#79c0ff"   data-type="KSQ_STARTED"     onclick="toggleFilter(this)">KSQ_STARTED</span>
+        <span class="filter-chip active" style="background:#2d2503;color:#e3b341;border-color:#e3b341"   data-type="KSQ_DONE"        onclick="toggleFilter(this)">KSQ_DONE</span>
+        <span class="filter-chip active" style="background:#0f3a1a;color:#3fb950;border-color:#3fb950"   data-type="KSQ_APPROVED"    onclick="toggleFilter(this)">KSQ_APPROVED</span>
+        <span class="filter-chip active" style="background:#490202;color:#f85149;border-color:#f85149"   data-type="KSQ_ROLLED_BACK" onclick="toggleFilter(this)">KSQ_ROLLED_BACK</span>
+        <span class="filter-chip active" style="background:#1e0f3a;color:#bc8cff;border-color:#bc8cff"   data-type="KSQ_SPAWNED"     onclick="toggleFilter(this)">KSQ_SPAWNED</span>
+        <span class="filter-chip active" style="background:#2d1e02;color:#d29922;border-color:#d29922"   data-type="GRAPH_CORRECTED" onclick="toggleFilter(this)">GRAPH_CORRECTED</span>
+        <span class="filter-chip active" style="background:#3a1a02;color:#f0883e;border-color:#f0883e"   data-type="PATH_HARNESS"    onclick="toggleFilter(this)">PATH_HARNESS</span>
+        <span class="filter-chip active" style="background:#0d3a12;color:#56d364;border-color:#56d364"   data-type="TRAJECTORY_DONE" onclick="toggleFilter(this)">TRAJECTORY_DONE</span>
+        <span class="filter-chip active" style="background:#1c2128;color:#8b949e;border-color:#6e7681"   data-type="LLM"             onclick="toggleFilter(this)">LLM</span>
+      </div>
+      <div id="timeline"></div>
+    </div>
+
+    <div class="resize-handle" id="rh-timeline-ksq"></div>
+
+    <!-- ── KSQ Graph Panel ───────────────────────────────────── -->
+    <div id="ksq-pane">
+      <div id="ksq-pane-header">
+        <span>KSQ Graph</span>
+        <div id="ksq-zoom-controls">
+          <button onclick="graphZoom(1.25)" title="Zoom in">+</button>
+          <button onclick="graphZoom(0.8)"  title="Zoom out">−</button>
+          <button onclick="graphFit()"      title="Fit / reset">⊡</button>
+        </div>
+      </div>
+      <div id="ksq-svg-wrap">
+        <svg id="ksq-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+
+    <div class="resize-handle" id="rh-ksq-inspector"></div>
+
+    <!-- ── Inspector ───────────────────────────────────────────── -->
+    <div id="inspector-pane">
+      <div id="inspector-header">Event Inspector</div>
+      <div id="inspector-body"></div>
+    </div>
+
+  </div>
+
+  <!-- ── Footer / inject bar ─────────────────────────────────── -->
+  <div id="footer">
+    <span id="pause-indicator">⏸ PAUSED</span>
+    <input id="inject-input" class="live-only" type="text"
+           placeholder="⏸ Type a debug note to inject into next LLM call, then press Enter or click Inject…"
+           onkeydown="if(event.key==='Enter') apiInject()">
+    <button class="btn btn-purple live-only" onclick="apiInject()">Inject</button>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<!-- ── Session Loader Modal ──────────────────────────────────────── -->
+<div id="session-modal-overlay" onclick="if(event.target===this)closeSessionLoader()">
+  <div id="session-modal">
+    <div id="session-modal-header">
+      <h2>📂 Load Research Session</h2>
+      <button id="session-modal-close" onclick="closeSessionLoader()">✕</button>
+    </div>
+    <div id="session-list">
+      <div id="session-modal-empty">Loading sessions…</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────────────────────────────
+   State
+───────────────────────────────────────────────────────────────────── */
+const state = {
+  ws: null,
+  connected: false,
+  running: false,
+  paused: false,
+  events: [],       // all timeline entries [{id, type, subtype, ts, raw, elem}]
+  ksqs: {},         // ksq_id -> {id, status, question, blocked_by, attempts, harness_level}
+  stats: { iter: 0, events: 0, llm: 0, ksq: 0 },
+  selectedEventId: null,
+  hiddenTypes: new Set(),
+  runStartedAt: null,
+  llmCallStack: {},  // track start without done
+};
+
+/* ─────────────────────────────────────────────────────────────────────
+   WebSocket
+───────────────────────────────────────────────────────────────────── */
+function connect() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  const ws = new WebSocket(`${proto}://${location.host}/ws`);
+  state.ws = ws;
+
+  ws.onopen = () => {
+    state.connected = true;
+    setBadge('connected', 'conn-ok');
+  };
+
+  ws.onclose = () => {
+    state.connected = false;
+    setBadge('disconnected', 'conn-err');
+    setTimeout(connect, 2000);
+  };
+
+  ws.onerror = () => {
+    setBadge('error', 'conn-err');
+  };
+
+  ws.onmessage = (e) => {
+    let msg;
+    try { msg = JSON.parse(e.data); } catch { return; }
+    handleMessage(msg);
+  };
+}
+
+function setBadge(label, cls) {
+  const b = document.getElementById('conn-badge');
+  b.className = 'conn-badge ' + cls;
+  b.textContent = label === 'connected' ? '● Connected' :
+                  label === 'disconnected' ? '◌ Disconnected' : '✕ Error';
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   Message router
+───────────────────────────────────────────────────────────────────── */
+function handleMessage(msg) {
+  const t = msg.type;
+  const d = msg.data || {};
+
+  if (t === 'connected') {
+    state.running = d.running;
+    state.paused  = d.paused;
+    updateRunButtons();
+    return;
+  }
+  if (t === 'pong') return;
+
+  if (t === 'run_started') {
+    state.running = true;
+    state.paused  = false;
+    state.runStartedAt = Date.now();
+    state.stats = { iter: 0, events: 0, llm: 0, ksq: 0 };
+    updateRunButtons();
+    updateStats();
+    addTimelineEntry(t, t, d.ts || now(), d,
+      `Query: "${truncate(d.query || '', 80)}"  id=${d.query_id || ''}`);
+    document.getElementById('s-query-id').textContent = `query_id: ${d.query_id || ''}`;
+    return;
+  }
+
+  if (t === 'run_done') {
+    state.running = false; updateRunButtons();
+    const ok = d.success;
+    addTimelineEntry(t, t, now(), d,
+      ok ? `✅ Done → ${truncate(d.final_answer || '', 120)}`
+         : `❌ Failed: ${d.error || ''}`,
+      ok ? 'insp-ok' : 'insp-fail');
+    return;
+  }
+
+  if (t === 'run_cancelled') {
+    state.running = false; updateRunButtons();
+    addTimelineEntry('system', t, now(), d, 'Run cancelled by user.', 'insp-warn');
+    return;
+  }
+
+  if (t === 'run_error') {
+    state.running = false; updateRunButtons();
+    addTimelineEntry(t, t, now(), d, `ERROR: ${d.error || ''}`, 'insp-fail');
+    return;
+  }
+
+  if (t === 'event') {
+    handlePipelineEvent(d);
+    return;
+  }
+
+  if (t === 'llm_call_start') {
+    state.stats.llm++;
+    updateStats();
+    // Store so we can pair with done
+    state.llmCallStack[d.ts] = d;
+    if (!document.getElementById('show-llm').checked) return;
+    const summary = `📤 ${d.agent || '?'} → ${d.model || '?'}  [${d.message_count}msg${d.has_tools ? ' +tools' : ''}]`;
+    addTimelineEntry('llm_call_start', 'llm_call_start', d.ts || now(), d, summary);
+    return;
+  }
+
+  if (t === 'llm_call_done') {
+    if (!document.getElementById('show-llm').checked) return;
+    const tc = d.tool_calls || [];
+    const tcStr = tc.length ? ` tool_calls:[${tc.map(c => c.name).join(',')}]` : '';
+    const errStr = d.error ? ` ⚠️ ${d.error}` : '';
+    const summary = `📥 ${d.agent || '?'}  finish=${d.finish_reason}${tcStr}${errStr}`;
+    addTimelineEntry('llm_call_done', 'llm_call_done', d.ts || now(), d, summary,
+                     d.error ? 'insp-fail' : '');
+    return;
+  }
+
+  if (t === 'paused') {
+    state.paused = true;
+    updateRunButtons();
+    const el = document.getElementById('pause-indicator');
+    el.className = 'paused-indicator';
+    document.getElementById('inject-input').placeholder =
+      '⏸ PAUSED — type a debug note and click Inject, then Resume…';
+    addTimelineEntry('paused', 'paused', d.ts || now(), d, '⏸ Pipeline paused');
+    return;
+  }
+
+  if (t === 'resumed') {
+    state.paused = false;
+    updateRunButtons();
+    document.getElementById('pause-indicator').className = '';
+    document.getElementById('pause-indicator').style.display = '';
+    document.getElementById('inject-input').placeholder =
+      '⏸ Type a debug note to inject into next LLM call, then press Enter or click Inject…';
+    addTimelineEntry('resumed', 'resumed', d.ts || now(), d, '▶ Pipeline resumed');
+    return;
+  }
+
+  if (t === 'injection_applied') {
+    addTimelineEntry('injection_applied', 'injection_applied', d.ts || now(), d,
+      `💉 Injected: "${truncate(d.message || '', 120)}"`, 'insp-warn');
+    return;
+  }
+
+  // Fallback: show as system
+  addTimelineEntry('system', t, now(), d, JSON.stringify(d).slice(0, 120));
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   Pipeline events (from recorder.write_event)
+───────────────────────────────────────────────────────────────────── */
+function handlePipelineEvent(d) {
+  const et = d.event_type || '';
+  const ksq_id = d.ksq_id || '';
+  const payload = d.payload || {};
+  const ts = d.timestamp || now();
+  state.stats.events++;
+
+  let summary = '';
+  let cls = '';
+
+  switch (et) {
+    case 'KSQ_CREATED':
+      state.stats.ksq++;
+      upsertKSQ({ id: ksq_id, status: 'pending', question: payload.question || '', blocked_by: payload.blocked_by || [], attempts: 0 });
+      summary = `${ksq_id}: "${truncate(payload.question || '', 80)}"  deps=[${(payload.blocked_by||[]).join(',')}]`;
+      break;
+
+    case 'KSQ_STARTED':
+      upsertKSQ({ id: ksq_id, status: 'in_progress' });
+      summary = `${ksq_id}  attempt #${(payload.attempts||0)+1}`;
+      break;
+
+    case 'KSQ_DONE':
+      summary = `${ksq_id}  conf=${payload.confidence || '?'}  sources=${(payload.evidence||[]).length}`;
+      break;
+
+    case 'KSQ_APPROVED':
+      upsertKSQ({ id: ksq_id, status: payload.partial ? 'partial' : 'completed' });
+      summary = `${ksq_id}  conf=${payload.confidence || '?'}  ${payload.partial ? '[partial]' : '✓'}`;
+      cls = payload.partial ? 'insp-warn' : 'insp-ok';
+      break;
+
+    case 'KSQ_ROLLED_BACK':
+      upsertKSQ({ id: ksq_id, status: 'pending', attempts: payload.attempts || 0, harness_level: payload.harness_level });
+      summary = `${ksq_id}  attempt=${payload.attempts}  harness=${payload.harness_level || 'none'}  reason: ${truncate(payload.rejection_reason||'', 60)}`;
+      cls = 'insp-fail';
+      break;
+
+    case 'KSQ_SPAWNED':
+      upsertKSQ({ id: ksq_id, status: 'pending', question: payload.question || '', blocked_by: [] });
+      state.stats.ksq++;
+      summary = `${ksq_id} spawned by ${payload.spawned_by || '?'}: "${truncate(payload.question||'',70)}"`;
+      break;
+
+    case 'GRAPH_CORRECTED':
+      const ops = payload.graph_ops || [];
+      summary = `${ops.length} ops: ${ops.map(o=>`${o.op}(${o.ksq_id})`).join(', ')}`;
+      ops.forEach(o => {
+        if (o.op === 'DELETE') upsertKSQ({ id: o.ksq_id, status: 'deleted' });
+        else if (o.op === 'MODIFY') upsertKSQ({ id: o.ksq_id, question: o.question || state.ksqs[o.ksq_id]?.question, blocked_by: o.blocked_by || state.ksqs[o.ksq_id]?.blocked_by });
+        else if (o.op === 'RELINK') upsertKSQ({ id: o.ksq_id, blocked_by: o.blocked_by || [] });
+        // Flash after SVG rebuilt by upsertKSQ
+        setTimeout(() => flashKSQNode(o.ksq_id, 'correct'), 0);
+      });
+      break;
+
+    case 'PATH_HARNESS_TRIGGERED':
+      summary = truncate(payload.trigger_reason || '', 100);
+      cls = 'insp-warn';
+      // Flash any KSQ currently in progress
+      Object.values(state.ksqs).filter(k => k.status === 'in_progress').forEach(k => {
+        flashKSQNode(k.id, 'harness');
+      });
+      break;
+
+    case 'TRAJECTORY_DONE':
+      summary = `All KSQs complete  iterations=${payload.total_iterations || '?'}`;
+      state.stats.iter = payload.total_iterations || state.stats.iter;
+      cls = 'insp-ok';
+      break;
+
+    default:
+      summary = JSON.stringify(payload).slice(0, 120);
+  }
+
+  updateStats();
+  addTimelineEntry(et, et, ts, d, summary, cls);
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   KSQ state management
+───────────────────────────────────────────────────────────────────── */
+function upsertKSQ(partial) {
+  const id = partial.id;
+  if (!id) return;
+  state.ksqs[id] = Object.assign(state.ksqs[id] || {
+    id, status: 'pending', question: '', blocked_by: [], attempts: 0, harness_level: null
+  }, partial);
+  renderKSQGraph();
+}
+
+const STATUS_ICON = {
+  pending:     '○',
+  in_progress: '▶',
+  completed:   '✓',
+  partial:     '~',
+  deleted:     '✗',
+  blocked:     '⊘',
+};
+
+const STATUS_COLOR = {
+  pending:     '#58a6ff',
+  in_progress: '#58a6ff',
+  completed:   '#3fb950',
+  partial:     '#e3b341',
+  deleted:     '#3a3f47',
+  blocked:     '#6e7681',
+};
+
+const STATUS_BG = {
+  pending:     '#0d1f3a',
+  in_progress: '#0d1f3a',
+  completed:   '#0f3a1a',
+  partial:     '#2d2503',
+  deleted:     '#0d1117',
+  blocked:     '#161b22',
+};
+
+/* Compute topological level (longest dep chain from a root) */
+function computeKSQLevels(ksqList) {
+  const map = {};
+  ksqList.forEach(k => { map[k.id] = k; });
+  const memo = {};
+  function lvl(id) {
+    if (memo[id] !== undefined) return memo[id];
+    memo[id] = 0; // cycle guard
+    const k = map[id];
+    if (!k || !(k.blocked_by || []).length) { memo[id] = 0; return 0; }
+    const maxParent = Math.max(...(k.blocked_by).map(dep => lvl(dep)));
+    memo[id] = maxParent + 1;
+    return memo[id];
+  }
+  ksqList.forEach(k => lvl(k.id));
+  return memo;
+}
+
+/* A pending KSQ is "blocked" if it has deps that aren't yet terminal */
+function effectiveStatus(k, ksqMap) {
+  if (k.status !== 'pending') return k.status;
+  const terminal = new Set(['completed', 'partial', 'deleted']);
+  const blocked = (k.blocked_by || []).some(depId => {
+    const dep = ksqMap[depId];
+    return dep && !terminal.has(dep.status);
+  });
+  return blocked ? 'blocked' : 'pending';
+}
+
+function renderKSQGraph() {
+  const svg = document.getElementById('ksq-svg');
+  if (!svg) return;
+
+  const ksqMap = state.ksqs;
+  const allKsqs = Object.values(ksqMap);
+
+  if (allKsqs.length === 0) {
+    svg.setAttribute('viewBox', '0 0 320 36');
+    svg.setAttribute('width', '320');
+    svg.setAttribute('height', '36');
+    svg.innerHTML = '<text x="10" y="23" font-size="11" fill="#6e7681" font-family="monospace">No KSQs yet.</text>';
+    document.getElementById('s-ksq').textContent = 0;
+    return;
+  }
+
+  // Compute levels and sort: level ASC, then id ASC
+  const levels = computeKSQLevels(allKsqs);
+  const sorted = [...allKsqs].sort((a, b) => {
+    const la = levels[a.id] || 0, lb = levels[b.id] || 0;
+    if (la !== lb) return la - lb;
+    return a.id.localeCompare(b.id);
+  });
+
+  const W = 320, NODE_H = 28, GAP = 5, PAD_X = 6, PAD_Y = 6;
+  const NODE_W = 292;
+  const LEVEL_LABEL_H = 15;
+
+  // Group by level to determine separator positions
+  const levelGroups = {};
+  sorted.forEach(k => {
+    const lv = levels[k.id] || 0;
+    if (!levelGroups[lv]) levelGroups[lv] = [];
+    levelGroups[lv].push(k);
+  });
+  const levelNums = Object.keys(levelGroups).map(Number).sort((a,b)=>a-b);
+
+  // Compute Y positions
+  const pos = {};
+  let curY = PAD_Y;
+  levelNums.forEach(lv => {
+    if (lv > 0) curY += 4;
+    curY += LEVEL_LABEL_H;
+    levelGroups[lv].forEach(k => {
+      pos[k.id] = { y: curY, cy: curY + NODE_H / 2, rx: PAD_X + NODE_W };
+      curY += NODE_H + GAP;
+    });
+  });
+  const totalH = curY + PAD_Y;
+
+  let inner = `<defs>
+    <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0 L0,7 L7,3.5 z" fill="#58a6ff" opacity="0.8"/>
+    </marker>
+  </defs>`;
+
+  // Level separator labels
+  curY = PAD_Y;
+  levelNums.forEach(lv => {
+    if (lv > 0) curY += 4;
+    inner += `<line x1="${PAD_X}" y1="${curY + LEVEL_LABEL_H - 2}" x2="${PAD_X + NODE_W}" y2="${curY + LEVEL_LABEL_H - 2}" stroke="#21262d" stroke-width="1"/>`;
+    inner += `<text x="${PAD_X + 2}" y="${curY + LEVEL_LABEL_H - 4}" font-size="9" fill="#30363d" font-family="monospace" font-weight="700">L${lv}</text>`;
+    curY += LEVEL_LABEL_H;
+    levelGroups[lv].forEach(() => { curY += NODE_H + GAP; });
+  });
+
+  // Edges (draw behind nodes)
+  sorted.forEach((k) => {
+    (k.blocked_by || []).forEach((depId, ei) => {
+      if (!pos[depId] || !pos[k.id]) return;
+      const src = pos[depId];
+      const dst = pos[k.id];
+      const xBend = src.rx + 8 + ei * 10;
+      inner += `<polyline points="${src.rx},${src.cy} ${xBend},${src.cy} ${xBend},${dst.cy} ${dst.rx},${dst.cy}"
+        fill="none" stroke="#58a6ff" stroke-width="1.5" opacity="0.55"
+        stroke-dasharray="${effectiveStatus(k, ksqMap) === 'blocked' ? '4,3' : 'none'}"
+        marker-end="url(#arr)"/>`;
+    });
+  });
+
+  // Nodes
+  sorted.forEach(k => {
+    const p = pos[k.id];
+    if (!p) return;
+    const vstatus = effectiveStatus(k, ksqMap);
+    const color   = STATUS_COLOR[vstatus] || '#8b949e';
+    const bg      = STATUS_BG[vstatus]    || '#161b22';
+    const icon    = STATUS_ICON[vstatus]  || '?';
+    const att     = k.attempts > 0 ? `×${k.attempts}` : '';
+    const hl      = k.harness_level ? `[${k.harness_level}]` : '';
+    const label   = truncate(k.question || '', 36);
+    const faded   = k.status === 'deleted' ? '0.35' : '1';
+    const strokeW = vstatus === 'in_progress' ? '2' : '1.5';
+
+    inner += `<g class="ksq-g" data-ksq-id="${escSvg(k.id)}"
+        onclick="focusKSQ(${JSON.stringify(k.id)})"
+        opacity="${faded}">
+      <title>${escSvg(k.id)} [${vstatus}]\n${escSvg(k.question || '')}\ndeps: ${escSvg((k.blocked_by||[]).join(', ')||'none')}</title>
+      <rect x="${PAD_X}" y="${p.y}" width="${NODE_W}" height="${NODE_H}" rx="3"
+            fill="${bg}" stroke="${color}" stroke-width="${strokeW}"/>
+      <text x="${PAD_X + 5}"  y="${p.y + 18}" font-size="12" fill="${color}" font-family="monospace">${icon}</text>
+      <text x="${PAD_X + 20}" y="${p.y + 18}" font-size="9.5" fill="#8b949e" font-family="monospace">${escSvg(k.id)}</text>
+      <text x="${PAD_X + 80}" y="${p.y + 18}" font-size="9.5" fill="#c9d1d9" font-family="monospace">${escSvg(label)}</text>
+      ${att || hl ? `<text x="${PAD_X + NODE_W - 4}" y="${p.y + 18}" font-size="9" fill="#6e7681" font-family="monospace" text-anchor="end">${escSvg(att + hl)}</text>` : ''}
+    </g>`;
+  });
+
+  svg.setAttribute('viewBox', `0 0 ${W} ${totalH}`);
+  svg.setAttribute('width', String(W));
+  svg.setAttribute('height', String(totalH));
+  svg.innerHTML = `<g id="ksq-g-root">${inner}</g>`;
+  applyGraphTransform();
+  document.getElementById('s-ksq').textContent = allKsqs.filter(k => k.status !== 'deleted').length;
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   KSQ Graph — Pan / Zoom
+───────────────────────────────────────────────────────────────────── */
+const graphView = { scale: 1, tx: 0, ty: 0, drag: false, lx: 0, ly: 0 };
+
+function graphZoom(factor) {
+  graphView.scale = Math.min(3, Math.max(0.25, graphView.scale * factor));
+  applyGraphTransform();
+}
+function graphFit() {
+  graphView.scale = 1; graphView.tx = 0; graphView.ty = 0;
+  applyGraphTransform();
+}
+function applyGraphTransform() {
+  const g = document.getElementById('ksq-g-root');
+  if (g) g.setAttribute('transform', `translate(${graphView.tx},${graphView.ty}) scale(${graphView.scale})`);
+}
+
+function flashKSQNode(id, type) {
+  // querySelector with CSS.escape to handle IDs containing special chars
+  const g = document.querySelector(`[data-ksq-id="${CSS.escape(id)}"]`);
+  if (!g) return;
+  g.classList.remove('ksq-flash-correct', 'ksq-flash-harness');
+  void g.getBoundingClientRect(); // force reflow so animation restarts
+  g.classList.add(`ksq-flash-${type}`);
+  setTimeout(() => g.classList.remove(`ksq-flash-${type}`), 2000);
+}
+
+function focusKSQ(id) {
+  // Find last event for this KSQ in timeline and select it
+  const match = [...state.events].reverse().find(e => (e.raw?.ksq_id === id || e.raw?.data?.ksq_id === id));
+  if (match) selectEvent(match.id);
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   Timeline rendering
+───────────────────────────────────────────────────────────────────── */
+let _eventCounter = 0;
+
+function addTimelineEntry(typeClass, subtype, ts, raw, summary, extraClass = '') {
+  const id = ++_eventCounter;
+  const entry = { id, typeClass, subtype, ts, raw, summary, extraClass };
+  state.events.push(entry);
+
+  const isLLM = typeClass.startsWith('llm_call');
+  if (isLLM && !isFilterActive('LLM')) return;
+  if (!isLLM && !isFilterActive(typeClass)) return;
+
+  const elem = buildTimelineElem(entry);
+  entry.elem = elem;
+  document.getElementById('timeline').appendChild(elem);
+
+  if (document.getElementById('auto-scroll').checked) {
+    elem.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }
+}
+
+function buildTimelineElem(entry) {
+  const { id, typeClass, subtype, ts, summary, extraClass } = entry;
+  const div = document.createElement('div');
+  div.className = `tl-item ev-${typeClass}`;
+  div.dataset.id = id;
+
+  const timeStr = formatTime(ts);
+  const badge   = `<span class="tl-badge badge-${typeClass}">${escHtml(shortLabel(typeClass))}</span>`;
+  const sum     = `<span class="tl-summary ${extraClass}">${escHtml(summary)}</span>`;
+
+  div.innerHTML = `<span class="tl-ts">${timeStr}</span>${badge}${sum}`;
+  div.onclick = () => selectEvent(id);
+  return div;
+}
+
+function shortLabel(t) {
+  const map = {
+    llm_call_start: 'LLM ▶',
+    llm_call_done:  'LLM ■',
+    run_started: 'RUN START',
+    run_done:    'RUN DONE',
+    run_error:   'RUN ERROR',
+    run_cancelled: 'CANCELLED',
+    injection_applied: 'INJECTED',
+    paused: '⏸ PAUSED',
+    resumed: '▶ RESUMED',
+    system: 'SYSTEM',
+  };
+  return map[t] || t;
+}
+
+function selectEvent(id) {
+  // Deselect previous
+  if (state.selectedEventId) {
+    const prev = document.querySelector(`[data-id="${state.selectedEventId}"]`);
+    if (prev) prev.classList.remove('selected');
+  }
+  state.selectedEventId = id;
+  const el = document.querySelector(`[data-id="${id}"]`);
+  if (el) el.classList.add('selected');
+
+  // Render inspector
+  const entry = state.events.find(e => e.id === id);
+  if (entry) renderInspector(entry);
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   Inspector
+───────────────────────────────────────────────────────────────────── */
+function renderInspector(entry) {
+  const { typeClass, subtype, ts, raw, summary, extraClass } = entry;
+  const body = document.getElementById('inspector-body');
+  let html = '';
+
+  // Header
+  html += `<div class="insp-section">
+    <div class="insp-title">Event</div>
+    <div class="insp-kv"><span class="insp-k">Type</span><span class="insp-v ${extraClass}"><span class="tl-badge badge-${typeClass}">${shortLabel(typeClass)}</span></span></div>
+    <div class="insp-kv"><span class="insp-k">Subtype</span><span class="insp-v">${escHtml(subtype)}</span></div>
+    <div class="insp-kv"><span class="insp-k">Time</span><span class="insp-v">${escHtml(ts)}</span></div>
+  </div>`;
+
+  const d = raw || {};
+
+  // Type-specific rendering
+  if (typeClass === 'event') {
+    html += renderPipelineEventInspector(d);
+  } else if (typeClass === 'llm_call_start') {
+    html += renderLLMStartInspector(d);
+  } else if (typeClass === 'llm_call_done') {
+    html += renderLLMDoneInspector(d);
+  } else if (typeClass === 'injection_applied') {
+    html += `<div class="insp-section">
+      <div class="insp-title">Injected Message</div>
+      <div class="insp-block insp-warn">${escHtml(d.message || '')}</div>
+    </div>`;
+  } else if (typeClass === 'run_started') {
+    html += `<div class="insp-section">
+      <div class="insp-title">Query</div>
+      <div class="insp-block">${escHtml(d.query || '')}</div>
+    </div>
+    <div class="insp-section">
+      <div class="insp-kv"><span class="insp-k">Query ID</span><span class="insp-v">${escHtml(d.query_id||'')}</span></div>
+      <div class="insp-kv"><span class="insp-k">Seed papers</span><span class="insp-v">${escHtml((d.seed_paper_ids||[]).join(', ')||'(none)')}</span></div>
+    </div>`;
+  } else if (typeClass === 'run_done') {
+    html += `<div class="insp-section">
+      <div class="insp-title">Final Answer</div>
+      <div class="insp-block ${d.success ? 'insp-ok' : 'insp-fail'}">${escHtml(d.final_answer || d.error || '(empty)')}</div>
+    </div>
+    <div class="insp-kv"><span class="insp-k">Success</span><span class="insp-v ${d.success?'insp-ok':'insp-fail'}">${d.success}</span></div>
+    <div class="insp-kv"><span class="insp-k">Gold path</span><span class="insp-v dim">${escHtml(d.gold_trajectory_path||'')}</span></div>`;
+  } else {
+    // Fallback: render raw JSON without truncation
+    html += `<div class="insp-section">
+      <div class="insp-title">Raw Data</div>
+      ${inspBlock(JSON.stringify(d, null, 2))}
+    </div>`;
+  }
+
+  body.innerHTML = html;
+}
+
+function renderPipelineEventInspector(d) {
+  const et = d.event_type || '';
+  const p  = d.payload || {};
+  let html = `<div class="insp-section">
+    <div class="insp-kv"><span class="insp-k">Event</span><span class="insp-v">${escHtml(et)}</span></div>
+    <div class="insp-kv"><span class="insp-k">KSQ ID</span><span class="insp-v">${escHtml(d.ksq_id||'—')}</span></div>
+    <div class="insp-kv"><span class="insp-k">Event ID</span><span class="insp-v dim">${escHtml(d.event_id||'')}</span></div>
+  </div>`;
+
+  // KSQ info block (from our state)
+  if (d.ksq_id && state.ksqs[d.ksq_id]) {
+    const k = state.ksqs[d.ksq_id];
+    html += `<div class="insp-section">
+      <div class="insp-title">KSQ State (current)</div>
+      <div class="insp-kv"><span class="insp-k">Status</span><span class="insp-v">${escHtml(k.status)}</span></div>
+      <div class="insp-kv"><span class="insp-k">Attempts</span><span class="insp-v">${k.attempts}</span></div>
+      <div class="insp-kv"><span class="insp-k">Harness</span><span class="insp-v">${escHtml(k.harness_level||'none')}</span></div>
+      <div class="insp-kv"><span class="insp-k">Deps</span><span class="insp-v">${escHtml((k.blocked_by||[]).join(', ')||'(none)')}</span></div>
+      <div class="insp-title" style="margin-top:6px">Question</div>
+      ${inspBlock(k.question||'')}
+    </div>`;
+  }
+
+  // KSQ_STARTED detail
+  if (et === 'KSQ_STARTED') {
+    html += `<div class="insp-section">
+      <div class="insp-title">Attempt Detail</div>
+      <div class="insp-kv"><span class="insp-k">Attempt #</span><span class="insp-v">${(p.attempts||0)+1}</span></div>
+    </div>`;
+  }
+
+  // Payload details
+  if (et === 'KSQ_DONE') {
+    html += `<div class="insp-section">
+      <div class="insp-title">KSQ Done Payload</div>
+      <div class="insp-kv"><span class="insp-k">Answer</span></div>
+      ${inspBlock(p.answer||'')}
+      <div class="insp-kv" style="margin-top:6px"><span class="insp-k">Confidence</span><span class="insp-v">${p.confidence}</span></div>
+      <div class="insp-kv"><span class="insp-k">Reasoning</span></div>
+      ${inspBlock(p.reasoning_summary||'')}
+      <div class="insp-title" style="margin-top:6px">Evidence</div>
+      ${(p.evidence||[]).map(e=>`<div class="insp-kv"><span class="insp-k dim">${escHtml(e.source_type||'?')}</span><span class="insp-v">${escHtml(e.title||e.paper_id||'')}</span></div>`).join('')}
+      ${(p.boundary_declarations||[]).length ? `<div class="insp-title" style="margin-top:6px">Boundary Declarations</div>
+      ${p.boundary_declarations.map(b=>inspBlock(b,'insp-warn')).join('')}` : ''}
+    </div>`;
+  }
+
+  if (et === 'KSQ_APPROVED') {
+    html += `<div class="insp-section">
+      <div class="insp-title">Approval</div>
+      <div class="insp-kv"><span class="insp-k">Confidence</span><span class="insp-v">${p.confidence}</span></div>
+      <div class="insp-kv"><span class="insp-k">Partial</span><span class="insp-v">${p.partial||false}</span></div>
+      <div class="insp-kv"><span class="insp-k">Answer</span></div>
+      ${inspBlock(p.answer||'','insp-ok')}
+    </div>`;
+  }
+
+  if (et === 'KSQ_ROLLED_BACK') {
+    html += `<div class="insp-section">
+      <div class="insp-title">Rejection</div>
+      <div class="insp-kv"><span class="insp-k">Reason</span></div>
+      ${inspBlock(p.rejection_reason||'(none)','insp-fail')}
+      <div class="insp-kv" style="margin-top:6px"><span class="insp-k">Harness</span><span class="insp-v">${escHtml(p.harness_level||'none')}</span></div>
+      <div class="insp-title" style="margin-top:6px">Harness Text</div>
+      ${inspBlock(p.harness||'(none)','insp-warn')}
+    </div>`;
+  }
+
+  if (et === 'GRAPH_CORRECTED') {
+    html += `<div class="insp-section">
+      <div class="insp-title">Graph Operations</div>
+      ${(p.graph_ops||[]).map(op=>`<div class="insp-kv">
+        <span class="insp-k">${escHtml(op.op)}</span>
+        <span class="insp-v">${escHtml(op.ksq_id)}${op.question?' → "'+escHtml(op.question.slice(0,80))+'"':''}${op.blocked_by?' deps=['+escHtml((op.blocked_by||[]).join(','))+']':''}</span>
+      </div>`).join('')}
+    </div>`;
+  }
+
+  if (et === 'PATH_HARNESS_TRIGGERED') {
+    html += `<div class="insp-section">
+      <div class="insp-title">Trigger Reason</div>
+      <div class="insp-block insp-warn">${escHtml(p.trigger_reason||'')}</div>
+    </div>`;
+  }
+
+  if (et === 'TRAJECTORY_DONE') {
+    html += `<div class="insp-section">
+      <div class="insp-title">Final Answer</div>
+      ${inspBlock(p.final_answer||'','insp-ok')}
+      <div class="insp-kv" style="margin-top:6px"><span class="insp-k">Iterations</span><span class="insp-v">${p.total_iterations}</span></div>
+    </div>`;
+  }
+
+  return html;
+}
+
+function renderLLMStartInspector(d) {
+  const msgSum = d.messages_summary || [];
+  const msgRows = msgSum.map(m => {
+    const tc = m.tool_calls ? ` [${m.tool_calls.join(',')}]` : '';
+    const tid = m.tool_call_id ? ` id=${m.tool_call_id.slice(0,12)}` : '';
+    return `<div class="insp-kv"><span class="insp-k dim" style="min-width:62px">${escHtml(m.role)}</span><span class="insp-v dim">${m.len} chars${escHtml(tc)}${escHtml(tid)}</span></div>`;
+  }).join('');
+
+  return `<div class="insp-section">
+    <div class="insp-title">LLM Call</div>
+    <div class="insp-kv"><span class="insp-k">Agent</span><span class="insp-v">${escHtml(d.agent||'?')}</span></div>
+    <div class="insp-kv"><span class="insp-k">Model</span><span class="insp-v"><span class="tag-model">${escHtml(d.model||'?')}</span></span></div>
+    <div class="insp-kv"><span class="insp-k">Temp</span><span class="insp-v">${d.temperature??'?'}</span></div>
+    <div class="insp-kv"><span class="insp-k">MaxTok</span><span class="insp-v">${d.max_tokens??'?'}</span></div>
+    <div class="insp-kv"><span class="insp-k">Msgs</span><span class="insp-v">${d.message_count??'?'}</span></div>
+    ${d.tool_names?.length ? `<div class="insp-kv"><span class="insp-k">Tools</span><span class="insp-v">${d.tool_names.map(t=>`<span class="tag-tool">${escHtml(t)}</span>`).join('')}</span></div>` : ''}
+  </div>
+  ${msgSum.length ? `<div class="insp-section">
+    <div class="insp-title">Message Chain (${msgSum.length})</div>
+    ${msgRows}
+  </div>` : ''}
+  ${d.system_msg ? `<div class="insp-section">
+    <div class="insp-title">System Prompt</div>
+    <div class="insp-block dim" style="max-height:220px;overflow-y:auto">${escHtml(d.system_msg)}</div>
+  </div>` : ''}
+  ${d.last_user_msg ? `<div class="insp-section">
+    <div class="insp-title">Last User Message</div>
+    <div class="insp-block" style="max-height:360px;overflow-y:auto">${escHtml(d.last_user_msg)}</div>
+  </div>` : ''}`;
+}
+
+function renderLLMDoneInspector(d) {
+  const tc = d.tool_calls || [];
+  return `<div class="insp-section">
+    <div class="insp-title">LLM Response</div>
+    <div class="insp-kv"><span class="insp-k">Agent</span><span class="insp-v">${escHtml(d.agent||'?')}</span></div>
+    <div class="insp-kv"><span class="insp-k">Finish</span><span class="insp-v ${d.finish_reason==='error'?'insp-fail':''}">${escHtml(d.finish_reason||'?')}</span></div>
+    ${d.error ? `<div class="insp-kv"><span class="insp-k">Error</span><span class="insp-v insp-fail">${escHtml(d.error)}</span></div>` : ''}
+  </div>
+  ${tc.length ? `<div class="insp-section">
+    <div class="insp-title">Tool Calls (${tc.length})</div>
+    ${tc.map(c=>`<div style="margin-bottom:8px">
+      <div class="insp-kv"><span class="insp-k">Name</span><span class="insp-v"><span class="tag-tool">${escHtml(c.name)}</span></span></div>
+      <div class="insp-block dim" style="max-height:200px;overflow-y:auto">${escHtml(c.args_full||c.args_preview||'')}</div>
+    </div>`).join('')}
+  </div>` : ''}
+  ${(d.content_full||d.content_preview) ? `<div class="insp-section">
+    <div class="insp-title">Response Content</div>
+    <div class="insp-block" style="max-height:400px;overflow-y:auto">${escHtml(d.content_full||d.content_preview||'')}</div>
+  </div>` : ''}`;
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   Filter chips
+───────────────────────────────────────────────────────────────────── */
+function isFilterActive(type) {
+  return !state.hiddenTypes.has(type);
+}
+
+function toggleFilter(chip) {
+  const t = chip.dataset.type;
+  if (state.hiddenTypes.has(t)) {
+    state.hiddenTypes.delete(t);
+    chip.classList.add('active');
+  } else {
+    state.hiddenTypes.add(t);
+    chip.classList.remove('active');
+  }
+  rebuildTimeline();
+}
+
+function rebuildTimeline() {
+  const tl = document.getElementById('timeline');
+  tl.innerHTML = '';
+  const showLLM = document.getElementById('show-llm').checked;
+  state.events.forEach(entry => {
+    const tc = entry.typeClass;
+    const isLLM = tc.startsWith('llm_call');
+    if (isLLM && !showLLM) return;
+    if (isLLM && !isFilterActive('LLM')) return;
+    if (!isLLM && !isFilterActive(tc)) return;
+    const elem = buildTimelineElem(entry);
+    entry.elem = elem;
+    tl.appendChild(elem);
+  });
+}
+
+document.getElementById('show-llm').onchange = () => rebuildTimeline();
+
+/* ─────────────────────────────────────────────────────────────────────
+   API calls
+───────────────────────────────────────────────────────────────────── */
+async function apiRun() {
+  const paper = document.getElementById('paper-sel').value;
+  const query = document.getElementById('query-input').value.trim();
+  const qid   = document.getElementById('qid-input').value.trim();
+  if (!query) { alert('Please enter a query.'); return; }
+
+  const body = {
+    query,
+    seed_paper_ids: paper ? [paper] : [],
+    query_id: qid || undefined,
+    new_run: true,   // always start a fresh isolated run; old runs are preserved
+  };
+  const r = await fetch('/api/run', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (j.error) { alert('Error: ' + j.error); return; }
+  // Show the actual query_id assigned (may differ from what was typed, e.g. _r2, _r3)
+  if (j.query_id) document.getElementById('qid-input').value = j.query_id;
+}
+
+async function apiPause() {
+  await fetch('/api/pause', { method: 'POST' });
+}
+
+async function apiResume() {
+  await fetch('/api/resume', { method: 'POST' });
+}
+
+async function apiStop() {
+  if (!confirm('Stop the current run?')) return;
+  await fetch('/api/stop', { method: 'POST' });
+  state.running = false;
+  updateRunButtons();
+}
+
+async function apiInject() {
+  const inp = document.getElementById('inject-input');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  await fetch('/api/inject', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({message: msg}) });
+  inp.value = '';
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   UI helpers
+───────────────────────────────────────────────────────────────────── */
+function updateRunButtons() {
+  const r = state.running, p = state.paused;
+  document.getElementById('btn-start').disabled  = r;
+  document.getElementById('btn-pause').disabled  = !r || p;
+  document.getElementById('btn-resume').disabled = !r || !p;
+  document.getElementById('btn-stop').disabled   = !r;
+}
+
+function updateStats() {
+  const s = state.stats;
+  document.getElementById('stat-iter').textContent   = s.iter;
+  document.getElementById('stat-events').textContent = s.events;
+  document.getElementById('stat-llm').textContent    = s.llm;
+  document.getElementById('s-iter').textContent      = s.iter;
+  document.getElementById('s-events').textContent    = s.events;
+  document.getElementById('s-llm').textContent       = s.llm;
+  document.getElementById('s-ksq').textContent       = Object.values(state.ksqs).filter(k=>k.status!=='deleted').length;
+
+  if (state.runStartedAt) {
+    const secs = Math.floor((Date.now() - state.runStartedAt) / 1000);
+    document.getElementById('stat-time').textContent = `${Math.floor(secs/60)}m ${secs%60}s`;
+  }
+}
+
+function clearTimeline() {
+  state.events = [];
+  state.selectedEventId = null;
+  document.getElementById('timeline').innerHTML = '';
+  document.getElementById('inspector-body').innerHTML = '';
+}
+
+async function loadPapers() {
+  const r = await fetch('/api/papers');
+  const j = await r.json();
+  const sel = document.getElementById('paper-sel');
+  sel.innerHTML = '<option value="">— no seed paper —</option>';
+  (j.papers || []).forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.paper_id || p.id;
+    opt.textContent = `${p.title} (${p.total_units || '?'} units)`;
+    sel.appendChild(opt);
+  });
+}
+
+async function onPaperChange() {
+  const paper = document.getElementById('paper-sel').value;
+
+  // Auto-generate query_id if blank
+  if (paper && !document.getElementById('qid-input').value) {
+    document.getElementById('qid-input').value = 'debug_' + paper.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 20);
+  }
+
+  // Load preset queries from ResearchShrimp\e2e_passed_questions_20260411_203743.json a test file
+  const picker = document.getElementById('query-picker');
+  const wrap   = document.getElementById('query-picker-wrap');
+  picker.innerHTML = '<option value="">— pick a query —</option>';
+  wrap.style.display = 'none';
+
+  if (!paper) return;
+  try {
+    const r = await fetch('/api/queries?paper_id=' + encodeURIComponent(paper));
+    const j = await r.json();
+    const queries = j.queries || [];
+    if (queries.length === 0) return;
+    queries.forEach(q => {
+      const opt = document.createElement('option');
+      opt.value = JSON.stringify(q);
+      const score = q.score != null ? ` ★${q.score.toFixed(2)}` : '';
+      opt.textContent = `[${q.query_id}]${score} ${q.question.slice(0, 75)}${q.question.length > 75 ? '…' : ''}`;
+      picker.appendChild(opt);
+    });
+    wrap.style.display = 'block';
+  } catch (e) { /* no sft data, silently ignore */ }
+}
+
+function onQueryPick() {
+  const picker = document.getElementById('query-picker');
+  if (!picker.value) return;
+  try {
+    const q = JSON.parse(picker.value);
+    document.getElementById('query-input').value = q.question;
+    document.getElementById('qid-input').value   = q.query_id;
+  } catch (e) {}
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   Export Static HTML
+───────────────────────────────────────────────────────────────────── */
+async function exportAsStaticHTML() {
+  if (!state.events.length) {
+    alert('No events to export. Run a query first or load a session via 📂 Load.');
+    return;
+  }
+
+  // Collect serialisable snapshot (strip DOM elem refs)
+  const exportData = {
+    query_id:    (document.getElementById('s-query-id').textContent || '').replace('query_id: ', ''),
+    exported_at: new Date().toISOString(),
+    stats:       { ...state.stats },
+    ksqs:        JSON.parse(JSON.stringify(state.ksqs)),
+    events:      state.events.map(e => ({
+      typeClass:  e.typeClass,
+      subtype:    e.subtype,
+      ts:         e.ts,
+      raw:        e.raw,
+      summary:    e.summary,
+      extraClass: e.extraClass || '',
+    })),
+  };
+
+  // Fetch the clean (un-rendered) template from the live server
+  let template;
+  try {
+    const resp = await fetch('/');
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    template = await resp.text();
+  } catch (err) {
+    alert('Failed to fetch page template: ' + err);
+    return;
+  }
+
+  // Inject static-mode bootstrap script right before </head>
+  const dataJson = JSON.stringify(exportData);
+  const staticScript =
+    '\n<script id="__static_export__">\n' +
+    'window.__STATIC_MODE__ = true;\n' +
+    'window.__EXPORT_DATA__ = ' + dataJson + ';\n' +
+    '<\/script>';
+  const exportedHTML = template.replace('</head>', staticScript + '\n</head>');
+
+  // Trigger download
+  const safeId   = (exportData.query_id || 'export').replace(/[^a-zA-Z0-9_\-]/g, '_');
+  const filename = `research_${safeId}_${exportData.exported_at.slice(0, 10)}.html`;
+  const blob = new Blob([exportedHTML], { type: 'text/html' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   Load Static Export Data  (called instead of connect() in static mode)
+───────────────────────────────────────────────────────────────────── */
+function loadStaticData(data) {
+  // Restore state from snapshot
+  state.ksqs  = data.ksqs  || {};
+  state.stats = data.stats || state.stats;
+
+  // Update sidebar query ID and stats counters
+  const qidEl = document.getElementById('s-query-id');
+  if (qidEl && data.query_id) qidEl.textContent = 'query_id: ' + data.query_id;
+  updateStats();
+
+  // Render KSQ dependency graph from snapshot
+  renderKSQGraph();
+
+  // Connection badge → STATIC
+  const badge = document.getElementById('conn-badge');
+  badge.className = 'conn-badge conn-static';
+  badge.textContent = '📄 STATIC';
+
+  // Replay all events into the timeline without auto-scrolling
+  const autoScrollEl = document.getElementById('auto-scroll');
+  const prevAutoScroll = autoScrollEl.checked;
+  autoScrollEl.checked = false;
+  for (const e of (data.events || [])) {
+    addTimelineEntry(e.typeClass, e.subtype, e.ts, e.raw, e.summary, e.extraClass || '');
+  }
+  autoScrollEl.checked = prevAutoScroll;
+
+  // Hide all live-only controls (Start/Pause/Resume/Stop/Export/Inject/RunConfig)
+  document.querySelectorAll('.live-only').forEach(el => el.style.display = 'none');
+
+  // Transient "static export" banner (auto-dismiss after 4 s)
+  const banner = document.createElement('div');
+  banner.style.cssText =
+    'position:fixed;bottom:52px;right:16px;background:#1e0f3a;' +
+    'border:1px solid #bc8cff;color:#bc8cff;padding:6px 14px;' +
+    'border-radius:6px;font-size:11px;z-index:9999;pointer-events:none;';
+  banner.textContent = '📄 Static export — ' + (data.exported_at || '').slice(0, 10);
+  document.body.appendChild(banner);
+  setTimeout(() => banner.remove(), 4000);
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   Copy Trajectory
+───────────────────────────────────────────────────────────────────── */
+function copyTrajectory() {
+  const lines = [];
+  const queryId = document.getElementById('s-query-id').textContent || '';
+
+  lines.push('=== ResearchShrimp Research Trajectory ===');
+  if (queryId) lines.push(queryId);
+  lines.push('Exported: ' + new Date().toISOString());
+  lines.push('');
+
+  // Stats
+  const s = state.stats;
+  lines.push(`Stats: ${s.events} events | ${s.llm} LLM calls | ${s.ksq} KSQs | ${s.iter} iterations`);
+  lines.push('');
+
+  // KSQ summary table
+  const allKsqsForCopy = Object.values(state.ksqs);
+  const copyLevels = computeKSQLevels(allKsqsForCopy);
+  const ksqs = [...allKsqsForCopy].sort((a, b) => {
+    const la = copyLevels[a.id] || 0, lb = copyLevels[b.id] || 0;
+    if (la !== lb) return la - lb;
+    return a.id.localeCompare(b.id);
+  });
+  if (ksqs.length > 0) {
+    lines.push('--- KSQ Summary ---');
+    ksqs.forEach(k => {
+      const att  = k.attempts > 0 ? ` (${k.attempts} attempts)` : '';
+      const hl   = k.harness_level ? ` [harness=${k.harness_level}]` : '';
+      const deps = (k.blocked_by || []).length ? `  deps=[${k.blocked_by.join(', ')}]` : '';
+      lines.push(`[${k.id}] ${k.status}${att}${hl}${deps}`);
+      lines.push(`  Q: ${k.question || '(none)'}`);
+    });
+    lines.push('');
+  }
+
+  // Collect KSQ answers from events
+  const answers = {};
+  state.events.forEach(e => {
+    const d = e.raw || {};
+    if (d.event_type === 'KSQ_APPROVED' && d.ksq_id) {
+      const p = d.payload || {};
+      if (p.answer) answers[d.ksq_id] = { answer: p.answer, confidence: p.confidence, partial: p.partial };
+    }
+  });
+  if (Object.keys(answers).length > 0) {
+    lines.push('--- KSQ Answers ---');
+    ksqs.forEach(k => {
+      const a = answers[k.id];
+      if (!a) return;
+      lines.push(`[${k.id}] conf=${a.confidence}${a.partial ? ' (partial)' : ''}`);
+      lines.push(`  Q: ${k.question || '(none)'}`);
+      lines.push(`  A: ${a.answer}`);
+      lines.push('');
+    });
+  }
+
+  // Final answer (from run_done or TRAJECTORY_DONE)
+  let finalAnswer = '';
+  for (let i = state.events.length - 1; i >= 0; i--) {
+    const e = state.events[i];
+    const d = e.raw || {};
+    if (e.typeClass === 'run_done' && d.final_answer) { finalAnswer = d.final_answer; break; }
+    if (d.event_type === 'TRAJECTORY_DONE' && d.payload?.final_answer) { finalAnswer = d.payload.final_answer; break; }
+  }
+  if (finalAnswer) {
+    lines.push('--- Final Answer ---');
+    lines.push(finalAnswer);
+    lines.push('');
+  }
+
+  // Event log (skip raw LLM call/done to keep it readable)
+  const skip = new Set(['llm_call_start', 'llm_call_done']);
+  const logEvents = state.events.filter(e => !skip.has(e.typeClass));
+  if (logEvents.length > 0) {
+    lines.push('--- Event Log ---');
+    logEvents.forEach(e => {
+      const ts = formatTime(e.ts);
+      lines.push(`[${ts}] ${e.subtype}: ${e.summary}`);
+      // Add rejection reason inline for rolled-back KSQs
+      const d = e.raw || {};
+      if (d.event_type === 'KSQ_ROLLED_BACK' && d.payload?.rejection_reason) {
+        lines.push(`  Rejection: ${d.payload.rejection_reason.slice(0, 300)}`);
+      }
+    });
+    lines.push('');
+  }
+
+  const text = lines.join('\n');
+
+  const doFallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('✓ Trajectory copied!'); }
+    catch { showToast('⚠ Copy failed — check console'); console.log(text); }
+    document.body.removeChild(ta);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast('✓ Trajectory copied!')).catch(doFallback);
+  } else {
+    doFallback();
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   Utility
+───────────────────────────────────────────────────────────────────── */
+function now() { return new Date().toISOString(); }
+
+function formatTime(ts) {
+  try { return new Date(ts).toISOString().slice(11, 23); } catch { return ts.slice(11, 23); }
+}
+
+function truncate(s, n) { return s.length > n ? s.slice(0, n) + '…' : s; }
+
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// Same escaping for SVG text content / attribute values
+const escSvg = escHtml;
+
+/* ─────────────────────────────────────────────────────────────────────
+   Inspector helpers
+───────────────────────────────────────────────────────────────────── */
+function inspBlock(text, cls = '') {
+  const id = 'ib_' + Math.random().toString(36).slice(2, 8);
+  return `<div class="insp-block-wrap"><div class="insp-block ${cls}" id="${id}">${escHtml(text)}</div><button class="insp-copy-btn" onclick="copyInspBlock('${id}')" title="Copy to clipboard">⎘</button></div>`;
+}
+function copyInspBlock(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent).then(() => showToast('Copied')).catch(() => {});
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   Session Loader
+───────────────────────────────────────────────────────────────────── */
+async function openSessionLoader() {
+  const overlay = document.getElementById('session-modal-overlay');
+  const listEl  = document.getElementById('session-list');
+  overlay.classList.add('open');
+  listEl.innerHTML = '<div id="session-modal-empty">Loading sessions…</div>';
+
+  try {
+    const r = await fetch('/api/sessions');
+    const j = await r.json();
+    const sessions = j.sessions || [];
+    if (sessions.length === 0) {
+      listEl.innerHTML = '<div id="session-modal-empty">No sessions found in .research/trajectories/</div>';
+      return;
+    }
+    listEl.innerHTML = '';
+    sessions.forEach(s => {
+      const item = document.createElement('div');
+      item.className = 'session-item';
+
+      // Format timestamp: "2026-04-15T00:54:25..." → "2026-04-15 00:54"
+      let tsDisplay = '';
+      if (s.last_ts) {
+        try { tsDisplay = s.last_ts.replace('T', ' ').slice(0, 16); } catch(_) {}
+      }
+
+      const goldBadge = s.has_gold
+        ? '<span class="session-item-gold">✓ gold</span>'
+        : '';
+
+      item.innerHTML = `
+        <div class="session-item-row1">
+          <span class="session-item-id">${escHtml(s.query_id)}</span>
+          <div class="session-item-actions">
+            ${goldBadge}
+            <button class="session-item-delete" data-qid="${escHtml(s.query_id)}" onclick="event.stopPropagation();deleteSession(this.dataset.qid,this)">🗑 Delete</button>
+          </div>
+        </div>
+        <div class="session-item-row2">
+          <span class="session-item-meta">${s.event_count} events</span>
+          <span class="session-item-meta">${s.ksq_count} KSQs</span>
+          <span class="session-item-ts">${escHtml(tsDisplay)}</span>
+        </div>`;
+      item.onclick = () => loadSession(s.query_id);
+      listEl.appendChild(item);
+    });
+  } catch (e) {
+    listEl.innerHTML = `<div id="session-modal-empty">Error: ${escHtml(String(e))}</div>`;
+  }
+}
+
+function closeSessionLoader() {
+  document.getElementById('session-modal-overlay').classList.remove('open');
+}
+
+async function deleteSession(queryId, btn) {
+  if (!confirm(`Permanently delete session "${queryId}"?\nThis removes all KSQ data, events, and gold trajectory.`)) return;
+  btn.disabled = true; btn.textContent = '…';
+  try {
+    const r = await fetch(`/api/sessions/${encodeURIComponent(queryId)}`, { method: 'DELETE' });
+    const j = await r.json();
+    if (j.success) {
+      btn.closest('.session-item').remove();
+      showToast(`Deleted: ${queryId}`);
+      // If session list is now empty, show the empty state
+      const listEl = document.getElementById('session-list');
+      if (listEl && !listEl.querySelector('.session-item')) {
+        listEl.innerHTML = '<div id="session-modal-empty">No sessions found in .research/trajectories/</div>';
+      }
+    } else {
+      btn.disabled = false; btn.textContent = '🗑 Delete';
+    }
+  } catch (e) {
+    btn.disabled = false; btn.textContent = '🗑 Delete';
+    alert('Delete failed: ' + e);
+  }
+}
+
+async function loadSession(queryId) {
+  closeSessionLoader();
+  clearTimeline();
+  state.ksqs = {};
+  renderKSQGraph();
+
+  addTimelineEntry('system', 'session_load', new Date().toISOString(), {},
+    `📂 Loading session: ${queryId}`, 'insp-warn');
+  document.getElementById('s-query-id').textContent = `query_id: ${queryId}`;
+
+  try {
+    const r = await fetch(`/api/sessions/${encodeURIComponent(queryId)}/events`);
+    const j = await r.json();
+    if (j.error) {
+      addTimelineEntry('run_error', 'session_load_error', new Date().toISOString(),
+        {error: j.error}, `❌ ${j.error}`, 'insp-fail');
+      return;
+    }
+    const events = j.events || [];
+    events.forEach(ev => {
+      // LLM sidecar events have a "type" field (llm_call_start / llm_call_done).
+      // Pipeline events from SQLite have an "event_type" field (KSQ_CREATED, etc.).
+      if (ev.type === 'llm_call_start' || ev.type === 'llm_call_done') {
+        handleMessage(ev);
+      } else {
+        handlePipelineEvent(ev);
+      }
+    });
+    addTimelineEntry('system', 'session_loaded', new Date().toISOString(), {},
+      `✅ Loaded ${events.length} events from "${queryId}"`, 'insp-ok');
+  } catch (e) {
+    addTimelineEntry('run_error', 'session_load_error', new Date().toISOString(),
+      {error: String(e)}, `❌ ${String(e)}`, 'insp-fail');
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   Tick (update elapsed time every second)
+───────────────────────────────────────────────────────────────────── */
+setInterval(() => { if (state.running) updateStats(); }, 1000);
+
+/* ─────────────────────────────────────────────────────────────────────
+   Init
+───────────────────────────────────────────────────────────────────── */
+updateRunButtons();
+if (window.__STATIC_MODE__) {
+  loadStaticData(window.__EXPORT_DATA__ || {});
+} else {
+  loadPapers();
+  connect();
+}
+
+// KSQ graph pan (drag) and zoom (mouse wheel)
+(function initGraphInteraction() {
+  const wrap = document.getElementById('ksq-svg-wrap');
+  const svgEl = document.getElementById('ksq-svg');
+  if (!wrap || !svgEl) return;
+
+  wrap.addEventListener('wheel', e => {
+    e.preventDefault();
+    graphZoom(e.deltaY < 0 ? 1.12 : 0.88);
+  }, { passive: false });
+
+  svgEl.addEventListener('mousedown', e => {
+    // Only drag on the SVG background, not on clickable KSQ nodes
+    if (e.target.closest('.ksq-g')) return;
+    e.preventDefault();
+    graphView.drag = true;
+    graphView.lx = e.clientX;
+    graphView.ly = e.clientY;
+  });
+  window.addEventListener('mousemove', e => {
+    if (!graphView.drag) return;
+    graphView.tx += e.clientX - graphView.lx;
+    graphView.ty += e.clientY - graphView.ly;
+    graphView.lx = e.clientX;
+    graphView.ly = e.clientY;
+    applyGraphTransform();
+  });
+  window.addEventListener('mouseup', () => { graphView.drag = false; });
+})();
+
+// Resizable panels
+(function initResizeHandles() {
+  const configs = [
+    { handle: 'rh-sidebar-timeline',  leftId: 'sidebar',        rightId: 'timeline-pane',  leftProp: 'width',      rightProp: null },
+    { handle: 'rh-timeline-ksq',      leftId: 'timeline-pane',  rightId: 'ksq-pane',       leftProp: null,         rightProp: 'flexBasis' },
+    { handle: 'rh-ksq-inspector',     leftId: 'ksq-pane',       rightId: 'inspector-pane', leftProp: 'flexBasis',  rightProp: null },
+  ];
+  configs.forEach(({ handle, leftId, rightId, leftProp, rightProp }) => {
+    const el   = document.getElementById(handle);
+    const lEl  = document.getElementById(leftId);
+    const rEl  = document.getElementById(rightId);
+    if (!el || !lEl || !rEl) return;
+    let startX, startLW, startRW;
+
+    el.addEventListener('mousedown', e => {
+      e.preventDefault();
+      startX  = e.clientX;
+      startLW = lEl.getBoundingClientRect().width;
+      startRW = rEl.getBoundingClientRect().width;
+      el.classList.add('rh-active');
+      document.body.style.cursor     = 'col-resize';
+      document.body.style.userSelect = 'none';
+    });
+    window.addEventListener('mousemove', e => {
+      if (!el.classList.contains('rh-active')) return;
+      const dx      = e.clientX - startX;
+      const newLeft = Math.max(160, startLW + dx);
+      const newRight= Math.max(200, startRW - dx);
+      if (leftProp)  lEl.style[leftProp]  = newLeft  + 'px';
+      if (rightProp) rEl.style[rightProp] = newRight + 'px';
+    });
+    window.addEventListener('mouseup', () => {
+      if (el.classList.contains('rh-active')) {
+        el.classList.remove('rh-active');
+        document.body.style.cursor     = '';
+        document.body.style.userSelect = '';
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

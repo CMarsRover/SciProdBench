@@ -1,0 +1,3063 @@
+{
+  "paper_id": "2023.05.09.539832v3.full",
+  "generated_at": "2026-04-07T07:19:01Z",
+  "sources": {
+    "hierarchy": "/Users/yangyajie/Desktop/DRA/ResearchFish/output/2023.05.09.539832v3.full/vlm/2023.05.09.539832v3.full_hierarchy.json",
+    "citation_graph": "/Users/yangyajie/Desktop/DRA/ResearchFish/output/2023.05.09.539832v3.full/vlm/2023.05.09.539832v3.full_citation_graph.json"
+  },
+  "statistics": {
+    "total_nodes": 61,
+    "total_relationships": 111,
+    "eu_nodes": 15,
+    "hierarchy_edges": 22,
+    "cited_papers": 45,
+    "alignment_edges": 29,
+    "dimensions": {
+      "experiment": 4,
+      "claim": 2,
+      "contrast": 2,
+      "mechanism": 1,
+      "evidence": 3,
+      "assumption": 1,
+      "boundary": 1,
+      "open": 1
+    }
+  },
+  "layers": {
+    "layer_0_foundation": [
+      "assumption_1",
+      "boundary_1"
+    ],
+    "layer_1_operation": [
+      "experiment_3",
+      "experiment_4",
+      "experiment_1",
+      "experiment_2"
+    ],
+    "layer_2_observation": [
+      "evidence_1",
+      "evidence_2",
+      "evidence_3"
+    ],
+    "layer_3_assertion": [
+      "claim_1",
+      "claim_2",
+      "mechanism_2"
+    ],
+    "layer_4_formalization": [],
+    "layer_5_contrast": [
+      "contrast_3",
+      "contrast_1"
+    ],
+    "isolated": [
+      "open_1"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "paper:2023.05.09.539832v3.full",
+      "labels": [
+        "Paper"
+      ],
+      "properties": {
+        "paper_id": "2023.05.09.539832v3.full",
+        "title": "Confidence-based Prediction of Antibiotic Resistance at the Patient Level",
+        "abstract": "Rapid and accurate diagnostics of bacterial infections are necessary for efficient treatment of antibiotic-resistant pathogens. Cultivation-based methods, such as antibiotic susceptibility testing (AST), are limited by bacterial growth rates and seldom yield results before treatment needs to start, increasing patient risk and contributing to antibiotic overprescription. Here, we present a deep-learning method that leverages patient data and available AST results to predict antibiotic susceptibilities that have not yet been measured. After training on three million AST results from 30 European countries, the method achieved an average accuracy of    across bacterial species and antibiotics. It predicted susceptibility with an average major error rate below    for quinolones, cephalosporins, and carbapenems, and below    and    for aminoglycosides and penicillins, respectively. Furthermore, the model predicted resistance with an average very major rate below    for cephalosporins, carbapenems, and aminoglycosides, but with higher very major error rates for penicillins and quinolones. We combined the method with conformal prediction and demonstrated accurate estimation of the predictive uncertainty at the patient level. Our results suggest that AI-based decision support may offer new means to meet the growing burden of antibiotic resistance.",
+        "year": null,
+        "venue": null
+      }
+    },
+    {
+      "id": "experiment:2023.05.09.539832v3.full:experiment_3",
+      "labels": [
+        "EpistemicUnit",
+        "Experiment"
+      ],
+      "properties": {
+        "paper_id": "2023.05.09.539832v3.full",
+        "local_id": "experiment_3",
+        "dimension": "experiment",
+        "text": "The input to the model is a set of words containing the available diagnostic information (results of antibiotic susceptibility testing; AST) and patient data. The model uses two transformers, which summarize the patient and AST information in two sentence-specific classification (CLS) vectors.",
+        "source_section": "RESULTS",
+        "source_sent_ids": [
+          "sub::RESULTS::1::chunk_0::sent_2",
+          "sub::RESULTS::1::chunk_0::sent_4"
+        ],
+        "trigger_phrase": "The input to the model is",
+        "citations": [],
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "experiment:2023.05.09.539832v3.full:experiment_4",
+      "labels": [
+        "EpistemicUnit",
+        "Experiment"
+      ],
+      "properties": {
+        "paper_id": "2023.05.09.539832v3.full",
+        "local_id": "experiment_4",
+        "dimension": "experiment",
+        "text": "Uncertainty is estimated using inductive conformal prediction, conditioned on the susceptibility; hence, controlling the false-positive (major error) and false-negative (very major error) rates for each antibiotic.",
+        "source_section": "RESULTS",
+        "source_sent_ids": [
+          "sub::RESULTS::1::chunk_0::sent_6"
+        ],
+        "trigger_phrase": "uncertainty is estimated using",
+        "citations": [
+          34,
+          35
+        ],
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "claim:2023.05.09.539832v3.full:claim_1",
+      "labels": [
+        "EpistemicUnit",
+        "Claim"
+      ],
+      "properties": {
+        "paper_id": "2023.05.09.539832v3.full",
+        "local_id": "claim_1",
+        "dimension": "claim",
+        "text": "We present a deep-learning method that leverages patient data and available AST results to predict antibiotic susceptibilities that have not yet been measured.",
+        "source_section": "ABSTRACT",
+        "source_sent_ids": [
+          "sec::ABSTRACT::chunk_0::sent_3"
+        ],
+        "trigger_phrase": "we present",
+        "citations": [],
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "claim:2023.05.09.539832v3.full:claim_2",
+      "labels": [
+        "EpistemicUnit",
+        "Claim"
+      ],
+      "properties": {
+        "paper_id": "2023.05.09.539832v3.full",
+        "local_id": "claim_2",
+        "dimension": "claim",
+        "text": "We demonstrate that predictions can be made within predefined confidence levels for most bacterial species and antibiotics, which allows control of both the major and very major error rates.",
+        "source_section": "INTRODUCTION",
+        "source_sent_ids": [
+          "sec::INTRODUCTION::chunk_1::sent_11"
+        ],
+        "trigger_phrase": "we demonstrate",
+        "citations": [],
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "experiment:2023.05.09.539832v3.full:experiment_1",
+      "labels": [
+        "EpistemicUnit",
+        "Experiment"
+      ],
+      "properties": {
+        "paper_id": "2023.05.09.539832v3.full",
+        "local_id": "experiment_1",
+        "dimension": "experiment",
+        "text": "To assess how well the model predicts the susceptibility of antibiotics not included as inputs, we used 70% of the bacterial isolates for 5-fold cross-validation and model training.",
+        "source_section": "RESULTS",
+        "source_sent_ids": [
+          "sub::RESULTS::1::chunk_1::sent_4"
+        ],
+        "trigger_phrase": "we used",
+        "citations": [],
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "experiment:2023.05.09.539832v3.full:experiment_2",
+      "labels": [
+        "EpistemicUnit",
+        "Experiment"
+      ],
+      "properties": {
+        "paper_id": "2023.05.09.539832v3.full",
+        "local_id": "experiment_2",
+        "dimension": "experiment",
+        "text": "The susceptibility of the remaining tested antibiotics was assumed to be unknown and, therefore, masked from the input data to evaluate performance.",
+        "source_section": "RESULTS",
+        "source_sent_ids": [
+          "sub::RESULTS::1::chunk_1::sent_7"
+        ],
+        "trigger_phrase": "masked from the input",
+        "citations": [],
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "contrast:2023.05.09.539832v3.full:contrast_3",
+      "labels": [
+        "EpistemicUnit",
+        "Contrast"
+      ],
+      "properties": {
+        "paper_id": "2023.05.09.539832v3.full",
+        "local_id": "contrast_3",
+        "dimension": "contrast",
+        "text": "Resistance genes encoding various defense mechanisms are often co-localized on mobile genetic elements, such as plasmids and transposons, leading to simultaneous transfer between bacterial cells and strong correlations in susceptibility.",
+        "source_section": "INTRODUCTION",
+        "source_sent_ids": [
+          "sec::INTRODUCTION::chunk_0::sent_11",
+          "sec::INTRODUCTION::chunk_0::sent_12"
+        ],
+        "trigger_phrase": "leading to",
+        "citations": [
+          11,
+          12
+        ],
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "mechanism:2023.05.09.539832v3.full:mechanism_2",
+      "labels": [
+        "EpistemicUnit",
+        "Mechanism"
+      ],
+      "properties": {
+        "paper_id": "2023.05.09.539832v3.full",
+        "local_id": "mechanism_2",
+        "dimension": "mechanism",
+        "text": "Resistance to beta-lactam antibiotics is typically caused by enzymes that hydrolyze the antibiotics, whereas resistance to cephalosporins is dependent on genetic events such as mutations in chromosomal genes.",
+        "source_section": "DISCUSSION",
+        "source_sent_ids": [
+          "sub::DISCUSSION::5::chunk_1::sent_4",
+          "sub::DISCUSSION::5::chunk_1::sent_6"
+        ],
+        "trigger_phrase": "caused by",
+        "citations": [
+          41
+        ],
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "evidence:2023.05.09.539832v3.full:evidence_1",
+      "labels": [
+        "EpistemicUnit",
+        "Evidence"
+      ],
+      "properties": {
+        "paper_id": "2023.05.09.539832v3.full",
+        "local_id": "evidence_1",
+        "dimension": "evidence",
+        "text": "When the number of AST results used as input to the model increased from four to eight antibiotics, significant reductions were seen in the ME rate for penicillins (AMX and AMP dropped from 34% and 22% to 3% and 7%).",
+        "source_section": "RESULTS",
+        "source_sent_ids": [
+          "sub::RESULTS::2::chunk_0::sent_5"
+        ],
+        "trigger_phrase": "AMX and AMP dropped from 34% and 22% to 3% and 7%",
+        "citations": [],
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "evidence:2023.05.09.539832v3.full:evidence_2",
+      "labels": [
+        "EpistemicUnit",
+        "Evidence"
+      ],
+      "properties": {
+        "paper_id": "2023.05.09.539832v3.full",
+        "local_id": "evidence_2",
+        "dimension": "evidence",
+        "text": "At a confidence level of 90%, the observed ME rates were, on average, 10.1%, 9.9%, and 9.9% for E. coli, K. pneumoniae, and P. aeruginosa, respectively.",
+        "source_section": "RESULTS",
+        "source_sent_ids": [
+          "sub::RESULTS::3::chunk_0::sent_2"
+        ],
+        "trigger_phrase": "observed",
+        "citations": [],
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "assumption:2023.05.09.539832v3.full:assumption_1",
+      "labels": [
+        "EpistemicUnit",
+        "Assumption"
+      ],
+      "properties": {
+        "paper_id": "2023.05.09.539832v3.full",
+        "local_id": "assumption_1",
+        "dimension": "assumption",
+        "text": "The AST results are assumed to be incomplete, where only a subset of the possible tests has available results.",
+        "source_section": "RESULTS",
+        "source_sent_ids": [
+          "sub::RESULTS::1::chunk_0::sent_3"
+        ],
+        "trigger_phrase": "assumed to be",
+        "citations": [],
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "boundary:2023.05.09.539832v3.full:boundary_1",
+      "labels": [
+        "EpistemicUnit",
+        "Boundary"
+      ],
+      "properties": {
+        "paper_id": "2023.05.09.539832v3.full",
+        "local_id": "boundary_1",
+        "dimension": "boundary",
+        "text": "The method is restricted to bacterial species and antibiotic combinations covered in the training data from the TESSy system.",
+        "source_section": "DISCUSSION",
+        "source_sent_ids": [
+          "sub::DISCUSSION::5::chunk_0::sent_6"
+        ],
+        "trigger_phrase": "restricted to",
+        "citations": [],
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "contrast:2023.05.09.539832v3.full:contrast_1",
+      "labels": [
+        "EpistemicUnit",
+        "Contrast"
+      ],
+      "properties": {
+        "paper_id": "2023.05.09.539832v3.full",
+        "local_id": "contrast_1",
+        "dimension": "contrast",
+        "text": "In contrast to methods for image-based multimodal data, methods for non-image categorical data prevalent in infectious disease diagnosis have received less attention.",
+        "source_section": "INTRODUCTION",
+        "source_sent_ids": [
+          "sec::INTRODUCTION::chunk_1::sent_2"
+        ],
+        "trigger_phrase": "In contrast",
+        "citations": [
+          21
+        ],
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "evidence:2023.05.09.539832v3.full:evidence_3",
+      "labels": [
+        "EpistemicUnit",
+        "Evidence"
+      ],
+      "properties": {
+        "paper_id": "2023.05.09.539832v3.full",
+        "local_id": "evidence_3",
+        "dimension": "evidence",
+        "text": "The VMEs for the three bacterial species were significantly smaller when the original model was compared to the model without patient data and to the naive classifier.",
+        "source_section": "DISCUSSION",
+        "source_sent_ids": [
+          "sub::DISCUSSION::5::chunk_4::sent_3"
+        ],
+        "trigger_phrase": "compared to",
+        "citations": [],
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "open:2023.05.09.539832v3.full:open_1",
+      "labels": [
+        "EpistemicUnit",
+        "OpenQuestion"
+      ],
+      "properties": {
+        "paper_id": "2023.05.09.539832v3.full",
+        "local_id": "open_1",
+        "dimension": "open",
+        "text": "Results from additional diagnostic assays, such as targeted molecular tests and genomic data, could further improve performance but were not included in this model.",
+        "source_section": "DISCUSSION",
+        "source_sent_ids": [
+          "sub::DISCUSSION::5::chunk_1::sent_11"
+        ],
+        "trigger_phrase": "could further improve",
+        "citations": [],
+        "confidence": 0.0
+      }
+    },
+    {
+      "id": "paper:ref_1",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_1",
+        "ref_num": 1,
+        "title": "Global action plan on antimicrobial resistance",
+        "doi": null,
+        "year": 2015,
+        "venue": null,
+        "raw_citation": "1. World Health Organization. 2015. Global action plan on antimicrobial resistance.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_2",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_2",
+        "ref_num": 2,
+        "title": "Global burden of bacterial antimicrobial resistance in 2019: a systematic analysis",
+        "doi": "10.21203/rs.3.rs-4457885/v1",
+        "year": 2022,
+        "venue": "The Lancet",
+        "raw_citation": "2. Murray CJ, Ikuta KS, Sharara F, Swetschinski L, Aguilar GR, Gray A, Han C, Bisignano C, Rao P, Wool E, others. 2022. Global burden of bacterial antimicrobial resistance in 2019: a systematic analysis. The Lancet 399:629-655.",
+        "abstract": "Abstract Background The burden of endocarditis has sharply increased and antimicrobial resistance (AMR) poses an urgent threat to human health worldwide. There are currently no detailed data about the burden of bacterial AMR in endocarditis. This study aimed to comprehensively investigate the AMR bu"
+      }
+    },
+    {
+      "id": "paper:ref_3",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_3",
+        "ref_num": 3,
+        "title": "Tackling drug-resistant infections globally: final report and recommendations",
+        "doi": null,
+        "year": 2016,
+        "venue": "Government of the United Kingdom",
+        "raw_citation": "3. O'Neill J. 2016. Tackling drug-resistant infections globally: final report and recommendations. Government of the United Kingdom.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_4",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_4",
+        "ref_num": 4,
+        "title": "Antimicrobial Susceptibility",
+        "doi": null,
+        "year": 2020,
+        "venue": null,
+        "raw_citation": "4. Mercer DK, Torres MDT, Duay SS, Lovie E, Simpson L, von Köckritz-Blickwede M, de la Fuente-Nunez C, O'Neil DA, Angeles-Boza AM. 2020. Antimicrobial Susceptibility",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_5",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_5",
+        "ref_num": 5,
+        "title": "Testing of Antimicrobial Peptides to Better Predict Efficacy",
+        "doi": null,
+        "year": 2020,
+        "venue": "Frontiers in Cellular and Infection Microbiology",
+        "raw_citation": "Testing of Antimicrobial Peptides to Better Predict Efficacy. Frontiers in Cellular and Infection Microbiology 10:326.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_6",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_6",
+        "ref_num": 5,
+        "title": "Antimicrobial susceptibility testing: general principles and contemporary practices",
+        "doi": null,
+        "year": 1998,
+        "venue": "Clinical Infectious Diseases",
+        "raw_citation": "5. Jorgensen JH, Ferraro MJ. 1998. Antimicrobial susceptibility testing: general principles and contemporary practices. Clin Infect Dis 26:973-980.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_7",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_7",
+        "ref_num": 6,
+        "title": "The negative impact of antibiotic resistance",
+        "doi": null,
+        "year": 2016,
+        "venue": "Clinical Microbiology and Infection",
+        "raw_citation": "6. Friedman ND, Temkin E, Carmeli Y. 2016. The negative impact of antibiotic resistance. Clin Microbiol Infect 22:416-422.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_8",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_8",
+        "ref_num": 7,
+        "title": "Systematic review of the impact of appropriate versus inappropriate initial antibiotic therapy on outcomes of patients with severe bacterial infections",
+        "doi": null,
+        "year": 2020,
+        "venue": "International Journal of Antimicrobial Agents",
+        "raw_citation": "7. Bassetti M, Rello J, Blasi F, Goossens H, Sotgiu G, Tavoschi L, Zasowski EJ, Arber MR, McCool R, Patterson JV, others. 2020. Systematic review of the impact of appropriate versus inappropriate initial antibiotic therapy on outcomes of patients with severe bacterial infections. International journ",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_9",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_9",
+        "ref_num": 8,
+        "title": "Association between inappropriate empirical antimicrobial therapy and hospital length of stay in Gram-negative bloodstream infections: stratification by prognosis",
+        "doi": null,
+        "year": 2016,
+        "venue": "Journal of Antimicrobial Chemotherapy",
+        "raw_citation": "8. Battle SE, Bookstaver PB, Justo JA, Kohn J, Albrecht H, Al-Hasan MN. 2016. Association between inappropriate empirical antimicrobial therapy and hospital length of stay in Gram-negative bloodstream infections: stratification by prognosis. Journal of Antimicrobial Chemotherapy 72:299–304.",
+        "abstract": "ABSTRACT The bloodstream infection mortality risk score (BSIMRS) predicts the outcome of patients with Gram-negative bloodstream infections (BSI) with high discrimination. This retrospective cohort study examined the impact of inappropriate antimicrobial therapy on mortality in adult patients with G"
+      }
+    },
+    {
+      "id": "paper:ref_10",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_10",
+        "ref_num": 9,
+        "title": "Initiation of inappropriate antimicrobial therapy results in a fivefold reduction of survival in human septic shock",
+        "doi": null,
+        "year": 2009,
+        "venue": "Chest",
+        "raw_citation": "9. Kumar A, Ellis P, Arabi Y, Roberts D, Light B, Parrillo JE, Dodek P, Wood G, Kumar A, Simon D, others. 2009. Initiation of inappropriate antimicrobial therapy results in a fivefold reduction of survival in human septic shock. Chest 136:1237-1248.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_11",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_11",
+        "ref_num": 10,
+        "title": "Appropriate antibiotic use reduces length of hospital stay",
+        "doi": null,
+        "year": 2017,
+        "venue": "Journal of Antimicrobial Chemotherapy",
+        "raw_citation": "10. van den Bosch C, Hulscher ME, Akkermans RP, Wille J, Geerlings SE, Prins JM. 2017. Appropriate antibiotic use reduces length of hospital stay. Journal of Antimicrobial Chemotherapy 72:923-932.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_12",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_12",
+        "ref_num": 11,
+        "title": "Plasmid-mediated resistance is going wild",
+        "doi": null,
+        "year": 2018,
+        "venue": "Plasmid",
+        "raw_citation": "11. Dolejska M, Papagiannitsis CC. 2018. Plasmid-mediated resistance is going wild. Plasmid 99:99-111.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_13",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_13",
+        "ref_num": 12,
+        "title": "The resistomes of six carbapenem-resistant pathogens - a critical genotype-phenotype analysis",
+        "doi": null,
+        "year": 2018,
+        "venue": "Microbial Genomics",
+        "raw_citation": "12. Johnning A, Karami N, Tång Hallbäck E, Müller V, Nyberg L, Buongermino Pereira M, Stewart C, Ambjörnsson T, Westerlund F, Adlerberth I, Kristiansson E. 2018. The resistomes of six carbapenem-resistant pathogens - a critical genotype-phenotype analysis. Microb Genom 4.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_14",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_14",
+        "ref_num": 13,
+        "title": "Sex and gender differences in bacterial infections",
+        "doi": "10.1128/iai.00283-22",
+        "year": 2022,
+        "venue": "Infection and Immunity",
+        "raw_citation": "13. Dias SP, Brouwer MC, van de Beek D. 2022. Sex and gender differences in bacterial infections. Infection and Immunity 90:e00283-22.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_15",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_15",
+        "ref_num": 14,
+        "title": "Global biogeography of human infectious diseases",
+        "doi": null,
+        "year": 2015,
+        "venue": "Proceedings of the National Academy of Sciences",
+        "raw_citation": "14. Murray KA, Preston N, Allen T, Zambrana-Torrelio C, Hosseini PR, Daszak P. 2015. Global biogeography of human infectious diseases. Proceedings of the National Academy of Sciences 112:12746-12751.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_16",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_16",
+        "ref_num": 15,
+        "title": "Personal clinical history predicts antibiotic resistance of urinary tract infections",
+        "doi": null,
+        "year": 2019,
+        "venue": "Nature Medicine",
+        "raw_citation": "15. Yelin I, Snitser O, Novich G, Katz R, Tal O, Parizade M, Chodick G, Koren G, Shalev V, Kishony R. 2019. Personal clinical history predicts antibiotic resistance of urinary tract infections. Nature medicine 25:1143-1152.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_17",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_17",
+        "ref_num": 16,
+        "title": "A decision algorithm to promote outpatient antimicrobial stewardship for uncomplicated urinary tract infection",
+        "doi": "10.1126/scitranslmed.aay5067",
+        "year": 2020,
+        "venue": "Science Translational Medicine",
+        "raw_citation": "16. Kanjilal S, Oberst M, Boominathan S, Zhou H, Hooper DC, Sontag D. 2020. A decision algorithm to promote outpatient antimicrobial stewardship for uncomplicated urinary tract infection. Science Translational Medicine 12:eaay5067.",
+        "abstract": "Machine learning models for predicting antibiotic resistance could reduce the use of broad-spectrum antibiotics in urinary tract infection."
+      }
+    },
+    {
+      "id": "paper:ref_18",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_18",
+        "ref_num": 17,
+        "title": "Minimizing treatment-induced emergence of antibiotic resistance in bacterial infections",
+        "doi": null,
+        "year": 2022,
+        "venue": "Science",
+        "raw_citation": "17. Stracy M, Snitser O, Yelin I, Amer Y, Parizade M, Katz R, Rimler G, Wolf T, Herzel E, Koren G, others. 2022. Minimizing treatment-induced emergence of antibiotic resistance in bacterial infections. Science 375:889-894.",
+        "abstract": "Treatment of bacterial infections currently focuses on choosing an antibiotic that matches a pathogen’s susceptibility, with less attention paid to the risk that even susceptibility-matched treatments can fail as a result of resistance emerging in response to treatment. Combining whole-genome sequen"
+      }
+    },
+    {
+      "id": "paper:ref_19",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_19",
+        "ref_num": 18,
+        "title": "The role of artificial intelligence in healthcare: a structured literature review",
+        "doi": null,
+        "year": 2021,
+        "venue": "BMC Medical Informatics and Decision Making",
+        "raw_citation": "18. Secinaro S, Calandra D, Secinaro A, Muthurangu V, Biancone P. 2021. The role of artificial intelligence in healthcare: a structured literature review. BMC Medical Informatics and Decision Making 21:1-23.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_20",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_20",
+        "ref_num": 19,
+        "title": "Artificial intelligence in healthcare",
+        "doi": null,
+        "year": 2018,
+        "venue": "Nature biomedical engineering",
+        "raw_citation": "19. Yu K-H, Beam AL, Kohane IS. 2018. Artificial intelligence in healthcare. Nature biomedical engineering 2:719-731.",
+        "abstract": "Artificial intelligence (AI) aims to mimic human cognitive functions. It is bringing a paradigm shift to healthcare, powered by increasing availability of healthcare data and rapid progress of analytics techniques. We survey the current status of AI applications in healthcare and discuss its future."
+      }
+    },
+    {
+      "id": "paper:ref_21",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_21",
+        "ref_num": 20,
+        "title": "The state of artificial intelligence-based FDA-approved medical devices and algorithms: an online database",
+        "doi": null,
+        "year": 2020,
+        "venue": "NPJ Digital Medicine",
+        "raw_citation": "20. Benjamens S, Dhunnoo P, Meskó B. 2020. The state of artificial intelligence-based FDA-approved medical devices and algorithms: an online database. NPJ digital medicine 3:1-8.",
+        "abstract": "At the beginning of the artificial intelligence (AI)/machine learning (ML) era, the expectations are high, and experts foresee that AI/ML shows potential for diagnosing, managing and treating a wide variety of medical conditions. However, the obstacles for implementation of AI/ML in daily clinical p"
+      }
+    },
+    {
+      "id": "paper:ref_22",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_22",
+        "ref_num": 21,
+        "title": "AI in health and medicine",
+        "doi": null,
+        "year": 2022,
+        "venue": "Nature Medicine",
+        "raw_citation": "21. Rajpurkar P, Chen E, Banerjee O, Topol EJ. 2022. AI in health and medicine. Nature Medicine 28:31-38.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_23",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_23",
+        "ref_num": 22,
+        "title": "Artificial Intelligence for Antimicrobial Resistance Prediction: Challenges and Opportunities towards Practical Implementation",
+        "doi": null,
+        "year": 2023,
+        "venue": "Antibiotics (Basel)",
+        "raw_citation": "22. Ali T, Ahmed S, Aslam M. 2023. Artificial Intelligence for Antimicrobial Resistance Prediction: Challenges and Opportunities towards Practical Implementation. Antibiotics (Basel) 12:523.",
+        "abstract": "Antimicrobial resistance (AMR) is emerging as a potential threat to many lives worldwide. It is very important to understand and apply effective strategies to counter the impact of AMR and its mutation from a medical treatment point of view. The intersection of artificial intelligence (AI), especial"
+      }
+    },
+    {
+      "id": "paper:ref_24",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_24",
+        "ref_num": 23,
+        "title": "Using Machine Learning to Predict Antimicrobial Resistance—A Literature Review",
+        "doi": "10.3390/antibiotics12030452",
+        "year": 2023,
+        "venue": "Antibiotics",
+        "raw_citation": "23. Sakagianni A, Koufopoulou C, Feretzakis G, Kalles D, Verykios VS, Myrianthefs P, Fildisis G. 2023. Using Machine Learning to Predict Antimicrobial Resistance—A Literature Review. Antibiotics 12:452.",
+        "abstract": "Machine learning (ML) algorithms are increasingly applied in medical research and in healthcare, gradually improving clinical practice. Among various applications of these novel methods, their usage in the combat against antimicrobial resistance (AMR) is one of the most crucial areas of interest, as"
+      }
+    },
+    {
+      "id": "paper:ref_25",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_25",
+        "ref_num": 24,
+        "title": "FDA-approved A.I.-based algorithms",
+        "doi": null,
+        "year": 2022,
+        "venue": null,
+        "raw_citation": "24. The Medical Futurist. 2022. FDA-approved A.I.-based algorithms. https://medicalfuturist.com/fda-approved-ai-based-algorithms/",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_26",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_26",
+        "ref_num": 25,
+        "title": "The need for uncertainty quantification in machine-assisted medical decision making",
+        "doi": null,
+        "year": 2019,
+        "venue": "Nature Machine Intelligence",
+        "raw_citation": "25. Begoli E, Bhattacharya T, Kusnezov D. 2019. The need for uncertainty quantification in machine-assisted medical decision making. Nature Machine Intelligence 1:20-23.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_27",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_27",
+        "ref_num": 26,
+        "title": "Second opinion needed: communicating uncertainty in medical machine learning",
+        "doi": null,
+        "year": 2021,
+        "venue": "NPJ Digital Medicine",
+        "raw_citation": "26. Kompa B, Snoek J, Beam AL. 2021. Second opinion needed: communicating uncertainty in medical machine learning. NPJ Digital Medicine 4:1-6.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_28",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_28",
+        "ref_num": 27,
+        "title": "Using machine learning techniques to aid empirical antibiotic therapy decisions in the intensive care unit of a general hospital in Greece",
+        "doi": null,
+        "year": 2020,
+        "venue": "Antibiotics",
+        "raw_citation": "27. Feretzakis G, Loupelis E, Sakagianni A, Kalles D, Martsoukou M, Lada M, Skarmoutsou N, Christopoulos C, Valakis K, Velentza A, others. 2020. Using machine learning techniques to aid empirical antibiotic therapy decisions in the intensive care unit of a general hospital in Greece. Antibiotics 9:5",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_29",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_29",
+        "ref_num": 28,
+        "title": "Machine learning for antibiotic resistance prediction: A prototype using off-the-shelf techniques and entry-level data to guide empiric antimicrobial therapy",
+        "doi": null,
+        "year": 2021,
+        "venue": "Healthcare informatics research",
+        "raw_citation": "28. Feretzakis G, Sakagianni A, Loupelis E, Kalles D, Skarmoutsou N, Martsoukou M, Christopoulos C, Lada M, Petropoulou S, Velentza A, others. 2021. Machine learning for antibiotic resistance prediction: A prototype using off-the-shelf techniques and entry-level data to guide empiric antimicrobial t",
+        "abstract": "OBJECTIVE: In the era of increasing antimicrobial resistance, the need for early identification and prompt treatment of multi-drug-resistant infections is crucial for achieving favorable outcomes in critically ill patients. As traditional microbiological susceptibility testing requires at least 24 h"
+      }
+    },
+    {
+      "id": "paper:ref_30",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_30",
+        "ref_num": 29,
+        "title": "Bert: Pre-training of deep bidirectional transformers for language understanding",
+        "doi": null,
+        "year": 2018,
+        "venue": "arXiv preprint arXiv:1810.04805",
+        "raw_citation": "29. Devlin J, Chang M-W, Lee K, Toutanova K. 2018. Bert: Pre-training of deep bidirectional transformers for language understanding. arXiv preprint arXiv:181004805.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_31",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_31",
+        "ref_num": 30,
+        "title": "Language models are few-shot learners",
+        "doi": null,
+        "year": 2020,
+        "venue": "Advances in Neural Information Processing Systems",
+        "raw_citation": "30. Brown T, Mann B, Ryder N, Subbiah M, Kaplan JD, Dhariwal P, Neelakantan A, Shyam P, Sastry G, Askell A, others. 2020. Language models are few-shot learners. Advances in neural information processing systems 33:1877-1901.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_32",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_32",
+        "ref_num": 31,
+        "title": "Attention is all you need",
+        "doi": null,
+        "year": 2017,
+        "venue": "Advances in Neural Information Processing Systems",
+        "raw_citation": "31. Vaswani A, Shazeer N, Parmar N, Uszkoreit J, Jones L, Gomez AN, Kaiser \\Lukasz, Polosukhin I. 2017. Attention is all you need. Advances in neural information processing systems 30.",
+        "abstract": "Recently, attention mechanism and derived models have gained significant traction in drug development due to their outstanding performance and interpretability in handling complex data structures. This review offers an in-depth exploration of the principles underlying attention-based models and thei"
+      }
+    },
+    {
+      "id": "paper:ref_33",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_33",
+        "ref_num": 32,
+        "title": "Highly accurate protein structure prediction with AlphaFold",
+        "doi": "10.1038/s41586-021-03819-2",
+        "year": 2021,
+        "venue": "Nature",
+        "raw_citation": "32. Jumper J, Evans R, Pritzel A, Green T, Figurnov M, Ronneberger O, Tunyasuvunakool K, Bates R, Žídek A, Potapenko A, Bridgland A, Meyer C, Kohl SAA, Ballard AJ, Cowie A, Romera-Paredes B, Nikolov S, Jain R, Adler J, Back T, Petersen S, Reiman D, Clancy E,",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_35",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_35",
+        "ref_num": 33,
+        "title": "SignalP 6.0 predicts all five types of signal peptides using protein language models",
+        "doi": null,
+        "year": 2022,
+        "venue": "Nature Biotechnology",
+        "raw_citation": "33. Teufel F, Almagro Armenteros JJ, Johansen AR, Gislason MH, Pihl SI, Tsirigos KD, Winther O, Brunak S, von Heijne G, Nielsen H. 2022. SignalP 6.0 predicts all five types of signal peptides using protein language models. Nature biotechnology 1-3.",
+        "abstract": "Abstract Signal peptides (SPs) are short amino acid sequences that control protein secretion and translocation in all living organisms. SPs can be predicted from sequence data, but existing algorithms are unable to detect all known types of SPs. We introduce SignalP 6.0, a machine learning model tha"
+      }
+    },
+    {
+      "id": "paper:ref_34",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_34",
+        "ref_num": 34,
+        "title": "Highly accurate protein structure prediction with AlphaFold",
+        "doi": null,
+        "year": 2021,
+        "venue": "Nature",
+        "raw_citation": "Zielinski M, Steinegger M, Pacholska M, Berghammer T, Bodenstein S, Silver D, Vinyals O, Senior AW, Kavukcuoglu K, Kohli P, Hassabis D. 2021. Highly accurate protein structure prediction with AlphaFold. Nature 596:583-589.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_36",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_36",
+        "ref_num": 34,
+        "title": "Conditional validity of inductive conformal predictors",
+        "doi": null,
+        "year": 2012,
+        "venue": "Asian Conference on Machine Learning. Proceedings of Machine Learning Research",
+        "raw_citation": "34. Vovk V. 2012. Conditional validity of inductive conformal predictors, p. 475-490. In Asian conference on machine learning. Proceedings of Machine Learning Research.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_37",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_37",
+        "ref_num": 35,
+        "title": "Conformal Prediction in Clinical Medical Sciences",
+        "doi": null,
+        "year": 2022,
+        "venue": "Journal of Healthcare Informatics Research",
+        "raw_citation": "35. Vazquez J, Facelli JC. 2022. Conformal Prediction in Clinical Medical Sciences. Journal of Healthcare Informatics Research 1-12.",
+        "abstract": "Abstract The use of machine learning (ML) and artificial intelligence (AI) applications in medicine has attracted a great deal of attention in the medical literature, but little is known about how to use Conformal Predictions (CP) to assess the accuracy of individual predictions in clinical applicat"
+      }
+    },
+    {
+      "id": "paper:ref_38",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_38",
+        "ref_num": 36,
+        "title": "Antimicrobial susceptibility testing: a review of general principles and contemporary practices",
+        "doi": null,
+        "year": 2009,
+        "venue": "Clinical Infectious Diseases",
+        "raw_citation": "36. Reller LB, Weinstein M, Jorgensen JH, Ferraro MJ. 2009. Antimicrobial susceptibility testing: a review of general principles and contemporary practices. Clinical infectious diseases 49:1749-1755.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_39",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_39",
+        "ref_num": 37,
+        "title": "The bacterial challenge: time to react: a call to narrow the gap between multidrug-resistant bacteria in the EU and the development of new antibacterial agents",
+        "doi": null,
+        "year": 2009,
+        "venue": "Publications Office",
+        "raw_citation": "37. European Centre for Disease Prevention and Control, European Medicines Agency. 2009. The bacterial challenge: time to react: a call to narrow the gap between multidrug-resistant bacteria in the EU and the development of new antibacterial agents. Publications Office.",
+        "abstract": "Abstract The use of azoles in the European Union and European Economic Area (EU/EEA) other than as human medicines has raised concerns about emergence and spread of azole‐resistant Aspergillus species. EU agencies, with the support of JRC, reviewed the evidence and provided conclusions and recommend"
+      }
+    },
+    {
+      "id": "paper:ref_40",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_40",
+        "ref_num": 38,
+        "title": "Global economic impact of antibiotic resistance: A review",
+        "doi": "10.1016/j.jgar.2019.05.024",
+        "year": 2019,
+        "venue": "Journal of global antimicrobial resistance",
+        "raw_citation": "38. Ahmad M, Khan AU. 2019. Global economic impact of antibiotic resistance: A review. Journal of global antimicrobial resistance 19:313-316.",
+        "abstract": "The pandemic of antibiotic resistance has become a serious threat to the therapeutic efficacy of the available antibiotics and their prescribed regimens. The problem is multifaceted as it encompasses medical, social, economic and anthropogenic spheres. The present review reports the global economic "
+      }
+    },
+    {
+      "id": "paper:ref_41",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_41",
+        "ref_num": 39,
+        "title": "Algorithmic Learning in a Random World",
+        "doi": null,
+        "year": 2005,
+        "venue": "Springer-Verlag, Berlin, Heidelberg",
+        "raw_citation": "39. Vovk V, Gammerman A, Shafer G. 2005. Algorithmic Learning in a Random World. Springer-Verlag, Berlin, Heidelberg.",
+        "abstract": ""
+      }
+    },
+    {
+      "id": "paper:ref_42",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_42",
+        "ref_num": 40,
+        "title": "Inductive Conformal Prediction: Theory and Application to Neural Networks",
+        "doi": null,
+        "year": 2008,
+        "venue": "Tools in Artificial Intelligence. IntechOpen, Rijeka",
+        "raw_citation": "40. Papadopoulos H. 2008. Inductive Conformal Prediction: Theory and Application to Neural Networks Tools in Artificial Intelligence. IntechOpen, Rijeka.",
+        "abstract": "In this paper we apply Conformal Prediction (CP) to the k-Nearest Neighbours Regression (k-NNR) algorithm and propose ways of extending the typical nonconformity measure used for regression so far. Unlike traditional regression methods which produce point predictions, Conformal Predictors output pre"
+      }
+    },
+    {
+      "id": "paper:ref_43",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_43",
+        "ref_num": 41,
+        "title": "Epidemiology of β-lactamase-producing pathogens",
+        "doi": null,
+        "year": 2020,
+        "venue": "Clinical Microbiology Reviews",
+        "raw_citation": "41. Bush K, Bradford PA. 2020. Epidemiology of   -lactamase-producing pathogens. Clinical microbiology reviews 33:e00047-19.",
+        "abstract": "β-Lactam antibiotics have been widely used as therapeutic agents for the past 70 years, resulting in emergence of an abundance of β-lactam-inactivating β-lactamases. Although penicillinases in Staphylococcus aureus challenged the initial uses of penicillin, β-lactamases are most important in Gram-ne"
+      }
+    },
+    {
+      "id": "paper:ref_44",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_44",
+        "ref_num": 42,
+        "title": "ResFinder 4.0 for predictions of phenotypes from genotypes",
+        "doi": null,
+        "year": 2020,
+        "venue": "Journal of Antimicrobial Chemotherapy",
+        "raw_citation": "42. Bortolaia V, Kaas RS, Ruppe E, Roberts MC, Schwarz S, Cattoir V, Philippon A, Allesoe RL, Rebelo AR, Florensa AF, Fagelhauer L, Chakraborty T, Neumann B, Werner G, Bender JK, Stingl K, Nguyen M, Coppens J, Xavier BB, Malhotra-Kumar S, Westh H, Pinholt M, Anjum MF, Duggett NA, Kempf I, Nykäsenoja",
+        "abstract": "OBJECTIVES: WGS-based antimicrobial susceptibility testing (AST) is as reliable as phenotypic AST for several antimicrobial/bacterial species combinations. However, routine use of WGS-based AST is hindered by the need for bioinformatics skills and knowledge of antimicrobial resistance (AMR) determin"
+      }
+    },
+    {
+      "id": "paper:ref_45",
+      "labels": [
+        "Paper",
+        "CitedPaper"
+      ],
+      "properties": {
+        "paper_id": "ref_45",
+        "ref_num": 43,
+        "title": "Estimating diagnostic uncertainty in artificial intelligence assisted pathology using conformal prediction",
+        "doi": null,
+        "year": 2022,
+        "venue": "Nature communications",
+        "raw_citation": "43. Olsson H, Kartasalo K, Mulliqi N, Capuccini M, Ruusuvuori P, Samaratunga H, Delahunt B, Lindskog C, Janssen EA, Blilie A, others. 2022. Estimating diagnostic uncertainty in artificial intelligence assisted pathology using conformal prediction. Nature communications 13:7761.",
+        "abstract": ""
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "id": "rel:2023.05.09.539832v3.full:HAS_EXPERIMENT:experiment_3",
+      "type": "HAS_EXPERIMENT",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "experiment:2023.05.09.539832v3.full:experiment_3",
+      "properties": {
+        "source": "hierarchy"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:HAS_EXPERIMENT:experiment_4",
+      "type": "HAS_EXPERIMENT",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "experiment:2023.05.09.539832v3.full:experiment_4",
+      "properties": {
+        "source": "hierarchy"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:HAS_CLAIM:claim_1",
+      "type": "HAS_CLAIM",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "claim:2023.05.09.539832v3.full:claim_1",
+      "properties": {
+        "source": "hierarchy"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:HAS_CLAIM:claim_2",
+      "type": "HAS_CLAIM",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "claim:2023.05.09.539832v3.full:claim_2",
+      "properties": {
+        "source": "hierarchy"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:HAS_EXPERIMENT:experiment_1",
+      "type": "HAS_EXPERIMENT",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "experiment:2023.05.09.539832v3.full:experiment_1",
+      "properties": {
+        "source": "hierarchy"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:HAS_EXPERIMENT:experiment_2",
+      "type": "HAS_EXPERIMENT",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "experiment:2023.05.09.539832v3.full:experiment_2",
+      "properties": {
+        "source": "hierarchy"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:HAS_CONTRAST:contrast_3",
+      "type": "HAS_CONTRAST",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "contrast:2023.05.09.539832v3.full:contrast_3",
+      "properties": {
+        "source": "hierarchy"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:HAS_MECHANISM:mechanism_2",
+      "type": "HAS_MECHANISM",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "mechanism:2023.05.09.539832v3.full:mechanism_2",
+      "properties": {
+        "source": "hierarchy"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:HAS_EVIDENCE:evidence_1",
+      "type": "HAS_EVIDENCE",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "evidence:2023.05.09.539832v3.full:evidence_1",
+      "properties": {
+        "source": "hierarchy"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:HAS_EVIDENCE:evidence_2",
+      "type": "HAS_EVIDENCE",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "evidence:2023.05.09.539832v3.full:evidence_2",
+      "properties": {
+        "source": "hierarchy"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:HAS_ASSUMPTION:assumption_1",
+      "type": "HAS_ASSUMPTION",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "assumption:2023.05.09.539832v3.full:assumption_1",
+      "properties": {
+        "source": "hierarchy"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:HAS_BOUNDARY:boundary_1",
+      "type": "HAS_BOUNDARY",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "boundary:2023.05.09.539832v3.full:boundary_1",
+      "properties": {
+        "source": "hierarchy"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:HAS_CONTRAST:contrast_1",
+      "type": "HAS_CONTRAST",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "contrast:2023.05.09.539832v3.full:contrast_1",
+      "properties": {
+        "source": "hierarchy"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:HAS_EVIDENCE:evidence_3",
+      "type": "HAS_EVIDENCE",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "evidence:2023.05.09.539832v3.full:evidence_3",
+      "properties": {
+        "source": "hierarchy"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:HAS_OPEN_QUESTION:open_1",
+      "type": "HAS_OPEN_QUESTION",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "open:2023.05.09.539832v3.full:open_1",
+      "properties": {
+        "source": "hierarchy"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:PRODUCES:experiment_3->evidence_1",
+      "type": "PRODUCES",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_3",
+      "end": "evidence:2023.05.09.539832v3.full:evidence_1",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.9,
+        "rationale": "实验3中定义的模型输入和架构设计是产生证据1中关于ME率下降结果的基础。",
+        "evidence_text": "The input to the model is a set of words containing the available diagnostic information... significant reductions were seen in the ME rate",
+        "relation_label": "实验产生证据"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:PRODUCES:experiment_4->evidence_2",
+      "type": "PRODUCES",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_4",
+      "end": "evidence:2023.05.09.539832v3.full:evidence_2",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.95,
+        "rationale": "实验4中使用的归纳共形预测方法直接产生了证据2中在特定置信水平下的观测误差率。",
+        "evidence_text": "Uncertainty is estimated using inductive conformal prediction... At a confidence level of 90%, the observed ME rates were...",
+        "relation_label": "实验产生证据"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:PRODUCES:experiment_1->evidence_1",
+      "type": "PRODUCES",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_1",
+      "end": "evidence:2023.05.09.539832v3.full:evidence_1",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.88,
+        "rationale": "实验1的交叉验证流程是获得证据1中模型性能评估数据的具体实施方式。",
+        "evidence_text": "used 70% of the bacterial isolates for 5-fold cross-validation... significant reductions were seen in the ME rate",
+        "relation_label": "实验产生证据"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:PRODUCES:experiment_2->evidence_1",
+      "type": "PRODUCES",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_2",
+      "end": "evidence:2023.05.09.539832v3.full:evidence_1",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.9,
+        "rationale": "实验2通过掩盖数据来模拟未知情况，从而产生了证据1中关于预测准确性的定量结果。",
+        "evidence_text": "susceptibility of the remaining tested antibiotics was assumed to be unknown and, therefore, masked... significant reductions were seen",
+        "relation_label": "实验产生证据"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:PRODUCES:experiment_3->evidence_3",
+      "type": "PRODUCES",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_3",
+      "end": "evidence:2023.05.09.539832v3.full:evidence_3",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.85,
+        "rationale": "实验3的模型架构设计（包含患者数据处理）产生了证据3中关于患者数据贡献的对比结果。",
+        "evidence_text": "The model uses two transformers... VMEs for the three bacterial species were significantly smaller when the original model was compared to the model without patient data",
+        "relation_label": "实验产生证据"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:SUPPORTS:evidence_1->claim_1",
+      "type": "SUPPORTS",
+      "start": "evidence:2023.05.09.539832v3.full:evidence_1",
+      "end": "claim:2023.05.09.539832v3.full:claim_1",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.9,
+        "rationale": "证据1显示的误差率显著下降直接支持了claim_1中提出的深度学习方法能够有效预测未知耐药性的命题。",
+        "evidence_text": "significant reductions were seen in the ME rate for penicillins (AMX and AMP dropped from 34% and 22% to 3% and 7%)",
+        "relation_label": "证据支撑命题/机制",
+        "attributes": {
+          "polarity": "+"
+        }
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:SUPPORTS:evidence_2->claim_2",
+      "type": "SUPPORTS",
+      "start": "evidence:2023.05.09.539832v3.full:evidence_2",
+      "end": "claim:2023.05.09.539832v3.full:claim_2",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.95,
+        "rationale": "证据2中观测到的误差率与预设置信水平的一致性，支持了claim_2关于模型可控误差率的论断。",
+        "evidence_text": "At a confidence level of 90%, the observed ME rates were, on average, 10.1%, 9.9%, and 9.9%",
+        "relation_label": "证据支撑命题/机制",
+        "attributes": {
+          "polarity": "+"
+        }
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:SUPPORTS:evidence_3->claim_1",
+      "type": "SUPPORTS",
+      "start": "evidence:2023.05.09.539832v3.full:evidence_3",
+      "end": "claim:2023.05.09.539832v3.full:claim_1",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.88,
+        "rationale": "证据3证明了患者数据对降低误差的贡献，支持了claim_1中关于利用患者数据进行预测的描述。",
+        "evidence_text": "VMEs for the three bacterial species were significantly smaller when the original model was compared to the model without patient data",
+        "relation_label": "证据支撑命题/机制",
+        "attributes": {
+          "polarity": "+"
+        }
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:ENTAILS:assumption_1->claim_1",
+      "type": "ENTAILS",
+      "start": "assumption:2023.05.09.539832v3.full:assumption_1",
+      "end": "claim:2023.05.09.539832v3.full:claim_1",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.9,
+        "rationale": "假设AST数据不完整是claim_1中预测任务存在的前提逻辑。",
+        "evidence_text": "The AST results are assumed to be incomplete... predict antibiotic susceptibilities that have not yet been measured",
+        "relation_label": "前提演绎推论",
+        "attributes": {
+          "strength": "strong"
+        }
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:REQUIRES:experiment_3->assumption_1",
+      "type": "REQUIRES",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_3",
+      "end": "assumption:2023.05.09.539832v3.full:assumption_1",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.8,
+        "rationale": "实验3的模型输入设计（仅包含可用信息）依赖于“AST结果是不完整的”这一前提假设。",
+        "evidence_text": "The input to the model is a set of words containing the available diagnostic information",
+        "relation_label": "依赖前提"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:LIMITS:boundary_1->experiment_1",
+      "type": "LIMITS",
+      "start": "boundary:2023.05.09.539832v3.full:boundary_1",
+      "end": "experiment:2023.05.09.539832v3.full:experiment_1",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.85,
+        "rationale": "边界条件1限制了实验1中交叉验证所能涵盖的生物学范围。",
+        "evidence_text": "restricted to bacterial species and antibiotic combinations covered in the training data",
+        "relation_label": "边界限制实验"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CONSTRAINS:boundary_1->assumption_1",
+      "type": "CONSTRAINS",
+      "start": "boundary:2023.05.09.539832v3.full:boundary_1",
+      "end": "assumption:2023.05.09.539832v3.full:assumption_1",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.75,
+        "rationale": "边界条件1约束了假设1的适用范围，即关于数据不完整性的讨论仅限于TESSy系统覆盖的范畴。",
+        "evidence_text": "restricted to bacterial species and antibiotic combinations covered in the training data",
+        "relation_label": "边界限定前提"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:EXPLAINS:mechanism_2->claim_1",
+      "type": "EXPLAINS",
+      "start": "mechanism:2023.05.09.539832v3.full:mechanism_2",
+      "end": "claim:2023.05.09.539832v3.full:claim_1",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.7,
+        "rationale": "耐药机制的生物学差异解释了为什么不同抗生素之间存在相关性，从而为claim_1的预测可能性提供了理论解释。",
+        "evidence_text": "Resistance to beta-lactam antibiotics is typically caused by enzymes... whereas resistance to cephalosporins is dependent on genetic events",
+        "relation_label": "机制解释命题"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:REBUTS:claim_1->contrast_1",
+      "type": "REBUTS",
+      "start": "claim:2023.05.09.539832v3.full:claim_1",
+      "end": "contrast:2023.05.09.539832v3.full:contrast_1",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.8,
+        "rationale": "本文提出的针对非图像分类数据的方法，直接回应并填补了contrast_1中提到的该领域研究较少的空白。",
+        "evidence_text": "We present a deep-learning method that leverages patient data and available AST results",
+        "relation_label": "命题反驳"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:SUPPORTS:evidence_1->mechanism_2",
+      "type": "SUPPORTS",
+      "start": "evidence:2023.05.09.539832v3.full:evidence_1",
+      "end": "mechanism:2023.05.09.539832v3.full:mechanism_2",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.75,
+        "rationale": "证据1显示增加已知抗生素信息能提升预测准确度，这从实证角度支持了mechanism_2中耐药机制存在关联性的观点。",
+        "evidence_text": "When the number of AST results used as input to the model increased... significant reductions were seen in the ME rate",
+        "relation_label": "证据支撑命题/机制",
+        "attributes": {
+          "polarity": "+",
+          "step": "correlation validation"
+        }
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:REFINES:claim_2->claim_1",
+      "type": "REFINES",
+      "start": "claim:2023.05.09.539832v3.full:claim_2",
+      "end": "claim:2023.05.09.539832v3.full:claim_1",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.85,
+        "rationale": "claim_2 进一步细化了 claim_1 中提到的预测方法，具体阐述了该方法在错误率控制和置信水平方面的性能特征。",
+        "evidence_text": "We demonstrate that predictions can be made within predefined confidence levels for most bacterial species and antibiotics, which allows control of both the major and very major error rates.",
+        "relation_label": "命题层级细化"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:REQUIRES:experiment_1->assumption_1",
+      "type": "REQUIRES",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_1",
+      "end": "assumption:2023.05.09.539832v3.full:assumption_1",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.88,
+        "rationale": "experiment_1 的实验设计（预测未包含在输入中的抗生素）直接基于 assumption_1 关于 AST 数据不完整性的假设。",
+        "evidence_text": "To assess how well the model predicts the susceptibility of antibiotics not included as inputs, we used 70% of the bacterial isolates for 5-fold cross-validation and model training.",
+        "relation_label": "依赖前提"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:REQUIRES:experiment_2->assumption_1",
+      "type": "REQUIRES",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_2",
+      "end": "assumption:2023.05.09.539832v3.full:assumption_1",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.9,
+        "rationale": "experiment_2 通过掩蔽已知数据来模拟数据不完整的情况，这直接依赖于 assumption_1 的前提。",
+        "evidence_text": "The susceptibility of the remaining tested antibiotics was assumed to be unknown and, therefore, masked from the input data to evaluate performance.",
+        "relation_label": "依赖前提"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:SUPPORTS:evidence_1->claim_2",
+      "type": "SUPPORTS",
+      "start": "evidence:2023.05.09.539832v3.full:evidence_1",
+      "end": "claim:2023.05.09.539832v3.full:claim_2",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.85,
+        "rationale": "evidence_1 观察到的 ME 错误率显著下降，直接支持了 claim_2 关于该方法能够有效控制主要错误率（ME rate）的论点。",
+        "evidence_text": "significant reductions were seen in the ME rate for penicillins (AMX and AMP dropped from 34% and 22% to 3% and 7%).",
+        "relation_label": "证据支撑命题/机制",
+        "attributes": {
+          "polarity": "+"
+        }
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:SUPPORTS:evidence_2->claim_1",
+      "type": "SUPPORTS",
+      "start": "evidence:2023.05.09.539832v3.full:evidence_2",
+      "end": "claim:2023.05.09.539832v3.full:claim_1",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.8,
+        "rationale": "evidence_2 提供的具体错误率数据验证了 claim_1 中提出的深度学习预测方法的有效性和可行性。",
+        "evidence_text": "At a confidence level of 90%, the observed ME rates were, on average, 10.1%, 9.9%, and 9.9% for E. coli, K. pneumoniae, and P. aeruginosa, respectively.",
+        "relation_label": "证据支撑命题/机制",
+        "attributes": {
+          "polarity": "+"
+        }
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:SUPPORTS:evidence_3->claim_2",
+      "type": "SUPPORTS",
+      "start": "evidence:2023.05.09.539832v3.full:evidence_3",
+      "end": "claim:2023.05.09.539832v3.full:claim_2",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.88,
+        "rationale": "evidence_3 证明了模型能显著降低极严重错误率（VME），这直接支撑了 claim_2 中关于控制 VME 速率的主张。",
+        "evidence_text": "The VMEs for the three bacterial species were significantly smaller when the original model was compared to the model without patient data and to the naive classifier.",
+        "relation_label": "证据支撑命题/机制",
+        "attributes": {
+          "polarity": "+"
+        }
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:EXPLAINS:mechanism_2->claim_2",
+      "type": "EXPLAINS",
+      "start": "mechanism:2023.05.09.539832v3.full:mechanism_2",
+      "end": "claim:2023.05.09.539832v3.full:claim_2",
+      "properties": {
+        "source": "hierarchy",
+        "confidence": 0.7,
+        "rationale": "具体的生物学耐药机制解释了为什么模型能够通过学习相关性来实现对错误率的有效控制。",
+        "evidence_text": "Resistance to beta-lactam antibiotics is typically caused by enzymes that hydrolyze the antibiotics, whereas resistance to cephalosporins is dependent on genetic events",
+        "relation_label": "机制解释命题"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_1",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_1",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.95,
+        "citation_type_reasoning": "The reference (WHO Global Action Plan on Antimicrobial Resistance) is cited as background evidence to motivate the anchor paper's work by highlighting the growing global threat of antibiotic resistance. It provides contextual support for the importance of the problem the anchor addresses, without any methodological inheritance or contrastive comparison.",
+        "citation_context": "The global rise of antibiotic-resistant bacterial infections threatens human health globally (1). In 2019, almost five million yearly deaths were attributed to antibiotic-resistant bacteria (2), a number that is expected to continue to grow in the coming decades (3)",
+        "ref_num": 1
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_2",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_2",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.95,
+        "citation_type_reasoning": "The reference is cited to provide background evidence on the global burden of antimicrobial resistance, specifically the statistic about nearly five million yearly deaths attributed to antibiotic-resistant bacteria in 2019. This motivates the anchor paper's work on AI-based antibiotic susceptibility prediction. There is no methodological inheritance or contrast—it serves purely as supporting conte",
+        "citation_context": "In 2019, almost five million yearly deaths were attributed to antibiotic-resistant bacteria (2), a number that is expected to continue to grow in the coming decades (3). Reduced antibiotic efficacy in treatment increases the risk of performing vital healthcare procedures – including surgery, chemotherapy, and organ transplantation (4) – and, thereby, jeopardizes modern medicine as a whole",
+        "ref_num": 2
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_3",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_3",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.95,
+        "citation_type_reasoning": "The reference (O'Neill report on drug-resistant infections) is cited to provide background evidence about the projected growth of antibiotic resistance deaths in the coming decades, motivating the anchor paper's work. It serves as supporting context for the severity of the problem rather than providing a method the anchor builds upon or a contrasting approach.",
+        "citation_context": "In 2019, almost five million yearly deaths were attributed to antibiotic-resistant bacteria (2), a number that is expected to continue to grow in the coming decades (3). Reduced antibiotic efficacy in treatment increases the risk of performing vital healthcare procedures – including surgery, chemotherapy, and organ transplantation (4) – and, thereby, jeopardizes modern medicine as a whole",
+        "ref_num": 3
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_4",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_4",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.85,
+        "citation_type_reasoning": "The reference on 'Antimicrobial Susceptibility' is cited in the context of providing background evidence about the risks of reduced antibiotic efficacy to modern medicine. It motivates the anchor paper's work by establishing the severity of antibiotic resistance as a threat to healthcare procedures, serving as supporting background literature rather than a method the anchor builds upon or contrast",
+        "citation_context": "Reduced antibiotic efficacy in treatment increases the risk of performing vital healthcare procedures – including surgery, chemotherapy, and organ transplantation (4) – and, thereby, jeopardizes modern medicine as a whole",
+        "ref_num": 4
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_5",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_5",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.85,
+        "citation_type_reasoning": "The reference is cited as background information describing antibiotic susceptibility testing (AST) methodology. It provides context about the AST process and its limitations (time-consuming nature), which motivates the anchor paper's deep-learning approach. There is no indication of methodological inheritance or contrast.",
+        "citation_context": "A central method is antibiotic susceptibility testing (AST), a laboratory test in which a bacterium isolated from a patient sample is cultivated and its resistance phenotype assessed in the presence of antibiotics (5). However, AST can be time-consuming due to the often low bacterial growth rate and the large number of antibiotics that may need to be tested for highly multidrug-resistant isolates",
+        "ref_num": 5
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_6",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_6",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.9,
+        "citation_type_reasoning": "The reference is cited to provide background information about the general principles of antibiotic susceptibility testing (AST), which the anchor discusses as a standard method with known limitations. It serves as a foundational/background reference motivating the anchor's work, without the anchor building directly upon or contrasting against it methodologically.",
+        "citation_context": "A central method is antibiotic susceptibility testing (AST), a laboratory test in which a bacterium isolated from a patient sample is cultivated and its resistance phenotype assessed in the presence of antibiotics (5). However, AST can be time-consuming due to the often low bacterial growth rate and the large number of antibiotics that may need to be tested for highly multidrug-resistant isolates",
+        "ref_num": 5
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_7",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_7",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "derivative",
+        "citation_type_confidence": 0.92,
+        "citation_type_reasoning": "The reference is cited as background evidence motivating the problem the anchor addresses. It supports the anchor's claim about the urgency and negative consequences of antibiotic resistance, specifically in the context of treatment decisions that must be made before AST results are available. There is no methodological inheritance or contrast—it serves purely as motivational background.",
+        "citation_context": "For life-threatening infections, treatment needs to start as early as possible, often before AST result are available (6). Under these circumstances, the choice of treatment is reduced to educated guesses based on limited diagnostic information (7)",
+        "ref_num": 6
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_DERIVATIVE:assumption_1->ref_7",
+      "type": "CITED_DERIVATIVE",
+      "start": "assumption:2023.05.09.539832v3.full:assumption_1",
+      "end": "paper:ref_7",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.75,
+        "anchor_text": "before AST result are available",
+        "reasoning": "引用上下文提到在 AST 结果可用前需开始治疗，支撑了 assumption_1 中关于 AST 结果不完整/缺失的假设背景。",
+        "citation_type": "derivative"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_8",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_8",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "derivative",
+        "citation_type_confidence": 0.92,
+        "citation_type_reasoning": "The reference is cited to support the anchor's claim that empirical antibiotic treatment (i.e., without complete diagnostic information) is associated with increased patient risks. The systematic review on the impact of appropriate versus inappropriate initial antibiotic therapy on patient outcomes provides background evidence motivating the anchor's work on AI-based susceptibility prediction. The",
+        "citation_context": "Under these circumstances, the choice of treatment is reduced to educated guesses based on limited diagnostic information (7). This form of \"empirical\" treatment is associated with increased patient risks and overprescription of antibiotics (8-10)",
+        "ref_num": 7
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_DERIVATIVE:assumption_1->ref_8",
+      "type": "CITED_DERIVATIVE",
+      "start": "assumption:2023.05.09.539832v3.full:assumption_1",
+      "end": "paper:ref_8",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.72,
+        "anchor_text": "limited diagnostic information",
+        "reasoning": "引用上下文描述了基于有限诊断信息的经验性治疗，与 assumption_1 中 AST 结果不完整的假设在逻辑上一致。",
+        "citation_type": "derivative"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_9",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_9",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.95,
+        "citation_type_reasoning": "The reference is cited as evidence supporting the anchor's claim that empirical antibiotic treatment is associated with increased patient risks. The study examines the impact of inappropriate empirical antimicrobial therapy on mortality and hospital length of stay, providing background evidence that motivates the anchor's work on AI-based prediction of antibiotic susceptibilities.",
+        "citation_context": "This form of \"empirical\" treatment is associated with increased patient risks and overprescription of antibiotics (8-10)",
+        "ref_num": 8
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_10",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_10",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.95,
+        "citation_type_reasoning": "The reference is cited as background evidence supporting the anchor's claim that empirical treatment (before AST results are available) is associated with increased patient risks. The cited paper's finding—that inappropriate antimicrobial therapy leads to a fivefold reduction in survival—directly motivates the anchor's work on AI-based rapid diagnostics, without any methodological inheritance or c",
+        "citation_context": "This form of \"empirical\" treatment is associated with increased patient risks and overprescription of antibiotics (8-10)",
+        "ref_num": 9
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_11",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_11",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.9,
+        "citation_type_reasoning": "The reference is cited as background evidence supporting the anchor's claim that empirical treatment (without rapid diagnostics) leads to increased patient risks and overprescription of antibiotics. Its title, 'Appropriate antibiotic use reduces length of hospital stay,' provides motivating evidence for the need for better diagnostic tools like the one proposed in the anchor. There is no methodolo",
+        "citation_context": "This form of \"empirical\" treatment is associated with increased patient risks and overprescription of antibiotics (8-10)",
+        "ref_num": 10
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_12",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_12",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.92,
+        "citation_type_reasoning": "The reference is cited to provide background evidence about plasmid-mediated resistance and the co-localization of resistance genes on mobile genetic elements. This supports the anchor's rationale that susceptibility to different antibiotics is correlated due to simultaneous gene transfer, which motivates the predictive approach. There is no methodological inheritance or contrast involved.",
+        "citation_context": "These genes are often co-localized on mobile genetic elements, such as plasmids and transposons (11, 12). Multiple resistance genes can thus be transferred simultaneously between bacterial cells, giving rise to strong correlations in susceptibility to different antibiotics",
+        "ref_num": 11
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_SUPPORTING:contrast_3->ref_12",
+      "type": "CITED_SUPPORTING",
+      "start": "contrast:2023.05.09.539832v3.full:contrast_3",
+      "end": "paper:ref_12",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.95,
+        "anchor_text": "co-localized on mobile genetic elements, such as plasmids and transposons",
+        "reasoning": "ref_num 11 出现在 contrast_3 的 citations 中，且语义高度匹配耐药基因共定位的概念。",
+        "citation_type": "supportive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_13",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_13",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.85,
+        "citation_type_reasoning": "The reference is cited as background evidence supporting the anchor's claim that resistance genes are co-localized on mobile genetic elements, leading to correlated susceptibility patterns across antibiotics. This provides biological motivation for the anchor's approach of using existing AST results to predict unmeasured susceptibilities. There is no indication of methodological inheritance or con",
+        "citation_context": "These genes are often co-localized on mobile genetic elements, such as plasmids and transposons (11, 12). Multiple resistance genes can thus be transferred simultaneously between bacterial cells, giving rise to strong correlations in susceptibility to different antibiotics",
+        "ref_num": 12
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_SUPPORTING:contrast_3->ref_13",
+      "type": "CITED_SUPPORTING",
+      "start": "contrast:2023.05.09.539832v3.full:contrast_3",
+      "end": "paper:ref_13",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.95,
+        "anchor_text": "co-localized on mobile genetic elements, such as plasmids and transposons",
+        "reasoning": "ref_num 12 出现在 contrast_3 的 citations 中，且语义高度匹配耐药基因共定位的概念。",
+        "citation_type": "supportive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_14",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_14",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.9,
+        "citation_type_reasoning": "The reference is cited as background evidence supporting the anchor's claim that patient characteristics such as sex influence bacterial infection susceptibility profiles. It provides motivating context for why the anchor incorporates patient data into its predictive model, but the anchor does not build upon or extend the methods of this reference.",
+        "citation_context": "The infecting bacterium and, therefore, its susceptibility profile are, furthermore, dependent on patient characteristics, including age, sex, and the geographical region where the infection was acquired (13-15). Indeed, patient data has previously been shown to contain valuable information for selecting suitable antibiotic therapy for bacterial urinary tract infections (15-17) … The combination of one head, one layer, with word embedding of size 128 and a position-wise feed-forward layer of siz",
+        "ref_num": 13
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_SUPPORTING:claim_1->ref_14",
+      "type": "CITED_SUPPORTING",
+      "start": "claim:2023.05.09.539832v3.full:claim_1",
+      "end": "paper:ref_14",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.75,
+        "anchor_text": "dependent on patient characteristics, including age, sex",
+        "reasoning": "该引用支撑了患者特征（年龄、性别）与易感性相关的背景，直接支撑了 claim_1 中利用患者数据预测易感性的逻辑基础。",
+        "citation_type": "supportive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_15",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_15",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.88,
+        "citation_type_reasoning": "The reference 'Global biogeography of human infectious diseases' is cited as background evidence supporting the claim that geographical region influences the infecting bacterium and its susceptibility profile. It provides motivating context for the anchor's use of patient characteristics (including geography) in predicting antibiotic susceptibilities, without any methodological inheritance or cont",
+        "citation_context": "The infecting bacterium and, therefore, its susceptibility profile are, furthermore, dependent on patient characteristics, including age, sex, and the geographical region where the infection was acquired (13-15). Indeed, patient data has previously been shown to contain valuable information for selecting suitable antibiotic therapy for bacterial urinary tract infections (15-17)",
+        "ref_num": 14
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_SUPPORTING:claim_1->ref_15",
+      "type": "CITED_SUPPORTING",
+      "start": "claim:2023.05.09.539832v3.full:claim_1",
+      "end": "paper:ref_15",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.75,
+        "anchor_text": "dependent on patient characteristics",
+        "reasoning": "该引用支撑了地理区域等患者特征对易感性的影响，为 claim_1 提出的利用患者数据进行预测的方法提供了外部依据。",
+        "citation_type": "supportive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_16",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_16",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.92,
+        "citation_type_reasoning": "The reference is cited as prior work demonstrating that patient data (clinical history) contains valuable information for predicting antibiotic susceptibility in urinary tract infections. The anchor uses this as background evidence motivating its own approach, which extends beyond patient data alone to also incorporate incomplete AST results. There is no indication of methodological inheritance or",
+        "citation_context": "The infecting bacterium and, therefore, its susceptibility profile are, furthermore, dependent on patient characteristics, including age, sex, and the geographical region where the infection was acquired (13-15). Indeed, patient data has previously been shown to contain valuable information for selecting suitable antibiotic therapy for bacterial urinary tract infections (15-17) … Indeed, patient data has previously been shown to contain valuable information for selecting suitable antibiotic ther",
+        "ref_num": 15
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_CONTRASTING:claim_1->ref_16",
+      "type": "CITED_CONTRASTING",
+      "start": "claim:2023.05.09.539832v3.full:claim_1",
+      "end": "paper:ref_16",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.82,
+        "anchor_text": "patient data has previously been shown to contain valuable information",
+        "reasoning": "该文献明确指出患者临床历史对预测耐药性有价值，直接支撑了 claim_1 的核心命题。",
+        "citation_type": "contrastive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_17",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_17",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.88,
+        "citation_type_reasoning": "The reference is cited as prior work showing that patient data contains valuable information for selecting antibiotic therapy in urinary tract infections. It provides background evidence motivating the anchor's approach, but the anchor explicitly notes that no existing AI-based methods (including this one) combine patient data with incomplete AST results as the anchor does. There is no direct meth",
+        "citation_context": "Indeed, patient data has previously been shown to contain valuable information for selecting suitable antibiotic therapy for bacterial urinary tract infections (15-17). There are, however, no AI-based methods that can combine patient data with the initial, often incomplete AST results and thus guide treatment choice based on all available diagnostic information",
+        "ref_num": 16
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_CONTRASTING:claim_1->ref_17",
+      "type": "CITED_CONTRASTING",
+      "start": "claim:2023.05.09.539832v3.full:claim_1",
+      "end": "paper:ref_17",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.85,
+        "anchor_text": "no AI-based methods that can combine patient data with the initial, often incomplete AST results",
+        "reasoning": "引用上下文指出目前缺乏结合患者数据和不完整AST结果的AI方法，这直接支撑了本文提出该类新方法的必要性与创新性。",
+        "citation_type": "contrastive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_18",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_18",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.9,
+        "citation_type_reasoning": "The citation context references this work as prior evidence that patient data contains valuable information for selecting antibiotic therapy, which motivates the anchor's approach. The anchor does not build upon or extend the specific methods of this reference, nor does it contrast against it. Instead, it cites it as supporting background evidence for the premise that patient-level data can guide ",
+        "citation_context": "Indeed, patient data has previously been shown to contain valuable information for selecting suitable antibiotic therapy for bacterial urinary tract infections (15-17). There are, however, no AI-based methods that can combine patient data with the initial, often incomplete AST results and thus guide treatment choice based on all available diagnostic information",
+        "ref_num": 17
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_CONTRASTING:claim_1->ref_18",
+      "type": "CITED_CONTRASTING",
+      "start": "claim:2023.05.09.539832v3.full:claim_1",
+      "end": "paper:ref_18",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.85,
+        "anchor_text": "no AI-based methods that can combine patient data with the initial, often incomplete AST results",
+        "reasoning": "引用上下文指出目前缺乏结合患者数据和不完整AST结果的AI方法，这直接支撑了本文提出该类新方法的必要性与创新性。",
+        "citation_type": "contrastive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_19",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_19",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.85,
+        "citation_type_reasoning": "The reference is cited as background evidence about AI's role in healthcare, specifically noting the focus on image-based diagnostics. It provides contextual motivation for the anchor's work on non-image multimodal data, without the anchor building upon or contrasting against its methods.",
+        "citation_context": "Artificial intelligence (AI) and deep learning have been successfully applied to diagnostics (18, 19), but the focus has primarily been on image-based data commonly used in radiology and pathology (20). In contrast, methods for non-image multimodal data, which are more prevalent in the diagnosis of infectious diseases, have received less attention (21)",
+        "ref_num": 18
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_20",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_20",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.85,
+        "citation_type_reasoning": "The reference is cited as background evidence that AI has been successfully applied to healthcare diagnostics. The anchor uses it to establish the general success of AI in healthcare before noting that non-image multimodal data (relevant to their work) has received less attention. There is no methodological inheritance or explicit contrast—it serves as motivating background.",
+        "citation_context": "Artificial intelligence (AI) and deep learning have been successfully applied to diagnostics (18, 19), but the focus has primarily been on image-based data commonly used in radiology and pathology (20). In contrast, methods for non-image multimodal data, which are more prevalent in the diagnosis of infectious diseases, have received less attention (21)",
+        "ref_num": 19
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_21",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_21",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.85,
+        "citation_type_reasoning": "The reference is cited to support the background claim that AI/ML in FDA-approved medical devices has primarily focused on fields like radiology and cardiology (image-based data). This provides contextual evidence motivating the anchor's focus on non-image multimodal data for infectious disease diagnostics. There is no methodological inheritance or direct comparison.",
+        "citation_context": "Artificial intelligence (AI) and deep learning have been successfully applied to diagnostics (18, 19), but the focus has primarily been on image-based data commonly used in radiology and pathology (20). In contrast, methods for non-image multimodal data, which are more prevalent in the diagnosis of infectious diseases, have received less attention (21)",
+        "ref_num": 20
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_22",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_22",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.7,
+        "citation_type_reasoning": "The citation is used to provide background context about AI methods in health and medicine, noting that non-image multimodal data methods have received less attention. It serves as a general reference motivating the anchor's work rather than being a method the anchor builds upon or contrasts against.",
+        "citation_context": "In contrast, methods for non-image multimodal data, which are more prevalent in the diagnosis of infectious diseases, have received less attention (21). Several methods for predicting phenotypes from genotypic data have also been proposed (22), as have machine-learning methods using electronic health records and patient data (23)",
+        "ref_num": 21
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_CONTRASTING:contrast_1->ref_22",
+      "type": "CITED_CONTRASTING",
+      "start": "contrast:2023.05.09.539832v3.full:contrast_1",
+      "end": "paper:ref_22",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.95,
+        "anchor_text": "methods for non-image multimodal data... have received less attention",
+        "reasoning": "ref_num 21 明确出现在 contrast_1 的 citations 列表中，且语义高度匹配非影像多模态数据关注度不足的论述。",
+        "citation_type": "contrastive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_23",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_23",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.9,
+        "citation_type_reasoning": "The anchor cites this reference to support the claim that few AI-based decision support systems for antibiotic treatment are currently in use in clinical settings. The reference is a review paper that concludes most AI studies in the AMR domain are at early stages with minimal practical application, directly corroborating the anchor's statement. There is no methodological inheritance or contrastiv",
+        "citation_context": "Several methods for predicting phenotypes from genotypic data have also been proposed (22), as have machine-learning methods using electronic health records and patient data (23). There are, however, few AI-based decision support systems for antibiotic treatment selection in use in clinical settings (24)",
+        "ref_num": 22
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_24",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_24",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.88,
+        "citation_type_reasoning": "The cited reference is a literature review on machine learning for antimicrobial resistance prediction. The anchor cites it in the context of summarizing prior work, noting that ML methods using electronic health records and patient data have been proposed. This serves as background literature supporting the motivation and relevance of the anchor's approach, without the anchor building directly up",
+        "citation_context": "Several methods for predicting phenotypes from genotypic data have also been proposed (22), as have machine-learning methods using electronic health records and patient data (23). There are, however, few AI-based decision support systems for antibiotic treatment selection in use in clinical settings (24)",
+        "ref_num": 23
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_25",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_25",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.75,
+        "citation_type_reasoning": "The reference is cited to support the claim that there are few AI-based decision support systems currently approved and in use in clinical settings. It serves as background evidence motivating the anchor's work by highlighting the gap between available FDA-approved AI algorithms and the need for AI-based antibiotic treatment decision support. There is no methodological inheritance or contrastive c",
+        "citation_context": "There are, however, few AI-based decision support systems for antibiotic treatment selection in use in clinical settings (24). A major culprit in the development of such methods is the complexity of the diagnostic data, which is typically categorical (stratified test results and patient data) and contains dependencies and redundancies",
+        "ref_num": 24
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_CONTRASTING:contrast_1->ref_25",
+      "type": "CITED_CONTRASTING",
+      "start": "contrast:2023.05.09.539832v3.full:contrast_1",
+      "end": "paper:ref_25",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.75,
+        "anchor_text": "complexity of the diagnostic data, which is typically categorical",
+        "reasoning": "引用24指出临床决策系统少见的原因在于诊断数据的复杂性和类别属性，这与contrast_1中强调非图像类别数据在感染诊断中受关注较少的论点在逻辑上高度相关。",
+        "citation_type": "contrastive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_26",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_26",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.9,
+        "citation_type_reasoning": "The cited reference is used to support the anchor's claim that most AI-based diagnostic methods lack uncertainty quantification at the patient level. It provides background motivation for why the anchor incorporates conformal prediction for uncertainty estimation. There is no methodological inheritance or contrast — the reference serves as a motivating observation about a gap in the field.",
+        "citation_context": "Indeed, the possibility of disregarding predictions that are insufficiently confident is vital for critical decision-making and, thus, essential for the adoption of AI-based methodologies in healthcare settings (25). However, today, most AI-based diagnostic methods are primarily evaluated in populations and do not provide uncertainty information for patient-level predictions (26)",
+        "ref_num": 25
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_CONTRASTING:experiment_4->ref_26",
+      "type": "CITED_CONTRASTING",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_4",
+      "end": "paper:ref_26",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.82,
+        "anchor_text": "disregarding predictions that are insufficiently confident is vital",
+        "reasoning": "引用25强调了不确定性量化在医疗决策中的必要性，直接支撑了experiment_4中采用归纳共形预测来估计不确定性并控制错误率的设计动机。",
+        "citation_type": "contrastive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_27",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_27",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.88,
+        "citation_type_reasoning": "The reference is cited to support the anchor's claim that most AI-based diagnostic methods lack uncertainty information for patient-level predictions. It serves as background evidence motivating the anchor's contribution of incorporating conformal prediction for uncertainty estimation, rather than being a method the anchor builds upon or compares against.",
+        "citation_context": "However, today, most AI-based diagnostic methods are primarily evaluated in populations and do not provide uncertainty information for patient-level predictions (26). Existing methods have, so far, been unable to adequately address these challenges and are either limited to a few specific antibiotics, cannot incorporate missing AST data, or do not provide any estimates of the predictive uncertainty (27, 28)",
+        "ref_num": 26
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_CONTRASTING:experiment_4->ref_27",
+      "type": "CITED_CONTRASTING",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_4",
+      "end": "paper:ref_27",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.85,
+        "anchor_text": "do not provide uncertainty information for patient-level predictions",
+        "reasoning": "引用26指出当前方法缺乏患者层面的不确定性信息，这与experiment_4中通过共形预测实现不确定性估计的功能形成直接对比和支撑。",
+        "citation_type": "contrastive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_28",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_28",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.82,
+        "citation_type_reasoning": "The citation context explicitly lists this reference among 'existing methods' that have limitations the anchor's approach aims to overcome — specifically being 'limited to a few specific antibiotics, cannot incorporate missing AST data, or do not provide any estimates of the predictive uncertainty.' This frames the reference as a prior approach with shortcomings that the anchor's method addresses,",
+        "citation_context": "Existing methods have, so far, been unable to adequately address these challenges and are either limited to a few specific antibiotics, cannot incorporate missing AST data, or do not provide any estimates of the predictive uncertainty (27, 28)",
+        "ref_num": 27
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_CONTRASTING:assumption_1->ref_28",
+      "type": "CITED_CONTRASTING",
+      "start": "assumption:2023.05.09.539832v3.full:assumption_1",
+      "end": "paper:ref_28",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.78,
+        "anchor_text": "cannot incorporate missing AST data",
+        "reasoning": "引用27指出既有方法无法处理缺失的AST数据，这反向支撑了本文assumption_1中关于AST结果不完整性的假设前提。",
+        "citation_type": "contrastive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_29",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_29",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.85,
+        "citation_type_reasoning": "The anchor cites this reference as one of the 'existing methods' that have been 'unable to adequately address these challenges,' noting limitations such as being restricted to few antibiotics, inability to incorporate missing AST data, or lack of predictive uncertainty estimates. This positions the cited work as a prior approach with shortcomings that the anchor's method aims to overcome, establis",
+        "citation_context": "Existing methods have, so far, been unable to adequately address these challenges and are either limited to a few specific antibiotics, cannot incorporate missing AST data, or do not provide any estimates of the predictive uncertainty (27, 28)",
+        "ref_num": 28
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_CONTRASTING:assumption_1->ref_29",
+      "type": "CITED_CONTRASTING",
+      "start": "assumption:2023.05.09.539832v3.full:assumption_1",
+      "end": "paper:ref_29",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.65,
+        "anchor_text": "cannot incorporate missing AST data",
+        "reasoning": "作为批量引用[27, 28]的一部分，引用28同样指出了现有方法在处理缺失AST数据方面的局限，对应本文处理不完整数据的假设。",
+        "citation_type": "contrastive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_30",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_30",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.7,
+        "citation_type_reasoning": "The citation context describes transformer-based models like BERT as foundational architectures that the anchor's deep learning method draws upon. The anchor's model operates on categorical input data using multi-head self-attention, which is a core mechanism from BERT. This indicates the anchor's method inherits architectural concepts from BERT, making the relationship derivative rather than mere",
+        "citation_context": "In recent years, transformer-based models, such as BERT (bidirectional encoder representations from transformers) (29) and GPT (generative pre-trained transformer) (30), have transformed natural language processing. These models operate on categorical input data, often structured into sentences of words, and subject them to multi-head self-attention (31)",
+        "ref_num": 29
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_SUPPORTING:experiment_3->ref_30",
+      "type": "CITED_SUPPORTING",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_3",
+      "end": "paper:ref_30",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.88,
+        "anchor_text": "transformer-based models, such as BERT",
+        "reasoning": "引用29介绍了BERT等Transformer模型，为experiment_3中描述的“模型使用两个Transformer”提供了技术背景和方法论基础。",
+        "citation_type": "supportive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_31",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_31",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.65,
+        "citation_type_reasoning": "The citation to GPT (Language models are few-shot learners) is used as background context to describe the broader landscape of transformer-based models that have transformed natural language processing. The anchor mentions GPT alongside BERT to motivate the general approach of applying transformer architectures to categorical/sequential data. There is no explicit methodological inheritance from GP",
+        "citation_context": "In recent years, transformer-based models, such as BERT (bidirectional encoder representations from transformers) (29) and GPT (generative pre-trained transformer) (30), have transformed natural language processing. These models operate on categorical input data, often structured into sentences of words, and subject them to multi-head self-attention (31) … coli bacterium isolated at a Swedish hospital (SV) from a 30-year-old (30) male (M) patient in January 2013 (2013_01) where the isolated bact",
+        "ref_num": 30
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_SUPPORTING:experiment_3->ref_31",
+      "type": "CITED_SUPPORTING",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_3",
+      "end": "paper:ref_31",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.88,
+        "anchor_text": "GPT (generative pre-trained transformer)",
+        "reasoning": "引用30介绍了GPT模型，与BERT共同构成了experiment_3中模型架构设计的技术来源。",
+        "citation_type": "supportive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_32",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_32",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "derivative",
+        "citation_type_confidence": 0.85,
+        "citation_type_reasoning": "The citation context describes 'multi-head self-attention' as the mechanism underlying the models used in the anchor paper, directly referencing the 'Attention is All You Need' paper (which introduced the Transformer architecture). The anchor paper adopts and applies this self-attention mechanism as part of its deep-learning method for predicting antibiotic susceptibilities, indicating direct meth",
+        "citation_context": "These models operate on categorical input data, often structured into sentences of words, and subject them to multi-head self-attention (31). This process enables inference of complex word dependencies directly from data and thereby predicts missing parts",
+        "ref_num": 31
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_DERIVATIVE:experiment_3->ref_32",
+      "type": "CITED_DERIVATIVE",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_3",
+      "end": "paper:ref_32",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.92,
+        "anchor_text": "subject them to multi-head self-attention",
+        "reasoning": "引用31是Transformer核心机制（多头自注意力）的来源，直接支撑了experiment_3中模型使用Transformer处理AST和患者信息的具体实现。",
+        "citation_type": "derivative"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_33",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_33",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.85,
+        "citation_type_reasoning": "AlphaFold is cited as an example of transformers being successfully applied beyond natural language processing, providing background motivation for the anchor's use of transformer-based deep learning in a new domain (infectious disease diagnostics). There is no methodological inheritance or contrast—it is used as supporting evidence that transformers are broadly useful.",
+        "citation_context": "Transformers have previously been shown to be highly useful beyond natural language processing (32, 33), but are rarely used for diagnosing infectious diseases",
+        "ref_num": 32
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_SUPPORTING:experiment_3->ref_33",
+      "type": "CITED_SUPPORTING",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_3",
+      "end": "paper:ref_33",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.75,
+        "anchor_text": "Transformers have previously been shown to be highly useful",
+        "reasoning": "虽然未在citations中列出，但上下文明确指出Transformer在NLP之外的用途，直接支撑了experiment_3中模型使用Transformer的设计选择。",
+        "citation_type": "supportive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_35",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_35",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.85,
+        "citation_type_reasoning": "SignalP 6.0 is cited as an example of transformers being successfully applied beyond natural language processing, providing background evidence that motivates the anchor's use of transformer-based deep learning for predicting antibiotic susceptibility. There is no methodological inheritance or contrastive comparison; it simply supports the general claim that transformers are useful in biological/b",
+        "citation_context": "Transformers have previously been shown to be highly useful beyond natural language processing (32, 33), but are rarely used for diagnosing infectious diseases",
+        "ref_num": 33
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_SUPPORTING:experiment_3->ref_35",
+      "type": "CITED_SUPPORTING",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_3",
+      "end": "paper:ref_35",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.75,
+        "anchor_text": "Transformers have previously been shown to be highly useful",
+        "reasoning": "上下文指出Transformer在非NLP领域的有效性，为experiment_3中采用Transformer架构提供了方法论支撑。",
+        "citation_type": "supportive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_34",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_34",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "derivative",
+        "citation_type_confidence": 0.65,
+        "citation_type_reasoning": "The citation context sentences where this reference appears (marked as reference 34) actually discuss conformal prediction methodology, not AlphaFold. However, the AlphaFold reference is likely cited elsewhere in the paper as a general example of deep learning's transformative impact in biology/science, serving as motivational background support for applying deep learning to antibiotic susceptibil",
+        "citation_context": "We combine the model with conditional inductive conformal prediction (34) to estimate the uncertainty of each prediction at the patient level, thereby enabling dismissal of predictions with too low certainty. The model was trained and evaluated on a large, heterogeneous dataset containing AST results from blood infections collected during routine care across 30 European countries … The uncertainty is estimated using inductive conformal prediction, conditioned on the susceptibility; hence, contro",
+        "ref_num": 34
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_DERIVATIVE:experiment_4->ref_34",
+      "type": "CITED_DERIVATIVE",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_4",
+      "end": "paper:ref_34",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.95,
+        "anchor_text": "combine the model with conditional inductive conformal prediction",
+        "reasoning": "ref_num 34出现在experiment_4的citations中，且上下文与节点关于使用归纳符合预测估计不确定性的描述高度匹配。",
+        "citation_type": "derivative"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_36",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_36",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "derivative",
+        "citation_type_confidence": 0.95,
+        "citation_type_reasoning": "The anchor paper explicitly implements and builds upon the conditional inductive conformal prediction method described in this reference. The citation context repeatedly states that the algorithm was 'based on conditional inductive conformal prediction (34)' and that uncertainty estimation was performed 'using inductive conformal prediction, conditioned on the susceptibility (34, 35)'. This indica",
+        "citation_context": "We combine the model with conditional inductive conformal prediction (34) to estimate the uncertainty of each prediction at the patient level, thereby enabling dismissal of predictions with too low certainty. The model was trained and evaluated on a large, heterogeneous dataset containing AST results from blood infections collected during routine care across 30 European countries … The uncertainty is estimated using inductive conformal prediction, conditioned on the susceptibility; hence, contro",
+        "ref_num": 34
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_DERIVATIVE:experiment_4->ref_36",
+      "type": "CITED_DERIVATIVE",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_4",
+      "end": "paper:ref_36",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.95,
+        "anchor_text": "combine the model with conditional inductive conformal prediction",
+        "reasoning": "ref_num 34（对应此ref_id）在experiment_4中被引用，语义完全指向不确定性估计的具体实验方法。",
+        "citation_type": "derivative"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_37",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_37",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.8,
+        "citation_type_reasoning": "The reference is a review of conformal prediction in clinical medicine, cited to provide background support for the use of conformal prediction methods in the anchor's uncertainty estimation approach. While the anchor uses conformal prediction, it does not build upon or extend the specific methods from this review paper — rather, it cites the review as supporting context for the general applicabil",
+        "citation_context": "The uncertainty is estimated using inductive conformal prediction, conditioned on the susceptibility; hence, controlling the false-positive (major error) and false-negative (very major error) rates for each antibiotic (34, 35). The full details of the model architecture and the uncertainty estimation are provided in Methods",
+        "ref_num": 35
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_SUPPORTING:experiment_4->ref_37",
+      "type": "CITED_SUPPORTING",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_4",
+      "end": "paper:ref_37",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.95,
+        "anchor_text": "uncertainty is estimated using inductive conformal prediction",
+        "reasoning": "ref_num 35出现在experiment_4的citations中，上下文直接描述了该文献作为不确定性估计和错误率控制的技术来源。",
+        "citation_type": "supportive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_38",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_38",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "derivative",
+        "citation_type_confidence": 0.85,
+        "citation_type_reasoning": "The reference is cited as providing the standard performance measures (ME and VME rates) used in antibiotic susceptibility testing. It serves as background/methodological context for the evaluation metrics the anchor employs, rather than being a method the anchor directly builds upon or a competing approach. The citation establishes that the metrics used are standard practice in the field.",
+        "citation_context": "The ME and VME rates are standard performance measures in antibiotic susceptibility testing, and are frequently used to evaluate and compare diagnostic methods (36). Based on the test dataset, cephalosporins had, on average over all predictions in the test data, an ME rate of    (  ),    (  ), and    (  ) for    coli,    pneumoniae, and    aeruginosa isolates, respectively, while the corresponding VME rate was, on average,    (  ),    (  ), and    (  ) (Figure 2B)",
+        "ref_num": 36
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_DERIVATIVE:evidence_2->ref_38",
+      "type": "CITED_DERIVATIVE",
+      "start": "evidence:2023.05.09.539832v3.full:evidence_2",
+      "end": "paper:ref_38",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.85,
+        "anchor_text": "ME and VME rates are standard performance measures",
+        "reasoning": "该文献提供了ME/VME作为标准度量衡的依据，直接支撑了evidence_2中对这些指标观测值的汇报。",
+        "citation_type": "derivative"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_39",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_39",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.85,
+        "citation_type_reasoning": "The reference is cited as background evidence to motivate the anchor's work by highlighting the growing societal and economic burden of antibiotic resistance. It provides contextual support for why AI-based decision support tools for diagnostics are needed, rather than being a method the anchor builds upon or compares against.",
+        "citation_context": "The model was applied to the diagnostics of infectious bacteria, a field facing rapidly rising societal and economic costs due to the growing challenges related to antibiotic resistance (37, 38). We showed that only a few antibiotic susceptibility test (AST) results are sufficient to accurately derive a more complete resistance profile",
+        "ref_num": 37
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_40",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_40",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.95,
+        "citation_type_reasoning": "The reference is cited as background evidence to motivate the anchor's work by highlighting the growing economic costs of antibiotic resistance. It provides contextual support for the importance of the problem the anchor addresses, without any methodological inheritance or contrastive comparison.",
+        "citation_context": "The model was applied to the diagnostics of infectious bacteria, a field facing rapidly rising societal and economic costs due to the growing challenges related to antibiotic resistance (37, 38). We showed that only a few antibiotic susceptibility test (AST) results are sufficient to accurately derive a more complete resistance profile",
+        "ref_num": 38
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_41",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_41",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "derivative",
+        "citation_type_confidence": 0.9,
+        "citation_type_reasoning": "The reference 'Algorithmic Learning in a Random World' is a foundational text on conformal prediction. The anchor explicitly implements an algorithm based on conditional inductive conformal prediction, citing this reference as one of the methodological sources. This indicates direct methodological inheritance rather than mere supportive background.",
+        "citation_context": "We addressed this challenge by implementing an algorithm based on conditional inductive conformal prediction (34, 39, 40) to provide each prediction with an accompanying confidence score. In our application, the predefined confidence corresponded to ME and VME rates, yielding predictions that limit false-positive and false-negative rates to the desired levels",
+        "ref_num": 39
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_DERIVATIVE:experiment_4->ref_41",
+      "type": "CITED_DERIVATIVE",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_4",
+      "end": "paper:ref_41",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.85,
+        "anchor_text": "implementing an algorithm based on conditional inductive conformal prediction",
+        "reasoning": "虽然EU节点的citations列出的是34,35，但ref_41(编号39)在上下文明确指出是该算法实现的理论基础，且语义高度匹配。",
+        "citation_type": "derivative"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_42",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_42",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "derivative",
+        "citation_type_confidence": 0.85,
+        "citation_type_reasoning": "The anchor paper explicitly implements an algorithm based on inductive conformal prediction, citing this reference as one of the foundational works for that methodology. The citation context states 'implementing an algorithm based on conditional inductive conformal prediction (34, 39, 40)', indicating direct methodological inheritance from this reference's framework for conformal prediction.",
+        "citation_context": "We addressed this challenge by implementing an algorithm based on conditional inductive conformal prediction (34, 39, 40) to provide each prediction with an accompanying confidence score. In our application, the predefined confidence corresponded to ME and VME rates, yielding predictions that limit false-positive and false-negative rates to the desired levels",
+        "ref_num": 40
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_DERIVATIVE:experiment_4->ref_42",
+      "type": "CITED_DERIVATIVE",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_4",
+      "end": "paper:ref_42",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.85,
+        "anchor_text": "implementing an algorithm based on conditional inductive conformal prediction",
+        "reasoning": "ref_42(编号40)与34,39共同作为inductive conformal prediction的方法来源，支撑了该实验步骤的实施。",
+        "citation_type": "derivative"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_43",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_43",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.9,
+        "citation_type_reasoning": "The reference is cited to provide background epidemiological context about β-lactamase-mediated resistance mechanisms relevant to the anchor's discussion of beta-lactam resistance patterns (penicillins and cephalosporins). It supports and motivates the anchor's observations about the diversity of resistance genes and the patterns seen in the data, but the anchor does not build upon or extend the r",
+        "citation_context": "Resistance to beta-lactam antibiotics is typically caused by enzymes that hydrolyze the antibiotics (41). Penicillins have been widely used for over 80 years, and bacteria can consequently acquire a wide diversity of resistance genes (42) … In contrast, resistance to cephalosporins – a later generation of beta-lactam antibiotics – is, to a larger extent, dependent on additional genetic events, such as mutations in chromosomal genes or the acquisition of broader-spectrum resistance mechanisms (41",
+        "ref_num": 41
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_CONTRASTING:mechanism_2->ref_43",
+      "type": "CITED_CONTRASTING",
+      "start": "mechanism:2023.05.09.539832v3.full:mechanism_2",
+      "end": "paper:ref_43",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.95,
+        "anchor_text": "Resistance to beta-lactam antibiotics is typically caused by enzymes",
+        "reasoning": "ref_41出现在EU节点的citations列表中，且上下文语义与该因果机制描述完全一致。",
+        "citation_type": "contrastive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_44",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_44",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "contrastive",
+        "citation_type_confidence": 0.72,
+        "citation_type_reasoning": "The citation context references ResFinder 4.0 (cited as reference 41) to provide background evidence about the genetic mechanisms underlying resistance to cephalosporins, specifically regarding mutations in chromosomal genes or broader-spectrum resistance mechanisms. This serves as supporting background knowledge for the anchor's discussion of why prediction accuracy varies across antibiotic class",
+        "citation_context": "Penicillins have been widely used for over 80 years, and bacteria can consequently acquire a wide diversity of resistance genes (42). In contrast, resistance to cephalosporins – a later generation of beta-lactam antibiotics – is, to a larger extent, dependent on additional genetic events, such as mutations in chromosomal genes or the acquisition of broader-spectrum resistance mechanisms (41)",
+        "ref_num": 42
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_CONTRASTING:mechanism_2->ref_44",
+      "type": "CITED_CONTRASTING",
+      "start": "mechanism:2023.05.09.539832v3.full:mechanism_2",
+      "end": "paper:ref_44",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.75,
+        "anchor_text": "bacteria can consequently acquire a wide diversity of resistance genes",
+        "reasoning": "虽然未在citations中列出，但其上下文紧随ref_41，共同解释了耐药性产生的生物学机制，与mechanism_2语义相关。",
+        "citation_type": "contrastive"
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITES:ref_45",
+      "type": "CITES",
+      "start": "paper:2023.05.09.539832v3.full",
+      "end": "paper:ref_45",
+      "properties": {
+        "source": "citation_graph",
+        "citation_type": "supportive",
+        "citation_type_confidence": 0.82,
+        "citation_type_reasoning": "The reference is cited as a prior demonstration that conformal prediction suits complex diagnostic data, providing background motivation for the anchor's use of conformal prediction. The anchor does not explicitly adopt or extend the specific method from this reference, but rather cites it as supporting evidence that conformal prediction is appropriate for diagnostic uncertainty estimation.",
+        "citation_context": "Conformal prediction uses empirical data to estimate uncertainty and has previously been shown to suit complex diagnostic data for which valid distributional assumptions may be hard to make (43). For a data point    belonging to pathogen   , the algorithm estimates a prediction set   , containing the predictions that are deemed sufficiently confident given a predefined confidence level",
+        "ref_num": 43
+      }
+    },
+    {
+      "id": "rel:2023.05.09.539832v3.full:CITED_SUPPORTING:experiment_4->ref_45",
+      "type": "CITED_SUPPORTING",
+      "start": "experiment:2023.05.09.539832v3.full:experiment_4",
+      "end": "paper:ref_45",
+      "properties": {
+        "source": "llm_alignment",
+        "confidence": 0.82,
+        "anchor_text": "estimate uncertainty and has previously been shown to suit complex diagnostic data",
+        "reasoning": "该文献提供了使用conformal prediction进行不确定性估计的先验依据，支撑了experiment_4中采用该方法的合理性。",
+        "citation_type": "supportive"
+      }
+    }
+  ],
+  "alignment_details": [
+    {
+      "ref_id": "ref_1",
+      "alignments": [],
+      "no_alignment_reason": "泛化背景引用，描述抗生素耐药性的全球威胁，在 EU 节点列表中无具体对应概念。"
+    },
+    {
+      "ref_id": "ref_2",
+      "alignments": [],
+      "no_alignment_reason": "泛化背景引用，提供耐药性导致的死亡统计数据，未涉及本文核心方法或实验结论。"
+    },
+    {
+      "ref_id": "ref_3",
+      "alignments": [],
+      "no_alignment_reason": "泛化背景引用，关于耐药性未来增长的预测，无具体 EU 节点对应。"
+    },
+    {
+      "ref_id": "ref_4",
+      "alignments": [],
+      "no_alignment_reason": "泛化背景引用，讨论耐药性对医疗程序的影响，属于宏观背景说明。"
+    },
+    {
+      "ref_id": "ref_5",
+      "alignments": [],
+      "no_alignment_reason": "该引用用于定义传统的 AST 实验方法及其局限性（耗时），虽然涉及 AST 概念，但与本文 EU 节点中关于模型输入或预测的具体描述不匹配。"
+    },
+    {
+      "ref_id": "ref_6",
+      "alignments": [],
+      "no_alignment_reason": "该引用用于定义传统的 AST 实验方法及其局限性（耗时），虽然涉及 AST 概念，但与本文 EU 节点中关于模型输入或预测的具体描述不匹配。"
+    },
+    {
+      "ref_id": "ref_7",
+      "alignments": [
+        {
+          "local_id": "assumption_1",
+          "dimension": "assumption",
+          "anchor_text": "before AST result are available",
+          "confidence": 0.75,
+          "reasoning": "引用上下文提到在 AST 结果可用前需开始治疗，支撑了 assumption_1 中关于 AST 结果不完整/缺失的假设背景。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_8",
+      "alignments": [
+        {
+          "local_id": "assumption_1",
+          "dimension": "assumption",
+          "anchor_text": "limited diagnostic information",
+          "confidence": 0.72,
+          "reasoning": "引用上下文描述了基于有限诊断信息的经验性治疗，与 assumption_1 中 AST 结果不完整的假设在逻辑上一致。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_9",
+      "alignments": [],
+      "no_alignment_reason": "泛化背景引用，仅用于说明经验性治疗的风险，在 EU 节点列表中无具体对应概念。"
+    },
+    {
+      "ref_id": "ref_10",
+      "alignments": [],
+      "no_alignment_reason": "泛化背景引用，仅用于说明经验性治疗的风险，在 EU 节点列表中无具体对应概念。"
+    },
+    {
+      "ref_id": "ref_11",
+      "alignments": [],
+      "no_alignment_reason": "泛化背景引用，仅用于说明经验性治疗的风险，在 EU 节点列表中无具体对应概念。"
+    },
+    {
+      "ref_id": "ref_12",
+      "alignments": [
+        {
+          "local_id": "contrast_3",
+          "dimension": "contrast",
+          "anchor_text": "co-localized on mobile genetic elements, such as plasmids and transposons",
+          "confidence": 0.95,
+          "reasoning": "ref_num 11 出现在 contrast_3 的 citations 中，且语义高度匹配耐药基因共定位的概念。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_13",
+      "alignments": [
+        {
+          "local_id": "contrast_3",
+          "dimension": "contrast",
+          "anchor_text": "co-localized on mobile genetic elements, such as plasmids and transposons",
+          "confidence": 0.95,
+          "reasoning": "ref_num 12 出现在 contrast_3 的 citations 中，且语义高度匹配耐药基因共定位的概念。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_14",
+      "alignments": [
+        {
+          "local_id": "claim_1",
+          "dimension": "claim",
+          "anchor_text": "dependent on patient characteristics, including age, sex",
+          "confidence": 0.75,
+          "reasoning": "该引用支撑了患者特征（年龄、性别）与易感性相关的背景，直接支撑了 claim_1 中利用患者数据预测易感性的逻辑基础。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_15",
+      "alignments": [
+        {
+          "local_id": "claim_1",
+          "dimension": "claim",
+          "anchor_text": "dependent on patient characteristics",
+          "confidence": 0.75,
+          "reasoning": "该引用支撑了地理区域等患者特征对易感性的影响，为 claim_1 提出的利用患者数据进行预测的方法提供了外部依据。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_16",
+      "alignments": [
+        {
+          "local_id": "claim_1",
+          "dimension": "claim",
+          "anchor_text": "patient data has previously been shown to contain valuable information",
+          "confidence": 0.82,
+          "reasoning": "该文献明确指出患者临床历史对预测耐药性有价值，直接支撑了 claim_1 的核心命题。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_17",
+      "alignments": [
+        {
+          "local_id": "claim_1",
+          "dimension": "claim",
+          "anchor_text": "no AI-based methods that can combine patient data with the initial, often incomplete AST results",
+          "confidence": 0.85,
+          "reasoning": "引用上下文指出目前缺乏结合患者数据和不完整AST结果的AI方法，这直接支撑了本文提出该类新方法的必要性与创新性。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_18",
+      "alignments": [
+        {
+          "local_id": "claim_1",
+          "dimension": "claim",
+          "anchor_text": "no AI-based methods that can combine patient data with the initial, often incomplete AST results",
+          "confidence": 0.85,
+          "reasoning": "引用上下文指出目前缺乏结合患者数据和不完整AST结果的AI方法，这直接支撑了本文提出该类新方法的必要性与创新性。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_19",
+      "alignments": [],
+      "no_alignment_reason": "泛化背景引用，仅说明AI在诊断中的成功应用，未涉及本文核心的AST预测或特定模型组件。"
+    },
+    {
+      "ref_id": "ref_20",
+      "alignments": [],
+      "no_alignment_reason": "泛化背景引用，仅说明AI在诊断中的成功应用，未涉及本文核心的AST预测或特定模型组件。"
+    },
+    {
+      "ref_id": "ref_21",
+      "alignments": [],
+      "no_alignment_reason": "泛化背景引用，主要讨论影像学数据的AI应用，与本文AST预测任务无直接概念重叠。"
+    },
+    {
+      "ref_id": "ref_22",
+      "alignments": [
+        {
+          "local_id": "contrast_1",
+          "dimension": "contrast",
+          "anchor_text": "methods for non-image multimodal data... have received less attention",
+          "confidence": 0.95,
+          "reasoning": "ref_num 21 明确出现在 contrast_1 的 citations 列表中，且语义高度匹配非影像多模态数据关注度不足的论述。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_23",
+      "alignments": [],
+      "no_alignment_reason": "背景引用，提及从基因型预测表型的方法，与本文基于AST历史结果预测其他AST结果的路径不同，且未在EU节点中体现该对比。"
+    },
+    {
+      "ref_id": "ref_24",
+      "alignments": [],
+      "no_alignment_reason": "背景引用，提及使用电子健康记录的方法，虽然涉及患者数据，但未与本文具体的EU节点形成直接支撑或对比关系。"
+    },
+    {
+      "ref_id": "ref_25",
+      "alignments": [
+        {
+          "local_id": "contrast_1",
+          "dimension": "contrast",
+          "anchor_text": "complexity of the diagnostic data, which is typically categorical",
+          "confidence": 0.75,
+          "reasoning": "引用24指出临床决策系统少见的原因在于诊断数据的复杂性和类别属性，这与contrast_1中强调非图像类别数据在感染诊断中受关注较少的论点在逻辑上高度相关。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_26",
+      "alignments": [
+        {
+          "local_id": "experiment_4",
+          "dimension": "experiment",
+          "anchor_text": "disregarding predictions that are insufficiently confident is vital",
+          "confidence": 0.82,
+          "reasoning": "引用25强调了不确定性量化在医疗决策中的必要性，直接支撑了experiment_4中采用归纳共形预测来估计不确定性并控制错误率的设计动机。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_27",
+      "alignments": [
+        {
+          "local_id": "experiment_4",
+          "dimension": "experiment",
+          "anchor_text": "do not provide uncertainty information for patient-level predictions",
+          "confidence": 0.85,
+          "reasoning": "引用26指出当前方法缺乏患者层面的不确定性信息，这与experiment_4中通过共形预测实现不确定性估计的功能形成直接对比和支撑。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_28",
+      "alignments": [
+        {
+          "local_id": "assumption_1",
+          "dimension": "assumption",
+          "anchor_text": "cannot incorporate missing AST data",
+          "confidence": 0.78,
+          "reasoning": "引用27指出既有方法无法处理缺失的AST数据，这反向支撑了本文assumption_1中关于AST结果不完整性的假设前提。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_29",
+      "alignments": [
+        {
+          "local_id": "assumption_1",
+          "dimension": "assumption",
+          "anchor_text": "cannot incorporate missing AST data",
+          "confidence": 0.65,
+          "reasoning": "作为批量引用[27, 28]的一部分，引用28同样指出了现有方法在处理缺失AST数据方面的局限，对应本文处理不完整数据的假设。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_30",
+      "alignments": [
+        {
+          "local_id": "experiment_3",
+          "dimension": "experiment",
+          "anchor_text": "transformer-based models, such as BERT",
+          "confidence": 0.88,
+          "reasoning": "引用29介绍了BERT等Transformer模型，为experiment_3中描述的“模型使用两个Transformer”提供了技术背景和方法论基础。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_31",
+      "alignments": [
+        {
+          "local_id": "experiment_3",
+          "dimension": "experiment",
+          "anchor_text": "GPT (generative pre-trained transformer)",
+          "confidence": 0.88,
+          "reasoning": "引用30介绍了GPT模型，与BERT共同构成了experiment_3中模型架构设计的技术来源。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_32",
+      "alignments": [
+        {
+          "local_id": "experiment_3",
+          "dimension": "experiment",
+          "anchor_text": "subject them to multi-head self-attention",
+          "confidence": 0.92,
+          "reasoning": "引用31是Transformer核心机制（多头自注意力）的来源，直接支撑了experiment_3中模型使用Transformer处理AST和患者信息的具体实现。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_33",
+      "alignments": [
+        {
+          "local_id": "experiment_3",
+          "dimension": "experiment",
+          "anchor_text": "Transformers have previously been shown to be highly useful",
+          "confidence": 0.75,
+          "reasoning": "虽然未在citations中列出，但上下文明确指出Transformer在NLP之外的用途，直接支撑了experiment_3中模型使用Transformer的设计选择。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_35",
+      "alignments": [
+        {
+          "local_id": "experiment_3",
+          "dimension": "experiment",
+          "anchor_text": "Transformers have previously been shown to be highly useful",
+          "confidence": 0.75,
+          "reasoning": "上下文指出Transformer在非NLP领域的有效性，为experiment_3中采用Transformer架构提供了方法论支撑。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_34",
+      "alignments": [
+        {
+          "local_id": "experiment_4",
+          "dimension": "experiment",
+          "anchor_text": "combine the model with conditional inductive conformal prediction",
+          "confidence": 0.95,
+          "reasoning": "ref_num 34出现在experiment_4的citations中，且上下文与节点关于使用归纳符合预测估计不确定性的描述高度匹配。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_36",
+      "alignments": [
+        {
+          "local_id": "experiment_4",
+          "dimension": "experiment",
+          "anchor_text": "combine the model with conditional inductive conformal prediction",
+          "confidence": 0.95,
+          "reasoning": "ref_num 34（对应此ref_id）在experiment_4中被引用，语义完全指向不确定性估计的具体实验方法。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_37",
+      "alignments": [
+        {
+          "local_id": "experiment_4",
+          "dimension": "experiment",
+          "anchor_text": "uncertainty is estimated using inductive conformal prediction",
+          "confidence": 0.95,
+          "reasoning": "ref_num 35出现在experiment_4的citations中，上下文直接描述了该文献作为不确定性估计和错误率控制的技术来源。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_38",
+      "alignments": [
+        {
+          "local_id": "evidence_2",
+          "dimension": "evidence",
+          "anchor_text": "ME and VME rates are standard performance measures",
+          "confidence": 0.85,
+          "reasoning": "该文献提供了ME/VME作为标准度量衡的依据，直接支撑了evidence_2中对这些指标观测值的汇报。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_39",
+      "alignments": [],
+      "no_alignment_reason": "泛化背景引用，描述抗生素耐药性的社会经济成本，与具体的EU节点（实验、结论或机制）无直接语义重叠。"
+    },
+    {
+      "ref_id": "ref_40",
+      "alignments": [],
+      "no_alignment_reason": "泛化背景引用，涉及抗生素耐药性的全球经济影响，未涉及本研究的具体方法或发现。"
+    },
+    {
+      "ref_id": "ref_41",
+      "alignments": [
+        {
+          "local_id": "experiment_4",
+          "dimension": "experiment",
+          "anchor_text": "implementing an algorithm based on conditional inductive conformal prediction",
+          "confidence": 0.85,
+          "reasoning": "虽然EU节点的citations列出的是34,35，但ref_41(编号39)在上下文明确指出是该算法实现的理论基础，且语义高度匹配。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_42",
+      "alignments": [
+        {
+          "local_id": "experiment_4",
+          "dimension": "experiment",
+          "anchor_text": "implementing an algorithm based on conditional inductive conformal prediction",
+          "confidence": 0.85,
+          "reasoning": "ref_42(编号40)与34,39共同作为inductive conformal prediction的方法来源，支撑了该实验步骤的实施。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_43",
+      "alignments": [
+        {
+          "local_id": "mechanism_2",
+          "dimension": "mechanism",
+          "anchor_text": "Resistance to beta-lactam antibiotics is typically caused by enzymes",
+          "confidence": 0.95,
+          "reasoning": "ref_41出现在EU节点的citations列表中，且上下文语义与该因果机制描述完全一致。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_44",
+      "alignments": [
+        {
+          "local_id": "mechanism_2",
+          "dimension": "mechanism",
+          "anchor_text": "bacteria can consequently acquire a wide diversity of resistance genes",
+          "confidence": 0.75,
+          "reasoning": "虽然未在citations中列出，但其上下文紧随ref_41，共同解释了耐药性产生的生物学机制，与mechanism_2语义相关。"
+        }
+      ],
+      "no_alignment_reason": null
+    },
+    {
+      "ref_id": "ref_45",
+      "alignments": [
+        {
+          "local_id": "experiment_4",
+          "dimension": "experiment",
+          "anchor_text": "estimate uncertainty and has previously been shown to suit complex diagnostic data",
+          "confidence": 0.82,
+          "reasoning": "该文献提供了使用conformal prediction进行不确定性估计的先验依据，支撑了experiment_4中采用该方法的合理性。"
+        }
+      ],
+      "no_alignment_reason": null
+    }
+  ]
+}

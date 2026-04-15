@@ -1,0 +1,710 @@
+{
+  "paper_id": "PMC12907563",
+  "generated_at": "2026-04-12T02:25:08.076195+00:00",
+  "generator": {
+    "model": "gpt-5.4",
+    "config": "config/gpt.yaml",
+    "prompt_version": "2.0"
+  },
+  "source_file": "PMC12907563_epistemic_units_corrected.json",
+  "statistics": {
+    "total_units": 27,
+    "units_by_dimension": {
+      "formulation": 2,
+      "claim": 3,
+      "experiment": 6,
+      "mechanism": 1,
+      "evidence": 6,
+      "assumption": 1,
+      "contrast": 2,
+      "boundary": 3,
+      "open": 3
+    },
+    "total_edges": 27,
+    "edges_by_type": {
+      "derives": 2,
+      "guides": 2,
+      "produces": 7,
+      "requires": 1,
+      "supports": 8,
+      "explains": 1,
+      "replicates": 2,
+      "limits": 1,
+      "contradicts": 2,
+      "entails": 1
+    }
+  },
+  "units": [
+    {
+      "local_id": "formulation_1",
+      "dimension": "formulation",
+      "text": "Generative pretraining for prokaryotic cis-regulatory elements is formulated as a next-token prediction task where the model is trained to minimize the negative log-likelihood over a sequence of nucleotides.",
+      "source_section": "MATERIAL AND METHODS",
+      "source_sent_ids": [
+        "sub::MATERIAL AND METHODS::2::chunk_1"
+      ],
+      "trigger_phrase": "transformed sampling b from P(b) into the next-token prediction",
+      "citations": []
+    },
+    {
+      "local_id": "formulation_2",
+      "dimension": "formulation",
+      "text": "Conditional generation of species-specific promoters is framed as finding model parameters that minimize the negative log-likelihood over a dataset where sequences are prepended with control tags representing target species.",
+      "source_section": "MATERIAL AND METHODS",
+      "source_sent_ids": [
+        "sec::MATERIAL AND METHODS::chunk_2"
+      ],
+      "trigger_phrase": "a set of control tags s was used to represent each species",
+      "citations": []
+    },
+    {
+      "local_id": "claim_1",
+      "dimension": "claim",
+      "text": "PromoGen2 enables the design of functional prokaryotic cis-regulatory elements (CREs) across diverse bacteria and archaea without requiring prior experimental data.",
+      "source_section": "ABSTRACT",
+      "source_sent_ids": [
+        "sec::ABSTRACT::chunk_1"
+      ],
+      "trigger_phrase": "design CREs without prior experimental data",
+      "citations": []
+    },
+    {
+      "local_id": "claim_2",
+      "dimension": "claim",
+      "text": "The Promoter-Factory framework allows for the efficient design and discovery of promoters from unannotated prokaryotic genomes.",
+      "source_section": "ABSTRACT",
+      "source_sent_ids": [
+        "sec::ABSTRACT::chunk_1"
+      ],
+      "trigger_phrase": "developed the Promoter-Factory framework to design promoters from unannotated genomes",
+      "citations": []
+    },
+    {
+      "local_id": "claim_3",
+      "dimension": "claim",
+      "text": "Generated promoters from PromoGen2 can be successfully integrated into metabolic engineering for high-value compound production, such as lycopene.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION::chunk_1"
+      ],
+      "trigger_phrase": "successfully integrated into metabolic engineering efforts ... for proof-of-concept lycopene production",
+      "citations": []
+    },
+    {
+      "local_id": "experiment_1",
+      "dimension": "experiment",
+      "text": "Pretraining three PromoGen2 models (8M, 33M, and 149M parameters) on the PURD-core dataset consisting of 1.4 million curated prokaryotic upstream sequences.",
+      "source_section": "RESULTS",
+      "source_sent_ids": [
+        "sec::RESULTS::chunk_1"
+      ],
+      "trigger_phrase": "We trained three PromoGen2 models, including 8M (-xsmall), 33M (-small), and 149M (-base) parameters",
+      "citations": []
+    },
+    {
+      "local_id": "experiment_2",
+      "dimension": "experiment",
+      "text": "Comparison of PromoGen2 models against baseline genomic language models gLM2, Nucleotide Transformers, Evo, and MegaDNA for zero-shot promoter activity prediction.",
+      "source_section": "RESULTS",
+      "source_sent_ids": [
+        "sec::RESULTS::chunk_2"
+      ],
+      "trigger_phrase": "We compared their performance against other state-of-the-art genomic language models",
+      "citations": []
+    },
+    {
+      "local_id": "experiment_3",
+      "dimension": "experiment",
+      "text": "Wet-lab validation of 50 randomly sampled generated sequences from PromoGen2-bsu in Bacillus subtilis, using native promoter P43 as a positive control.",
+      "source_section": "RESULTS",
+      "source_sent_ids": [
+        "sec::RESULTS::chunk_4"
+      ],
+      "trigger_phrase": "Random sampling 50 sequences from PromoGen2-bsu without any expert curation, we performed wet-lab validation",
+      "citations": []
+    },
+    {
+      "local_id": "experiment_4",
+      "dimension": "experiment",
+      "text": "Evaluation of the activity of PromoGen2-bsu generated sequences within a heterologous host, Bacillus licheniformis.",
+      "source_section": "RESULTS",
+      "source_sent_ids": [
+        "sec::RESULTS::chunk_4"
+      ],
+      "trigger_phrase": "we validated the activity of the 50 sequences active in B. subtilis within the B. licheniformis host",
+      "citations": []
+    },
+    {
+      "local_id": "experiment_5",
+      "dimension": "experiment",
+      "text": "Application of Promoter-Factory to generate and experimentally validate promoters for the newly isolated halophilic bacterium Jejubacter sp. L23.",
+      "source_section": "RESULTS",
+      "source_sent_ids": [
+        "sec::RESULTS::chunk_8"
+      ],
+      "trigger_phrase": "From the genome of the L23 strain, we used the PromoterFactory to generate two models",
+      "citations": []
+    },
+    {
+      "local_id": "experiment_6",
+      "dimension": "experiment",
+      "text": "A CNN-based scoring and clustering process in PURD is used to enrich functional CREs and filter out non-promoter elements by leveraging sequence features associated with transcriptional strength.",
+      "source_section": "RESULTS",
+      "source_sent_ids": [
+        "sec::RESULTS::chunk_1"
+      ],
+      "trigger_phrase": "sequences in PURD were clustered and scored by a CNN model",
+      "citations": []
+    },
+    {
+      "local_id": "mechanism_2",
+      "dimension": "mechanism",
+      "text": "The sampling strategy parameters (T and P) enable a trade-off between sequence diversity and predicted activity by modulating the occurrence frequency of motifs like TATAAT and DNA homopolymers.",
+      "source_section": "RESULTS",
+      "source_sent_ids": [
+        "sec::RESULTS::chunk_2"
+      ],
+      "trigger_phrase": "Lower T and P values increased predicted activity at the expense of higher TATAAT motif frequency",
+      "citations": []
+    },
+    {
+      "local_id": "evidence_1",
+      "dimension": "evidence",
+      "text": "PromoGen2-base achieved an average Spearman correlation of 0.50 for zero-shot promoter strength prediction across species.",
+      "source_section": "ABSTRACT",
+      "source_sent_ids": [
+        "sec::ABSTRACT::chunk_1"
+      ],
+      "trigger_phrase": "improving the average Spearman correlation from 0.27 to 0.50",
+      "citations": []
+    },
+    {
+      "local_id": "evidence_2",
+      "dimension": "evidence",
+      "text": "PromoGen2-base showed high zero-shot correlation with measured transcription levels in P. aeruginosa (Spearman rho = 0.52) and E. coli (Spearman rho = 0.68).",
+      "source_section": "RESULTS",
+      "source_sent_ids": [
+        "sec::RESULTS::chunk_2"
+      ],
+      "trigger_phrase": "Spearman rho = 0.52) and E coli. (Spearman rho = 0.68)",
+      "citations": []
+    },
+    {
+      "local_id": "evidence_3",
+      "dimension": "evidence",
+      "text": "62% of sequences generated by PromoGen2-bsu exhibited higher protein expression levels than the native strong promoter P43 in Bacillus subtilis.",
+      "source_section": "RESULTS",
+      "source_sent_ids": [
+        "sec::RESULTS::chunk_4"
+      ],
+      "trigger_phrase": "62% exhibiting higher expression than P43",
+      "citations": []
+    },
+    {
+      "local_id": "evidence_4",
+      "dimension": "evidence",
+      "text": "38 out of 50 generated sequences active in B. subtilis maintained higher promoter activity than control J23119 in B. licheniformis.",
+      "source_section": "RESULTS",
+      "source_sent_ids": [
+        "sec::RESULTS::chunk_4"
+      ],
+      "trigger_phrase": "38 out of the 50 sequences have higher promoter activity than the control promoter J23119",
+      "citations": []
+    },
+    {
+      "local_id": "evidence_5",
+      "dimension": "evidence",
+      "text": "Experimental results for Jejubacter sp. L23 showed that 95% and 80% of PromoGen2-L23-generated sequences had higher expression than positive controls PgadA60 and PotsBP, respectively.",
+      "source_section": "RESULTS",
+      "source_sent_ids": [
+        "sec::RESULTS::chunk_8"
+      ],
+      "trigger_phrase": "95% and 80% of PromoGen2-L23-generated sequences ... had higher expression than positive controls",
+      "citations": []
+    },
+    {
+      "local_id": "assumption_1",
+      "dimension": "assumption",
+      "text": "Autoregressive models used for DNA are assumed to capture primarily the dependency of downstream sequences on upstream ones.",
+      "source_section": "RESULTS",
+      "source_sent_ids": [
+        "sec::RESULTS::chunk_1"
+      ],
+      "trigger_phrase": "the autoregressive model inherently captures only the dependency of downstream nucleic acid sequences on upstream sequences",
+      "citations": []
+    },
+    {
+      "local_id": "contrast_3",
+      "dimension": "contrast",
+      "text": "It is assumed that the lack of reliable sequence-based classification for CREs (unlike proteins) makes experimental characterization the primary bottle-neck for discovery.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION::chunk_1"
+      ],
+      "trigger_phrase": "unlike protein and RNA sequences",
+      "citations": []
+    },
+    {
+      "local_id": "boundary_1",
+      "dimension": "boundary",
+      "text": "BERT-like models trained with masked language modeling cannot support direct calculation of traditional perplexity scores.",
+      "source_section": "MATERIAL AND METHODS",
+      "source_sent_ids": [
+        "sec::MATERIAL AND METHODS::chunk_8"
+      ],
+      "trigger_phrase": "cannot support the direct calculation of traditional perplexity",
+      "citations": []
+    },
+    {
+      "local_id": "boundary_2",
+      "dimension": "boundary",
+      "text": "Generating promoter sequences tailored to a specific target expression level remains restricted by limited experimental data and high synthesis costs.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION::chunk_1"
+      ],
+      "trigger_phrase": "remains a challenge due to limited experimental data and the high costs",
+      "citations": []
+    },
+    {
+      "local_id": "boundary_3",
+      "dimension": "boundary",
+      "text": "Experimental validation of the framework was restricted to bacterial systems; the framework provides a foundation for extension to archaea and other prokaryotic lineages.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION::chunk_2"
+      ],
+      "trigger_phrase": "our experimental validation focused on bacterial systems",
+      "citations": []
+    },
+    {
+      "local_id": "contrast_1",
+      "dimension": "contrast",
+      "text": "Unlike existing genomic foundation models such as ProkBERT and Enformer, PromoGen2's specialized approach achieved superior zero-shot promoter strength prediction using fewer parameters.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION::chunk_1"
+      ],
+      "trigger_phrase": "Despite recent advances in genomic foundation models ... our specialized approach ... achieved superior",
+      "citations": []
+    },
+    {
+      "local_id": "evidence_6",
+      "dimension": "evidence",
+      "text": "The overall strength of promoters generated by PromoGen2 increased by 5.06-fold compared to the previous model PromoGen-bsu.",
+      "source_section": "RESULTS",
+      "source_sent_ids": [
+        "sec::RESULTS::chunk_4"
+      ],
+      "trigger_phrase": "increased by 5.06-fold",
+      "citations": []
+    },
+    {
+      "local_id": "open_1",
+      "dimension": "open",
+      "text": "Integration of species-specific information and experimentally validated activity data to achieve tailored zero-shot generation of CREs for individual species remains an anticipated future direction.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION::chunk_1"
+      ],
+      "trigger_phrase": "we anticipate that with the integration of species-specific information ... language models will achieve",
+      "citations": []
+    },
+    {
+      "local_id": "open_2",
+      "dimension": "open",
+      "text": "The adaptation of PromoGen2 with manufacturing-aware generative models for automatic petabase-scale synthesis of controllable promoters is a future research goal.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION::chunk_1"
+      ],
+      "trigger_phrase": "future adaptation of PromoGen2 with manufacturing-aware generative models holds potential",
+      "citations": []
+    },
+    {
+      "local_id": "open_3",
+      "dimension": "open",
+      "text": "Extension of the PromoGen2 framework to design other types of cis-regulatory elements besides promoters remains to be addressed.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sec::DISCUSSION::chunk_2"
+      ],
+      "trigger_phrase": "potential for accelerating the design of other CREs in the future",
+      "citations": []
+    }
+  ],
+  "hierarchy": {
+    "edges": [
+      {
+        "source": "formulation_1",
+        "target": "claim_1",
+        "relation_type": "derives",
+        "attributes": {
+          "path": "axiomatic"
+        },
+        "confidence": 0.69,
+        "evidence_text": "Generative pretraining for prokaryotic cis-regulatory elements is formulated as a next-token prediction task",
+        "rationale": "formulation_1给出了PromoGen2生成式预训练的核心形式化框架，可作为claim_1所述“无需先验实验数据设计CRE”的方法学基础。虽然不是直接结果陈述，但属于较强的方法导出关系。",
+        "relation_label": "公式演绎命题"
+      },
+      {
+        "source": "formulation_2",
+        "target": "claim_1",
+        "relation_type": "derives",
+        "attributes": {
+          "path": "axiomatic"
+        },
+        "confidence": 0.76,
+        "evidence_text": "Conditional generation of species-specific promoters is framed as finding model parameters that minimize the negative log-likelihood over a dataset where sequences are prepended with control tags representing target species",
+        "rationale": "formulation_2明确形式化了物种条件控制生成，这直接导向claim_1中“跨多样细菌和古菌设计功能性CRE”的能力表述。",
+        "relation_label": "公式演绎命题"
+      },
+      {
+        "source": "formulation_2",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "attributes": {},
+        "confidence": 0.79,
+        "evidence_text": "a set of control tags s was used to represent each species",
+        "rationale": "experiment_1中的模型预训练与条件建模设置由formulation_2的物种标签条件生成框架所指导，因此存在形式化到实验设计的引导关系。",
+        "relation_label": "公式指导实验"
+      },
+      {
+        "source": "formulation_1",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "attributes": {},
+        "confidence": 0.86,
+        "evidence_text": "transformed sampling b from P(b) into the next-token prediction",
+        "rationale": "experiment_1训练三种PromoGen2模型，本质上执行了formulation_1定义的next-token prediction训练目标，因此该实验受该形式化直接指导。",
+        "relation_label": "公式指导实验"
+      },
+      {
+        "source": "experiment_1",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "attributes": {},
+        "confidence": 0.82,
+        "evidence_text": "We trained three PromoGen2 models, including 8M (-xsmall), 33M (-small), and 149M (-base) parameters",
+        "rationale": "evidence_1关于PromoGen2-base零样本预测表现的数据来自experiment_1中训练得到的模型，因此实验产生该证据。",
+        "relation_label": "实验产生证据"
+      },
+      {
+        "source": "experiment_2",
+        "target": "evidence_2",
+        "relation_type": "produces",
+        "attributes": {},
+        "confidence": 0.95,
+        "evidence_text": "We compared their performance against other state-of-the-art genomic language models",
+        "rationale": "evidence_2中的跨物种Spearman相关性是experiment_2比较评估的直接输出，关系明确。",
+        "relation_label": "实验产生证据"
+      },
+      {
+        "source": "experiment_3",
+        "target": "evidence_3",
+        "relation_type": "produces",
+        "attributes": {},
+        "confidence": 0.97,
+        "evidence_text": "Random sampling 50 sequences from PromoGen2-bsu without any expert curation, we performed wet-lab validation",
+        "rationale": "evidence_3中62%序列表达强于P43的结果直接来自experiment_3的湿实验验证。",
+        "relation_label": "实验产生证据"
+      },
+      {
+        "source": "experiment_4",
+        "target": "evidence_4",
+        "relation_type": "produces",
+        "attributes": {},
+        "confidence": 0.97,
+        "evidence_text": "we validated the activity of the 50 sequences active in B. subtilis within the B. licheniformis host",
+        "rationale": "evidence_4是experiment_4在异源宿主B. licheniformis中的活性测定结果，属于直接产出。",
+        "relation_label": "实验产生证据"
+      },
+      {
+        "source": "experiment_5",
+        "target": "evidence_5",
+        "relation_type": "produces",
+        "attributes": {},
+        "confidence": 0.98,
+        "evidence_text": "From the genome of the L23 strain, we used the PromoterFactory to generate two models",
+        "rationale": "evidence_5中Jejubacter sp. L23的实验表达结果来自experiment_5对Promoter-Factory的生成与验证流程。",
+        "relation_label": "实验产生证据"
+      },
+      {
+        "source": "experiment_3",
+        "target": "evidence_6",
+        "relation_type": "produces",
+        "attributes": {},
+        "confidence": 0.88,
+        "evidence_text": "we performed wet-lab validation",
+        "rationale": "evidence_6关于相较PromoGen-bsu提升5.06倍的总体强度来自experiment_3同一批次的生成序列湿实验验证结果。",
+        "relation_label": "实验产生证据"
+      },
+      {
+        "source": "experiment_1",
+        "target": "assumption_1",
+        "relation_type": "requires",
+        "attributes": {},
+        "confidence": 0.74,
+        "evidence_text": "the autoregressive model inherently captures only the dependency of downstream nucleic acid sequences on upstream sequences",
+        "rationale": "experiment_1采用自回归预训练，建立在assumption_1所述方向性依赖假设之上，因此该实验需要这一前提。",
+        "relation_label": "依赖前提"
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "attributes": {
+          "polarity": "+"
+        },
+        "confidence": 0.77,
+        "evidence_text": "improving the average Spearman correlation from 0.27 to 0.50",
+        "rationale": "更高的零样本预测相关性表明PromoGen2学习到可迁移的CRE规律，从而支持其无需先验实验数据进行设计的总体主张。",
+        "relation_label": "证据支撑命题/机制"
+      },
+      {
+        "source": "evidence_2",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "attributes": {
+          "polarity": "+"
+        },
+        "confidence": 0.83,
+        "evidence_text": "Spearman rho = 0.52) and E coli. (Spearman rho = 0.68)",
+        "rationale": "跨物种的高零样本相关性直接支持claim_1关于PromoGen2可在多样原核生物中实现功能性CRE设计的论断。",
+        "relation_label": "证据支撑命题/机制"
+      },
+      {
+        "source": "evidence_3",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "attributes": {
+          "polarity": "+"
+        },
+        "confidence": 0.91,
+        "evidence_text": "62% exhibiting higher expression than P43",
+        "rationale": "大量随机生成序列表现超过天然强启动子P43，强有力证明PromoGen2确能设计出功能性CRE，支持claim_1。",
+        "relation_label": "证据支撑命题/机制"
+      },
+      {
+        "source": "evidence_4",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "attributes": {
+          "polarity": "+"
+        },
+        "confidence": 0.79,
+        "evidence_text": "38 out of the 50 sequences have higher promoter activity than the control promoter J23119",
+        "rationale": "异源宿主中的高活性结果说明生成启动子的功能具有一定跨宿主可迁移性，进一步支撑claim_1中的广泛适用性。",
+        "relation_label": "证据支撑命题/机制"
+      },
+      {
+        "source": "evidence_5",
+        "target": "claim_2",
+        "relation_type": "supports",
+        "attributes": {
+          "polarity": "+"
+        },
+        "confidence": 0.95,
+        "evidence_text": "95% and 80% of PromoGen2-L23-generated sequences ... had higher expression than positive controls",
+        "rationale": "在新分离且未注释充分的Jejubacter sp. L23中获得高比例优于对照的启动子，直接支持Promoter-Factory可从未注释原核基因组中高效设计和发现启动子。",
+        "relation_label": "证据支撑命题/机制"
+      },
+      {
+        "source": "evidence_6",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "attributes": {
+          "polarity": "+"
+        },
+        "confidence": 0.85,
+        "evidence_text": "increased by 5.06-fold",
+        "rationale": "相对前代模型显著提升的生成启动子强度进一步支持PromoGen2具备更强的功能性CRE设计能力。",
+        "relation_label": "证据支撑命题/机制"
+      },
+      {
+        "source": "evidence_3",
+        "target": "claim_3",
+        "relation_type": "supports",
+        "attributes": {
+          "polarity": "+"
+        },
+        "confidence": 0.67,
+        "evidence_text": "62% exhibiting higher expression than P43",
+        "rationale": "生成启动子在B. subtilis中表现出高强度表达，为其用于代谢工程中的通量增强提供了直接可用的功能基础，因此对claim_3形成支持。",
+        "relation_label": "证据支撑命题/机制"
+      },
+      {
+        "source": "mechanism_2",
+        "target": "claim_1",
+        "relation_type": "explains",
+        "attributes": {},
+        "confidence": 0.71,
+        "evidence_text": "Lower T and P values increased predicted activity at the expense of higher TATAAT motif frequency",
+        "rationale": "mechanism_2解释了采样参数如何通过调节关键motif频率影响活性与多样性的平衡，从机制上说明PromoGen2为何能设计出功能性CRE。",
+        "relation_label": "机制解释命题"
+      },
+      {
+        "source": "evidence_2",
+        "target": "mechanism_2",
+        "relation_type": "supports",
+        "attributes": {
+          "polarity": "+",
+          "step": "sampling-aware sequence modeling links motif frequency changes to promoter activity differences"
+        },
+        "confidence": 0.55,
+        "evidence_text": "Spearman rho = 0.52) and E coli. (Spearman rho = 0.68)",
+        "rationale": "evidence_2表明模型预测与实测活性一致，间接支持mechanism_2所述模型可通过采样策略与motif调控影响活性，但证据为间接支持，因此置信度较低。",
+        "relation_label": "证据支撑命题/机制"
+      },
+      {
+        "source": "evidence_4",
+        "target": "evidence_3",
+        "relation_type": "replicates",
+        "attributes": {
+          "result": "confirm"
+        },
+        "confidence": 0.72,
+        "evidence_text": "38 out of the 50 sequences have higher promoter activity than the control promoter J23119",
+        "rationale": "evidence_4在另一宿主中再次观察到高比例强启动子，确认了evidence_3在B. subtilis中的发现具有可重复性与迁移性。",
+        "relation_label": "证据复现验证"
+      },
+      {
+        "source": "evidence_5",
+        "target": "evidence_3",
+        "relation_type": "replicates",
+        "attributes": {
+          "result": "confirm"
+        },
+        "confidence": 0.74,
+        "evidence_text": "95% and 80% of PromoGen2-L23-generated sequences ... had higher expression than positive controls",
+        "rationale": "evidence_5在不同菌种和Promoter-Factory场景下复现了“生成序列多数优于阳性对照”的模式，确认evidence_3的核心结果。",
+        "relation_label": "证据复现验证"
+      },
+      {
+        "source": "boundary_1",
+        "target": "experiment_2",
+        "relation_type": "limits",
+        "attributes": {},
+        "confidence": 0.82,
+        "evidence_text": "cannot support the direct calculation of traditional perplexity",
+        "rationale": "boundary_1说明BERT类模型无法直接计算传统perplexity，这限制了experiment_2中与不同模型进行统一评价指标比较的范围与方式。",
+        "relation_label": "边界限制实验"
+      },
+      {
+        "source": "claim_1",
+        "target": "contrast_1",
+        "relation_type": "contradicts",
+        "attributes": {},
+        "confidence": 0.9,
+        "evidence_text": "our specialized approach ... achieved superior",
+        "rationale": "claim_1所代表的PromoGen2有效设计与预测能力，与contrast_1中对既有基础模型相对表现的对比观点构成直接冲突，属于本文主张对外部方法优势判断的反驳。",
+        "relation_label": "命题互相矛盾"
+      },
+      {
+        "source": "claim_2",
+        "target": "contrast_3",
+        "relation_type": "contradicts",
+        "attributes": {},
+        "confidence": 0.73,
+        "evidence_text": "developed the Promoter-Factory framework to design promoters from unannotated genomes",
+        "rationale": "contrast_3强调CRE缺乏可靠序列分类而使实验表征成为瓶颈；claim_2则提出可从未注释基因组高效设计发现启动子，实质上挑战了该悲观判断。",
+        "relation_label": "命题互相矛盾"
+      },
+      {
+        "source": "assumption_1",
+        "target": "claim_1",
+        "relation_type": "entails",
+        "attributes": {
+          "strength": "weak"
+        },
+        "confidence": 0.58,
+        "evidence_text": "the autoregressive model inherently captures only the dependency of downstream nucleic acid sequences on upstream sequences",
+        "rationale": "claim_1依赖于模型能够从序列上下文中学习有效调控规律，而assumption_1是其训练范式成立的基础前提之一，但并非唯一前提，因此为弱蕴含。",
+        "relation_label": "前提演绎推论"
+      },
+      {
+        "source": "experiment_6",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "attributes": {},
+        "confidence": 0.72,
+        "evidence_text": "sequences in PURD were clustered and scored by a CNN model",
+        "rationale": "experiment_6描述了PURD数据集经CNN评分与筛选的过程，这一过程直接产出后续用于评估PromoGen2性能的数据基础，可视为evidence_1所依赖的上游实验产物。",
+        "relation_label": "实验产生证据"
+      }
+    ],
+    "layers": {
+      "layer_0_foundation": [
+        "assumption_1",
+        "boundary_1",
+        "boundary_2",
+        "boundary_3"
+      ],
+      "layer_1_operation": [
+        "experiment_1",
+        "experiment_2",
+        "experiment_3",
+        "experiment_4",
+        "experiment_5",
+        "experiment_6"
+      ],
+      "layer_2_observation": [
+        "evidence_1",
+        "evidence_2",
+        "evidence_3",
+        "evidence_4",
+        "evidence_5",
+        "evidence_6"
+      ],
+      "layer_3_assertion": [
+        "claim_1",
+        "claim_2",
+        "claim_3",
+        "mechanism_2"
+      ],
+      "layer_4_formalization": [
+        "formulation_1",
+        "formulation_2"
+      ],
+      "layer_5_contrast": [
+        "contrast_3",
+        "contrast_1"
+      ],
+      "isolated": [
+        "open_1",
+        "open_2",
+        "open_3"
+      ]
+    },
+    "validation": {
+      "is_dag": true,
+      "has_cycles": false,
+      "orphan_units": [
+        "open_2",
+        "open_1",
+        "open_3",
+        "boundary_3",
+        "boundary_2"
+      ],
+      "root_units": [
+        "boundary_1",
+        "experiment_3",
+        "formulation_1",
+        "experiment_5",
+        "experiment_6",
+        "experiment_4",
+        "formulation_2"
+      ],
+      "leaf_units": [
+        "contrast_1",
+        "contrast_3",
+        "claim_3"
+      ]
+    }
+  },
+  "_review": {
+    "expert_verified": false,
+    "expert_notes": null,
+    "verified_at": null
+  }
+}

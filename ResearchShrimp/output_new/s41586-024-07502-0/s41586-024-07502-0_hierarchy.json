@@ -1,0 +1,215 @@
+{
+  "paper_id": "s41586-024-07502-0",
+  "generated_at": "2026-04-12T02:26:55.783337+00:00",
+  "generator": {
+    "model": "gpt-5.4",
+    "config": "config/gpt.yaml",
+    "prompt_version": "2.0"
+  },
+  "source_file": "s41586-024-07502-0_epistemic_units_corrected.json",
+  "statistics": {
+    "total_units": 8,
+    "units_by_dimension": {
+      "claim": 2,
+      "mechanism": 1,
+      "experiment": 2,
+      "evidence": 2,
+      "open": 1
+    },
+    "total_edges": 5,
+    "edges_by_type": {
+      "produces": 2,
+      "supports": 1,
+      "refines": 1,
+      "explains": 1
+    }
+  },
+  "units": [
+    {
+      "local_id": "claim_1",
+      "dimension": "claim",
+      "text": "Pathogen-specific antibiotics such as lolamicin will be critical to minimizing collateral damage to the gut microbiome.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sub::DISCUSSION::1"
+      ],
+      "trigger_phrase": "will be critical",
+      "citations": []
+    },
+    {
+      "local_id": "claim_2",
+      "dimension": "claim",
+      "text": "The microbiome-sparing effect would make lolamicin superior for patients compared with antibiotics in current clinical practice.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sub::DISCUSSION::1"
+      ],
+      "trigger_phrase": "would make such antibiotics superior for patients",
+      "citations": []
+    },
+    {
+      "local_id": "mechanism_1",
+      "dimension": "mechanism",
+      "text": "Our resistant-mutant studies and computationally derived binding sites for lolamicin are consistent with a periplasmic mode of action for the drug.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sub::DISCUSSION::1"
+      ],
+      "trigger_phrase": "consistent with a periplasmic mode of action",
+      "citations": []
+    },
+    {
+      "local_id": "experiment_1",
+      "dimension": "experiment",
+      "text": "Co-cultures of E. coli BW25113 and lolamicin-resistant mutants were incubated at 37°C for 48h in LB media to assess fitness costs.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sub::DISCUSSION::8"
+      ],
+      "trigger_phrase": "Co-cultures were incubated",
+      "citations": []
+    },
+    {
+      "local_id": "evidence_1",
+      "dimension": "evidence",
+      "text": "Compound 1 and lolamicin were well-tolerated with daily dosing of 200 mg/kg for 5 consecutive days in mice.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sub::DISCUSSION::18"
+      ],
+      "trigger_phrase": "well-tolerated with daily dosing of 200 mg kg⁻¹ for 5 consecutive days",
+      "citations": []
+    },
+    {
+      "local_id": "evidence_2",
+      "dimension": "evidence",
+      "text": "The LolC-E195K mutation showed a significant effect at 24 hr (P = 0.01) and 48 hr (P = 0.03) in the competition assay.",
+      "source_section": "DISCUSSION::Article (Extended Data Fig. 2 caption)",
+      "source_sent_ids": [
+        "sub::DISCUSSION::29"
+      ],
+      "trigger_phrase": "P = 0.01",
+      "citations": []
+    },
+    {
+      "local_id": "experiment_2",
+      "dimension": "experiment",
+      "text": "Lolamicin was formulated in 20% DMSO, 30% water, and 50% PEG400 for oral gavage administration in the MTD assessment.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sub::DISCUSSION::18"
+      ],
+      "trigger_phrase": "Lolamicin was formulated in",
+      "citations": []
+    },
+    {
+      "local_id": "open_1",
+      "dimension": "open",
+      "text": "The relationship between drug accumulation and antibiotics with targets in the periplasm remains largely uncharacterized.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sub::DISCUSSION::1"
+      ],
+      "trigger_phrase": "still much to learn regarding the relationship",
+      "citations": []
+    }
+  ],
+  "hierarchy": {
+    "edges": [
+      {
+        "source": "experiment_1",
+        "target": "evidence_2",
+        "relation_type": "produces",
+        "attributes": {},
+        "confidence": 0.96,
+        "evidence_text": "Co-cultures of E. coli BW25113 and lolamicin-resistant mutants were incubated at 37°C for 48h in LB media to assess fitness costs.",
+        "rationale": "experiment_1描述了竞争实验的具体设置，而evidence_2报告了该实验在24 hr和48 hr得到的统计显著结果，因此属于实验产生证据。",
+        "relation_label": "实验产生证据"
+      },
+      {
+        "source": "experiment_2",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "attributes": {},
+        "confidence": 0.72,
+        "evidence_text": "Lolamicin was formulated in 20% DMSO, 30% water, and 50% PEG400 for oral gavage administration in the MTD assessment.",
+        "rationale": "experiment_2给出了MTD评估中lolamicin给药制剂与给药方式，evidence_1则汇报该耐受性评估结果，可视为该实验产生的证据。",
+        "relation_label": "实验产生证据"
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_2",
+        "relation_type": "supports",
+        "attributes": {
+          "polarity": "+"
+        },
+        "confidence": 0.58,
+        "evidence_text": "well-tolerated with daily dosing of 200 mg/kg for 5 consecutive days in mice",
+        "rationale": "evidence_1显示lolamicin在小鼠中具有良好耐受性，这为其相较现有临床抗生素对患者更优提供了部分正向支持，但支撑力度有限，因为未直接比较微生物组影响或临床结局。",
+        "relation_label": "证据支撑命题/机制"
+      },
+      {
+        "source": "claim_1",
+        "target": "claim_2",
+        "relation_type": "refines",
+        "attributes": {},
+        "confidence": 0.83,
+        "evidence_text": "will be critical to minimizing collateral damage to the gut microbiome; would make such antibiotics superior for patients",
+        "rationale": "claim_2是在claim_1关于保护肠道微生物组重要性的基础上，进一步推演到患者获益与临床优越性，因此是对前者的细化。",
+        "relation_label": "命题层级细化"
+      },
+      {
+        "source": "mechanism_1",
+        "target": "claim_1",
+        "relation_type": "explains",
+        "attributes": {},
+        "confidence": 0.62,
+        "evidence_text": "consistent with a periplasmic mode of action for the drug",
+        "rationale": "mechanism_1提出lolamicin具有周质空间作用机制，这可解释其病原体特异性来源，从而间接解释为何这类抗生素能减少对肠道微生物组的附带损伤。",
+        "relation_label": "机制解释命题"
+      }
+    ],
+    "layers": {
+      "layer_0_foundation": [],
+      "layer_1_operation": [
+        "experiment_1",
+        "experiment_2"
+      ],
+      "layer_2_observation": [
+        "evidence_1",
+        "evidence_2"
+      ],
+      "layer_3_assertion": [
+        "claim_1",
+        "claim_2",
+        "mechanism_1"
+      ],
+      "layer_4_formalization": [],
+      "layer_5_contrast": [],
+      "isolated": [
+        "open_1"
+      ]
+    },
+    "validation": {
+      "is_dag": true,
+      "has_cycles": false,
+      "orphan_units": [
+        "open_1"
+      ],
+      "root_units": [
+        "mechanism_1",
+        "experiment_2",
+        "experiment_1"
+      ],
+      "leaf_units": [
+        "claim_2",
+        "evidence_2"
+      ]
+    }
+  },
+  "_review": {
+    "expert_verified": false,
+    "expert_notes": null,
+    "verified_at": null
+  }
+}

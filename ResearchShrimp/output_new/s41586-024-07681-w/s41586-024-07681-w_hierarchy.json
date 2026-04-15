@@ -1,0 +1,186 @@
+{
+  "paper_id": "s41586-024-07681-w",
+  "generated_at": "2026-04-12T02:26:53.050068+00:00",
+  "generator": {
+    "model": "gpt-5.4",
+    "config": "config/gpt.yaml",
+    "prompt_version": "2.0"
+  },
+  "source_file": "s41586-024-07681-w_epistemic_units_corrected.json",
+  "statistics": {
+    "total_units": 8,
+    "units_by_dimension": {
+      "claim": 1,
+      "experiment": 4,
+      "boundary": 1,
+      "contrast": 1,
+      "evidence": 1
+    },
+    "total_edges": 2,
+    "edges_by_type": {
+      "limits": 1,
+      "contradicts": 1
+    }
+  },
+  "units": [
+    {
+      "local_id": "claim_1",
+      "dimension": "claim",
+      "text": "We demonstrate the efficient and durable genetic modification of a bacterial population in the gut environment using engineered, non-replicative, phage-derived, delivery particles equipped with base editors.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sent_claim_001"
+      ],
+      "trigger_phrase": "We demonstrate",
+      "citations": []
+    },
+    {
+      "local_id": "experiment_1",
+      "dimension": "experiment",
+      "text": "Specific-pathogen-free 5-9-week-old female BALB/cYJ mice were orally gavaged with approximately 1 x 10^8 CFU of strain s21052 or s21476 after streptomycin treatment.",
+      "source_section": "In situ editing of E. coli in the mouse gut",
+      "source_sent_ids": [
+        "sent_exp_001"
+      ],
+      "trigger_phrase": "mice were orally gavaged",
+      "citations": []
+    },
+    {
+      "local_id": "experiment_2",
+      "dimension": "experiment",
+      "text": "Starting at D5, mice were orally administered (200 μl per mouse) with either gavage buffer or packaged cosmids diluted 1:1 in buffer.",
+      "source_section": "In situ editing of E. coli in the mouse gut",
+      "source_sent_ids": [
+        "sent_exp_002"
+      ],
+      "trigger_phrase": "mice were orally administered",
+      "citations": []
+    },
+    {
+      "local_id": "experiment_3",
+      "dimension": "experiment",
+      "text": "Eight lambda-derived vectors harbouring different versions of gpJ and STFs were used to transduce ten different Enterobacteria species and strains.",
+      "source_section": "Delivery of DNA payloads to other bacterial species",
+      "source_sent_ids": [
+        "sent_exp_003"
+      ],
+      "trigger_phrase": "were used to transduce",
+      "citations": []
+    },
+    {
+      "local_id": "boundary_1",
+      "dimension": "boundary",
+      "text": "No single lambda tail variant was found that allows delivery to all E. coli strains, indicating a limitation in host range coverage.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sent_boundary_001"
+      ],
+      "trigger_phrase": "no single \\lambda tail variant was found that allows delivery to all E. coli strains",
+      "citations": []
+    },
+    {
+      "local_id": "experiment_4",
+      "dimension": "experiment",
+      "text": "One sample (D5 M36) had to be excluded from subsequent analysis due to low sequencing depth (11,499 non-chimeric reads).",
+      "source_section": "Metagenomic analysis",
+      "source_sent_ids": [
+        "sent_boundary_002"
+      ],
+      "trigger_phrase": "one sample (D5 M36) had to be excluded from subsequent analysis",
+      "citations": []
+    },
+    {
+      "local_id": "contrast_1",
+      "dimension": "contrast",
+      "text": "Whereas not all mutations of interest are achievable with base editors, our delivery strategy can be readily adapted to any gene editor, such as prime editors or RNA-guided transposons.",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "sent_contrast_001"
+      ],
+      "trigger_phrase": "Whereas not all mutations",
+      "citations": [
+        "69"
+      ]
+    },
+    {
+      "local_id": "evidence_1",
+      "dimension": "evidence",
+      "text": "Strain BE 1bp carried a base edit at the target site 6A (start codon) in the editing window, whereas strain BE2bp carried the target mutation 6A as well as a bystander mutation at position 10A.",
+      "source_section": "Protein translation analysis of the base-edited csgA gene",
+      "source_sent_ids": [
+        "sent_evidence_001"
+      ],
+      "trigger_phrase": "bystander mutation at position 10A",
+      "citations": []
+    }
+  ],
+  "hierarchy": {
+    "edges": [
+      {
+        "source": "boundary_1",
+        "target": "experiment_3",
+        "relation_type": "limits",
+        "attributes": {},
+        "confidence": 0.94,
+        "evidence_text": "No single lambda tail variant was found that allows delivery to all E. coli strains",
+        "rationale": "boundary_1直接指出不存在可覆盖所有E. coli菌株的单一lambda尾部变体，这明确限制了experiment_3中向不同肠杆菌进行递送/转导实验的宿主范围适用性。",
+        "relation_label": "边界限制实验"
+      },
+      {
+        "source": "claim_1",
+        "target": "contrast_1",
+        "relation_type": "contradicts",
+        "attributes": {},
+        "confidence": 0.68,
+        "evidence_text": "efficient and durable genetic modification of a bacterial population in the gut environment using engineered, non-replicative, phage-derived, delivery particles equipped with base editors",
+        "rationale": "claim_1强调该体系已实现高效且持久的肠道细菌群体遗传改造，而contrast_1强调base editor本身存在可实现突变类型的限制；两者在技术能力表述上形成有限度的对照与张力，可判为较弱的矛盾关系。",
+        "relation_label": "命题互相矛盾"
+      }
+    ],
+    "layers": {
+      "layer_0_foundation": [
+        "boundary_1"
+      ],
+      "layer_1_operation": [
+        "experiment_1",
+        "experiment_2",
+        "experiment_3",
+        "experiment_4"
+      ],
+      "layer_2_observation": [
+        "evidence_1"
+      ],
+      "layer_3_assertion": [
+        "claim_1"
+      ],
+      "layer_4_formalization": [],
+      "layer_5_contrast": [
+        "contrast_1"
+      ],
+      "isolated": []
+    },
+    "validation": {
+      "is_dag": true,
+      "has_cycles": false,
+      "orphan_units": [
+        "evidence_1",
+        "experiment_4",
+        "experiment_2",
+        "experiment_1"
+      ],
+      "root_units": [
+        "claim_1",
+        "boundary_1"
+      ],
+      "leaf_units": [
+        "experiment_3",
+        "contrast_1"
+      ]
+    }
+  },
+  "_review": {
+    "expert_verified": false,
+    "expert_notes": null,
+    "verified_at": null
+  }
+}
