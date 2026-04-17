@@ -5,11 +5,12 @@ planner.py – 规划器
 根据图谱特征、维度分布、历史记忆（失败模式 + 跨论文知识）自动规划。
 
 决策链:
+  0. PhaseDistributionPlanner → 科研阶段权重 (planner 之前)
   1. _analyze_graph      → 图谱静态特征
   2. _gather_insights     → 从 Memory 获取失败模式 + 跨论文迁移
-  3. _select_strategies   → 融合特征 + 记忆选策略
+  3. _select_strategies   → 融合特征 + 记忆 + 阶段分布选策略
   4. _strategy_params     → 基于脆弱维度调参
-  5. create_plan          → 组装完整执行计划
+  5. create_plan          → 组装完整执行计划（含阶段感知配额）
 """
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .memory import Memory
+from .phase_distribution import PhaseDistribution, PhaseDistributionPlanner
 from .schemas import Dimension, KnowledgeGraph
 
 
@@ -38,6 +40,7 @@ class Plan:
     steps: list[PlanStep] = field(default_factory=list)
     target_question_count: int = 10
     metadata: dict[str, Any] = field(default_factory=dict)
+    phase_distribution: PhaseDistribution | None = None
 
     @property
     def progress(self) -> float:
@@ -63,8 +66,13 @@ class Plan:
 class Planner:
     """根据图谱特征自动规划执行步骤。"""
 
-    def __init__(self, memory: Memory | None = None):
+    def __init__(
+        self,
+        memory: Memory | None = None,
+        phase_planner: PhaseDistributionPlanner | None = None,
+    ):
         self.memory = memory
+        self.phase_planner = phase_planner or PhaseDistributionPlanner()
 
     def create_plan(
         self,
@@ -72,63 +80,85 @@ class Planner:
         target_questions: int = 10,
         strategies: list[str] | None = None,
     ) -> Plan:
-        """分析图谱特征，创建执行计划。"""
+        """分析图谱特征，创建执行计划。
+
+        新增: 先运行阶段分布规划器，根据图结构反推科研阶段权重,
+        再结合阶段分布进行策略选择和问题配额分配。
+        """
+        # ── 0. 阶段分布规划（Planner 之前的预处理）──
+        phase_dist = self.phase_planner.plan(graph, target_questions)
+
         profile = self._analyze_graph(graph)
         insights = self._gather_insights(graph)
 
         plan = Plan(
             paper_id=graph.paper_id,
             target_question_count=target_questions,
+            phase_distribution=phase_dist,
             metadata={
                 "profile": profile,
                 "insights": insights,
+                "phase_distribution": phase_dist.to_dict(),
             },
         )
 
         selected_strategies = strategies or self._select_strategies(
-            graph, profile, insights
+            graph, profile, insights, phase_dist,
         )
         step_id = 0
 
         fragile_dims = insights.get("fragile_dims", [])
         has_citations = profile.get("has_citations", False)
 
-        # 交替分配 citation_aware：约一半策略感知引用，一半不感知
-        # citation_anchored 策略本身始终 citation_aware=True，不参与轮换
-        citation_toggle = True  # 第一个普通策略从 True 开始
+        # 构建策略 → 阶段配额映射
+        strategy_quotas = self._compute_strategy_quotas(
+            selected_strategies, phase_dist, target_questions,
+        )
+
+        citation_toggle = True
 
         for strategy in selected_strategies:
             if strategy == "citation_anchored":
                 ca = True
             else:
                 ca = (citation_toggle and has_citations)
-                citation_toggle = not citation_toggle  # 下一个翻转
+                citation_toggle = not citation_toggle
 
             strategy_params = self._strategy_params(
                 strategy, graph, profile, fragile_dims, citation_aware=ca
             )
 
+            # 从阶段分布获取该策略对应的阶段提示
+            phase_hints = self._get_phase_hints_for_strategy(strategy, phase_dist)
+
             plan.steps.append(PlanStep(
                 step_id=step_id,
                 action="sample",
-                params={"strategy": strategy, **strategy_params},
+                params={
+                    "strategy": strategy,
+                    "phase_hints": phase_hints,
+                    **strategy_params,
+                },
                 description=f"使用 {strategy} 策略采样子图",
             ))
             step_id += 1
 
-            questions_per_strategy = max(
+            questions_for_this = strategy_quotas.get(strategy, max(
                 1, target_questions // len(selected_strategies)
-            )
+            ))
             plan.steps.append(PlanStep(
                 step_id=step_id,
                 action="generate",
                 params={
-                    "max_questions": questions_per_strategy,
+                    "max_questions": questions_for_this,
                     "avoid_fragile_dims": fragile_dims[:3],
+                    "phase_hints": phase_hints,
                 },
                 description=(
-                    f"从子图生成 {questions_per_strategy} 个问题"
+                    f"从子图生成 {questions_for_this} 个问题"
                     + (f"（注意脆弱维度: {fragile_dims[:3]}）" if fragile_dims else "")
+                    + (f"（阶段偏好: {', '.join(h['label'] for h in phase_hints[:2])}）"
+                       if phase_hints else "")
                 ),
             ))
             step_id += 1
@@ -162,6 +192,67 @@ class Planner:
             step_id += 1
 
         return plan
+
+    # ── 阶段感知配额 ─────────────────────────────────────────
+
+    @staticmethod
+    def _compute_strategy_quotas(
+        strategies: list[str],
+        phase_dist: PhaseDistribution,
+        target: int,
+    ) -> dict[str, int]:
+        """根据阶段分布为每个策略分配问题配额。
+
+        思路: 每个策略对应某些阶段的偏好，将阶段配额按策略亲和度汇聚。
+        """
+        strategy_affinity: dict[str, float] = {s: 0.0 for s in strategies}
+        for pp in phase_dist.phases.values():
+            for pref_strat in pp.preferred_strategies:
+                if pref_strat in strategy_affinity:
+                    strategy_affinity[pref_strat] += pp.normalized_weight
+
+        total_aff = sum(strategy_affinity.values()) or 1.0
+        quotas: dict[str, int] = {}
+        raw = {s: (a / total_aff) * target for s, a in strategy_affinity.items()}
+        allocated = 0
+        remainders: list[tuple[float, str]] = []
+        for s in strategies:
+            floor = int(raw.get(s, target / len(strategies)))
+            floor = max(floor, 1)
+            quotas[s] = floor
+            allocated += floor
+            remainders.append((raw.get(s, 0) - floor, s))
+
+        remainders.sort(key=lambda x: x[0], reverse=True)
+        deficit = target - allocated
+        for _, s in remainders:
+            if deficit <= 0:
+                break
+            quotas[s] += 1
+            deficit -= 1
+
+        return quotas
+
+    @staticmethod
+    def _get_phase_hints_for_strategy(
+        strategy: str,
+        phase_dist: PhaseDistribution,
+    ) -> list[dict[str, Any]]:
+        """返回与该策略最相关的阶段提示（按权重降序，取 top-2）。"""
+        scored: list[tuple[float, dict[str, Any]]] = []
+        for pp in phase_dist.phases.values():
+            affinity = pp.normalized_weight
+            if strategy in pp.preferred_strategies:
+                affinity *= 2.0
+            scored.append((affinity, {
+                "phase": pp.phase.value,
+                "label": pp.label,
+                "weight": round(pp.normalized_weight, 3),
+                "question_traits": pp.question_traits,
+                "preferred_dims": pp.preferred_dims,
+            }))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        return [item for _, item in scored[:2]]
 
     # ── 图谱分析 ──────────────────────────────────────────────
 
@@ -270,11 +361,13 @@ class Planner:
         graph: KnowledgeGraph,
         profile: dict[str, Any],
         insights: dict[str, Any] | None = None,
+        phase_dist: PhaseDistribution | None = None,
     ) -> list[str]:
-        """根据图谱特征 + Memory 洞察选择采样策略。
+        """根据图谱特征 + Memory 洞察 + 阶段分布选择采样策略。
 
         决策逻辑:
           0. 图谱含高层节点(claim/assumption) → 优先插入 top_down 策略
+          0.5 阶段分布 → 将主导阶段的偏好策略前置
           1. 优先用 Memory 中该论文的历史最优策略
           2. 跨论文迁移：被引论文的最优策略作为候选
           3. 基于图谱特征的默认规则（兼顾多层级覆盖）
@@ -284,10 +377,18 @@ class Planner:
         strategies: list[str] = []
 
         # ── 0. 高层节点存在时，优先插入 citation_anchored 策略 ──
-        # top_down 已停用；citation_anchored 同样能覆盖 claim/assumption 层
         if profile.get("high_level_count", 0) > 0:
             if profile.get("has_citations") and "citation_anchored" not in strategies:
                 strategies.append("citation_anchored")
+
+        # ── 0.5 阶段分布驱动：将权重最高的阶段偏好策略前置 ──
+        if phase_dist:
+            for pp in phase_dist.get_sorted_phases():
+                if pp.normalized_weight < 0.10:
+                    break
+                for strat in pp.preferred_strategies:
+                    if strat not in strategies:
+                        strategies.append(strat)
 
         best = insights.get("best_strategy_from_memory")
         if best and best not in strategies:
@@ -301,22 +402,17 @@ class Planner:
 
         dims = profile["dimensions_present"]
 
-        # citation_anchored：有被引文献时加入，专门生成引用关系类问题
         if profile.get("has_citations") and "citation_anchored" not in strategies:
             strategies.append("citation_anchored")
 
-        # BFS：图谱有足够边时加入，种子将自动偏向高层节点
         if profile["total_edges"] > 5 and "bfs" not in strategies:
             strategies.append("bfs")
 
-        # dimension_cover：维度多时确保覆盖 claim+evidence 等关键维度组合
         if len(dims) >= 3 and "dimension_cover" not in strategies:
             strategies.append("dimension_cover")
 
         if profile["avg_confidence"] < 0.5 and "entropy_driven" not in strategies:
             strategies.append("entropy_driven")
-
-        # path 策略已停用
 
         fragile = set(insights.get("fragile_dims", []))
         if fragile:
@@ -358,7 +454,8 @@ class Planner:
         citation_aware 会透传到采样器，控制是否对引用丰富的节点加权，
         并在后续 QuestionGenerator 中决定是否注入被引文献上下文。
         """
-        max_nodes = min(15, max(6, profile["total_nodes"] // 2))
+        # 控制子图规模在 6-8，避免问题承载信息过载
+        max_nodes = min(8, max(6, profile["total_nodes"] // 3))
         fragile = set(fragile_dims or [])
         layers = profile.get("layers_present", 1)
 

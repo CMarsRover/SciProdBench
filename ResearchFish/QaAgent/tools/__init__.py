@@ -9,6 +9,7 @@ tools – Agent 工具集
   - question_generator  : 根据子图 + 文法反向生成问题
   - rule_filter         : 规则过滤不合格问题
   - rewriter            : LLM 改写使问题流畅自然
+  - fs_tools            : 文件系统终端工具（list_dir / read_file / grep / find）
 """
 
 from .graph_reader import GraphReader
@@ -16,6 +17,7 @@ from .subgraph_sampler import SubgraphSampler
 from .question_generator import QuestionGenerator
 from .rule_filter import RuleFilter
 from .rewriter import Rewriter
+from .fs_tools import FileSystemTool, FsResult
 
 __all__ = [
     "GraphReader",
@@ -23,4 +25,6 @@ __all__ = [
     "QuestionGenerator",
     "RuleFilter",
     "Rewriter",
+    "FileSystemTool",
+    "FsResult",
 ]

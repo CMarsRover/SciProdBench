@@ -62,65 +62,11 @@ QUESTION_TEMPLATES: dict[str, list[str]] = {
 }
 
 
-LLM_GENERATION_SYSTEM_PROMPT = """\
-你是一个基于知识图谱的科学问题生成专家。
+_FALLBACK_SYSTEM_PROMPT = """\
+你是一个正在读这篇论文的研究生，根据认知图谱子图结构反向生成问题。
+像在组会上脱口而出的那种——用"我想知道..."/"为什么..."/"如果...会不会..."开头。
+不要把结论塞进问题里；主语不超过 15 个字；一个问题只问一件事。
 
-## 任务
-根据论文认知图谱（Epistemic Graph）的子图结构，反向生成高质量的科学问题。
-问题必须能够通过子图中的节点和边关系来回答。
-
-## 九维度定义
-- experiment: 本文执行的具体操作/流程
-- evidence: 支撑或反驳 claim 的观测性事实
-- claim: 本文提出的可证伪命题
-- mechanism: 因果链条：实体→活动→状态变化
-- assumption: 本文内未验证的前提条件
-- boundary: 方法/结论的局限性、失效条件
-- contrast: 与外部文献/既有理论的差异
-- open: 当前知识体系中尚未解决的问题
-
-## 生成原则
-1. 每个问题必须基于子图中至少一条边关系
-2. 问题应覆盖不同的维度组合（evidence-claim, mechanism-claim, boundary等）
-3. 问题应考察深层理解（因果关系、证据推理、反事实推理等）而非简单记忆
-4. 问题不应包含答案
-5. 问题必须是流畅自然的英文，不能有模板痕迹
-6. 每个问题应独立且不重复
-
-## 输出格式
-严格输出 JSON 数组，每个元素包含:
-- "question": 问题文本 (string)
-- "target_dimensions": 涉及的维度列表 (string[])
-- "source_nodes": 问题所基于的节点ID列表 (string[])
-"""
-
-LLM_GENERATION_SYSTEM_PROMPT_CITATION = """\
-你是一个基于知识图谱的科学问题生成专家，本次子图包含引用文献信息。
-
-## 任务
-根据论文认知图谱子图结构 **以及被引文献的标题/摘要**，反向生成高质量的科学问题。
-问题必须能够通过子图节点、边关系或引用关系来回答。
-
-## 九维度定义
-- experiment: 本文执行的具体操作/流程
-- evidence: 支撑或反驳 claim 的观测性事实
-- claim: 本文提出的可证伪命题
-- mechanism: 因果链条：实体→活动→状态变化
-- assumption: 本文内未验证的前提条件
-- boundary: 方法/结论的局限性、失效条件
-- contrast: 与外部文献/既有理论的差异
-- open: 当前知识体系中尚未解决的问题
-
-## 生成原则
-1. 每个问题必须基于子图中至少一条边关系或引用关系
-2. **部分问题应深入引用维度**：例如"某引用文献是否充分支撑该 claim？""如果被引证据被撤稿，结论是否仍成立？"
-3. 问题应覆盖不同维度组合（evidence-claim, citation-claim, mechanism-boundary 等）
-4. 问题应考察深层理解（因果、反事实、外部证据可靠性等）而非简单记忆
-5. 问题不应包含答案
-6. 问题必须是流畅自然的英文，不能有模板痕迹
-7. 每个问题应独立且不重复
-
-## 输出格式
 严格输出 JSON 数组，每个元素包含:
 - "question": 问题文本 (string)
 - "target_dimensions": 涉及的维度列表 (string[])
@@ -151,35 +97,69 @@ class QuestionGenerator:
         subgraph: SubgraphSlice,
         full_graph: KnowledgeGraph,
         max_questions: int = 5,
+        system_prompt: str | None = None,
+        user_prompt: str | None = None,
     ) -> list[GeneratedQuestion]:
         """使用 LLM 根据子图结构生成高质量科学问题。
 
+        Args:
+            system_prompt: 由 PromptBuilder.build_system_prompt() 构建。
+                           未传入时使用最小回退版本。
+            user_prompt:   由 PromptBuilder.build_generation_prompt() 构建。
+                           未传入时自行拼装子图信息。
+
         citation_aware=True（存于 subgraph.metadata）时：
-          - 使用专门的 citation system prompt
-          - 将子图节点的被引文献标题+摘要+关系类型注入 user prompt
+          自动在 user_prompt 末尾追加被引文献上下文。
         """
         sub = subgraph.graph
         citation_aware: bool = bool(subgraph.metadata.get("citation_aware", False))
 
-        nodes_info = []
-        for nid, node in sub.nodes.items():
-            nodes_info.append({
-                "local_id": nid,
-                "dimension": node.dimension.value,
-                "text": node.text[:300],
-                "confidence": node.confidence,
-            })
+        # ── system prompt: 优先用外部传入的 ──
+        if system_prompt is None:
+            system_prompt = _FALLBACK_SYSTEM_PROMPT
 
-        edges_info = []
-        for edge in sub.edges:
-            edges_info.append({
-                "source": edge.source,
-                "target": edge.target,
-                "relation_type": edge.relation_type,
-                "confidence": edge.confidence,
-            })
+        # ── user prompt: 优先用外部传入的 ──
+        if user_prompt is None:
+            user_prompt = self._build_default_user_prompt(subgraph, max_questions)
 
-        user_prompt = f"""请根据以下子图结构，生成 {max_questions} 个高质量、彼此不重复的科学问题。
+        # ── citation_aware: 无论 prompt 来源都追加引用上下文 ──
+        if citation_aware:
+            citation_context = self._build_citation_context(sub, full_graph)
+            if citation_context:
+                user_prompt += f"\n\n## 被引文献信息 (Citation Context)\n{citation_context}"
+            user_prompt += f"\n\n请生成 {max_questions} 个问题（其中至少 1 个聚焦于引用关系），输出纯 JSON 数组。"
+
+        response = self.client.chat.completions.create(
+            model=self._llm_config.model_name,
+            temperature=self._llm_config.temperature + 0.1,
+            max_tokens=2048,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+        )
+        raw = (response.choices[0].message.content or "").strip()
+        return self._parse_llm_output(raw, subgraph, max_questions)
+
+    def _build_default_user_prompt(
+        self,
+        subgraph: SubgraphSlice,
+        max_questions: int,
+    ) -> str:
+        """未传入 user_prompt 时的回退拼装（保持向后兼容）。"""
+        sub = subgraph.graph
+        nodes_info = [
+            {"local_id": nid, "dimension": n.dimension.value,
+             "text": n.text[:300], "confidence": n.confidence}
+            for nid, n in sub.nodes.items()
+        ]
+        edges_info = [
+            {"source": e.source, "target": e.target,
+             "relation_type": e.relation_type, "confidence": e.confidence}
+            for e in sub.edges
+        ]
+        return f"""## 任务
+请根据以下子图结构，生成 {max_questions} 个高质量、彼此不重复的科学问题。
 
 ## 子图信息
 - 论文 ID: {sub.paper_id}
@@ -194,34 +174,9 @@ class QuestionGenerator:
 ## 边 ({len(edges_info)} 条)
 ```json
 {json.dumps(edges_info, ensure_ascii=False, indent=2)}
-```"""
+```
 
-        # ── citation_aware：追加被引文献上下文 ──────────────────
-        if citation_aware:
-            citation_context = self._build_citation_context(sub, full_graph)
-            if citation_context:
-                user_prompt += f"\n\n## 被引文献信息 (Citation Context)\n{citation_context}"
-            user_prompt += f"\n\n请生成 {max_questions} 个问题（其中至少 1 个聚焦于引用关系），输出纯 JSON 数组。"
-        else:
-            user_prompt += f"\n\n请生成 {max_questions} 个问题，输出纯 JSON 数组。"
-
-        system_prompt = (
-            LLM_GENERATION_SYSTEM_PROMPT_CITATION
-            if citation_aware
-            else LLM_GENERATION_SYSTEM_PROMPT
-        )
-
-        response = self.client.chat.completions.create(
-            model=self._llm_config.model_name,
-            temperature=self._llm_config.temperature + 0.1,
-            max_tokens=2048,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-        )
-        raw = (response.choices[0].message.content or "").strip()
-        return self._parse_llm_output(raw, subgraph, max_questions)
+请生成 {max_questions} 个问题，输出纯 JSON 数组。"""
 
     def _build_citation_context(
         self,
