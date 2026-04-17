@@ -1,0 +1,282 @@
+{
+  "paper_id": "2024.03.11.584534v2.full",
+  "generated_at": "2026-04-12T02:12:17.232428+00:00",
+  "generator": {
+    "model": "gpt-5.4",
+    "config": "config/gpt.yaml",
+    "prompt_version": "2.0"
+  },
+  "source_file": "2024.03.11.584534v2.full_epistemic_units_corrected.json",
+  "statistics": {
+    "total_units": 10,
+    "units_by_dimension": {
+      "formulation": 3,
+      "claim": 3,
+      "evidence": 1,
+      "assumption": 1,
+      "boundary": 1,
+      "contrast": 1
+    },
+    "total_edges": 8,
+    "edges_by_type": {
+      "entails": 1,
+      "constrains": 1,
+      "supports": 1,
+      "refines": 1,
+      "contradicts": 1,
+      "derives": 3
+    }
+  },
+  "units": [
+    {
+      "local_id": "formulation_1",
+      "dimension": "formulation",
+      "text": "For creating the novel LIN code, the pivot bin is defined as the bin in which the observed allele similarity falls, and the novel LIN code is then created in three steps: (i) copying the LIN code prefix of the reference cgST, (ii) incrementing by 1 the maximum integer value observed in the pivot bin among the cgST(s) sharing the same prefix, and (iii) setting all positions to the right of the pivot bin to 0.",
+      "source_section": "ABSTRACT",
+      "source_sent_ids": [
+        "18"
+      ],
+      "trigger_phrase": "defined as",
+      "citations": []
+    },
+    {
+      "local_id": "formulation_2",
+      "dimension": "formulation",
+      "text": "A LIN code prefix is defined as any bin subset that starts from the leftmost position, corresponding to a group of related strains (a \"LINgroup\").",
+      "source_section": "ABSTRACT",
+      "source_sent_ids": [
+        "21"
+      ],
+      "trigger_phrase": "defined as",
+      "citations": []
+    },
+    {
+      "local_id": "claim_1",
+      "dimension": "claim",
+      "text": "The cgMLST-based LIN method provides a stable multilevel strain taxonomy system that resolves conflated sublineages into distinctive LIN codes where classical MLST STs (like ST23) fail to differentiate them.",
+      "source_section": "ABSTRACT",
+      "source_sent_ids": [
+        "20"
+      ],
+      "trigger_phrase": "we show that",
+      "citations": []
+    },
+    {
+      "local_id": "claim_2",
+      "dimension": "claim",
+      "text": "LIN codes are stable by design, and the incorporation of novel genomes will never affect pre-existing LIN codes and their assignments, providing trust in LIN code referencing and stability in comparisons across time.",
+      "source_section": "ABSTRACT",
+      "source_sent_ids": [
+        "25"
+      ],
+      "trigger_phrase": "LIN codes are stable by design",
+      "citations": []
+    },
+    {
+      "local_id": "claim_3",
+      "dimension": "claim",
+      "text": "The LIN encoding procedure (incrementing integers based on similarity thresholds) ensures that each unique cgST is assigned a unique code, which results in the permanent encoding of hierarchical relationships among strains.",
+      "source_section": "ABSTRACT",
+      "source_sent_ids": [
+        "19"
+      ],
+      "trigger_phrase": "ensures that",
+      "citations": []
+    },
+    {
+      "local_id": "evidence_1",
+      "dimension": "evidence",
+      "text": "In Klebsiella pneumoniae, the LIN code prefix 0_0_369_0 matches the widely recognized ST307, demonstrating compatibility with established taxonomies.",
+      "source_section": "ABSTRACT",
+      "source_sent_ids": [
+        "23"
+      ],
+      "trigger_phrase": "belonging to clonal group 307 (defined as prefix 0_0_369_0)",
+      "citations": []
+    },
+    {
+      "local_id": "assumption_1",
+      "dimension": "assumption",
+      "text": "cgMLST classification relies on the assumption that the percentage of shared alleles is an appropriate similarity metric for forming bacterial strain clusters.",
+      "source_section": "ABSTRACT",
+      "source_sent_ids": [
+        "13"
+      ],
+      "trigger_phrase": "cgMLST allele profiles can be grouped at chosen levels of dissimilarity",
+      "citations": []
+    },
+    {
+      "local_id": "boundary_1",
+      "dimension": "boundary",
+      "text": "Threshold-based clustering approaches are limited by the lack of standardized similarity thresholds across different bacterial species.",
+      "source_section": "ABSTRACT",
+      "source_sent_ids": [
+        "15"
+      ],
+      "trigger_phrase": "no standardized set",
+      "citations": []
+    },
+    {
+      "local_id": "formulation_3",
+      "dimension": "formulation",
+      "text": "If two cgSTs (new and reference) have a 100% similarity (i.e., no allele mismatch among the loci called in both profiles), the LIN code of the reference is simply assigned to the new cgST; otherwise, the pivot bin is determined by the level of similarity, and formal rules are applied for handling missing data.",
+      "source_section": "ABSTRACT",
+      "source_sent_ids": [
+        "27"
+      ],
+      "trigger_phrase": "handles missing data",
+      "citations": []
+    },
+    {
+      "local_id": "contrast_1",
+      "dimension": "contrast",
+      "text": "Unlike existing threshold-based clustering where nomenclature shifts when new sequences are added, the LIN approach provides stable nomenclature by permanently fixing relationships to higher-level groups.",
+      "source_section": "ABSTRACT",
+      "source_sent_ids": [
+        "16",
+        "25"
+      ],
+      "trigger_phrase": "suffers from a lack of stability, as preexisting groups can merge",
+      "citations": []
+    }
+  ],
+  "hierarchy": {
+    "edges": [
+      {
+        "source": "assumption_1",
+        "target": "claim_1",
+        "relation_type": "entails",
+        "attributes": {
+          "strength": "strong"
+        },
+        "confidence": 0.82,
+        "evidence_text": "cgMLST classification relies on the assumption that the percentage of shared alleles is an appropriate similarity metric for forming bacterial strain clusters.",
+        "rationale": "claim_1建立在assumption_1之上，因为若共享等位基因比例不是合适的相似性度量，则基于cgMLST的稳定分层分类结论将失去基础。",
+        "relation_label": "前提演绎推论"
+      },
+      {
+        "source": "boundary_1",
+        "target": "assumption_1",
+        "relation_type": "constrains",
+        "attributes": {},
+        "confidence": 0.78,
+        "evidence_text": "lack of standardized similarity thresholds across different bacterial species",
+        "rationale": "boundary_1指出跨物种缺乏统一阈值，这直接限制了assumption_1中“共享等位基因比例可用于聚类”的适用范围与可推广性。",
+        "relation_label": "边界限定前提"
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "attributes": {
+          "polarity": "+"
+        },
+        "confidence": 0.86,
+        "evidence_text": "the LIN code prefix 0_0_369_0 matches the widely recognized ST307, demonstrating compatibility with established taxonomies",
+        "rationale": "evidence_1用Klebsiella pneumoniae中的ST307实例表明LIN前缀可对应既有公认分类，从而支持claim_1关于该方法可提供稳定且可解析菌株层级分类的命题。",
+        "relation_label": "证据支撑命题/机制"
+      },
+      {
+        "source": "claim_3",
+        "target": "claim_1",
+        "relation_type": "refines",
+        "attributes": {},
+        "confidence": 0.84,
+        "evidence_text": "ensures that each unique cgST is assigned a unique code, which results in the permanent encoding of hierarchical relationships among strains",
+        "rationale": "claim_3给出了claim_1的更具体机制性表述，即通过唯一编码和层级关系永久保存来实现稳定多层分类，因此属于对claim_1的细化。",
+        "relation_label": "命题层级细化"
+      },
+      {
+        "source": "claim_2",
+        "target": "contrast_1",
+        "relation_type": "contradicts",
+        "attributes": {},
+        "confidence": 0.95,
+        "evidence_text": "LIN codes are stable by design, and the incorporation of novel genomes will never affect pre-existing LIN codes",
+        "rationale": "claim_2明确主张LIN编码在加入新基因组后仍保持既有编码不变，与contrast_1中现有阈值聚类命名会因新增序列而变化的说法形成直接对立。",
+        "relation_label": "命题互相矛盾"
+      },
+      {
+        "source": "formulation_1",
+        "target": "claim_3",
+        "relation_type": "derives",
+        "attributes": {
+          "path": "axiomatic"
+        },
+        "confidence": 0.88,
+        "evidence_text": "the novel LIN code is then created in three steps: (i) copying the LIN code prefix of the reference cgST, (ii) incrementing by 1 the maximum integer value observed in the pivot bin ... and (iii) setting all positions to the right of the pivot bin to 0",
+        "rationale": "formulation_1给出了LIN新编码生成的明确规则，这些规则直接推出claim_3关于唯一编码与层级关系永久编码的结论。",
+        "relation_label": "公式演绎命题"
+      },
+      {
+        "source": "formulation_3",
+        "target": "claim_2",
+        "relation_type": "derives",
+        "attributes": {
+          "path": "axiomatic"
+        },
+        "confidence": 0.83,
+        "evidence_text": "If two cgSTs (new and reference) have a 100% similarity ... the LIN code of the reference is simply assigned to the new cgST; otherwise, the pivot bin is determined by the level of similarity",
+        "rationale": "formulation_3规定新旧cgST在完全相同或不完全相同时的赋码规则，体现新增基因组只会被映射或生成新码而不改动旧码，因此可推出claim_2的稳定性主张。",
+        "relation_label": "公式演绎命题"
+      },
+      {
+        "source": "formulation_2",
+        "target": "claim_1",
+        "relation_type": "derives",
+        "attributes": {
+          "path": "axiomatic"
+        },
+        "confidence": 0.71,
+        "evidence_text": "A LIN code prefix is defined as any bin subset that starts from the leftmost position, corresponding to a group of related strains (a \"LINgroup\")",
+        "rationale": "formulation_2形式化定义了LIN前缀与相关菌株群之间的对应关系，为claim_1中多层级菌株分类系统提供了形式基础。",
+        "relation_label": "公式演绎命题"
+      }
+    ],
+    "layers": {
+      "layer_0_foundation": [
+        "assumption_1",
+        "boundary_1"
+      ],
+      "layer_1_operation": [],
+      "layer_2_observation": [
+        "evidence_1"
+      ],
+      "layer_3_assertion": [
+        "claim_1",
+        "claim_2",
+        "claim_3"
+      ],
+      "layer_4_formalization": [
+        "formulation_1",
+        "formulation_2",
+        "formulation_3"
+      ],
+      "layer_5_contrast": [
+        "contrast_1"
+      ],
+      "isolated": []
+    },
+    "validation": {
+      "is_dag": true,
+      "has_cycles": false,
+      "orphan_units": [],
+      "root_units": [
+        "evidence_1",
+        "formulation_3",
+        "boundary_1",
+        "formulation_1",
+        "formulation_2"
+      ],
+      "leaf_units": [
+        "contrast_1",
+        "claim_1"
+      ]
+    }
+  },
+  "_review": {
+    "expert_verified": false,
+    "expert_notes": null,
+    "verified_at": null
+  }
+}

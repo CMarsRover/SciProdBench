@@ -1,0 +1,146 @@
+{
+  "paper_id": "Evidence-based Hand Hygiene. Can You Trust the Fluorescent-based Assessment Methods",
+  "generated_at": "2026-04-12T02:14:45.196715+00:00",
+  "generator": {
+    "model": "gpt-5.4",
+    "config": "config/gpt.yaml",
+    "prompt_version": "2.0"
+  },
+  "source_file": "Evidence-based Hand Hygiene. Can You Trust the Fluorescent-based Assessment Methods_epistemic_units_corrected.json",
+  "statistics": {
+    "total_units": 5,
+    "units_by_dimension": {
+      "claim": 1,
+      "evidence": 2,
+      "boundary": 1,
+      "open": 1
+    },
+    "total_edges": 2,
+    "edges_by_type": {
+      "supports": 2
+    }
+  },
+  "units": [
+    {
+      "local_id": "claim_1",
+      "dimension": "claim",
+      "text": "Even if it is managed and administrated well, consistent evaluation of hand hygiene quality by the fluorescent method is not possible",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "0"
+      ],
+      "trigger_phrase": "is not possible",
+      "citations": []
+    },
+    {
+      "local_id": "evidence_1",
+      "dimension": "evidence",
+      "text": "interobserver variability was found to be high",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "0"
+      ],
+      "trigger_phrase": "interobserver variability was found to be high",
+      "citations": []
+    },
+    {
+      "local_id": "evidence_2",
+      "dimension": "evidence",
+      "text": "the results were weakly correlated with microbiology-based outcomes",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "0"
+      ],
+      "trigger_phrase": "weakly correlated with microbiology-based outcomes",
+      "citations": []
+    },
+    {
+      "local_id": "boundary_1",
+      "dimension": "boundary",
+      "text": "Even if it is managed and administrated well, consistent evaluation of hand hygiene quality by the fluorescent method is not possible",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "0"
+      ],
+      "trigger_phrase": "Even if it is managed and administrated well",
+      "citations": []
+    },
+    {
+      "local_id": "open_1",
+      "dimension": "open",
+      "text": "To build-up an evidence-based quality assurance system, hand hygiene quality should be evaluated with a more objective method, for instance, with software based assessment or microbiology cultivation",
+      "source_section": "DISCUSSION",
+      "source_sent_ids": [
+        "1"
+      ],
+      "trigger_phrase": "should be evaluated with a more objective method",
+      "citations": []
+    }
+  ],
+  "hierarchy": {
+    "edges": [
+      {
+        "source": "evidence_1",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "attributes": {
+          "polarity": "-"
+        },
+        "confidence": 0.95,
+        "evidence_text": "interobserver variability was found to be high",
+        "rationale": "evidence_1直接表明观察者之间一致性较差，因此负向支撑claim_1中“无法进行一致评价”的结论。",
+        "relation_label": "证据支撑命题/机制"
+      },
+      {
+        "source": "evidence_2",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "attributes": {
+          "polarity": "-"
+        },
+        "confidence": 0.9,
+        "evidence_text": "the results were weakly correlated with microbiology-based outcomes",
+        "rationale": "evidence_2显示荧光法结果与微生物学结局仅弱相关，说明其评价有效性不足，从而负向支撑claim_1。",
+        "relation_label": "证据支撑命题/机制"
+      }
+    ],
+    "layers": {
+      "layer_0_foundation": [
+        "boundary_1"
+      ],
+      "layer_1_operation": [],
+      "layer_2_observation": [
+        "evidence_1",
+        "evidence_2"
+      ],
+      "layer_3_assertion": [
+        "claim_1"
+      ],
+      "layer_4_formalization": [],
+      "layer_5_contrast": [],
+      "isolated": [
+        "open_1"
+      ]
+    },
+    "validation": {
+      "is_dag": true,
+      "has_cycles": false,
+      "orphan_units": [
+        "open_1",
+        "boundary_1"
+      ],
+      "root_units": [
+        "evidence_1",
+        "evidence_2"
+      ],
+      "leaf_units": [
+        "claim_1"
+      ]
+    }
+  },
+  "_review": {
+    "expert_verified": false,
+    "expert_notes": null,
+    "verified_at": null
+  }
+}

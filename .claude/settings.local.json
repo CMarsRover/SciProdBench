@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__plugin_everything-claude-code_exa__web_search_exa",
+      "Bash(xargs wc:*)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:github.com)",
+      "Bash(curl -s \"https://raw.githubusercontent.com/SalesforceAIResearch/enterprise-deep-research/main/src/prompts.py\")",
+      "Bash(curl -s \"https://raw.githubusercontent.com/SalesforceAIResearch/enterprise-deep-research/main/src/graph.py\")",
+      "Bash(curl -s \"https://raw.githubusercontent.com/SalesforceAIResearch/enterprise-deep-research/main/src/agent_architecture.py\")",
+      "Bash(curl -s \"https://raw.githubusercontent.com/SalesforceAIResearch/enterprise-deep-research/main/src/prompts.py\" -o \"d:/science/github/Deep-Research-Analysis-Agent/ResearchShrimp/refs/salesforce_prompts_raw.py\")",
+      "Bash(python -c ':*)",
+      "Bash(python -c \"import openai; print\\('openai', openai.__version__\\)\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(json.dumps\\(list\\(d.keys\\(\\)\\)[:10]\\)\\)\")",
+      "Bash(python3 -c \"import sqlite3; conn=sqlite3.connect\\('.research/trajectories/test_query_001/events.db'\\); rows=conn.execute\\('SELECT * FROM events LIMIT 5'\\).fetchall\\(\\); [print\\(r\\) for r in rows]; conn.close\\(\\)\")",
+      "Bash(python3 -c \"import sys; sys.path.insert\\(0, '.'\\); from debugger import event_bridge as b; print\\('bridge OK'\\)\")",
+      "Bash(python3 -c \"import sys; sys.path.insert\\(0, '.'\\); import debugger.event_bridge\")",
+      "Bash(python -c \"import sys; sys.path.insert\\(0, '.'\\); from debugger import event_bridge; print\\('OK'\\)\")",
+      "Bash(python -c \"from loop.main_loop import run_query; print\\('import OK'\\)\")",
+      "Bash(python3 -c ':*)",
+      "Bash(ls \"d:/science/github/Deep-Research-Analysis-Agent/ResearchShrimp/\"e2e_*.json)",
+      "Bash(grep -E \"\\\\.\\(html|js|css\\)$\")",
+      "Bash(python3)",
+      "Bash(python3 -c \"import json,os; [print\\(f[:-5]+': status='+json.load\\(open\\('.research/ksqs/q_356af7db/'+f\\)\\)['status']\\) for f in sorted\\(os.listdir\\('.research/ksqs/q_356af7db'\\)\\)]\")",
+      "Bash(python3 -c \"import json,os; d='.research/ksqs/q_356af7db'; [print\\(f+':',json.load\\(open\\(d+'/'+f\\)\\)['status']\\) for f in sorted\\(os.listdir\\(d\\)\\)]\")",
+      "Bash(echo \"exit: $?\")",
+      "Bash(sqlite3 \"d:/science/github/Deep-Research-Analysis-Agent/ResearchShrimp/.research/trajectories/q_356af7db/events.db\" \"SELECT event_type, payload FROM events WHERE event_type IN \\('GRAPH_CORRECTED','PATH_HARNESS_TRIGGERED','KSQ_SPAWNED'\\) OR payload LIKE '%ksq_004%' ORDER BY id;\")"
+    ],
+    "additionalDirectories": [
+      "\\tmp"
+    ]
+  }
+}
