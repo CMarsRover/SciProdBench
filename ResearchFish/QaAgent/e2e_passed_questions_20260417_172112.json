@@ -1,0 +1,961 @@
+{
+  "run_timestamp": "2026-04-17T17:21:12",
+  "paper_id": "10.1101_2023.06.07.544120",
+  "elapsed_seconds": 331.72,
+  "total_generated": 5,
+  "total_passed": 5,
+  "iterations_summary": [
+    {
+      "iteration": 0,
+      "strategy": "bfs",
+      "generated": 5,
+      "filtered": 5,
+      "passed": 5,
+      "total": 5,
+      "avg_score": 0.8559,
+      "best_score": 0.8908
+    }
+  ],
+  "passed_questions": [
+    {
+      "question_id": "q_e6d03ff4",
+      "text": "我想知道用核酸外切酶去掉线性 DNA 之后，除了看延伸因子扩增子是否消失，还该加什么对照才能更确定留下来的真的是环状 DNA？",
+      "overall_score": 0.8551,
+      "target_dimensions": [
+        "experiment",
+        "evidence",
+        "claim"
+      ],
+      "expected_answer_elements": [],
+      "iteration": 0,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "details": "引用对齐评估: 5/5 通过 (cite_edges=3, papers=3)"
+        },
+        "evidence_alignment": {
+          "score": 0.58,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 5/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.57,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 3/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 7,
+        "edge_count": 7,
+        "citation_edge_count": 3,
+        "cited_paper_count": 3,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "Thus, in this communication, we show that cvcDNA homologous to DENV-2 can be isolated and characterized from C6/36 cells challenged with DENV-2.",
+            "confidence": 0.0
+          },
+          "experiment_2": {
+            "dimension": "experiment",
+            "text": "Total DNA was initially exposed to exonuclease V, which digests linear single-stranded-and double-stranded DNA while circular DNA remains intact.",
+            "confidence": 0.0
+          },
+          "mechanism_1": {
+            "dimension": "mechanism",
+            "text": "insect viral infections induce the production of viral copy DNA (vcDNA) fragments via host reverse transcriptase (RT).",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "The result in Fig. 2. showed the presence of linear DNA amplicons in lane 1... derived from elongation factor (EF) gene primers before DNA extracts were treated with exonuclease V. These amplicons were absent after DNA extracts digested with exonuclease V (lane 4).",
+            "confidence": 0.0
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "BLASTN output of the CCDENV21 sample with 450,310 contigs showed 5 DENV-2 matching contigs that included contigs k141_157363 (417 bp), k141_311629 (281 bp), k141_42362 (298 bp), k141_43783 (2061 bp), and k141_554965 (499 bp).",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "The results showed that contigs k141_43783 (2061 bp) and k141_554965 (499 bp) had complementary overlap sequences of 141 bp at the ends of their contigs.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "cvcDNA constructs would vary in size and sequence.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_2",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.9
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.88
+          },
+          {
+            "source": "evidence_2",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.85
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.85
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_1",
+            "relation_type": "entails",
+            "confidence": 0.7
+          },
+          {
+            "source": "mechanism_1",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.85
+          },
+          {
+            "source": "evidence_1",
+            "target": "mechanism_1",
+            "relation_type": "supports",
+            "confidence": 0.85
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_9",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Host reverse transcriptase is required to maintain persistent dengue virus infections",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_13",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "MEGAHIT: an ultra-fast single-node solution for large and complex metagenomics assembly",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_16",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "reverse transcriptase (RT) to make variable viral copy DNA (vcDNA) fragments",
+            "confidence": 0.95
+          }
+        ],
+        "cited_papers": {
+          "ref_9": {
+            "ref_num": 9,
+            "title": "Host reverse transcriptase is required to maintain persistent dengue virus infections in C6/36 insect cells",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_13": {
+            "ref_num": 13,
+            "title": "MEGAHIT: an ultra-fast single-node solution for large and complex metagenomics assembly via succinct de Bruijn graph",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_16": {
+            "ref_num": 16,
+            "title": "Shrimp parvovirus circular DNA fragments Arise from both endogenous viral elements and the infecting virus",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_d53b559c",
+      "text": "为什么组装后只找到少数能对上 DENV-2 的 contig，就足以支持后面去判断有病毒来源的环状 DNA？",
+      "overall_score": 0.8908,
+      "target_dimensions": [
+        "evidence",
+        "claim",
+        "formulation"
+      ],
+      "expected_answer_elements": [],
+      "iteration": 0,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "details": "引用对齐评估: 5/5 通过 (cite_edges=3, papers=3)"
+        },
+        "evidence_alignment": {
+          "score": 0.8,
+          "passed": true,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.57,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 3/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 7,
+        "edge_count": 7,
+        "citation_edge_count": 3,
+        "cited_paper_count": 3,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "Thus, in this communication, we show that cvcDNA homologous to DENV-2 can be isolated and characterized from C6/36 cells challenged with DENV-2.",
+            "confidence": 0.0
+          },
+          "experiment_2": {
+            "dimension": "experiment",
+            "text": "Total DNA was initially exposed to exonuclease V, which digests linear single-stranded-and double-stranded DNA while circular DNA remains intact.",
+            "confidence": 0.0
+          },
+          "mechanism_1": {
+            "dimension": "mechanism",
+            "text": "insect viral infections induce the production of viral copy DNA (vcDNA) fragments via host reverse transcriptase (RT).",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "The result in Fig. 2. showed the presence of linear DNA amplicons in lane 1... derived from elongation factor (EF) gene primers before DNA extracts were treated with exonuclease V. These amplicons were absent after DNA extracts digested with exonuclease V (lane 4).",
+            "confidence": 0.0
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "BLASTN output of the CCDENV21 sample with 450,310 contigs showed 5 DENV-2 matching contigs that included contigs k141_157363 (417 bp), k141_311629 (281 bp), k141_42362 (298 bp), k141_43783 (2061 bp), and k141_554965 (499 bp).",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "The results showed that contigs k141_43783 (2061 bp) and k141_554965 (499 bp) had complementary overlap sequences of 141 bp at the ends of their contigs.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "cvcDNA constructs would vary in size and sequence.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_2",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.9
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.88
+          },
+          {
+            "source": "evidence_2",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.85
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.85
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_1",
+            "relation_type": "entails",
+            "confidence": 0.7
+          },
+          {
+            "source": "mechanism_1",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.85
+          },
+          {
+            "source": "evidence_1",
+            "target": "mechanism_1",
+            "relation_type": "supports",
+            "confidence": 0.85
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_9",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Host reverse transcriptase is required to maintain persistent dengue virus infections",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_13",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "MEGAHIT: an ultra-fast single-node solution for large and complex metagenomics assembly",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_16",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "reverse transcriptase (RT) to make variable viral copy DNA (vcDNA) fragments",
+            "confidence": 0.95
+          }
+        ],
+        "cited_papers": {
+          "ref_9": {
+            "ref_num": 9,
+            "title": "Host reverse transcriptase is required to maintain persistent dengue virus infections in C6/36 insect cells",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_13": {
+            "ref_num": 13,
+            "title": "MEGAHIT: an ultra-fast single-node solution for large and complex metagenomics assembly via succinct de Bruijn graph",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_16": {
+            "ref_num": 16,
+            "title": "Shrimp parvovirus circular DNA fragments Arise from both endogenous viral elements and the infecting virus",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_63107dd9",
+      "text": "如果 contig 末端出现互补重叠，其实是组装算法拼接出来的假象，会不会把线性片段误判成环状结构？",
+      "overall_score": 0.8551,
+      "target_dimensions": [
+        "evidence",
+        "claim",
+        "boundary"
+      ],
+      "expected_answer_elements": [],
+      "iteration": 0,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "details": "引用对齐评估: 5/5 通过 (cite_edges=3, papers=3)"
+        },
+        "evidence_alignment": {
+          "score": 0.58,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 5/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.57,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 3/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 7,
+        "edge_count": 7,
+        "citation_edge_count": 3,
+        "cited_paper_count": 3,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "Thus, in this communication, we show that cvcDNA homologous to DENV-2 can be isolated and characterized from C6/36 cells challenged with DENV-2.",
+            "confidence": 0.0
+          },
+          "experiment_2": {
+            "dimension": "experiment",
+            "text": "Total DNA was initially exposed to exonuclease V, which digests linear single-stranded-and double-stranded DNA while circular DNA remains intact.",
+            "confidence": 0.0
+          },
+          "mechanism_1": {
+            "dimension": "mechanism",
+            "text": "insect viral infections induce the production of viral copy DNA (vcDNA) fragments via host reverse transcriptase (RT).",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "The result in Fig. 2. showed the presence of linear DNA amplicons in lane 1... derived from elongation factor (EF) gene primers before DNA extracts were treated with exonuclease V. These amplicons were absent after DNA extracts digested with exonuclease V (lane 4).",
+            "confidence": 0.0
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "BLASTN output of the CCDENV21 sample with 450,310 contigs showed 5 DENV-2 matching contigs that included contigs k141_157363 (417 bp), k141_311629 (281 bp), k141_42362 (298 bp), k141_43783 (2061 bp), and k141_554965 (499 bp).",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "The results showed that contigs k141_43783 (2061 bp) and k141_554965 (499 bp) had complementary overlap sequences of 141 bp at the ends of their contigs.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "cvcDNA constructs would vary in size and sequence.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_2",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.9
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.88
+          },
+          {
+            "source": "evidence_2",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.85
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.85
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_1",
+            "relation_type": "entails",
+            "confidence": 0.7
+          },
+          {
+            "source": "mechanism_1",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.85
+          },
+          {
+            "source": "evidence_1",
+            "target": "mechanism_1",
+            "relation_type": "supports",
+            "confidence": 0.85
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_9",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Host reverse transcriptase is required to maintain persistent dengue virus infections",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_13",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "MEGAHIT: an ultra-fast single-node solution for large and complex metagenomics assembly",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_16",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "reverse transcriptase (RT) to make variable viral copy DNA (vcDNA) fragments",
+            "confidence": 0.95
+          }
+        ],
+        "cited_papers": {
+          "ref_9": {
+            "ref_num": 9,
+            "title": "Host reverse transcriptase is required to maintain persistent dengue virus infections in C6/36 insect cells",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_13": {
+            "ref_num": 13,
+            "title": "MEGAHIT: an ultra-fast single-node solution for large and complex metagenomics assembly via succinct de Bruijn graph",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_16": {
+            "ref_num": 16,
+            "title": "Shrimp parvovirus circular DNA fragments Arise from both endogenous viral elements and the infecting virus",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_b78a648f",
+      "text": "我想知道这里默认环状 DNA 大小和序列都很多样，这个前提在什么条件下才成立？",
+      "overall_score": 0.8234,
+      "target_dimensions": [
+        "assumption",
+        "claim",
+        "boundary"
+      ],
+      "expected_answer_elements": [],
+      "iteration": 0,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "details": "引用对齐评估: 5/5 通过 (cite_edges=3, papers=3)"
+        },
+        "evidence_alignment": {
+          "score": 0.58,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 5/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.57,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 3/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 0.7667,
+          "passed": false,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 7,
+        "edge_count": 7,
+        "citation_edge_count": 3,
+        "cited_paper_count": 3,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "Thus, in this communication, we show that cvcDNA homologous to DENV-2 can be isolated and characterized from C6/36 cells challenged with DENV-2.",
+            "confidence": 0.0
+          },
+          "experiment_2": {
+            "dimension": "experiment",
+            "text": "Total DNA was initially exposed to exonuclease V, which digests linear single-stranded-and double-stranded DNA while circular DNA remains intact.",
+            "confidence": 0.0
+          },
+          "mechanism_1": {
+            "dimension": "mechanism",
+            "text": "insect viral infections induce the production of viral copy DNA (vcDNA) fragments via host reverse transcriptase (RT).",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "The result in Fig. 2. showed the presence of linear DNA amplicons in lane 1... derived from elongation factor (EF) gene primers before DNA extracts were treated with exonuclease V. These amplicons were absent after DNA extracts digested with exonuclease V (lane 4).",
+            "confidence": 0.0
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "BLASTN output of the CCDENV21 sample with 450,310 contigs showed 5 DENV-2 matching contigs that included contigs k141_157363 (417 bp), k141_311629 (281 bp), k141_42362 (298 bp), k141_43783 (2061 bp), and k141_554965 (499 bp).",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "The results showed that contigs k141_43783 (2061 bp) and k141_554965 (499 bp) had complementary overlap sequences of 141 bp at the ends of their contigs.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "cvcDNA constructs would vary in size and sequence.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_2",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.9
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.88
+          },
+          {
+            "source": "evidence_2",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.85
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.85
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_1",
+            "relation_type": "entails",
+            "confidence": 0.7
+          },
+          {
+            "source": "mechanism_1",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.85
+          },
+          {
+            "source": "evidence_1",
+            "target": "mechanism_1",
+            "relation_type": "supports",
+            "confidence": 0.85
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_9",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Host reverse transcriptase is required to maintain persistent dengue virus infections",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_13",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "MEGAHIT: an ultra-fast single-node solution for large and complex metagenomics assembly",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_16",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "reverse transcriptase (RT) to make variable viral copy DNA (vcDNA) fragments",
+            "confidence": 0.95
+          }
+        ],
+        "cited_papers": {
+          "ref_9": {
+            "ref_num": 9,
+            "title": "Host reverse transcriptase is required to maintain persistent dengue virus infections in C6/36 insect cells",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_13": {
+            "ref_num": 13,
+            "title": "MEGAHIT: an ultra-fast single-node solution for large and complex metagenomics assembly via succinct de Bruijn graph",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_16": {
+            "ref_num": 16,
+            "title": "Shrimp parvovirus circular DNA fragments Arise from both endogenous viral elements and the infecting virus",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_8d0dbc35",
+      "text": "为什么这里会倾向用关于宿主逆转录酶维持 C6/36 细胞持续登革感染的研究，来解释这次看到的病毒拷贝 DNA 现象？",
+      "overall_score": 0.8551,
+      "target_dimensions": [
+        "mechanism",
+        "contrast",
+        "citation"
+      ],
+      "expected_answer_elements": [],
+      "iteration": 0,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "details": "引用对齐评估: 5/5 通过 (cite_edges=3, papers=3)"
+        },
+        "evidence_alignment": {
+          "score": 0.58,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 5/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.57,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 3/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 7,
+        "edge_count": 7,
+        "citation_edge_count": 3,
+        "cited_paper_count": 3,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "Thus, in this communication, we show that cvcDNA homologous to DENV-2 can be isolated and characterized from C6/36 cells challenged with DENV-2.",
+            "confidence": 0.0
+          },
+          "experiment_2": {
+            "dimension": "experiment",
+            "text": "Total DNA was initially exposed to exonuclease V, which digests linear single-stranded-and double-stranded DNA while circular DNA remains intact.",
+            "confidence": 0.0
+          },
+          "mechanism_1": {
+            "dimension": "mechanism",
+            "text": "insect viral infections induce the production of viral copy DNA (vcDNA) fragments via host reverse transcriptase (RT).",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "The result in Fig. 2. showed the presence of linear DNA amplicons in lane 1... derived from elongation factor (EF) gene primers before DNA extracts were treated with exonuclease V. These amplicons were absent after DNA extracts digested with exonuclease V (lane 4).",
+            "confidence": 0.0
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "BLASTN output of the CCDENV21 sample with 450,310 contigs showed 5 DENV-2 matching contigs that included contigs k141_157363 (417 bp), k141_311629 (281 bp), k141_42362 (298 bp), k141_43783 (2061 bp), and k141_554965 (499 bp).",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "The results showed that contigs k141_43783 (2061 bp) and k141_554965 (499 bp) had complementary overlap sequences of 141 bp at the ends of their contigs.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "cvcDNA constructs would vary in size and sequence.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_2",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.9
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.88
+          },
+          {
+            "source": "evidence_2",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.85
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.85
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_1",
+            "relation_type": "entails",
+            "confidence": 0.7
+          },
+          {
+            "source": "mechanism_1",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.85
+          },
+          {
+            "source": "evidence_1",
+            "target": "mechanism_1",
+            "relation_type": "supports",
+            "confidence": 0.85
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_9",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Host reverse transcriptase is required to maintain persistent dengue virus infections",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_13",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "MEGAHIT: an ultra-fast single-node solution for large and complex metagenomics assembly",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_16",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "reverse transcriptase (RT) to make variable viral copy DNA (vcDNA) fragments",
+            "confidence": 0.95
+          }
+        ],
+        "cited_papers": {
+          "ref_9": {
+            "ref_num": 9,
+            "title": "Host reverse transcriptase is required to maintain persistent dengue virus infections in C6/36 insect cells",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_13": {
+            "ref_num": 13,
+            "title": "MEGAHIT: an ultra-fast single-node solution for large and complex metagenomics assembly via succinct de Bruijn graph",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_16": {
+            "ref_num": 16,
+            "title": "Shrimp parvovirus circular DNA fragments Arise from both endogenous viral elements and the infecting virus",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    }
+  ]
+}

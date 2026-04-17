@@ -68,6 +68,7 @@ class AgentConfig:
     subgraph_max_depth: int = 3
     subgraph_max_nodes: int = 12
     memory_dir: str = ".qa_memory"
+    error_log_dir: str = "errorlogs"
     seed: int = 42
 
     @property
@@ -104,6 +105,7 @@ class AgentConfig:
             subgraph_max_depth=int(data.get("subgraph_max_depth", 3)),
             subgraph_max_nodes=int(data.get("subgraph_max_nodes", 12)),
             memory_dir=data.get("memory_dir", ".qa_memory"),
+            error_log_dir=data.get("error_log_dir", "errorlogs"),
             seed=int(data.get("seed", 42)),
         )
 

@@ -22,8 +22,10 @@ from typing import Any
 
 from .config import AgentConfig
 from .context import ContextManager
+from .error_logger import ErrorLogManager
 from .hooks import HookManager
 from .memory import Memory
+from .phase_distribution import PhaseDistributionPlanner
 from .planner import Plan, Planner
 from .prompt import PromptBuilder
 from .rubrics.base import RubricRegistry
@@ -87,12 +89,14 @@ class QaAgent:
         self.config = config
         self.hooks = HookManager()
         self.memory = Memory(config.memory_dir)
+        self.error_logger = ErrorLogManager(config.error_log_dir)
         self.context = ContextManager(
             max_tokens=config.max_context_tokens,
             max_turns=config.max_iterations * 3,
         )
         self.prompt_builder = PromptBuilder(self.context)
-        self.planner = Planner(self.memory)
+        self.phase_planner = PhaseDistributionPlanner()
+        self.planner = Planner(self.memory, phase_planner=self.phase_planner)
 
         rubric_llm = config.llm if config.llm.api_key else config.effective_generator_llm
         self.registry = RubricRegistry().build_default(
@@ -153,6 +157,13 @@ class QaAgent:
 
         plan = self.planner.create_plan(graph, target_questions, strategies)
 
+        if plan.phase_distribution:
+            self.context.add(
+                "phase_distribution",
+                f"阶段分布规划:\n{plan.phase_distribution.to_prompt_context()}",
+                priority=0.8,
+            )
+
         cited_ids = list(graph.cited_papers.keys())
         self.memory.save_paper_profile(
             paper_id=graph.paper_id,
@@ -195,8 +206,20 @@ class QaAgent:
             # ── 2. 生成问题 (Generator sub-agent) ──
             gen_step = plan.steps[step_idx + 1] if step_idx + 1 < len(plan.steps) else None
             max_q = gen_step.params.get("max_questions", 5) if gen_step else 5
+            phase_hints = (gen_step.params.get("phase_hints") if gen_step else None)
             if use_llm_generation:
-                questions = self.question_generator.generate_with_llm(subgraph, graph, max_q)
+                sys_prompt = self.prompt_builder.build_system_prompt(
+                    tools_info=self.prompt_builder.get_tools_description(),
+                    phase_distribution=plan.phase_distribution,
+                )
+                usr_prompt = self.prompt_builder.build_generation_prompt(
+                    subgraph, max_questions=max_q, phase_hints=phase_hints,
+                )
+                questions = self.question_generator.generate_with_llm(
+                    subgraph, graph, max_q,
+                    system_prompt=sys_prompt,
+                    user_prompt=usr_prompt,
+                )
             else:
                 questions = self.question_generator.generate(subgraph, graph, max_q)
             if gen_step:
@@ -242,12 +265,22 @@ class QaAgent:
                     final_questions.append(self._question_to_dict(q, rr))
                     continue
 
+                # ── 初次失败：写入 errorlog ──
+                initial_rr = rr
+                self.error_logger.write_failure(q, initial_rr, graph.paper_id)
+
                 current_q = q
                 current_rr = rr
                 for rw_iter in range(max_rewrites):
                     prev_rr = current_rr
                     if use_llm_rewrite:
-                        current_q = self.rewriter.rewrite_with_feedback(current_q, current_rr)
+                        similar_logs = self.error_logger.find_similar_logs(
+                            graph.paper_id, current_rr,
+                            current_question_id=q.question_id,
+                        )
+                        current_q = self.rewriter.rewrite_with_feedback(
+                            current_q, current_rr, similar_logs=similar_logs
+                        )
                     else:
                         current_q = self._heuristic_rewrite(current_q, current_rr)
 
@@ -262,7 +295,18 @@ class QaAgent:
                         "llm" if use_llm_rewrite else "heuristic",
                     )
 
+                    # ── 追加改写记录到 errorlog ──
+                    self.error_logger.append_rewrite(
+                        graph.paper_id, q.question_id, initial_rr,
+                        rw_iter, current_q.text, current_rr,
+                    )
+
                     if current_rr.passed:
+                        # ── 改写成功：标记 RESOLVED ──
+                        self.error_logger.mark_resolved(
+                            graph.paper_id, q.question_id, initial_rr,
+                            current_rr.overall_score, current_q.text,
+                        )
                         break
 
                 final_questions.append(self._question_to_dict(current_q, current_rr))

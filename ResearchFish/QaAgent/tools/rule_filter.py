@@ -98,24 +98,27 @@ class RuleFilter:
                 f"目标维度 {q.target_dimensions} 在子图中无对应节点"
             )
 
+    _GRAPH_INTERNAL_ID = re.compile(
+        r"\b(?:experiment|evidence|claim|mechanism|assumption|"
+        r"boundary|formulation|contrast|open|ref)_\d+\b"
+    )
+
     def _check_no_hallucinated_entities(
         self,
         q: GeneratedQuestion,
         subgraph: SubgraphSlice,
         reasons: list[str],
     ) -> None:
-        """检查问题中是否引用了子图中不存在的 local_id。"""
-        id_pattern = re.compile(
-            r"\b(experiment|evidence|claim|mechanism|assumption|"
-            r"boundary|formulation|contrast|open)_\d+\b"
-        )
-        mentioned_ids = set(id_pattern.findall(q.text))
-        if not mentioned_ids:
-            return
-        node_ids = set(subgraph.graph.nodes.keys())
-        for mid in mentioned_ids:
-            if mid not in node_ids:
-                reasons.append(f"问题引用了不存在的节点 ID: {mid}")
+        """检查问题文本中是否泄漏了图谱内部 ID。
+
+        任何 ``xxx_123`` 形式的内部标识符（包括 ref_N）都不应出现在
+        面向最终读者的问题文本中——读者无法理解这些 ID。
+        """
+        leaked = self._GRAPH_INTERNAL_ID.findall(q.text)
+        if leaked:
+            reasons.append(
+                f"问题泄漏了图谱内部 ID（读者无法理解）: {leaked}"
+            )
 
     def _check_not_trivial(self, q: GeneratedQuestion, reasons: list[str]) -> None:
         """检查问题是否过于简单。"""

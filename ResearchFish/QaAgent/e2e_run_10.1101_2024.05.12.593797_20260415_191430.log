@@ -1,0 +1,1883 @@
+
+================================================================================
+  Multi-Agent LLM Config
+================================================================================
+  Orchestrator : claude-sonnet-4-6                        @ http://35.220.164.252:3888/v1
+  Generator    : gpt-5.4                                  @ http://35.220.164.252:3888/v1
+  Rewriter     : gemini-3-flash-preview-thinking          @ http://35.220.164.252:3888/v1
+
+================================================================================
+  STEP 1: GraphReader — 加载知识图谱
+================================================================================
+
+  [TOOL] GraphReader.load_from_hierarchy
+         hierarchy_path: output/10.1101_2024.05.12.593797/vlm/10.1101_2024.05.12.593797_hierarchy.json
+         paper_graph_path: output/10.1101_2024.05.12.593797/vlm/10.1101_2024.05.12.593797_paper_graph.json
+         => 加载中（含引用对齐边）...
+
+  [TOOL] GraphReader.load_from_hierarchy
+         => nodes=19, edges=20, citation_edges=28, cited_papers=98, dims={'evidence', 'claim', 'open', 'boundary', 'mechanism', 'contrast', 'assumption', 'formulation', 'experiment'}
+
+  [TOOL] GraphReader.load_from_paper_graph
+         path: output/10.1101_2024.05.12.593797/vlm/10.1101_2024.05.12.593797_paper_graph.json
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_paper_graph
+         => nodes=21, edges=0, cited_papers=98
+
+  使用 hierarchy 图: 10.1101_2024.05.12.593797
+  节点明细:
+    assumption     : 1
+    boundary       : 2
+    claim          : 3
+    contrast       : 2
+    evidence       : 3
+    experiment     : 3
+    formulation    : 2
+    mechanism      : 2
+    open           : 1
+  边类型明细:
+    composes       : 1
+    constrains     : 1
+    contradicts    : 1
+    derives        : 2
+    entails        : 2
+    explains       : 2
+    limits         : 1
+    produces       : 1
+    refines        : 1
+    requires       : 2
+    supports       : 5
+    updates        : 1
+  引用对齐边: 28
+    CITED_DERIVATIVE         : 2
+    CITED_SUPPORTING         : 26
+  被引文献: 98
+    ref_3: 1. Department of Bacteriology, Graduate School of Medicine a...
+    ref_1: Functional genomics reveals strain-specific genetic requirem...
+    ref_9: 1. Adjemian, J., Olivier, K.N., Seitz, A.E., Holland, S.M. &...
+    ref_4: 2. Department of Microbiology, Fukushima Medical University,...
+    ref_12: Epidemiology of pulmonary nontuberculous mycobacterial...
+
+================================================================================
+  STEP 2: HookManager — 注册钩子
+================================================================================
+  已注册: MetricsHook + TraceHook (全部事件)
+
+================================================================================
+  STEP 3: Memory — 初始化跨会话记忆
+================================================================================
+
+  [TOOL] Memory.__init__
+         dir: /var/folders/x_/fp1ggl751tg8gckjq21ky9sw0000gn/T/qa_memory_u_4300s5
+         => 记忆存储已创建
+
+  [TOOL] Memory.save_paper_profile
+         paper_id: 10.1101_2024.05.12.593797
+         dims: {'formulation': 2, 'claim': 3, 'experiment': 3, 'mechanism': 2, 'evidence': 3, '...
+         cited_papers: 98
+         => 论文特征已保存（引用 98 篇文献）
+
+================================================================================
+  STEP 4: Planner — 规划执行步骤
+================================================================================
+
+  [TOOL] Planner.create_plan
+         target: 8
+         strategies: auto
+         => 生成 20 个步骤
+
+  完整执行计划:
+    Step  0 [sample    ] 使用 citation_anchored 策略采样子图
+              params: {'strategy': 'citation_anchored', 'max_depth': 3, 'max_nodes': 6, 'citation_aware': True}
+    Step  1 [generate  ] 从子图生成 2 个问题
+              params: {'max_questions': 2, 'avoid_fragile_dims': []}
+    Step  2 [filter    ] 规则过滤不合格问题
+    Step  3 [evaluate  ] 六维 rubric 评估
+    Step  4 [rewrite   ] 根据评估反馈改写问题 (最多 2 轮)
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step  5 [sample    ] 使用 bfs 策略采样子图
+              params: {'strategy': 'bfs', 'max_depth': 4, 'max_nodes': 6, 'citation_aware': True}
+    Step  6 [generate  ] 从子图生成 2 个问题
+              params: {'max_questions': 2, 'avoid_fragile_dims': []}
+    Step  7 [filter    ] 规则过滤不合格问题
+    Step  8 [evaluate  ] 六维 rubric 评估
+    Step  9 [rewrite   ] 根据评估反馈改写问题 (最多 2 轮)
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 10 [sample    ] 使用 dimension_cover 策略采样子图
+              params: {'strategy': 'dimension_cover', 'required_dims': "['assumption', 'evidence', 'claim', 'mec", 'max_nodes': 6, 'citation_aware': False}
+    Step 11 [generate  ] 从子图生成 2 个问题
+              params: {'max_questions': 2, 'avoid_fragile_dims': []}
+    Step 12 [filter    ] 规则过滤不合格问题
+    Step 13 [evaluate  ] 六维 rubric 评估
+    Step 14 [rewrite   ] 根据评估反馈改写问题 (最多 2 轮)
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 15 [sample    ] 使用 entropy_driven 策略采样子图
+              params: {'strategy': 'entropy_driven', 'max_nodes': 6, 'citation_aware': True}
+    Step 16 [generate  ] 从子图生成 2 个问题
+              params: {'max_questions': 2, 'avoid_fragile_dims': []}
+    Step 17 [filter    ] 规则过滤不合格问题
+    Step 18 [evaluate  ] 六维 rubric 评估
+    Step 19 [rewrite   ] 根据评估反馈改写问题 (最多 2 轮)
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+
+  图谱分析:
+    总节点: 19
+    总边:   20
+    引用对齐边: 28
+    维度:   ['evidence', 'claim', 'open', 'boundary', 'mechanism', 'contrast', 'assumption', 'formulation', 'experiment']
+    平均置信度: 0.0
+
+  Memory 洞察:
+    历史最优策略: None
+    脆弱维度: 暂无（首次运行）
+    跨论文迁移: 无（被引论文尚未被 QaAgent 处理）
+
+================================================================================
+  STEP 5: ContextManager — 初始化上下文
+================================================================================
+
+  [TOOL] ContextManager.add
+         role: system
+         => tokens=12
+
+================================================================================
+  STEP 6: RubricRegistry — 初始化评估体系
+================================================================================
+  核心层 Rubrics:
+    structure_alignment: 10 项
+      - struct_01: 子图节点均存在于原图
+      - struct_02: 子图边均存在于原图
+      - struct_03: 每条边的 relation_type 符合维度约束表
+      - struct_04: 子图无环（DAG 性质保持）
+      - struct_05: 不存在悬挂节点（度为0且非seed）
+      - struct_06: 问题不含未锚定指代（该研究体系/该模型/上述方法等）
+      - struct_07: 问题不预设未给定事实（辅助检查）
+      - struct_08: 问题应自足，不依赖“上文/上述”等外部上下文
+      - struct_09: 问题不应有“命题作文”式引导表达（如 direct evidence / cited study / supports the claim that）
+      - struct_10: 问题中的假设角色与一跳推导关系应明确（避免错误前提与跳步推断）
+    citation_alignment: 5 项
+      - cite_01: 引用文献与所支撑 EU 节点语义相关
+      - cite_02: citation_context / anchor_text 指向具体概念而非泛化背景
+      - cite_03: 批量引用已适当处理（过滤或降低置信度）
+      - cite_04: citation_type 与对齐目标 dimension 一致
+      - cite_05: 引用对齐边 anchor_text 与节点语义匹配
+    evidence_alignment: 8 项
+      - evid_01: evidence 节点含有可验证的观测事实
+      - evid_02: supports 边有非空 evidence_text
+      - evid_03: evidence_text 可在 evidence 节点文本中找到对应
+      - evid_04: evidence 支撑的 claim 在语义上相关
+      - evid_05: 问题不预设未给定事实（前提泄漏检查）
+      - evid_06: 问题中的证据指代必须给出可定位锚点（证据锚定完整性）
+      - evid_07: 问题要求引用子图中的具体证据（LLM/规则语义判断）
+      - evid_08: 比较类问题须给出比较对象与比较维度（比较具体化）
+    mechanism_alignment: 5 项
+      - mech_01: mechanism 节点含因果链条标志词
+      - mech_02: mechanism 非 claim 的简单复述
+      - mech_03: explains 边提供了因果解释而非关联描述
+      - mech_04: mechanism 包含实体+活动+状态变化三要素
+      - mech_05: 问题追问了因果机制（LLM/规则语义判断）
+    boundary_alignment: 3 项
+      - bound_01: boundary 节点含有局限/失效条件描述
+      - bound_02: boundary 通过 constrains/limits 边连接相关节点
+      - bound_03: 问题涉及研究局限或适用范围约束（LLM/规则语义判断）
+    counterfactual_robustness: 5 项
+      - cf_01: 移除 seed 节点后子图断裂（seed 是关键节点）
+      - cf_02: 移除最高置信度 evidence 后 claim 仍有支撑路径
+      - cf_03: 问题蕴含反事实思维（若 X 不成立会怎样）
+      - cf_04: 回答需多步推理（非单节点摘抄）
+      - cf_05: 问题引导考虑替代解释或竞争假说
+
+  动态层: 1 个注册
+  通过阈值: 0.8
+  权重: {'structure_alignment': 1.0, 'evidence_alignment': 1.2, 'mechanism_alignment': 1.0, 'boundary_alignment': 0.8, 'counterfactual_robustness': 1.0, 'citation_alignment': 0.9}
+
+================================================================================
+  STEP 7: PromptBuilder — 构建提示
+================================================================================
+  System prompt 长度: 1127 字符
+  前 200 字符:
+    你是一个基于知识图谱的科学问题生成专家。
+
+    ## 角色
+    你根据论文的认知图谱（Epistemic Graph）采样子图，并反向生成高质量的科学问题。
+    问题必须能够通过子图中的节点和边关系来回答。
+
+    ## 九维度定义
+
+    | 维度 | 核心判断问题 |
+    |------|-------------|
+    | experiment  | 本文执行的具体操作/流程 |
+    | evidence    | 支撑或反驳
+    ...
+
+================================================================================
+  STEP 8-12: Agent Loop — 迭代采样→生成→过滤→评估→改写
+================================================================================
+  自动采样策略顺序: ['citation_anchored', 'bfs', 'dimension_cover', 'entropy_driven']
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — 策略: citation_anchored
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=citation_anchored)
+
+  [TOOL] SubgraphSampler.sample_citation_anchored
+         max_depth: 3
+         max_nodes: 6
+         => nodes=2, edges=1
+
+  子图节点:
+    experiment_2         [experiment  ] conf=0.00 | Mice were infected intratracheally with Tn mutant library st...
+    boundary_1           [boundary    ] conf=0.00 | It is impossible to perform TnSeq in mouse lungs infected wi...
+  子图边:
+    boundary_1           --[limits      ]--> experiment_2         conf=0.95
+  子图引用对齐边: 3
+    experiment_2         --[CITED_DERIVATIVE    ]--> ref_33     conf=0.65 | Gene set enrichment analysis: A knowledg
+    boundary_1           --[CITED_SUPPORTING    ]--> ref_22     conf=0.92 | Mycobacterium avium-intracellulare compl
+    boundary_1           --[CITED_SUPPORTING    ]--> ref_46     conf=0.92 | Virulence of Mycobacterium intracellular
+  子图关联文献: 3
+  子图维度: {'boundary', 'experiment'}
+
+  [8b] LLM 生成问题
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         => 生成 5 个问题
+    [q_e32eadea] dims=['boundary', 'experiment', 'mechanism']
+      template: llm_generated
+      text: How does the rapid clearance of the type strain ATCC13950 from mouse lungs within four weeks constrain the design of the
+    [q_b6cc0cf6] dims=['boundary', 'experiment', 'claim']
+      template: llm_generated
+      text: To what extent does using only the more persistent strains M.i.198 and M.i.27 for intratracheal TnSeq introduce a strain
+    [q_8a4ab223] dims=['boundary', 'experiment', 'evidence']
+      template: llm_generated
+      text: If the inability to perform TnSeq in ATCC13950 is driven by its elimination before the required selection window, what a
+    [q_338f8c67] dims=['boundary', 'citation-claim', 'evidence', 'contrast']
+      template: llm_generated
+      text: Do the supporting citations on Mycobacterium intracellulare disease and clinical-strain virulence provide sufficient ext
+    [q_b724bd08] dims=['experiment', 'boundary', 'citation-claim']
+      template: llm_generated
+      text: Given that the Tn mutant library experiment is linked to a derivative citation on gene set enrichment analysis, how shou
+
+  [PromptBuilder] Generation prompt 长度: 909 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_e32eadea
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_b6cc0cf6
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_8a4ab223
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_338f8c67
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_b724bd08
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_e32eadea ===
+    text: How does the rapid clearance of the type strain ATCC13950 from mouse lungs within four weeks constra
+    overall: 0.8079 | PASS
+    --- 核心层六维得分 ---
+    [FAIL ✗] structure_alignment: 0.7100
+            结构对齐评估: 8/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✗] struct_06: 未锚定指代: ['this system']
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✗] struct_10: 出现推导连接词但未交代假设作用或证据落点; premise=[], infer=['therefore']
+    [FAIL ✗] citation_alignment: 0.7167
+            引用对齐评估: 4/5 通过 (cite_edges=3, papers=3)
+              [✓] cite_01: 2/3 引用-节点对语义相关
+              [✓] cite_02: 3/3 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/3 citation edge type 与 node dimension 一致
+              [✓] cite_05: 2/3 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，跳过证据对齐检查
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (关键词): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: 问题含研究局限/适用范围标记
+    [FAIL ✗] counterfactual_robustness: 0.6917
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题要求分析ATCC13950若未被快速清除时实验设计会如何不同，以及当前该条件如何限制可检验基因，包含明确的条件改变后果推理。
+              [✓] cf_04: 需要结合“ATCC13950四周内被清除”这一边界条件与“用198或27做肺部Tn突变库感染”这一实验设置，进一步推断哪些体内适应/持留相关基因无法在该系统中评估，属于多步推理。
+              [✗] cf_05: 问题主要沿着单一路径讨论快速清除带来的实验限制，并未要求比较其他导致不可测试的解释或竞争假说。
+
+    === 问题 q_b6cc0cf6 ===
+    text: To what extent does using only the more persistent strains M.i.198 and M.i.27 for intratracheal TnSe
+    overall: 0.8559 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 10/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.7167
+            引用对齐评估: 4/5 通过 (cite_edges=3, papers=3)
+              [✓] cite_01: 2/3 引用-节点对语义相关
+              [✓] cite_02: 3/3 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/3 citation edge type 与 node dimension 一致
+              [✓] cite_05: 2/3 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，跳过证据对齐检查
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [FAIL ✗] boundary_alignment: 0.3500
+            边界对齐评估 (关键词): 1/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✗] bound_03: 未检测到研究局限性相关标记（关键词回退）
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题明确要求评估若不只使用M.i.198和M.i.27、或若可对ATCC13950进行TnSeq时，已识别基因的体内感染普适性是否仍成立，属于典型反事实推理。
+              [✓] cf_04: 需要结合实验设计中仅使用两株持久菌株这一事实，以及ATCC13950因4周内被清除而无法实施TnSeq这一限制，进一步推断对基因需求结论外推范围的影响，不能直接摘抄单一句子作答。
+              [✓] cf_05: 问题要求判断观察到的‘必需基因’是否受菌株特异性边界影响，隐含需要考虑替代解释，如这些基因可能反映持久菌株特异需求而非普遍体内感染需求。
+
+    === 问题 q_8a4ab223 ===
+    text: If the inability to perform TnSeq in ATCC13950 is driven by its elimination before the required sele
+    overall: 0.8559 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 10/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.7167
+            引用对齐评估: 4/5 通过 (cite_edges=3, papers=3)
+              [✓] cite_01: 2/3 引用-节点对语义相关
+              [✓] cite_02: 3/3 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/3 citation edge type 与 node dimension 一致
+              [✓] cite_05: 2/3 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，跳过证据对齐检查
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [FAIL ✗] boundary_alignment: 0.3500
+            边界对齐评估 (关键词): 1/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✗] bound_03: 未检测到研究局限性相关标记（关键词回退）
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题明确设定了反事实条件：若TnSeq失败是因ATCC13950在选择窗口前被清除，那么需要改变实验时间或感染设计，并考察结论是否仍能区分真实适应度下降与技术性库复杂度丢失。
+              [✓] cf_04: 回答需要结合'ATCC13950在4周内被清除'这一限制与'TnSeq依赖感染后仍保持足够文库复杂度'的实验逻辑，进一步推导应如何调整时间点或感染方案，不能直接从单一节点摘抄。
+              [✓] cf_05: 问题显式要求区分两种解释：真实的细菌适应度损失 versus 仅仅因肺内无法维持转座子文库复杂度导致的表观信号，因此包含替代解释与竞争假说的考虑。
+
+    === 问题 q_338f8c67 ===
+    text: Do the supporting citations on Mycobacterium intracellulare disease and clinical-strain virulence pr
+    overall: 0.8966 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 10/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.7167
+            引用对齐评估: 4/5 通过 (cite_edges=3, papers=3)
+              [✓] cite_01: 2/3 引用-节点对语义相关
+              [✓] cite_02: 3/3 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/3 citation edge type 与 node dimension 一致
+              [✓] cite_05: 2/3 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，跳过证据对齐检查
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (关键词): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: 问题含研究局限/适用范围标记
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题明确要求判断：如果外部证据不足，ATCC13950 的差持留是否仍可被视为生物学限制，还是会转而被解释为小鼠模型伪影，具有反事实条件变化推理。
+              [✓] cf_04: 需要结合边界条件中 ATCC13950 在小鼠中 4 周内被清除、实验使用其他临床株进行 TnSeq，以及题目中提到的外部文献支持来综合推理，不能直接从单一节点摘抄得出。
+              [✓] cf_05: 问题显式对比了两种解释：生物学上真实的持留缺陷 vs 小鼠感染模型造成的伪影，因此要求考虑并权衡替代解释。
+
+    === 问题 q_b724bd08 ===
+    text: Given that the Tn mutant library experiment is linked to a derivative citation on gene set enrichmen
+    overall: 0.8559 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 10/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.7167
+            引用对齐评估: 4/5 通过 (cite_edges=3, papers=3)
+              [✓] cite_01: 2/3 引用-节点对语义相关
+              [✓] cite_02: 3/3 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/3 citation edge type 与 node dimension 一致
+              [✓] cite_05: 2/3 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，跳过证据对齐检查
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [FAIL ✗] boundary_alignment: 0.3500
+            边界对齐评估 (关键词): 1/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✗] bound_03: 未检测到研究局限性相关标记（关键词回退）
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题要求界定富集解释的边界，明确依赖于一个条件变化：若可对ATCC13950做体内筛选，结论是否还能外推；这体现了反事实思维。
+              [✓] cf_04: 需要结合衍生文献中的富集分析、实验仅使用198或27株、以及ATCC13950因4周内被清除而无法做TnSeq这三个信息，才能推断解释应如何受限。
+              [✓] cf_05: 问题引导考虑富集结果是否只是特定菌株背景下的解释，而非普遍机制，因此需要评估替代解释，如菌株特异性效应而不是物种层面的共同规律。
+
+  [8e] LLM 改写迭代提升
+
+    [q_e32eadea] 已通过 (score=0.8079), 无需改写
+
+    [q_b6cc0cf6] 已通过 (score=0.8559), 无需改写
+
+    [q_8a4ab223] 已通过 (score=0.8559), 无需改写
+
+    [q_338f8c67] 已通过 (score=0.8966), 无需改写
+
+    [q_b724bd08] 已通过 (score=0.8559), 无需改写
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: citation_anchored
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: citation_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: citation_anchored
+         avg_score: 0.8545
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — 策略: bfs
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=bfs)
+
+  [TOOL] SubgraphSampler.sample_bfs
+         seed: formulation_1
+         depth: 4
+         max_nodes: 6
+         citation_aware: True
+         => nodes=2, edges=1
+
+  子图节点:
+    formulation_1        [formulation ] conf=0.00 | The study uses the Hidden Markov Model (HMM), a transition p...
+    claim_1              [claim       ] conf=0.00 | The study identifies 131 shared essential or growth-defect-a...
+  子图边:
+    formulation_1        --[derives     ]--> claim_1              conf=0.72
+  子图引用对齐边: 1
+    claim_1              --[CITED_SUPPORTING    ]--> ref_32     conf=0.75 | A bacterial pan-genome makes gene essent
+  子图关联文献: 1
+  子图维度: {'formulation', 'claim'}
+
+  [8b] LLM 生成问题
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         => 生成 5 个问题
+    [q_c445096a] dims=['formulation', 'claim', 'evidence']
+      template: llm_generated
+      text: How does the Hidden Markov Model used to infer essential genes across the clinical MAC-PD strains and ATCC13950 justify 
+    [q_0a004e47] dims=['formulation', 'claim', 'assumption']
+      template: llm_generated
+      text: What assumptions about transposon insertion patterns or state transitions must hold for the HMM-based analysis to suppor
+    [q_4978ae2e] dims=['claim', 'contrast', 'boundary']
+      template: llm_generated
+      text: Given that the cited study argues gene essentiality can be strain-dependent and evolvable in bacterial pan-genomes, how 
+    [q_8c2cc09c] dims=['formulation', 'claim', 'boundary', 'mechanism']
+      template: llm_generated
+      text: Under what genomic diversity conditions would an HMM-based essentiality analysis across nine strains fail to distinguish
+    [q_4b52ffae] dims=['claim', 'evidence', 'contrast', 'open']
+      template: llm_generated
+      text: If the external evidence from the pan-genome literature were weakened or contradicted, what parts of the inference chain
+
+  [PromptBuilder] Generation prompt 长度: 978 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_c445096a
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_0a004e47
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_4978ae2e
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_8c2cc09c
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_4b52ffae
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_c445096a ===
+    text: How does the Hidden Markov Model used to infer essential genes across the clinical MAC-PD strains an
+    overall: 0.9349 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 10/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/1 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，跳过证据对齐检查
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题明确要求判断：若HMM的转移模型产生菌株特异性伪影而非真实共享信号，131个共享必需/生长缺陷相关基因的结论是否仍成立，具有反事实思维。
+              [✓] cf_04: 需要把“HMM用于跨菌株推断必需基因”的方法信息与“131个共享基因”的结论联系起来，并进一步评估模型伪影是否足以解释该结论，不能仅靠摘抄单一节点。
+              [✓] cf_05: 问题显式提出替代解释：这些共享基因可能是转移模型造成的菌株特异性伪影，而非真实共享必需性，因此需要比较和排除竞争假说。
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+
+    === 问题 q_0a004e47 ===
+    text: What assumptions about transposon insertion patterns or state transitions must hold for the HMM-base
+    overall: 0.9349 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 10/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/1 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，跳过证据对齐检查
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题明确询问HMM结论成立所需的假设，并隐含要求思考若转座子插入模式或状态转移假设不成立时，131个共享基因作为普适药靶的结论是否仍成立。
+              [✓] cf_04: 回答需要结合HMM方法、状态转移建模、转座子插入模式，以及“九个遗传多样菌株中131个共享基因”这一结论之间的关系，不能仅从单一节点直接摘抄。
+              [✓] cf_05: 问题要求审视支持结论所依赖的前提，这会自然引出替代解释，例如共享基因是否可能源于模型偏差、插入偏好或状态误判，而非真实的普适必需性。
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+
+    === 问题 q_4978ae2e ===
+    text: Given that the cited study argues gene essentiality can be strain-dependent and evolvable in bacteri
+    overall: 0.9186 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8800
+            结构对齐评估: 9/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✗] struct_09: 命题作文式表达: ['the cited study']
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/1 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，跳过证据对齐检查
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题明确要求评估该引文如何支持或限制“普遍共享必需靶点”的结论，需要考虑若‘基因必需性具有菌株依赖性且可进化’这一前提成立时，原结论还能否稳固成立。
+              [✓] cf_04: 回答不能只摘抄单一节点，需把引文中的‘菌株依赖、可进化’与子图中的‘九株中共享的131个基因’进行对照，并推理其对‘universally shared’表述的支持与削弱程度。
+              [✓] cf_05: 问题要求同时考虑支持与限制，实际上是在引导评估另一种解释：这131个基因可能只是当前九株中共享，而非更广泛意义上的普遍必需，因此需要考虑竞争性解释。
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+
+    === 问题 q_8c2cc09c ===
+    text: Under what genomic diversity conditions would an HMM-based essentiality analysis across nine strains
+    overall: 0.9349 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 10/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/1 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，跳过证据对齐检查
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题明确询问在何种基因组多样性条件下，HMM分析会失效，要求思考若关键条件改变时结论是否仍成立。
+              [✓] cf_04: 需要结合HMM方法、九株遗传多样菌株、共享必需基因结论，以及模型平滑和生长缺陷分类造成假共享的机制进行多步推理。
+              [✓] cf_05: 问题显式提出替代解释：所谓普遍必需基因也可能只是由模型平滑或生长缺陷分类导致的表面共享。
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+
+    === 问题 q_4b52ffae ===
+    text: If the external evidence from the pan-genome literature were weakened or contradicted, what parts of
+    overall: 0.9349 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 10/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/1 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，跳过证据对齐检查
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题明确设定了反事实条件：若外部泛基因组证据被削弱或否定，推断链中哪些部分仍能由子图支持，要求考虑前提变化后的结论稳定性。
+              [✓] cf_04: 回答需要区分HMM formulation、由其导出的claim，以及外部文献证据与子图内支持之间的边界，不能仅摘抄单一节点。
+              [✓] cf_05: 问题要求评估在外部证据失效时是否仍有子图内支持，实质上是在比较不同证据来源并考虑结论是否可由替代支撑路径维持。
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+
+  [8e] LLM 改写迭代提升
+
+    [q_c445096a] 已通过 (score=0.9349), 无需改写
+
+    [q_0a004e47] 已通过 (score=0.9349), 无需改写
+
+    [q_4978ae2e] 已通过 (score=0.9186), 无需改写
+
+    [q_8c2cc09c] 已通过 (score=0.9349), 无需改写
+
+    [q_4b52ffae] 已通过 (score=0.9349), 无需改写
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: bfs
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: citation_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: bfs
+         avg_score: 0.9317
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — 策略: dimension_cover
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=dimension_cover)
+
+  [TOOL] SubgraphSampler.sample_dimension_cover
+         required: ['assumption', 'evidence', 'claim', 'mechanism']
+         max_nodes: 6
+         citation_aware: False
+         => nodes=7, edges=9
+
+  子图节点:
+    claim_2              [claim       ] conf=0.00 | Clinical MAC-PD strains show increased requirements for gene...
+    claim_3              [claim       ] conf=0.00 | Clinical MAC-PD strains adapt more rapidly to hypoxic growth...
+    mechanism_1          [mechanism   ] conf=0.00 | Metabolic remodeling in clinical MAC-PD strains involves inc...
+    evidence_3           [evidence    ] conf=0.00 | Under 5% oxygen, most clinical MAC-PD strains entered log ph...
+    assumption_1         [assumption  ] conf=0.00 | The profiles of genetic requirements in bacterial strains ar...
+    contrast_2           [contrast    ] conf=0.00 | M. intracellulare grows under 5% oxygen, whereas M. tubercul...
+    open_1               [open        ] conf=0.00 | It remains unclear which specific factors (e.g., pH, nutriti...
+  子图边:
+    evidence_3           --[supports    ]--> claim_3              conf=0.96
+    evidence_3           --[supports    ]--> mechanism_1          conf=0.84
+    evidence_3           --[updates     ]--> assumption_1         conf=0.73
+    assumption_1         --[entails     ]--> claim_2              conf=0.78
+    assumption_1         --[entails     ]--> claim_3              conf=0.62
+    mechanism_1          --[explains    ]--> claim_3              conf=0.88
+    claim_2              --[refines     ]--> claim_3              conf=0.73
+    claim_3              --[contradicts ]--> contrast_2           conf=0.80
+    mechanism_1          --[requires    ]--> assumption_1         conf=0.67
+  子图引用对齐边: 3
+    claim_3              --[CITED_SUPPORTING    ]--> ref_35     conf=0.70 | A lipoprotein modulates activity of the 
+    contrast_2           --[CITED_SUPPORTING    ]--> ref_68     conf=0.95 | Phosphoenolpyruvate depletion mediates b
+    mechanism_1          --[CITED_SUPPORTING    ]--> ref_75     conf=0.85 | The bacillary and macrophage response to
+  子图关联文献: 3
+  子图维度: {'evidence', 'claim', 'open', 'mechanism', 'contrast', 'assumption'}
+
+  [8b] LLM 生成问题
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         => 生成 5 个问题
+    [q_cd93a7fc] dims=['evidence', 'claim']
+      template: llm_generated
+      text: How does the earlier entry into log phase under 5% oxygen support the claim that clinical MAC-PD strains adapt more rapi
+    [q_fe0ab169] dims=['mechanism', 'claim']
+      template: llm_generated
+      text: In what way could increased genetic requirements for gluconeogenesis and the type VII secretion system mechanistically e
+    [q_9f46c830] dims=['assumption', 'claim']
+      template: llm_generated
+      text: Why is the assumption that genetic requirement profiles reflect environmental adaptation necessary for inferring that cl
+    [q_bfad948e] dims=['claim', 'contrast']
+      template: llm_generated
+      text: How does the claim that clinical MAC-PD strains adapt rapidly to 5% oxygen challenge the comparison with M. tuberculosis
+    [q_b98891c9] dims=['mechanism', 'open']
+      template: llm_generated
+      text: Given that metabolic remodeling is proposed to enable hypoxic adaptation, what unresolved environmental factors such as 
+
+  [PromptBuilder] Generation prompt 长度: 3170 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_cd93a7fc
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_fe0ab169
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_9f46c830
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_bfad948e
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_b98891c9
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_cd93a7fc ===
+    text: How does the earlier entry into log phase under 5% oxygen support the claim that clinical MAC-PD str
+    overall: 0.8597 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9500
+            结构对齐评估: 9/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['open_1']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.6333
+            引用对齐评估: 3/5 通过 (cite_edges=3, papers=3)
+              [✗] cite_01: 1/3 引用-节点对语义相关
+              [✓] cite_02: 3/3 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 2/3 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/3 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.9500
+            证据对齐评估 (LLM): 8/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 2/2 supports 边有 evidence_text
+              [✓] evid_03: 2/2 evidence_text 可溯源
+              [✓] evid_04: 1/2 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: 问题明确要求解释‘earlier entry into log phase under 5% oxygen’如何支持某一主张，并且还将其与‘reduced midpoint growth rates in several clinical strains’这一具体观察结果进行对照。要回答该问题，必须援引子图中的具体实验观察证据（5%氧条件下进入对数期更早、部分临床株中点生长速率降低），而不能仅做泛泛结论或原理性解释。
+              [✓] evid_08: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.5100
+            机制对齐评估 (关键词): 2/5 通过
+              [✗] mech_01: 0/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✗] mech_03: 0/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✓] mech_05: 问题含因果机制追问标记
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: 问题要求解释为何‘更早进入对数期’仍能支持结论，尽管存在‘中点生长速率降低’这一潜在反证；这隐含了如果关键证据权重改变，结论是否仍成立的反事实思考。
+              [✓] cf_04: 回答需要结合 claim_3 与 evidence_3，并区分‘适应更快’和‘增长更快’两个概念，属于多步推理，不能仅靠摘抄单一节点完成。
+              [✓] cf_05: 问题显式提出一个竞争性解释：较低的中点增长速率是否削弱‘更快适应低氧’的结论，因此需要比较不同指标并排除替代解释。
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+
+    === 问题 q_fe0ab169 ===
+    text: In what way could increased genetic requirements for gluconeogenesis and the type VII secretion syst
+    overall: 0.7199 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9500
+            结构对齐评估: 9/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['open_1']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.6333
+            引用对齐评估: 3/5 通过 (cite_edges=3, papers=3)
+              [✗] cite_01: 1/3 引用-节点对语义相关
+              [✓] cite_02: 3/3 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 2/3 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/3 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.7300
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 2/2 supports 边有 evidence_text
+              [✓] evid_03: 2/2 evidence_text 可溯源
+              [✓] evid_04: 1/2 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题要求解释机制（‘In what way could ... mechanistically explain ...’），重点是机制性推断，而不是明确要求援引子图中的具体实验结果、观测数据或统计数值。回答者可以仅基于claim和mechanism做定性解释，无需引用evidence_3中的具体观察，因此不满足证据引用要求。
+              [✓] evid_08: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.2100
+            机制对齐评估 (关键词): 1/5 通过
+              [✗] mech_01: 0/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✗] mech_03: 0/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✗] mech_05: 未检测到因果机制追问标记（关键词回退）
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] counterfactual_robustness: 0.4283
+            反事实评估 (LLM): 2/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✗] cf_03: 问题要求说明现有机制如何解释更快的低氧适应，主要是正向机制阐释，并未显式要求考虑若这些遗传需求不增加或机制改变时结论是否仍成立。
+              [✓] cf_04: 回答需要结合claim_2、claim_3、mechanism_1及assumption_1，将基因需求、代谢重塑与低氧适应速度联系起来，不能仅靠单一句子摘抄完成。
+              [✗] cf_05: 问题默认以糖异生和VII型分泌系统作为解释路径，没有要求比较其他可能因素；且open_1还提示存在其他未明因素，但题目未引导排除这些替代解释。
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+
+    === 问题 q_9f46c830 ===
+    text: Why is the assumption that genetic requirement profiles reflect environmental adaptation necessary f
+    overall: 0.7515 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9500
+            结构对齐评估: 9/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['open_1']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.6333
+            引用对齐评估: 3/5 通过 (cite_edges=3, papers=3)
+              [✗] cite_01: 1/3 引用-节点对语义相关
+              [✓] cite_02: 3/3 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 2/3 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/3 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.7300
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 2/2 supports 边有 evidence_text
+              [✓] evid_03: 2/2 evidence_text 可溯源
+              [✓] evid_04: 1/2 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 该问题是在追问一个假设为何是推断所必需，核心是解释推理关系与必要性（assumption_1 如何支撑 claim_2），并未明确要求回答者引用子图中的具体实验结果、观测数据或统计数值。回答者可以仅基于假设—结论之间的逻辑关系作概念性说明，而无需援引 evidence_3 中的具体证据，因此不满足证据引用要求。
+              [✓] evid_08: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.2100
+            机制对齐评估 (关键词): 1/5 通过
+              [✗] mech_01: 0/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✗] mech_03: 0/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✗] mech_05: 未检测到因果机制追问标记（关键词回退）
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] counterfactual_robustness: 0.6617
+            反事实评估 (LLM): 3/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: 问题在问该假设为何是‘必要的’，这要求考虑反事实：如果‘遗传需求谱反映环境适应’这一前提不成立，是否还能推出临床MAC-PD菌株在标准条件下更依赖糖异生和VII型分泌相关基因。
+              [✓] cf_04: 回答需要结合assumption_1、claim_2、mechanism_1以及它们之间的entails/requires关系，说明该假设如何把观察到的基因需求与环境适应性解释连接起来，不能只摘抄单一节点。
+              [✗] cf_05: 问题聚焦于某一假设为何必要，主要是在确认既有推理链中的关键前提，并未明确要求比较其他竞争解释或排除替代机制。
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+
+    === 问题 q_bfad948e ===
+    text: How does the claim that clinical MAC-PD strains adapt rapidly to 5% oxygen challenge the comparison 
+    overall: 0.8239 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9500
+            结构对齐评估: 9/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['open_1']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.6333
+            引用对齐评估: 3/5 通过 (cite_edges=3, papers=3)
+              [✗] cite_01: 1/3 引用-节点对语义相关
+              [✓] cite_02: 3/3 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 2/3 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/3 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.7300
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 2/2 supports 边有 evidence_text
+              [✓] evid_03: 2/2 evidence_text 可溯源
+              [✓] evid_04: 1/2 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题主要要求解释该主张如何挑战与M. tuberculosis休眠的比较，以及其对物种特异性低氧响应的含义，侧重于概念性比较和推论。虽然题干提到“adapt rapidly to 5% oxygen”这一主张，背景中也有对应证据，但问题本身没有明确要求回答者引用具体实验结果、观测事实或数值（如‘most clinical MAC-PD strains entered log phase earlier than ATCC13950’），因此无需援引子图中的具体证据即可作答。
+              [✓] evid_08: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.5100
+            机制对齐评估 (关键词): 2/5 通过
+              [✗] mech_01: 0/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✗] mech_03: 0/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✓] mech_05: 问题含因果机制追问标记
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: 问题要求评估在不同缺氧条件下（5% oxygen vs. more severe hypoxia）结论是否仍可类比成立，属于改变关键条件后的后果推理。
+              [✓] cf_04: 需要综合 claim_3、evidence_3 与 contrast_2，比较 MAC-PD 与 M. tuberculosis 在不同氧水平下的表现，并进一步推出 species-specific responses，非单点摘抄可答。
+              [✓] cf_05: 问题通过质疑与 M. tuberculosis dormancy 的比较，实际要求考虑另一种解释：差异可能来自物种特异性和实验氧条件不同，而非同一低氧机制。
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+
+    === 问题 q_b98891c9 ===
+    text: Given that metabolic remodeling is proposed to enable hypoxic adaptation, what unresolved environmen
+    overall: 0.7832 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9500
+            结构对齐评估: 9/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['open_1']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.6333
+            引用对齐评估: 3/5 通过 (cite_edges=3, papers=3)
+              [✗] cite_01: 1/3 引用-节点对语义相关
+              [✓] cite_02: 3/3 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 2/3 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/3 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.7300
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 2/2 supports 边有 evidence_text
+              [✓] evid_03: 2/2 evidence_text 可溯源
+              [✓] evid_04: 1/2 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 该问题是在追问未解决的环境因素解释（如pH、营养条件），属于机制性/推测性开放问题。虽然上下文中有 open_1 提到这些因素尚不明确，但题目本身没有要求回答者引用具体实验结果、观测数据或统计数值，也未要求说明‘什么证据支持’。因此回答可以停留在定性猜测或总结层面，不被结构性地迫使援引子图中的具体证据。
+              [✓] evid_08: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.2100
+            机制对齐评估 (关键词): 1/5 通过
+              [✗] mech_01: 0/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✗] mech_03: 0/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✗] mech_05: 未检测到因果机制追问标记（关键词回退）
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: 问题以“已提出代谢重塑使其适应低氧”为前提，进一步追问若环境因素如pH或营养条件不同，是否可解释观察到的遗传需求增加，包含对关键条件改变后解释是否仍成立的思考。
+              [✓] cf_04: 回答需要结合代谢重塑、低氧适应、临床株中糖异生和VII型分泌系统基因需求增加，以及开放问题中未解析的环境因素，不能仅从单一节点直接摘抄。
+              [✓] cf_05: 问题明确要求考虑除低氧代谢重塑之外的未解决环境因素作为替代解释，具有比较和竞争性假说评估的导向。
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+
+  [8e] LLM 改写迭代提升
+
+    [q_cd93a7fc] 已通过 (score=0.8597), 无需改写
+
+    [q_fe0ab169] 未通过 (score=0.7199), 开始 LLM 迭代改写...
+      失败维度: ['citation_alignment', 'evidence_alignment', 'mechanism_alignment', 'counterfactual_robustness']
+
+      --- LLM 改写轮次 1 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['citation_alignment', 'evidence_alignment', 'mechanism_alignment', 'counterfact...
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=1
+      BEFORE: In what way could increased genetic requirements for gluconeogenesis and the type VII secretion system mechanistically e
+      AFTER:  To what extent do the increased genetic requirements for gluconeogenesis and the Type VII secretion system (T7SS) provid
+      再评估: 0.7199 → 0.8190 (Δ=+0.0991) PASS ✓
+        evidence_alignment            : 0.7300 → 0.9500 ↑
+        counterfactual_robustness     : 0.4283 → 0.8950 ↑
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 0
+         failed: ['citation_alignment', 'evidence_alignment', 'mechanism_alignment', 'counterfact...
+         delta: 0.0991
+         => 改写模式已保存 (effective=True)
+      LLM 改写成功! 经过 1 轮达到通过标准
+
+    [q_9f46c830] 未通过 (score=0.7515), 开始 LLM 迭代改写...
+      失败维度: ['citation_alignment', 'evidence_alignment', 'mechanism_alignment', 'counterfactual_robustness']
+
+      --- LLM 改写轮次 1 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['citation_alignment', 'evidence_alignment', 'mechanism_alignment', 'counterfact...
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=1
+      BEFORE: Why is the assumption that genetic requirement profiles reflect environmental adaptation necessary for inferring that cl
+      AFTER:  在针对鸟分枝杆菌复合体（MAC）临床株的 Tn-seq 研究中，研究者常通过标准培养条件下的基因必需性差异，推断该菌群对糖异生及 VII 型分泌系统（T7SS）产生了环境适应性依赖。这一推论是否过度解读了体外适应度（fitness）数据？请
+      再评估: 0.7515 → 0.7832 (Δ=+0.0316) FAIL ✗
+        counterfactual_robustness     : 0.6617 → 0.8950 ↑
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 0
+         failed: ['citation_alignment', 'evidence_alignment', 'mechanism_alignment', 'counterfact...
+         delta: 0.0316
+         => 改写模式已保存 (effective=True)
+
+      --- LLM 改写轮次 2 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['citation_alignment', 'evidence_alignment', 'mechanism_alignment']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=2
+      BEFORE: 在针对鸟分枝杆菌复合体（MAC）临床株的 Tn-seq 研究中，研究者常通过标准培养条件下的基因必需性差异，推断该菌群对糖异生及 VII 型分泌系统（T7SS）产生了环境适应性依赖。这一推论是否过度解读了体外适应度（fitness）数据？请
+      AFTER:  在针对鸟分枝杆菌复合体（MAC）临床株的 Tn-seq 研究中，研究者常通过标准培养条件下的基因必需性差异，推断该菌群对糖异生及 VII 型分泌系统（T7SS）产生了环境适应性依赖。这一推论是否忽视了临床株在演化中因代谢冗余丢失或代偿性突变
+      再评估: 0.7832 → 0.8190 (Δ=+0.0358) PASS ✓
+        evidence_alignment            : 0.7300 → 0.9500 ↑
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 1
+         failed: ['citation_alignment', 'evidence_alignment', 'mechanism_alignment']
+         delta: 0.0358
+         => 改写模式已保存 (effective=True)
+      LLM 改写成功! 经过 2 轮达到通过标准
+
+    [q_bfad948e] 已通过 (score=0.8239), 无需改写
+
+    [q_b98891c9] 未通过 (score=0.7832), 开始 LLM 迭代改写...
+      失败维度: ['citation_alignment', 'evidence_alignment', 'mechanism_alignment']
+
+      --- LLM 改写轮次 1 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['citation_alignment', 'evidence_alignment', 'mechanism_alignment']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=1
+      BEFORE: Given that metabolic remodeling is proposed to enable hypoxic adaptation, what unresolved environmental factors such as 
+      AFTER:  Given that metabolic remodeling is proposed to enable hypoxic adaptation, what specific evidence from clinical MAC-PD st
+      再评估: 0.7832 → 0.8190 (Δ=+0.0358) PASS ✓
+        evidence_alignment            : 0.7300 → 0.9500 ↑
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 0
+         failed: ['citation_alignment', 'evidence_alignment', 'mechanism_alignment']
+         delta: 0.0358
+         => 改写模式已保存 (effective=True)
+      LLM 改写成功! 经过 1 轮达到通过标准
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: dimension_cover
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: citation_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: dimension_cover
+         avg_score: 0.8281
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — 策略: entropy_driven
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=entropy_driven)
+
+  [TOOL] SubgraphSampler.sample_entropy_driven
+         max_nodes: 6
+         citation_aware: True
+         => nodes=4, edges=2
+
+  子图节点:
+    experiment_1         [experiment  ] conf=0.00 | Transposon sequencing (TnSeq) was performed using the TRANSI...
+    evidence_2           [evidence    ] conf=0.00 | Tn insertion reads were significantly reduced in gluconeogen...
+    assumption_1         [assumption  ] conf=0.00 | The profiles of genetic requirements in bacterial strains ar...
+    contrast_1           [contrast    ] conf=0.00 | Unlike the ongoing decline in tuberculosis rates, Mycobacter...
+  子图边:
+    experiment_1         --[produces    ]--> evidence_2           conf=0.86
+    experiment_1         --[requires    ]--> assumption_1         conf=0.69
+  子图引用对齐边: 8
+    contrast_1           --[CITED_SUPPORTING    ]--> ref_3      conf=0.65 | 1. Department of Bacteriology, Graduate 
+    contrast_1           --[CITED_SUPPORTING    ]--> ref_1      conf=0.65 | Functional genomics reveals strain-speci
+    contrast_1           --[CITED_SUPPORTING    ]--> ref_9      conf=0.65 | 1. Adjemian, J., Olivier, K.N., Seitz, A
+    contrast_1           --[CITED_SUPPORTING    ]--> ref_4      conf=0.65 | 2. Department of Microbiology, Fukushima
+    contrast_1           --[CITED_SUPPORTING    ]--> ref_12     conf=0.65 | Epidemiology of pulmonary nontuberculous
+    contrast_1           --[CITED_SUPPORTING    ]--> ref_2      conf=0.65 | Yoshitaka Tateishi  , Yuriko Ozeki  , Ak
+    experiment_1         --[CITED_DERIVATIVE    ]--> ref_25     conf=0.85 | Transposon insertion sequencing: a new t
+    experiment_1         --[CITED_SUPPORTING    ]--> ref_30     conf=0.95 | TRANSIT--A software tool for Himar1 TnSe
+  子图关联文献: 8
+  子图维度: {'assumption', 'evidence', 'experiment', 'contrast'}
+
+  [8b] LLM 生成问题
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         => 生成 5 个问题
+    [q_d1b4dc41] dims=['experiment', 'evidence', 'assumption']
+      template: llm_generated
+      text: How strongly do the TnSeq data generated with TRANSIT across nine M. intracellulare strains support the inference that c
+    [q_527ca09a] dims=['assumption', 'evidence', 'claim']
+      template: llm_generated
+      text: Because the interpretation of strain-specific genetic requirements depends on the assumption that these profiles mirror 
+    [q_570bff19] dims=['citation', 'experiment', 'evidence']
+      template: llm_generated
+      text: To what extent do the cited methodological papers on TnSeq and the TRANSIT software adequately justify using insertion-r
+    [q_1d14a841] dims=['contrast', 'evidence', 'experiment', 'boundary']
+      template: llm_generated
+      text: How does the reported global increase in MAC-PD, contrasted with declining tuberculosis rates, sharpen or constrain the 
+    [q_14dc1745] dims=['citation', 'contrast', 'evidence', 'boundary']
+      template: llm_generated
+      text: If the external epidemiologic literature cited to support the rise of MAC-PD were found to be incomplete or unreliable, 
+
+  [PromptBuilder] Generation prompt 长度: 1579 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_d1b4dc41
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_527ca09a
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_570bff19
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_1d14a841
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_14dc1745
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_d1b4dc41 ===
+    text: How strongly do the TnSeq data generated with TRANSIT across nine M. intracellulare strains support 
+    overall: 0.8457 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 10/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.4875
+            引用对齐评估: 2/5 通过 (cite_edges=8, papers=8)
+              [✗] cite_01: 2/8 引用-节点对语义相关
+              [✓] cite_02: 8/8 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/8 citation edge type 与 node dimension 一致
+              [✗] cite_05: 2/8 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.9000
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: 问题明确要求评估TnSeq/TRANSIT在九个菌株中的数据对某一推断的支持强度，并且将这种支持与‘菌株特异性的技术偏差’这一替代解释进行比较。要回答该问题，必须援引子图中的具体实验与证据，例如‘九个M. intracellulare菌株的TnSeq数据’以及‘糖异生基因（pckA, glpX, pca）插入读数显著减少、糖酵解基因插入读数增加’这类具体观测结果，而不能只泛泛描述结论。因此符合证据引用要求。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题要求判断该推断是否会因“插入回收的技术偏差”这一关键条件成立而动摇，明确涉及改变前提后结论是否仍成立的反事实思维。
+              [✓] cf_04: 回答需要结合TnSeq实验设计、九个菌株的数据来源、糖异生/糖酵解相关证据，以及技术偏差这一替代因素，不能只从单一节点直接摘抄。
+              [✓] cf_05: 问题显式对比了“真实的遗传依赖转移”与“菌株特异性技术偏差”两种解释，要求考虑并区分竞争性假说。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_contrast_link: 0.300 — contrast 孤立
+
+    === 问题 q_527ca09a ===
+    text: Because the interpretation of strain-specific genetic requirements depends on the assumption that th
+    overall: 0.8099 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 10/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.4875
+            引用对齐评估: 2/5 通过 (cite_edges=8, papers=8)
+              [✗] cite_01: 2/8 引用-节点对语义相关
+              [✓] cite_02: 8/8 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/8 citation edge type 与 node dimension 一致
+              [✗] cite_05: 2/8 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题虽然提到了具体基因插入模式（pckA/glpX/pca 与 pykA/aceE/lpdC），但其核心是在询问‘如果该假设为假，还有哪些替代解释’，属于对解释框架的推断与讨论，而不是要求回答者明确援引子图中的具体实验结果、观测数据或统计数值。回答者可以在不引用具体证据细节的情况下作出概念性回答，因此不满足证据引用要求。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题明确设定了反事实条件：‘if that assumption were false’，要求推理在关键前提不成立时对结论的影响。
+              [✓] cf_04: 需要结合假设节点、实验产生的插入模式证据，以及这些模式原本的解释关系，进一步推断若前提失效时有哪些其他解释，不能直接摘抄单一节点。
+              [✓] cf_05: 问题显式询问‘what alternative explanations would remain plausible’，直接要求考虑替代解释和竞争性假说。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_contrast_link: 0.300 — contrast 孤立
+
+    === 问题 q_570bff19 ===
+    text: To what extent do the cited methodological papers on TnSeq and the TRANSIT software adequately justi
+    overall: 0.8099 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 10/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.4875
+            引用对齐评估: 2/5 通过 (cite_edges=8, papers=8)
+              [✗] cite_01: 2/8 引用-节点对语义相关
+              [✓] cite_02: 8/8 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/8 citation edge type 与 node dimension 一致
+              [✗] cite_05: 2/8 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题聚焦于‘被引方法学论文’是否足以为某种推断提供正当性，要求的是对方法论支撑力度的评价，而不是明确要求回答者援引子图中的具体实验结果、观测数据或统计数值。虽然问题提到‘insertion-read differences as evidence’，但并未要求指出子图中哪些具体插入读数变化、哪些基因、哪些读数范围或统计结果支持该判断，因此不构成对具体证据引用的明确要求。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题在问方法学论文和TRANSIT是否足以‘证明’用插入读段差异推断生物学适应性，这天然要求考虑若方法前提、统计假设或软件推断不成立时，结论还能否成立。
+              [✓] cf_04: 需要综合experiment_1中的TnSeq/TRANSIT方法、evidence_2中的插入读段差异，以及assumption_1中‘遗传需求反映环境适应’这一前提，不能仅靠单一节点直接摘抄作答。
+              [✓] cf_05: ‘adequately justify’隐含要评估是否还有其他原因可导致插入读段差异，如技术偏差、菌株间背景差异或统计解释问题，因此需要考虑替代解释。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_contrast_link: 0.300 — contrast 孤立
+
+    === 问题 q_1d14a841 ===
+    text: How does the reported global increase in MAC-PD, contrasted with declining tuberculosis rates, sharp
+    overall: 0.8099 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 10/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.4875
+            引用对齐评估: 2/5 通过 (cite_edges=8, papers=8)
+              [✗] cite_01: 2/8 引用-节点对语义相关
+              [✓] cite_02: 8/8 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/8 citation edge type 与 node dimension 一致
+              [✗] cite_05: 2/8 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 该问题主要要求解释一个流行病学对比（MAC-PD上升、结核下降）如何‘sharpen or constrain the interpretation’某个TnSeq发现，核心任务是做解释性/诠释性判断，而不是明确要求援引子图中的具体实验结果、观测数据或统计数值。虽然问题提到了TnSeq finding和流行病学对比，但没有要求回答者指出具体基因、插入读数变化或其他明确证据，因此不满足证据引用要求。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题要求判断全球MAC-PD上升而结核下降这一对比如何‘sharpen or constrain’对TnSeq结论的解释，本身就在考察若流行病学背景不同或不支持该解释时，结论应如何调整。
+              [✓] cf_04: 需要综合contrast_1中的流行病学对比、experiment_1/evidence_2中的代谢基因需求差异，以及assumption_1中的适应性解释，进行多步推理，不能直接摘抄单一节点。
+              [✓] cf_05: 问题中的‘sharpen or constrain the interpretation’促使回答者考虑该TnSeq发现是否真由环境适应驱动，还是还可能有其他解释，因此包含替代解释与竞争假说的评估。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_contrast_link: 0.300 — contrast 孤立
+
+    === 问题 q_14dc1745 ===
+    text: If the external epidemiologic literature cited to support the rise of MAC-PD were found to be incomp
+    overall: 0.8099 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 10/10 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+    [FAIL ✗] citation_alignment: 0.4875
+            引用对齐评估: 2/5 通过 (cite_edges=8, papers=8)
+              [✗] cite_01: 2/8 引用-节点对语义相关
+              [✓] cite_02: 8/8 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/8 citation edge type 与 node dimension 一致
+              [✗] cite_05: 2/8 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 该问题虽然提到‘strain-level metabolic dependency pattern revealed by TnSeq’和外部流行病学文献，但核心是在做反事实判断：如果外部文献不可靠，TnSeq证据是否仍可单独成立，以及哪些更广泛结论会变得不稳固。问题并未明确要求回答者援引子图中的具体实验结果、观测事实或统计数据（如Tn insertion reads在pckA、glpX、pca等基因中减少、在糖酵解基因中增加等）。回答者完全可以在不引用具体证据细节的情况下，做概括性判断，因此不满足‘证据引用要求’。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题明确设定了反事实条件：若支持MAC-PD上升的外部流行病学文献不完整或不可靠，需判断TnSeq证据是否仍能独立支撑结论，以及哪些结论会被削弱。
+              [✓] cf_04: 回答需要结合对比节点中的流行病学背景、experiment_1/evidence_2中的TnSeq结果，以及assumption_1中‘遗传需求反映环境适应’这一推断桥梁，区分可独立成立的近端证据与不再稳固的 broader conclusions。
+              [✓] cf_05: 问题要求评估在外部文献失效时是否仍有其他证据路径支持结论，实际上是在比较‘TnSeq本身的证据力’与‘依赖外部流行病学叙事的解释’，因此引导考虑替代解释和竞争性支撑。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_contrast_link: 0.300 — contrast 孤立
+
+  [8e] LLM 改写迭代提升
+
+    [q_d1b4dc41] 已通过 (score=0.8457), 无需改写
+
+    [q_527ca09a] 已通过 (score=0.8099), 无需改写
+
+    [q_570bff19] 已通过 (score=0.8099), 无需改写
+
+    [q_1d14a841] 已通过 (score=0.8099), 无需改写
+
+    [q_14dc1745] 已通过 (score=0.8099), 无需改写
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: entropy_driven
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: citation_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: entropy_driven
+         avg_score: 0.817
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+================================================================================
+  STEP 13: Context — 最终上下文窗口
+================================================================================
+  总 tokens: 108
+  总 entries: 9
+    Turn 0 [system    ] prio=0.9 tokens=12 | 论文 10.1101_2024.05.12.593797 | 节点=19 边=20
+    Turn 1 [sample    ] prio=0.4 tokens=16 | iter=0 strategy=citation_anchored nodes=2 edges=1 cite_edges=3
+    Turn 1 [evaluate  ] prio=0.7 tokens=9 | iter=0: 5 评估, pass=5, best=0.897
+    Turn 2 [sample    ] prio=0.4 tokens=13 | iter=1 strategy=bfs nodes=2 edges=1 cite_edges=1
+    Turn 2 [evaluate  ] prio=0.7 tokens=9 | iter=1: 5 评估, pass=5, best=0.935
+    Turn 3 [sample    ] prio=0.4 tokens=16 | iter=2 strategy=dimension_cover nodes=7 edges=9 cite_edges=3
+    Turn 3 [evaluate  ] prio=0.7 tokens=9 | iter=2: 5 评估, pass=2, best=0.860
+    Turn 4 [sample    ] prio=0.4 tokens=15 | iter=3 strategy=entropy_driven nodes=4 edges=2 cite_edges=8
+    Turn 4 [evaluate  ] prio=0.7 tokens=9 | iter=3: 5 评估, pass=5, best=0.846
+
+================================================================================
+  STEP 14: Memory — 记忆查询
+================================================================================
+
+  [TOOL] Memory.get_best_strategy
+         paper_id: 10.1101_2024.05.12.593797
+         => 最佳策略: bfs
+
+  [TOOL] Memory.query
+         category: question
+         => 共 20 个问题
+
+  保存的问题 (按分数排序):
+    [0.9349] How does the Hidden Markov Model used to infer essential genes across the clinic
+    [0.9349] What assumptions about transposon insertion patterns or state transitions must h
+    [0.9349] Under what genomic diversity conditions would an HMM-based essentiality analysis
+    [0.9349] If the external evidence from the pan-genome literature were weakened or contrad
+    [0.9186] Given that the cited study argues gene essentiality can be strain-dependent and 
+
+  策略效果对比:
+    bfs                 : avg=0.9317, count=5
+    citation_anchored   : avg=0.8545, count=5
+    dimension_cover     : avg=0.8281, count=5
+    entropy_driven      : avg=0.8170, count=5
+
+  论文特征:
+    维度分布: {'formulation': 2, 'claim': 3, 'experiment': 3, 'mechanism': 2, 'evidence': 3, 'assumption': 1, 'boundary': 2, 'contrast': 2, 'open': 1}
+    边数: 20
+    全局熵: 1.0
+    被引论文: 98 篇
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: Rubric 失败模式分布
+--------------------------------------------------------------------------------
+  维度失败率排行 (降序):
+    citation_alignment            : ████████████████████ 100.0% (fails=20/20, avg=0.5969, prone=['citation_anchored', 'bfs', 'dimension_cover'])
+    evidence_alignment            : ████████             40.0% (fails=8/20, avg=0.8745, prone=['dimension_cover', 'entropy_driven'])
+    mechanism_alignment           : █████                25.0% (fails=5/20, avg=0.8325, prone=['dimension_cover'])
+    boundary_alignment            : █████                25.0% (fails=5/20, avg=0.8675, prone=['citation_anchored'])
+    counterfactual_robustness     : ███                  15.0% (fails=3/20, avg=0.8708, prone=['dimension_cover', 'citation_anchored'])
+    structure_alignment           : █                     5.0% (fails=1/20, avg=0.9670, prone=['citation_anchored'])
+
+  脆弱维度 (fail_rate ≥ 30%): ['citation_alignment', 'evidence_alignment']
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: 改写模式学习
+--------------------------------------------------------------------------------
+  总记录: 4 | 有效: 4 | 无效: 0
+
+  有效改写模式 (按 Δ 降序):
+    Δ=+0.0991 | failed=['citation_alignment', 'evidence_alignment', 'mechanism_alignment', 'counterfactual_robustness'] | type=llm
+      evidence_alignment: 0.7300 → 0.9500 ↑0.2200
+      counterfactual_robustness: 0.4283 → 0.8950 ↑0.4667
+    Δ=+0.0358 | failed=['citation_alignment', 'evidence_alignment', 'mechanism_alignment'] | type=llm
+      evidence_alignment: 0.7300 → 0.9500 ↑0.2200
+    Δ=+0.0358 | failed=['citation_alignment', 'evidence_alignment', 'mechanism_alignment'] | type=llm
+      evidence_alignment: 0.7300 → 0.9500 ↑0.2200
+    Δ=+0.0316 | failed=['citation_alignment', 'evidence_alignment', 'mechanism_alignment', 'counterfactual_robustness'] | type=llm
+      counterfactual_robustness: 0.6617 → 0.8950 ↑0.2333
+
+  针对脆弱维度 ['citation_alignment', 'evidence_alignment'] 的有效改写:
+    Δ=+0.0991 | ['citation_alignment', 'evidence_alignment', 'mechanism_alignment', 'counterfactual_robustness'] → text: ...To what extent do the increased genetic requirements for gluconeogenesis and the...
+    Δ=+0.0358 | ['citation_alignment', 'evidence_alignment', 'mechanism_alignment'] → text: ...在针对鸟分枝杆菌复合体（MAC）临床株的 Tn-seq 研究中，研究者常通过标准培养条件下的基因必需性差异，推断该菌群对糖异生及 VII 型分泌系统（T7SS）...
+    Δ=+0.0358 | ['citation_alignment', 'evidence_alignment', 'mechanism_alignment'] → text: ...Given that metabolic remodeling is proposed to enable hypoxic adaptation, what s...
+
+--------------------------------------------------------------------------------
+  >> Memory — P2: 跨论文知识迁移
+--------------------------------------------------------------------------------
+  被引论文总数: 98
+  已处理过的被引论文: 0
+  无可迁移知识（被引论文尚未被 QaAgent 处理）
+  提示: 先对被引论文运行 QaAgent，即可在处理当前论文时获得迁移知识
+
+================================================================================
+  STEP 15: Hooks — 事件调用轨迹
+================================================================================
+  总事件数: 48
+    [ 0.076s] on_iteration_start             | iteration=0, strategy=citation_anchored
+    [ 0.076s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='10.110
+    [10.894s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_e32eadea', text=
+    [10.895s] on_question_filtered           | passed_count=5, total_count=5
+    [16.937s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_e32eadea', text='H
+    [25.079s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_b6cc0cf6', text='T
+    [33.781s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_8a4ab223', text='I
+    [40.772s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_338f8c67', text='D
+    [47.090s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_b724bd08', text='G
+    [47.099s] on_iteration_end               | iteration=0, result={'iteration': 0, 'strategy': 'citation_a
+    [47.100s] on_iteration_start             | iteration=1, strategy=bfs
+    [47.100s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='10.110
+    [60.552s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_c445096a', text=
+    [60.552s] on_question_filtered           | passed_count=5, total_count=5
+    [66.612s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_c445096a', text='H
+    [73.663s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_0a004e47', text='W
+    [82.704s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_4978ae2e', text='G
+    [87.914s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_8c2cc09c', text='U
+    [94.948s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_4b52ffae', text='I
+    [94.961s] on_iteration_end               | iteration=1, result={'iteration': 1, 'strategy': 'bfs', 'gen
+    [94.961s] on_iteration_start             | iteration=2, strategy=dimension_cover
+    [94.961s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='10.110
+    [103.240s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_cd93a7fc', text=
+    [103.240s] on_question_filtered           | passed_count=5, total_count=5
+    [117.215s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_cd93a7fc', text='H
+    [131.724s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_fe0ab169', text='I
+    [143.314s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_9f46c830', text='W
+    [155.345s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_bfad948e', text='H
+    [168.725s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_b98891c9', text='G
+    [172.748s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_fe0ab169', text='T
+    [183.063s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_fe0ab169', text='T
+    [191.528s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_9f46c830', text='在
+    [205.467s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_9f46c830', text='在
+    [209.671s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_9f46c830', text='在
+    [221.128s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_9f46c830', text='在
+    [224.784s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_b98891c9', text='G
+    [239.646s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_b98891c9', text='G
+    [239.663s] on_iteration_end               | iteration=2, result={'iteration': 2, 'strategy': 'dimension_
+    [239.663s] on_iteration_start             | iteration=3, strategy=entropy_driven
+    [239.663s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='10.110
+    [250.777s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_d1b4dc41', text=
+    [250.779s] on_question_filtered           | passed_count=5, total_count=5
+    [261.656s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_d1b4dc41', text='H
+    [278.018s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_527ca09a', text='B
+    [289.078s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_570bff19', text='T
+    [304.000s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_1d14a841', text='H
+    [319.540s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_14dc1745', text='I
+    [319.552s] on_iteration_end               | iteration=3, result={'iteration': 3, 'strategy': 'entropy_dr
+
+================================================================================
+  STEP 16: MetricsHook — 最终汇总
+================================================================================
+  总迭代: 24
+  平均得分: 0.8414
+  最佳得分: 0.9349
+  平均过滤通过率: 100.0%
+
+================================================================================
+  FINAL SUMMARY
+================================================================================
+  论文: 10.1101_2024.05.12.593797
+  总耗时: 319.55s
+  迭代汇总:
+    Iter 0 [citation_anchored   ]: gen=5, filter=5, pass=5/5, avg=0.8545, best=0.8966
+    Iter 1 [bfs                 ]: gen=5, filter=5, pass=5/5, avg=0.9317, best=0.9349
+    Iter 2 [dimension_cover     ]: gen=5, filter=5, pass=5/5, avg=0.8281, best=0.8597
+    Iter 3 [entropy_driven      ]: gen=5, filter=5, pass=5/5, avg=0.8170, best=0.8457
+
+  总计:
+    生成问题: 20
+    过滤后:   20
+    最终问题: 20
+    通过问题: 20
+
+================================================================================
+  PASSED QUESTIONS + SOURCE SUBGRAPH
+================================================================================
+
+  [1] q_e32eadea  score=0.8079  strategy=citation_anchored
+      How does the rapid clearance of the type strain ATCC13950 from mouse lungs within four weeks constrain the design of the intratracheal Tn mutant library infection experiment using M. intracellulare 19
+      ── 来源子图: seed=boundary_1, nodes=2, edges=1, dims=['boundary', 'experiment']
+
+  [2] q_b6cc0cf6  score=0.8559  strategy=citation_anchored
+      To what extent does using only the more persistent strains M.i.198 and M.i.27 for intratracheal TnSeq introduce a strain-specific boundary on the generalizability of genes identified as required for i
+      ── 来源子图: seed=boundary_1, nodes=2, edges=1, dims=['boundary', 'experiment']
+
+  [3] q_8a4ab223  score=0.8559  strategy=citation_anchored
+      If the inability to perform TnSeq in ATCC13950 is driven by its elimination before the required selection window, what alternative experimental timing or infection design would be needed to distinguis
+      ── 来源子图: seed=boundary_1, nodes=2, edges=1, dims=['boundary', 'experiment']
+
+  [4] q_338f8c67  score=0.8966  strategy=citation_anchored
+      Do the supporting citations on Mycobacterium intracellulare disease and clinical-strain virulence provide sufficient external evidence that the poor persistence of ATCC13950 reflects a biologically me
+      ── 来源子图: seed=boundary_1, nodes=2, edges=1, dims=['boundary', 'experiment']
+
+  [5] q_b724bd08  score=0.8559  strategy=citation_anchored
+      Given that the Tn mutant library experiment is linked to a derivative citation on gene set enrichment analysis, how should enrichment-based interpretation be bounded when the underlying in vivo screen
+      ── 来源子图: seed=boundary_1, nodes=2, edges=1, dims=['boundary', 'experiment']
+
+  [6] q_c445096a  score=0.9349  strategy=bfs
+      How does the Hidden Markov Model used to infer essential genes across the clinical MAC-PD strains and ATCC13950 justify the claim that 131 genes are shared essential or growth-defect-associated genes 
+      ── 来源子图: seed=formulation_1, nodes=2, edges=1, dims=['claim', 'formulation']
+
+  [7] q_0a004e47  score=0.9349  strategy=bfs
+      What assumptions about transposon insertion patterns or state transitions must hold for the HMM-based analysis to support the conclusion that the 131 shared genes are plausible universal drug targets 
+      ── 来源子图: seed=formulation_1, nodes=2, edges=1, dims=['claim', 'formulation']
+
+  [8] q_4978ae2e  score=0.9186  strategy=bfs
+      Given that the cited study argues gene essentiality can be strain-dependent and evolvable in bacterial pan-genomes, how strongly does that citation support—or potentially limit—the claim that 131 gene
+      ── 来源子图: seed=formulation_1, nodes=2, edges=1, dims=['claim', 'formulation']
+
+  [9] q_8c2cc09c  score=0.9349  strategy=bfs
+      Under what genomic diversity conditions would an HMM-based essentiality analysis across nine strains fail to distinguish truly universal essential genes from genes that only appear shared because of m
+      ── 来源子图: seed=formulation_1, nodes=2, edges=1, dims=['claim', 'formulation']
+
+  [10] q_4b52ffae  score=0.9349  strategy=bfs
+      If the external evidence from the pan-genome literature were weakened or contradicted, what parts of the inference chain from the HMM formulation to the claim of 131 universal drug-target candidates w
+      ── 来源子图: seed=formulation_1, nodes=2, edges=1, dims=['claim', 'formulation']
+
+  [11] q_cd93a7fc  score=0.8597  strategy=dimension_cover
+      How does the earlier entry into log phase under 5% oxygen support the claim that clinical MAC-PD strains adapt more rapidly to hypoxic conditions than ATCC13950, despite reduced midpoint growth rates 
+      ── 来源子图: seed=assumption_1, nodes=7, edges=9, dims=['assumption', 'claim', 'contrast', 'evidence', 'mechanism', 'open']
+
+  [12] q_fe0ab169  score=0.8190  strategy=dimension_cover
+      To what extent do the increased genetic requirements for gluconeogenesis and the Type VII secretion system (T7SS) provide a sufficient causal mechanism for the accelerated hypoxic adaptation observed 
+      ── 来源子图: seed=assumption_1, nodes=7, edges=9, dims=['assumption', 'claim', 'contrast', 'evidence', 'mechanism', 'open']
+
+  [13] q_9f46c830  score=0.8190  strategy=dimension_cover
+      在针对鸟分枝杆菌复合体（MAC）临床株的 Tn-seq 研究中，研究者常通过标准培养条件下的基因必需性差异，推断该菌群对糖异生及 VII 型分泌系统（T7SS）产生了环境适应性依赖。这一推论是否忽视了临床株在演化中因代谢冗余丢失或代偿性突变导致的“假性依赖”这一替代机制？请结合临床株在 5% 氧气浓度等特定压力下表现出的生长动力学差异（如更早进入对数期），论证现有的体外 fitness 数据是否足
+      ── 来源子图: seed=assumption_1, nodes=7, edges=9, dims=['assumption', 'claim', 'contrast', 'evidence', 'mechanism', 'open']
+
+  [14] q_bfad948e  score=0.8239  strategy=dimension_cover
+      How does the claim that clinical MAC-PD strains adapt rapidly to 5% oxygen challenge the comparison with M. tuberculosis dormancy under more severe hypoxia, and what does this imply about species-spec
+      ── 来源子图: seed=assumption_1, nodes=7, edges=9, dims=['assumption', 'claim', 'contrast', 'evidence', 'mechanism', 'open']
+
+  [15] q_b98891c9  score=0.8190  strategy=dimension_cover
+      Given that metabolic remodeling is proposed to enable hypoxic adaptation, what specific evidence from clinical MAC-PD strains suggests that environmental stressors—specifically low pH or nutrient limi
+      ── 来源子图: seed=assumption_1, nodes=7, edges=9, dims=['assumption', 'claim', 'contrast', 'evidence', 'mechanism', 'open']
+
+  [16] q_d1b4dc41  score=0.8457  strategy=entropy_driven
+      How strongly do the TnSeq data generated with TRANSIT across nine M. intracellulare strains support the inference that clinical strains have shifted genetic dependence away from gluconeogenesis and to
+      ── 来源子图: seed=contrast_1, nodes=4, edges=2, dims=['assumption', 'contrast', 'evidence', 'experiment']
+
+  [17] q_527ca09a  score=0.8099  strategy=entropy_driven
+      Because the interpretation of strain-specific genetic requirements depends on the assumption that these profiles mirror environmental adaptation, what alternative explanations would remain plausible f
+      ── 来源子图: seed=contrast_1, nodes=4, edges=2, dims=['assumption', 'contrast', 'evidence', 'experiment']
+
+  [18] q_570bff19  score=0.8099  strategy=entropy_driven
+      To what extent do the cited methodological papers on TnSeq and the TRANSIT software adequately justify using insertion-read differences as evidence for biologically meaningful fitness requirements acr
+      ── 来源子图: seed=contrast_1, nodes=4, edges=2, dims=['assumption', 'contrast', 'evidence', 'experiment']
+
+  [19] q_1d14a841  score=0.8099  strategy=entropy_driven
+      How does the reported global increase in MAC-PD, contrasted with declining tuberculosis rates, sharpen or constrain the interpretation of the TnSeq finding that clinical M. intracellulare strains diff
+      ── 来源子图: seed=contrast_1, nodes=4, edges=2, dims=['assumption', 'contrast', 'evidence', 'experiment']
+
+  [20] q_14dc1745  score=0.8099  strategy=entropy_driven
+      If the external epidemiologic literature cited to support the rise of MAC-PD were found to be incomplete or unreliable, would the strain-level metabolic dependency pattern revealed by TnSeq still stan
+      ── 来源子图: seed=contrast_1, nodes=4, edges=2, dims=['assumption', 'contrast', 'evidence', 'experiment']
+
+  结果已保存: /Users/yangyajie/Desktop/DRA/ResearchFish/QaAgent/e2e_passed_questions_20260415_191950.json
+  所有组件验证通过 ✓

@@ -30,6 +30,11 @@ UNANCHORED_REFERENCE = re.compile(
     re.IGNORECASE,
 )
 
+GRAPH_INTERNAL_ID = re.compile(
+    r"\b(?:experiment|evidence|claim|mechanism|assumption|"
+    r"boundary|formulation|contrast|open|ref)_\d+\b"
+)
+
 PRESUPPOSITION_MARKERS = re.compile(
     r"(?:已[被经发]|已检测|已证[明实]|已确[认定]|已观察|已报[道告]|已知|已表明|已建立|已显示|已验证)"
     r"|(?:检测到的|观察到的|发现的|获得的|证[实明]的|确[认定]的|测[量定]的|分离的|纯化的|鉴定的)"
@@ -40,6 +45,45 @@ PRESUPPOSITION_MARKERS = re.compile(
 CONTEXT_DEPENDENCY_MARKERS = re.compile(
     r"(?:上文|下文|前文|后文|如上|如前所述|如下|见上|见下|前述内容|上述内容)"
     r"|(?:as (?:mentioned|described|shown) above|as noted earlier|see above|former|latter)",
+    re.IGNORECASE,
+)
+
+EXAM_ESSAY_STYLE_MARKERS = re.compile(
+    r"(直接证据|所引用的研究|支持了以下主张|该主张是否被支持|"
+    r"direct\s+evidence|the\s+cited\s+study|supports\s+the\s+claim\s+that|"
+    r"how\s+fully\s+is\s+the\s+claim\s+that|to\s+what\s+extent\s+is\s+the\s+claim\s+that)",
+    re.IGNORECASE,
+)
+
+ASSERTIVE_PREMISE_MARKERS = re.compile(
+    r"(已证[明实]|已确[认定]|已经证明|已被证实|"
+    r"trigger(?:s|ed)?\b.{0,40}(adaptive\s+immune\s+response|immunity)"
+    r"|prove(?:s|d)?\b|establish(?:es|ed)?\s+causal|direct\s+proof)",
+    re.IGNORECASE,
+)
+
+TESTABLE_OR_HEDGE_MARKERS = re.compile(
+    r"(能否|是否|可否|在何条件下|多大程度|是否可以|"
+    r"whether|can\b|could\b|might\b|to\s+what\s+extent|under\s+what\s+condition)",
+    re.IGNORECASE,
+)
+
+INFERENCE_CONNECTOR_MARKERS = re.compile(
+    r"(因此|所以|由此|据此|从而|可见|"
+    r"therefore|thus|hence|accordingly|which\s+(?:implies|means))",
+    re.IGNORECASE,
+)
+
+ASSUMPTION_ROLE_MARKERS = re.compile(
+    r"(假设|前提|条件|前提条件|在.*条件下|"
+    r"assumption|premise|under\s+the\s+condition|if\b|given\s+that)",
+    re.IGNORECASE,
+)
+
+EVIDENCE_GROUNDING_MARKERS = re.compile(
+    r"(Fig\.?\s*\d+|table\s*\d+|dataset|assay|experiment|observ(?:ed|ation)|"
+    r"evidence|data|results?|p\s*[<>=]\s*\d|fold|"
+    r"实验|观测|数据|结果|证据|统计)",
     re.IGNORECASE,
 )
 
@@ -78,6 +122,9 @@ class StructureAlignmentRubric(CoreRubric):
             RubricItem("struct_06", "问题不含未锚定指代（该研究体系/该模型/上述方法等）"),
             RubricItem("struct_07", "问题不预设未给定事实（辅助检查）"),
             RubricItem("struct_08", "问题应自足，不依赖“上文/上述”等外部上下文"),
+            RubricItem("struct_09", "问题不应有“命题作文”式引导表达（如 direct evidence / cited study / supports the claim that）"),
+            RubricItem("struct_10", "问题中的假设角色与一跳推导关系应明确（避免错误前提与跳步推断）"),
+            RubricItem("struct_11", "问题不得泄漏图谱内部 ID（ref_N / claim_N / evidence_N 等读者无法理解的标识符）"),
         ]
 
     def evaluate(
@@ -220,6 +267,66 @@ class StructureAlignmentRubric(CoreRubric):
         })
         if not self_contained_ok:
             penalties += 0.12
+
+        # 09: 命题作文痕迹检查 — 禁止引导性模板表达
+        exam_style_hits = EXAM_ESSAY_STYLE_MARKERS.findall(q_text)
+        exam_style_ok = len(exam_style_hits) == 0
+        items.append({
+            "item": "struct_09",
+            "passed": exam_style_ok,
+            "detail": (
+                "OK"
+                if exam_style_ok
+                else f"命题作文式表达: {exam_style_hits}"
+            ),
+        })
+        if not exam_style_ok:
+            penalties += 0.12
+
+        # 10: 错误前提/一跳推导检查
+        premise_hits = ASSERTIVE_PREMISE_MARKERS.findall(q_text)
+        has_testable_form = bool(TESTABLE_OR_HEDGE_MARKERS.search(q_text))
+        infer_hits = INFERENCE_CONNECTOR_MARKERS.findall(q_text)
+        has_assumption_role = bool(ASSUMPTION_ROLE_MARKERS.search(q_text))
+        has_evidence_grounding = bool(EVIDENCE_GROUNDING_MARKERS.search(q_text))
+
+        premise_ok = True
+        premise_reasons: list[str] = []
+        if premise_hits and not has_testable_form:
+            premise_ok = False
+            premise_reasons.append("存在强断言前提但缺少可检验/不确定性表达")
+        if infer_hits and not (has_assumption_role and has_evidence_grounding):
+            premise_ok = False
+            premise_reasons.append("出现推导连接词但未交代假设作用或证据落点")
+
+        items.append({
+            "item": "struct_10",
+            "passed": premise_ok,
+            "detail": (
+                "OK"
+                if premise_ok
+                else (
+                    f"{'; '.join(premise_reasons)}; "
+                    f"premise={premise_hits}, infer={infer_hits}"
+                )
+            ),
+        })
+        if not premise_ok:
+            penalties += 0.14
+
+        # 11: 内部 ID 泄漏 — 问题中不应出现 ref_N / claim_N 等读者无法理解的标识
+        leaked_ids = GRAPH_INTERNAL_ID.findall(q_text)
+        id_leak_ok = len(leaked_ids) == 0
+        items.append({
+            "item": "struct_11",
+            "passed": id_leak_ok,
+            "detail": (
+                f"泄漏的图谱内部 ID: {leaked_ids}" if not id_leak_ok
+                else "OK"
+            ),
+        })
+        if not id_leak_ok:
+            penalties += 0.20
 
         score = max(0.0, 1.0 - penalties)
         return self._make_score(

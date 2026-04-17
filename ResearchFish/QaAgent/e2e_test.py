@@ -12,6 +12,7 @@ e2e_test.py – 端到端验证脚本（多智能体模式）
 from __future__ import annotations
 
 import json
+import os
 import sys
 import textwrap
 import time
@@ -25,6 +26,7 @@ from QaAgent.config import AgentConfig, LLMConfig, RubricConfig
 from QaAgent.context import ContextManager
 from QaAgent.hooks import HookManager, MetricsHook
 from QaAgent.memory import Memory
+from QaAgent.phase_distribution import PhaseDistributionPlanner
 from QaAgent.planner import Planner
 from QaAgent.prompt import PromptBuilder
 from QaAgent.rubrics import RubricRegistry, MultiDimensionScorer
@@ -80,10 +82,14 @@ def log_rubric_detail(dim_name: str, score_obj) -> None:
 def main():
     start_all = time.monotonic()
 
-    hierarchy_path = Path("output/10.1101_2023.06.07.544120/vlm/"
-                          "10.1101_2023.06.07.544120_hierarchy.json")
-    paper_graph_path = Path("output/10.1101_2023.06.07.544120/vlm/"
-                            "10.1101_2023.06.07.544120_paper_graph.json")
+    paper_id = os.getenv("QA_E2E_PAPER_ID", "10.1101_2023.06.07.544120").strip()
+    hierarchy_path = Path(f"output/{paper_id}/vlm/{paper_id}_hierarchy.json")
+    paper_graph_path = Path(f"output/{paper_id}/vlm/{paper_id}_paper_graph.json")
+
+    if not hierarchy_path.exists() or not paper_graph_path.exists():
+        raise FileNotFoundError(
+            f"输入文件不存在: hierarchy={hierarchy_path}, paper_graph={paper_graph_path}"
+        )
 
     # ── 加载多智能体 LLM 配置 ──
     # 分工:
@@ -195,18 +201,48 @@ def main():
                   f"论文特征已保存（引用 {len(cited_ids)} 篇文献）")
 
     # ==================================================================
-    # STEP 4: Planner — 规划执行步骤
+    # STEP 3.5: PhaseDistributionPlanner — 科研阶段分布规划
     # ==================================================================
-    banner("STEP 4: Planner — 规划执行步骤")
+    banner("STEP 3.5: PhaseDistributionPlanner — 科研阶段分布规划")
 
-    planner = Planner(memory=memory)
+    phase_planner = PhaseDistributionPlanner()
+    phase_dist = phase_planner.plan(graph, target_questions=8)
+
+    log_tool_call("PhaseDistributionPlanner.plan",
+                  {"target_questions": 8},
+                  f"论文类型={phase_dist.paper_type_hint}, 主导阶段={phase_dist.dominant_phase}")
+
+    print(f"\n  论文类型倾向: {phase_dist.paper_type_hint}")
+    print(f"  主导科研阶段: {phase_dist.dominant_phase}")
+    print(f"\n  阶段分布详情 (按权重降序):")
+    for pp in phase_dist.get_sorted_phases():
+        bar = "█" * int(pp.normalized_weight * 40)
+        print(f"    {pp.label:8s} │ {bar:40s} │ weight={pp.normalized_weight:.3f} "
+              f"quota={pp.question_quota}")
+        print(f"    {'':8s} │ node_density={pp.node_density:.3f}  "
+              f"edge_density={pp.edge_density:.3f}  "
+              f"prior={pp.prior:.2f}")
+        print(f"    {'':8s} │ 偏好维度: {pp.preferred_dims}")
+        print(f"    {'':8s} │ 偏好策略: {pp.preferred_strategies}")
+        print(f"    {'':8s} │ 问题特征: {pp.question_traits}")
+
+    print(f"\n  Prompt 上下文预览:")
+    for line in phase_dist.to_prompt_context().split("\n"):
+        print(f"    {line}")
+
+    # ==================================================================
+    # STEP 4: Planner — 规划执行步骤（含阶段感知）
+    # ==================================================================
+    banner("STEP 4: Planner — 规划执行步骤（含阶段感知）")
+
+    planner = Planner(memory=memory, phase_planner=phase_planner)
     plan = planner.create_plan(
         graph,
         target_questions=8,
     )
 
     log_tool_call("Planner.create_plan",
-                  {"target": 8, "strategies": "auto"},
+                  {"target": 8, "strategies": "auto", "phase_aware": True},
                   f"生成 {len(plan.steps)} 个步骤")
 
     print("\n  完整执行计划:")
@@ -224,6 +260,14 @@ def main():
     print(f"    引用对齐边: {profile.get('citation_edge_count', 0)}")
     print(f"    维度:   {profile.get('dimensions_present')}")
     print(f"    平均置信度: {profile.get('avg_confidence')}")
+
+    phase_meta = plan.metadata.get("phase_distribution", {})
+    if phase_meta:
+        print(f"\n  阶段分布 (元信息):")
+        print(f"    论文类型: {phase_meta.get('paper_type_hint')}")
+        print(f"    主导阶段: {phase_meta.get('dominant_phase')}")
+        for pname, pinfo in phase_meta.get("phases", {}).items():
+            print(f"    {pinfo['label']:8s}: weight={pinfo['normalized_weight']:.3f}, quota={pinfo['question_quota']}")
 
     insights = plan.metadata.get("insights", {})
     if insights:
@@ -440,11 +484,27 @@ def main():
                 f"cite_edges={len(subgraph.graph.citation_edges)}",
                 priority=0.4)
 
-        # ── 8b. LLM 生成问题 ─────────────────────────────────
-        print(f"\n  [8b] LLM 生成问题")
-        questions = question_gen.generate_with_llm(subgraph, graph, max_questions=5)
+        # ── 8b. LLM 生成问题（通过 PromptBuilder 统一构建 prompt）──
+        print(f"\n  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建)")
+
+        gen_step = plan.steps[sample_steps.index(sample_step) * 5 + 1] if len(plan.steps) > 1 else None
+        phase_hints = gen_step.params.get("phase_hints") if gen_step and gen_step.action == "generate" else None
+
+        sys_prompt = prompt_builder.build_system_prompt(
+            tools_info=prompt_builder.get_tools_description(),
+            phase_distribution=plan.phase_distribution,
+        )
+        gen_prompt = prompt_builder.build_generation_prompt(
+            subgraph, max_questions=5, phase_hints=phase_hints,
+        )
+        questions = question_gen.generate_with_llm(
+            subgraph, graph, max_questions=5,
+            system_prompt=sys_prompt,
+            user_prompt=gen_prompt,
+        )
         log_tool_call("QuestionGenerator.generate_with_llm",
-                      {"max_questions": 5, "model": generator_cfg.model_name},
+                      {"max_questions": 5, "model": generator_cfg.model_name,
+                       "prompt_source": "PromptBuilder"},
                       f"生成 {len(questions)} 个问题")
         hooks.emit("on_question_generated", questions=questions, count=len(questions))
 
@@ -453,9 +513,8 @@ def main():
             print(f"      template: {q.metadata.get('template_type', '?')}")
             print(f"      text: {q.text[:120]}")
 
-        # ── 构建 generation prompt 示例 ──
-        gen_prompt = prompt_builder.build_generation_prompt(subgraph, max_questions=5)
-        print(f"\n  [PromptBuilder] Generation prompt 长度: {len(gen_prompt)} 字符")
+        print(f"\n  [PromptBuilder] System prompt 长度: {len(sys_prompt)} 字符")
+        print(f"  [PromptBuilder] Generation prompt 长度: {len(gen_prompt)} 字符")
 
         # ── 8c. 规则过滤 ─────────────────────────────────────
         print(f"\n  [8c] 规则过滤")

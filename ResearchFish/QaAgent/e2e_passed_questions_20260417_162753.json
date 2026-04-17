@@ -1,0 +1,4021 @@
+{
+  "run_timestamp": "2026-04-17T16:27:53",
+  "paper_id": "10.1101_2024.06.21.600002",
+  "elapsed_seconds": 540.84,
+  "total_generated": 20,
+  "total_passed": 16,
+  "iterations_summary": [
+    {
+      "iteration": 0,
+      "strategy": "citation_anchored",
+      "generated": 5,
+      "filtered": 5,
+      "passed": 5,
+      "total": 5,
+      "avg_score": 0.8253,
+      "best_score": 0.8427
+    },
+    {
+      "iteration": 1,
+      "strategy": "entropy_driven",
+      "generated": 5,
+      "filtered": 5,
+      "passed": 5,
+      "total": 5,
+      "avg_score": 0.8166,
+      "best_score": 0.842
+    },
+    {
+      "iteration": 2,
+      "strategy": "bfs",
+      "generated": 5,
+      "filtered": 5,
+      "passed": 5,
+      "total": 5,
+      "avg_score": 0.8052,
+      "best_score": 0.8052
+    },
+    {
+      "iteration": 3,
+      "strategy": "dimension_cover",
+      "generated": 5,
+      "filtered": 5,
+      "passed": 1,
+      "total": 5,
+      "avg_score": 0.7931,
+      "best_score": 0.8042
+    }
+  ],
+  "passed_questions": [
+    {
+      "question_id": "q_e5b07bbf",
+      "text": "How strongly does the claim that the A526V substitution reduces the apparent catalytic activity of ZMO1055 across genetic backgrounds follow from the combined evidence that expression level does not correlate with self-flocculation and that A526S/A526T/A526G variants retain low Calcofluor white binding?",
+      "overall_score": 0.8427,
+      "target_dimensions": [
+        "evidence",
+        "claim"
+      ],
+      "expected_answer_elements": [
+        "evidence_2",
+        "evidence_3",
+        "claim_2"
+      ],
+      "iteration": 0,
+      "sampling_strategy": "citation_anchored",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 10/10 通过"
+        },
+        "citation_alignment": {
+          "score": 0.55,
+          "passed": false,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=5, papers=4)"
+        },
+        "evidence_alignment": {
+          "score": 0.8333,
+          "passed": true,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.52,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 3/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "mechanism_2",
+        "sampling_strategy": "citation_anchored",
+        "depth": 3,
+        "node_count": 6,
+        "edge_count": 8,
+        "citation_edge_count": 5,
+        "cited_paper_count": 4,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The A526V substitution... downregulates the apparent catalytic activity of the PAS-GGDEF-EAL ZMO1055 phosphodiesterase compared to parental Z. mobilis ZM4 and equally in homologous protein domains independently of the genetic background.",
+            "confidence": 0.0
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "Self-flocculation phenotype mediated by cellulose biosynthesis is associated with elevated concentration of intracellular c-di-GMP which is effectively degraded by ZMO1055 ZM4.",
+            "confidence": 0.0,
+            "citations": [
+              "2022",
+              "2023a",
+              "Cao et al.",
+              "Li",
+              "Li et al."
+            ]
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "Production of the ZMO1055 ZM4 variants with R228A and E356A substitutions was impaired, but there was no correlation between expression level and self-flocculation (Figure 2d).",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "Overexpression of ZMO1055 ZM4 containing either the A526S, the A526T and the A526G substitution showed equal low level Calcofluor white binding throughout the colony indicating still effective apparent PDE activity.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "In Z. mobilis ZM401, self-flocculation and the colony morphotype is based on solely cellulose biosynthesis.",
+            "confidence": 0.0
+          },
+          "evidence_5": {
+            "dimension": "evidence",
+            "text": "Even though STM0468 showed PDE activity in the motility assay, its A465V mutation did not show visible downregulation of the apparent catalytic activity.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "evidence_2",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.72
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.75
+          },
+          {
+            "source": "evidence_5",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.81
+          },
+          {
+            "source": "evidence_5",
+            "target": "evidence_3",
+            "relation_type": "replicates",
+            "confidence": 0.58
+          },
+          {
+            "source": "evidence_2",
+            "target": "assumption_1",
+            "relation_type": "updates",
+            "confidence": 0.64
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_2",
+            "relation_type": "entails",
+            "confidence": 0.6
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_2",
+            "relation_type": "explains",
+            "confidence": 0.67
+          },
+          {
+            "source": "mechanism_2",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.72
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_44",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "cellulose synthase by cyclic di-GMP",
+            "confidence": 0.72
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_54",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Bacterial cellulose biosynthesis",
+            "confidence": 0.65
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_66",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "c-di-GMP is the specific nucleotide regulator of β-1,4-glucan (cellulose) synthase",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation of Zymomonas mobilis",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation",
+            "confidence": 0.82
+          }
+        ],
+        "cited_papers": {
+          "ref_44": {
+            "ref_num": 44,
+            "title": "Mechanism of activation of bacterial cellulose synthase by cyclic di-GMP",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_54": {
+            "ref_num": 54,
+            "title": "Bacterial cellulose biosynthesis: Diversity of operons, subunits, products, and functions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_66": {
+            "ref_num": 66,
+            "title": "Three cdg operons control cellular turnover of cyclic di-gmp in acetobacter xylinum: Genetic organization and occurrence of conserved domains in isoenzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_72": {
+            "ref_num": 72,
+            "title": "Contribution of cellulose synthesis, formation of fibrils and their entanglement to the self-flocculation of Zymomonas mobilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_2fff350d",
+      "text": "If self-flocculation and colony morphology in Z. mobilis ZM401 were not driven solely by cellulose biosynthesis, which parts of the proposed explanation linking intracellular c-di-GMP degradation by ZMO1055 to the A526V effect would become unsupported?",
+      "overall_score": 0.8069,
+      "target_dimensions": [
+        "assumption",
+        "mechanism",
+        "claim"
+      ],
+      "expected_answer_elements": [
+        "assumption_1",
+        "mechanism_2",
+        "claim_2"
+      ],
+      "iteration": 0,
+      "sampling_strategy": "citation_anchored",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 10/10 通过"
+        },
+        "citation_alignment": {
+          "score": 0.55,
+          "passed": false,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=5, papers=4)"
+        },
+        "evidence_alignment": {
+          "score": 0.6133,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 5/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.52,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 3/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "mechanism_2",
+        "sampling_strategy": "citation_anchored",
+        "depth": 3,
+        "node_count": 6,
+        "edge_count": 8,
+        "citation_edge_count": 5,
+        "cited_paper_count": 4,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The A526V substitution... downregulates the apparent catalytic activity of the PAS-GGDEF-EAL ZMO1055 phosphodiesterase compared to parental Z. mobilis ZM4 and equally in homologous protein domains independently of the genetic background.",
+            "confidence": 0.0
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "Self-flocculation phenotype mediated by cellulose biosynthesis is associated with elevated concentration of intracellular c-di-GMP which is effectively degraded by ZMO1055 ZM4.",
+            "confidence": 0.0,
+            "citations": [
+              "2022",
+              "2023a",
+              "Cao et al.",
+              "Li",
+              "Li et al."
+            ]
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "Production of the ZMO1055 ZM4 variants with R228A and E356A substitutions was impaired, but there was no correlation between expression level and self-flocculation (Figure 2d).",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "Overexpression of ZMO1055 ZM4 containing either the A526S, the A526T and the A526G substitution showed equal low level Calcofluor white binding throughout the colony indicating still effective apparent PDE activity.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "In Z. mobilis ZM401, self-flocculation and the colony morphotype is based on solely cellulose biosynthesis.",
+            "confidence": 0.0
+          },
+          "evidence_5": {
+            "dimension": "evidence",
+            "text": "Even though STM0468 showed PDE activity in the motility assay, its A465V mutation did not show visible downregulation of the apparent catalytic activity.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "evidence_2",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.72
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.75
+          },
+          {
+            "source": "evidence_5",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.81
+          },
+          {
+            "source": "evidence_5",
+            "target": "evidence_3",
+            "relation_type": "replicates",
+            "confidence": 0.58
+          },
+          {
+            "source": "evidence_2",
+            "target": "assumption_1",
+            "relation_type": "updates",
+            "confidence": 0.64
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_2",
+            "relation_type": "entails",
+            "confidence": 0.6
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_2",
+            "relation_type": "explains",
+            "confidence": 0.67
+          },
+          {
+            "source": "mechanism_2",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.72
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_44",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "cellulose synthase by cyclic di-GMP",
+            "confidence": 0.72
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_54",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Bacterial cellulose biosynthesis",
+            "confidence": 0.65
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_66",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "c-di-GMP is the specific nucleotide regulator of β-1,4-glucan (cellulose) synthase",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation of Zymomonas mobilis",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation",
+            "confidence": 0.82
+          }
+        ],
+        "cited_papers": {
+          "ref_44": {
+            "ref_num": 44,
+            "title": "Mechanism of activation of bacterial cellulose synthase by cyclic di-GMP",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_54": {
+            "ref_num": 54,
+            "title": "Bacterial cellulose biosynthesis: Diversity of operons, subunits, products, and functions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_66": {
+            "ref_num": 66,
+            "title": "Three cdg operons control cellular turnover of cyclic di-gmp in acetobacter xylinum: Genetic organization and occurrence of conserved domains in isoenzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_72": {
+            "ref_num": 72,
+            "title": "Contribution of cellulose synthesis, formation of fibrils and their entanglement to the self-flocculation of Zymomonas mobilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_5de33c62",
+      "text": "Given that the homologous STM0468 A465V mutation did not visibly reduce apparent catalytic activity despite measurable PDE activity in the motility assay, what limits does this place on the claim that the A526V effect should generalize equally across homologous protein domains independently of genetic background?",
+      "overall_score": 0.8427,
+      "target_dimensions": [
+        "evidence",
+        "claim",
+        "boundary"
+      ],
+      "expected_answer_elements": [
+        "evidence_5",
+        "claim_2"
+      ],
+      "iteration": 0,
+      "sampling_strategy": "citation_anchored",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 10/10 通过"
+        },
+        "citation_alignment": {
+          "score": 0.55,
+          "passed": false,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=5, papers=4)"
+        },
+        "evidence_alignment": {
+          "score": 0.8333,
+          "passed": true,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.52,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 3/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "mechanism_2",
+        "sampling_strategy": "citation_anchored",
+        "depth": 3,
+        "node_count": 6,
+        "edge_count": 8,
+        "citation_edge_count": 5,
+        "cited_paper_count": 4,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The A526V substitution... downregulates the apparent catalytic activity of the PAS-GGDEF-EAL ZMO1055 phosphodiesterase compared to parental Z. mobilis ZM4 and equally in homologous protein domains independently of the genetic background.",
+            "confidence": 0.0
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "Self-flocculation phenotype mediated by cellulose biosynthesis is associated with elevated concentration of intracellular c-di-GMP which is effectively degraded by ZMO1055 ZM4.",
+            "confidence": 0.0,
+            "citations": [
+              "2022",
+              "2023a",
+              "Cao et al.",
+              "Li",
+              "Li et al."
+            ]
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "Production of the ZMO1055 ZM4 variants with R228A and E356A substitutions was impaired, but there was no correlation between expression level and self-flocculation (Figure 2d).",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "Overexpression of ZMO1055 ZM4 containing either the A526S, the A526T and the A526G substitution showed equal low level Calcofluor white binding throughout the colony indicating still effective apparent PDE activity.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "In Z. mobilis ZM401, self-flocculation and the colony morphotype is based on solely cellulose biosynthesis.",
+            "confidence": 0.0
+          },
+          "evidence_5": {
+            "dimension": "evidence",
+            "text": "Even though STM0468 showed PDE activity in the motility assay, its A465V mutation did not show visible downregulation of the apparent catalytic activity.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "evidence_2",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.72
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.75
+          },
+          {
+            "source": "evidence_5",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.81
+          },
+          {
+            "source": "evidence_5",
+            "target": "evidence_3",
+            "relation_type": "replicates",
+            "confidence": 0.58
+          },
+          {
+            "source": "evidence_2",
+            "target": "assumption_1",
+            "relation_type": "updates",
+            "confidence": 0.64
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_2",
+            "relation_type": "entails",
+            "confidence": 0.6
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_2",
+            "relation_type": "explains",
+            "confidence": 0.67
+          },
+          {
+            "source": "mechanism_2",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.72
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_44",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "cellulose synthase by cyclic di-GMP",
+            "confidence": 0.72
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_54",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Bacterial cellulose biosynthesis",
+            "confidence": 0.65
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_66",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "c-di-GMP is the specific nucleotide regulator of β-1,4-glucan (cellulose) synthase",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation of Zymomonas mobilis",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation",
+            "confidence": 0.82
+          }
+        ],
+        "cited_papers": {
+          "ref_44": {
+            "ref_num": 44,
+            "title": "Mechanism of activation of bacterial cellulose synthase by cyclic di-GMP",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_54": {
+            "ref_num": 54,
+            "title": "Bacterial cellulose biosynthesis: Diversity of operons, subunits, products, and functions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_66": {
+            "ref_num": 66,
+            "title": "Three cdg operons control cellular turnover of cyclic di-gmp in acetobacter xylinum: Genetic organization and occurrence of conserved domains in isoenzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_72": {
+            "ref_num": 72,
+            "title": "Contribution of cellulose synthesis, formation of fibrils and their entanglement to the self-flocculation of Zymomonas mobilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_4fa7e24f",
+      "text": "Do the cited studies on c-di-GMP activation of bacterial cellulose synthase and the role of cellulose fibrils in self-flocculation sufficiently justify the mechanism that elevated intracellular c-di-GMP drives cellulose-mediated self-flocculation in this system, or do they leave key organism-specific steps untested?",
+      "overall_score": 0.8272,
+      "target_dimensions": [
+        "mechanism",
+        "evidence",
+        "contrast"
+      ],
+      "expected_answer_elements": [
+        "mechanism_2"
+      ],
+      "iteration": 0,
+      "sampling_strategy": "citation_anchored",
+      "scores": {
+        "structure_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "details": "结构对齐评估: 9/10 通过"
+        },
+        "citation_alignment": {
+          "score": 0.55,
+          "passed": false,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=5, papers=4)"
+        },
+        "evidence_alignment": {
+          "score": 0.6133,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 5/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.82,
+          "passed": true,
+          "details": "机制对齐评估 (关键词): 4/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "mechanism_2",
+        "sampling_strategy": "citation_anchored",
+        "depth": 3,
+        "node_count": 6,
+        "edge_count": 8,
+        "citation_edge_count": 5,
+        "cited_paper_count": 4,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The A526V substitution... downregulates the apparent catalytic activity of the PAS-GGDEF-EAL ZMO1055 phosphodiesterase compared to parental Z. mobilis ZM4 and equally in homologous protein domains independently of the genetic background.",
+            "confidence": 0.0
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "Self-flocculation phenotype mediated by cellulose biosynthesis is associated with elevated concentration of intracellular c-di-GMP which is effectively degraded by ZMO1055 ZM4.",
+            "confidence": 0.0,
+            "citations": [
+              "2022",
+              "2023a",
+              "Cao et al.",
+              "Li",
+              "Li et al."
+            ]
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "Production of the ZMO1055 ZM4 variants with R228A and E356A substitutions was impaired, but there was no correlation between expression level and self-flocculation (Figure 2d).",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "Overexpression of ZMO1055 ZM4 containing either the A526S, the A526T and the A526G substitution showed equal low level Calcofluor white binding throughout the colony indicating still effective apparent PDE activity.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "In Z. mobilis ZM401, self-flocculation and the colony morphotype is based on solely cellulose biosynthesis.",
+            "confidence": 0.0
+          },
+          "evidence_5": {
+            "dimension": "evidence",
+            "text": "Even though STM0468 showed PDE activity in the motility assay, its A465V mutation did not show visible downregulation of the apparent catalytic activity.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "evidence_2",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.72
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.75
+          },
+          {
+            "source": "evidence_5",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.81
+          },
+          {
+            "source": "evidence_5",
+            "target": "evidence_3",
+            "relation_type": "replicates",
+            "confidence": 0.58
+          },
+          {
+            "source": "evidence_2",
+            "target": "assumption_1",
+            "relation_type": "updates",
+            "confidence": 0.64
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_2",
+            "relation_type": "entails",
+            "confidence": 0.6
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_2",
+            "relation_type": "explains",
+            "confidence": 0.67
+          },
+          {
+            "source": "mechanism_2",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.72
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_44",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "cellulose synthase by cyclic di-GMP",
+            "confidence": 0.72
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_54",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Bacterial cellulose biosynthesis",
+            "confidence": 0.65
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_66",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "c-di-GMP is the specific nucleotide regulator of β-1,4-glucan (cellulose) synthase",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation of Zymomonas mobilis",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation",
+            "confidence": 0.82
+          }
+        ],
+        "cited_papers": {
+          "ref_44": {
+            "ref_num": 44,
+            "title": "Mechanism of activation of bacterial cellulose synthase by cyclic di-GMP",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_54": {
+            "ref_num": 54,
+            "title": "Bacterial cellulose biosynthesis: Diversity of operons, subunits, products, and functions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_66": {
+            "ref_num": 66,
+            "title": "Three cdg operons control cellular turnover of cyclic di-gmp in acetobacter xylinum: Genetic organization and occurrence of conserved domains in isoenzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_72": {
+            "ref_num": 72,
+            "title": "Contribution of cellulose synthesis, formation of fibrils and their entanglement to the self-flocculation of Zymomonas mobilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_f4535a9f",
+      "text": "How much does the assumption that cellulose biosynthesis alone determines the ZM401 colony morphotype depend on evidence from Acetobacter xylinum c-di-GMP operons, and would the paper’s central claim remain persuasive if that cross-species citation were considered only partially transferable?",
+      "overall_score": 0.8069,
+      "target_dimensions": [
+        "assumption",
+        "claim",
+        "contrast"
+      ],
+      "expected_answer_elements": [
+        "assumption_1",
+        "claim_2"
+      ],
+      "iteration": 0,
+      "sampling_strategy": "citation_anchored",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 10/10 通过"
+        },
+        "citation_alignment": {
+          "score": 0.55,
+          "passed": false,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=5, papers=4)"
+        },
+        "evidence_alignment": {
+          "score": 0.6133,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 5/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.52,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 3/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "mechanism_2",
+        "sampling_strategy": "citation_anchored",
+        "depth": 3,
+        "node_count": 6,
+        "edge_count": 8,
+        "citation_edge_count": 5,
+        "cited_paper_count": 4,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The A526V substitution... downregulates the apparent catalytic activity of the PAS-GGDEF-EAL ZMO1055 phosphodiesterase compared to parental Z. mobilis ZM4 and equally in homologous protein domains independently of the genetic background.",
+            "confidence": 0.0
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "Self-flocculation phenotype mediated by cellulose biosynthesis is associated with elevated concentration of intracellular c-di-GMP which is effectively degraded by ZMO1055 ZM4.",
+            "confidence": 0.0,
+            "citations": [
+              "2022",
+              "2023a",
+              "Cao et al.",
+              "Li",
+              "Li et al."
+            ]
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "Production of the ZMO1055 ZM4 variants with R228A and E356A substitutions was impaired, but there was no correlation between expression level and self-flocculation (Figure 2d).",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "Overexpression of ZMO1055 ZM4 containing either the A526S, the A526T and the A526G substitution showed equal low level Calcofluor white binding throughout the colony indicating still effective apparent PDE activity.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "In Z. mobilis ZM401, self-flocculation and the colony morphotype is based on solely cellulose biosynthesis.",
+            "confidence": 0.0
+          },
+          "evidence_5": {
+            "dimension": "evidence",
+            "text": "Even though STM0468 showed PDE activity in the motility assay, its A465V mutation did not show visible downregulation of the apparent catalytic activity.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "evidence_2",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.72
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.75
+          },
+          {
+            "source": "evidence_5",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.81
+          },
+          {
+            "source": "evidence_5",
+            "target": "evidence_3",
+            "relation_type": "replicates",
+            "confidence": 0.58
+          },
+          {
+            "source": "evidence_2",
+            "target": "assumption_1",
+            "relation_type": "updates",
+            "confidence": 0.64
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_2",
+            "relation_type": "entails",
+            "confidence": 0.6
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_2",
+            "relation_type": "explains",
+            "confidence": 0.67
+          },
+          {
+            "source": "mechanism_2",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.72
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_44",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "cellulose synthase by cyclic di-GMP",
+            "confidence": 0.72
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_54",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Bacterial cellulose biosynthesis",
+            "confidence": 0.65
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_66",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "c-di-GMP is the specific nucleotide regulator of β-1,4-glucan (cellulose) synthase",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation of Zymomonas mobilis",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation",
+            "confidence": 0.82
+          }
+        ],
+        "cited_papers": {
+          "ref_44": {
+            "ref_num": 44,
+            "title": "Mechanism of activation of bacterial cellulose synthase by cyclic di-GMP",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_54": {
+            "ref_num": 54,
+            "title": "Bacterial cellulose biosynthesis: Diversity of operons, subunits, products, and functions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_66": {
+            "ref_num": 66,
+            "title": "Three cdg operons control cellular turnover of cyclic di-gmp in acetobacter xylinum: Genetic organization and occurrence of conserved domains in isoenzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_72": {
+            "ref_num": 72,
+            "title": "Contribution of cellulose synthesis, formation of fibrils and their entanglement to the self-flocculation of Zymomonas mobilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_89df1efa",
+      "text": "How strongly does the sequence-conservation analysis support the claim that the A526V substitution reduces ZMO1055 phosphodiesterase activity across homologous proteins, given that the same experiment found alanine conserved in MorA but not in PA0575 despite both being used as high-scoring EAL-domain structural templates?",
+      "overall_score": 0.8371,
+      "target_dimensions": [
+        "experiment",
+        "evidence",
+        "claim",
+        "contrast"
+      ],
+      "expected_answer_elements": [
+        "experiment_1",
+        "evidence_1",
+        "evidence_4",
+        "claim_2"
+      ],
+      "iteration": 1,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 10/10 通过"
+        },
+        "citation_alignment": {
+          "score": 0.515,
+          "passed": false,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=10, papers=9)"
+        },
+        "evidence_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "details": "证据对齐评估 (LLM): 7/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.52,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 3/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 0.895,
+          "passed": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "experiment_1",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 6,
+        "edge_count": 5,
+        "citation_edge_count": 10,
+        "cited_paper_count": 9,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The A526V substitution... downregulates the apparent catalytic activity of the PAS-GGDEF-EAL ZMO1055 phosphodiesterase compared to parental Z. mobilis ZM4 and equally in homologous protein domains independently of the genetic background.",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "With the GGDEF-EAL domain proteins MorA (PA4601) and PA0575 of Pseudomonas aeruginosa as reference sequence, we analyzed the conservation of the amino acid sequences in the EAL domains in ZM4 using Phyre2 analysis.",
+            "confidence": 0.0,
+            "citations": [
+              "2015",
+              "Kelley et al."
+            ]
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "Self-flocculation phenotype mediated by cellulose biosynthesis is associated with elevated concentration of intracellular c-di-GMP which is effectively degraded by ZMO1055 ZM4.",
+            "confidence": 0.0,
+            "citations": [
+              "2022",
+              "2023a",
+              "Cao et al.",
+              "Li",
+              "Li et al."
+            ]
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "A536 is highly conserved among the ZMO1055 based subclass of GGDEF-EAL domain proteins present in over 70.5% of the sequences, while valine at this position was present at a frequency of 0.14%.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "In Z. mobilis ZM401, self-flocculation and the colony morphotype is based on solely cellulose biosynthesis.",
+            "confidence": 0.0
+          },
+          "evidence_4": {
+            "dimension": "evidence",
+            "text": "Alanine at position 526 is conserved in MorA, but not in PA0575, although they are both high-scoring templates for structural EAL domain models.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_1",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.95
+          },
+          {
+            "source": "experiment_1",
+            "target": "evidence_4",
+            "relation_type": "produces",
+            "confidence": 0.91
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_2",
+            "relation_type": "entails",
+            "confidence": 0.6
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_2",
+            "relation_type": "explains",
+            "confidence": 0.67
+          },
+          {
+            "source": "mechanism_2",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.72
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Li et al. (2023a)",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "multiple sequence alignment",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Phyre2 structural modeling",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "MorA (PA4601) and PA0575 as reference sequence templates",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_44",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "cellulose synthase by cyclic di-GMP",
+            "confidence": 0.72
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_54",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Bacterial cellulose biosynthesis",
+            "confidence": 0.65
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_66",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "c-di-GMP is the specific nucleotide regulator of β-1,4-glucan (cellulose) synthase",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation of Zymomonas mobilis",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_75",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "structural modeling",
+            "confidence": 0.7
+          }
+        ],
+        "cited_papers": {
+          "ref_10": {
+            "ref_num": 10,
+            "title": "Deciphering molecular mechanism underlying self-flocculation of Zymomonas mobilis for robust production",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_24": {
+            "ref_num": 24,
+            "title": "Clustal: A package for performing multiple sequence alignment on a microcomputer",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 29,
+            "title": "The phyre2 web portal for protein modeling, prediction and analysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 31,
+            "title": "Analysis of Pseudomonas aeruginosa diguanylate cyclases and phosphodiesterases reveals a role for",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_44": {
+            "ref_num": 44,
+            "title": "Mechanism of activation of bacterial cellulose synthase by cyclic di-GMP",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_54": {
+            "ref_num": 54,
+            "title": "Bacterial cellulose biosynthesis: Diversity of operons, subunits, products, and functions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_66": {
+            "ref_num": 66,
+            "title": "Three cdg operons control cellular turnover of cyclic di-gmp in acetobacter xylinum: Genetic organization and occurrence of conserved domains in isoenzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_72": {
+            "ref_num": 72,
+            "title": "Contribution of cellulose synthesis, formation of fibrils and their entanglement to the self-flocculation of Zymomonas mobilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_75": {
+            "ref_num": 75,
+            "title": "The I-TASSER suite: Protein structure and function prediction",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_e882b1ff",
+      "text": "To what extent does the proposed mechanism linking elevated intracellular c-di-GMP, cellulose-mediated self-flocculation, and degradation by ZMO1055 actually explain the claim that A526V downregulates catalytic activity, rather than merely being consistent with it?",
+      "overall_score": 0.842,
+      "target_dimensions": [
+        "mechanism",
+        "claim",
+        "evidence"
+      ],
+      "expected_answer_elements": [
+        "mechanism_2",
+        "claim_2"
+      ],
+      "iteration": 1,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 10/10 通过"
+        },
+        "citation_alignment": {
+          "score": 0.515,
+          "passed": false,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=10, papers=9)"
+        },
+        "evidence_alignment": {
+          "score": 0.63,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.82,
+          "passed": true,
+          "details": "机制对齐评估 (关键词): 4/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 0.895,
+          "passed": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "experiment_1",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 6,
+        "edge_count": 5,
+        "citation_edge_count": 10,
+        "cited_paper_count": 9,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The A526V substitution... downregulates the apparent catalytic activity of the PAS-GGDEF-EAL ZMO1055 phosphodiesterase compared to parental Z. mobilis ZM4 and equally in homologous protein domains independently of the genetic background.",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "With the GGDEF-EAL domain proteins MorA (PA4601) and PA0575 of Pseudomonas aeruginosa as reference sequence, we analyzed the conservation of the amino acid sequences in the EAL domains in ZM4 using Phyre2 analysis.",
+            "confidence": 0.0,
+            "citations": [
+              "2015",
+              "Kelley et al."
+            ]
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "Self-flocculation phenotype mediated by cellulose biosynthesis is associated with elevated concentration of intracellular c-di-GMP which is effectively degraded by ZMO1055 ZM4.",
+            "confidence": 0.0,
+            "citations": [
+              "2022",
+              "2023a",
+              "Cao et al.",
+              "Li",
+              "Li et al."
+            ]
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "A536 is highly conserved among the ZMO1055 based subclass of GGDEF-EAL domain proteins present in over 70.5% of the sequences, while valine at this position was present at a frequency of 0.14%.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "In Z. mobilis ZM401, self-flocculation and the colony morphotype is based on solely cellulose biosynthesis.",
+            "confidence": 0.0
+          },
+          "evidence_4": {
+            "dimension": "evidence",
+            "text": "Alanine at position 526 is conserved in MorA, but not in PA0575, although they are both high-scoring templates for structural EAL domain models.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_1",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.95
+          },
+          {
+            "source": "experiment_1",
+            "target": "evidence_4",
+            "relation_type": "produces",
+            "confidence": 0.91
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_2",
+            "relation_type": "entails",
+            "confidence": 0.6
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_2",
+            "relation_type": "explains",
+            "confidence": 0.67
+          },
+          {
+            "source": "mechanism_2",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.72
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Li et al. (2023a)",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "multiple sequence alignment",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Phyre2 structural modeling",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "MorA (PA4601) and PA0575 as reference sequence templates",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_44",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "cellulose synthase by cyclic di-GMP",
+            "confidence": 0.72
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_54",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Bacterial cellulose biosynthesis",
+            "confidence": 0.65
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_66",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "c-di-GMP is the specific nucleotide regulator of β-1,4-glucan (cellulose) synthase",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation of Zymomonas mobilis",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_75",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "structural modeling",
+            "confidence": 0.7
+          }
+        ],
+        "cited_papers": {
+          "ref_10": {
+            "ref_num": 10,
+            "title": "Deciphering molecular mechanism underlying self-flocculation of Zymomonas mobilis for robust production",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_24": {
+            "ref_num": 24,
+            "title": "Clustal: A package for performing multiple sequence alignment on a microcomputer",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 29,
+            "title": "The phyre2 web portal for protein modeling, prediction and analysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 31,
+            "title": "Analysis of Pseudomonas aeruginosa diguanylate cyclases and phosphodiesterases reveals a role for",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_44": {
+            "ref_num": 44,
+            "title": "Mechanism of activation of bacterial cellulose synthase by cyclic di-GMP",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_54": {
+            "ref_num": 54,
+            "title": "Bacterial cellulose biosynthesis: Diversity of operons, subunits, products, and functions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_66": {
+            "ref_num": 66,
+            "title": "Three cdg operons control cellular turnover of cyclic di-gmp in acetobacter xylinum: Genetic organization and occurrence of conserved domains in isoenzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_72": {
+            "ref_num": 72,
+            "title": "Contribution of cellulose synthesis, formation of fibrils and their entanglement to the self-flocculation of Zymomonas mobilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_75": {
+            "ref_num": 75,
+            "title": "The I-TASSER suite: Protein structure and function prediction",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_5ba7d8ec",
+      "text": "If self-flocculation and colony morphology in Z. mobilis ZM401 are not driven solely by cellulose biosynthesis, how would that weaken the inference from the c-di-GMP/cellulose mechanism to the claim about reduced catalytic activity of the A526V variant?",
+      "overall_score": 0.8013,
+      "target_dimensions": [
+        "assumption",
+        "mechanism",
+        "claim",
+        "boundary"
+      ],
+      "expected_answer_elements": [
+        "assumption_1",
+        "mechanism_2",
+        "claim_2"
+      ],
+      "iteration": 1,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 10/10 通过"
+        },
+        "citation_alignment": {
+          "score": 0.515,
+          "passed": false,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=10, papers=9)"
+        },
+        "evidence_alignment": {
+          "score": 0.63,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.52,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 3/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 0.895,
+          "passed": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "experiment_1",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 6,
+        "edge_count": 5,
+        "citation_edge_count": 10,
+        "cited_paper_count": 9,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The A526V substitution... downregulates the apparent catalytic activity of the PAS-GGDEF-EAL ZMO1055 phosphodiesterase compared to parental Z. mobilis ZM4 and equally in homologous protein domains independently of the genetic background.",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "With the GGDEF-EAL domain proteins MorA (PA4601) and PA0575 of Pseudomonas aeruginosa as reference sequence, we analyzed the conservation of the amino acid sequences in the EAL domains in ZM4 using Phyre2 analysis.",
+            "confidence": 0.0,
+            "citations": [
+              "2015",
+              "Kelley et al."
+            ]
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "Self-flocculation phenotype mediated by cellulose biosynthesis is associated with elevated concentration of intracellular c-di-GMP which is effectively degraded by ZMO1055 ZM4.",
+            "confidence": 0.0,
+            "citations": [
+              "2022",
+              "2023a",
+              "Cao et al.",
+              "Li",
+              "Li et al."
+            ]
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "A536 is highly conserved among the ZMO1055 based subclass of GGDEF-EAL domain proteins present in over 70.5% of the sequences, while valine at this position was present at a frequency of 0.14%.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "In Z. mobilis ZM401, self-flocculation and the colony morphotype is based on solely cellulose biosynthesis.",
+            "confidence": 0.0
+          },
+          "evidence_4": {
+            "dimension": "evidence",
+            "text": "Alanine at position 526 is conserved in MorA, but not in PA0575, although they are both high-scoring templates for structural EAL domain models.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_1",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.95
+          },
+          {
+            "source": "experiment_1",
+            "target": "evidence_4",
+            "relation_type": "produces",
+            "confidence": 0.91
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_2",
+            "relation_type": "entails",
+            "confidence": 0.6
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_2",
+            "relation_type": "explains",
+            "confidence": 0.67
+          },
+          {
+            "source": "mechanism_2",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.72
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Li et al. (2023a)",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "multiple sequence alignment",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Phyre2 structural modeling",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "MorA (PA4601) and PA0575 as reference sequence templates",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_44",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "cellulose synthase by cyclic di-GMP",
+            "confidence": 0.72
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_54",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Bacterial cellulose biosynthesis",
+            "confidence": 0.65
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_66",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "c-di-GMP is the specific nucleotide regulator of β-1,4-glucan (cellulose) synthase",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation of Zymomonas mobilis",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_75",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "structural modeling",
+            "confidence": 0.7
+          }
+        ],
+        "cited_papers": {
+          "ref_10": {
+            "ref_num": 10,
+            "title": "Deciphering molecular mechanism underlying self-flocculation of Zymomonas mobilis for robust production",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_24": {
+            "ref_num": 24,
+            "title": "Clustal: A package for performing multiple sequence alignment on a microcomputer",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 29,
+            "title": "The phyre2 web portal for protein modeling, prediction and analysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 31,
+            "title": "Analysis of Pseudomonas aeruginosa diguanylate cyclases and phosphodiesterases reveals a role for",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_44": {
+            "ref_num": 44,
+            "title": "Mechanism of activation of bacterial cellulose synthase by cyclic di-GMP",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_54": {
+            "ref_num": 54,
+            "title": "Bacterial cellulose biosynthesis: Diversity of operons, subunits, products, and functions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_66": {
+            "ref_num": 66,
+            "title": "Three cdg operons control cellular turnover of cyclic di-gmp in acetobacter xylinum: Genetic organization and occurrence of conserved domains in isoenzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_72": {
+            "ref_num": 72,
+            "title": "Contribution of cellulose synthesis, formation of fibrils and their entanglement to the self-flocculation of Zymomonas mobilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_75": {
+            "ref_num": 75,
+            "title": "The I-TASSER suite: Protein structure and function prediction",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_61b636a2",
+      "text": "Does the reliance of the sequence-analysis experiment on alignment and structure-prediction tools and on Pseudomonas reference proteins provide sufficient support for transferring the inferred functional importance of residue 526 to ZMO1055, or does it leave an untested assumption about cross-species EAL-domain comparability?",
+      "overall_score": 0.8013,
+      "target_dimensions": [
+        "experiment",
+        "assumption",
+        "claim",
+        "boundary"
+      ],
+      "expected_answer_elements": [
+        "experiment_1",
+        "claim_2"
+      ],
+      "iteration": 1,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 10/10 通过"
+        },
+        "citation_alignment": {
+          "score": 0.515,
+          "passed": false,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=10, papers=9)"
+        },
+        "evidence_alignment": {
+          "score": 0.63,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.52,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 3/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 0.895,
+          "passed": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "experiment_1",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 6,
+        "edge_count": 5,
+        "citation_edge_count": 10,
+        "cited_paper_count": 9,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The A526V substitution... downregulates the apparent catalytic activity of the PAS-GGDEF-EAL ZMO1055 phosphodiesterase compared to parental Z. mobilis ZM4 and equally in homologous protein domains independently of the genetic background.",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "With the GGDEF-EAL domain proteins MorA (PA4601) and PA0575 of Pseudomonas aeruginosa as reference sequence, we analyzed the conservation of the amino acid sequences in the EAL domains in ZM4 using Phyre2 analysis.",
+            "confidence": 0.0,
+            "citations": [
+              "2015",
+              "Kelley et al."
+            ]
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "Self-flocculation phenotype mediated by cellulose biosynthesis is associated with elevated concentration of intracellular c-di-GMP which is effectively degraded by ZMO1055 ZM4.",
+            "confidence": 0.0,
+            "citations": [
+              "2022",
+              "2023a",
+              "Cao et al.",
+              "Li",
+              "Li et al."
+            ]
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "A536 is highly conserved among the ZMO1055 based subclass of GGDEF-EAL domain proteins present in over 70.5% of the sequences, while valine at this position was present at a frequency of 0.14%.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "In Z. mobilis ZM401, self-flocculation and the colony morphotype is based on solely cellulose biosynthesis.",
+            "confidence": 0.0
+          },
+          "evidence_4": {
+            "dimension": "evidence",
+            "text": "Alanine at position 526 is conserved in MorA, but not in PA0575, although they are both high-scoring templates for structural EAL domain models.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_1",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.95
+          },
+          {
+            "source": "experiment_1",
+            "target": "evidence_4",
+            "relation_type": "produces",
+            "confidence": 0.91
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_2",
+            "relation_type": "entails",
+            "confidence": 0.6
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_2",
+            "relation_type": "explains",
+            "confidence": 0.67
+          },
+          {
+            "source": "mechanism_2",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.72
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Li et al. (2023a)",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "multiple sequence alignment",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Phyre2 structural modeling",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "MorA (PA4601) and PA0575 as reference sequence templates",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_44",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "cellulose synthase by cyclic di-GMP",
+            "confidence": 0.72
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_54",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Bacterial cellulose biosynthesis",
+            "confidence": 0.65
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_66",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "c-di-GMP is the specific nucleotide regulator of β-1,4-glucan (cellulose) synthase",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation of Zymomonas mobilis",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_75",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "structural modeling",
+            "confidence": 0.7
+          }
+        ],
+        "cited_papers": {
+          "ref_10": {
+            "ref_num": 10,
+            "title": "Deciphering molecular mechanism underlying self-flocculation of Zymomonas mobilis for robust production",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_24": {
+            "ref_num": 24,
+            "title": "Clustal: A package for performing multiple sequence alignment on a microcomputer",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 29,
+            "title": "The phyre2 web portal for protein modeling, prediction and analysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 31,
+            "title": "Analysis of Pseudomonas aeruginosa diguanylate cyclases and phosphodiesterases reveals a role for",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_44": {
+            "ref_num": 44,
+            "title": "Mechanism of activation of bacterial cellulose synthase by cyclic di-GMP",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_54": {
+            "ref_num": 54,
+            "title": "Bacterial cellulose biosynthesis: Diversity of operons, subunits, products, and functions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_66": {
+            "ref_num": 66,
+            "title": "Three cdg operons control cellular turnover of cyclic di-gmp in acetobacter xylinum: Genetic organization and occurrence of conserved domains in isoenzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_72": {
+            "ref_num": 72,
+            "title": "Contribution of cellulose synthesis, formation of fibrils and their entanglement to the self-flocculation of Zymomonas mobilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_75": {
+            "ref_num": 75,
+            "title": "The I-TASSER suite: Protein structure and function prediction",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_3890b709",
+      "text": "Zymomonas mobilis 纤维素合酶 BcsA 的 A526V 突变被认为模拟了 c-di-GMP 诱导的变构激活过程。这一推论是否高度依赖于 Rhodobacter sphaeroides 中“C-末端尾部解除自抑制”的结构模型？考虑到 Z. mobilis BcsA 在序列上可能缺乏典型的 PilZ 结构域或特定的自抑制基序，该突变对产率的提升是否可能并非源于变构开关的释放，而是由于 A526 位点改变了 UDP-葡萄糖进入活性中心的通道动力学或底物亲和力？请结合该位点在保守基序中的空间位置，评估现有实验证据在多大程度上能排除这种替代性的通道门控机制。",
+      "overall_score": 0.8013,
+      "target_dimensions": [
+        "citation",
+        "mechanism",
+        "claim",
+        "boundary"
+      ],
+      "expected_answer_elements": [
+        "mechanism_2",
+        "claim_2"
+      ],
+      "iteration": 1,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 10/10 通过"
+        },
+        "citation_alignment": {
+          "score": 0.515,
+          "passed": false,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=10, papers=9)"
+        },
+        "evidence_alignment": {
+          "score": 0.63,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.52,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 3/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 0.895,
+          "passed": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "original_text": "How much of the proposed explanation for the A526V effect depends on the external evidence from the cited bacterial cellulose synthase study on activation by cyclic di-GMP, and would the mechanism remain convincing if that citation did not generalize well to Z. mobilis?",
+        "rewrite_count": 1,
+        "feedback_applied": true
+      },
+      "source_subgraph": {
+        "seed_node": "experiment_1",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 6,
+        "edge_count": 5,
+        "citation_edge_count": 10,
+        "cited_paper_count": 9,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The A526V substitution... downregulates the apparent catalytic activity of the PAS-GGDEF-EAL ZMO1055 phosphodiesterase compared to parental Z. mobilis ZM4 and equally in homologous protein domains independently of the genetic background.",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "With the GGDEF-EAL domain proteins MorA (PA4601) and PA0575 of Pseudomonas aeruginosa as reference sequence, we analyzed the conservation of the amino acid sequences in the EAL domains in ZM4 using Phyre2 analysis.",
+            "confidence": 0.0,
+            "citations": [
+              "2015",
+              "Kelley et al."
+            ]
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "Self-flocculation phenotype mediated by cellulose biosynthesis is associated with elevated concentration of intracellular c-di-GMP which is effectively degraded by ZMO1055 ZM4.",
+            "confidence": 0.0,
+            "citations": [
+              "2022",
+              "2023a",
+              "Cao et al.",
+              "Li",
+              "Li et al."
+            ]
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "A536 is highly conserved among the ZMO1055 based subclass of GGDEF-EAL domain proteins present in over 70.5% of the sequences, while valine at this position was present at a frequency of 0.14%.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "In Z. mobilis ZM401, self-flocculation and the colony morphotype is based on solely cellulose biosynthesis.",
+            "confidence": 0.0
+          },
+          "evidence_4": {
+            "dimension": "evidence",
+            "text": "Alanine at position 526 is conserved in MorA, but not in PA0575, although they are both high-scoring templates for structural EAL domain models.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_1",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.95
+          },
+          {
+            "source": "experiment_1",
+            "target": "evidence_4",
+            "relation_type": "produces",
+            "confidence": 0.91
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_2",
+            "relation_type": "entails",
+            "confidence": 0.6
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_2",
+            "relation_type": "explains",
+            "confidence": 0.67
+          },
+          {
+            "source": "mechanism_2",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.72
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Li et al. (2023a)",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "multiple sequence alignment",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Phyre2 structural modeling",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "MorA (PA4601) and PA0575 as reference sequence templates",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_44",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "cellulose synthase by cyclic di-GMP",
+            "confidence": 0.72
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_54",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Bacterial cellulose biosynthesis",
+            "confidence": 0.65
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_66",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "c-di-GMP is the specific nucleotide regulator of β-1,4-glucan (cellulose) synthase",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation of Zymomonas mobilis",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_75",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "structural modeling",
+            "confidence": 0.7
+          }
+        ],
+        "cited_papers": {
+          "ref_10": {
+            "ref_num": 10,
+            "title": "Deciphering molecular mechanism underlying self-flocculation of Zymomonas mobilis for robust production",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_24": {
+            "ref_num": 24,
+            "title": "Clustal: A package for performing multiple sequence alignment on a microcomputer",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 29,
+            "title": "The phyre2 web portal for protein modeling, prediction and analysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 31,
+            "title": "Analysis of Pseudomonas aeruginosa diguanylate cyclases and phosphodiesterases reveals a role for",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_44": {
+            "ref_num": 44,
+            "title": "Mechanism of activation of bacterial cellulose synthase by cyclic di-GMP",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_54": {
+            "ref_num": 54,
+            "title": "Bacterial cellulose biosynthesis: Diversity of operons, subunits, products, and functions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_66": {
+            "ref_num": 66,
+            "title": "Three cdg operons control cellular turnover of cyclic di-gmp in acetobacter xylinum: Genetic organization and occurrence of conserved domains in isoenzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_72": {
+            "ref_num": 72,
+            "title": "Contribution of cellulose synthesis, formation of fibrils and their entanglement to the self-flocculation of Zymomonas mobilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_75": {
+            "ref_num": 75,
+            "title": "The I-TASSER suite: Protein structure and function prediction",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_9fa8a7cc",
+      "text": "在以 MorA 和 PA0575 为参考序列的保守性分析中，ZMO1055 催化位点外周（如对应 MorA 的 Val197/Leu198 位置）的小型脂肪族侧链差异，是否足以解释其底物偏好性的分化？请结合序列比对提供的结构预测，论证这种功能差异是源于侧链空间位阻对底物进入的直接调控，还是可能由维持蛋白质整体折叠稳定性的代偿性突变所致；并评估仅凭序列保守性证据，在缺乏定点突变动力学数据的情况下，是否存在将结构稳定性约束误读为功能特异性决定因素的风险。",
+      "overall_score": 0.8052,
+      "target_dimensions": [
+        "experiment",
+        "evidence",
+        "claim"
+      ],
+      "expected_answer_elements": [
+        "experiment_1",
+        "evidence_1",
+        "claim_1"
+      ],
+      "iteration": 2,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 10/10 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4813,
+          "passed": false,
+          "details": "引用对齐评估: 2/5 通过 (cite_edges=8, papers=7)"
+        },
+        "evidence_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "details": "证据对齐评估 (LLM): 7/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.21,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 1/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "original_text": "How does the sequence-conservation analysis using MorA and PA0575 as references support the claim that small aliphatic side-chain differences outside the catalytic site can strongly influence ZMO1055 function?",
+        "rewrite_count": 1,
+        "feedback_applied": true
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 6,
+        "edge_count": 8,
+        "citation_edge_count": 8,
+        "cited_paper_count": 7,
+        "dimensions_present": [
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "The aliphatic site chains that differ by only one or two methyl groups and not directly located in the catalytic site can have a profound effect on the performance of the GGDEF-EAL diguanylate cyclase/phosphodiesterase ZMO1055.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The A526V substitution... downregulates the apparent catalytic activity of the PAS-GGDEF-EAL ZMO1055 phosphodiesterase compared to parental Z. mobilis ZM4 and equally in homologous protein domains independently of the genetic background.",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "With the GGDEF-EAL domain proteins MorA (PA4601) and PA0575 of Pseudomonas aeruginosa as reference sequence, we analyzed the conservation of the amino acid sequences in the EAL domains in ZM4 using Phyre2 analysis.",
+            "confidence": 0.0,
+            "citations": [
+              "2015",
+              "Kelley et al."
+            ]
+          },
+          "mechanism_1": {
+            "dimension": "mechanism",
+            "text": "The size of the side chain of the 526th amino acid significantly affects the apparent PDE activity most likely by steric hindrance with access of cyclic di-GMP to the active site impaired.",
+            "confidence": 0.0,
+            "citations": [
+              "2022",
+              "Cao et al."
+            ]
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "A536 is highly conserved among the ZMO1055 based subclass of GGDEF-EAL domain proteins present in over 70.5% of the sequences, while valine at this position was present at a frequency of 0.14%.",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "Overexpression of ZMO1055 ZM4 containing either the A526S, the A526T and the A526G substitution showed equal low level Calcofluor white binding throughout the colony indicating still effective apparent PDE activity.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_1",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.95
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.7
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.87
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.75
+          },
+          {
+            "source": "evidence_3",
+            "target": "mechanism_1",
+            "relation_type": "supports",
+            "confidence": 0.82
+          },
+          {
+            "source": "mechanism_1",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.89
+          },
+          {
+            "source": "mechanism_1",
+            "target": "claim_2",
+            "relation_type": "explains",
+            "confidence": 0.84
+          },
+          {
+            "source": "claim_2",
+            "target": "claim_1",
+            "relation_type": "refines",
+            "confidence": 0.78
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Li et al. (2023a)",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Li et al. (2023a)",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "multiple sequence alignment",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Phyre2 structural modeling",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "MorA (PA4601) and PA0575 as reference sequence templates",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_39",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "regulation on self-flocculation of Zymomonas mobilis",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_75",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "structural modeling",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_77",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "flocculating zymomonas mobilis",
+            "confidence": 0.65
+          }
+        ],
+        "cited_papers": {
+          "ref_10": {
+            "ref_num": 10,
+            "title": "Deciphering molecular mechanism underlying self-flocculation of Zymomonas mobilis for robust production",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_24": {
+            "ref_num": 24,
+            "title": "Clustal: A package for performing multiple sequence alignment on a microcomputer",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 29,
+            "title": "The phyre2 web portal for protein modeling, prediction and analysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 31,
+            "title": "Analysis of Pseudomonas aeruginosa diguanylate cyclases and phosphodiesterases reveals a role for",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_39": {
+            "ref_num": 39,
+            "title": "Intracellular accumulation of c-di-gmp and its regulation on self-flocculation of the bacterial cells of Zymomonas mobilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_75": {
+            "ref_num": 75,
+            "title": "The I-TASSER suite: Protein structure and function prediction",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_77": {
+            "ref_num": 77,
+            "title": "Flocculating zymomonas mobilis is a promising host to be engineered for fuel ethanol production from lignocellulosic biomass",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_acca3960",
+      "text": "在 Zymomonas mobilis 的 ZMO1055 磷酸二酯酶中，A526V 突变导致的表观活性下降通常被归因于残基侧链体积增大引发的位阻效应。请结合该酶的双核金属中心结构，分析 A526V 引起的动力学参数（$k_{cat}$ 与 $K_m$）变化是否足以区分“底物结合位阻”与在相关研究中这两种机制。在论证过程中，需重点评估现有结构证据是否排除了侧链疏水性改变对过渡态稳定性的间接影响，并指出将活性下降单一归因于物理空间挤压是否存在过度解读的风险。",
+      "overall_score": 0.8052,
+      "target_dimensions": [
+        "mechanism",
+        "claim"
+      ],
+      "expected_answer_elements": [
+        "mechanism_1",
+        "claim_2"
+      ],
+      "iteration": 2,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 10/10 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4813,
+          "passed": false,
+          "details": "引用对齐评估: 2/5 通过 (cite_edges=8, papers=7)"
+        },
+        "evidence_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "details": "证据对齐评估 (LLM): 7/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.21,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 1/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "original_text": "What mechanistic explanation links variation in the side-chain size at residue 526 to the reduced apparent phosphodiesterase activity observed for the A526V substitution in ZMO1055?",
+        "rewrite_count": 1,
+        "feedback_applied": true
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 6,
+        "edge_count": 8,
+        "citation_edge_count": 8,
+        "cited_paper_count": 7,
+        "dimensions_present": [
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "The aliphatic site chains that differ by only one or two methyl groups and not directly located in the catalytic site can have a profound effect on the performance of the GGDEF-EAL diguanylate cyclase/phosphodiesterase ZMO1055.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The A526V substitution... downregulates the apparent catalytic activity of the PAS-GGDEF-EAL ZMO1055 phosphodiesterase compared to parental Z. mobilis ZM4 and equally in homologous protein domains independently of the genetic background.",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "With the GGDEF-EAL domain proteins MorA (PA4601) and PA0575 of Pseudomonas aeruginosa as reference sequence, we analyzed the conservation of the amino acid sequences in the EAL domains in ZM4 using Phyre2 analysis.",
+            "confidence": 0.0,
+            "citations": [
+              "2015",
+              "Kelley et al."
+            ]
+          },
+          "mechanism_1": {
+            "dimension": "mechanism",
+            "text": "The size of the side chain of the 526th amino acid significantly affects the apparent PDE activity most likely by steric hindrance with access of cyclic di-GMP to the active site impaired.",
+            "confidence": 0.0,
+            "citations": [
+              "2022",
+              "Cao et al."
+            ]
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "A536 is highly conserved among the ZMO1055 based subclass of GGDEF-EAL domain proteins present in over 70.5% of the sequences, while valine at this position was present at a frequency of 0.14%.",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "Overexpression of ZMO1055 ZM4 containing either the A526S, the A526T and the A526G substitution showed equal low level Calcofluor white binding throughout the colony indicating still effective apparent PDE activity.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_1",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.95
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.7
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.87
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.75
+          },
+          {
+            "source": "evidence_3",
+            "target": "mechanism_1",
+            "relation_type": "supports",
+            "confidence": 0.82
+          },
+          {
+            "source": "mechanism_1",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.89
+          },
+          {
+            "source": "mechanism_1",
+            "target": "claim_2",
+            "relation_type": "explains",
+            "confidence": 0.84
+          },
+          {
+            "source": "claim_2",
+            "target": "claim_1",
+            "relation_type": "refines",
+            "confidence": 0.78
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Li et al. (2023a)",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Li et al. (2023a)",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "multiple sequence alignment",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Phyre2 structural modeling",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "MorA (PA4601) and PA0575 as reference sequence templates",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_39",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "regulation on self-flocculation of Zymomonas mobilis",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_75",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "structural modeling",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_77",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "flocculating zymomonas mobilis",
+            "confidence": 0.65
+          }
+        ],
+        "cited_papers": {
+          "ref_10": {
+            "ref_num": 10,
+            "title": "Deciphering molecular mechanism underlying self-flocculation of Zymomonas mobilis for robust production",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_24": {
+            "ref_num": 24,
+            "title": "Clustal: A package for performing multiple sequence alignment on a microcomputer",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 29,
+            "title": "The phyre2 web portal for protein modeling, prediction and analysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 31,
+            "title": "Analysis of Pseudomonas aeruginosa diguanylate cyclases and phosphodiesterases reveals a role for",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_39": {
+            "ref_num": 39,
+            "title": "Intracellular accumulation of c-di-gmp and its regulation on self-flocculation of the bacterial cells of Zymomonas mobilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_75": {
+            "ref_num": 75,
+            "title": "The I-TASSER suite: Protein structure and function prediction",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_77": {
+            "ref_num": 77,
+            "title": "Flocculating zymomonas mobilis is a promising host to be engineered for fuel ethanol production from lignocellulosic biomass",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_885b08de",
+      "text": "Why do the A526S, A526T, and A526G substitutions provide important evidence that steric effects, rather than any amino-acid change at position 526 per se, govern apparent PDE activity in ZMO1055?",
+      "overall_score": 0.8052,
+      "target_dimensions": [
+        "evidence",
+        "mechanism",
+        "claim"
+      ],
+      "expected_answer_elements": [
+        "evidence_3",
+        "mechanism_1",
+        "claim_1"
+      ],
+      "iteration": 2,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 10/10 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4813,
+          "passed": false,
+          "details": "引用对齐评估: 2/5 通过 (cite_edges=8, papers=7)"
+        },
+        "evidence_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "details": "证据对齐评估 (LLM): 7/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.21,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 1/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 6,
+        "edge_count": 8,
+        "citation_edge_count": 8,
+        "cited_paper_count": 7,
+        "dimensions_present": [
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "The aliphatic site chains that differ by only one or two methyl groups and not directly located in the catalytic site can have a profound effect on the performance of the GGDEF-EAL diguanylate cyclase/phosphodiesterase ZMO1055.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The A526V substitution... downregulates the apparent catalytic activity of the PAS-GGDEF-EAL ZMO1055 phosphodiesterase compared to parental Z. mobilis ZM4 and equally in homologous protein domains independently of the genetic background.",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "With the GGDEF-EAL domain proteins MorA (PA4601) and PA0575 of Pseudomonas aeruginosa as reference sequence, we analyzed the conservation of the amino acid sequences in the EAL domains in ZM4 using Phyre2 analysis.",
+            "confidence": 0.0,
+            "citations": [
+              "2015",
+              "Kelley et al."
+            ]
+          },
+          "mechanism_1": {
+            "dimension": "mechanism",
+            "text": "The size of the side chain of the 526th amino acid significantly affects the apparent PDE activity most likely by steric hindrance with access of cyclic di-GMP to the active site impaired.",
+            "confidence": 0.0,
+            "citations": [
+              "2022",
+              "Cao et al."
+            ]
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "A536 is highly conserved among the ZMO1055 based subclass of GGDEF-EAL domain proteins present in over 70.5% of the sequences, while valine at this position was present at a frequency of 0.14%.",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "Overexpression of ZMO1055 ZM4 containing either the A526S, the A526T and the A526G substitution showed equal low level Calcofluor white binding throughout the colony indicating still effective apparent PDE activity.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_1",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.95
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.7
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.87
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.75
+          },
+          {
+            "source": "evidence_3",
+            "target": "mechanism_1",
+            "relation_type": "supports",
+            "confidence": 0.82
+          },
+          {
+            "source": "mechanism_1",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.89
+          },
+          {
+            "source": "mechanism_1",
+            "target": "claim_2",
+            "relation_type": "explains",
+            "confidence": 0.84
+          },
+          {
+            "source": "claim_2",
+            "target": "claim_1",
+            "relation_type": "refines",
+            "confidence": 0.78
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Li et al. (2023a)",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Li et al. (2023a)",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "multiple sequence alignment",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Phyre2 structural modeling",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "MorA (PA4601) and PA0575 as reference sequence templates",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_39",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "regulation on self-flocculation of Zymomonas mobilis",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_75",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "structural modeling",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_77",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "flocculating zymomonas mobilis",
+            "confidence": 0.65
+          }
+        ],
+        "cited_papers": {
+          "ref_10": {
+            "ref_num": 10,
+            "title": "Deciphering molecular mechanism underlying self-flocculation of Zymomonas mobilis for robust production",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_24": {
+            "ref_num": 24,
+            "title": "Clustal: A package for performing multiple sequence alignment on a microcomputer",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 29,
+            "title": "The phyre2 web portal for protein modeling, prediction and analysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 31,
+            "title": "Analysis of Pseudomonas aeruginosa diguanylate cyclases and phosphodiesterases reveals a role for",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_39": {
+            "ref_num": 39,
+            "title": "Intracellular accumulation of c-di-gmp and its regulation on self-flocculation of the bacterial cells of Zymomonas mobilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_75": {
+            "ref_num": 75,
+            "title": "The I-TASSER suite: Protein structure and function prediction",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_77": {
+            "ref_num": 77,
+            "title": "Flocculating zymomonas mobilis is a promising host to be engineered for fuel ethanol production from lignocellulosic biomass",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_e77ec66b",
+      "text": "ZMO1055 酶的 A526V 突变常被视为在相关研究中这一广义论点的核心证据。然而，该突变带来的性能提升究竟源于侧链疏水体积增加对活性口袋的精确微调，还是仅仅通过缓解局部骨架应变（backbone strain）实现的非特异性效应？请结合 A526V 在不同底物下的动力学参数（$k_{cat}/K_m$）变化，评估现有证据是否足以排除“局部结构稳定性补偿”这一替代解释，并指出将单一侧链体积变化外推为普遍机制时是否存在过度解读的风险。",
+      "overall_score": 0.8052,
+      "target_dimensions": [
+        "claim"
+      ],
+      "expected_answer_elements": [
+        "claim_2",
+        "claim_1"
+      ],
+      "iteration": 2,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 10/10 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4813,
+          "passed": false,
+          "details": "引用对齐评估: 2/5 通过 (cite_edges=8, papers=7)"
+        },
+        "evidence_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "details": "证据对齐评估 (LLM): 7/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.21,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 1/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "original_text": "In what way does the specific claim about the A526V substitution refine the broader claim about non-catalytic aliphatic side chains affecting ZMO1055 performance?",
+        "rewrite_count": 1,
+        "feedback_applied": true
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 6,
+        "edge_count": 8,
+        "citation_edge_count": 8,
+        "cited_paper_count": 7,
+        "dimensions_present": [
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "The aliphatic site chains that differ by only one or two methyl groups and not directly located in the catalytic site can have a profound effect on the performance of the GGDEF-EAL diguanylate cyclase/phosphodiesterase ZMO1055.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The A526V substitution... downregulates the apparent catalytic activity of the PAS-GGDEF-EAL ZMO1055 phosphodiesterase compared to parental Z. mobilis ZM4 and equally in homologous protein domains independently of the genetic background.",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "With the GGDEF-EAL domain proteins MorA (PA4601) and PA0575 of Pseudomonas aeruginosa as reference sequence, we analyzed the conservation of the amino acid sequences in the EAL domains in ZM4 using Phyre2 analysis.",
+            "confidence": 0.0,
+            "citations": [
+              "2015",
+              "Kelley et al."
+            ]
+          },
+          "mechanism_1": {
+            "dimension": "mechanism",
+            "text": "The size of the side chain of the 526th amino acid significantly affects the apparent PDE activity most likely by steric hindrance with access of cyclic di-GMP to the active site impaired.",
+            "confidence": 0.0,
+            "citations": [
+              "2022",
+              "Cao et al."
+            ]
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "A536 is highly conserved among the ZMO1055 based subclass of GGDEF-EAL domain proteins present in over 70.5% of the sequences, while valine at this position was present at a frequency of 0.14%.",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "Overexpression of ZMO1055 ZM4 containing either the A526S, the A526T and the A526G substitution showed equal low level Calcofluor white binding throughout the colony indicating still effective apparent PDE activity.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_1",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.95
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.7
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.87
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.75
+          },
+          {
+            "source": "evidence_3",
+            "target": "mechanism_1",
+            "relation_type": "supports",
+            "confidence": 0.82
+          },
+          {
+            "source": "mechanism_1",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.89
+          },
+          {
+            "source": "mechanism_1",
+            "target": "claim_2",
+            "relation_type": "explains",
+            "confidence": 0.84
+          },
+          {
+            "source": "claim_2",
+            "target": "claim_1",
+            "relation_type": "refines",
+            "confidence": 0.78
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Li et al. (2023a)",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Li et al. (2023a)",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "multiple sequence alignment",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Phyre2 structural modeling",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "MorA (PA4601) and PA0575 as reference sequence templates",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_39",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "regulation on self-flocculation of Zymomonas mobilis",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_75",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "structural modeling",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_77",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "flocculating zymomonas mobilis",
+            "confidence": 0.65
+          }
+        ],
+        "cited_papers": {
+          "ref_10": {
+            "ref_num": 10,
+            "title": "Deciphering molecular mechanism underlying self-flocculation of Zymomonas mobilis for robust production",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_24": {
+            "ref_num": 24,
+            "title": "Clustal: A package for performing multiple sequence alignment on a microcomputer",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 29,
+            "title": "The phyre2 web portal for protein modeling, prediction and analysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 31,
+            "title": "Analysis of Pseudomonas aeruginosa diguanylate cyclases and phosphodiesterases reveals a role for",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_39": {
+            "ref_num": 39,
+            "title": "Intracellular accumulation of c-di-gmp and its regulation on self-flocculation of the bacterial cells of Zymomonas mobilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_75": {
+            "ref_num": 75,
+            "title": "The I-TASSER suite: Protein structure and function prediction",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_77": {
+            "ref_num": 77,
+            "title": "Flocculating zymomonas mobilis is a promising host to be engineered for fuel ethanol production from lignocellulosic biomass",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_22ed3b03",
+      "text": "How can the rarity of valine and the high conservation of alanine at the homologous position be integrated with the substitution phenotypes to argue that residue 526 modulates substrate access rather than directly forming the catalytic site?",
+      "overall_score": 0.8052,
+      "target_dimensions": [
+        "evidence",
+        "mechanism",
+        "claim"
+      ],
+      "expected_answer_elements": [
+        "evidence_1",
+        "evidence_3",
+        "mechanism_1",
+        "claim_1"
+      ],
+      "iteration": 2,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 10/10 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4813,
+          "passed": false,
+          "details": "引用对齐评估: 2/5 通过 (cite_edges=8, papers=7)"
+        },
+        "evidence_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "details": "证据对齐评估 (LLM): 7/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.21,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 1/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 6,
+        "edge_count": 8,
+        "citation_edge_count": 8,
+        "cited_paper_count": 7,
+        "dimensions_present": [
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "The aliphatic site chains that differ by only one or two methyl groups and not directly located in the catalytic site can have a profound effect on the performance of the GGDEF-EAL diguanylate cyclase/phosphodiesterase ZMO1055.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The A526V substitution... downregulates the apparent catalytic activity of the PAS-GGDEF-EAL ZMO1055 phosphodiesterase compared to parental Z. mobilis ZM4 and equally in homologous protein domains independently of the genetic background.",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "With the GGDEF-EAL domain proteins MorA (PA4601) and PA0575 of Pseudomonas aeruginosa as reference sequence, we analyzed the conservation of the amino acid sequences in the EAL domains in ZM4 using Phyre2 analysis.",
+            "confidence": 0.0,
+            "citations": [
+              "2015",
+              "Kelley et al."
+            ]
+          },
+          "mechanism_1": {
+            "dimension": "mechanism",
+            "text": "The size of the side chain of the 526th amino acid significantly affects the apparent PDE activity most likely by steric hindrance with access of cyclic di-GMP to the active site impaired.",
+            "confidence": 0.0,
+            "citations": [
+              "2022",
+              "Cao et al."
+            ]
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "A536 is highly conserved among the ZMO1055 based subclass of GGDEF-EAL domain proteins present in over 70.5% of the sequences, while valine at this position was present at a frequency of 0.14%.",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "Overexpression of ZMO1055 ZM4 containing either the A526S, the A526T and the A526G substitution showed equal low level Calcofluor white binding throughout the colony indicating still effective apparent PDE activity.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_1",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.95
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.7
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.87
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.75
+          },
+          {
+            "source": "evidence_3",
+            "target": "mechanism_1",
+            "relation_type": "supports",
+            "confidence": 0.82
+          },
+          {
+            "source": "mechanism_1",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.89
+          },
+          {
+            "source": "mechanism_1",
+            "target": "claim_2",
+            "relation_type": "explains",
+            "confidence": 0.84
+          },
+          {
+            "source": "claim_2",
+            "target": "claim_1",
+            "relation_type": "refines",
+            "confidence": 0.78
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Li et al. (2023a)",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Li et al. (2023a)",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "multiple sequence alignment",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Phyre2 structural modeling",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "MorA (PA4601) and PA0575 as reference sequence templates",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_39",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "regulation on self-flocculation of Zymomonas mobilis",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_75",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "structural modeling",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_77",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "flocculating zymomonas mobilis",
+            "confidence": 0.65
+          }
+        ],
+        "cited_papers": {
+          "ref_10": {
+            "ref_num": 10,
+            "title": "Deciphering molecular mechanism underlying self-flocculation of Zymomonas mobilis for robust production",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_24": {
+            "ref_num": 24,
+            "title": "Clustal: A package for performing multiple sequence alignment on a microcomputer",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 29,
+            "title": "The phyre2 web portal for protein modeling, prediction and analysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 31,
+            "title": "Analysis of Pseudomonas aeruginosa diguanylate cyclases and phosphodiesterases reveals a role for",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_39": {
+            "ref_num": 39,
+            "title": "Intracellular accumulation of c-di-gmp and its regulation on self-flocculation of the bacterial cells of Zymomonas mobilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_75": {
+            "ref_num": 75,
+            "title": "The I-TASSER suite: Protein structure and function prediction",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_77": {
+            "ref_num": 77,
+            "title": "Flocculating zymomonas mobilis is a promising host to be engineered for fuel ethanol production from lignocellulosic biomass",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_58f8da81",
+      "text": "If the external literature supporting cellulose-centered control of self-flocculation were weakened or shown to be incomplete, how vulnerable would the paper's inference be that the A526V effect on colony phenotype reflects altered ZMO1055 phosphodiesterase activity rather than a cellulose-independent pathway?",
+      "overall_score": 0.8042,
+      "target_dimensions": [
+        "assumption",
+        "claim",
+        "boundary",
+        "contrast"
+      ],
+      "expected_answer_elements": [
+        "assumption_1",
+        "claim_2",
+        "ref_66",
+        "ref_72"
+      ],
+      "iteration": 3,
+      "sampling_strategy": "dimension_cover",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 10/10 通过"
+        },
+        "citation_alignment": {
+          "score": 0.5167,
+          "passed": false,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=6, papers=5)"
+        },
+        "evidence_alignment": {
+          "score": 0.63,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.51,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 2/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "evidence_1",
+        "sampling_strategy": "dimension_cover",
+        "depth": 2,
+        "node_count": 6,
+        "edge_count": 6,
+        "citation_edge_count": 6,
+        "cited_paper_count": 5,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The A526V substitution... downregulates the apparent catalytic activity of the PAS-GGDEF-EAL ZMO1055 phosphodiesterase compared to parental Z. mobilis ZM4 and equally in homologous protein domains independently of the genetic background.",
+            "confidence": 0.0
+          },
+          "experiment_3": {
+            "dimension": "experiment",
+            "text": "We introduced amino acid substitutions by site directed mutagenesis at the position 526 to investigate their effect on the PDE activity of ZMO1055 ZM4.",
+            "confidence": 0.0
+          },
+          "mechanism_1": {
+            "dimension": "mechanism",
+            "text": "The size of the side chain of the 526th amino acid significantly affects the apparent PDE activity most likely by steric hindrance with access of cyclic di-GMP to the active site impaired.",
+            "confidence": 0.0,
+            "citations": [
+              "2022",
+              "Cao et al."
+            ]
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "A536 is highly conserved among the ZMO1055 based subclass of GGDEF-EAL domain proteins present in over 70.5% of the sequences, while valine at this position was present at a frequency of 0.14%.",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "Overexpression of ZMO1055 ZM4 containing either the A526S, the A526T and the A526G substitution showed equal low level Calcofluor white binding throughout the colony indicating still effective apparent PDE activity.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "In Z. mobilis ZM401, self-flocculation and the colony morphotype is based on solely cellulose biosynthesis.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_3",
+            "target": "evidence_3",
+            "relation_type": "produces",
+            "confidence": 0.94
+          },
+          {
+            "source": "experiment_3",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.66
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.75
+          },
+          {
+            "source": "evidence_3",
+            "target": "mechanism_1",
+            "relation_type": "supports",
+            "confidence": 0.82
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_2",
+            "relation_type": "entails",
+            "confidence": 0.6
+          },
+          {
+            "source": "mechanism_1",
+            "target": "claim_2",
+            "relation_type": "explains",
+            "confidence": 0.84
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Li et al. (2023a)",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Li et al. (2023a)",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_39",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "regulation on self-flocculation of Zymomonas mobilis",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_66",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "c-di-GMP is the specific nucleotide regulator of β-1,4-glucan (cellulose) synthase",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_72",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Contribution of cellulose synthesis... to the self-flocculation",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "mechanism_1",
+            "target_paper": "ref_77",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "flocculating zymomonas mobilis",
+            "confidence": 0.65
+          }
+        ],
+        "cited_papers": {
+          "ref_10": {
+            "ref_num": 10,
+            "title": "Deciphering molecular mechanism underlying self-flocculation of Zymomonas mobilis for robust production",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_39": {
+            "ref_num": 39,
+            "title": "Intracellular accumulation of c-di-gmp and its regulation on self-flocculation of the bacterial cells of Zymomonas mobilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_66": {
+            "ref_num": 66,
+            "title": "Three cdg operons control cellular turnover of cyclic di-gmp in acetobacter xylinum: Genetic organization and occurrence of conserved domains in isoenzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_72": {
+            "ref_num": 72,
+            "title": "Contribution of cellulose synthesis, formation of fibrils and their entanglement to the self-flocculation of Zymomonas mobilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_77": {
+            "ref_num": 77,
+            "title": "Flocculating zymomonas mobilis is a promising host to be engineered for fuel ethanol production from lignocellulosic biomass",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    }
+  ]
+}
