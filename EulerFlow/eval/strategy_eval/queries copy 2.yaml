@@ -1,0 +1,159 @@
+# Strategy evaluation queries for the deep research orchestrator prompt.
+#
+# Categories:
+#   simple_factual     — single lookup, answer is well-established
+#   specific_system    — narrow technical/scientific question tied to one paper or system
+#   multi_dimensional  — question with clearly independent sub-dimensions
+#   overview_deepdive  — broad topic with one area worth drilling into
+#   comparative        — two or more subjects to compare side-by-side
+#   contested          — multiple competing hypotheses / perspectives
+#   ambiguous          — strategy is genuinely debatable; no expected_strategy set
+#
+# expected_strategy:
+#   single_broad | dimension_decomposition | overview_deepdive | perspective_based | null
+
+queries:
+
+  # ── Simple / single-call expected ──────────────────────────────────────────
+  - id: S1
+    category: simple_factual
+    expected_strategy: single_broad
+    question: "When was penicillin first discovered, and by whom?"
+
+  - id: S2
+    category: simple_factual
+    expected_strategy: single_broad
+    question: "What is the mechanism of action of ibuprofen as an anti-inflammatory drug?"
+
+  - id: S3
+    category: specific_system
+    expected_strategy: single_broad
+    question: >
+      In mouse models of intratracheal Streptococcus pneumoniae infection,
+      what is the evidence for complement C3's role in bacterial clearance
+      from the lung, and which immune cell types are most dependent on C3
+      opsonization for phagocytosis?
+
+  - id: S4
+    category: specific_system
+    expected_strategy: single_broad
+    question: >
+      What does the Tn-seq (transposon insertion sequencing) library approach
+      reveal about essential genes in S. pneumoniae during lung infection,
+      and how is the intratracheal delivery of the library carried out?
+
+  # ── Multi-dimensional / dimension decomposition expected ───────────────────
+  - id: M1
+    category: multi_dimensional
+    expected_strategy: dimension_decomposition
+    question: >
+      What are the economic, social, and environmental impacts of a large-scale
+      transition to renewable energy in developed countries?
+
+  - id: M2
+    category: multi_dimensional
+    expected_strategy: dimension_decomposition
+    question: >
+      What are the molecular mechanisms, current clinical applications, and
+      known limitations of CRISPR-Cas9 gene editing?
+
+  - id: M3
+    category: multi_dimensional
+    expected_strategy: dimension_decomposition
+    question: >
+      How does antibiotic resistance develop at the genetic level, how does it
+      spread between bacterial populations, and what clinical and agricultural
+      strategies exist to slow it?
+
+  - id: M4
+    category: multi_dimensional
+    expected_strategy: dimension_decomposition
+    question: >
+      What are the epidemiology, pathophysiology, and current treatment options
+      for type 2 diabetes in low- and middle-income countries?
+
+  # ── Overview + deep-dive expected ──────────────────────────────────────────
+  - id: O1
+    category: overview_deepdive
+    expected_strategy: overview_deepdive
+    question: >
+      What is the current scientific understanding of the gut microbiome's role
+      in regulating the immune system, and which specific microbial taxa or
+      metabolites are most strongly implicated?
+
+  - id: O2
+    category: overview_deepdive
+    expected_strategy: overview_deepdive
+    question: >
+      How do mRNA vaccines work, and what are the most critical technical
+      challenges — particularly around stability and delivery — in expanding
+      their use beyond infectious disease?
+
+  - id: O3
+    category: overview_deepdive
+    expected_strategy: overview_deepdive
+    question: >
+      What is the landscape of large language model alignment research, and
+      what specific technique (RLHF, Constitutional AI, debate, etc.) has shown
+      the most empirical promise so far?
+
+  # ── Perspective / comparative expected ─────────────────────────────────────
+  - id: P1
+    category: comparative
+    expected_strategy: perspective_based
+    question: >
+      Compare the Finnish and South Korean K-12 education systems: their
+      structural approaches, student outcomes, and the underlying pedagogical
+      philosophies that explain their differences.
+
+  - id: P2
+    category: contested
+    expected_strategy: perspective_based
+    question: >
+      What are the leading scientific hypotheses for the Cambrian explosion,
+      and what fossil or genomic evidence supports or challenges each?
+
+  - id: P3
+    category: comparative
+    expected_strategy: perspective_based
+    question: >
+      How do CRISPR-Cas9 and CRISPR-Cas12a compare in editing mechanism,
+      off-target rate, PAM requirements, and practical suitability for
+      different research or therapeutic applications?
+
+  - id: P4
+    category: contested
+    expected_strategy: perspective_based
+    question: >
+      What are the main competing theories about the neurobiological basis
+      of consciousness (Global Workspace Theory, Integrated Information Theory,
+      Higher-Order Theories), and how do they differ empirically?
+
+  # ── Ambiguous / boundary cases ─────────────────────────────────────────────
+  - id: A1
+    category: ambiguous
+    expected_strategy: null
+    question: >
+      What are the most recent advances in CAR-T cell therapy for solid tumors,
+      and why has this approach been harder to translate from hematological
+      malignancies?
+
+  - id: A2
+    category: ambiguous
+    expected_strategy: null
+    question: >
+      What in-vivo methods are currently used to study RNA secondary structure
+      in living cells, and how do their sensitivities and throughputs compare?
+
+  - id: A3
+    category: ambiguous
+    expected_strategy: null
+    question: "What do we currently know about long COVID mechanisms and potential therapeutic targets?"
+
+  - id: A4
+    category: ambiguous
+    expected_strategy: null
+    question: >
+      How is synthetic biology being used to engineer microorganisms for
+      industrial chemical production, and what are the main bottlenecks
+      preventing broader commercial adoption?

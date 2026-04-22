@@ -1,0 +1,366 @@
+# MiroFlow Deep Research — 上下文摘要
+
+## 1. MiroFlow 总体架构速查
+
+```
+┌─────────────────────────────────────────┐
+│           Web / CLI 入口                 │
+├─────────────────────────────────────────┤
+│  IO 流水线: InputProcessor → Agent → OutputProcessor │
+├─────────────────────────────────────────┤
+│  Agent 执行层                            │
+│  IterativeAgentWithToolAndRollback       │
+│  SequentialAgent / Agent Graph           │
+├─────────────────────────────────────────┤
+│  脚手架: Rollback │ PromptManager        │
+│  ComponentRegistry │ SkillSystem         │
+├─────────────────────────────────────────┤
+│  基础设施: LLM Clients │ Tool Manager (MCP) │
+└─────────────────────────────────────────┘
+```
+
+### 核心机制
+
+| 机制 | 说明 |
+|------|------|
+| **Smart Rollback** | 检测格式错误/截断/拒绝/重复调用，回滚并附错误反馈重试 |
+| **上下文三层管理** | ① 主动预检 `ensure_summary_context` ② 被动兜底 `ContextLimitError` ③ 历史压缩 `keep_tool_result` |
+| **AgentContext** | 就是一个 `dict`，在 Agent 之间传递任意键值，无需预定义 schema |
+| **配置传播** | `llm/tools/prompt` 从父 Agent 自动继承到子模块（若子模块未声明） |
+| **消息 ID 注入** | 每条 user 消息前注入随机 ID，防止跨对话 prompt cache 碰撞 |
+
+### Multi-Agent 原理
+
+Sub-Agent 被伪装成 MCP 工具暴露给父 Agent：
+
+```
+父 Agent → 调用 agent-worker::execute_subtask（以为是普通工具）
+              ↓
+         动态实例化子 Agent（无状态共享）
+              ↓
+         子 Agent 独立跑完整迭代循环（有自己的 LLM/工具/history）
+              ↓
+         只返回 summary 字符串给父 Agent
+```
+
+分流逻辑（`iterative_agent_with_rollback.py`）：
+- `server_name` 含 `agent-worker` → sub_agent_calls
+- `server_name` 含 `skills-worker` → skill_calls
+- 其余 → tool_calls
+
+---
+
+## 2. 单 Agent 深度研究（config/agent_deep_research.yaml）
+
+单层结构，工具直挂，无 sub_agents。内循环（搜索综合）直接在 main_agent 里跑。
+
+```yaml
+main_agent:
+  type: IterativeAgentWithToolAndRollback
+  max_turns: 100
+  prompt: config/prompts/prompt_deep_research.yaml
+  tools:
+    - config/tool/tool-serper-search.yaml
+    - config/tool/tool-jina-scrape.yaml
+    - config/tool/tool-reading.yaml
+```
+
+`prompt_deep_research.yaml` 的核心目标：
+- **最大完整性**：收集所有可能的候选答案，不过早下结论
+- **透明度**：保留所有不确定性、冲突信息、中间结果
+- **不纠错**：任务描述中的错误/歧义原样呈现所有解释，不自行修正
+- 输出结构化研究报告（含引用 `[[n]]` + References 章节）
+
+---
+
+## 3. 两层 Multi-Agent 深度研究（config/agent_multi_deep_research.yaml）
+
+```
+main_agent (外循环, max_turns=30)     ← 编排 + 质量评审 + plan 管理
+│  tools: plan-manager
+│  plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+│  sub_agents: agent-worker
+│  prompt: prompt_outer_deep_research.yaml
+│
+└── agent-worker (内循环, max_turns=35)  ← 多轮搜索综合 + 子任务 plan
+       tools: serper + jina + reading + plan-manager
+       plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+       prompt: prompt_worker_deep_research.yaml（专用，见第4节）
+```
+
+主要配置演变：
+
+| 参数 | 初始值 | 当前值 | 原因 |
+|------|--------|--------|------|
+| main_agent `tools` | null | plan-manager | 外循环新增 plan 管理工具 |
+| main_agent `max_turns` | 10 | 30 | 每轮 worker call 额外消耗 2-4 个 plan 操作轮次 |
+| agent-worker `max_turns` | 100 | 35 | 补偿 plan 工具调用开销（子任务 add + update） |
+| 两个 agent `plan_file` | 无 | env var 插值路径 | 动态注入 plan 快照所需（见第6节） |
+
+### Prompt 分工
+
+| 角色 | Prompt 文件 | 职责 |
+|------|------------|------|
+| main_agent | `prompt_outer_deep_research.yaml` | 策略规划、worker 调用、主动覆盖率检查、plan 管理、最终综合 |
+| agent-worker | `prompt_worker_deep_research.yaml` | 执行具体研究子任务、子任务 plan 透明化、输出结构化发现报告 |
+
+---
+
+## 4. prompt_worker_deep_research.yaml 设计说明
+
+### 为什么需要独立的 worker prompt
+
+`prompt_deep_research.yaml` 是为**单 agent** 设计的：它假设 agent 直接面向用户、输出最终答案。把它强行复用为 sub-agent 的 prompt 存在根本性错位：
+
+| 问题 | 原因 |
+|------|------|
+| `"empower the user to judge"` | worker 的下游是 orchestrator，不是用户 |
+| `"User does not intend to set traps"` | subtask 是 main_agent 构造的，不是人类输入 |
+| `task_hint` 组件 | 单 agent 专用，sub-agent 收到的是程序构造的 subtask |
+| `summarize_prompt` 输出格式 | 单 agent 格式面向用户；worker 的输出应服务于 orchestrator 的 gap 分析 |
+
+### 核心设计
+
+**`task_guidance`（重写）**
+- 角色定位：执行 orchestrator 委派的子任务，不负责完整问题的最终回答
+- 搜索策略：先广后深 → 针对性深挖 → 交叉验证重要声明
+- 明确输出受众：报告给 orchestrator 做 gap 分析用，不是给用户的最终答案
+- 强调汇报"找不到什么"：Research Gaps 章节是 orchestrator 判断是否需要补充研究的直接依据
+
+**`system_prompt`**
+- 加入研究专属工具链策略：search → scrape → reading 的递进用法
+- 去掉 file path handling（研究场景不需要）
+- 保留：cross-check、flag conflicts、prefer quoting original source text
+
+**`summarize_prompt`（完全重写）**
+- 输出从"用户最终答案"改为"研究发现报告"（给 orchestrator 消费）
+- 固定输出结构：
+
+```
+## Research Scope       ← 本次子任务的范围和角度
+## Key Findings         ← 按主题组织，每个声明附 [[n]] 引用
+## Conflicting Information  ← 信源矛盾，全部呈现，不做裁决
+## Unverified Claims    ← 未能交叉验证的信息
+## Research Gaps        ← 以原始问题的维度描述（非以自身搜索范围描述）
+## References
+```
+
+- Research Gaps 要求从**原始问题的维度**来描述，而非仅从 worker 自身搜索视角。
+- 明确禁止写 Conclusion：综合判断是 orchestrator 的工作
+
+### Worker 子任务 plan 透明化
+
+Worker 可以在主 agent 为其创建的 plan item 下创建自己的子任务，呈层级结构：
+
+```
+[→] 0. Research X comprehensively           ← 主 agent 管理
+  [✓] 0.0. Search strain persistence         ← worker 创建 + 更新
+  [✓] 0.1. Search hit generalizability       ← worker 创建 + 更新
+  [→] 0.2. Cross-verify conflicting claims   ← worker 创建 + 更新
+[○] 1. Investigate follow-up angle B        ← 主 agent 管理（如需要）
+```
+
+Worker 的 `plan_guidance` 禁止调用 `init_plan`，只操作主 agent 传入的 item ID 下的子任务。
+
+---
+
+## 5. prompt_outer_deep_research.yaml 设计说明
+
+### 核心设计原则：策略由模型自主决定 + 主动覆盖率检查
+
+原版将流程硬编码为固定步骤，存在两个问题：
+- "先广后补"只是众多策略之一，不适用于所有问题
+- 被动读取 worker 的 Research Gaps 章节作为停止判据过于宽松——worker 从"我搜索了什么"的视角写 gaps，倾向于把剩余内容描述为"锐化细节"
+
+新设计改为**预算约束 + 模型自主选策略 + 主动覆盖率检查**：
+
+**`task_guidance` 结构**
+
+1. **预算声明**：最多 `{{ max_worker_calls }}` 次调用，目标是用**尽可能少**的 call 完成覆盖。
+
+2. **开始前先评估问题**，自主选策略：
+   - 单一聚焦问题 → 1 次广覆盖，按需补充
+   - 有独立子维度 → 按维度拆分，每个维度 1 次 call
+   - 概览 + 重点深挖 → 1 次全景，1 次深挖最关键领域
+   - 按视角/时段 → 分别调研
+
+3. **每次 worker call 必须包含**：原始问题 + 本次聚焦范围 + Plan item ID + （补充 call 时）已知背景摘要
+
+4. **每次 call 后的两步评估框架**：
+   - **Step 1（主动检查，主导）**：重读原始问题，枚举关键维度，逐一检查 worker Key Findings 的覆盖情况（充分 / 不足 / 缺失）。这是主 agent 的独立判断，不依赖 worker 自报。
+   - **Step 2（补充信号）**：读 worker 的 Research Gaps 和 Conflicting Information 作为参考。
+
+5. **停止条件**：所有重要维度都有充分覆盖，或预算耗尽 → 最终综合。明确禁止仅因 worker 列出"锐化细节"类 gap 而发起跟进调用。
+
+**`plan_guidance` 组件**
+
+主 agent 使用 `edit_plan` 批量工具管理研究进度，4 步工作流：
+
+1. 第一次 worker call 前：`edit_plan(init)` 初始化 plan
+2. 每次 worker call 前：`edit_plan(update → in_progress)`
+3. 每次 worker call 后：`edit_plan(update → done, notes=关键发现一句话)` + 触发新角度时 `edit_plan(add)`
+4. 查看当前进度：读 system_prompt 末尾自动注入的 `[Current Research Plan]` 区块，无需调用 `get_plan`
+
+**`system_prompt` 更新**
+- "Understanding the worker's output"段：明确说明 worker 各输出章节的用途，以及评估是否需要 follow-up call 时要以原始问题维度主动检查，而非只依赖 worker 自报 gaps
+- 硬限使用 `{{ max_worker_calls }}`，与 `task_guidance` 一致
+
+### max_worker_calls 参数化
+
+`{{ max_worker_calls }}` 是模板变量，通过以下链路传入：
+
+```
+agent_multi_deep_research.yaml
+  input-message-generator:
+    max_worker_calls: 4          ← 在这里配置
+         ↓
+InputMessageGenerator.run_internal()
+  self.cfg.get("max_worker_calls", 4)  ← 读取，同时传入 initial_user_text 和
+                                          system_prompt 两个 render_prompt 调用
+         ↓
+prompt_outer_deep_research.yaml
+  {{ max_worker_calls }}         ← 注入到 task_guidance 和 system_prompt
+```
+
+**注意**：`{{ max_worker_calls }}` 同时出现在 `initial_user_text` 和 `system_prompt` 两个 section，两处 render 调用都需要传入该变量，否则 Jinja2 `StrictUndefined` 报错。
+
+---
+
+## 6. Plan 管理系统
+
+### 整体设计
+
+**Plan 状态作为动态注入的固定内容，工具调用只返回简短确认。**
+
+- Plan 源数据始终存储在 `plan.json` 文件（通过 `PLAN_FILE_PATH` 环境变量指定路径）
+- 每次 LLM 调用前，agent runner 从文件读取最新 plan 状态，追加到 system_prompt 末尾作为 `## Current Research Plan` 区块
+- 所有 plan 工具调用返回极简确认（`"Plan updated."` 等），不在 message_history 中堆积完整 plan 文本
+- `get_plan` 仍返回完整文本，供显式查询
+
+这解决了 v2 中 plan 工具返回值（~200 token/次）随对话轮次不断堆积导致 context 膨胀的问题。
+
+### Agent runner 动态注入（`iterative_agent_with_rollback.py`）
+
+新增模块级辅助函数 `_read_plan_snapshot(plan_file)`：
+- 读取 `plan.json`，以与 MCP server 相同格式渲染层级 plan 文本
+- 文件不存在、plan 为空、读取异常时均返回空字符串（静默降级）
+- `plan_file` 为空字符串时完全跳过，对其他 agent 零侵入
+
+### `edit_plan` 批量工具
+
+`plan_manager_mcp_server.py` 新增 `edit_plan(operations: list[dict])` 工具，支持在单次调用中混合执行：
+
+| op | 参数 | 效果 |
+|----|------|------|
+| `init` | `items: list[str]` | 重置 plan，创建新顶层条目 |
+| `add` | `descriptions`, `parent_id`, `reason` | 添加条目（无 parent_id = 顶层，有 = 子条目） |
+| `update` | `id`, `status`, `notes` | 更新条目状态 |
+| `delete` | `id` | 删除条目 |
+
+返回值示例：`"Plan updated: init(2), update(0→in_progress)."`
+
+### 工具调用开销对比
+
+| 指标 | v2 | v3（当前） |
+|------|----|----|
+| 每轮 worker call 的主 agent plan 操作次数 | 3–5 次 | 1–2 次 |
+| 每次搜索后 worker 的 plan 操作次数 | 2–4 次（含 get_plan） | 1 次（edit_plan 批量） |
+| plan 工具返回内容大小 | ~200 token/次（完整文本） | ~5 token/次（简短确认） |
+| LLM 获取当前 plan 的方式 | 调用 `get_plan` 工具（占一轮） | system_prompt 自动注入（零轮次） |
+
+### Plan 文件存储位置
+
+```
+# 单任务
+logs/single_task_tests/single_task_{id}_{ts}/
+├── task_{id}_attempt_0_retry_0.json   ← 运行记录
+└── plan.json                          ← plan 文件
+
+# Benchmark
+logs/
+├── task_{id}_attempt_0_retry_0.json   ← 运行记录
+└── plan_{id}.json                     ← plan 文件
+```
+
+### Plan 数据结构
+
+```json
+{
+  "items": [
+    {
+      "id": "0",
+      "description": "Research X comprehensively",
+      "status": "done",
+      "notes": "Found evidence for Y and Z"
+    },
+    {
+      "id": "0.0",
+      "description": "Search strain persistence",
+      "status": "done",
+      "notes": "Found 3 relevant papers"
+    },
+    {
+      "id": "1",
+      "description": "Investigate angle A from Research Gaps",
+      "status": "pending",
+      "notes": "Added: Worker found unexpected angle A"
+    }
+  ]
+}
+```
+
+**状态值：** `pending` | `in_progress` | `done` | `cancelled`
+
+---
+
+## 7. 设计决策汇总
+
+| 决策 | 原因 |
+|------|------|
+| main_agent `tools: plan-manager`（非 null） | 外循环需要管理研究进度，plan 可见性对策略决策至关重要 |
+| 新建 `prompt_worker_deep_research.yaml` | 单 agent prompt 与 sub-agent 角色存在根本错位，需要独立文件 |
+| worker `summarize_prompt` 输出 Research Gaps | orchestrator 的 gap 评估需要明确的输入，不能靠推断 |
+| gaps 从问题维度描述（非搜索视角） | 以搜索视角描述的 gaps 会低估缺口，导致主 agent 过早停止 |
+| 主动覆盖率检查（非被动读 worker gaps） | worker 倾向于将剩余内容描述为"细节优化"，被动读取会导致 1 次 call 后停止 |
+| 策略由模型自主决定（非硬编码流程） | 实际问题动态变化，固定流程无法适配所有场景 |
+| 预算 N 为上限而非目标 | 防止模型把预算花完；够用就停 |
+| max_worker_calls 参数化 | 不同场景可在 YAML 灵活调整，无需修改 prompt |
+| plan 状态动态注入 system_prompt | 避免 get_plan 工具调用占用轮次，同时消除 message_history 中 plan 文本的重复堆积 |
+| edit_plan 批量工具 | 将多次串行 plan 操作合并为单次调用，降低轮次消耗 |
+| worker 子任务 plan 透明化 | 主 agent 可追踪 worker 内部搜索进度，同时主 agent 控制顶层 plan 不被 worker 污染 |
+| max_turns 外30 内35 | 外循环：4次 worker call + plan 操作 + gap 分析 + 综合需约 25 轮；内循环：100 轮搜索缩减至 35（plan 工具开销补偿后） |
+| worker 每次独立实例化（无状态） | MiroFlow 框架设计；每次 call 需携带完整上下文 |
+| summary 作为 worker 返回值 | 压缩信息量，父 Agent 不需要子 Agent 的完整 message_history |
+| eval_utils 识别 `summary` 为有效输出 | 研究配置使用 SummaryGenerator，结果写入 `summary` 而非 `final_boxed_answer`，旧逻辑误判为失败 |
+
+---
+
+## 8. 使用方式
+
+```bash
+# 单 Agent 深度研究
+python scripts/run_single_task.py \
+  --config-path config/agent_deep_research.yaml \
+  --output-dir logs/single_task_tests \
+  --task-question "你的研究问题"
+
+# 两层 Multi-Agent 深度研究
+python scripts/run_single_task.py \
+  --config-path config/agent_multi_deep_research.yaml \
+  --output-dir logs/single_task_tests \
+  --task-question "你的研究问题"
+
+# 网页轨迹展示
+python scripts/trajectory_viewer.py
+```
+
+调整 worker 调用预算：修改 `config/agent_multi_deep_research.yaml` 中的 `input-message-generator.max_worker_calls`。
+
+---
+
+## 9. 可优化方向
+
+- **外循环 LLM 选型**：外循环做策略规划和综合报告，对推理能力要求高，可考虑用更强模型（如 claude-opus）；内循环继续用当前模型
+- **并行 worker**：目前多次 worker 调用是串行的；若子维度互相独立，可改为并行（需框架支持）
+- **keep_tool_result 配置**：内循环搜索会积累大量 token，建议在 `base_custom.yaml` 或 agent-worker 中设置 `keep_tool_result: 10`
+- **max_turns 外循环**：当前 max_turns=30，若调高 max_worker_calls 需同步调整
