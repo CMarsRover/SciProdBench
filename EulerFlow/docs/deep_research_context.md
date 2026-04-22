@@ -349,7 +349,7 @@ python scripts/run_single_task.py \
   --config-path config/agent_multi_deep_research.yaml \
   --output-dir logs/single_task_tests \
   --task-question "你的研究问题"
-
+python scripts/run_single_task.py --config-path config/agent_multi_deep_research.yaml --output-dir logs/single_task_tests --task-question "你的研究问题"
 # 网页轨迹展示
 python scripts/trajectory_viewer.py
 ```

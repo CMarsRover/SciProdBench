@@ -34,7 +34,9 @@ def build_llm_client(
         cfg = OmegaConf.create(cfg)
 
     if "_base_" in cfg:
-        base_config = OmegaConf.load(cfg["_base_"])
+        import os
+        base_path = os.environ.get("ACTIVE_LLM_CONFIG") or cfg["_base_"]
+        base_config = OmegaConf.load(base_path)
         cfg = OmegaConf.merge(base_config, cfg)
 
     provider_class = cfg.provider_class

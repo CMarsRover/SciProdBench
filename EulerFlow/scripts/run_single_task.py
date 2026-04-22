@@ -16,6 +16,9 @@ import sys
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 
+# Use EulerFlow's local miroflow over the editable install
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 CST = timezone(timedelta(hours=8))
 
 import dotenv
@@ -75,6 +78,9 @@ def test_single_task(cfg: DictConfig, task: Task):
     print("\nInitializing agent...")
     agent = build_agent_from_config(cfg=cfg)
     print(f"Agent initialized: {agent.__class__.__name__}")
+    llm_client = getattr(agent, "llm_client", None)
+    if llm_client:
+        print(f"Model: {llm_client.model_name}  (provider: {llm_client.__class__.__name__})")
 
     # Run the single task
     print("\nRunning task...")
@@ -135,10 +141,13 @@ def test_single_task(cfg: DictConfig, task: Task):
             print(f"Billing log: {billing_path}")
 
     # Save full report to markdown
+    llm_client = getattr(agent, "llm_client", None)
+    model_info = llm_client.model_name if llm_client else "unknown"
     report_lines = [
         f"# Task Report",
         f"",
         f"**Date:** {datetime.now(CST).strftime('%Y-%m-%d %H:%M:%S')}",
+        f"**Model:** {model_info}",
         f"**Task ID:** {task.task_id}",
         f"**Status:** {result.status}",
         f"",
@@ -200,15 +209,24 @@ def main():
         default="logs/single_task_tests",
         help="Output directory for logs",
     )
+    parser.add_argument(
+        "--override",
+        type=str,
+        nargs="+",
+        metavar="KEY=VALUE",
+        help="Hydra config overrides, e.g. --override main_agent.llm._base_=config/llm/base_qwen.yaml",
+    )
 
     args = parser.parse_args()
 
     # Load environment variables
-    dotenv.load_dotenv()
+    dotenv.load_dotenv(dotenv_path=Path(__file__).parent.parent / ".env")
 
     # Load configuration
     print(f"Loading configuration from: {args.config_path}")
-    cfg = load_config(args.config_path, f"output_dir={args.output_dir}")
+    extra_overrides = args.override or []
+    cfg = load_config(args.config_path, f"output_dir={args.output_dir}", *extra_overrides)
+    print(f"[DEBUG] main_agent.llm = {dict(cfg.main_agent.llm)}")
 
     # Determine which task to run
     task = None
