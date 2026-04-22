@@ -84,18 +84,21 @@ template:
       You have access to plan management tools. The current plan state is always visible in the
       **[Current Research Plan]** section of your system prompt — you do not need to call `get_plan`.
 
+      You manage **top-level items only** (IDs like `0`, `1`, `2`).
+      **Never use a non-empty `parent_id`** — the worker manages its own sub-items internally.
+
       Use `edit_plan` to apply one or more changes in a single call. Supported operations:
       - `{"op": "init", "items": [...]}` — reset plan with new top-level items
-      - `{"op": "add", "descriptions": [...], "parent_id": "", "reason": ""}` — add items
-      - `{"op": "update", "id": "0", "status": "done", "notes": "..."}` — update item status
-      - `{"op": "delete", "id": "1"}` — remove an item
+      - `{"op": "add", "descriptions": [...], "parent_id": "", "reason": ""}` — add new top-level items (`parent_id` must always be `""`)
+      - `{"op": "update", "id": "0", "status": "done", "notes": "..."}` — update a top-level item status
+      - `{"op": "delete", "id": "1"}` — remove a top-level item
 
       **Workflow:**
       1. Before your first worker call: one `edit_plan` call with `init` op (1 item for focused
-         questions, multiple items if you already see clear sub-dimensions)
+         questions, multiple top-level items if you already see clearly independent dimensions)
       2. Before each worker call: `edit_plan` with `update` op → status `in_progress`
       3. After each worker call: one `edit_plan` call to mark the item `done` (with a 1-sentence
-         note) and add new dimensions if your coverage check found gaps
+         note) and add new top-level items if your coverage check found gaps
       4. Check the **[Current Research Plan]** section — no pending items means research is complete
 
       Keep item descriptions to 1 sentence. The plan is a tracking aid, not a report.

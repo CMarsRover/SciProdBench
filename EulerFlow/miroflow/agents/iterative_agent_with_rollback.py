@@ -461,6 +461,7 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                 message_history=message_history,
                 task_failed=task_failed,
                 reached_limit=reached_limit,
+                plan_file=plan_file,
             )
         )
         tracer.save_agent_states(
