@@ -254,10 +254,6 @@ class ToolManager:
                 logger.error(
                     f"Error: Cannot connect or get tools from server '{server_name}': {e}"
                 )
-                # Still add server entry, but mark tool list as empty or containing error information
-                one_server_for_prompt["tools"] = [
-                    {"error": f"Failed to fetch tools: {e}"}
-                ]
                 all_servers_for_prompt.append(one_server_for_prompt)
 
         return all_servers_for_prompt

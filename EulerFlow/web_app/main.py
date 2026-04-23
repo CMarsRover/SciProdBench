@@ -32,6 +32,22 @@ async def lifespan(app: FastAPI):
     config.uploads_dir.mkdir(parents=True, exist_ok=True)
     config.logs_dir.mkdir(parents=True, exist_ok=True)
     init_dependencies()
+
+    # Reset tasks stuck in running/pending state from a previous server process
+    from .core.session_manager import SessionManager
+
+    _session_manager = SessionManager(config.sessions_dir)
+    stuck_tasks, _ = _session_manager.list_tasks(page=1, page_size=1000)
+    for task in stuck_tasks:
+        if task.status in ("running", "pending"):
+            _session_manager.update_task(
+                task.id,
+                {
+                    "status": "failed",
+                    "error_message": "Server restarted — task was interrupted",
+                },
+            )
+
     yield
     # Shutdown - cleanup if needed
 

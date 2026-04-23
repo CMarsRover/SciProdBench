@@ -6,6 +6,11 @@ interface UsePollingOptions<T> {
   enabled?: boolean;
   shouldStop?: (data: T) => boolean;
   onUpdate?: (data: T) => void;
+  /**
+   * When this value changes, cached data is cleared and any in-flight
+   * response for the previous key is discarded. Pass selectedTaskId here.
+   */
+  resetKey?: string | null;
 }
 
 export function usePolling<T>({
@@ -14,19 +19,31 @@ export function usePolling<T>({
   enabled = true,
   shouldStop,
   onUpdate,
+  resetKey,
 }: UsePollingOptions<T>) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [isPolling, setIsPolling] = useState(false);
   const timeoutRef = useRef<number | null>(null);
   const mountedRef = useRef(true);
+  // Incremented whenever we want to discard in-flight responses (task switch, etc.)
+  const generationRef = useRef(0);
+
+  // When resetKey changes (task switch / new-chat), clear stale data and
+  // invalidate any in-flight request so it won't overwrite the cleared state.
+  useEffect(() => {
+    generationRef.current += 1;
+    setData(null);
+  }, [resetKey]);
 
   const poll = useCallback(async () => {
     if (!mountedRef.current || !enabled) return;
 
+    const gen = generationRef.current;
+
     try {
       const result = await fetcher();
-      if (!mountedRef.current) return;
+      if (!mountedRef.current || generationRef.current !== gen) return;
 
       setData(result);
       setError(null);
@@ -39,7 +56,7 @@ export function usePolling<T>({
 
       timeoutRef.current = window.setTimeout(poll, interval);
     } catch (err) {
-      if (!mountedRef.current) return;
+      if (!mountedRef.current || generationRef.current !== gen) return;
       setError(err as Error);
       timeoutRef.current = window.setTimeout(poll, interval);
     }

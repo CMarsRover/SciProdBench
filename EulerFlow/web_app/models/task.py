@@ -10,7 +10,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 
-TaskStatus = Literal["pending", "running", "completed", "failed", "cancelled"]
+TaskStatus = Literal["pending", "running", "completed", "failed", "cancelled", "paused"]
 
 
 class FileInfo(BaseModel):
@@ -105,3 +105,19 @@ class ConfigListResponse(BaseModel):
 
     configs: list[str]
     default: str
+
+
+class PlanItem(BaseModel):
+    """A single item in the research plan."""
+
+    id: str
+    description: str
+    status: str = "pending"  # pending | in_progress | done | cancelled
+    notes: str | None = None
+    parent_id: str | None = None
+
+
+class PlanResponse(BaseModel):
+    """Response model for research plan."""
+
+    items: list[PlanItem] = Field(default_factory=list)
