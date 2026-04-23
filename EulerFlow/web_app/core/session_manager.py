@@ -7,6 +7,7 @@
 import json
 import os
 import threading
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -42,7 +43,18 @@ class SessionManager:
         with self._lock:
             with open(temp_path, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=2, default=str)
-            os.replace(temp_path, path)
+            # On Windows, os.replace() can fail with PermissionError if the
+            # destination is briefly held by antivirus or a concurrent reader.
+            # Retry with backoff to handle transient locks.
+            for attempt in range(5):
+                try:
+                    os.replace(temp_path, path)
+                    break
+                except PermissionError:
+                    if attempt < 4:
+                        time.sleep(0.05 * (attempt + 1))
+                    else:
+                        raise
 
     def create_task(
         self,

@@ -4,7 +4,9 @@
 
 """Task management endpoints."""
 
+import json
 import uuid
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
@@ -13,6 +15,8 @@ from ...core.task_executor import TaskExecutor
 from ...models.task import (
     FileInfo,
     Message,
+    PlanItem,
+    PlanResponse,
     TaskCreate,
     TaskListResponse,
     TaskResponse,
@@ -125,12 +129,13 @@ async def get_task_status(
 
     if task.status == "running":
         progress = task_executor.get_task_progress(task_id)
-        # Update session with progress
+        # Update session with progress including messages for history persistence
         session_manager.update_task(
             task_id,
             {
                 "current_turn": progress.get("current_turn", 0),
                 "step_count": progress.get("step_count", 0),
+                "messages": progress.get("messages", []),
             },
         )
     else:
@@ -175,3 +180,147 @@ async def delete_task(
     session_manager.delete_task(task_id)
 
     return {"message": "Task deleted", "id": task_id}
+
+
+@router.post("/{task_id}/cancel")
+async def cancel_task(
+    task_id: str,
+    session_manager: SessionManager = Depends(get_session_manager),
+    task_executor: TaskExecutor = Depends(get_task_executor),
+) -> dict[str, str]:
+    """Cancel a running task without deleting its session."""
+    task = session_manager.get_task(task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    if task.status in ("running", "pending"):
+        task_executor.cancel_task(task_id)
+
+    return {"message": "Task cancelled", "id": task_id}
+
+
+@router.post("/{task_id}/pause")
+async def pause_task(
+    task_id: str,
+    session_manager: SessionManager = Depends(get_session_manager),
+    task_executor: TaskExecutor = Depends(get_task_executor),
+) -> dict[str, str]:
+    """Pause a running task, preserving progress."""
+    task = session_manager.get_task(task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    if task.status not in ("running", "pending"):
+        raise HTTPException(status_code=400, detail="Task is not running")
+
+    task_executor.pause_task(task_id)
+    return {"message": "Task paused", "id": task_id}
+
+
+@router.post("/{task_id}/resume")
+async def resume_task(
+    task_id: str,
+    session_manager: SessionManager = Depends(get_session_manager),
+    task_executor: TaskExecutor = Depends(get_task_executor),
+) -> dict[str, str]:
+    """Resume a paused task."""
+    task = session_manager.get_task(task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    if task.status != "paused":
+        raise HTTPException(status_code=400, detail="Task is not paused")
+
+    success = task_executor.resume_task(
+        task_id,
+        task.task_description,
+        task.config_path,
+        task.file_info,
+    )
+    if not success:
+        raise HTTPException(status_code=500, detail="Failed to resume task")
+
+    return {"message": "Task resumed", "id": task_id}
+
+
+@router.get("/{task_id}/plan", response_model=PlanResponse)
+async def get_task_plan(
+    task_id: str,
+    session_manager: SessionManager = Depends(get_session_manager),
+) -> PlanResponse:
+    """Get current research plan for a task."""
+    task = session_manager.get_task(task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    if not task.log_path:
+        return PlanResponse(items=[])
+
+    plan_file = Path(task.log_path) / "plan.json"
+    if not plan_file.exists():
+        return PlanResponse(items=[])
+
+    try:
+        with open(plan_file, encoding="utf-8") as f:
+            data = json.load(f)
+        items = [PlanItem(**item) for item in data.get("items", [])]
+        return PlanResponse(items=items)
+    except Exception:
+        return PlanResponse(items=[])
+
+
+@router.get("/{task_id}/logs")
+async def get_task_logs(
+    task_id: str,
+    session_manager: SessionManager = Depends(get_session_manager),
+    task_executor: TaskExecutor = Depends(get_task_executor),
+) -> dict:
+    """Get structured tracer log for a task (for debug view).
+
+    For running tasks, reads directly from the in-memory tracer so we never
+    race with the atomic .tmp→.json rename on disk.  For completed/other
+    tasks, reads from disk but selects the file that actually has agent_states
+    rather than blindly picking the most-recently-modified one (which could be
+    the empty root-context file).
+    """
+    task = session_manager.get_task(task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    # --- Running task: serve from memory (no file-system races) ---
+    if task.status in ("running", "pending"):
+        data = task_executor.get_task_logs_data(task_id)
+        if data is not None:
+            return data
+        # Tracer not ready yet — fall through to disk
+
+    # --- Disk fallback (completed / paused / failed / tracer not in memory) ---
+    if not task.log_path:
+        raise HTTPException(status_code=404, detail="No log directory for this task")
+
+    log_dir = Path(task.log_path)
+    log_files = sorted(
+        [f for f in log_dir.glob("task_*.json") if not f.name.endswith(".tmp")],
+        key=lambda f: f.stat().st_mtime,
+        reverse=True,
+    )
+    if not log_files:
+        raise HTTPException(status_code=404, detail="Log file not found")
+
+    # Prefer the file that contains agent_states (the real task entry, not root)
+    chosen = log_files[0]
+    for lf in log_files:
+        try:
+            with open(lf, encoding="utf-8") as f:
+                data = json.load(f)
+            if data.get("agent_states"):
+                chosen = lf
+                break
+        except Exception:
+            continue
+
+    try:
+        with open(chosen, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to read log: {exc}") from exc
