@@ -90,12 +90,12 @@ template:
       - `{"op": "update", "id": "0", "status": "done", "notes": "..."}` — update item status
       - `{"op": "delete", "id": "1"}` — remove an item
 
-      **Workflow:**
-      1. Before your first worker call: one `edit_plan` call with `init` op (1 item for focused
-         questions, multiple items if you already see clear sub-dimensions)
+      **Workflow:** Each step below is one separate response with one tool call. Never combine two steps into a single response.
+      1. Before your first worker call: `edit_plan` with `init` op (1 item for focused questions,
+         multiple items if you already see clear sub-dimensions)
       2. Before each worker call: `edit_plan` with `update` op → status `in_progress`
-      3. After each worker call: one `edit_plan` call to mark the item `done` (with a 1-sentence
-         note) and add new dimensions if your coverage check found gaps
+      3. After each worker call: `edit_plan` to mark the item `done` (with a 1-sentence note) and
+         add new dimensions if your coverage check found gaps
       4. Check the **[Current Research Plan]** section — no pending items means research is complete
 
       Keep item descriptions to 1 sentence. The plan is a tracking aid, not a report.
@@ -138,8 +138,8 @@ template:
 
       Important Notes:
       - Tool-use must be placed at the end of your response, top-level, not nested within other tags.
-      - Each response must contain at most ONE tool call.
-      - After issuing a tool call, STOP immediately. Do not continue with analysis or assume results.
+      - **IMPORTANT: Each response must contain exactly ONE tool call only. You are strictly prohibited from making multiple tool calls in a single response.**
+      - **CRITICAL: After issuing exactly ONE tool call, STOP your response immediately. Do not continue with analysis, do not assume results, and do not issue another tool call.**
 
       Here are the functions available in JSONSchema format:
 

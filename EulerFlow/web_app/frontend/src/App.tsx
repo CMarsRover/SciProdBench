@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { Bot, Send, Plus, Trash2, Loader2, Menu, X, Square, Paperclip, File, ChevronDown, ChevronRight, Brain, Search, Globe, Code, Lightbulb, Wrench, List, CheckCircle, ClipboardList, Bug } from 'lucide-react';
-import { createTask, listTasks, getTask, getTaskStatus, deleteTask, cancelTask, pauseTask, resumeTask, listConfigs, uploadFile, getTaskPlan } from './api/tasks';
+import { Bot, Send, Plus, Trash2, Loader2, Menu, X, Square, Paperclip, File, ChevronDown, ChevronRight, Brain, Search, Globe, Code, Lightbulb, Wrench, List, CheckCircle, ClipboardList, Bug, Share2 } from 'lucide-react';
+import { createTask, listTasks, getTask, getTaskStatus, deleteTask, cancelTask, pauseTask, resumeTask, listConfigs, uploadFile, getTaskPlan, getTaskLogs } from './api/tasks';
+import { generateShareHTML } from './utils/shareExport';
 import { usePolling } from './hooks/usePolling';
-import type { TaskStatusUpdate, UploadResponse, FileInfo, PlanItem, PlanResponse } from './types/task';
+import type { TaskStatusUpdate, UploadResponse, FileInfo, PlanItem, PlanResponse, AgentStateEntry } from './types/task';
 import MarkdownRenderer from './components/common/MarkdownRenderer';
 import PlanPanel from './components/task/PlanPanel';
 import DebugPanel from './components/task/DebugPanel';
@@ -20,6 +21,7 @@ export default function App() {
   // Per-task message cache so switching conversations preserves accumulated history
   const messagesCacheRef = useRef<Map<string, Array<{ role: string; content: string }>>>(new Map());
   const [debugOpen, setDebugOpen] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -113,6 +115,14 @@ export default function App() {
     queryFn: () => getTaskStatus(selectedTaskId!),
     enabled: !!selectedTaskId && isSelectedTaskCompleted,
     staleTime: Infinity, // Don't refetch since completed tasks don't change
+  });
+
+  // Fetch log file for completed tasks — authoritative message source that survives page refresh
+  const { data: logData } = useQuery({
+    queryKey: ['taskLogs', selectedTaskId],
+    queryFn: () => getTaskLogs(selectedTaskId!),
+    enabled: !!selectedTaskId && isSelectedTaskCompleted,
+    staleTime: Infinity,
   });
 
   // Poll plan — starts once task is no longer pending (use live statusUpdate to avoid
@@ -298,6 +308,35 @@ export default function App() {
     setInputValue('');
   };
 
+  const handleShare = async () => {
+    if (!selectedTask) return;
+    setIsSharing(true);
+    try {
+      let logData = null;
+      try { logData = await getTaskLogs(selectedTask.id); } catch { /* logs may be unavailable */ }
+      const html = generateShareHTML({
+        task: selectedTask,
+        messages,
+        currentStatus,
+        planItems,
+        logData,
+      });
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const slug = selectedTask.task_description.slice(0, 40).replace(/[^\w一-鿿]/g, '_');
+      const date = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `miroflow_${slug}_${date}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } finally {
+      setIsSharing(false);
+    }
+  };
+
   const handleDeleteTask = (taskId: string) => {
     if (confirm('Delete this conversation?')) {
       deleteMutation.mutate(taskId);
@@ -324,26 +363,22 @@ export default function App() {
 
   // For running tasks, use statusUpdate; for completed tasks, use selectedTask
   const currentStatus = isSelectedTaskActive ? (statusUpdate || selectedTask) : selectedTask;
-  // Use accumulated messages for running tasks, or merge accumulated + completed status messages
-  // This ensures we don't lose the full history when task transitions from running to completed
+  // Message source priority:
+  //   running  → accumulatedMessages (live polling)
+  //   finished → logData.agent_states (persistent, survives page refresh)
+  //   fallback → accumulatedMessages (same session, log not yet loaded)
+  //   fallback → completedTaskStatus.messages (legacy, may be incomplete)
   const messages = (() => {
     if (isSelectedTaskActive) {
       return accumulatedMessages;
     }
-    // For completed tasks, merge accumulated messages with fetched messages
-    const fetchedMessages = completedTaskStatus?.messages || [];
-    if (accumulatedMessages.length === 0) {
-      return fetchedMessages;
+    if (logData?.agent_states && Object.keys(logData.agent_states).length > 0) {
+      return extractMessagesFromAgentStates(logData.agent_states);
     }
-    if (fetchedMessages.length === 0) {
+    if (accumulatedMessages.length > 0) {
       return accumulatedMessages;
     }
-    // Merge and deduplicate by content
-    const contentSet = new Set(accumulatedMessages.map(m => m.content));
-    const additionalMessages = fetchedMessages.filter(
-      (m: { role: string; content: string }) => !contentSet.has(m.content)
-    );
-    return [...accumulatedMessages, ...additionalMessages];
+    return completedTaskStatus?.messages || [];
   })();
 
   return (
@@ -482,8 +517,8 @@ export default function App() {
               )}
             </div>
           )}
-          {/* Plan panel toggle — only when there's plan data */}
-          {planItems.length > 0 && (
+          {/* Plan panel toggle — visible whenever a task is selected */}
+          {selectedTaskId && (
             <button
               onClick={() => setPlanPanelOpen(o => !o)}
               title={planPanelOpen ? 'Hide plan' : 'Show plan'}
@@ -500,6 +535,17 @@ export default function App() {
               className="p-2 rounded-lg hover:bg-gray-100 transition-colors text-gray-400 hover:text-gray-600"
             >
               <Bug className="w-4 h-4" />
+            </button>
+          )}
+          {/* Share button — export current conversation as static HTML */}
+          {selectedTaskId && (
+            <button
+              onClick={handleShare}
+              disabled={isSharing}
+              title="Export as HTML"
+              className="p-2 rounded-lg hover:bg-gray-100 transition-colors text-gray-400 hover:text-gray-600 disabled:opacity-50"
+            >
+              {isSharing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Share2 className="w-4 h-4" />}
             </button>
           )}
         </header>
@@ -627,8 +673,8 @@ export default function App() {
           )}
           </div>{/* end messages area */}
 
-          {/* Right resize handle + plan panel */}
-          {planItems.length > 0 && planPanelOpen && (
+          {/* Right resize handle + plan panel — always shown when task selected to avoid layout jump */}
+          {selectedTaskId && planPanelOpen && (
             <>
               <ResizeHandle
                 onMouseDown={(e) => {
@@ -792,6 +838,44 @@ function ResizeHandle({ onMouseDown }: { onMouseDown: (e: React.MouseEvent) => v
   );
 }
 
+// Convert a raw agent message content block (string or Claude API array) to the
+// XML-tagged string format that parseMessageContent expects.
+function agentContentToString(content: unknown): string {
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) {
+    return content.map(item => {
+      if (typeof item !== 'object' || item === null) return String(item);
+      const o = item as Record<string, unknown>;
+      if (o.type === 'text') return String(o.text ?? '');
+      if (o.type === 'thinking') return `<think>${o.thinking}</think>`;
+      if (o.type === 'tool_use') {
+        const args = JSON.stringify(o.input ?? {}, null, 2);
+        return `<use_mcp_tool><tool_name>${o.name}</tool_name><arguments>${args}</arguments></use_mcp_tool>`;
+      }
+      if (o.type === 'tool_result') {
+        const c = o.content;
+        return typeof c === 'string' ? c : JSON.stringify(c);
+      }
+      return '';
+    }).filter(Boolean).join('\n');
+  }
+  return String(content);
+}
+
+// Extract a flat message list from agent_states, picking the agent with the most messages.
+// All messages (including tool-result user turns) are kept so the trajectory can render
+// search results exactly as the running state does.
+function extractMessagesFromAgentStates(
+  agentStates: Record<string, AgentStateEntry>
+): Array<{ role: string; content: string }> {
+  let longest: Array<{ role: string; content: unknown }> = [];
+  for (const entry of Object.values(agentStates)) {
+    const history = entry.state?.message_history ?? [];
+    if (history.length > longest.length) longest = history;
+  }
+  return longest.map(m => ({ role: m.role, content: agentContentToString(m.content) }));
+}
+
 // Parse content to extract thinking blocks, tool calls, and regular text
 interface ParsedContent {
   thinking: string | null;
@@ -929,9 +1013,8 @@ function CompletedView({
 
   // Check if there's any content to show in the trajectory
   const hasThinkingContent = messages.some(msg => {
-    if (msg.role === 'user') return false;
+    if (msg.role === 'user') return msg.content.trim().length > 0;
     const parsed = parseMessageContent(msg.content);
-    // Show trajectory if there's any thinking, tool calls, or text content
     return parsed.thinking || parsed.toolCalls.length > 0 || parsed.text;
   });
 
@@ -963,7 +1046,15 @@ function CompletedView({
             <div className="space-y-6 pt-4">
               {/* Render each message with full ThinkingSection and ToolCallDisplay */}
               {messages.map((msg, index) => {
-                if (msg.role === 'user') return null;
+                if (msg.role === 'user') {
+                  const trimmed = msg.content.trim();
+                  if (!trimmed) return null;
+                  return (
+                    <div key={index} className="pl-2 border-l-2 border-gray-100">
+                      <SmartTextContent content={trimmed} />
+                    </div>
+                  );
+                }
                 const parsed = parseMessageContent(msg.content);
                 // Show ALL messages - don't filter out those without thinking/toolCalls
                 // This ensures full trace is visible exactly as during running state

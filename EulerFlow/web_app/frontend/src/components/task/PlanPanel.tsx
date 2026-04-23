@@ -7,8 +7,6 @@ interface PlanPanelProps {
 }
 
 export default function PlanPanel({ items }: PlanPanelProps) {
-  if (items.length === 0) return null;
-
   const topLevel = items.filter((i) => !i.parent_id);
   const byParent = items.reduce<Record<string, PlanItem[]>>((acc, item) => {
     if (item.parent_id) {
@@ -30,35 +28,44 @@ export default function PlanPanel({ items }: PlanPanelProps) {
         <span className="text-sm font-semibold text-gray-700">Research Plan</span>
       </div>
 
-      {/* Progress counters */}
-      <div className="flex items-center gap-1.5 px-4 py-2 border-b border-gray-100">
-        {doneCount > 0 && (
-          <span className="text-xs px-1.5 py-0.5 rounded-full bg-green-100 text-green-700">
-            {doneCount} done
-          </span>
-        )}
-        {runningCount > 0 && (
-          <span className="text-xs px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
-            {runningCount} active
-          </span>
-        )}
-        {pendingCount > 0 && (
-          <span className="text-xs px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500">
-            {pendingCount} pending
-          </span>
-        )}
-      </div>
+      {/* Progress counters — only when there are items */}
+      {items.length > 0 && (
+        <div className="flex items-center gap-1.5 px-4 py-2 border-b border-gray-100">
+          {doneCount > 0 && (
+            <span className="text-xs px-1.5 py-0.5 rounded-full bg-green-100 text-green-700">
+              {doneCount} done
+            </span>
+          )}
+          {runningCount > 0 && (
+            <span className="text-xs px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
+              {runningCount} active
+            </span>
+          )}
+          {pendingCount > 0 && (
+            <span className="text-xs px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500">
+              {pendingCount} pending
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Plan items */}
       <div className="flex-1 overflow-y-auto divide-y divide-gray-50 py-1">
-        {topLevel.map((item) => (
-          <PlanItemRow
-            key={item.id}
-            item={item}
-            children={byParent[item.id] ?? []}
-            grandchildren={byParent}
-          />
-        ))}
+        {items.length === 0 ? (
+          <div className="flex items-center gap-2 px-4 py-4 text-xs text-gray-400">
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            <span>Waiting for plan...</span>
+          </div>
+        ) : (
+          topLevel.map((item) => (
+            <PlanItemRow
+              key={item.id}
+              item={item}
+              children={byParent[item.id] ?? []}
+              grandchildren={byParent}
+            />
+          ))
+        )}
       </div>
     </div>
   );
