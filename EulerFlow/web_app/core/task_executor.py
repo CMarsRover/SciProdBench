@@ -11,7 +11,9 @@ import threading
 import traceback
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
+
+CST = timezone(timedelta(hours=8))
 from typing import Any
 
 from ..core.config import AppConfig
@@ -96,11 +98,11 @@ class TaskExecutor:
 
             from config import load_config
             from miroflow.agents import build_agent_from_config
-            from miroflow.logging.task_tracer import get_tracer, set_tracer
+            from miroflow.logging.task_tracer import get_tracer
 
             self.session_manager.update_task(task_id, {"status": "running"})
 
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            timestamp = datetime.now(CST).strftime("%Y%m%d_%H%M%S")
             run_id = str(uuid.uuid4())[:8]
             output_dir = self.config.logs_dir / f"{timestamp}_{run_id}"
             output_dir.mkdir(parents=True, exist_ok=True)
@@ -121,7 +123,6 @@ class TaskExecutor:
                 },
             )
 
-            set_tracer(cfg.output_dir)
             tracer = get_tracer()
             tracer.set_log_path(cfg.output_dir)
             self._task_tracers[task_id] = tracer
@@ -168,12 +169,52 @@ class TaskExecutor:
                     if isinstance(task_result.model_response, dict)
                     else {}
                 )
+                summary_text = model_response.get("summary", "")
+                full_answer = task_result.model_boxed_answer or summary_text or ""
+
+                # Save billing log (only when billing_enabled: true in LLM config)
+                llm_client = getattr(agent, "llm_client", None)
+                if llm_client and getattr(llm_client, "billing_enabled", False):
+                    try:
+                        from miroflow.billing.tracker import format_billing_summary
+                        tool_calls = getattr(agent, "_tool_calls", {})
+                        billing_summary = format_billing_summary(llm_client, tool_calls)
+                        if billing_summary:
+                            billing_path = output_dir / f"billing_{task_id}.txt"
+                            billing_path.write_text(billing_summary, encoding="utf-8")
+                            logger.info("Billing log saved: %s", billing_path)
+                    except Exception:
+                        logger.debug("Failed to save billing log", exc_info=True)
+
+                # Save markdown report
+                try:
+                    model_info = llm_client.model_name if llm_client else "unknown"
+                    report_lines = [
+                        "# Task Report",
+                        "",
+                        f"**Date:** {datetime.now(CST).strftime('%Y-%m-%d %H:%M:%S')}",
+                        f"**Model:** {model_info}",
+                        f"**Task ID:** {task_id}",
+                        f"**Status:** {task_result.status}",
+                        "",
+                        "## Final Answer",
+                        "",
+                        full_answer,
+                    ]
+                    if task_result.error_message:
+                        report_lines += ["", "## Error", "", task_result.error_message]
+                    report_path = output_dir / f"report_{task_id}.md"
+                    report_path.write_text("\n".join(report_lines), encoding="utf-8")
+                    logger.info("Report saved: %s", report_path)
+                except Exception:
+                    logger.debug("Failed to save report", exc_info=True)
+
                 self.session_manager.update_task(
                     task_id,
                     {
                         "status": "completed",
-                        "final_answer": task_result.model_boxed_answer or "",
-                        "summary": model_response.get("summary", ""),
+                        "final_answer": full_answer,
+                        "summary": summary_text,
                         "messages": final_messages,
                     },
                 )

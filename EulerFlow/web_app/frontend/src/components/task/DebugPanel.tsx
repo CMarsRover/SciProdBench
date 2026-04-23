@@ -272,7 +272,9 @@ export default function DebugPanel({ taskId, isRunning, onClose }: DebugPanelPro
               {visibleLogs.length === 0 && !loading && (
                 <div className="flex flex-col items-center justify-center h-32 text-gray-400 text-sm gap-2">
                   <Info className="w-5 h-5" />
-                  No log entries yet
+                  {stepLogs.length === 0
+                    ? 'No log entries yet'
+                    : 'All entries hidden by filter — click chips above to show'}
                 </div>
               )}
               {visibleLogs.map(log => (
