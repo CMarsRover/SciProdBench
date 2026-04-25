@@ -33,6 +33,7 @@ export interface TaskCreate {
 export interface Message {
   role: string;
   content: string;
+  agent_name?: string;
 }
 
 export interface TaskStatusUpdate {

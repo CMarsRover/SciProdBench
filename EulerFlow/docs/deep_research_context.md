@@ -194,12 +194,26 @@ Worker 的 `plan_guidance` 禁止调用 `init_plan`，只操作主 agent 传入�
 
 **`plan_guidance` 组件**
 
-主 agent 使用 `edit_plan` 批量工具管理研究进度，4 步工作流：
+主 agent 使用 `edit_plan` 批量工具管理研究进度，**2 步工作流**（每次 worker call）：
 
-1. 第一次 worker call 前：`edit_plan(init)` 初始化 plan
-2. 每次 worker call 前：`edit_plan(update → in_progress)`
-3. 每次 worker call 后：`edit_plan(update → done, notes=关键发现一句话)` + 触发新角度时 `edit_plan(add)`
-4. 查看当前进度：读 system_prompt 末尾自动注入的 `[Current Research Plan]` 区块，无需调用 `get_plan`
+| Response | 动作 | 约束 |
+|----------|------|------|
+| Response 1 | `edit_plan(init + update→in_progress)` | → STOP |
+| Response 2 | 调用 worker | → STOP，必须等到实际 findings 返回 |
+| Response 3 | **评估文本（Part A）+ `edit_plan` 工具调用（Part B，强制）** | → STOP，Part B 不可省略 |
+| Response 4 | 若需继续：调 worker（同 Response 2）；若研究完成：一句话无工具调用 → SummaryGenerator | → STOP |
+
+> **关键设计约束**：Response 3 必须以 `edit_plan` 工具调用结尾（Part B 强制执行）。  
+> 原因：`IterativeAgentWithToolAndRollback` 检测到"无工具调用响应"即退出迭代循环、触发 SummaryGenerator。  
+> 若 Response 3 只有评估文本而无工具调用，框架会立即结束外循环，主 agent 的文字结论被完全忽视。
+
+Response 3 Part A 包含显式的 DECISION 行，以及对 worker 被强制截断的处理：
+- 若 worker 的 Research Gaps 中注明被截断（"max turns"/"cut short" 等），视为 partial delivery，DECISION 必须是"more research"（除非预算耗尽）。
+
+Part B（`edit_plan` 工具调用）：
+- 固定操作：将当前 item 标为 `done`，附 1 句关键发现
+- "more research"时：同时将下一个 item 设为 `in_progress`，如有新缺口则 `add`
+- "sufficient coverage"时：只标 `done`，无其他操作
 
 **`system_prompt` 更新**
 - "Understanding the worker's output"段：明确说明 worker 各输出章节的用途，以及评估是否需要 follow-up call 时要以原始问题维度主动检查，而非只依赖 worker 自报 gaps
@@ -333,9 +347,87 @@ logs/
 | summary 作为 worker 返回值 | 压缩信息量，父 Agent 不需要子 Agent 的完整 message_history |
 | eval_utils 识别 `summary` 为有效输出 | 研究配置使用 SummaryGenerator，结果写入 `summary` 而非 `final_boxed_answer`，旧逻辑误判为失败 |
 
+| Response 3 合并评估 + edit_plan（不可拆分） | `IterativeAgentWithToolAndRollback` 在无工具调用时立即退出循环触发 SummaryGenerator，导致评估结论被忽视；强制 Part B 使循环保持运行 |
+| worker 超时视为 partial delivery（非完成信号） | worker 被截断后其 Research Gaps 记录的缺口是直接 follow-up 目标，不能误判为"已完成，进入综合" |
+
 ---
 
-## 8. 使用方式
+## 8. 框架层 Bug 诊断与修复（Response 3 无工具调用导致循环提前终止）
+
+### 问题现象
+
+当 worker 超过 max_turns=35 被强制截断后，主 agent 收到 worker 的 findings report，做完覆盖评估（Response 3），正确输出"需要 follow-up 研究，精确目标为 X"——然后 SummaryGenerator 直接触发，输出最终综合报告，follow-up 从未执行。
+
+### 根因（框架层，非模型层）
+
+日志分析（`task_task_a0155eeb4716_attempt_1_retry_0.json`）：
+
+```
+seq 428  主 agent LLM Response：评估文本，无工具调用，结论"需要 follow-up"
+seq 430  框架立即触发 SequentialAgent → SummaryGenerator
+seq 438  SummaryGenerator 输出最终综合报告
+```
+
+`IterativeAgentWithToolAndRollback` 的终止条件是：**LLM 响应中无工具调用**。框架不读取响应文本，只检测工具调用是否存在。Response 3 是纯文本响应 → 框架认为 agent 已完成 → 退出循环 → SummaryGenerator 强制触发。
+
+模型的文字结论（"需要 follow-up"）对框架完全透明，无法阻止循环终止。
+
+### 修复（`prompt_outer_deep_research.yaml`）
+
+将旧 Response 3（纯文本评估）+ Response 4（edit_plan 工具调用）合并为新 Response 3：
+
+**改动前**：
+- Response 3 = 评估文本，**无工具调用** → 框架退出循环
+- Response 4 = edit_plan（模型从未有机会执行到这步）
+- 每次 worker call = 3 个 response
+
+**改动后**：
+- Response 3 = 评估文本（Part A）+ **edit_plan 工具调用**（Part B，强制，不可省略）
+- Response 4 = 若继续研究则调 worker；若研究完成则一句话无工具调用 → SummaryGenerator 正确触发
+- 每次 worker call = 2 个 response
+
+prompt 中显式注明：
+> "A Response 3 without a tool call will prematurely terminate the loop — do not skip Part B."
+
+### 同步修复：forced early termination 处理
+
+`task_guidance` 新增段落：若 worker Research Gaps 中注明"max turns reached / cut short"等，视为 partial delivery，不能作为停止研究的信号，DECISION 必须为"more research"（除非预算耗尽）。
+
+---
+
+## 9. Worker 超时机制：_cancel_unfinished_plan_items
+
+### 触发链
+
+```
+worker turn_count >= max_turns(35)
+  → reached_limit = True
+  → output_processor: WorkerLastMessageExtractor
+      → _cancel_unfinished_plan_items(plan_file)
+      → 强制调用 summarize_prompt（task_failed=True）
+      → 返回 findings report 给主 agent
+```
+
+### 关键代码（`miroflow/io_processor/summary_generator.py`）
+
+```python
+def _cancel_unfinished_plan_items(plan_file: str) -> None:
+    for item in data.get("items", []):
+        if item.get("status") in ("pending", "in_progress") and item.get("parent_id"):
+            item["status"] = "cancelled"
+```
+
+**关键约束**：只 cancel 有 `parent_id` 的 item（worker 创建的子任务，如 `0.0`, `0.1`）。顶层 item（如 `0`）没有 `parent_id`，**不会被 cancel，保持 `in_progress`**。
+
+### 设计含义
+
+- Worker 超时后，其子任务（`0.x`）被清理为 `cancelled`，plan 状态整洁
+- 顶层 item `0` 仍为 `in_progress`：这是设计行为，框架刻意保留让主 agent 处理（Response 3 Part B 负责将其标为 `done`）
+- Worker 的 summarize_prompt 在 `task_failed=True` 时会在 Research Gaps 中注明"被截断"，主 agent 应据此判断是否需要 follow-up
+
+---
+
+## 10. 使用方式
 
 ```bash
 # 单 Agent 深度研究
@@ -358,7 +450,7 @@ python scripts/trajectory_viewer.py
 
 ---
 
-## 9. 可优化方向
+## 11. 可优化方向
 
 - **外循环 LLM 选型**：外循环做策略规划和综合报告，对推理能力要求高，可考虑用更强模型（如 claude-opus）；内循环继续用当前模型
 - **并行 worker**：目前多次 worker 调用是串行的；若子维度互相独立，可改为并行（需框架支持）

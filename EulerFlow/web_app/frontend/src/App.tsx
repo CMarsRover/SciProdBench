@@ -4,7 +4,7 @@ import { Bot, Send, Plus, Trash2, Loader2, Menu, X, Square, Paperclip, File, Che
 import { createTask, listTasks, getTask, getTaskStatus, deleteTask, cancelTask, pauseTask, resumeTask, listConfigs, uploadFile, getTaskPlan, getTaskLogs } from './api/tasks';
 import { generateShareHTML } from './utils/shareExport';
 import { usePolling } from './hooks/usePolling';
-import type { TaskStatusUpdate, UploadResponse, FileInfo, PlanItem, PlanResponse, AgentStateEntry } from './types/task';
+import type { Message, StepLog, TaskStatusUpdate, UploadResponse, FileInfo, PlanItem, PlanResponse, AgentStateEntry } from './types/task';
 import MarkdownRenderer from './components/common/MarkdownRenderer';
 import PlanPanel from './components/task/PlanPanel';
 import DebugPanel from './components/task/DebugPanel';
@@ -17,9 +17,9 @@ export default function App() {
   const [userScrolledUp, setUserScrolledUp] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<UploadResponse | null>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [accumulatedMessages, setAccumulatedMessages] = useState<Array<{ role: string; content: string }>>([]);
+  const [accumulatedMessages, setAccumulatedMessages] = useState<Message[]>([]);
   // Per-task message cache so switching conversations preserves accumulated history
-  const messagesCacheRef = useRef<Map<string, Array<{ role: string; content: string }>>>(new Map());
+  const messagesCacheRef = useRef<Map<string, Message[]>>(new Map());
   const [debugOpen, setDebugOpen] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -269,7 +269,7 @@ export default function App() {
         // Create a map of existing messages by content hash for deduplication
         const existingContents = new Set(prev.map(m => m.content));
         const newMessages = statusUpdate.messages.filter(
-          (m: { role: string; content: string }) => !existingContents.has(m.content)
+          (m: Message) => !existingContents.has(m.content)
         );
         if (newMessages.length > 0) {
           const updated = [...prev, ...newMessages];
@@ -373,7 +373,7 @@ export default function App() {
       return accumulatedMessages;
     }
     if (logData?.agent_states && Object.keys(logData.agent_states).length > 0) {
-      return extractMessagesFromAgentStates(logData.agent_states);
+      return buildChronologicalMessages(logData.agent_states, logData.step_logs ?? []);
     }
     if (accumulatedMessages.length > 0) {
       return accumulatedMessages;
@@ -586,9 +586,23 @@ export default function App() {
               {/* Running state: Show all messages with thinking expanded */}
               {(currentStatus?.status === 'running' || currentStatus?.status === 'pending') && (
                 <>
-                  {messages.map((msg, index) => (
-                    <MessageBubble key={index} role={msg.role} content={msg.content} isRunning={true} />
-                  ))}
+                  {messages.map((msg, index) => {
+                    if (msg.role === 'system') return null;
+                    const prevAgent = index > 0 ? messages[index - 1].agent_name : null;
+                    const showLabel = msg.agent_name && msg.agent_name !== prevAgent;
+                    const isMain = msg.agent_name === 'main_agent';
+                    return (
+                      <div key={index}>
+                        {showLabel && (
+                          <div className={`flex items-center gap-2 mb-1 px-2 py-1 rounded text-xs font-medium w-fit ${isMain ? 'bg-blue-50 text-blue-600' : 'bg-purple-50 text-purple-600'}`}>
+                            <Bot className="w-3 h-3" />
+                            {msg.agent_name}
+                          </div>
+                        )}
+                        <MessageBubble role={msg.role} content={msg.content} isRunning={true} />
+                      </div>
+                    );
+                  })}
                   <div className="flex items-start gap-4">
                     <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center flex-shrink-0">
                       <Bot className="w-5 h-5 text-white" />
@@ -862,18 +876,73 @@ function agentContentToString(content: unknown): string {
   return String(content);
 }
 
-// Extract a flat message list from agent_states, picking the agent with the most messages.
-// All messages (including tool-result user turns) are kept so the trajectory can render
-// search results exactly as the running state does.
-function extractMessagesFromAgentStates(
-  agentStates: Record<string, AgentStateEntry>
-): Array<{ role: string; content: string }> {
-  let longest: Array<{ role: string; content: unknown }> = [];
-  for (const entry of Object.values(agentStates)) {
-    const history = entry.state?.message_history ?? [];
-    if (history.length > longest.length) longest = history;
+// Build messages in chronological order using step_logs to determine where worker invocations
+// occur relative to main_agent turns.
+function buildChronologicalMessages(
+  agentStates: Record<string, AgentStateEntry>,
+  stepLogs: StepLog[]
+): Message[] {
+  const mainHistory = agentStates['main_agent']?.state?.message_history ?? [];
+  const workerNames = Object.keys(agentStates).filter(k => k !== 'main_agent');
+
+  const toMsg = (m: { role: string; content: unknown }, agentName: string): Message => ({
+    role: m.role,
+    content: agentContentToString(m.content),
+    agent_name: agentName,
+  });
+
+  if (workerNames.length === 0) {
+    return mainHistory.map(m => toMsg(m, 'main_agent'));
   }
-  return longest.map(m => ({ role: m.role, content: agentContentToString(m.content) }));
+
+  // Find first worker span_start seq from step_logs
+  let workerStartSeq: number | null = null;
+  for (const log of stepLogs) {
+    if (log.type !== 'span_start') continue;
+    const path = (log as { path?: string }).path ?? '';
+    if (workerNames.some(wn => path.endsWith(`(${wn}).run`))) {
+      workerStartSeq = log.seq;
+      break;
+    }
+  }
+
+  // All worker messages (one flat list for now — handles single invocation correctly)
+  const workerMsgs: Message[] = workerNames.flatMap(wn =>
+    (agentStates[wn]?.state?.message_history ?? []).map(m => toMsg(m, wn))
+  );
+
+  if (workerStartSeq === null) {
+    // No worker span found in step_logs — fallback: main_agent then workers
+    return [...mainHistory.map(m => toMsg(m, 'main_agent')), ...workerMsgs];
+  }
+
+  // Count completed main_agent LLM calls before the worker invocation
+  const preCount = stepLogs.filter(log => {
+    if (log.type !== 'span_end' || log.seq >= workerStartSeq!) return false;
+    const path = (log as { path?: string }).path ?? '';
+    return (
+      path.includes('main_agent') &&
+      !workerNames.some(wn => path.includes(wn)) &&
+      (path.includes('create_message') || path.includes('Client'))
+    );
+  }).length;
+
+  // Split index in mainHistory:
+  // Layout (system present): [sys(0), user(1), asst(2), user(3), asst(4), ...]
+  //   After N LLM calls: show [0..2N] → splitIdx = 2N+1
+  // Layout (no system): [user(0), asst(1), user(2), asst(3), ...]
+  //   After N LLM calls: show [0..2N-1] → splitIdx = 2N
+  const hasSystem = mainHistory[0]?.role === 'system';
+  const splitIdx = Math.min(
+    hasSystem ? 1 + 2 * preCount : 2 * preCount,
+    mainHistory.length
+  );
+
+  return [
+    ...mainHistory.slice(0, splitIdx).map(m => toMsg(m, 'main_agent')),
+    ...workerMsgs,
+    ...mainHistory.slice(splitIdx).map(m => toMsg(m, 'main_agent')),
+  ];
 }
 
 // Parse content to extract thinking blocks, tool calls, and regular text
@@ -1005,7 +1074,7 @@ function CompletedView({
   finalAnswer,
   summary
 }: {
-  messages: Array<{ role: string; content: string }>;
+  messages: Message[];
   finalAnswer?: string;
   summary?: string;
 }) {
@@ -1028,6 +1097,8 @@ function CompletedView({
   // Get clean content without think tags
   const cleanFinalAnswer = parsedFinalAnswer?.text || '';
   const cleanSummary = parsedSummary?.text || '';
+  // When final_answer falls back to summary_text they're identical — show only one
+  const showFinalAnswer = cleanFinalAnswer && cleanFinalAnswer !== cleanSummary;
 
   return (
     <>
@@ -1046,23 +1117,41 @@ function CompletedView({
             <div className="space-y-6 pt-4">
               {/* Render each message with full ThinkingSection and ToolCallDisplay */}
               {messages.map((msg, index) => {
+                const prevAgent = index > 0 ? messages[index - 1].agent_name : null;
+                const showLabel = msg.agent_name && msg.agent_name !== prevAgent;
+                const isMain = msg.agent_name === 'main_agent';
+
+                if (msg.role === 'system') return null;
+
                 if (msg.role === 'user') {
                   const trimmed = msg.content.trim();
                   if (!trimmed) return null;
                   return (
-                    <div key={index} className="pl-2 border-l-2 border-gray-100">
-                      <SmartTextContent content={trimmed} />
+                    <div key={index}>
+                      {showLabel && (
+                        <div className={`flex items-center gap-2 mb-2 px-2 py-1 rounded text-xs font-medium w-fit ${isMain ? 'bg-blue-50 text-blue-600' : 'bg-purple-50 text-purple-600'}`}>
+                          <Bot className="w-3 h-3" />
+                          {msg.agent_name}
+                        </div>
+                      )}
+                      <div className="pl-2 border-l-2 border-gray-100">
+                        <SmartTextContent content={trimmed} />
+                      </div>
                     </div>
                   );
                 }
                 const parsed = parseMessageContent(msg.content);
-                // Show ALL messages - don't filter out those without thinking/toolCalls
-                // This ensures full trace is visible exactly as during running state
                 const hasAnyContent = parsed.thinking || parsed.toolCalls.length > 0 || parsed.text;
                 if (!hasAnyContent) return null;
 
                 return (
                   <div key={index} className="space-y-3">
+                    {showLabel && (
+                      <div className={`flex items-center gap-2 px-2 py-1 rounded text-xs font-medium w-fit ${isMain ? 'bg-blue-50 text-blue-600' : 'bg-purple-50 text-purple-600'}`}>
+                        <Bot className="w-3 h-3" />
+                        {msg.agent_name}
+                      </div>
+                    )}
                     {/* Thinking section - same style as running state */}
                     {parsed.thinking && (
                       <ThinkingSection content={parsed.thinking} defaultExpanded={false} />
@@ -1103,7 +1192,7 @@ function CompletedView({
       <SummaryHeader />
 
       {/* Final Answer - parsed to remove think tags */}
-      {cleanFinalAnswer && (
+      {showFinalAnswer && (
         <div className="prose prose-sm max-w-none text-gray-800">
           <MarkdownRenderer content={cleanFinalAnswer} />
         </div>

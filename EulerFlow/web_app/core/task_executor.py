@@ -304,7 +304,9 @@ class TaskExecutor:
                         current_turn = max(
                             current_turn, (len(message_history) + 1) // 2
                         )
-                        messages = self._format_messages(message_history)
+                        for msg in self._format_messages(message_history):
+                            msg["agent_name"] = agent_name
+                            messages.append(msg)
 
                     recent_logs = (
                         self._format_recent_logs(step_logs[-30:]) if step_logs else []
