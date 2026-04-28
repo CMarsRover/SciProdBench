@@ -28,6 +28,37 @@ class Dimension(str, Enum):
 # ── 认知节点 ──────────────────────────────────────────────────
 
 @dataclass
+class DatasetRef:
+    """公共数据集引用信息，用于支持定量分析。"""
+    has_public_data: bool = False
+    repository: str = ""               # e.g., "PDB", "GEO", "UniProt", "NCBI"
+    accession_id: str = ""             # e.g., "6C7H, 4Z08" 或 "GSE12345"
+    url_hint: str = ""                 # e.g., "https://www.rcsb.org"
+    computable_type: str = ""          # "structural", "sequence", "expression", "genomic"
+
+    @classmethod
+    def from_raw(cls, raw: dict | None) -> "DatasetRef":
+        if not raw or not isinstance(raw, dict):
+            return cls()
+        return cls(
+            has_public_data=str(raw.get("has_public_data", "")).lower() in ("true", "1", "yes"),
+            repository=str(raw.get("repository") or "").strip(),
+            accession_id=str(raw.get("accession_id") or "").strip(),
+            url_hint=str(raw.get("url_hint") or "").strip(),
+            computable_type=str(raw.get("computable_type") or "").strip(),
+        )
+
+    def is_valid(self) -> bool:
+        return self.has_public_data and bool(self.repository) and bool(self.accession_id)
+
+    def get_accession_list(self) -> list[str]:
+        """将逗号分隔的 accession_id 解析为列表。"""
+        if not self.accession_id:
+            return []
+        return [a.strip() for a in self.accession_id.split(",") if a.strip()]
+
+
+@dataclass
 class EpistemicNode:
     local_id: str
     dimension: Dimension
@@ -39,6 +70,7 @@ class EpistemicNode:
     status: str = "unresolved"
     search_queries: dict[str, str | None] = field(default_factory=dict)
     source_sent_ids: list[str] = field(default_factory=list)
+    dataset_ref: DatasetRef = field(default_factory=DatasetRef)
 
     @classmethod
     def from_raw(cls, raw: dict) -> EpistemicNode:
@@ -54,6 +86,7 @@ class EpistemicNode:
             status=props.get("status", "unresolved"),
             search_queries=props.get("search_queries", {}),
             source_sent_ids=props.get("source_sent_ids", []),
+            dataset_ref=DatasetRef.from_raw(props.get("dataset_ref")),
         )
 
 
