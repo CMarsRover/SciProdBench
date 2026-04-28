@@ -156,13 +156,22 @@ def _fix_unterminated_string_values(json_str):
         return json_str
 
 
+def _fix_double_brace_wrap(json_str: str) -> str:
+    """Fix Gemini's tendency to wrap JSON in {{ }} instead of { }."""
+    stripped = json_str.strip()
+    if stripped.startswith("{{") and stripped.endswith("}}"):
+        return stripped.replace("{{", "{").replace("}}", "}")
+    return json_str
+
+
 def preprocess_json_string(json_str):
     """
     Preprocess JSON string to fix common issues before parsing.
 
     Applies universal fixes that help with LLM-generated JSON:
-    1. Fix unterminated string values (to make JSON structure complete)
-    2. Smart truncation to remove extra content after valid JSON
+    1. Fix double-brace wrapping (Gemini template confusion: {{ }} → { })
+    2. Fix unterminated string values (to make JSON structure complete)
+    3. Smart truncation to remove extra content after valid JSON
 
     Args:
         json_str (str): The raw JSON string to preprocess
@@ -173,10 +182,13 @@ def preprocess_json_string(json_str):
     if not json_str or not isinstance(json_str, str):
         return json_str
 
-    # First fix unterminated string values to make JSON structure complete
-    processed = _fix_unterminated_string_values(json_str)
+    # Fix double-brace wrapping before other operations
+    processed = _fix_double_brace_wrap(json_str)
 
-    # Then apply smart truncation to remove extra content
+    # Fix unterminated string values to make JSON structure complete
+    processed = _fix_unterminated_string_values(processed)
+
+    # Apply smart truncation to remove extra content
     processed = _smart_json_truncate(processed)
 
     return processed

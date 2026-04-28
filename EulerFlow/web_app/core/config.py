@@ -38,7 +38,7 @@ class AppConfig:
     )
 
     # Default configuration
-    default_config: str = "config/agent_web_demo.yaml"
+    default_config: str = "config/agent_multi_deep_research.yaml"
 
     # Task settings
     max_concurrent_tasks: int = 4
@@ -69,7 +69,8 @@ class AppConfig:
         """Load settings from environment variables."""
         self.host = os.getenv("MIROFLOW_HOST", self.host)
         self.port = int(os.getenv("MIROFLOW_PORT", self.port))
-        self.debug = os.getenv("MIROFLOW_DEBUG", "").lower() in ("true", "1", "yes")
+        self.debug = os.getenv(
+            "MIROFLOW_DEBUG", "").lower() in ("true", "1", "yes")
 
 
 # Global config instance
