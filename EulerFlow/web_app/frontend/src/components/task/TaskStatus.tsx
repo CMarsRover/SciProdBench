@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { usePolling } from '../../hooks/usePolling';
-import { getTaskStatus } from '../../api/tasks';
-import type { Task, TaskStatusUpdate, Message } from '../../types/task';
+import { getTaskStatus, getTaskPlan } from '../../api/tasks';
+import type { Task, TaskStatusUpdate, Message, PlanItem } from '../../types/task';
 import LoadingSpinner from '../common/LoadingSpinner';
 import MarkdownRenderer from '../common/MarkdownRenderer';
+import PlanPanel from './PlanPanel';
 import { CheckCircle, XCircle, Clock, Loader2, Ban, ChevronDown, ChevronUp, Wrench, Search, FileText, MessageSquare, Bot, User } from 'lucide-react';
 
 interface TaskStatusProps {
@@ -24,6 +25,17 @@ export default function TaskStatus({ task, onStatusUpdate }: TaskStatusProps) {
       data.status === 'completed' || data.status === 'failed' || data.status === 'cancelled',
     onUpdate: onStatusUpdate,
   });
+
+  // Poll plan separately — also fetch once after completion
+  const isTerminal = task.status === 'completed' || task.status === 'failed' || task.status === 'cancelled';
+  const { data: planData } = usePolling<{ items: PlanItem[] }>({
+    fetcher: () => getTaskPlan(task.id),
+    interval: 2000,
+    enabled: task.status !== 'pending',
+    shouldStop: () => isTerminal,
+  });
+
+  const planItems: PlanItem[] = planData?.items ?? [];
 
   const currentStatus = status || {
     ...task,
@@ -71,6 +83,11 @@ export default function TaskStatus({ task, onStatusUpdate }: TaskStatusProps) {
             </div>
           )}
         </div>
+      )}
+
+      {/* Research Plan */}
+      {planItems.length > 0 && (
+        <PlanPanel items={planItems} />
       )}
 
       {/* LLM Conversation */}

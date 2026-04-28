@@ -11,7 +11,9 @@ import threading
 import traceback
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
+
+CST = timezone(timedelta(hours=8))
 from typing import Any
 
 from ..core.config import AppConfig
@@ -30,6 +32,8 @@ class TaskExecutor:
         self.executor = ThreadPoolExecutor(max_workers=config.max_concurrent_tasks)
         self._running_tasks: dict[str, threading.Thread] = {}
         self._task_tracers: dict[str, Any] = {}
+        # Maps task_id → (event_loop, asyncio.Task) for real cancellation
+        self._task_loops: dict[str, tuple[Any, Any]] = {}
 
     def submit_task(
         self,
@@ -54,8 +58,25 @@ class TaskExecutor:
         config_path: str,
         file_info: FileInfo | None,
     ) -> None:
-        """Synchronous wrapper for async task execution."""
-        asyncio.run(self._run_task(task_id, task_description, config_path, file_info))
+        """Synchronous wrapper: creates a dedicated event loop per task."""
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        try:
+            coro_task = loop.create_task(
+                self._run_task(task_id, task_description, config_path, file_info)
+            )
+            self._task_loops[task_id] = (loop, coro_task)
+            loop.run_until_complete(coro_task)
+        except asyncio.CancelledError:
+            pass  # Expected on stop/pause
+        except Exception as e:
+            logger.error("Task %s failed in sync wrapper: %s", task_id, e)
+        finally:
+            self._task_loops.pop(task_id, None)
+            try:
+                loop.close()
+            except Exception:
+                pass
 
     async def _run_task(
         self,
@@ -65,36 +86,35 @@ class TaskExecutor:
         file_info: FileInfo | None,
     ) -> None:
         """Execute agent task asynchronously."""
-        # Change to project root for relative imports
         os.chdir(self.config.project_root)
 
         tracer = None
 
         try:
-            # Import MiroFlow components (import here to avoid circular imports)
+            # Early-exit if already cancelled before we even start
+            current = self.session_manager.get_task(task_id)
+            if current and current.status in ("cancelled", "paused"):
+                return
+
             from config import load_config
             from miroflow.agents import build_agent_from_config
-            from miroflow.agents.context import AgentContext
-            from miroflow.logging.task_tracer import get_tracer, set_tracer
+            from miroflow.logging.task_tracer import get_tracer
 
-            # Update status to running
             self.session_manager.update_task(task_id, {"status": "running"})
 
-            # Create unique output directory
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            timestamp = datetime.now(CST).strftime("%Y%m%d_%H%M%S")
             run_id = str(uuid.uuid4())[:8]
             output_dir = self.config.logs_dir / f"{timestamp}_{run_id}"
             output_dir.mkdir(parents=True, exist_ok=True)
 
-            # Load configuration
+            os.environ["PLAN_FILE_PATH"] = str(output_dir / "plan.json")
+
             cfg = load_config(config_path, f"output_dir={output_dir}")
 
-            # Get max_turns from config
             max_turns = 30
             if hasattr(cfg, "main_agent") and hasattr(cfg.main_agent, "max_turns"):
                 max_turns = cfg.main_agent.max_turns
 
-            # Update session with log path and max_turns
             self.session_manager.update_task(
                 task_id,
                 {
@@ -103,67 +123,129 @@ class TaskExecutor:
                 },
             )
 
-            # Setup tracer
-            set_tracer(cfg.output_dir)
             tracer = get_tracer()
             tracer.set_log_path(cfg.output_dir)
             self._task_tracers[task_id] = tracer
 
-            # Build agent
             agent = build_agent_from_config(cfg=cfg)
 
-            # Build context
-            ctx_kwargs: dict[str, Any] = {"task_description": task_description}
+            from miroflow.benchmark.task_runner import run_single_task as _run_single_task
+            from miroflow.benchmark.eval_utils import Task as BenchmarkTask
 
-            if file_info:
-                # Pass the absolute file path as task_file_name (string)
-                # This is what InputMessageGenerator expects
-                ctx_kwargs["task_file_name"] = file_info.absolute_file_path
-
-            ctx = AgentContext(**ctx_kwargs)
-
-            # Start tracer
-            tracer.start()
-            tracer.update_task_meta(
-                {
-                    "task_id": task_id,
-                    "task_description": task_description,
-                }
+            task_obj = BenchmarkTask(
+                task_id=task_id,
+                task_question=task_description,
+                ground_truth="",
+                file_path=file_info.absolute_file_path if file_info else None,
+                metadata={},
             )
 
-            # Run agent
-            result = await agent.run(ctx)
-
-            # Get final message history before cleanup
-            final_messages = self._get_all_messages_from_tracer(tracer)
-
-            # Update session with results and full message history
-            self.session_manager.update_task(
-                task_id,
-                {
-                    "status": "completed",
-                    "final_answer": result.get("final_boxed_answer", ""),
-                    "summary": result.get("summary", ""),
-                    "messages": final_messages,
-                },
+            benchmark_cfg = getattr(cfg, "benchmark", None)
+            execution_cfg = getattr(benchmark_cfg, "execution", {}) if benchmark_cfg else {}
+            max_retry = execution_cfg.get("max_retry", 1) if hasattr(execution_cfg, "get") else 1
+            exceed_max_turn_summary = (
+                execution_cfg.get("exceed_max_turn_summary", False)
+                if hasattr(execution_cfg, "get")
+                else False
             )
 
-            tracer.finish(status="completed")
+            task_result = await _run_single_task(
+                cfg=cfg,
+                agent=agent,
+                task=task_obj,
+                pass_at_k=1,
+                max_retry=max_retry,
+                evaluator=None,
+                exceed_max_turn_summary=exceed_max_turn_summary,
+                prompt_manager=agent.prompt_manager if hasattr(agent, "prompt_manager") else None,
+            )
+
+            # Guard: don't overwrite cancelled/paused status set from outside
+            current = self.session_manager.get_task(task_id)
+            if current and current.status not in ("cancelled", "paused"):
+                final_messages = self._get_all_messages_from_tracer(tracer)
+                model_response = (
+                    task_result.model_response
+                    if isinstance(task_result.model_response, dict)
+                    else {}
+                )
+                summary_text = model_response.get("summary", "")
+                full_answer = task_result.model_boxed_answer or summary_text or ""
+
+                # Save billing log (only when billing_enabled: true in LLM config)
+                llm_client = getattr(agent, "llm_client", None)
+                if llm_client and getattr(llm_client, "billing_enabled", False):
+                    try:
+                        from miroflow.billing.tracker import format_billing_summary
+                        tool_calls = getattr(agent, "_tool_calls", {})
+                        billing_summary = format_billing_summary(llm_client, tool_calls)
+                        if billing_summary:
+                            billing_path = output_dir / f"billing_{task_id}.txt"
+                            billing_path.write_text(billing_summary, encoding="utf-8")
+                            logger.info("Billing log saved: %s", billing_path)
+                    except Exception:
+                        logger.debug("Failed to save billing log", exc_info=True)
+
+                # Save markdown report
+                try:
+                    model_info = llm_client.model_name if llm_client else "unknown"
+                    report_lines = [
+                        "# Task Report",
+                        "",
+                        f"**Date:** {datetime.now(CST).strftime('%Y-%m-%d %H:%M:%S')}",
+                        f"**Model:** {model_info}",
+                        f"**Task ID:** {task_id}",
+                        f"**Status:** {task_result.status}",
+                        "",
+                        "## Final Answer",
+                        "",
+                        full_answer,
+                    ]
+                    if task_result.error_message:
+                        report_lines += ["", "## Error", "", task_result.error_message]
+                    report_path = output_dir / f"report_{task_id}.md"
+                    report_path.write_text("\n".join(report_lines), encoding="utf-8")
+                    logger.info("Report saved: %s", report_path)
+                except Exception:
+                    logger.debug("Failed to save report", exc_info=True)
+
+                self.session_manager.update_task(
+                    task_id,
+                    {
+                        "status": "completed",
+                        "final_answer": full_answer,
+                        "summary": summary_text,
+                        "messages": final_messages,
+                    },
+                )
+
+        except asyncio.CancelledError:
+            # Stop or pause was triggered — session already updated by the caller
+            if tracer:
+                try:
+                    tracer.finish(status="cancelled")
+                except Exception:
+                    pass
+            raise  # Re-raise so the event loop knows the task was cancelled
 
         except Exception as e:
-            error_msg = f"{e!s}\n{traceback.format_exc()}"
-            self.session_manager.update_task(
-                task_id,
-                {
-                    "status": "failed",
-                    "error_message": error_msg,
-                },
-            )
+            current = self.session_manager.get_task(task_id)
+            if current and current.status not in ("cancelled", "paused"):
+                error_msg = f"{e!s}\n{traceback.format_exc()}"
+                self.session_manager.update_task(
+                    task_id,
+                    {
+                        "status": "failed",
+                        "error_message": error_msg,
+                    },
+                )
             if tracer:
-                tracer.finish(status="failed", error=str(e))
+                try:
+                    tracer.finish(status="failed", error=str(e))
+                except Exception:
+                    pass
 
         finally:
-            # Cleanup
             if task_id in self._running_tasks:
                 del self._running_tasks[task_id]
             if task_id in self._task_tracers:
@@ -175,6 +257,8 @@ class TaskExecutor:
             with tracer._data_lock:
                 for key, log_file in tracer._active_tasks.items():
                     agent_states = log_file.agent_states
+                    if not agent_states:
+                        continue
                     for agent_name, state in agent_states.items():
                         state_data = (
                             state.state
@@ -204,7 +288,10 @@ class TaskExecutor:
                     agent_states = log_file.agent_states
                     step_logs = log_file.step_logs
 
-                    # Calculate turn count and get message history
+                    # Skip root context entry which has step_logs but no agent_states
+                    if not agent_states:
+                        continue
+
                     current_turn = 0
                     messages = []
                     for agent_name, state in agent_states.items():
@@ -217,10 +304,10 @@ class TaskExecutor:
                         current_turn = max(
                             current_turn, (len(message_history) + 1) // 2
                         )
-                        # Get ALL messages for display (full history)
-                        messages = self._format_messages(message_history)
+                        for msg in self._format_messages(message_history):
+                            msg["agent_name"] = agent_name
+                            messages.append(msg)
 
-                    # Filter and format logs to show tool calls
                     recent_logs = (
                         self._format_recent_logs(step_logs[-30:]) if step_logs else []
                     )
@@ -242,7 +329,6 @@ class TaskExecutor:
         for log in logs:
             log_type = log.get("type", "")
 
-            # Include tool calls and results
             if (
                 "tool" in log_type.lower()
                 or log.get("tool_name")
@@ -261,7 +347,6 @@ class TaskExecutor:
                         ),
                     }
                 )
-            # Include LLM calls
             elif "llm" in log_type.lower() or log.get("model") or log.get("prompt"):
                 formatted.append(
                     {
@@ -277,10 +362,8 @@ class TaskExecutor:
                         ),
                     }
                 )
-            # Include span events (shows execution flow)
             elif log_type in ("span_start", "span_end"):
                 path = log.get("path", "")
-                # Only include interesting spans
                 if any(
                     x in path.lower()
                     for x in ["tool", "search", "read", "llm", "agent", "mcp"]
@@ -292,38 +375,32 @@ class TaskExecutor:
                             "name": path.split("/")[-1] if path else "",
                         }
                     )
-            # Include any log with tool-related or LLM-related fields
             elif any(
                 key in log
                 for key in ["tool_name", "server_name", "tool_call", "model", "prompt"]
             ):
                 formatted.append(log)
 
-        # Return last 15 formatted logs
         return formatted[-15:]
 
     def _format_messages(self, messages: list[dict]) -> list[dict]:
-        """Format message history for display.
-
-        Note: We do NOT truncate message content here to preserve:
-        - Full thinking/reasoning content for proper display
-        - Complete tool results (e.g., search results JSON) for parsing
-        """
+        """Format message history for display."""
         formatted = []
         for msg in messages:
             role = msg.get("role", "unknown")
             content = msg.get("content", "")
 
-            # Handle different content types
             if isinstance(content, list):
-                # Tool results or multi-part content
                 text_parts = []
                 for item in content:
                     if isinstance(item, dict):
                         if item.get("type") == "text":
                             text_parts.append(item.get("text", ""))
+                        elif item.get("type") == "thinking":
+                            thinking_text = item.get("thinking", "")
+                            if thinking_text:
+                                text_parts.append(f"<think>{thinking_text}</think>")
                         elif item.get("type") == "tool_result":
-                            # Don't truncate tool results - need full JSON for parsing
                             tool_content = item.get("content", "")
                             if isinstance(tool_content, str):
                                 text_parts.append(tool_content)
@@ -337,13 +414,7 @@ class TaskExecutor:
             elif not isinstance(content, str):
                 content = str(content)
 
-            # Don't truncate - preserve full content for thinking and tool results
-            formatted.append(
-                {
-                    "role": role,
-                    "content": content,
-                }
-            )
+            formatted.append({"role": role, "content": content})
 
         return formatted
 
@@ -355,9 +426,36 @@ class TaskExecutor:
             return output[:1000] + "... (truncated)"
         return output
 
+    def get_task_logs_data(self, task_id: str) -> dict | None:
+        """Return live tracer data from memory for the debug view.
+
+        Skips the root context entry (no agent_states) and returns the first
+        real task entry.  Returns None if the tracer is not in memory.
+        """
+        tracer = self._task_tracers.get(task_id)
+        if tracer is None:
+            return None
+        try:
+            with tracer._data_lock:
+                # Prefer the entry that has agent_states (the real task entry).
+                # Fall back to the first entry with any step_logs.
+                fallback: dict | None = None
+                for log_file in tracer._active_tasks.values():
+                    if log_file.agent_states:
+                        return log_file.model_dump()
+                    if log_file.step_logs and fallback is None:
+                        fallback = log_file.model_dump()
+                return fallback
+        except Exception:
+            logger.debug("Failed to get in-memory logs for task %s", task_id, exc_info=True)
+        return None
+
     def cancel_task(self, task_id: str) -> bool:
-        """Cancel a running task (best effort - marks as cancelled)."""
-        if task_id in self._running_tasks:
+        """Cancel a running task via asyncio cancellation."""
+        in_loops = task_id in self._task_loops
+        in_threads = task_id in self._running_tasks
+
+        if in_loops or in_threads:
             self.session_manager.update_task(
                 task_id,
                 {
@@ -365,8 +463,51 @@ class TaskExecutor:
                     "error_message": "Task cancelled by user",
                 },
             )
+
+        if in_loops:
+            loop, task = self._task_loops[task_id]
+            loop.call_soon_threadsafe(task.cancel)
             return True
-        return False
+
+        return bool(in_threads)
+
+    def pause_task(self, task_id: str) -> bool:
+        """Pause a running task: save current progress then cancel execution."""
+        if task_id not in self._task_loops:
+            return False
+
+        # Save current progress before cancelling
+        progress = self.get_task_progress(task_id)
+        self.session_manager.update_task(
+            task_id,
+            {
+                "status": "paused",
+                "messages": progress.get("messages", []),
+                "current_turn": progress.get("current_turn", 0),
+                "step_count": progress.get("step_count", 0),
+            },
+        )
+
+        # Send cancellation signal — _run_task will re-raise CancelledError
+        loop, task = self._task_loops[task_id]
+        loop.call_soon_threadsafe(task.cancel)
+        return True
+
+    def resume_task(
+        self,
+        task_id: str,
+        task_description: str,
+        config_path: str,
+        file_info: FileInfo | None = None,
+    ) -> bool:
+        """Resume a paused task by starting a new execution."""
+        session = self.session_manager.get_task(task_id)
+        if not session or session.status != "paused":
+            return False
+
+        self.session_manager.update_task(task_id, {"status": "pending"})
+        self.submit_task(task_id, task_description, config_path, file_info)
+        return True
 
     def is_task_running(self, task_id: str) -> bool:
         """Check if a task is currently running."""

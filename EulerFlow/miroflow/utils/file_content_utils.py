@@ -36,7 +36,10 @@ import pdfminer
 import pdfminer.high_level
 import pptx
 from bs4 import BeautifulSoup
-from markitdown import MarkItDown
+try:
+    from markitdown import MarkItDown
+except ImportError:
+    MarkItDown = None  # type: ignore
 from openai import OpenAI
 from openpyxl.utils import get_column_letter
 
@@ -1110,6 +1113,8 @@ def _zip_converter(
                     else:
                         # Try MarkItDown as fallback
                         try:
+                            if MarkItDown is None:
+                                raise ImportError("MarkItDown not available")
                             md_tool = MarkItDown(enable_plugins=True)
                             file_result = md_tool.convert(file_path)
                         except Exception:
@@ -1324,7 +1329,7 @@ def process_file_content(
             #### markitdown process - ONLY if no specialized converter handled it ####
             if parsing_result is None:
                 try:
-                    if file_extension not in SKIP_MARKITDOWN_EXTENSIONS:
+                    if MarkItDown is not None and file_extension not in SKIP_MARKITDOWN_EXTENSIONS:
                         md = MarkItDown(enable_plugins=True)
                         parsing_result = md.convert(task_file_name)
                         print(

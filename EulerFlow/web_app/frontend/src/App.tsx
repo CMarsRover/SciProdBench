@@ -1,28 +1,82 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { Bot, Send, Plus, Trash2, Loader2, Menu, X, Square, Paperclip, File, ChevronDown, ChevronRight, Brain, Search, Globe, Code, Lightbulb, Wrench, List, CheckCircle } from 'lucide-react';
-import { createTask, listTasks, getTask, getTaskStatus, deleteTask, listConfigs, uploadFile } from './api/tasks';
+import { Bot, Send, Plus, Trash2, Loader2, Menu, X, Square, Paperclip, File, ChevronDown, ChevronRight, Brain, Search, Globe, Code, Lightbulb, Wrench, List, CheckCircle, ClipboardList, Bug, Share2 } from 'lucide-react';
+import { createTask, listTasks, getTask, getTaskStatus, deleteTask, cancelTask, pauseTask, resumeTask, listConfigs, uploadFile, getTaskPlan, getTaskLogs } from './api/tasks';
+import { generateShareHTML } from './utils/shareExport';
 import { usePolling } from './hooks/usePolling';
-import type { TaskStatusUpdate, UploadResponse, FileInfo } from './types/task';
+import type { Message, StepLog, TaskStatusUpdate, UploadResponse, FileInfo, PlanItem, PlanResponse, AgentStateEntry } from './types/task';
 import MarkdownRenderer from './components/common/MarkdownRenderer';
+import PlanPanel from './components/task/PlanPanel';
+import DebugPanel from './components/task/DebugPanel';
 
 export default function App() {
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [inputValue, setInputValue] = useState('');
+  const [configPath, setConfigPath] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [userScrolledUp, setUserScrolledUp] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<UploadResponse | null>(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [accumulatedMessages, setAccumulatedMessages] = useState<Array<{ role: string; content: string }>>([]);
+  const [accumulatedMessages, setAccumulatedMessages] = useState<Message[]>([]);
+  // Per-task message cache so switching conversations preserves accumulated history
+  const messagesCacheRef = useRef<Map<string, Message[]>>(new Map());
+  const [debugOpen, setDebugOpen] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Sidebar widths & panel state
+  const [leftWidth, setLeftWidth] = useState(256);
+  const [rightWidth, setRightWidth] = useState(288);
+  const [planPanelOpen, setPlanPanelOpen] = useState(true);
+
+  // Resize refs — track drag state without re-renders
+  const leftResizing = useRef(false);
+  const leftStartX = useRef(0);
+  const leftStartW = useRef(0);
+  const rightResizing = useRef(false);
+  const rightStartX = useRef(0);
+  const rightStartW = useRef(0);
+
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      if (leftResizing.current) {
+        const delta = e.clientX - leftStartX.current;
+        setLeftWidth(Math.min(480, Math.max(160, leftStartW.current + delta)));
+      }
+      if (rightResizing.current) {
+        const delta = e.clientX - rightStartX.current;
+        // dragging left → panel grows (subtract delta)
+        setRightWidth(Math.min(600, Math.max(200, rightStartW.current - delta)));
+      }
+    };
+    const onUp = () => {
+      leftResizing.current = false;
+      rightResizing.current = false;
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+    return () => {
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    };
+  }, []);
 
   // Fetch configs
   const { data: configData } = useQuery({
     queryKey: ['configs'],
     queryFn: listConfigs,
   });
+
+  // Sync default config once loaded
+  useEffect(() => {
+    if (configData?.default && !configPath) {
+      setConfigPath(configData.default);
+    }
+  }, [configData, configPath]);
 
   // Fetch task list
   const { data: taskList, refetch: refetchTasks } = useQuery({
@@ -38,20 +92,21 @@ export default function App() {
     enabled: !!selectedTaskId,
   });
 
-  // Check if any task is currently running
+  // Check if any task is currently running (paused tasks don't block new chats)
   const runningTask = taskList?.tasks.find(t => t.status === 'running' || t.status === 'pending');
   const isAnyTaskRunning = !!runningTask;
 
-  // Poll for status updates only when selected task is running
+  // Poll for status updates only when selected task is active
   const isSelectedTaskActive = selectedTask?.status === 'pending' || selectedTask?.status === 'running';
-  const isSelectedTaskCompleted = selectedTask?.status === 'completed' || selectedTask?.status === 'failed' || selectedTask?.status === 'cancelled';
+  const isSelectedTaskCompleted = selectedTask?.status === 'completed' || selectedTask?.status === 'failed' || selectedTask?.status === 'cancelled' || selectedTask?.status === 'paused';
 
   const { data: statusUpdate } = usePolling<TaskStatusUpdate>({
     fetcher: () => getTaskStatus(selectedTaskId!),
     interval: 1500,
     enabled: !!selectedTaskId && isSelectedTaskActive,
     shouldStop: (data) =>
-      data.status === 'completed' || data.status === 'failed' || data.status === 'cancelled',
+      data.status === 'completed' || data.status === 'failed' || data.status === 'cancelled' || data.status === 'paused',
+    resetKey: selectedTaskId,
   });
 
   // Fetch status once for completed tasks to get messages history
@@ -61,6 +116,26 @@ export default function App() {
     enabled: !!selectedTaskId && isSelectedTaskCompleted,
     staleTime: Infinity, // Don't refetch since completed tasks don't change
   });
+
+  // Fetch log file for completed tasks — authoritative message source that survives page refresh
+  const { data: logData } = useQuery({
+    queryKey: ['taskLogs', selectedTaskId],
+    queryFn: () => getTaskLogs(selectedTaskId!),
+    enabled: !!selectedTaskId && isSelectedTaskCompleted,
+    staleTime: Infinity,
+  });
+
+  // Poll plan — starts once task is no longer pending (use live statusUpdate to avoid
+  // waiting for selectedTask to be refetched), stops when terminal.
+  const effectivePlanStatus = statusUpdate?.status ?? selectedTask?.status;
+  const { data: planData } = usePolling<PlanResponse>({
+    fetcher: () => getTaskPlan(selectedTaskId!),
+    interval: 2000,
+    enabled: !!selectedTaskId && !!effectivePlanStatus && effectivePlanStatus !== 'pending',
+    shouldStop: () => isSelectedTaskCompleted,
+    resetKey: selectedTaskId,
+  });
+  const planItems: PlanItem[] = planData?.items ?? [];
 
   // Create task mutation
   const createMutation = useMutation({
@@ -111,10 +186,33 @@ export default function App() {
     },
   });
 
-  // Cancel/Stop task mutation
+  // Cancel/Stop task mutation — uses cancel endpoint (keeps session, just marks cancelled)
   const cancelMutation = useMutation({
-    mutationFn: deleteTask,
+    mutationFn: cancelTask,
     onSuccess: () => {
+      refetchTasks();
+      refetchSelectedTask();
+    },
+  });
+
+  // Pause task mutation
+  const pauseMutation = useMutation({
+    mutationFn: pauseTask,
+    onSuccess: () => {
+      refetchTasks();
+      refetchSelectedTask();
+    },
+  });
+
+  // Resume task mutation
+  const resumeMutation = useMutation({
+    mutationFn: resumeTask,
+    onSuccess: () => {
+      // Clear cached messages for this task since it's starting a fresh run
+      if (selectedTaskId) {
+        messagesCacheRef.current.delete(selectedTaskId);
+      }
+      setAccumulatedMessages([]);
       refetchTasks();
       refetchSelectedTask();
     },
@@ -155,10 +253,13 @@ export default function App() {
     }
   }, [statusUpdate?.messages, statusUpdate?.recent_logs, isSelectedTaskActive, userScrolledUp]);
 
-  // Reset scroll state and accumulated messages when switching tasks
+  // Reset scroll state, accumulated messages, and plan panel when switching tasks
   useEffect(() => {
     setUserScrolledUp(false);
-    setAccumulatedMessages([]);
+    setPlanPanelOpen(true);
+    // Restore cached messages for this task instead of resetting to empty
+    const cached = selectedTaskId ? (messagesCacheRef.current.get(selectedTaskId) ?? []) : [];
+    setAccumulatedMessages(cached);
   }, [selectedTaskId]);
 
   // Accumulate messages from status updates - merge new messages into accumulated
@@ -168,19 +269,24 @@ export default function App() {
         // Create a map of existing messages by content hash for deduplication
         const existingContents = new Set(prev.map(m => m.content));
         const newMessages = statusUpdate.messages.filter(
-          (m: { role: string; content: string }) => !existingContents.has(m.content)
+          (m: Message) => !existingContents.has(m.content)
         );
         if (newMessages.length > 0) {
-          return [...prev, ...newMessages];
+          const updated = [...prev, ...newMessages];
+          // Persist to per-task cache so switching back restores full history
+          if (selectedTaskId) {
+            messagesCacheRef.current.set(selectedTaskId, updated);
+          }
+          return updated;
         }
         return prev;
       });
     }
-  }, [statusUpdate?.messages]);
+  }, [statusUpdate?.messages, selectedTaskId]);
 
-  // Refresh when status changes to completed/failed
+  // Refresh when status changes to a terminal state (including paused)
   useEffect(() => {
-    if (statusUpdate?.status === 'completed' || statusUpdate?.status === 'failed' || statusUpdate?.status === 'cancelled') {
+    if (statusUpdate?.status === 'completed' || statusUpdate?.status === 'failed' || statusUpdate?.status === 'cancelled' || statusUpdate?.status === 'paused') {
       refetchTasks();
       refetchSelectedTask();
     }
@@ -192,7 +298,7 @@ export default function App() {
 
     createMutation.mutate({
       task_description: inputValue,
-      config_path: configData?.default || 'config/agent_web_demo.yaml',
+      config_path: configPath || configData?.default || 'config/agent_web_demo.yaml',
       file_id: uploadedFile?.file_id,
     });
   };
@@ -200,6 +306,35 @@ export default function App() {
   const handleNewChat = () => {
     setSelectedTaskId(null);
     setInputValue('');
+  };
+
+  const handleShare = async () => {
+    if (!selectedTask) return;
+    setIsSharing(true);
+    try {
+      let logData = null;
+      try { logData = await getTaskLogs(selectedTask.id); } catch { /* logs may be unavailable */ }
+      const html = generateShareHTML({
+        task: selectedTask,
+        messages,
+        currentStatus,
+        planItems,
+        logData,
+      });
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const slug = selectedTask.task_description.slice(0, 40).replace(/[^\w一-鿿]/g, '_');
+      const date = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `miroflow_${slug}_${date}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } finally {
+      setIsSharing(false);
+    }
   };
 
   const handleDeleteTask = (taskId: string) => {
@@ -214,34 +349,46 @@ export default function App() {
     }
   };
 
+  const handlePauseTask = () => {
+    if (runningTask) {
+      pauseMutation.mutate(runningTask.id);
+    }
+  };
+
+  const handleResumeTask = () => {
+    if (selectedTask?.status === 'paused') {
+      resumeMutation.mutate(selectedTask.id);
+    }
+  };
+
   // For running tasks, use statusUpdate; for completed tasks, use selectedTask
   const currentStatus = isSelectedTaskActive ? (statusUpdate || selectedTask) : selectedTask;
-  // Use accumulated messages for running tasks, or merge accumulated + completed status messages
-  // This ensures we don't lose the full history when task transitions from running to completed
+  // Message source priority:
+  //   running  → accumulatedMessages (live polling)
+  //   finished → logData.agent_states (persistent, survives page refresh)
+  //   fallback → accumulatedMessages (same session, log not yet loaded)
+  //   fallback → completedTaskStatus.messages (legacy, may be incomplete)
   const messages = (() => {
     if (isSelectedTaskActive) {
       return accumulatedMessages;
     }
-    // For completed tasks, merge accumulated messages with fetched messages
-    const fetchedMessages = completedTaskStatus?.messages || [];
-    if (accumulatedMessages.length === 0) {
-      return fetchedMessages;
+    if (logData?.agent_states && Object.keys(logData.agent_states).length > 0) {
+      return buildChronologicalMessages(logData.agent_states, logData.step_logs ?? []);
     }
-    if (fetchedMessages.length === 0) {
+    if (accumulatedMessages.length > 0) {
       return accumulatedMessages;
     }
-    // Merge and deduplicate by content
-    const contentSet = new Set(accumulatedMessages.map(m => m.content));
-    const additionalMessages = fetchedMessages.filter(
-      (m: { role: string; content: string }) => !contentSet.has(m.content)
-    );
-    return [...accumulatedMessages, ...additionalMessages];
+    return completedTaskStatus?.messages || [];
   })();
 
   return (
+    <>
     <div className="flex h-screen bg-gray-50 text-gray-900">
-      {/* Sidebar */}
-      <div className={`${sidebarOpen ? 'w-64' : 'w-0'} flex-shrink-0 bg-white border-r border-gray-200 transition-all duration-300 overflow-hidden`}>
+      {/* Left Sidebar */}
+      <div
+        style={{ width: sidebarOpen ? leftWidth : 0 }}
+        className="flex-shrink-0 bg-white border-r border-gray-200 overflow-hidden"
+      >
         <div className="flex flex-col h-full p-2">
           {/* New Chat Button */}
           <button
@@ -275,6 +422,9 @@ export default function App() {
                 {(task.status === 'running' || task.status === 'pending') && (
                   <Loader2 className="w-3 h-3 animate-spin text-blue-500" />
                 )}
+                {task.status === 'paused' && (
+                  <span className="text-xs text-yellow-500 font-medium">⏸</span>
+                )}
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
@@ -288,7 +438,20 @@ export default function App() {
             ))}
           </div>
         </div>
-      </div>
+      </div>{/* end left sidebar */}
+
+      {/* Left resize handle */}
+      {sidebarOpen && (
+        <ResizeHandle
+          onMouseDown={(e) => {
+            leftResizing.current = true;
+            leftStartX.current = e.clientX;
+            leftStartW.current = leftWidth;
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+          }}
+        />
+      )}
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col">
@@ -313,12 +476,33 @@ export default function App() {
                     <span>Turn {currentStatus.current_turn} • {currentStatus.step_count} steps</span>
                   </div>
                   <button
+                    onClick={handlePauseTask}
+                    disabled={pauseMutation.isPending}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors disabled:opacity-50"
+                  >
+                    <svg className="w-3 h-3 fill-current" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                    <span>Pause</span>
+                  </button>
+                  <button
                     onClick={handleStopTask}
                     disabled={cancelMutation.isPending}
                     className="flex items-center gap-1.5 px-3 py-1.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors disabled:opacity-50"
                   >
                     <Square className="w-3 h-3 fill-current" />
                     <span>Stop</span>
+                  </button>
+                </>
+              )}
+              {currentStatus.status === 'paused' && (
+                <>
+                  <span className="text-yellow-600 font-medium">Paused</span>
+                  <button
+                    onClick={handleResumeTask}
+                    disabled={resumeMutation.isPending}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50"
+                  >
+                    <svg className="w-3 h-3 fill-current" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+                    <span>Resume</span>
                   </button>
                 </>
               )}
@@ -333,15 +517,48 @@ export default function App() {
               )}
             </div>
           )}
+          {/* Plan panel toggle — visible whenever a task is selected */}
+          {selectedTaskId && (
+            <button
+              onClick={() => setPlanPanelOpen(o => !o)}
+              title={planPanelOpen ? 'Hide plan' : 'Show plan'}
+              className="ml-auto p-2 rounded-lg hover:bg-gray-100 transition-colors text-gray-500 hover:text-gray-700"
+            >
+              <ClipboardList className="w-4 h-4" />
+            </button>
+          )}
+          {/* Debug button — only when a task is selected */}
+          {selectedTaskId && (
+            <button
+              onClick={() => setDebugOpen(true)}
+              title="Open debug log"
+              className="p-2 rounded-lg hover:bg-gray-100 transition-colors text-gray-400 hover:text-gray-600"
+            >
+              <Bug className="w-4 h-4" />
+            </button>
+          )}
+          {/* Share button — export current conversation as static HTML */}
+          {selectedTaskId && (
+            <button
+              onClick={handleShare}
+              disabled={isSharing}
+              title="Export as HTML"
+              className="p-2 rounded-lg hover:bg-gray-100 transition-colors text-gray-400 hover:text-gray-600 disabled:opacity-50"
+            >
+              {isSharing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Share2 className="w-4 h-4" />}
+            </button>
+          )}
         </header>
 
-        {/* Messages Area */}
-        <div
-          ref={messagesContainerRef}
-          onScroll={handleScroll}
-          className="flex-1 overflow-y-auto bg-gray-50 scroll-smooth overscroll-contain"
-          style={{ willChange: 'scroll-position' }}
-        >
+        {/* Content Area: messages + plan panel side-by-side */}
+        <div className="flex flex-1 overflow-hidden">
+          {/* Messages Area */}
+          <div
+            ref={messagesContainerRef}
+            onScroll={handleScroll}
+            className="flex-1 overflow-y-auto bg-gray-50 scroll-smooth overscroll-contain"
+            style={{ willChange: 'scroll-position' }}
+          >
           {!selectedTask ? (
             // Welcome Screen
             <div className="h-full flex flex-col items-center justify-center p-8">
@@ -369,9 +586,23 @@ export default function App() {
               {/* Running state: Show all messages with thinking expanded */}
               {(currentStatus?.status === 'running' || currentStatus?.status === 'pending') && (
                 <>
-                  {messages.map((msg, index) => (
-                    <MessageBubble key={index} role={msg.role} content={msg.content} isRunning={true} />
-                  ))}
+                  {messages.map((msg, index) => {
+                    if (msg.role === 'system') return null;
+                    const prevAgent = index > 0 ? messages[index - 1].agent_name : null;
+                    const showLabel = msg.agent_name && msg.agent_name !== prevAgent;
+                    const isMain = msg.agent_name === 'main_agent';
+                    return (
+                      <div key={index}>
+                        {showLabel && (
+                          <div className={`flex items-center gap-2 mb-1 px-2 py-1 rounded text-xs font-medium w-fit ${isMain ? 'bg-blue-50 text-blue-600' : 'bg-purple-50 text-purple-600'}`}>
+                            <Bot className="w-3 h-3" />
+                            {msg.agent_name}
+                          </div>
+                        )}
+                        <MessageBubble role={msg.role} content={msg.content} isRunning={true} />
+                      </div>
+                    );
+                  })}
                   <div className="flex items-start gap-4">
                     <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center flex-shrink-0">
                       <Bot className="w-5 h-5 text-white" />
@@ -417,6 +648,28 @@ export default function App() {
                 </div>
               )}
 
+              {/* Paused — show partial progress */}
+              {currentStatus?.status === 'paused' && (
+                <>
+                  <CompletedView
+                    messages={messages}
+                    finalAnswer={undefined}
+                    summary={undefined}
+                  />
+                  <div className="flex items-start gap-4">
+                    <div className="w-8 h-8 rounded-full bg-yellow-400 flex items-center justify-center flex-shrink-0">
+                      <svg className="w-4 h-4 fill-white" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                    </div>
+                    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex-1">
+                      <p className="text-yellow-700 font-medium">Task paused</p>
+                      <p className="text-yellow-600 text-sm mt-1">
+                        Progress saved. Click <strong>Resume</strong> to start a new run.
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
+
               {/* Cancelled */}
               {currentStatus?.status === 'cancelled' && (
                 <div className="flex items-start gap-4">
@@ -432,11 +685,65 @@ export default function App() {
               <div ref={messagesEndRef} />
             </div>
           )}
-        </div>
+          </div>{/* end messages area */}
+
+          {/* Right resize handle + plan panel — always shown when task selected to avoid layout jump */}
+          {selectedTaskId && planPanelOpen && (
+            <>
+              <ResizeHandle
+                onMouseDown={(e) => {
+                  rightResizing.current = true;
+                  rightStartX.current = e.clientX;
+                  rightStartW.current = rightWidth;
+                  document.body.style.cursor = 'col-resize';
+                  document.body.style.userSelect = 'none';
+                }}
+              />
+              <div
+                style={{ width: rightWidth }}
+                className="flex-shrink-0 bg-white overflow-y-auto flex flex-col"
+              >
+                {/* Close button row */}
+                <div className="flex items-center justify-end px-2 pt-2 flex-shrink-0">
+                  <button
+                    onClick={() => setPlanPanelOpen(false)}
+                    className="p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
+                    title="Hide plan"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="flex-1 overflow-y-auto">
+                  <PlanPanel items={planItems} />
+                </div>
+              </div>
+            </>
+          )}
+        </div>{/* end content row */}
 
         {/* Input Area */}
         <div className="border-t border-gray-200 p-4 bg-white">
           <form onSubmit={handleSubmit} className="max-w-3xl mx-auto">
+            {/* Config selector */}
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-xs text-gray-400 flex-shrink-0">Agent:</span>
+              <select
+                value={configPath}
+                onChange={(e) => setConfigPath(e.target.value)}
+                disabled={isAnyTaskRunning}
+                className={`text-xs border rounded px-2 py-0.5 flex-1 min-w-0 focus:outline-none focus:border-blue-400 ${
+                  isAnyTaskRunning
+                    ? 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'
+                    : 'bg-white border-gray-200 text-gray-600 hover:border-gray-400'
+                }`}
+              >
+                {configData?.configs.map((cfg) => (
+                  <option key={cfg} value={cfg}>
+                    {cfg.replace('config/', '').replace('.yaml', '')}
+                  </option>
+                ))}
+              </select>
+            </div>
             {/* Attached file display */}
             {uploadedFile && (
               <div className="mb-2 flex items-center gap-2 p-2 bg-gray-50 border border-gray-200 rounded-lg">
@@ -521,7 +828,121 @@ export default function App() {
         </div>
       </div>
     </div>
+    {/* Debug overlay */}
+    {debugOpen && selectedTaskId && (
+      <DebugPanel
+        taskId={selectedTaskId}
+        isRunning={isSelectedTaskActive}
+        onClose={() => setDebugOpen(false)}
+      />
+    )}
+    </>
   );
+}
+
+// Drag handle between resizable panels
+function ResizeHandle({ onMouseDown }: { onMouseDown: (e: React.MouseEvent) => void }) {
+  return (
+    <div
+      className="w-1 flex-shrink-0 cursor-col-resize group relative z-10"
+      onMouseDown={onMouseDown}
+    >
+      <div className="absolute inset-y-0 left-0 w-1 bg-transparent group-hover:bg-blue-400 active:bg-blue-500 transition-colors duration-100" />
+    </div>
+  );
+}
+
+// Convert a raw agent message content block (string or Claude API array) to the
+// XML-tagged string format that parseMessageContent expects.
+function agentContentToString(content: unknown): string {
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) {
+    return content.map(item => {
+      if (typeof item !== 'object' || item === null) return String(item);
+      const o = item as Record<string, unknown>;
+      if (o.type === 'text') return String(o.text ?? '');
+      if (o.type === 'thinking') return `<think>${o.thinking}</think>`;
+      if (o.type === 'tool_use') {
+        const args = JSON.stringify(o.input ?? {}, null, 2);
+        return `<use_mcp_tool><tool_name>${o.name}</tool_name><arguments>${args}</arguments></use_mcp_tool>`;
+      }
+      if (o.type === 'tool_result') {
+        const c = o.content;
+        return typeof c === 'string' ? c : JSON.stringify(c);
+      }
+      return '';
+    }).filter(Boolean).join('\n');
+  }
+  return String(content);
+}
+
+// Build messages in chronological order using step_logs to determine where worker invocations
+// occur relative to main_agent turns.
+function buildChronologicalMessages(
+  agentStates: Record<string, AgentStateEntry>,
+  stepLogs: StepLog[]
+): Message[] {
+  const mainHistory = agentStates['main_agent']?.state?.message_history ?? [];
+  const workerNames = Object.keys(agentStates).filter(k => k !== 'main_agent');
+
+  const toMsg = (m: { role: string; content: unknown }, agentName: string): Message => ({
+    role: m.role,
+    content: agentContentToString(m.content),
+    agent_name: agentName,
+  });
+
+  if (workerNames.length === 0) {
+    return mainHistory.map(m => toMsg(m, 'main_agent'));
+  }
+
+  // Find first worker span_start seq from step_logs
+  let workerStartSeq: number | null = null;
+  for (const log of stepLogs) {
+    if (log.type !== 'span_start') continue;
+    const path = (log as { path?: string }).path ?? '';
+    if (workerNames.some(wn => path.endsWith(`(${wn}).run`))) {
+      workerStartSeq = log.seq;
+      break;
+    }
+  }
+
+  // All worker messages (one flat list for now — handles single invocation correctly)
+  const workerMsgs: Message[] = workerNames.flatMap(wn =>
+    (agentStates[wn]?.state?.message_history ?? []).map(m => toMsg(m, wn))
+  );
+
+  if (workerStartSeq === null) {
+    // No worker span found in step_logs — fallback: main_agent then workers
+    return [...mainHistory.map(m => toMsg(m, 'main_agent')), ...workerMsgs];
+  }
+
+  // Count completed main_agent LLM calls before the worker invocation
+  const preCount = stepLogs.filter(log => {
+    if (log.type !== 'span_end' || log.seq >= workerStartSeq!) return false;
+    const path = (log as { path?: string }).path ?? '';
+    return (
+      path.includes('main_agent') &&
+      !workerNames.some(wn => path.includes(wn)) &&
+      (path.includes('create_message') || path.includes('Client'))
+    );
+  }).length;
+
+  // Split index in mainHistory:
+  // Layout (system present): [sys(0), user(1), asst(2), user(3), asst(4), ...]
+  //   After N LLM calls: show [0..2N] → splitIdx = 2N+1
+  // Layout (no system): [user(0), asst(1), user(2), asst(3), ...]
+  //   After N LLM calls: show [0..2N-1] → splitIdx = 2N
+  const hasSystem = mainHistory[0]?.role === 'system';
+  const splitIdx = Math.min(
+    hasSystem ? 1 + 2 * preCount : 2 * preCount,
+    mainHistory.length
+  );
+
+  return [
+    ...mainHistory.slice(0, splitIdx).map(m => toMsg(m, 'main_agent')),
+    ...workerMsgs,
+    ...mainHistory.slice(splitIdx).map(m => toMsg(m, 'main_agent')),
+  ];
 }
 
 // Parse content to extract thinking blocks, tool calls, and regular text
@@ -653,7 +1074,7 @@ function CompletedView({
   finalAnswer,
   summary
 }: {
-  messages: Array<{ role: string; content: string }>;
+  messages: Message[];
   finalAnswer?: string;
   summary?: string;
 }) {
@@ -661,9 +1082,8 @@ function CompletedView({
 
   // Check if there's any content to show in the trajectory
   const hasThinkingContent = messages.some(msg => {
-    if (msg.role === 'user') return false;
+    if (msg.role === 'user') return msg.content.trim().length > 0;
     const parsed = parseMessageContent(msg.content);
-    // Show trajectory if there's any thinking, tool calls, or text content
     return parsed.thinking || parsed.toolCalls.length > 0 || parsed.text;
   });
 
@@ -677,6 +1097,8 @@ function CompletedView({
   // Get clean content without think tags
   const cleanFinalAnswer = parsedFinalAnswer?.text || '';
   const cleanSummary = parsedSummary?.text || '';
+  // When final_answer falls back to summary_text they're identical — show only one
+  const showFinalAnswer = cleanFinalAnswer && cleanFinalAnswer !== cleanSummary;
 
   return (
     <>
@@ -695,15 +1117,41 @@ function CompletedView({
             <div className="space-y-6 pt-4">
               {/* Render each message with full ThinkingSection and ToolCallDisplay */}
               {messages.map((msg, index) => {
-                if (msg.role === 'user') return null;
+                const prevAgent = index > 0 ? messages[index - 1].agent_name : null;
+                const showLabel = msg.agent_name && msg.agent_name !== prevAgent;
+                const isMain = msg.agent_name === 'main_agent';
+
+                if (msg.role === 'system') return null;
+
+                if (msg.role === 'user') {
+                  const trimmed = msg.content.trim();
+                  if (!trimmed) return null;
+                  return (
+                    <div key={index}>
+                      {showLabel && (
+                        <div className={`flex items-center gap-2 mb-2 px-2 py-1 rounded text-xs font-medium w-fit ${isMain ? 'bg-blue-50 text-blue-600' : 'bg-purple-50 text-purple-600'}`}>
+                          <Bot className="w-3 h-3" />
+                          {msg.agent_name}
+                        </div>
+                      )}
+                      <div className="pl-2 border-l-2 border-gray-100">
+                        <SmartTextContent content={trimmed} />
+                      </div>
+                    </div>
+                  );
+                }
                 const parsed = parseMessageContent(msg.content);
-                // Show ALL messages - don't filter out those without thinking/toolCalls
-                // This ensures full trace is visible exactly as during running state
                 const hasAnyContent = parsed.thinking || parsed.toolCalls.length > 0 || parsed.text;
                 if (!hasAnyContent) return null;
 
                 return (
                   <div key={index} className="space-y-3">
+                    {showLabel && (
+                      <div className={`flex items-center gap-2 px-2 py-1 rounded text-xs font-medium w-fit ${isMain ? 'bg-blue-50 text-blue-600' : 'bg-purple-50 text-purple-600'}`}>
+                        <Bot className="w-3 h-3" />
+                        {msg.agent_name}
+                      </div>
+                    )}
                     {/* Thinking section - same style as running state */}
                     {parsed.thinking && (
                       <ThinkingSection content={parsed.thinking} defaultExpanded={false} />
@@ -744,7 +1192,7 @@ function CompletedView({
       <SummaryHeader />
 
       {/* Final Answer - parsed to remove think tags */}
-      {cleanFinalAnswer && (
+      {showFinalAnswer && (
         <div className="prose prose-sm max-w-none text-gray-800">
           <MarkdownRenderer content={cleanFinalAnswer} />
         </div>

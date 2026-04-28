@@ -1,4 +1,4 @@
-export type TaskStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
+export type TaskStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled' | 'paused';
 
 export interface FileInfo {
   file_id: string;
@@ -33,6 +33,7 @@ export interface TaskCreate {
 export interface Message {
   role: string;
   content: string;
+  agent_name?: string;
 }
 
 export interface TaskStatusUpdate {
@@ -59,9 +60,56 @@ export interface ConfigListResponse {
   default: string;
 }
 
+export interface PlanItem {
+  id: string;
+  description: string;
+  status: 'pending' | 'in_progress' | 'done' | 'cancelled';
+  notes?: string;
+  parent_id?: string;
+}
+
+export interface PlanResponse {
+  items: PlanItem[];
+}
+
 export interface UploadResponse {
   file_id: string;
   file_name: string;
   file_type: string;
   absolute_file_path: string;
+}
+
+// Tracer log structures (returned by GET /api/tasks/{id}/logs)
+export interface StepLog {
+  seq: number;
+  ts: string;
+  type: string;
+  [key: string]: unknown;
+}
+
+export interface AgentStateEntry {
+  updated_at: string;
+  state: {
+    message_history?: Array<{ role: string; content: unknown }>;
+    [key: string]: unknown;
+  };
+}
+
+export interface TaskLogMeta {
+  task_id: string;
+  attempt_id: number;
+  retry_id: number;
+  task_description: string;
+  status: string;
+  start_time?: string;
+  end_time?: string;
+  final_boxed_answer?: string;
+  error?: string;
+  [key: string]: unknown;
+}
+
+export interface TaskLogData {
+  task_meta: TaskLogMeta;
+  agent_states: Record<string, AgentStateEntry>;
+  step_logs: StepLog[];
 }
