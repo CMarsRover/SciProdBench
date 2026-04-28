@@ -36,15 +36,16 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from build_epistemic_hierarchy import (
+from src.build_epistemic_hierarchy import (
     Config,
     load_config,
     load_system_prompt,
     load_units_file,
     process_single_paper,
 )
-from build_paper_graph import (
+from src.build_paper_graph import (
     align_batch,
     build_alignment_edges,
     build_cited_paper_node,

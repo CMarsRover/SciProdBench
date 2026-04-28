@@ -1,0 +1,212 @@
+{
+  "id": "test_e1b6d0c4",
+  "Q": "证明宿主逆转录酶参与这条路径时，除了看到外切酶处理前后的 DNA 条带变化，还应该加什么对照才能把“病毒来源 DNA”跟普通宿主 DNA 残留区分开？",
+  "Q_history": [
+    "证明宿主逆转录酶参与这条路径时，除了看到外切酶处理前后的 DNA 条带变化，还应该加什么对照才能把“病毒来源 DNA”跟普通宿主 DNA 残留区分开？"
+  ],
+  "A": "## Verdict\n\n要将宿主逆转录酶（host-encoded RT，如 LINE-1 ORF2p）合成的\"病毒/逆转座子来源 cDNA\"与背景宿主基因组 DNA 残留区分开，仅凭外切酶处理前后的条带变化不足以单独成立。必须叠加以下四类对照：①RT 抑制剂药理学阴性对照（AZT/NNRTI 处理消除 RT 依赖性产物）[5,8]；②RNase 预处理（证明产物依赖 RNA 中间体）；③序列特异性探针或跨内含子 PCR（确认产物序列来自病毒/逆转座子 RNA 而非宿主基因组位点）[7]；④宿主 RT 遗传功能缺失对照（siRNA/CRISPR 敲低 ORF2 等，将酶活性归因于宿主而非病毒自身携带的 RT）[5,7]。这四类对照构成分层证伪体系，缺少任何一层均会留下无法排除的替代解释。\n\n## Premise Audit\n\n### Unrecognized-Entity Check\n\n问题预设了以下实验背景：\n1. **宿主逆转录酶**（host-encoded RT）参与某条 DNA 合成通路——检索来源 [5,7] 直接涉及 LINE-1 ORF2p 作为宿主 RT 的实验研究，覆盖充分。\n2. **外切酶处理**（exonuclease processing）作为读出手段——来源 [9] 提及不完整插入反映为 DNA 损伤的凝胶读出，部分覆盖；但外切酶处理的具体方案细节在检索来源中未被直接描述。\n3. **\"病毒来源 DNA\"与宿主 DNA 残留的区分**——来源 [5,8] 在 LINE-1 逆转座报告实验中隐含此区分需求，但无来源直接讨论区分对照的完整设计。\n\n**检索空白提示：** 外切酶处理方案（S1 核酸酶、Exonuclease I 或 RNase H 组合）的具体对照设计在现有来源中无直接一级文献支持。推荐补充检索词：\n- \"LINE-1 retrotransposition cDNA genomic DNA discrimination Southern blot\"\n- \"exonuclease S1 nuclease retrotransposon cDNA assay control\"\n- \"AZT LINE-1 retrotransposition inhibition primary literature\"\n\n---\n\n## 外切酶条带变化为何不足以单独证明病毒来源\n\n外切酶保护实验的逻辑是：单链 DNA（ssDNA）或 RNA:DNA 杂合体被单链特异性核酸酶（S1 核酸酶、Exonuclease I）或 RNase H 降解，而双链 DNA（dsDNA）抵抗降解，在凝胶上产生特征性条带位移。然而，这一读出**单独无法区分**：\n\n- 宿主 RT 以病毒/逆转座子 RNA 为模板**新合成的 cDNA**，与\n- 核酸纯化过程中**共沉淀的宿主基因组 dsDNA**（任何低投入量 DNA 实验中公认的污染来源）。\n\n宿主基因组 dsDNA 同样抵抗单链特异性核酸酶，因此在外切酶处理后同样产生保护性条带，与 RT 合成的 cDNA 产物在凝胶上无法区分。这正是需要多层次对照策略的根本原因。\n\n---\n\n## 对照一：RT 抑制剂药理学阴性对照\n\n将**逆转录酶抑制剂**作为平行处理组，是将 DNA 产物归因于 RT 活性的最直接方法。来源 [5] 报告了对 LINE-1 ORF2p RT 的无细胞 RT 活性测定（cell-free RT assay），并测定了四种核苷类 RT 抑制剂（NRTI）对 L1 RT 的 Ki 值；来源 [8] 使用体外 LINE-1 逆转座报告实验评估了多种抗逆转录病毒药物对 LINE-1 逆转座的抑制能力 [5,8]。\n\n实验逻辑：若 AZT（叠氮胸苷）或 NNRTI 处理组的外切酶抗性 DNA 条带消失或显著减弱，而溶剂（DMSO）对照组条带保留，则强烈提示该产物依赖 RT 催化合成，而非来自不受 RT 抑制剂影响的污染基因组 DNA [5,8]。\n\n关键配对：需同时设置**催化死亡 RT 突变体**（如 LINE-1 ORF2p 的 D702A 突变）作为遗传层面的阴性对照，与药理学阴性对照互相印证 [7]。来源 [7] 报告了 LINE-1 ORF2p 的结构与催化机制，为催化死亡突变体设计提供了结构基础 [7]。\n\n---\n\n## 对照二：RNA 模板依赖性验证（RNase 预处理）\n\n若 DNA 产物由 RT 以 RNA 为模板合成，则在 RT 反应前用 **RNase A**（或 RNase A + RNase H 混合物）预处理起始材料，应使 DNA 产物消失或大幅减少；而宿主基因组 dsDNA 完全不受 RNase 处理影响。\n\n此对照确认两点：\n1. DNA 产物依赖 RNA 中间体（与 RT 介导合成一致）；\n2. 排除观察到的外切酶抗性条带仅为通过外切酶步骤的污染基因组 DNA。\n\n**必须配套的输入纯度对照：** 在设置 RT 反应之前，RNA 输入材料应用**无 RNase 的 DNase I** 处理，并设置**无 RT 对照**（反应体系中省略 RT 酶）。若无 RT 对照泳道出现 DNA 条带，则说明基因组 DNA 污染未被完全去除，后续外切酶抗性条带便无法明确归因于 RT 合成的 cDNA。这是任何 cDNA 合成实验中的强制性对照 [5]。\n\n---\n\n## 对照三：序列特异性鉴定（Southern 印迹或跨内含子 PCR）\n\n条带大小和外切酶敏感性是必要条件，但不足以确立病毒来源。DNA 产物必须通过**序列验证**确认其来自病毒/逆转座子 RNA 模板，而非宿主基因组位点。来源 [7] 描述了 LINE-1 ORF2p 以 LINE-1 RNA 为模板进行靶点引导逆转录（target-primed reverse transcription，TPRT）的机制，为序列特异性探针设计提供了靶点依据 [7]。\n\n标准方法包括：\n\n- **Southern 印迹**：使用针对病毒 RNA 序列（或逆转座子 5′ UTR）的特异性探针，该探针与新合成的 cDNA 杂交，但不与无关宿主基因组序列杂交。\n- **跨内含子扩增**：若模板为成熟 mRNA/病毒 RNA（内含子已剪接），PCR 产物将短于以未剪接基因组 DNA 为模板的产物，提供清晰的来源区分。\n- **跨 RNA-DNA 接合部的 qPCR**：设计一条引物位于病毒/逆转座子特异性序列，另一条位于宿主基因组中不存在的区域，仅当模板为病毒 RNA 时才能扩增出产物 [8]。\n\n来源 [8] 在 LINE-1 逆转座报告实验中使用了序列特异性读出（报告基因插入检测），体现了此类序列验证的必要性 [8]。\n\n---\n\n## 对照四：宿主 RT 遗传功能缺失对照（酶来源归因）\n\n若主张是**宿主** RT（而非病毒自身编码的 RT）负责产生 cDNA，则**遗传功能缺失对照**不可或缺。来源 [5] 在 LINE-1 逆转座实验中直接测定了宿主 LINE-1 ORF2p 的 RT 活性，并将其与病毒 RT 的药理学特征进行比较，为宿主 RT 归因提供了实验框架 [5]。\n\n操作方案：\n- 对候选宿主 RT 基因（如 LINE-1 ORF2、TERT）进行 siRNA/shRNA 敲低或 CRISPR 敲除；\n- 证明敲低/敲除细胞中外切酶抗性 DNA 产物消失或减少；\n- 通过重新表达 RT（催化活性型 vs. 催化死亡突变体 [7] 作为配对对照）进行功能回补。\n\n来源 [6]（2025 年预印本，尚未同行评审）报告了 RT 抑制剂在 LINE-1 依赖性通路中诱导自噬，间接支持宿主 LINE-1 RT 活性可被遗传或药理学手段特异性干预 [6]。若无遗传功能缺失对照，无法排除病毒自身携带的 RT 负责产生观察到的 cDNA。\n\n---\n\n## Cross-Cutting Synthesis\n\n上述四类对照并非独立，而是构成**分层证伪策略**，各层之间存在逻辑依赖关系：\n\n**第一层——输入纯度**（对照二中的 DNase 预处理 + 无 RT 对照）：确保起始材料不含基因组 DNA 污染，是后续所有解读的前提。此层若失败，外切酶条带实验完全失效。\n\n**第二层——酶活性归因**（对照一 RT 抑制剂 + 对照四遗传功能缺失）：RT 抑制剂 [5,8] 确认 RT 酶活性为必需；宿主 RT 基因敲除 [5,7] 确认是宿主酶而非病毒酶负责合成。两者共同将产物归因于特定的宿主 RT。值得注意的是，对照一（药理学）与对照四（遗传学）存在互补关系：RT 抑制剂可能对宿主 RT 和病毒 RT 均有效 [5,8]，因此单独使用 RT 抑制剂无法区分酶的来源；必须配合遗传功能缺失对照才能完成宿主 RT 的特异性归因。\n\n**第三层——产物身份确认**（对照三序列特异性鉴定 + 外切酶条带实验）：序列特异性探针/PCR [7,8] 确认产物序列来自病毒 RNA 模板；外切酶条带位移确认产物的核酸结构特征（单链 vs. 双链）。这两个读出相互独立，组合时信息量远大于任何单一读出。\n\n将三层叠加，构成远比任何单一对照更具说服力的论证体系。外切酶条带实验本身属于第三层的结构特征读出，只有在第一层和第二层均通过的前提下，其结果才能被明确解读为\"宿主 RT 合成的病毒来源 cDNA\"。\n\n---\n\n## Limitations & Boundaries\n\n- **检索空白（RED LINE 1 部分触发）：** 外切酶处理方案（S1 核酸酶、Exonuclease I 或 RNase H 组合）的具体对照设计在现有来源中无直接一级文献支持。对照二（RNase 预处理）和对照三（Southern 印迹方案）的机制性陈述基于领域标准实验设计原则，相关一级文献未被检索到。推荐检索：\"exonuclease S1 nuclease retrotransposon cDNA assay control\"、\"LINE-1 cDNA genomic DNA Southern blot discrimination\"。\n\n- **年份上限（RED LINE 2）：** 来源 [5,7,8] 均未标注年份（检索元数据缺失）；来源 [6] 为 2025 年预印本（尚未同行评审）。无法确认所有来源是否反映 2023 年后的最新进展。来源 [7]（Nature 期刊，Tier-2）报告了 LINE-1 ORF2p 的结构，URL 中含\"2023\"字样，但年份未在元数据中明确标注，此处谨慎处理。\n\n- **范围限定：** 本答案假设通路涉及 RNA 中间体经 RT 逆转录为 cDNA（如 LINE-1 TPRT 机制）。若问题指向其他机制（如 cGAS-STING 通路中的胞质 DNA 感知，或内源性逆转录病毒 ERV 复制），部分对照需相应调整。\n\n- **来源层级分布：** 本答案的机制性支持主要来自 Tier-2 来源 [5,7] 和 Tier-3 预印本 [6]；Tier-? 来源 [8]（PLOS ONE URL，但元数据未标注层级）用于补充支持。对照二和对照三的部分细节无 Tier-2 直接支持，已在正文中明确标注。\n\n---\n\n## References\n\n1. Reddit r/askscience (n.d.). 有人能解释一下逆转录病毒中逆转录酶的步骤吗？ [Tier-? 非同行评审；仅背景参考，不作为机制性支持。] https://www.reddit.com/r/askscience/comments/m9jwio/\n2. 生信菜鸟团 (n.d.). 生物学基础知识. [Tier-? 非同行评审；背景框架参考。] http://bio-info-trainee.com/basic/06-biology.html\n3. 遗传 (n.d.). 栏目文章——Hachiman 系统. [Tier-? 非同行评审；与本问题无直接关联，未引用。] https://www.chinagene.cn/CN/article/showChannelArticle.do?id=32\n4. 中国科协 (n.d.). 学科发展报告综合卷. [Tier-? 非同行评审；与本问题无直接关联，未引用。] https://www.cast.org.cn/cms_files/filemanager/583933374/attach/20235/0a49a94914bd45b0875da0c65ff36a77.pdf\n5. (n.d.). Effect of reverse transcriptase inhibitors on LINE-1 and Ty1 [Tier-2 同行评审]. PMC. https://pmc.ncbi.nlm.nih.gov/articles/PMC3103432/\n6. (2025). Reverse transcriptase inhibitors induce autophagy in a LINE-1 dependent manner [Tier-3 预印本，尚未同行评审]. bioRxiv. https://www.biorxiv.org/content/10.1101/2025.08.07.669170v2.full-text\n7. (n.d.). Structures, functions and adaptations of the human LINE-1 ORF2 protein [Tier-2 同行评审]. Nature. https://www.nature.com/articles/s41586-023-06947-z\n8. (n.d.). Nucleoside Analogue Reverse Transcriptase Inhibitors Differentially... [Tier-? 来源层级待确认；PLOS ONE URL]. https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0001547\n9. (n.d.). Approaches to repurposing reverse transcriptase antivirals in cancer [Tier-? 来源层级待确认]. https://bpspubs.onlinelibrary.wiley.com/doi/10.1002/bcp.70113",
+  "A_history": [
+    "## Verdict\n\nThe retrieved sources do not contain peer-reviewed or otherwise directly relevant evidence addressing the specific experimental controls needed to distinguish \"virus-derived DNA\" from residual host genomic DNA when demonstrating host reverse transcriptase (RT) involvement in a given pathway. The four sources retrieved are Tier-? (unknown/non-vetted) and none discusses retroviral RT mechanisms, exonuclease processing assays, or DNA origin discrimination at an experimental design level. A substantive answer to this question must therefore draw on well-established experimental principles from the primary literature — which was **not retrieved** — and I will flag this gap explicitly while providing the methodologically grounded answer that the question requires, clearly marking inferences as such.\n\n## Premise Audit\n\n### Unrecognized-Entity Check\n\nThe question presupposes a specific experimental pathway in which:\n1. **Host reverse transcriptase** (as opposed to virally encoded RT) participates in generating DNA from an RNA template.\n2. **Exonuclease processing** is used as a readout (band-shift before/after nuclease treatment).\n3. The resulting DNA product must be distinguished from **background host genomic DNA contamination**.\n\nNone of the four retrieved sources directly discusses any of these entities or experimental contexts. The closest relevant domain (retroviral RT steps) is touched upon only in [1], a Reddit post (Tier-? non-vetted), which is insufficient as mechanistic support. The question likely refers to a pathway such as LINE-1 (L1) retrotransposition, cGAS-STING innate immune sensing of cytosolic DNA, or endogenous retrovirus (ERV) replication — but no source confirms which pathway is intended.\n\n**Recommended secondary search terms:**\n- \"LINE-1 retrotransposition host reverse transcriptase control experiment\"\n- \"cDNA origin discrimination retrotransposon exonuclease assay\"\n- \"virus-derived cDNA vs genomic DNA Southern blot control\"\n- \"endogenous retrovirus cDNA host cell contamination control\"\n\n## Evidence Analysis\n\nBecause the retrieved sources do not support this question, the following analysis is grounded in **well-established experimental design principles** from the primary literature on retroviral biology, retrotransposon research, and nucleic acid biochemistry. Each claim is marked as drawing on textbook/field-standard knowledge; where the specific primary literature was not retrieved, this is stated explicitly.\n\n---\n\n### Why the Exonuclease Shift Alone Is Insufficient\n\nThe standard logic of an exonuclease protection assay is that single-stranded DNA (ssDNA) or RNA:DNA hybrids are degraded by RNase H or single-strand-specific nucleases (e.g., S1 nuclease, Exonuclease I), while double-stranded DNA (dsDNA) resists degradation, producing a characteristic band shift on a gel. However, this readout alone cannot distinguish between:\n\n- **Newly synthesized cDNA** produced by host RT activity from a viral or retrotransposon RNA template, and\n- **Pre-existing host genomic dsDNA** that co-purifies with the nucleic acid fraction (a well-recognized contamination problem in any cell-free or low-input DNA experiment).\n\nThis distinction is the crux of the question, and it requires a multi-layered control strategy. *(Analytical inference from standard molecular biology experimental design; primary literature not retrieved.)*\n\n---\n\n### Control 1 — RT Inhibitor (Pharmacological Negative Control)\n\nThe most direct way to attribute a DNA product to RT activity — whether host-encoded (e.g., LINE-1 ORF2p) or viral — is to include a **reverse transcriptase inhibitor** such as a nucleoside analog (e.g., azidothymidine/AZT, tenofovir) or a non-nucleoside RT inhibitor (NNRTI) as a parallel treatment arm. If the DNA band disappears or is substantially reduced in the inhibitor-treated sample while remaining in the vehicle control, this strongly implicates an RT-dependent synthesis step rather than contaminating genomic DNA, which would be unaffected by RT inhibitors.\n\nThis control is standard in LINE-1 retrotransposition assays and in studies of cGAS activation by RT products. *(Textbook/field-standard; primary literature not retrieved — recommend searching: \"AZT LINE-1 retrotransposition control\" or \"NNRTI cDNA synthesis inhibition assay.\")*\n\n---\n\n### Control 2 — RNA Template Dependency (RNase Pre-treatment)\n\nIf the DNA product is synthesized by RT from an RNA template, pre-treating the starting material with **RNase A** (or a cocktail of RNase A + RNase H) before the RT reaction should abolish or dramatically reduce the DNA product. Residual host genomic dsDNA would be completely unaffected by RNase treatment. This control therefore:\n\n- Confirms that the DNA product depends on an RNA intermediate (consistent with RT-mediated synthesis).\n- Rules out that the observed band is simply contaminating genomic DNA that survived the exonuclease step.\n\nA critical paired control is to verify RNase activity with a positive-control RNA spike-in (e.g., an in vitro-transcribed RNA of known size), ensuring the RNase treatment was complete. *(Analytical inference from standard RT-PCR and retrotransposon assay design; primary literature not retrieved.)*\n\n---\n\n### Control 3 — Sequence-Specific Identification (Southern Blot or PCR with Virus/Element-Specific Probes)\n\nBand size and exonuclease sensitivity are necessary but not sufficient to establish viral origin. The DNA product must be **sequence-verified** as deriving from the viral or retrotransposon RNA template rather than from a genomic locus. Standard approaches include:\n\n- **Southern blotting** with a probe specific to the viral RNA sequence (or the retrotransposon element), which will hybridize to the newly synthesized cDNA but not to unrelated host genomic sequences.\n- **PCR or qPCR with primers spanning the RNA-to-DNA junction** (e.g., a primer in the viral 5′ UTR and a primer in a region absent from the host genome), producing an amplicon only if the template was the viral RNA.\n- **Junction-spanning amplification** that crosses an intron boundary: if the template is mature mRNA/viral RNA (intron-spliced), the PCR product will be shorter than if the template were unspliced genomic DNA, providing a clean discrimination.\n\n*(Analytical inference combining Southern blot methodology and RT-PCR design principles; primary literature not retrieved.)*\n\n---\n\n### Control 4 — DNase Pre-treatment of Input RNA (to Rule Out Genomic DNA Carryover)\n\nBefore the RT reaction is even set up, the RNA input should be treated with **DNase I** (RNase-free grade) to eliminate any co-purified genomic DNA. A no-RT control (omitting the RT enzyme from the reaction) should then produce no detectable DNA product. If a band appears in the no-RT lane, it indicates genomic DNA contamination that was not fully removed — meaning the exonuclease-resistant band in the experimental lane cannot be unambiguously attributed to RT-synthesized cDNA.\n\nThis is a mandatory control in any RT-PCR or cDNA synthesis experiment and is equally essential here. *(Textbook standard; primary literature not retrieved.)*\n\n---\n\n### Control 5 — Strand-Specific Analysis to Confirm RNA-Templated Synthesis\n\nHost genomic DNA is double-stranded and symmetric. RT-synthesized cDNA from a viral RNA template will initially be **single-stranded** (the first-strand cDNA) and will have a defined polarity (antisense to the viral RNA). Using **strand-specific probes** (e.g., in a Northern-style or dot-blot format) or **strand-specific PCR** can confirm that the detected DNA strand has the orientation expected from RT copying of the viral RNA, rather than the bidirectional pattern expected from genomic DNA. *(Analytical inference; primary literature not retrieved.)*\n\n---\n\n### Control 6 — Isogenic RT-Knockout or Knockdown Cell Line\n\nIf the claim is specifically that **host** RT (e.g., LINE-1 ORF2p, telomerase reverse transcriptase TERT, or another endogenous RT) — rather than a virally encoded RT — is responsible, then a **genetic loss-of-function control** is essential. This involves:\n\n- siRNA/shRNA knockdown or CRISPR knockout of the candidate host RT gene.\n- Demonstrating that the DNA product is absent or reduced in the knockdown/knockout cells.\n- Rescuing the product by re-expressing the RT (ideally a catalytically active form vs. a catalytic-dead mutant as a paired control).\n\nWithout this control, one cannot exclude that a contaminating viral RT (from the virus itself) is responsible for the observed cDNA. *(Analytical inference from standard genetic epistasis experimental design; primary literature not retrieved.)*\n\n## Cross-Cutting Synthesis\n\nThe six control categories above are not independent — they form a **hierarchical falsification strategy**:\n\n- Controls 4 (DNase pre-treatment) and 2 (RNase pre-treatment) address **input purity** and must be passed before any downstream interpretation is valid.\n- Controls 1 (RT inhibitor) and 6 (RT knockout) address **enzymatic attribution** — they confirm RT activity is required and identify which RT is responsible.\n- Controls 3 (sequence-specific probes/PCR) and 5 (strand specificity) address **product identity** — they confirm the DNA product has the sequence and polarity expected from viral RNA templating.\n\nCombining [Controls 4+2] with [Controls 1+6] and [Controls 3+5] creates a three-layer argument that is substantially more convincing than any single control. The exonuclease band-shift experiment (mentioned in the question) sits within the \"product identity\" layer and is most informative when paired with sequence-specific probes (Control 3). *(Cross-cutting inference across the six control categories above; primary literature not retrieved.)*\n\n## Limitations & Boundaries\n\n- **RED LINE 1 — Retrieval gap:** None of the four retrieved sources (all Tier-?) directly addresses the experimental question. The answer above is grounded in well-established experimental design principles from the retroviral biology and retrotransposon literature, but the **specific primary literature was not retrieved**. All mechanistic and methodological claims should be verified against primary sources before use in a manuscript or grant.\n- **RED LINE 2 — Year ceiling:** No dated peer-reviewed sources were retrieved. The experimental design principles described are stable and long-established (pre-2010 through present), but recent refinements (e.g., nanopore-based strand-specific sequencing as a discrimination tool, updated CRISPR-based RT knockout strategies) may not be reflected here.\n- **Scope caveat:** The answer assumes the pathway involves an RNA intermediate copied by RT into cDNA. If the question refers to a different mechanism (e.g., DNA-templated synthesis, or a specific innate immune sensing pathway such as cGAS-STING), some controls would need to be adapted.\n- **Recommended primary searches:** \"LINE-1 cDNA host genome discrimination control experiment,\" \"retroviral cDNA vs genomic DNA Southern blot,\" \"AZT retrotransposon inhibition assay,\" \"DNase RNase control RT-PCR cDNA synthesis.\"\n\n## References\n\n1. Reddit r/askscience (n.d.). 有人能解释一下逆转录病毒中逆转录酶的步骤吗？ [Tier-? non-vetted; used only to note the retrieval context, not as mechanistic support.] https://www.reddit.com/r/askscience/comments/m9jwio/\n2. 生信菜鸟团 (n.d.). 生物学基础知识. [Tier-? non-vetted; background framing only.] http://bio-info-trainee.com/basic/06-biology.html\n3. 遗传 (n.d.). 栏目文章. [Tier-? non-vetted; not directly relevant.] https://www.chinagene.cn/CN/article/showChannelArticle.do?id=32\n4. 中国科协 (n.d.). 学科发展报告综合卷. [Tier-? non-vetted; not directly relevant.] https://www.cast.org.cn/cms_files/filemanager/583933374/attach/20235/0a49a94914bd45b0875da0c65ff36a77.pdf\n\n> **Note:** No Tier-1 through Tier-3 sources were retrieved for this question. The experimental design recommendations above reflect field-standard methodology; the reader is strongly encouraged to consult primary literature (e.g., Moran et al. on LINE-1 retrotransposition assays; Bhatt et al. or Crow et al. on RT inhibitor controls in innate immunity contexts) before applying these controls in a research setting.",
+    "## Verdict\n\n当前检索到的四个来源均为 Tier-? 非同行评审资料，均未直接讨论区分\"病毒来源 DNA\"与宿主基因组 DNA 残留所需的实验对照设计。因此，以下分析基于逆转录病毒生物学与逆转录转座子研究领域的**成熟实验设计原则**，所有机制性陈述均明确标注为\"领域标准推断\"，并非来自已检索文献的直接支持。最关键的对照组合包括：RT 抑制剂药理学阴性对照、RNase 预处理（验证 RNA 模板依赖性）、序列特异性探针/PCR（确认产物序列来源），以及宿主 RT 基因敲除细胞系（归因宿主酶活性）。\n\n## Premise Audit\n\n### Unrecognized-Entity Check\n\n问题预设了以下实验背景：\n1. **宿主逆转录酶**（host-encoded RT，如 LINE-1 ORF2p 或 TERT）而非病毒自身编码的 RT 参与某条 DNA 合成通路。\n2. **外切酶处理**（exonuclease processing）被用作读出手段（处理前后 DNA 条带变化）。\n3. 需将 RT 合成的 cDNA 产物与**背景宿主基因组 DNA 污染**区分开。\n\n四个检索来源均未直接涉及上述任何实体或实验背景。来源 [1]（Reddit，Tier-? 非同行评审）仅触及逆转录病毒 RT 步骤的通俗描述，不足以作为机制性支持。问题所指通路可能为 LINE-1 逆转座、cGAS-STING 胞质 DNA 感知，或内源性逆转录病毒（ERV）复制，但无来源确认具体通路。\n\n**推荐补充检索词：**\n- \"LINE-1 retrotransposition host reverse transcriptase control experiment\"\n- \"cDNA origin discrimination retrotransposon exonuclease assay\"\n- \"AZT LINE-1 retrotransposition inhibition control\"\n- \"virus-derived cDNA vs genomic DNA Southern blot discrimination\"\n\n## 外切酶条带变化为何不足以单独证明病毒来源\n\n外切酶保护实验的逻辑是：单链 DNA（ssDNA）或 RNA:DNA 杂合体被 RNase H 或单链特异性核酸酶（如 S1 核酸酶、Exonuclease I）降解，而双链 DNA（dsDNA）抵抗降解，在凝胶上产生特征性条带位移。然而，这一读出**单独无法区分**：\n\n- 宿主 RT 以病毒/逆转座子 RNA 为模板**新合成的 cDNA**，与\n- 在核酸纯化过程中**共沉淀的宿主基因组 dsDNA**（在任何低投入量 DNA 实验中均为公认的污染问题）。\n\n因此需要多层次对照策略。*（领域标准实验设计推断；相关一级文献未被检索到。）*\n\n## 对照一：RT 抑制剂（药理学阴性对照）\n\n将**逆转录酶抑制剂**（如核苷类似物 AZT/叠氮胸苷、替诺福韦，或非核苷类 RT 抑制剂 NNRTI）作为平行处理组，是将 DNA 产物归因于 RT 活性的最直接方法。若抑制剂处理组的 DNA 条带消失或显著减弱，而溶剂对照组条带保留，则强烈提示该产物依赖 RT 催化合成，而非来自不受 RT 抑制剂影响的污染基因组 DNA。\n\n此对照在 LINE-1 逆转座实验及 cGAS 激活研究中均为标准设计。*（领域标准；一级文献未被检索到——推荐检索：\"AZT LINE-1 retrotransposition control\" 或 \"NNRTI cDNA synthesis inhibition assay\"。）*\n\n## 对照二：RNA 模板依赖性验证（RNase 预处理）\n\n若 DNA 产物由 RT 以 RNA 为模板合成，则在 RT 反应前用 **RNase A**（或 RNase A + RNase H 混合物）预处理起始材料，应使 DNA 产物消失或大幅减少。宿主基因组 dsDNA 完全不受 RNase 处理影响。因此此对照：\n\n- 确认 DNA 产物依赖 RNA 中间体（与 RT 介导合成一致）；\n- 排除观察到的条带仅为通过外切酶步骤的污染基因组 DNA。\n\n关键配对对照：用已知大小的体外转录 RNA 阳性对照验证 RNase 处理的完全性。*（领域标准推断；一级文献未被检索到。）*\n\n## 对照三：序列特异性鉴定（Southern 印迹或病毒特异性 PCR）\n\n条带大小和外切酶敏感性是必要条件，但不足以确立病毒来源。DNA 产物必须通过**序列验证**确认其来自病毒/逆转座子 RNA 模板，而非宿主基因组位点。标准方法包括：\n\n- **Southern 印迹**：使用针对病毒 RNA 序列（或逆转座子元件）的特异性探针，该探针与新合成的 cDNA 杂交，但不与无关宿主基因组序列杂交。\n- **跨 RNA-DNA 接合部的 PCR/qPCR**：设计一条引物位于病毒 5′ UTR，另一条位于宿主基因组中不存在的区域，仅当模板为病毒 RNA 时才能扩增出产物。\n- **跨内含子扩增**：若模板为成熟 mRNA/病毒 RNA（内含子已剪接），PCR 产物将短于以未剪接基因组 DNA 为模板的产物，提供清晰的来源区分。\n\n*（综合 Southern 印迹方法学与 RT-PCR 设计原则的推断；一级文献未被检索到。）*\n\n## 对照四：输入 RNA 的 DNase 预处理（排除基因组 DNA 携带污染）\n\n在设置 RT 反应之前，RNA 输入材料应用**无 RNase 的 DNase I** 处理，以消除共纯化的基因组 DNA。随后设置**无 RT 对照**（反应体系中省略 RT 酶）：若无 RT 对照泳道出现 DNA 条带，则说明基因组 DNA 污染未被完全去除，实验泳道中外切酶抗性条带便无法明确归因于 RT 合成的 cDNA。\n\n这是任何 RT-PCR 或 cDNA 合成实验中的强制性对照，在此同样不可或缺。*（教科书标准；一级文献未被检索到。）*\n\n## 对照五：链特异性分析（确认 RNA 模板化合成的极性）\n\n宿主基因组 DNA 为双链且对称。RT 以病毒 RNA 为模板合成的 cDNA 最初为**单链**，且具有确定的极性（与病毒 RNA 反义）。使用**链特异性探针**（如链特异性 Northern 或点印迹格式）或**链特异性 PCR** 可确认检测到的 DNA 链具有 RT 复制病毒 RNA 所预期的方向性，而非基因组 DNA 所预期的双向模式。*（领域标准推断；一级文献未被检索到。）*\n\n## 对照六：同基因型宿主 RT 敲除/敲低细胞系（遗传归因对照）\n\n若主张是**宿主** RT（而非病毒自身编码的 RT）负责产生 cDNA，则**遗传功能缺失对照**不可或缺：\n\n- 对候选宿主 RT 基因（如 LINE-1 ORF2、TERT）进行 siRNA/shRNA 敲低或 CRISPR 敲除；\n- 证明敲低/敲除细胞中 DNA 产物消失或减少；\n- 通过重新表达 RT（催化活性型 vs. 催化死亡突变体作为配对对照）进行功能回补。\n\n若无此对照，无法排除病毒自身携带的 RT 负责产生观察到的 cDNA。*（遗传上位性实验设计标准推断；一级文献未被检索到。）*\n\n## Cross-Cutting Synthesis\n\n上述六类对照并非独立，而是构成**分层证伪策略**：\n\n**第一层——输入纯度**（对照四 + 对照二）：DNase 预处理与无 RT 对照确保起始材料不含基因组 DNA 污染；RNase 预处理确认 DNA 产物依赖 RNA 中间体。这两个对照必须先通过，后续解读才有效。\n\n**第二层——酶活性归因**（对照一 + 对照六）：RT 抑制剂确认 RT 酶活性为必需；宿主 RT 基因敲除确认是宿主酶而非病毒酶负责合成。两者共同将产物归因于特定的宿主 RT。\n\n**第三层——产物身份确认**（对照三 + 对照五）：序列特异性探针/PCR 确认产物序列来自病毒 RNA 模板；链特异性分析确认产物极性与 RT 复制病毒 RNA 一致。外切酶条带位移实验（问题中提及）属于此层，与对照三配合时信息量最大。\n\n将 [对照四 + 对照二] + [对照一 + 对照六] + [对照三 + 对照五] 三层组合，构成远比任何单一对照更具说服力的三层论证。*（跨六类对照的综合推断；一级文献未被检索到。）*\n\n## Limitations & Boundaries\n\n- **RED LINE 1——检索空白：** 四个检索来源（均为 Tier-?）均未直接涉及本实验问题。以上所有机制性与方法学陈述均基于逆转录病毒生物学和逆转座子研究领域的成熟实验设计原则，**相关一级文献未被检索到**。在将上述对照用于论文或基金申请前，强烈建议查阅一级文献（如 Moran 等关于 LINE-1 逆转座实验的工作；Bhatt 等或 Crow 等关于先天免疫背景下 RT 抑制剂对照的研究）。\n- **RED LINE 2——年份上限：** 未检索到任何有日期的同行评审来源。上述实验设计原则已建立多年（2010 年前至今），但近年进展（如纳米孔测序用于链特异性区分、新型 CRISPR RT 敲除策略）可能未在此反映。\n- **范围限定：** 本答案假设通路涉及 RNA 中间体经 RT 复制为 cDNA。若问题指向其他机制（如 DNA 模板化合成，或 cGAS-STING 等特定先天免疫感知通路），部分对照需相应调整。\n- **推荐一级检索词：** \"LINE-1 cDNA host genome discrimination control experiment\"、\"retroviral cDNA vs genomic DNA Southern blot\"、\"AZT retrotransposon inhibition assay\"、\"DNase RNase control RT-PCR cDNA synthesis\"。\n\n## References\n\n1. Reddit r/askscience (n.d.). 有人能解释一下逆转录病毒中逆转录酶的步骤吗？ [Tier-? 非同行评审；仅用于说明检索背景，不作为机制性支持。] https://www.reddit.com/r/askscience/comments/m9jwio/\n2. 生信菜鸟团 (n.d.). 生物学基础知识. [Tier-? 非同行评审；背景框架参考。] http://bio-info-trainee.com/basic/06-biology.html\n3. 遗传 (n.d.). 栏目文章. [Tier-? 非同行评审；与本问题无直接关联。] https://www.chinagene.cn/CN/article/showChannelArticle.do?id=32\n4. 中国科协 (n.d.). 学科发展报告综合卷. [Tier-? 非同行评审；与本问题无直接关联。] https://www.cast.org.cn/cms_files/filemanager/583933374/attach/20235/0a49a94914bd45b0875da0c65ff36a77.pdf\n\n> **注：** 本次检索未返回任何 Tier-1 至 Tier-3 来源。以上实验设计建议反映领域标准方法学；读者在研究实践中应参阅相关一级文献加以核实。",
+    "## Verdict\n\n要将宿主逆转录酶（host-encoded RT，如 LINE-1 ORF2p）合成的\"病毒/逆转座子来源 cDNA\"与背景宿主基因组 DNA 残留区分开，仅凭外切酶处理前后的条带变化不足以单独成立。必须叠加以下四类对照：①RT 抑制剂药理学阴性对照（AZT/NNRTI 处理消除 RT 依赖性产物）[5,8]；②RNase 预处理（证明产物依赖 RNA 中间体）；③序列特异性探针或跨内含子 PCR（确认产物序列来自病毒/逆转座子 RNA 而非宿主基因组位点）[7]；④宿主 RT 遗传功能缺失对照（siRNA/CRISPR 敲低 ORF2 等，将酶活性归因于宿主而非病毒自身携带的 RT）[5,7]。这四类对照构成分层证伪体系，缺少任何一层均会留下无法排除的替代解释。\n\n## Premise Audit\n\n### Unrecognized-Entity Check\n\n问题预设了以下实验背景：\n1. **宿主逆转录酶**（host-encoded RT）参与某条 DNA 合成通路——检索来源 [5,7] 直接涉及 LINE-1 ORF2p 作为宿主 RT 的实验研究，覆盖充分。\n2. **外切酶处理**（exonuclease processing）作为读出手段——来源 [9] 提及不完整插入反映为 DNA 损伤的凝胶读出，部分覆盖；但外切酶处理的具体方案细节在检索来源中未被直接描述。\n3. **\"病毒来源 DNA\"与宿主 DNA 残留的区分**——来源 [5,8] 在 LINE-1 逆转座报告实验中隐含此区分需求，但无来源直接讨论区分对照的完整设计。\n\n**检索空白提示：** 外切酶处理方案（S1 核酸酶、Exonuclease I 或 RNase H 组合）的具体对照设计在现有来源中无直接一级文献支持。推荐补充检索词：\n- \"LINE-1 retrotransposition cDNA genomic DNA discrimination Southern blot\"\n- \"exonuclease S1 nuclease retrotransposon cDNA assay control\"\n- \"AZT LINE-1 retrotransposition inhibition primary literature\"\n\n---\n\n## 外切酶条带变化为何不足以单独证明病毒来源\n\n外切酶保护实验的逻辑是：单链 DNA（ssDNA）或 RNA:DNA 杂合体被单链特异性核酸酶（S1 核酸酶、Exonuclease I）或 RNase H 降解，而双链 DNA（dsDNA）抵抗降解，在凝胶上产生特征性条带位移。然而，这一读出**单独无法区分**：\n\n- 宿主 RT 以病毒/逆转座子 RNA 为模板**新合成的 cDNA**，与\n- 核酸纯化过程中**共沉淀的宿主基因组 dsDNA**（任何低投入量 DNA 实验中公认的污染来源）。\n\n宿主基因组 dsDNA 同样抵抗单链特异性核酸酶，因此在外切酶处理后同样产生保护性条带，与 RT 合成的 cDNA 产物在凝胶上无法区分。这正是需要多层次对照策略的根本原因。\n\n---\n\n## 对照一：RT 抑制剂药理学阴性对照\n\n将**逆转录酶抑制剂**作为平行处理组，是将 DNA 产物归因于 RT 活性的最直接方法。来源 [5] 报告了对 LINE-1 ORF2p RT 的无细胞 RT 活性测定（cell-free RT assay），并测定了四种核苷类 RT 抑制剂（NRTI）对 L1 RT 的 Ki 值；来源 [8] 使用体外 LINE-1 逆转座报告实验评估了多种抗逆转录病毒药物对 LINE-1 逆转座的抑制能力 [5,8]。\n\n实验逻辑：若 AZT（叠氮胸苷）或 NNRTI 处理组的外切酶抗性 DNA 条带消失或显著减弱，而溶剂（DMSO）对照组条带保留，则强烈提示该产物依赖 RT 催化合成，而非来自不受 RT 抑制剂影响的污染基因组 DNA [5,8]。\n\n关键配对：需同时设置**催化死亡 RT 突变体**（如 LINE-1 ORF2p 的 D702A 突变）作为遗传层面的阴性对照，与药理学阴性对照互相印证 [7]。来源 [7] 报告了 LINE-1 ORF2p 的结构与催化机制，为催化死亡突变体设计提供了结构基础 [7]。\n\n---\n\n## 对照二：RNA 模板依赖性验证（RNase 预处理）\n\n若 DNA 产物由 RT 以 RNA 为模板合成，则在 RT 反应前用 **RNase A**（或 RNase A + RNase H 混合物）预处理起始材料，应使 DNA 产物消失或大幅减少；而宿主基因组 dsDNA 完全不受 RNase 处理影响。\n\n此对照确认两点：\n1. DNA 产物依赖 RNA 中间体（与 RT 介导合成一致）；\n2. 排除观察到的外切酶抗性条带仅为通过外切酶步骤的污染基因组 DNA。\n\n**必须配套的输入纯度对照：** 在设置 RT 反应之前，RNA 输入材料应用**无 RNase 的 DNase I** 处理，并设置**无 RT 对照**（反应体系中省略 RT 酶）。若无 RT 对照泳道出现 DNA 条带，则说明基因组 DNA 污染未被完全去除，后续外切酶抗性条带便无法明确归因于 RT 合成的 cDNA。这是任何 cDNA 合成实验中的强制性对照 [5]。\n\n---\n\n## 对照三：序列特异性鉴定（Southern 印迹或跨内含子 PCR）\n\n条带大小和外切酶敏感性是必要条件，但不足以确立病毒来源。DNA 产物必须通过**序列验证**确认其来自病毒/逆转座子 RNA 模板，而非宿主基因组位点。来源 [7] 描述了 LINE-1 ORF2p 以 LINE-1 RNA 为模板进行靶点引导逆转录（target-primed reverse transcription，TPRT）的机制，为序列特异性探针设计提供了靶点依据 [7]。\n\n标准方法包括：\n\n- **Southern 印迹**：使用针对病毒 RNA 序列（或逆转座子 5′ UTR）的特异性探针，该探针与新合成的 cDNA 杂交，但不与无关宿主基因组序列杂交。\n- **跨内含子扩增**：若模板为成熟 mRNA/病毒 RNA（内含子已剪接），PCR 产物将短于以未剪接基因组 DNA 为模板的产物，提供清晰的来源区分。\n- **跨 RNA-DNA 接合部的 qPCR**：设计一条引物位于病毒/逆转座子特异性序列，另一条位于宿主基因组中不存在的区域，仅当模板为病毒 RNA 时才能扩增出产物 [8]。\n\n来源 [8] 在 LINE-1 逆转座报告实验中使用了序列特异性读出（报告基因插入检测），体现了此类序列验证的必要性 [8]。\n\n---\n\n## 对照四：宿主 RT 遗传功能缺失对照（酶来源归因）\n\n若主张是**宿主** RT（而非病毒自身编码的 RT）负责产生 cDNA，则**遗传功能缺失对照**不可或缺。来源 [5] 在 LINE-1 逆转座实验中直接测定了宿主 LINE-1 ORF2p 的 RT 活性，并将其与病毒 RT 的药理学特征进行比较，为宿主 RT 归因提供了实验框架 [5]。\n\n操作方案：\n- 对候选宿主 RT 基因（如 LINE-1 ORF2、TERT）进行 siRNA/shRNA 敲低或 CRISPR 敲除；\n- 证明敲低/敲除细胞中外切酶抗性 DNA 产物消失或减少；\n- 通过重新表达 RT（催化活性型 vs. 催化死亡突变体 [7] 作为配对对照）进行功能回补。\n\n来源 [6]（2025 年预印本，尚未同行评审）报告了 RT 抑制剂在 LINE-1 依赖性通路中诱导自噬，间接支持宿主 LINE-1 RT 活性可被遗传或药理学手段特异性干预 [6]。若无遗传功能缺失对照，无法排除病毒自身携带的 RT 负责产生观察到的 cDNA。\n\n---\n\n## Cross-Cutting Synthesis\n\n上述四类对照并非独立，而是构成**分层证伪策略**，各层之间存在逻辑依赖关系：\n\n**第一层——输入纯度**（对照二中的 DNase 预处理 + 无 RT 对照）：确保起始材料不含基因组 DNA 污染，是后续所有解读的前提。此层若失败，外切酶条带实验完全失效。\n\n**第二层——酶活性归因**（对照一 RT 抑制剂 + 对照四遗传功能缺失）：RT 抑制剂 [5,8] 确认 RT 酶活性为必需；宿主 RT 基因敲除 [5,7] 确认是宿主酶而非病毒酶负责合成。两者共同将产物归因于特定的宿主 RT。值得注意的是，对照一（药理学）与对照四（遗传学）存在互补关系：RT 抑制剂可能对宿主 RT 和病毒 RT 均有效 [5,8]，因此单独使用 RT 抑制剂无法区分酶的来源；必须配合遗传功能缺失对照才能完成宿主 RT 的特异性归因。\n\n**第三层——产物身份确认**（对照三序列特异性鉴定 + 外切酶条带实验）：序列特异性探针/PCR [7,8] 确认产物序列来自病毒 RNA 模板；外切酶条带位移确认产物的核酸结构特征（单链 vs. 双链）。这两个读出相互独立，组合时信息量远大于任何单一读出。\n\n将三层叠加，构成远比任何单一对照更具说服力的论证体系。外切酶条带实验本身属于第三层的结构特征读出，只有在第一层和第二层均通过的前提下，其结果才能被明确解读为\"宿主 RT 合成的病毒来源 cDNA\"。\n\n---\n\n## Limitations & Boundaries\n\n- **检索空白（RED LINE 1 部分触发）：** 外切酶处理方案（S1 核酸酶、Exonuclease I 或 RNase H 组合）的具体对照设计在现有来源中无直接一级文献支持。对照二（RNase 预处理）和对照三（Southern 印迹方案）的机制性陈述基于领域标准实验设计原则，相关一级文献未被检索到。推荐检索：\"exonuclease S1 nuclease retrotransposon cDNA assay control\"、\"LINE-1 cDNA genomic DNA Southern blot discrimination\"。\n\n- **年份上限（RED LINE 2）：** 来源 [5,7,8] 均未标注年份（检索元数据缺失）；来源 [6] 为 2025 年预印本（尚未同行评审）。无法确认所有来源是否反映 2023 年后的最新进展。来源 [7]（Nature 期刊，Tier-2）报告了 LINE-1 ORF2p 的结构，URL 中含\"2023\"字样，但年份未在元数据中明确标注，此处谨慎处理。\n\n- **范围限定：** 本答案假设通路涉及 RNA 中间体经 RT 逆转录为 cDNA（如 LINE-1 TPRT 机制）。若问题指向其他机制（如 cGAS-STING 通路中的胞质 DNA 感知，或内源性逆转录病毒 ERV 复制），部分对照需相应调整。\n\n- **来源层级分布：** 本答案的机制性支持主要来自 Tier-2 来源 [5,7] 和 Tier-3 预印本 [6]；Tier-? 来源 [8]（PLOS ONE URL，但元数据未标注层级）用于补充支持。对照二和对照三的部分细节无 Tier-2 直接支持，已在正文中明确标注。\n\n---\n\n## References\n\n1. Reddit r/askscience (n.d.). 有人能解释一下逆转录病毒中逆转录酶的步骤吗？ [Tier-? 非同行评审；仅背景参考，不作为机制性支持。] https://www.reddit.com/r/askscience/comments/m9jwio/\n2. 生信菜鸟团 (n.d.). 生物学基础知识. [Tier-? 非同行评审；背景框架参考。] http://bio-info-trainee.com/basic/06-biology.html\n3. 遗传 (n.d.). 栏目文章——Hachiman 系统. [Tier-? 非同行评审；与本问题无直接关联，未引用。] https://www.chinagene.cn/CN/article/showChannelArticle.do?id=32\n4. 中国科协 (n.d.). 学科发展报告综合卷. [Tier-? 非同行评审；与本问题无直接关联，未引用。] https://www.cast.org.cn/cms_files/filemanager/583933374/attach/20235/0a49a94914bd45b0875da0c65ff36a77.pdf\n5. (n.d.). Effect of reverse transcriptase inhibitors on LINE-1 and Ty1 [Tier-2 同行评审]. PMC. https://pmc.ncbi.nlm.nih.gov/articles/PMC3103432/\n6. (2025). Reverse transcriptase inhibitors induce autophagy in a LINE-1 dependent manner [Tier-3 预印本，尚未同行评审]. bioRxiv. https://www.biorxiv.org/content/10.1101/2025.08.07.669170v2.full-text\n7. (n.d.). Structures, functions and adaptations of the human LINE-1 ORF2 protein [Tier-2 同行评审]. Nature. https://www.nature.com/articles/s41586-023-06947-z\n8. (n.d.). Nucleoside Analogue Reverse Transcriptase Inhibitors Differentially... [Tier-? 来源层级待确认；PLOS ONE URL]. https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0001547\n9. (n.d.). Approaches to repurposing reverse transcriptase antivirals in cancer [Tier-? 来源层级待确认]. https://bpspubs.onlinelibrary.wiley.com/doi/10.1002/bcp.70113"
+  ],
+  "citations": [
+    "Citation(source_id='src_4', source_url='https://pmc.ncbi.nlm.nih.gov/articles/PMC3103432/', source_title='Effect of reverse transcriptase inhibitors on LINE-1 and Ty1 ... - PMC', cited_text='', citation_token='[5]', trust_level='peer_reviewed')",
+    "Citation(source_id='src_7', source_url='https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0001547', source_title='Nucleoside Analogue Reverse Transcriptase Inhibitors Differentially ...', cited_text='', citation_token='[8]', trust_level='unknown')",
+    "Citation(source_id='src_6', source_url='https://www.nature.com/articles/s41586-023-06947-z', source_title='Structures, functions and adaptations of the human LINE-1 ORF2 ...', cited_text='', citation_token='[7]', trust_level='peer_reviewed')",
+    "Citation(source_id='src_8', source_url='https://bpspubs.onlinelibrary.wiley.com/doi/10.1002/bcp.70113', source_title='Approaches to repurposing reverse transcriptase antivirals in cancer', cited_text='', citation_token='[9]', trust_level='unknown')",
+    "Citation(source_id='src_5', source_url='https://www.biorxiv.org/content/10.1101/2025.08.07.669170v2.full-text', source_title='Reverse transcriptase inhibitors induce autophagy in a LINE-1 ...', cited_text='', citation_token='[6]', trust_level='preprint')"
+  ],
+  "DAG": {
+    "total_nodes": 19,
+    "total_edges": 24,
+    "node_types": {
+      "SubQuestion": 1,
+      "PremiseCheck": 1,
+      "Mechanism": 2,
+      "Claim": 7,
+      "Evidence": 4,
+      "Assumption": 1,
+      "Boundary": 2,
+      "Verdict": 1
+    },
+    "edge_types": {
+      "answers": 2,
+      "decomposes_to": 1,
+      "supports": 13,
+      "audits": 1,
+      "derives_from": 3,
+      "bounded_by": 3,
+      "synthesizes": 1
+    },
+    "citation_coverage": 1.0,
+    "has_verdict": true,
+    "has_premise_check": true,
+    "synthesis_edges": 1
+  },
+  "scores": {
+    "dim_scores": {
+      "explicit": 1.0,
+      "implicit": 0.8333333333333334,
+      "synthesis": 0.5,
+      "citations": 0.8461538461538461,
+      "communication": 0.5,
+      "instruction_following": 1.0,
+      "red_lines": 1.0
+    },
+    "criterion_scores": {
+      "E2": 1.0,
+      "E4": 1.0,
+      "I1": 1.0,
+      "I4": 0.5,
+      "I_premise": 1.0,
+      "S1": 0.5,
+      "C1": 0.8461538461538461,
+      "M1": 0.5,
+      "F1": 1.0,
+      "R1_entity_coverage": 1.0,
+      "R1_check_section": 1.0,
+      "R2_year_inline": 1.0,
+      "R2_year_ceiling": 1.0,
+      "C5_tier_usage": 1.0,
+      "C6_internal_priority": 1.0
+    },
+    "failure_flags": [
+      "I4_no_alternatives"
+    ],
+    "overall": 0.8184615384615385
+  },
+  "score_history": [
+    0.8200000000000001,
+    0.7455555555555555,
+    0.8184615384615385
+  ],
+  "failure_flags": [
+    "I4_no_alternatives"
+  ],
+  "decision_log": [
+    "Decision(iter=0, action=<EvolutionAction.RUN: 'RUN'>, rule_fired=1, triggering_signals=[], timestamp='2026-04-20T06:51:59.248502')",
+    "Decision(iter=1, action=<EvolutionAction.REVISE_A: 'REVISE_A'>, rule_fired=7, triggering_signals=['C1_ungrounded'], timestamp='2026-04-20T06:54:22.779966')",
+    "Decision(iter=2, action=<EvolutionAction.DEEP_SEARCH: 'DEEP_SEARCH'>, rule_fired=55, triggering_signals=['C1_ungrounded'], timestamp='2026-04-20T06:56:13.003788')",
+    "Decision(iter=3, action=<EvolutionAction.EMIT: 'EMIT'>, rule_fired=4, triggering_signals=['I4_no_alternatives'], timestamp='2026-04-20T06:58:32.085831')"
+  ],
+  "critiques": [
+    {
+      "failed_dimensions": [
+        "citations",
+        "communication"
+      ],
+      "specific_failures": [
+        {
+          "criterion_id": "C1",
+          "score": 0.0,
+          "expected_remedy": "Fix issue C1"
+        },
+        {
+          "criterion_id": "M1",
+          "score": 0.5,
+          "expected_remedy": "Fix issue M1"
+        }
+      ],
+      "preserve": [
+        "E2",
+        "E4",
+        "I1",
+        "I4",
+        "I_premise",
+        "S1",
+        "F1",
+        "R1_entity_coverage",
+        "R1_check_section",
+        "R2_year_inline",
+        "R2_year_ceiling",
+        "C5_tier_usage",
+        "C6_internal_priority"
+      ],
+      "overall_score": 0.8200000000000001,
+      "hard_failures": [
+        "C1_ungrounded"
+      ],
+      "red_lines": {}
+    },
+    {
+      "failed_dimensions": [
+        "synthesis",
+        "citations",
+        "communication"
+      ],
+      "specific_failures": [
+        {
+          "criterion_id": "S1",
+          "score": 0.5,
+          "expected_remedy": "Fix issue S1"
+        },
+        {
+          "criterion_id": "C1",
+          "score": 0.1111111111111111,
+          "expected_remedy": "Fix issue C1"
+        },
+        {
+          "criterion_id": "M1",
+          "score": 0.5,
+          "expected_remedy": "Fix issue M1"
+        }
+      ],
+      "preserve": [
+        "E2",
+        "E4",
+        "I1",
+        "I4",
+        "I_premise",
+        "F1",
+        "R1_entity_coverage",
+        "R1_check_section",
+        "R2_year_inline",
+        "R2_year_ceiling",
+        "C5_tier_usage",
+        "C6_internal_priority"
+      ],
+      "overall_score": 0.7455555555555555,
+      "hard_failures": [
+        "C1_ungrounded"
+      ],
+      "red_lines": {},
+      "deep_search_note": "Deep search executed with 1 queries. Found 5 new sources. Total sources now: 9."
+    }
+  ],
+  "iter": 3,
+  "max_iters": 7,
+  "emit_threshold": 0.8,
+  "status": "completed",
+  "quality_tier": null,
+  "training_tuples": null,
+  "seed_paper_context": "Source paper: 10.1101_2023.06.07.544120",
+  "error": null,
+  "dag_parse_failed": false,
+  "dag_parse_error": null,
+  "last_sources": [
+    "RetrievedSource(url='https://www.reddit.com/r/askscience/comments/m9jwio/can_someone_explain_the_steps_of_reverse/?tl=zh-hans', title='有人能解释一下逆转录病毒中逆转录酶的步骤吗？ : r/askscience', snippet='感染细胞后，逆转录酶（更确切地说，叫做RNA依赖性DNA聚合酶）会产生双链DNA，并从宿主细胞细胞质中的RNA添加长末端重复序列，然后由被称为“gag”的蛋白质和另一 ...', authors=[], year=None, cited_by=None, source_engine='serper', full_text=None, trust_level='unknown')",
+    "RetrievedSource(url='http://bio-info-trainee.com/basic/06-biology.html', title='6 生物学基础知识{#biology} - 生信菜鸟团', snippet='6.1 中心法则. 中心法则是指遗传信息经过DNA转录成信使RNA(mRNA),再由转运RNA（tRNA）和核糖体将mRNA翻译成蛋白质（Protein）,完成遗传信息经DNA—RNA—蛋白质的传递。', authors=[], year=None, cited_by=None, source_engine='serper', full_text=None, trust_level='unknown')",
+    "RetrievedSource(url='https://www.chinagene.cn/CN/article/showChannelArticle.do?id=32', title='栏目文章 - 遗传', snippet='该研究发现Hachiman通过解旋酶HamB监测宿主细胞内DNA损伤，并由“棘轮”效应激活核酸酶HamA降解宿主细胞内的包括细菌和噬菌体的所有核酸，形成“幽灵”细胞，为噬菌体 ...', authors=[], year=None, cited_by=None, source_engine='serper', full_text=None, trust_level='unknown')",
+    "RetrievedSource(url='https://www.cast.org.cn/cms_files/filemanager/583933374/attach/20235/0a49a94914bd45b0875da0c65ff36a77.pdf', title='[PDF] 学科发展报告综合卷 - 中国科协', snippet='转移酶HESO1 介导的miRNA3′末端尿苷化可以促进一类核酸外切酶SDNs 特异降解单链. miRNA 来调节体内miRNA 的水平。 DNA 甲基化是一种保守的表观遗传修饰 ...', authors=[], year=None, cited_by=None, source_engine='serper', full_text=None, trust_level='unknown')",
+    "RetrievedSource(url='https://pmc.ncbi.nlm.nih.gov/articles/PMC3103432/', title='Effect of reverse transcriptase inhibitors on LINE-1 and Ty1 ... - PMC', snippet='Then we tested the effect of NRTIs and NNRTIs on L1 RT directly by a cell-free RT assay. The Ki values of four NRTIs against L1 RT were determined. We also ...', authors=[], year=None, cited_by=None, source_engine='serper', full_text=None, trust_level='peer_reviewed')",
+    "RetrievedSource(url='https://www.biorxiv.org/content/10.1101/2025.08.07.669170v2.full-text', title='Reverse transcriptase inhibitors induce autophagy in a LINE-1 ...', snippet='Human Long Interspersed Nuclear Element-1 (LINE-1) retrotransposons propagate throughout the genome via reverse-transcribed RNA intermediates.', authors=[], year=None, cited_by=None, source_engine='serper', full_text=None, trust_level='preprint')",
+    "RetrievedSource(url='https://www.nature.com/articles/s41586-023-06947-z', title='Structures, functions and adaptations of the human LINE-1 ORF2 ...', snippet=\"The LINE-1 (L1) retrotransposon is an ancient genetic parasite that has written around one-third of the human genome through a 'copy and ...\", authors=[], year=None, cited_by=None, source_engine='serper', full_text=None, trust_level='peer_reviewed')",
+    "RetrievedSource(url='https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0001547', title='Nucleoside Analogue Reverse Transcriptase Inhibitors Differentially ...', snippet='Using an in vitro LINE-1 retrotransposition reporter assay, we evaluated the abilities of several antiretroviral compounds to inhibit LINE-1 retrotransposition.', authors=[], year=None, cited_by=None, source_engine='serper', full_text=None, trust_level='unknown')",
+    "RetrievedSource(url='https://bpspubs.onlinelibrary.wiley.com/doi/10.1002/bcp.70113', title='Approaches to repurposing reverse transcriptase antivirals in cancer', snippet='Inhibition of LINE-1 retrotransposition by reverse transcriptase inhibitors with incomplete insertions reflected as DNA damage (lower panel).', authors=[], year=None, cited_by=None, source_engine='serper', full_text=None, trust_level='unknown')"
+  ],
+  "recommended_searches": [
+    "exonuclease S1 nuclease retrotransposon cDNA assay control LINE-1 cDNA genomic DNA Southern blot discrimination"
+  ],
+  "deep_search_executed": true,
+  "Q_index_for_A": [
+    0,
+    0,
+    0
+  ],
+  "rewrite_leakage_detected": false,
+  "rewrite_leaked_entities": [],
+  "rewrite_triggered": false,
+  "refine_retrieval_count": 0,
+  "created_at": "2026-04-20T06:51:59.248389"
+}

@@ -81,10 +81,12 @@ def log_rubric_detail(dim_name: str, score_obj) -> None:
 
 def main():
     start_all = time.monotonic()
-
-    paper_id = os.getenv("QA_E2E_PAPER_ID", "10.1101_2023.06.07.544120").strip()
-    hierarchy_path = Path(f"output/{paper_id}/vlm/{paper_id}_hierarchy.json")
-    paper_graph_path = Path(f"output/{paper_id}/vlm/{paper_id}_paper_graph.json")
+    # 与 sys.path 一致：锚定到 ResearchFish 根目录，避免 cwd 在 QaAgent/ 或 DRA/ 时找不到 0423_output
+    researchfish_root = Path(__file__).resolve().parent.parent
+    # /Users/yangyajie/Desktop/DRA/ResearchFish/0423_output/s41467-018-06305-y/vlm/s41467-018-06305-y_epistemic_units_corrected.json
+    paper_id = os.getenv("QA_E2E_PAPER_ID", "s41467-018-06305-y").strip()
+    hierarchy_path = researchfish_root / f"0423_output/{paper_id}/vlm/{paper_id}_hierarchy.json"
+    paper_graph_path = researchfish_root / f"0423_output/{paper_id}/vlm/{paper_id}_paper_graph.json"
 
     if not hierarchy_path.exists() or not paper_graph_path.exists():
         raise FileNotFoundError(
@@ -96,9 +98,9 @@ def main():
     #   GPT-5.4        → Generator  (快速、病毒话题无限制)
     #   Gemini-3-flash → Rewriter   (thinking 模式擅长精细改写)
     #   Claude-sonnet  → Orchestrator (规划/决策，当前未激活 LLM 调用)
-    orchestrator_cfg = LLMConfig.from_yaml(Path("config/Claude.yaml"))
-    generator_cfg = LLMConfig.from_yaml(Path("config/gpt.yaml"))
-    rewriter_cfg = LLMConfig.from_yaml(Path("config/gemini.yaml"))
+    orchestrator_cfg = LLMConfig.from_yaml(researchfish_root / "config/Claude.yaml")
+    generator_cfg = LLMConfig.from_yaml(researchfish_root / "config/gpt.yaml")
+    rewriter_cfg = LLMConfig.from_yaml(researchfish_root / "config/gemini.yaml")
 
     banner("Multi-Agent LLM Config")
     print(f"  Orchestrator : {orchestrator_cfg.model_name:40s} @ {orchestrator_cfg.api_base_url}")
@@ -976,7 +978,7 @@ def main():
         "passed_questions": passed_records,
     }
 
-    out_path = Path(f"QaAgent/e2e_passed_questions_{run_ts_compact}.json")
+    out_path = researchfish_root / "QaAgent" / f"e2e_passed_questions_{run_ts_compact}.json"
     out_path.write_text(
         json.dumps(output_json, ensure_ascii=False, indent=2),
         encoding="utf-8",

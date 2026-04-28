@@ -337,7 +337,9 @@ def validate_and_fix_units(units: Any, paper_id: str) -> list[dict[str, Any]]:
                 labels.insert(0, "EpistemicUnit")
             if dim not in labels:
                 labels.append(dim)
-
+        dataset_ref = props.get("dataset_ref")
+        if not isinstance(dataset_ref, dict):
+            dataset_ref = {}
         sq = props.get("search_queries", {})
         if not isinstance(sq, dict):
             sq = {}
@@ -353,6 +355,13 @@ def validate_and_fix_units(units: Any, paper_id: str) -> list[dict[str, Any]]:
                     "source_section": str(props.get("source_section", "")).strip(),
                     "source_sent_ids": props.get("source_sent_ids") if isinstance(props.get("source_sent_ids"), list) else [],
                     "trigger_phrase": str(props.get("trigger_phrase", "")).strip(),
+                    "dataset_ref": {
+                        "has_public_data": str(dataset_ref.get("has_public_data", False)).strip(),
+                        "repository": dataset_ref.get("repository", None),
+                        "accession_id": str(dataset_ref.get("accession_id", None)).strip(),
+                        "url_hint": str(dataset_ref.get("url_hint", None)).strip(),
+                        "computable_type": str(dataset_ref.get("computable_type", None)).strip(),
+                        },
                     "search_queries": {
                         "local_db": str(sq.get("local_db", "")).strip(),
                         "web_search": str(sq.get("web_search", "")).strip(),

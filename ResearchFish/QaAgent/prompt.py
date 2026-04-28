@@ -17,6 +17,7 @@ from .schemas import (
     RubricResult,
     SubgraphSlice,
 )
+from .tools.quantitative_data_tools import build_quantitative_context
 
 
 class PromptBuilder:
@@ -32,6 +33,7 @@ class PromptBuilder:
 - 不要把论文结论塞进问题里
 - 主语名词短语不超过 15 个字；超过就拆成从句或先给简称或者你确定他有同意表达的话，可以直接用
 - 一个问题只问一件事，不要用分号串两个独立问题
+- 问题要包含定性问题也要考虑定量问题
 
 **提问题的正反反例示范学习：**
 - Bad: "The role of GC content in cvcDNA circularization efficiency under T4 ligase conditions"
@@ -45,7 +47,8 @@ class PromptBuilder:
 - "Bad": "How fully is the claim that DENV-2 infection in C6/36 cells triggers an adaptive immune response involving endogenous host reverse transcriptase supported by the cited study 'Virus-derived DNA drives mosquito vector tolerance to arboviral infection', given that tolerance to persistent infection is not identical to direct proof of RT-dependent vcDNA production in this specific system?",
   → 好的问题不是一口气嵌套所有的专业术语
 - "Good": "在 Goic et al. 2016 的研究中，作者是如何通过 C6/36 实验系统将‘内源性逆转录酶’与‘抗病毒耐受’建立因果联系的？考虑到该系统对持续感染的耐受性特征，这种关联在多大程度上能被视作一种‘适应性免疫’的实证，而非仅是细胞稳态的代偿反应？",
-    
+
+
 ## 给定认知图谱的九维度定义
 
 | 维度 | 核心判断问题 |
@@ -60,30 +63,34 @@ class PromptBuilder:
 | contrast    | 与外部文献/既有理论的差异 |
 | open        | 当前知识体系中尚未解决的问题 |
 
+## 节点数据特征 
+json内包含对节点的分类，原文对应信息，原文对应位置，相关引文支撑，尤其是Evidence节点和Experiment节点还包括涉及的数据集名称/来源与公开数据集位置信息，这些信息可以针对性设计定量问题(ps:答案需要执行计算/代码才能得到或验证)
+
 ## 科研阶段感知
 
 科研人员在不同阶段阅读同一篇论文时，关注的重点完全不同。
 生成的问题应按照「阶段分布」来分配，而非均匀覆盖所有维度。
 
-| 科研阶段 | 典型问题特征 | 对应图采样偏好 |
-|---------|-------------|--------------|
-| 文献调研期 | "这个方法是什么" "和XX的区别" | claim/formulation 节点，contrast 边 |
-| 课题设计期 | "假设成立的条件" "能否迁移到我的场景" | assumption/boundary 节点 |
-| 实验设计期 | "对照组怎么设" "用什么指标验证" | experiment 节点，evidence→mechanism 链 |
-| 实验分析期 | "这个现象怎么解释" "和预期不符的原因" | mechanism/evidence 节点，open 节点 |
-| 论文写作期 | "可能的reviewer质疑" "边界条件怎么陈述" | boundary/contrast/assumption 节点 |
+| 科研阶段 | 典型问题特征 | 对应图采样偏好 |数据分析任务形式 |
+|---------|-------------|--------------|--------------|
+| 文献调研期 | "这个方法是什么" "和XX的区别" | claim/formulation 节点，contrast 边 | |
+| 课题设计期 | "假设成立的条件" "能否迁移到我的场景" | assumption/boundary 节点 | |
+| 实验设计期 | "对照组怎么设" "用什么指标验证" | experiment 节点，evidence→mechanism 链 | 给原始数据，选指标并计算 |
+| 实验分析期 | "这个现象怎么解释" "和预期不符的原因" | mechanism/evidence 节点，open 节点 | 给结果数据，复现图表或拟合 |
+| 论文写作期 | "可能的reviewer质疑" "边界条件怎么陈述" | boundary/contrast/assumption 节点 | |
 
 生成问题时请遵循提供的阶段分布权重，将更多问题分配给权重较高的阶段。
 
-## 六维评估体系
+## 问题设计中值得思考的问题：
+1. 这个节点的核心claim是否包含可计算验证的定量断言？
+    if true: 生成定量问题 + 标记需要sandbox与问题中给出要用的数据集名称/来源
+    if false: 生成定性问题
+2. 问题涉及的图路径是否合法？
+3. 问题是否符合阶段偏好？
+4. 问题是否考虑boundary，考虑的是否合理不加是否降低结论强度？
+5. 问题是否考虑反事实/鲁棒，去除关键节点后结论是否变化？
+6. 问题是否考虑引用对齐，引用是否真支撑而非背景噪声？
 
-生成的问题将按以下六个维度评估：
-1. **结构对齐**: 问题涉及的图路径是否合法
-2. **证据对齐**: evidence 是否真实支撑 claim
-3. **机制对齐**: mechanism 是否解释而非复述
-4. **边界对齐**: boundary 是否降低结论强度
-5. **反事实/鲁棒**: 去除关键节点后结论是否变化
-6. **引用对齐**: citation 是否真支撑而非背景噪声
 
 ## 约束
 - 生成的问题必须以子图中的节点和边为基础
@@ -142,17 +149,33 @@ class PromptBuilder:
         subgraph: SubgraphSlice,
         max_questions: int = 5,
         phase_hints: list[dict] | None = None,
+        full_graph: KnowledgeGraph | None = None,
     ) -> str:
-        """构建问题生成的 user prompt。"""
+        """构建问题生成的 user prompt。
+
+        Args:
+            subgraph: 采样的子图
+            max_questions: 最大问题数
+            phase_hints: 阶段偏好提示
+            full_graph: 完整知识图谱（用于提取定量数据上下文）
+        """
         sub = subgraph.graph
         nodes_info = []
         for nid, node in sub.nodes.items():
-            nodes_info.append({
+            node_dict: dict[str, Any] = {
                 "local_id": nid,
                 "dimension": node.dimension.value,
                 "text": node.text[:200],
                 "confidence": node.confidence,
-            })
+            }
+            # 包含 dataset_ref 信息（如果有效）
+            if hasattr(node, 'dataset_ref') and node.dataset_ref.is_valid():
+                node_dict["dataset_ref"] = {
+                    "repository": node.dataset_ref.repository,
+                    "accession_id": node.dataset_ref.accession_id,
+                    "computable_type": node.dataset_ref.computable_type,
+                }
+            nodes_info.append(node_dict)
 
         edges_info = []
         for edge in sub.edges:
@@ -175,6 +198,13 @@ class PromptBuilder:
                 )
             phase_guidance = "\n".join(lines) + "\n\n"
 
+        # 构建定量数据上下文（从完整图谱或子图）
+        quantitative_context = ""
+        graph_for_context = full_graph if full_graph else sub
+        quant_ctx = build_quantitative_context(graph_for_context, fetch_online=False)
+        if quant_ctx:
+            quantitative_context = f"\n{quant_ctx}\n"
+
         prompt = f"""## 任务
 请根据以下子图结构，生成 {max_questions} 个高质量的科学问题。
 
@@ -192,7 +222,7 @@ class PromptBuilder:
 ```json
 {json.dumps(edges_info, ensure_ascii=False, indent=2)}
 ```
-
+{quantitative_context}
 {phase_guidance}## 要求
 1. 每个问题必须基于子图中至少一条边关系
 2. 问题应覆盖不同的维度组合
@@ -201,7 +231,8 @@ class PromptBuilder:
 5. **语气**: 像研究生在组会上提问，用"我想知道..."/"为什么..."/"如果...会不会..."开头
 6. **禁止**: 不要把结论或答案线索塞进问题；主语名词短语不超过 15 字；一个问题只问一件事
 7. **禁止使用图谱内部 ID**: 不要在问题中写 ref_9、claim_1、evidence_2 这类标识符。提到文献时用论文标题或关键描述（如"关于 RT 参与 vcDNA 的研究"），提到实验/证据时直接描述其内容
-8. 输出格式: JSON 数组，每个元素含 "question", "target_dimensions" 和 "research_phase" 字段
+8. **定量问题**: 如果节点包含 dataset_ref，应设计至少 1 个需要计算/代码验证的定量问题（如分辨率比较、RMSD 计算、统计检验等），并在问题中明确提及数据来源
+9. 输出格式: JSON 数组，每个元素含 "question", "target_dimensions", "research_phase" 字段；定量问题额外包含 "requires_computation": true 和 "data_source" 字段
 """
         return prompt
 

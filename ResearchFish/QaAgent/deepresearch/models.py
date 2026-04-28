@@ -10,9 +10,11 @@ from datetime import datetime
 
 class EvolutionAction(str, Enum):
     RUN = "RUN"
-    REFINE_Q = "REFINE_Q"
+    REFINE_Q = "REFINE_Q"           # 改写问题（premise issues）
+    REFINE_RETRIEVAL = "REFINE_RETRIEVAL"  # 优化检索（纯检索失败）
     REVISE_A = "REVISE_A"
     RESCUE = "RESCUE"
+    DEEP_SEARCH = "DEEP_SEARCH"     # 执行并行二次搜索
     EMIT = "EMIT"
     ABORT = "ABORT"
 
@@ -147,5 +149,22 @@ class Trajectory:
     dag_parse_failed: bool = False
     dag_parse_error: Optional[str] = None
     last_sources: list = field(default_factory=list)
-    
+
+    # 二次搜索状态
+    recommended_searches: list[str] = field(default_factory=list)  # 从A中提取的推荐搜索
+    deep_search_executed: bool = False  # 是否已执行深度搜索
+
+    # 训练元组 Q 一致性追踪 (优先级3)
+    # 记录每个 A 对应的 Q 索引，用于生成一致的训练元组
+    # A_history[i] 对应 Q_index_for_A[i]，表示生成该 A 时用的是 Q_history[Q_index_for_A[i]]
+    Q_index_for_A: list[int] = field(default_factory=list)
+
+    # 改写泄漏检测 (优先级4)
+    rewrite_leakage_detected: bool = False
+    rewrite_leaked_entities: list[str] = field(default_factory=list)
+    rewrite_triggered: bool = False  # 是否触发过改写
+
+    # 检索优化计数
+    refine_retrieval_count: int = 0
+
     created_at: str = field(default_factory=lambda: datetime.utcnow().isoformat())

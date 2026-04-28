@@ -4,15 +4,61 @@ Uses a dedicated LLM call (not the orchestrator).
 """
 
 import json
+import re
 from openai import AsyncOpenAI
 from models import EpistemicGraph, EUNode, EUEdge, Citation
+
+
+_FENCED_JSON_RE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL)
+_FIRST_OBJECT_RE = re.compile(r"\{.*\}", re.DOTALL)
+
+
+def _robust_json_load(raw_text: str) -> dict:
+    """Extract a JSON object from an LLM response that may contain
+    markdown fences, preamble prose, or trailing commentary.
+
+    Tries in order:
+      1. direct json.loads
+      2. content inside ```json …``` fence
+      3. first balanced-looking {...} block
+    """
+    if not raw_text:
+        raise ValueError("empty response from EU extractor")
+
+    # Strategy 1: clean parse
+    try:
+        return json.loads(raw_text)
+    except json.JSONDecodeError:
+        pass
+
+    # Strategy 2: inside a fenced block
+    m = _FENCED_JSON_RE.search(raw_text)
+    if m:
+        try:
+            return json.loads(m.group(1))
+        except json.JSONDecodeError:
+            pass
+
+    # Strategy 3: greediest outer {...}
+    m = _FIRST_OBJECT_RE.search(raw_text)
+    if m:
+        return json.loads(m.group(0))
+
+    raise ValueError(
+        f"no JSON object found in EU extractor response "
+        f"(first 200 chars: {raw_text[:200]!r})"
+    )
 
 
 EU_EXTRACTION_PROMPT = """\
 You are an EpistemicUnit DAG extractor. Parse the given scientific answer 
 into a directed acyclic graph of epistemic units.
 
-Output ONLY valid JSON with this schema:
+CRITICAL: Respond with ONLY a raw JSON object — no markdown code fences,
+no explanatory prose before or after, no commentary. The first character
+of your response MUST be '{' and the last character MUST be '}'.
+
+Use this schema:
 {
   "nodes": [
     {
@@ -38,7 +84,9 @@ RULES:
 - PremiseCheck nodes audit assumptions in the original question. Include if the answer discusses premise validity.
 - SubQuestion nodes represent decomposed sub-questions.
 - Use "synthesizes" edges when a node draws from ≥2 other nodes.
-- Keep total nodes between 8-30 for a typical answer.
+- Total nodes scale with answer length: ~3-5 for single-fact answers,
+  ~8-15 for medium summaries, ~15-30 for deep mechanism syntheses.
+  Do NOT pad short answers up to an arbitrary minimum.
 - Do NOT include meta-commentary about the extraction process.
 """
 
@@ -67,6 +115,11 @@ class EUExtractor:
             for c in citations
         )
 
+        # NOTE: we do NOT pass `response_format={"type": "json_object"}`
+        # because Bedrock-hosted Claude (and several other proxies)
+        # reject that parameter. The prompt tells the model to emit raw
+        # JSON, and _robust_json_load tolerates the common deviations
+        # (markdown fences, stray prose).
         response = await self.client.chat.completions.create(
             model=self.model,
             messages=[
@@ -75,10 +128,9 @@ class EUExtractor:
             ],
             temperature=0.1,
             max_tokens=4000,
-            response_format={"type": "json_object"},
         )
 
-        raw = json.loads(response.choices[0].message.content)
+        raw = _robust_json_load(response.choices[0].message.content or "")
         return self._parse_json_to_graph(raw)
 
     def _parse_json_to_graph(self, raw: dict) -> EpistemicGraph:

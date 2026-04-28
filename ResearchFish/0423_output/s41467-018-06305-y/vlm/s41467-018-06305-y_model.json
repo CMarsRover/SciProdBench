@@ -1,0 +1,2629 @@
+[
+    [
+        {
+            "type": "header",
+            "bbox": [
+                0.054,
+                0.022,
+                0.541,
+                0.095
+            ],
+            "angle": 0,
+            "content": "nature COMMUNICATIONS"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.07,
+                0.161,
+                0.163,
+                0.18
+            ],
+            "angle": 0,
+            "content": "ARTICLE"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.074,
+                0.19,
+                0.288,
+                0.205
+            ],
+            "angle": 0,
+            "content": "DOI: 10.1038/s41467-018-06305-y"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.331,
+                0.189,
+                0.386,
+                0.204
+            ],
+            "angle": 0,
+            "content": "OPEN"
+        },
+        {
+            "type": "title",
+            "bbox": [
+                0.071,
+                0.213,
+                0.695,
+                0.281
+            ],
+            "angle": 0,
+            "content": "The evolution of multiple active site configurations in a designed enzyme"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.068,
+                0.291,
+                0.877,
+                0.352
+            ],
+            "angle": 0,
+            "content": "Nan-Sook Hong\\(^{1}\\), Dušan Petrović\\(^{2}\\), Richmond Lee\\(^{1}\\), Ganna Gryn'ova\\(^{1,3}\\), Miha Purg\\(^{2}\\), Jake Saunders\\(^{1}\\), Paul Bauer\\(^{2}\\), Paul D. Carr\\(^{1}\\), Ching-Yeh Lin\\(^{1}\\), Peter D. Mabbitt\\(^{1}\\), William Zhang\\(^{1}\\), Timothy Altamore\\(^{1}\\), Chris Easton\\(^{1}\\), Michelle L. Coote\\(^{1}\\), Shina C. L. Kamerlin\\(^{2}\\) & Colin J. Jackson\\(^{1}\\)"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.068,
+                0.402,
+                0.691,
+                0.614
+            ],
+            "angle": 0,
+            "content": "Developments in computational chemistry, bioinformatics, and laboratory evolution have facilitated the de novo design and catalytic optimization of enzymes. Besides creating useful catalysts, the generation and iterative improvement of designed enzymes can provide valuable insight into the interplay between the many phenomena that have been suggested to contribute to catalysis. In this work, we follow changes in conformational sampling, electrostatic preorganization, and quantum tunneling along the evolutionary trajectory of a designed Kemp eliminase. We observe that in the Kemp Eliminase KE07, instability of the designed active site leads to the emergence of two additional active site configurations. Evolutionary conformational selection then gradually stabilizes the most efficient configuration, leading to an improved enzyme. This work exemplifies the link between conformational plasticity and evolvability and demonstrates that residues remote from the active sites of enzymes play crucial roles in controlling and shaping the active site for efficient catalysis."
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.068,
+                0.905,
+                0.93,
+                0.947
+            ],
+            "angle": 0,
+            "content": "<sup>1</sup>Research School of Chemistry, Australian National University, Canberra, ACT 2601, Australia. <sup>2</sup>Department of Chemistry, BMC, Uppsala University, Box 576, 751 23 Uppsala, Sweden. <sup>3</sup>Institut des Sciences et Ingénierie Chimiques, École Polytechnique Fédérale de Lausanne, 1015 Lausanne, Switzerland. Correspondence and requests for materials should be addressed to S.C.L.K. (email: lynn.kamerlin@kemi.uu.se) or to C.J.J. (email: colin.jackson@anu.edu.au)"
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.069,
+                0.958,
+                0.676,
+                0.97
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS | (2018)9:3900 | DOI: 10.1038/s41467-018-06305-y | www.nature.com/naturecommunications"
+        },
+        {
+            "type": "page_number",
+            "bbox": [
+                0.918,
+                0.959,
+                0.929,
+                0.969
+            ],
+            "angle": 0,
+            "content": "1"
+        }
+    ],
+    [
+        {
+            "type": "header",
+            "bbox": [
+                0.071,
+                0.019,
+                0.168,
+                0.035
+            ],
+            "angle": 0,
+            "content": "ARTICLE"
+        },
+        {
+            "type": "header",
+            "bbox": [
+                0.537,
+                0.024,
+                0.928,
+                0.037
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS | DOI: 10.1038/s41467-018-06305-y"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.067,
+                0.061,
+                0.493,
+                0.33
+            ],
+            "angle": 0,
+            "content": "Efficient de novo computational enzyme design has been a long-held goal of protein engineers and would allow the catalytic power of enzymes to be directed towards a range of industrially and medically important chemical reactions. Studies have demonstrated that although de novo design is possible, the imperfect designs often require optimization through laboratory evolution[1,2]. Our ability to design enzymes rests upon our fundamental understanding of enzyme catalysis, yet the biophysical and chemical basis for their catalytic efficiency remains a topic of debate[3-5]. There is evidence for contributions to catalysis from electrostatic transition state (TS) stabilization, conformational changes, and quantum tunneling[6-8]. Conformational sampling has been shown to allow enzymes to adopt specific configurations that are suited to different steps in their catalytic cycle and recent work has shown how remote mutations can alter the conformational landscape to increase sampling of certain conformational substates[7,9]. Vibrational motions have also been suggested to contribute to the chemical step in catalysis by altering the probability of transmission through the TS barrier in some enzymes by quantum mechanical hydrogen tunneling[8,10]."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.067,
+                0.33,
+                0.493,
+                0.584
+            ],
+            "angle": 0,
+            "content": "Kemp elimination (proton elimination from 5-nitrobenzisoxazole; Fig. 1) has been extensively used as a model system in enzyme design owing to the simplicity of the base-catalyzed ring opening reaction[11] and the absence of natural Kemp eliminations[1], although some enzymes have been shown to catalyze Kemp elimination promiscuously[12,13]. Computational design of KE07 involved construction of a theozyme to catalyze the chemical reaction, which was then grafted into the scaffold of imidazole glycerol phosphate synthase (HisF) from Thermotoga maritima[1]. Catalytically essential residues from the initial design include a base (Glu101) that facilitates C-H bond cleavage, an H-bond donor (Lys222) to stabilize the phenoide intermediate, and a π-stacking residue (Trp50), which was designed to stabilize the transition state and favor substrate binding through interactions with the aromatic ring of the substrate. This initial KE07 design (Round 1; R1) catalyzes the cleavage of 5-nitrobenzisoxazole (1), with \\(10^{3}\\)-fold rate acceleration over the noncatalyzed reaction and a turnover rate \\((k_{\\mathrm{cat}})\\) of \\(0.018~\\mathrm{s}^{-1}\\). Seven generations of directed evolution then enhanced this turnover-rate over 100-fold[1]."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.067,
+                0.584,
+                0.493,
+                0.718
+            ],
+            "angle": 0,
+            "content": "Although the improvements to KE07 have been partially rationalized through experimental and computational characterization of the mutant proteins\\(^{14-17}\\), accounting for the effects of remote mutations in later rounds has been challenging. KE07 is not the most efficient of the several Kemp eliminases now designed\\(^{18-20}\\), but in the context of understanding how enzyme activity can be gradually improved through stepwise mutations, its low efficiency makes it an ideal model system to study the mechanisms by which evolution or engineering can improve an inefficient starting point."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.503,
+                0.062,
+                0.93,
+                0.198
+            ],
+            "angle": 0,
+            "content": "In this study we use a combination of protein crystallography, enzyme kinetics, and computational approaches to investigate the structure, function, and dynamics of a series of improved variants of the KE07 series. By soaking crystals of various KE07 variants with substrate, we capture the enzymes with a series of different active site configurations. Using molecular dynamics simulations to investigate the sampling of the different conformational substates, we show that the evolutionary improvement of KE07 involves conformational selection of an alternative, nondesigned, active site configuration."
+        },
+        {
+            "type": "title",
+            "bbox": [
+                0.505,
+                0.215,
+                0.562,
+                0.227
+            ],
+            "angle": 0,
+            "content": "Results"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.503,
+                0.228,
+                0.929,
+                0.43
+            ],
+            "angle": 0,
+            "content": "Computational design and initial catalytic improvement in rounds 1-4. To investigate the progressive increase in catalytic activity, we determined Arrhenius parameters for several variants, including the activation energy \\((E_{\\mathrm{a}})\\); associated with the enthalpy of the reaction) and pre-exponential factor (A; associated with frequency of collisions between molecules, or entropy) (Table 1). From R1 to R4 we observe a significant reduction in the \\(E_{\\mathrm{a}}\\) from \\(10.8\\mathrm{kcalmol}^{-1}\\) (R1) to \\(5.6\\mathrm{kcalmol}^{-1}\\) (R4), indicating that the Ile7Asp, Lys146Glu, Gly202Arg, and Asn224Asp mutations substantially improve the enzyme's ability to catalyze the reaction, primarily through enthalpic effects such as an increase in basicity of the catalytic group or improved TS stabilization. However, the significant reduction in the activation energy from R1 to R4 was offset by a less favorable pre-exponential factor (containing the entropic component, or collision frequency)[21] (Table 1)."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.503,
+                0.43,
+                0.929,
+                0.726
+            ],
+            "angle": 0,
+            "content": "Analysis of crystal structures of KE07 (Supplementary Data 1), with and without bound ligands, reveals how the mutations have increased the basicity of Glu101 and enhanced TS stabilization by changing the electrostatic character of the active site. The structure of KE07 R1 was soaked with substrate, allowing us to obtain a complex with the product of the Kemp elimination (through in crystallo substrate turnover). At higher pH values (8.50 vs. 7.25) we observed mixed occupancy between the product and the histidine tag of a neighboring protein molecule in the crystal lattice within the active site, presumably because deprotonation of the structurally analogous imidazole groups within the histidine tag at basic pH increases its affinity for the active site (Supplementary Fig. 1). At pH 7.25 we observe almost full occupancy of the product (Fig. 2a). Compared with the apoenzyme, presence of the ligand induces Lys222 to move from the salt bridge it forms with Glu101 to coordinate the oxyanion of the product (2). It has previously been shown that once the trajectory had reached R4, a salt bridge between Lys222 and the Ile7Asp mutation replaces the Glu101 to Lys222 salt bridge[14] (Supplementary Fig. 2), thereby increasing the basicity of Glu101. Indeed, PROPKA[22] suggests the \\(\\mathsf{pK}_{\\mathrm{a}}\\) of Glu101 increases from 4.49 (R1) to 6.04 (average of six chains in R4; 3IIO (3IIO))."
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.228,
+                0.738,
+                0.77,
+                0.884
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.067,
+                0.892,
+                0.93,
+                0.945
+            ],
+            "angle": 0,
+            "content": "Fig. 1 Reaction scheme for the Kemp elimination of 5-nitrobenzisoxazole. The nucleophilic oxygen atom of the base (B) donates electrons to the electrophilic \\(3^{\\prime}\\)-H of 5-nitrobenzisoxazole and the electronegative oxygen atom of the isoxazole group forms a hydrogen bond with an acid (A) (1), forming a transition state in which the C-H and N-O bonds are weakened (2). The removal of the \\(3^{\\prime}\\)-H from the substrate leads to an anionic phenoxide intermediate, which is then protonated, forming the final product (3)"
+        },
+        {
+            "type": "page_number",
+            "bbox": [
+                0.071,
+                0.959,
+                0.081,
+                0.968
+            ],
+            "angle": 0,
+            "content": "2"
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.227,
+                0.958,
+                0.832,
+                0.97
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS | (2018)9:3900 | DOI: 10.1038/s41467-018-06305-y | www.nature.com/naturecommunications"
+        }
+    ],
+    [
+        {
+            "type": "header",
+            "bbox": [
+                0.07,
+                0.024,
+                0.463,
+                0.037
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS | DOI: 10.1038/s41467-018-06305-y"
+        },
+        {
+            "type": "header",
+            "bbox": [
+                0.83,
+                0.019,
+                0.929,
+                0.036
+            ],
+            "angle": 0,
+            "content": "ARTICLE"
+        },
+        {
+            "type": "table_caption",
+            "bbox": [
+                0.076,
+                0.067,
+                0.277,
+                0.081
+            ],
+            "angle": 0,
+            "content": "Table 1 Arrhenius parameters"
+        },
+        {
+            "type": "table",
+            "bbox": [
+                0.073,
+                0.083,
+                0.925,
+                0.173
+            ],
+            "angle": 0,
+            "content": "<table><tr><td>KE07 variant</td><td>aKH(s-1)</td><td>aKM(H) (mM)</td><td>akcat/KM(H) (s-1·M-1)</td><td>Ea(H)b</td><td>Ea(D)</td><td>Ea(D)-Ea(H)</td><td>lnAH</td><td>lnAD</td><td>AH/AD</td><td>kH/kD</td></tr><tr><td>cB</td><td>3.25E-05 (1E-06)</td><td>—</td><td>—</td><td>14.5 (0.8)</td><td>16.7 (0.7)</td><td>2.3 (1.1)</td><td>13.7 (1.4)</td><td>16.0 (1.1)</td><td>0.107 (0.01)</td><td>4.6 (0.1)</td></tr><tr><td>R1</td><td>0.02 (0.0008)</td><td>0.96 (0.06)</td><td>24.5 (1.8)</td><td>10.8 (1.1)</td><td>15.1 (1.0)</td><td>4.3 (1.5)</td><td>14.0 (1.8)</td><td>19.6 (1.7)</td><td>0.004 (0.0006)</td><td>4.9 (0.2)</td></tr><tr><td>R4</td><td>0.96 (0.09)</td><td>1.10 (0.17)</td><td>877 (159)</td><td>5.6 (0.8)</td><td>9.8 (0.8)</td><td>4.2 (1.2)</td><td>9.1 (1.3)</td><td>14.4 (1.4)</td><td>0.005 (0.0009)</td><td>5.6 (0.2)</td></tr><tr><td>R5</td><td>1.43 (0.06)</td><td>0.53 (0.05)</td><td>2700 (257)</td><td>7.7 (0.8)</td><td>9.0 (0.7)</td><td>1.4 (1.1)</td><td>12.9 (1.3)</td><td>13.0 (1.2)</td><td>0.875 (0.1211)</td><td>8.6 (0.2)</td></tr><tr><td>R6</td><td>1.56 (0.07)</td><td>0.50 (0.05)</td><td>3100 (332)</td><td>9.5 (0.5)</td><td>11.7 (0.5)</td><td>2.2 (0.7)</td><td>16.1 (0.8)</td><td>17.8 (0.8)</td><td>0.181 (0.0126)</td><td>6.5 (0.1)</td></tr><tr><td>R7</td><td>2.51 (0.14)</td><td>0.58 (0.07)</td><td>4310 (568)</td><td>7.1 (0.7)</td><td>11.0 (0.9)</td><td>4.0 (1.1)</td><td>12.5 (1.1)</td><td>17.1 (1.5)</td><td>0.009 (0.0011)</td><td>7.0 (0.2)</td></tr><tr><td>R7-2</td><td>3.83 (0.17)</td><td>0.55 (0.05)</td><td>6970 (669)</td><td>6.9 (0.4)</td><td>11.3 (0.5)</td><td>4.4 (0.6)</td><td>12.7 (0.7)</td><td>18.1 (0.8)</td><td>0.005 (0.0003)</td><td>7.3 (0.1)</td></tr></table>"
+        },
+        {
+            "type": "table_footnote",
+            "bbox": [
+                0.074,
+                0.175,
+                0.916,
+                0.195
+            ],
+            "angle": 0,
+            "content": "\\( {}^{a} \\) Values,at \\( {303}\\mathrm{\\;K} \\) ,were from Michaelis-Menten saturation curves for the enzyme reaction using a substrate concentration range of 0.1-1.2 mM of 5-nitrobenzisoxazole from two independent experiments"
+        },
+        {
+            "type": "table_footnote",
+            "bbox": [
+                0.074,
+                0.195,
+                0.916,
+                0.222
+            ],
+            "angle": 0,
+            "content": "\\( {}^{\\mathrm{b}}{E}_{\\mathrm{a}} \\) is in kcal mol \\( {}^{-1} \\) . \\( {E}_{\\mathrm{a}},\\ln A \\) and \\( {k}_{\\mathrm{w}}/{k}_{\\mathrm{D}} \\) values were calculated from the Arrhenius equation from rate constants measured at a range of temperatures (283-323 K) at pH 7.25 from three independent experiments. Arrhenius equations are shown in the Methods section and Arrhenius plot is shown in Supplementary Fig. 11. Propagated standard errors in the fitted parameters are in parentheses \\( {}^{\\mathrm{c}}\\mathrm{B} \\) stands for the nonenzymatic reaction rate in buffer"
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.074,
+                0.175,
+                0.916,
+                0.222
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.067,
+                0.248,
+                0.493,
+                0.649
+            ],
+            "angle": 0,
+            "content": "To test whether these in crystallo and in silico observations were consistent with the enzyme in vitro, we used fluorescence spectroscopy. Trp50 in the active site of KE07 is a convenient spectroscopic handle to interrogate the active site environment (a second tryptophan residue, Trp156, is invariant throughout evolution; Supplementary Fig. 3). A Trp50Ala mutation was made in KE07 R1 to assess the contribution of Trp50 to the fluorescence; the crystal structures showed no major changes to the active site nor overall fold (Supplementary Fig. 4). This showed that the overall fluorescence of the R1 Trp50Ala mutant was slightly lower than R1, which is consistent with some quenching of the fluorescence of Trp156 by Trp50, similar to what has been reported previously[23]. It also revealed that the temperature dependence of KE07 R1 fluorescence is due to Trp50, with the fluorescence of the Trp50Ala variant showing almost no temperature dependence (Supplementary Fig. 3C). We observe that the Trp fluorescence of KE07 increases substantially from R1 to R4, which can reasonably be attributed to the changing environment of Trp50, given all of these mutations are in close vicinity (Fig. 3, Supplementary Fig. 2, Supplementary Table 1). The increase in fluorescence is consistent with increased negative charge on Glu101, as it has been shown that negative charge (i.e. on Glu101, which is sandwiched between Trp50 and Tyr128; Supplementary Fig. 2) will increase the quantum yield from tryptophan if it is closer to an acceptor (Tyr128) than the indole ring \\((\\mathrm{Trp50})^{24}\\). The temperature dependence of the fluorescence also increases from R1 to R4, consistent with the environment around Trp50 becoming more polarized (Supplementary Fig. 2). Thus, the solution spectroscopic behavior of KE07 R1 and R4 is consistent with the structural observations."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.067,
+                0.65,
+                0.493,
+                0.839
+            ],
+            "angle": 0,
+            "content": "The loss of the salt-bridge to Lys222 reduces any H-bonding conformational constraint on the catalytic general base Glu101, which suggests that increased disorder of the catalytic residue is a plausible cause of the less favorable pre-exponential factor in R4. We examined the conformational sampling of Glu101 in R1 and R4 via Hamiltonian replica exchange molecular dynamics (HREX-MD) simulations (Fig. 3). The simulations show that the disorder of Glu101 does indeed increase from R1 to R4 (Fig. 3b). Therefore, although the electrostatic environment of KE07 may have changed to lower the activation energy, the probability of the enzyme substrate complex colliding in the correct orientation is also reduced, owing to the increased disorder of the catalytic group (Glu101), resulting in a catalytic trade-off between \\( E_{\\mathrm{a}} \\) and \\( A \\) (Table 1)."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.068,
+                0.864,
+                0.492,
+                0.948
+            ],
+            "angle": 0,
+            "content": "Catalytic improvement through conformational selection. In contrast to the improvement in turnover rate across the first four rounds of mutagenesis, which was unambiguously the result of reduced activation energy due to changes to the local electrostatics of the active site via mutations within and near the active site, the catalytic efficiency of R5 and R6 is improved by more"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.503,
+                0.248,
+                0.929,
+                0.37
+            ],
+            "angle": 0,
+            "content": "favorable collision frequency (the activation energy actually increases) (Table 1). Thus, the mechanism by which the remote mutations that appear in R5 and R6 increase activity is qualitatively different. This is mirrored in their location within the protein; in contrast to the initial mutations that affect the active site directly, the mutations in R5 (Val12Met) and R6 (Lys146Thr) are remote from the active site (Supplementary Table 2). The mutations in R7 and R7-2 (Phe77Ile, Phe229Ser, Ile102Phe) result in further optimization of activation energy."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.503,
+                0.37,
+                0.929,
+                0.947
+            ],
+            "angle": 0,
+            "content": "To understand the effect of these remote mutations on catalysis, crystals of KE07 R5 and R6 were soaked with substrate before flash-cooling to \\(100\\mathrm{K}\\) and data collection (Supplementary Data 1). Soaking of the genuine substrate was preferred to cocrySTALLization with an analog, to eliminate any possible artifacts that changes to the chemistry of the substrate could produce. We tested a variety of cryobuffers and crystallization conditions. When glycerol was used as the soaking buffer in R5, we captured the active site in the designed conformation, into which we were able to soak substrate to capture the product bound state (Fig. 2b). In contrast, when MPD was used as the cryobuffer, we captured the active site in a different configuration, with the tryptophan residue in the active site rotating \\(\\sim 100^{\\circ}\\) (Fig. 2c). This configuration has been observed previously in R7, although it was thought to be an artifact due to the presence of the histidine tag from a neighboring protein molecule[14]. We were able to capture the slow substrate monodeuterated (at the \\(3^{\\prime}\\)-hydrogen) 5-nitrobenzisoxazole bound to this configuration (hereafter denoted configuration B) in a catalytically competent orientation, with C3 pointed towards the general base Glu101 (which undergoes rearrangement upon ligand binding to orient towards the substrate). These results demonstrate that substantial conformational change occurs from R5, with both configurations capable of binding substrate in a catalytically competent fashion. We also solved a higher resolution structure (1.61 Å) of R6, in which the active site of both monomers in the asymmetric unit were observed to be fully in configuration B, with the imidazole ring (an analog of the benzisoxale substrate) of the histidine tag of a neighboring KE07 molecule in the crystal lattice bound to the active site (Supplementary Fig. 1). For R7 and R7-2, we were able to capture the active site in configuration A when glycerol/Bis-Tris was used as cryoprotectant (Fig. 2e), and configuration B with the neighboring hexahistidine tag bound and MPD used as cryoprotectant (Fig. 2g). However, the most striking result came from a crystal structure with 12 different KE07 molecules within the asymmetric unit, into which substrate was soaked. In this structure, we observe both configuration A (three subunits) and B (one subunit) (Supplementary Fig. 5), as well as two additional configurations (hereafter denoted configurations C and D). In configuration C, Trp50 is rotated back to a similar position as the designed conformation, except it is rotated such that the NH of the indole ring can hydrogen bond to the catalytic Glu101. The four subunits in configuration C all had product bound (Fig. 2f; Supplementary Fig. 6)."
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.068,
+                0.958,
+                0.674,
+                0.97
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS| (2018)9:3900 | DOI: 10.1038/s41467-018-06305-y | www.nature.com/naturecommunications"
+        },
+        {
+            "type": "page_number",
+            "bbox": [
+                0.917,
+                0.959,
+                0.929,
+                0.969
+            ],
+            "angle": 0,
+            "content": "3"
+        }
+    ],
+    [
+        {
+            "type": "header",
+            "bbox": [
+                0.072,
+                0.019,
+                0.168,
+                0.035
+            ],
+            "angle": 0,
+            "content": "ARTICLE"
+        },
+        {
+            "type": "header",
+            "bbox": [
+                0.538,
+                0.024,
+                0.928,
+                0.037
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS | DOI: 10.1038/s41467-018-06305-y"
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.115,
+                0.061,
+                0.275,
+                0.19
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.279,
+                0.061,
+                0.438,
+                0.189
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.117,
+                0.192,
+                0.277,
+                0.317
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.279,
+                0.192,
+                0.438,
+                0.317
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.117,
+                0.321,
+                0.274,
+                0.442
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.28,
+                0.321,
+                0.443,
+                0.441
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.117,
+                0.445,
+                0.275,
+                0.566
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.28,
+                0.443,
+                0.437,
+                0.565
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.068,
+                0.572,
+                0.492,
+                0.773
+            ],
+            "angle": 0,
+            "content": "Fig. 2 Crystal structures of different KE07 variants with and without ligand. a R1 in configuration A with bound product after substrate soaking. b R5 in configuration A with bound product after substrate soaking. c R5 in configuration B with bound MPD after cryoprotection. d R5 in configuration B with both MPD and substrate bound after substrate soaking. e R7 in configuration A with bound Bis-Tris molecule after cryoprotection. f R7 in configuration C with bound product after substrate soaking. g R7-2 in configuration B with bound hexahistidine tag from an adjacent protein chain after cryoprotection. h R7-2 in configuration C with bound product after substrate soaking, minor occupancy of configuration A is also observed. Ligands and alternative conformations of residues are shown as pink sticks. The \\(mF_{o}-DF_{c}\\) omit maps are shown as green meshes and contoured at \\(3.0\\sigma\\). The \\(2mF_{o}-DF_{c}\\) maps are shown as blue meshes and contoured at \\(1.0\\sigma\\). PDB ID of the structures: a (5D2W), b (6DKV), c (6C7M), d (6DNJ), e (6CAI), f (6DC1), g (5D38), h (6CT3)"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.068,
+                0.788,
+                0.491,
+                0.938
+            ],
+            "angle": 0,
+            "content": "Supplementary Fig. 5), and were the only chains where product was observed. Four subunits were observed to adopt configuration D, in which Trp50 was disordered in-between the well-defined configurations, supporting the idea that these conformational substates exist in equilibrium (Supplementary Fig. 5). Finally, crystals of R7-2 with the hexahistidine tag crystallized in configuration B with the hexahistidine tag in the active site (even when soaked with substrate) (Fig. 2g). However, when we removed the hexahistidine tag, we captured a high-resolution structure in configuration C with product bound (configuration A was present in low occupancy; Fig. 2h)."
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.517,
+                0.065,
+                0.65,
+                0.126
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.517,
+                0.128,
+                0.648,
+                0.236
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.517,
+                0.236,
+                0.648,
+                0.34
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.538,
+                0.34,
+                0.65,
+                0.454
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.589,
+                0.456,
+                0.617,
+                0.469
+            ],
+            "angle": 0,
+            "content": "\\(\\chi_{1}(\\circ)\\)"
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.569,
+                0.475,
+                0.641,
+                0.53
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.569,
+                0.532,
+                0.641,
+                0.586
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.655,
+                0.066,
+                0.666,
+                0.076
+            ],
+            "angle": 0,
+            "content": ""
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.695,
+                0.07,
+                0.768,
+                0.126
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.693,
+                0.129,
+                0.77,
+                0.236
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.693,
+                0.236,
+                0.771,
+                0.34
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.694,
+                0.34,
+                0.774,
+                0.454
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.72,
+                0.456,
+                0.747,
+                0.469
+            ],
+            "angle": 0,
+            "content": "\\(\\chi_{2}(\\circ)\\)"
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.696,
+                0.475,
+                0.767,
+                0.53
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.827,
+                0.067,
+                0.838,
+                0.076
+            ],
+            "angle": 0,
+            "content": "C"
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.843,
+                0.069,
+                0.901,
+                0.126
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.791,
+                0.128,
+                0.918,
+                0.469
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.504,
+                0.593,
+                0.93,
+                0.794
+            ],
+            "angle": 0,
+            "content": "Fig. 3 Molecular dynamics and tryptophan fluorescence of KE07 variants. Conformational sampling of a Trp50 and b Glu101 during KE07 evolution in Hamiltonian replica exchange molecular dynamics (HREX-MD) simulations and c tryptophan fluorescence spectra over a temperature range 283-323 K. The dihedral angle distributions of Trp50 (a) and Glu101 (b) of the KE07 variants (R1 to R7-2) are shown. Initial Trp50 conformations, together with the backbone RMSD profiles, are shown in Supplementary Fig. 7. The atoms used for dihedral angle analysis are \\(\\chi_{1}\\): N:CA:CB:CG, \\(\\chi_{2}\\): CA:CB:CG:CD1 of Trp50 (a). \\(\\chi_{2}\\): CA:CB:CG:CD, \\(\\chi_{3}\\): CB:CG:CD:OE1 of Glu101. The protein structures indicate the labeling used for the different Trp50 and Glu101 conformers sampled by KE07 variants. c Fluorescence emission spectra (excitation at \\(280\\mathrm{nm}\\)) were measured at \\(283 - 323\\mathrm{K}\\) (temperatures for each spectra are indicated with different colors). The fluorescence spectra of Trp50Ala mutants (R1_Trp50Ala and R7-2_Trp50Ala) are shown in Supplementary Fig. 3"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.504,
+                0.816,
+                0.929,
+                0.938
+            ],
+            "angle": 0,
+            "content": "Altogether, we have characterized the emergence of two additional catalytically competent active site configurations in KE07 that were not part of the original design, have used substrate soaking and flash cooling to demonstrate that all three can bind substrate in catalytically competent orientations, and show that within the population of enzyme molecules within a single crystal, all three (and an intermediate state) can be sampled. However, in later generations (R7 and R7-2) evidence for turnover was only observed with configuration C."
+        },
+        {
+            "type": "page_number",
+            "bbox": [
+                0.071,
+                0.959,
+                0.081,
+                0.968
+            ],
+            "angle": 0,
+            "content": "4"
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.228,
+                0.958,
+                0.83,
+                0.97
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS | (2018)9:3900 | DOI: 10.1038/s41467-018-06305-y | www.nature.com/naturecommunications"
+        }
+    ],
+    [
+        {
+            "type": "header",
+            "bbox": [
+                0.07,
+                0.024,
+                0.463,
+                0.037
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS | DOI: 10.1038/s41467-018-06305-y"
+        },
+        {
+            "type": "header",
+            "bbox": [
+                0.83,
+                0.019,
+                0.929,
+                0.036
+            ],
+            "angle": 0,
+            "content": "ARTICLE"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.067,
+                0.062,
+                0.493,
+                0.262
+            ],
+            "angle": 0,
+            "content": "The structural basis for the dramatic reorganization of the active site of KE07 is coincident with the introduction of remote mutations and appears to involve differential stabilization of the three conformational substates. For example, Ile102Phe results in phenylalanine filling a hydrophobic cavity and a small adjustment of the main chain, which increases the distance between Glu101 and Trp50, allowing sampling of the Trp50 rotamer, which is then stabilized by an H-bond to Glu101, thereby stabilizing this alternative configuration (Supplementary Fig. 6). The Val12Met and Phe77Ile mutations, also in the second shell, cause changes to internal cavities that cause a slight rotation in the backbone at Trp50 that also favors the alternative configuration (Supplementary Fig. 6). From configuration B, the enzyme can more easily access configuration C as the indole ring has already rotated at this point."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.067,
+                0.262,
+                0.493,
+                0.53
+            ],
+            "angle": 0,
+            "content": "The crystallography provides valuable snap-shots of different configurations that the active site can adopt, and using different buffers, we were able to selectively stabilize certain configurations, but the crystallography does not tell us much regarding their relative populations in solution (other than that they can all be sampled). To the solution sampling of these states, we used HREX-MD simulations, which are among the most comprehensive computational methods to investigate conformational sampling[25]. These results were consistent with the crystallography and kinetic analysis: whereas in R1 (original design), configuration A was the dominant substate that was sampled, by R5 we observe increased sampling of configurations B and C (Fig. 3; Supplementary Fig. 7). By R7 and R7-2, configuration C (which was the only state we saw associated with product in the crystal structures) becomes the dominant substate sampled, with configurations A and B sampled only rarely. These simulations also reveal that the mobility of Glu101 was reduced as a result of the hydrogen bond formed to the indole nitrogen of Trp50 in R5; this could account for the improved pre-exponential factor from R5 onwards (Figs. 2,3)."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.067,
+                0.53,
+                0.495,
+                0.947
+            ],
+            "angle": 0,
+            "content": "We again used tryptophan fluorescence to complement the crystallographic and computational analyses. In contrast to the increase in Trp50 fluorescence intensity over the first half of the evolutionary trajectory owing to the increased negative charge of Glu101, the fluorescence intensity decreases to below the level of R1 from R4 to R7-2 (Fig. 3; Supplementary Table 1). This marked reduction in fluorescence intensity is coincident with the introduction of remote mutations (generally conservative in terms of charge) that are unlikely to directly affect the local electrostatic environment of Trp50. The loss of fluorescence is consistent with the alternative active site configurations (B and C), in which Trp50 fluorescence is quenched: either via H-bonds with Glu101 in configuration B (it has been shown that H-bonding between the \\(-\\mathrm{NH}\\) atom of tryptophan and negatively charged amino acids leads to fluorescence quenching[26]) or by solvent in the case of configuration C. It is notable that the reduction in fluorescence intensity is gradual, consistent with the progressive enrichment of the active site configuration C we observe in the MD simulations of structures between R5 and R7-2. A Trp50Ala mutant of R7-2 was made to compare against R1_Trp50Ala; no change in fluorescence intensity was observed other than \\(\\sim 15\\%\\) lower intensity at \\(293\\mathrm{K}\\) in R7-2_Trp50Ala compared to R1_Trp50Ala due to the absence of two solvent accessible phenylalanine residues (Phe77Ile, Phe229Ser) (Supplementary Fig. 3, Supplementary Table 1). The Trp50Ala mutants in R1 and R7-2 result in significant (\\(>95\\%\\)) reductions in \\(k_{\\mathrm{cat}}\\), although the \\(K_{\\mathrm{M}}\\) of R7-2_Trp50Ala increased sevenfold, whereas the \\(K_{\\mathrm{M}}\\) of R1_Trp50Ala was unchanged, suggesting more involvement of Trp50 in substrate binding in the evolved configuration C (Supplementary Table 3)."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.503,
+                0.062,
+                0.93,
+                0.303
+            ],
+            "angle": 0,
+            "content": "One enzyme: three active site configurations. The structural, spectroscopic and computational results suggest that KE07 has evolved through maximizing the sampling of an active site configuration (C). To investigate whether the active site configurations that become enriched by R7-2 are catalytically competent, we performed empirical valence bond (EVB) simulations\\(^{27}\\) of the Kemp elimination, as catalyzed by variants R1 (configuration A), R5 (configurations A and B), R7 (configurations A and B) and R7-2 (configurations B and C). The EVB method describes chemical reactivity within a valence bond framework using classical force fields, and has been successfully applied to the investigation of the Kemp elimination reaction in enzymes\\(^{15,28}\\). The reaction was modeled based on the valence bond states shown in Supplementary Fig. 8 and the resulting calculated activation-free energies, which are in excellent agreement with experiment, are shown in Supplementary Table 4. It is notable that configurations B and C are consistently better than the original, designed configuration (A)."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.503,
+                0.302,
+                0.93,
+                0.852
+            ],
+            "angle": 0,
+            "content": "Figure 4 shows the substrate positioning relative to key active site residues in the Michaelis complexes and transition states for the reactions catalyzed by the R7 or R7-2 A, B, and C configurations (Supplementary Fig. 9, Supplementary Tables 5-7). Firstly, and most importantly, these calculations confirm that both configurations B and C are similarly catalytically competent, i.e. the configurations are bona fide catalytic states. We observe, as in previous studies[14-17], that removal of the Glu101-Lys222 salt bridge appears to increase the \\(\\mathsf{pK}_{\\mathrm{a}}\\) /charge of the Glu101 side chain by \\(\\sim 2\\mathrm{pK}_{\\mathrm{a}}\\) units (Supplementary Table 5), while the electrostatically unfavorable contribution of Lys222 to the calculated activation-free energy is substantially reduced by the removal of this salt bridge (Supplementary Fig. 10). In the most evolved versions of the three configurations we obtained from our structural studies (R7, A; R7-2, B; R7-2, C), configurations B and C displayed lower energy barriers than A (16.8 and 16.4 vs. \\(19.0\\mathrm{kcalmol}^{-1}\\) respectively; Supplementary Table 4), which is consistent with the gradual conformational selection of state C along the trajectory. The reason for the increased efficiency of state C seems to be an accumulation of many small effects (we will focus on the A:C comparison since C was the state that was primarily selected). First, for all three Trp50 configurations, the substrate position is stabilized through \\(\\pi\\)-stacking interactions with the Trp50 side chain. However, the Trp50:substrate alignment is on average slightly better in conformation C than conformation A (11.3 vs. \\(14.6^{\\circ}\\)) (Fig. 4; Supplementary Table 7) consistent with the kinetic analysis showing that the Trp50Ala mutant had a greater effect on \\(K_{\\mathrm{M}}\\) in R7 than in R1 (Supplementary Table 3). Second, the orientation of the reactants in state C is also better than state A (donor-H-acceptor angle of \\(160.4^{\\circ}\\) vs. \\(149.5^{\\circ}\\)). Finally, the \\(\\mathsf{pK}_{\\mathrm{a}}\\) of the catalytic Glu101 is predicted to be higher in configuration C than configuration A (7.5 vs. 6.1) owing to differences in the microenvironment of the active site due to the Trp50 rotation, which is again consistent with the experimentally determined changes in \\(\\mathsf{pK}_{\\mathrm{a}}\\) [14]. Altogether, these results support the experimental observations: specifically, catalytically competent active site configurations emerged from disorder and the arrangement of the amino acids in these states (particularly configuration C) was superior to the original design, resulting in evolutionary conformational selection."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.504,
+                0.877,
+                0.931,
+                0.947
+            ],
+            "angle": 0,
+            "content": "The role of quantum tunneling. Primary kinetic isotope effects (1° KIEs) occur when atoms that are directly involved in the reaction are replaced with heavier isotopes (e.g. hydrogen for deuterium) and can reveal much about the nature of the catalytic mechanism. Using hydrogenated and monodeuterated (at the \\(3^{\\prime}\\)-"
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.068,
+                0.958,
+                0.676,
+                0.97
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS| (2018)9:3900 | DOI: 10.1038/s41467-018-06305-y | www.nature.com/naturecommunications"
+        },
+        {
+            "type": "page_number",
+            "bbox": [
+                0.917,
+                0.959,
+                0.929,
+                0.969
+            ],
+            "angle": 0,
+            "content": "5"
+        }
+    ],
+    [
+        {
+            "type": "header",
+            "bbox": [
+                0.071,
+                0.019,
+                0.168,
+                0.035
+            ],
+            "angle": 0,
+            "content": "ARTICLE"
+        },
+        {
+            "type": "header",
+            "bbox": [
+                0.537,
+                0.024,
+                0.928,
+                0.037
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS | DOI: 10.1038/s41467-018-06305-y"
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.223,
+                0.066,
+                0.24,
+                0.077
+            ],
+            "angle": 0,
+            "content": "a"
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.226,
+                0.073,
+                0.387,
+                0.182
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.399,
+                0.065,
+                0.414,
+                0.076
+            ],
+            "angle": 0,
+            "content": "b"
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.403,
+                0.071,
+                0.573,
+                0.179
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.585,
+                0.066,
+                0.597,
+                0.077
+            ],
+            "angle": 0,
+            "content": "C"
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.586,
+                0.069,
+                0.772,
+                0.176
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.225,
+                0.19,
+                0.24,
+                0.202
+            ],
+            "angle": 0,
+            "content": "d"
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.226,
+                0.196,
+                0.388,
+                0.305
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.399,
+                0.192,
+                0.414,
+                0.203
+            ],
+            "angle": 0,
+            "content": "e"
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.403,
+                0.197,
+                0.574,
+                0.312
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.586,
+                0.19,
+                0.595,
+                0.202
+            ],
+            "angle": 0,
+            "content": "f"
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.587,
+                0.2,
+                0.769,
+                0.309
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.067,
+                0.319,
+                0.93,
+                0.386
+            ],
+            "angle": 0,
+            "content": "Fig. 4 Snapshots of three different binding modes from computer simulations. A comparison of representative structures of the equilibrated a-c Michaelis complexes and d-f transition state structures for the Kemp elimination of 5-nitrobenzisoxazole catalyzed by (a, d, green sticks) R7 with Trp50 in conformation A (b, e, pink sticks) R7-2 with Trp50 in conformation B, and (c, f, cyan sticks) R7-2 with Trp50 in conformation C. This figure highlights the shift in substrate position and key interacting residues upon rotation of the Trp50 side chain. The snapshots shown here correspond to the top ranked cluster obtained by RMSD clustering of the EVB simulations, as described in the Methods"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.072,
+                0.409,
+                0.492,
+                0.797
+            ],
+            "angle": 0,
+            "content": "hydrogen) 5-nitrobenzisoxazole\\(^{29,30}\\), we determined the activation energy \\((E_{\\mathrm{a}})\\) and pre-exponential factor \\((A)\\) for the reaction in aqueous solution (Table 1). Given that hydrogen abstraction is the rate-limiting step in the Kemp elimination reaction\\(^{11}\\), it was not surprising that ring opening in the deuterated analog occurred more slowly (Table 1, Supplementary Fig. 11). The relative rates of the hydrogenated and deuterated analogs allow calculation of the \\(1^{\\circ}\\) KIEs for this reaction, yielding a value of 4.9 at \\(298\\mathrm{K}\\). To investigate the contribution of quantum tunneling to this \\(1^{\\circ}\\) KIE, the H abstraction by a hydroxide ion-water cluster \\(\\left(-\\mathrm{OH} \\cdot (\\mathrm{H}_2\\mathrm{O})_4\\right)\\) was studied from first principles (Supplementary Fig. 12), using quantum chemistry\\(^{31}\\). The free energy activation barrier for H abstraction by the hydroxide ion-water cluster in the water continuum solvent model is consistent with previous work (17.4 vs. \\(19.8\\mathrm{kcalmol}^{-1}\\))\\(^{31}\\). Gas-phase calculations reveal that the H abstraction process is diffusion controlled without explicit \\(\\mathrm{H}_2\\mathrm{O}\\) molecules to stabilize the reactive \\(-\\mathrm{OH}\\) (Supplementary Table 8, Supplementary Fig. 13). QM/MM calculations were carried out with Polyrate in the H abstraction step of the intermediate complex (with the rate constant \\(k_{\\mathrm{cat}}\\)), and the corresponding values of the tunneling coefficients \\(\\kappa\\) for the hydrogenated and deuterated molecules between 283 and \\(323\\mathrm{K}\\) are given in Supplementary Table 9. As expected, tunneling is greater for the lighter hydrogen isotope, with a tunneling-corrected KIE of 5.8 for the reaction from the pre-complex at \\(298\\mathrm{K}\\), and 5.8 at \\(298\\mathrm{K}\\) when starting from the isolated reactants. These results establish that although quantum tunneling is likely to occur in solution and contribute to the magnitude of the KIE, its overall contribution to the reaction rate is likely to be relatively small."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.068,
+                0.798,
+                0.491,
+                0.946
+            ],
+            "angle": 0,
+            "content": "Given that the theoretical calculations show some level of quantum tunneling in solution, and recent work has implicated quantum tunneling in enzyme catalysis and molecular evolution\\(^{8,10}\\), we investigated the magnitude of the KIE across the trajectory; if enhanced quantum tunneling were selected for throughout evolution, as has been proposed\\(^{5}\\), a substantial increase in the magnitude of the KIEs would be expected. Our results reveal that although there were transient changes to the KIEs in the middle of the evolutionary trajectory \\((E_{\\mathrm{a(D)}}\\) vs. \\(E_{\\mathrm{a(H)}}\\) and \\(A_{\\mathrm{H}} / A_{\\mathrm{D}}\\) values at R5 and R6), the KIEs from the start (R1) and end-point (R7-2) were very similar (Table 1, Fig. 5). Notably, R1"
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.518,
+                0.424,
+                0.919,
+                0.52
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.52,
+                0.519,
+                0.535,
+                0.53
+            ],
+            "angle": 0,
+            "content": "b"
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.525,
+                0.523,
+                0.918,
+                0.629
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.504,
+                0.638,
+                0.928,
+                0.692
+            ],
+            "angle": 0,
+            "content": "Fig. 5 Preorganization and primary kinetic isotope effects in KE07 evolution. Activation energy KIEs (a) and pre-exponential factor KIEs (b). Error bars denote propagated standard errors in the fitted parameters to Arrhenius plot (Supplementary Fig. 11) from three independent experiments"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.503,
+                0.711,
+                0.929,
+                0.887
+            ],
+            "angle": 0,
+            "content": "and R7/R7-2 are both relatively conformationally stable, as judged by the molecular dynamics simulations and tryptophan fluorescence spectroscopy. The anomalous KIEs observed in R5-R6 correlate with the increased sampling of the alternative active site configurations (Fig. 5). This is notable because QM/MM calculations have previously shown that, when the conformational coordinate is included in the catalytic model, the presence of distinct active site configurations with different catalytic efficiencies (as observed here) can account for anomalous KIEs without the need to invoke large changes in quantum effects.4 It therefore appears that evolution has not involved optimization of short-timescale (fs) vibrations that could enhance quantum tunneling in this example."
+        },
+        {
+            "type": "title",
+            "bbox": [
+                0.505,
+                0.904,
+                0.584,
+                0.916
+            ],
+            "angle": 0,
+            "content": "Discussion"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.504,
+                0.917,
+                0.93,
+                0.946
+            ],
+            "angle": 0,
+            "content": "In this work, we have followed the iterative improvement of a designed enzyme, dissecting the respective contributions of"
+        },
+        {
+            "type": "page_number",
+            "bbox": [
+                0.071,
+                0.959,
+                0.08,
+                0.968
+            ],
+            "angle": 0,
+            "content": "6"
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.227,
+                0.958,
+                0.832,
+                0.97
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS | (2018)9:3900 | DOI: 10.1038/s41467-018-06305-y | www.nature.com/naturecommunications"
+        }
+    ],
+    [
+        {
+            "type": "header",
+            "bbox": [
+                0.07,
+                0.024,
+                0.462,
+                0.037
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS | DOI: 10.1038/s41467-018-06305-y"
+        },
+        {
+            "type": "header",
+            "bbox": [
+                0.83,
+                0.019,
+                0.929,
+                0.036
+            ],
+            "angle": 0,
+            "content": "ARTICLE"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.067,
+                0.062,
+                0.492,
+                0.182
+            ],
+            "angle": 0,
+            "content": "various effects on catalysis. In addition to traditionally considered effects, such as mutations increasing the basicity of a catalytic residue (e.g., Glu101), our results highlight the significance of catalytic tradeoffs: the same mutational changes that alter active site electrostatics can lead to disorder that is detrimental to catalysis\\(^{32}\\). Other effects, such as quantum tunneling, are not observed to significantly change in this evolutionary process, nor to greatly differ from the level of tunneling that normally occurs in solution."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.067,
+                0.183,
+                0.493,
+                0.383
+            ],
+            "angle": 0,
+            "content": "The most unusual observation in this work was that a series of remote point mutations could completely remodel the designed active site, via subtle changes that involve filling internal cavities and backbone adjustments, leading to a single enzyme that is able to sample three different active configurations, each with different catalytic efficiency. Conformational selection of the most efficient configuration then produced a superior enzyme. Conformational selection has been observed in the optimization of catalytic precision in other designed enzymes[2,19,33], but the scale of the conformational reorganization observed here is particularly notable. Alongside our KIE data, our results suggest that to accurately model enzyme catalysis by populations of conformationally heterogeneous enzymes, catalytic models should incorporate multiple conformational substates comprising different active site geometries with different catalytic efficiencies[4]."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.067,
+                0.383,
+                0.493,
+                0.637
+            ],
+            "angle": 0,
+            "content": "These results highlight the remarkable conformational plasticity of proteins and the degree to which the configuration of an active site can be modulated by the amino acid composition of the second shell. It is notable that the selection of nondesigned active site conformations through directed evolution appears to be more common when working with computationally designed enzymes[19]. We suggest that this could be due to less focus on the optimization of outer-shell residues to stabilize the active site geometry, in comparison to naturally evolved enzymes in which the composition of the outer-shell has evolved over many generations to stabilize active sites via multiple mechanisms[9]. This study adds to an emerging view in which the conformational plasticity of proteins underpins their remarkable evolutionary potential[34] and establishes that, provided the active site contains the necessary catalytic machinery, it is the outer-shell amino acids that provide most of the catalytic power of enzymes by positioning the active site correctly for catalysis and allowing it to sample alternative conformations for substrate and product diffusion."
+        },
+        {
+            "type": "title",
+            "bbox": [
+                0.068,
+                0.654,
+                0.134,
+                0.666
+            ],
+            "angle": 0,
+            "content": "Methods"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.067,
+                0.667,
+                0.491,
+                0.82
+            ],
+            "angle": 0,
+            "content": "Mutagenesis and protein purification. KE07 variants, cloned into the pET-29b (+) vector (Invitrogen), were expressed with C-terminal His\\(_6\\)-tags in Escherichia coli BL21(DE3) cells (Invitrogen). The cell pellet was resuspended in buffer A (50 mM Tris-HCl pH 8.0, 100 mM NaCl, 20 mM imidazole) and lysed with a French pressure cell press (Thermo Fisher). The soluble fraction was loaded onto a Ni-NTA column (Qiagen) and elution was achieved with buffer B (50 mM Tris-HCl pH 8.0, 100 mM NaCl, 250 mM imidazole). After extensive dialysis against elution buffer (25 mM HEPES-NaOH pH 7.25, 100 mM NaCl), protein concentrations were determined using a NanoDrop spectrophotometer (Thermo Fisher) at 280 nm and SDS-PAGE gel electrophoresis. Extinction coefficients for each of the KE07 variants at 280 nm were calculated using ProtParam\\(^{35}\\). The proteins were concentrated \\((10 - 30\\mathrm{mgml}^{-1})\\) and stored at \\(4^{\\circ}\\mathrm{C}\\). Gibson assembly-based mutagenesis\\(^{36}\\) was used to introduce the Trp50Ala substitution into the KE07 R1 and KE07 R7-2 plasmids."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.068,
+                0.835,
+                0.492,
+                0.946
+            ],
+            "angle": 0,
+            "content": "Kemp elimination kinetics. Kemp elimination of 5-nitrobenzisoxazole (PubChem CID: 142385) results in the formation of 2-cyano-4-nitrophenol (PubChem CID: 11116377). The product has maximum absorbance at \\(380\\mathrm{nm}\\) (molar absorption coefficient of \\(15,800\\mathrm{M}^{-1}\\mathrm{cm}^{-1}\\) in water)[1]. The rate of product formation was monitored via absorbance at \\(380\\mathrm{nm}\\) using a Cary 60 UV–Vis spectrophotometer (Agilent Technologies) or a SpectraMax-M2 Multi-mode microplate reader (Molecular Devices). Full Michaelis–Menten kinetics were collected at each point. Reaction rates were measured in buffer containing \\(25\\mathrm{mM}\\) HEPES-NaOH pH 7.25, \\(100\\mathrm{mMNaCl}\\) at a range of temperatures (10, 20, 25, 30, 35, 40, 45, \\(50^{\\circ}\\mathrm{C}\\)). To increase substrate solubility \\(1.25\\%\\) (v/v) glycerol was included in the assay buffer."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.503,
+                0.063,
+                0.928,
+                0.152
+            ],
+            "angle": 0,
+            "content": "Substrate stocks in acetonitrile (final concentration of acetonitrile \\(1 - 1.5\\%\\) v/v) at 9-11 different concentrations \\((0.01 - 1.1\\mathrm{mM})\\) were added to the enzyme-buffer mixture immediately before the measurement due to the water sensitivity of the substrates. The rate of the background reaction was subtracted before fitting the data for enzyme-catalyzed reactions to a kinetic model. The activation energies \\((E_{\\mathrm{a}})\\) and the pre-exponential factors \\((A)\\) were obtained from Arrhenius plots. The plot of \\(\\ln (k)\\) against \\(1 / T\\) gives a straight line with slope \\(-E_{\\mathrm{a}} / R\\) and \\(y\\)-intercept \\(\\ln (A)\\), according to the linear form of the Arrhenius equation (Eq. 1)."
+        },
+        {
+            "type": "equation",
+            "bbox": [
+                0.647,
+                0.155,
+                0.928,
+                0.182
+            ],
+            "angle": 0,
+            "content": "\\[\n\\ln (k) = \\ln (A) - \\frac {E _ {\\mathrm {a}}}{R} \\left(\\frac {1}{T}\\right), \\tag {1}\n\\]"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.504,
+                0.192,
+                0.928,
+                0.227
+            ],
+            "angle": 0,
+            "content": "where \\(A\\), \\(R\\), \\(k\\), and \\(T\\) are pre-exponential factor, gas constant, reaction rate, and temperature in Kelvin, respectively. The activation energy \\(E_{\\mathrm{a}}\\) was calculated from the slope of the Arrhenius plot. \\(A\\) is calculated from the \\(y\\)-intercept of the plot."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.503,
+                0.24,
+                0.929,
+                0.359
+            ],
+            "angle": 0,
+            "content": "Substrate synthesis. 5-nitrobenzisoxazole was prepared from 1,2-benzisoxazole (Sigma, \\(>99\\%\\)) following the published protocol[37]: \\(2\\mathrm{ml}\\) \\((2.3\\mathrm{g})\\) of 1,2-benzisoxazole was dissolved in concentrated \\(\\mathrm{H}_2\\mathrm{SO}_4\\) \\((20\\mathrm{ml})\\) in a flask (placed on the salt-ice mixture), then \\(2\\mathrm{ml}\\) mixture of \\(\\mathrm{H}_2\\mathrm{SO}_4\\) \\((1\\mathrm{ml})\\) and \\(\\mathrm{HNO}_3\\) \\((3\\mathrm{ml})\\) was slowly added to the 1,2-benzisoxazole mixture. The solution was stirred for \\(30\\mathrm{min}\\). Fifty milliliters of ice-water mixture was added to the stirred mixture and the filtered crude product was recrystallized by solvating it to heated anhydrous ethanol \\((70 - 80^{\\circ}\\mathrm{C})\\) then slowly cooled and filtered. The yield of 2 days vacuum-dried product was \\(3.3\\mathrm{g}\\). 3-Deutero-5-nitrobenzisoxazole was synthesized from 2-bromophenol following the published procedures[29,30]. The substrate synthesis scheme is shown in Supplementary Fig. 14 and consists of four steps:"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.504,
+                0.36,
+                0.929,
+                0.533
+            ],
+            "angle": 0,
+            "content": "(1) - 2-(2-Bromophenoxy)tetrahydro-2H-pyran: Pyridinium p-toluene sulfonate (754 mg, 3.00 mmol) was added to a solution of 2-bromophenol (3.48 ml, 30.00 mmol) and 2,3-dihydropyran (4.11 ml, 45.00 mmol) in dry \\(\\mathrm{CH}_2\\mathrm{Cl}_2\\) (20 ml). The resulting mixture was stirred for \\(21\\mathrm{h}\\) under an atmosphere of nitrogen at room temperature. Thereafter, the reaction mixture was quenched with sat. aq. \\(\\mathrm{NaHCO_3}\\) (20 ml) and the resulting phases separated. The aqueous phase was then back-extracted with \\(\\mathrm{CH}_2\\mathrm{Cl}_2\\) (\\(3\\times 20\\mathrm{ml}\\)) and the organic phases were combined, dried over \\(\\mathrm{Na}_2\\mathrm{SO}_4\\), filtered and the filtrate concentrated in vacuo. The residue was adsorbed to silica and purified by flash chromatography (SiO\\(_2\\), EtOAc:Hex (1:10)) to give 1 (6.61 g, 86%) as a colorless oil. \\({}^{1}\\mathrm{H}\\) NMR (400 MHz, CDCl₃) \\(\\delta_{\\mathrm{H}}\\) 7.54 (dd, \\(J = 7.8\\), 1.6 Hz, 1 H), 7.24 (ddd, \\(J = 7.4\\), 7.4, 1.6 Hz, 1 H), 7.16 (dd, \\(J = 8.6\\), 1.2 Hz, 1 H), 6.87 (ddd, \\(J = 7.8\\), 7.4, 1.6 Hz, 1 H), 5.53 (t, \\(J = 2.7\\mathrm{Hz}\\), 1 H), 3.92 (ddd, \\(J = 11.0\\), 3.1 Hz, 1 H), 3.67–3.57 (m, 1 H), 2.19–2.05 (m, 1 H), 2.04–1.95 (m, 1 H), 1.94–1.83 (m, 1 H), 1.80–1.59 (m, 3 H). \\({}^{13}\\mathrm{C}\\) NMR (100 MHz, CDCl₃) \\(\\delta_{\\mathrm{C}}\\) 153.4, 133.2, 128.3, 122.7, 116.6, 113.1, 96.6, 61.8, 30.2, 25.2, 18.3. MS \\((\\mathrm{EI}^{+})\\) m/z 258 (10%, [M], \\({}^{81}\\mathrm{Br}]^{+}\\)), 256 (10%, [M], \\({}^{79}\\mathrm{Br}]^{+}\\))."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.504,
+                0.533,
+                0.929,
+                0.695
+            ],
+            "angle": 0,
+            "content": "(2) - 2-α-Deuterio-(tetrahydropyran-2-yloxy)benzaldehyde: A solution of \\(2.2\\mathrm{M}\\) n-BuLi in hexanes \\((4.62\\mathrm{ml},10.27\\mathrm{mmol})\\) was added dropwise to a solution of 1 \\((2.64\\mathrm{g},10.27\\mathrm{mmol})\\) in dry \\(\\mathrm{Et}_2\\mathrm{O}\\) \\((20\\mathrm{ml})\\) at \\(0^{\\circ}\\mathrm{C}\\) under an atmosphere of nitrogen. The resulting mixture was allowed to stir for \\(2\\mathrm{h}\\) at \\(0^{\\circ}\\mathrm{C}\\). Thereafter, a solution of \\([\\mathrm{D}^{7}]\\)-DMF \\((879~\\mu \\mathrm{l},11.29~\\mathrm{mmol})\\) in dry \\(\\mathrm{Et}_2\\mathrm{O}\\) \\((5\\mathrm{ml})\\) was added and the solution was stirred, allowing to warm to room temperature for \\(17\\mathrm{h}\\). Thereafter, the reaction was quenched by addition of \\(\\mathrm{D}_2\\mathrm{O}\\) \\((20\\mathrm{ml})\\) and the resulting layers were separated. The aqueous phase was back-extracted with \\(\\mathrm{Et}_2\\mathrm{O}\\) \\((3\\times 15\\mathrm{ml})\\) and the organic layers were combined, dried over \\(\\mathrm{Na_2SO_4}\\), filtered and the filtrate concentrated in vacuo. The residue was purified by flash chromatography \\((\\mathrm{SiO}_2,\\mathrm{Et}_2\\mathrm{O}\\) :Hex (1:3)) to give 2 \\((2.01\\mathrm{g},94\\%)\\) as a colorless oil. \\({}^{1}\\mathrm{H}\\) NMR \\((400\\mathrm{MHz},\\mathrm{CDCl}_3)\\delta_{\\mathrm{H}}7.85(\\mathrm{s},1\\mathrm{H}),7.56\\) \\(-7.50(\\mathrm{m},1\\mathrm{H}),7.27 - 7.23(\\mathrm{m},1\\mathrm{H}),7.10 - 7.04(\\mathrm{m},1\\mathrm{H}),5.59(\\mathrm{t},J = 2.7\\mathrm{Hz},1\\mathrm{H}),\\) \\(3.94 - 3.85(\\mathrm{m},1\\mathrm{H}),3.72 - 3.62(\\mathrm{m},1\\mathrm{H}),2.09 - 1.87(\\mathrm{m},3\\mathrm{H}),1.83 - 1.56(\\mathrm{m},3\\mathrm{H}).\\) \\({}^{13}\\mathrm{C}\\) NMR \\((100\\mathrm{MHz},\\mathrm{CDCl}_3)\\delta_{\\mathrm{C}}175.8,159.5,135.8,128.0,121.5,115.4,96.4,62.1\\) 30.1, 25.0, 18.5.MS \\((\\mathbf{EI}^{+})\\) m/z 207 \\((5\\% ,[\\mathbf{M}]^{+})\\) 123 \\((100\\% ,[\\mathbf{M}\\cdot \\mathbf{T}\\mathbf{H}\\mathbf{P}]^{+})\\)"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.504,
+                0.695,
+                0.929,
+                0.804
+            ],
+            "angle": 0,
+            "content": "(3)- \\(\\alpha\\)-Deuterio-2-hydroxybenzaldehyde: A solution of \\(1\\mathrm{M}\\) DCl in \\(\\mathrm{D}_2\\mathrm{O}\\) \\((10\\mathrm{ml})\\) was added to a solution of 2 \\((2.01\\mathrm{g},9.91\\mathrm{mmol})\\) in dry THF \\((10\\mathrm{ml})\\) under an atmosphere of nitrogen and the resulting solution was stirred for \\(17\\mathrm{h}\\). Thereafter, the reaction mixture was diluted with \\(\\mathrm{D}_2\\mathrm{O}\\) \\((10\\mathrm{ml})\\) and the resulting mixture extracted with \\(\\mathrm{Et}_2\\mathrm{O}\\) \\((3\\times 20\\mathrm{ml})\\). The organic layers were combined, dried over \\(\\mathrm{Na}_2\\mathrm{SO}_4\\), filtered and the filtrate concentrated in vacuo. The residue was purified by flash chromatography \\((\\mathrm{SiO}_2\\), EtOAc:Hex (1:10)) to give 3 \\((915\\mathrm{mg},75\\%)\\) as a colorless oil. \\({}^{1}\\mathrm{H}\\) NMR \\((400\\mathrm{MHz}\\), \\(\\mathrm{CDCl}_3)\\) \\(\\delta_{\\mathrm{H}}\\) 11.05 (s, 1 H), 7.06-7.51 (m, 2 H), 7.06-6.97 (m, 2 H). \\({}^{13}\\mathrm{C}\\) NMR \\((100\\mathrm{MHz}\\), \\(\\mathrm{CDCl}_3)\\) \\(\\delta_{\\mathrm{C}}\\) 196.5, 161.7, 137.0, 133.7, 119.8, 117.6. MS \\((\\mathrm{EI}^{+})\\) m/z 123 \\((100\\%, [\\mathbf{M}]^{+})\\)"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.504,
+                0.804,
+                0.93,
+                0.945
+            ],
+            "angle": 0,
+            "content": "(4) - 3-Deuterio-5-nitrobenzo[d]isoxazole: Hydroxylammonium O-sulfonate (966 mg, 8.54 mmol) was added to a solution of 3 (700.8 mg, 5.69 mmol) in EtOH (3.5 ml) under an atmosphere of nitrogen and the resulting solution was stirred for 30 min (over which time the mixture clarified). \\(\\mathrm{CH}_2\\mathrm{Cl}_2\\) (15 ml) was added and the mixture was cooled to \\(0^{\\circ}\\mathrm{C}\\) and a solution of \\(\\mathrm{NaHCO}_3\\) (1.05 g, 12.49 mmol) in \\(\\mathrm{D}_2\\mathrm{O}\\) (7 ml) was added dropwise with the evolution of gas and the resulting mixture was stirred for a further 30 min. Thereafter, the resulting layers were separated and the aqueous layer back-extracted with \\(\\mathrm{CH}_2\\mathrm{Cl}_2\\) (4 × 10 ml). The organic layers were combined, dried over \\(\\mathrm{Na}_2\\mathrm{SO}_4\\), filtered and the filtrate concentrated in vacuo to give a colorless oil that was used without further purification. A mixture of \\(\\mathrm{HNO}_3\\) (0.4 ml) and \\(\\mathrm{H}_2\\mathrm{SO}_4\\) (0.15 ml) was added to a solution of the colorless oil (701 mg, 5.83 mmol) in \\(\\mathrm{H}_2\\mathrm{SO}_4\\) (3.6 ml) at \\(0^{\\circ}\\mathrm{C}\\) under an atmosphere of nitrogen. The resulting solution was stirred for 30 min and then was carefully poured into a"
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.068,
+                0.958,
+                0.674,
+                0.97
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS| (2018)9:3900 | DOI: 10.1038/s41467-018-06305-y | www.nature.com/naturecommunications"
+        },
+        {
+            "type": "page_number",
+            "bbox": [
+                0.917,
+                0.959,
+                0.928,
+                0.969
+            ],
+            "angle": 0,
+            "content": "7"
+        }
+    ],
+    [
+        {
+            "type": "header",
+            "bbox": [
+                0.071,
+                0.019,
+                0.168,
+                0.035
+            ],
+            "angle": 0,
+            "content": "ARTICLE"
+        },
+        {
+            "type": "header",
+            "bbox": [
+                0.538,
+                0.024,
+                0.928,
+                0.037
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS | DOI: 10.1038/s41467-018-06305-y"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.068,
+                0.061,
+                0.49,
+                0.117
+            ],
+            "angle": 0,
+            "content": "mixture of ice and water (50 ml, 1:1). The resulting precipitate was collected and recrystallized from dry EtOH to give the final product (273 mg, 28% over two steps) as a colorless solid. \\({}^{1}\\mathrm{H}\\) NMR (400 MHz, CDCl₃) \\(\\delta_{\\mathrm{H}}\\) 8.73 (d, \\(J = 2.0~\\mathrm{Hz}\\), 1 H), 8.52 (dd, \\(J = 9.2\\), 2.0 Hz, 1 H), 7.77 (d, \\(J = 9.2~\\mathrm{Hz}\\), 1 H). \\({}^{13}\\mathrm{C}\\) NMR (100 MHz, CDCl₃) \\(\\delta_{\\mathrm{C}}\\) MS \\((\\mathrm{EI}^{+})\\)."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.068,
+                0.131,
+                0.493,
+                0.404
+            ],
+            "angle": 0,
+            "content": "X-ray crystallography. Crystals of all KE07 variants except one (R7-2 with product) were grown at \\(4^{\\circ}\\mathrm{C}\\) by hanging-drop vapor diffusion. Equal volumes of reservoir solution (12-25% PEG 3350, 0.1 mM Bis-Tris Propane pH 8.5) or (25 mM HEPES-NaOH pH 7.25, 100 mM NaCl) were mixed with protein \\((5 - 30\\mathrm{mgml}^{-1})\\) and crystals reached maximum size after 7-60 days of incubation. One of the R7-2 crystals was grown by mixing \\(2\\mu l\\) of reservoir solution \\((0.5\\mathrm{M}\\) \\(\\mathrm{(NH_4)_2SO_4}\\) \\(0.8\\mathrm{M}\\) \\(\\mathrm{Li_2SO_4}\\) \\(0.1\\mathrm{MNa}_{3}\\) citrate pH 5.6) and \\(1\\mu l\\) of protein \\((11\\mathrm{mgml}^{-1})\\) , the crystals reached maximum size after 1-2 months at \\(18^{\\circ}\\mathrm{C}\\) . \\(35\\%\\) polyethylene glycol (PEG400), \\(35\\%\\) 2-methyl-2,4-pentanediol (MPD), \\(35\\%\\) glycerol or \\(35\\%\\) PEG3350 were used as a cryoprotectant. Crystals were soaked in a solution containing \\(35\\%\\) MPD and \\(0 - 7.5\\mathrm{mM}\\) 5-nitrobenzisoxazole and for between \\(10s\\) and \\(40\\mathrm{min}\\) before vitrification in nitrogen at \\(100\\mathrm{K}\\) . Crystallographic data were collected at \\(100\\mathrm{K}\\) at the Australian Synchrotron (MX1/MX2, 0.9537 Å) except (5D2V) (Australian National University (MaruX, 1.5418 Å)). The obtained diffraction data were indexed and integrated with XDS<sup>38</sup>. Resolution estimation and data truncation were performed on the basis of the datasets overall half-dataset correlation, a \\(\\mathrm{CC}_{1 / 2}\\) value of \\(0.3 - 0.5^{39}\\). All structures were solved by molecular replacement using the Molrep program in CCP<sup>40</sup> using either the structure deposited under PDB accession code (2RKX) or (3IIV) as a starting model. The models were refined using phenix. refine<sup>41</sup>, and the model was subsequently optimized by iterative model building with the program COOT v0.7<sup>42</sup>. The alternative conformations were modeled based on \\(\\mathrm{mF_o - DF_c}\\) density and the occupancies and B-factors were determined using phenix. refine<sup>41</sup>. The structures were then evaluated using MolProbity in Phenix. Details of the refinement statistics were produced by Phenix v1.9<sup>43</sup> and summarized in Supplementary Data 1. Figures were made using PyMol v1.7<sup>44</sup>."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.068,
+                0.419,
+                0.49,
+                0.485
+            ],
+            "angle": 0,
+            "content": "Fluorescence measurements. Tryptophan fluorescence was measured using a Cary Eclipse Fluorescence Spectrophotometer with a Single Cell Peltier Accessory for temperature control (Agilent Technology). Tryptophan was excited at \\(280\\mathrm{nm}\\) (slit width \\(5\\mathrm{nm}\\)) and emission was monitored between 300 and \\(400\\mathrm{nm}\\) (\\(1.5\\mathrm{nm}\\) slit width). Purified KE07 protein was diluted \\((1.8 - 5\\mu \\mathrm{M})\\) in buffer \\((25\\mathrm{mM}\\) HEPES pH 7.25, \\(100\\mathrm{mMNaCl})\\) and the spectra were measured at \\(283 - 323\\mathrm{K}\\)."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.068,
+                0.5,
+                0.492,
+                0.737
+            ],
+            "angle": 0,
+            "content": "Computer simulations. HREX-MD simulations: HREX-MD simulations were performed in GROMACS \\(5.1.4^{45}\\) patched with PLUMED \\(2.3.0^{46}\\). The simulations were initiated from the following starting structures: PDB IDs (5D2W) for R1, \\((3\\mathrm{IIO})^{14}\\) chain A for R4,(5D30) for R5,(5D32) chain A for R6, (5D33) chain A for R7, and (5D38) chain A for R7-2. The His-tags were removed, and the protonation states for titratable residues were set according to PROPKA calculations at pH of 7.25, i.e., all Asp and Glu were deprotonated, Lys and Arg protonated, and His residues were neutral. The protein, modeled with the AMBER \\(99\\mathrm{SB}^{\\mathrm{w}}\\)-ILDN force field[47,48], was centered in a dodecahedral box with the edges at least \\(10\\AA\\) away from the protein. The system was solvated with TIP3P water molecules[49] and the net charge was neutralized with sodium ions. Periodic boundary conditions were imposed, where the long-range electrostatic interactions were calculated using the particle mesh Ewald method[50]. The short-range nonbonded interactions were calculated under the cutoff of \\(10\\AA\\). All bonds were constrained using the LINCS algorithm[51], and a 2 fs integration time step was used. The minimized system (2000 steps, steepest descent algorithm) was gradually heated and equilibrated for 0.2 ns in the NVT ensemble (at \\(298\\mathrm{K}\\), velocity-rescaling thermostat)[52], where the protein atoms were restrained using a force constant of \\(1000\\mathrm{kJ mol^{-1} nm^{-2}}\\). In the following 2.5 ns long NPT equilibration (at 1 bar, Berendsen barostat[53]), the restraints were gradually reduced to \\(5\\mathrm{kJ mol^{-1} nm^{-2}}\\). The unrestrained production HREX-MD was performed under constant temperature and pressure, using the velocity-rescaling thermostat and the Parrinello-Rahman barostat[54]."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.068,
+                0.738,
+                0.49,
+                0.857
+            ],
+            "angle": 0,
+            "content": "Six replicas were used in each HREX-MD simulation, where the hot region\\(^{55}\\) included Trp50 and residues in a \\(4\\AA\\) sphere around it (i.e., 9-11, 48-52, 80-81, 101, 128, 201, and 222). The Hamiltonian scaling factors for the nonbonded interactions and proper dihedrals in the hot region were 1.000, 0.922, 0.850, 0.784, 0.723, and 0.667. The exchange between replicas was attempted every 4 ps during 200 ns simulations, giving the average exchange acceptance ratio of \\(35 - 40\\%\\). The \\(\\chi\\)-angles used for the analysis were extracted every 2.5 ps from the unperturbed replica (i.e., the one with the Hamiltonian scaling factor of 1.0). The backbone RMSD profiles for all unperturbed replicas are shown in Supplementary Fig. 7. The accumulated sampling time for one HREX-MD simulation was \\(1.2\\mu s\\), and \\(7.2\\mu s\\) over all systems."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.068,
+                0.858,
+                0.49,
+                0.946
+            ],
+            "angle": 0,
+            "content": "Empirical valence bond simulations: Empirical valence bond simulations were performed using \\(\\mathrm{Q^{56}}\\), version 5.10, and the OPLS-AA force field[57]. All non-standard force field parameters used to describe the substrate and product molecules were obtained using Macromodel 9.1, version \\(11^{58}\\). The following crystal structures were simulated: (4Z08), and (5D2W) for R1 (both with Trp50 in conformation A), (5D30) with Trp50 in low occupancy (conformation A) and high occupancy (conformation B) for R5,(6DC1) chain A and (5D33) chain A for R7 (Trp50 conformations A and B, respectively), and (5D38) chain A and (6CT3)"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.504,
+                0.061,
+                0.928,
+                0.267
+            ],
+            "angle": 0,
+            "content": "chain A for R7-2 (Trp50 conformations B and C, respectively). The 5-nitrobenzisoxazole substrate was either overlaid with the product crystallized in the active site, or in the absence of a product manually placed in the active site, in such a way as to optimize the alignment of the donor-hydrogen-acceptor between the substrate and the Glu101 side chain, as well as to maximize stabilizing interactions from the surrounding residues. The entire system was then solvated in a \\(20\\AA\\) radius of TIP3P water molecules[49], subject to surface-constrained all-atom solvent (SCAAS) boundary conditions[56,59], and centered on the \\(\\mathrm{C}_{\\delta}\\) atom of Glu101. The system was modeled using a multilayer approach, in which all atoms within the inner \\(85\\%\\) of this water droplet were allowed to move freely, the atoms in the external \\(15\\%\\) of the droplet were restrained to their crystallographic positions using a \\(10\\mathrm{kcalmol}^{-1}\\mathring{\\mathrm{A}}^{-2}\\) harmonic restraint, and all atoms outside the droplet were fixed at their crystallographic positions using a \\(200\\mathrm{kcalmol}^{-1}\\mathring{\\mathrm{A}}^{-2}\\) restraint. All residues within the mobile region (i.e., the inner \\(85\\%\\)) were protonated based on examination of expected protonation states using PROPKA 3.1[22], and all residues falling outside the mobile region were kept in their neutral forms to avoid introducing system instabilities due to the presence of charged residues outside the water droplet (note that this does not introduce structural instabilities as these atoms are restrained to their crystallographic positions)."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.504,
+                0.267,
+                0.929,
+                0.485
+            ],
+            "angle": 0,
+            "content": "All simulations were performed using the Berendsen thermostat<sup>53</sup> with the leapfrog integrator, and with the solute and solvent coupled to individual heat baths. A \\(10\\AA\\) cutoff was used for the calculation of nonbonded interactions (with the exception of reacting atoms, which were subject to a \\(99\\AA\\) cutoff, i.e., essentially no cutoff), and electrostatic interactions for all atoms falling beyond this cutoff were approximated using the local reaction field approach<sup>60</sup>, with a nonbonded pairlist update every 30 fs. The bonds to hydrogen atoms were constrained using the SHAKE algorithm<sup>61</sup>. All systems were subjected to an initial 3 ps minimization at \\(1\\mathrm{K}\\) and 0.1 fs step size to remove bad contacts in the system, during which time a \\(200\\mathrm{kcalmol}^{-1}\\mathring{\\mathrm{A}}^{-2}\\) harmonic restraint was applied to all solute atoms to keep them to their crystallographic positions. The step size was then increased to 1 fs for the remainder of the simulation time, and the temperature was gradually increased to \\(300\\mathrm{K}\\) while dropping the restraint to \\(0.5\\mathrm{kcalmol}^{-1}\\mathring{\\mathrm{A}}^{-2}\\) on only the reacting atoms (not taking into account the restraint on atoms outside the mobile region), over a total of 210 ps of simulation time. Once each system had been heated to \\(300\\mathrm{K}\\), it was subjected to a further 30 ns of equilibration. Each equilibration was performed three times with three different sets of initial velocities, leading to 90 ns of equilibration time per system, and 720 ns of equilibration time over all systems. The corresponding backbone root mean square deviations are shown in Supplementary Fig. 15."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.504,
+                0.484,
+                0.928,
+                0.614
+            ],
+            "angle": 0,
+            "content": "For each system, the endpoints of the three equilibration runs were then used as starting structures for the subsequent EVB simulations[27]. Three additional equilibration runs of 500 ps in length were performed from each of these starting points, using random velocities, in order to generate nine discrete starting points for our EVB simulations of each system. Our EVB calculations were performed using a simple two-state model, using the valence bond states described in Supplementary Figs. 8 and 16 (see also refs.[15,28]). The EVB free energy perturbation/umbrella sampling (EVB-FEP/US) calculations were performed in 51 individual mapping frames of 100 ps simulation length per frame, leading to a total of 5.1 ns simulation time per individual EVB trajectory, 45.9 ns simulation time per system, and 367 ns simulation time over all systems (in addition to the equilibration time leading to a total simulation time of \\(1.09~\\mu \\mathrm{s}\\))."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.504,
+                0.614,
+                0.929,
+                0.82
+            ],
+            "angle": 0,
+            "content": "The EVB parameters were calibrated using the uncatalyzed background reaction in aqueous solution as a baseline, which was modeled using the 4-nitrobenzisoxazole substrate and propionate as a model for Glu101 (again, see also ref. [28]). All simulations of this reference state were performed using the same protocol as for the corresponding enzymatic reaction, with the exception that a larger harmonic restraint of \\(1.0\\mathrm{kcalmol}^{-1}\\mathring{\\mathrm{A}}^{-2}\\) was placed on the reacting atoms to stop them from drifting out of the simulation sphere. The EVB off-diagonal element and gas-phase shift, which are described in detail in e.g. ref. [27], were adjusted to reproduce an activation-free energy of \\(21.2\\mathrm{kcalmol}^{-1}\\) in aqueous solution based on the calibration provided in refs. [15,28], and the same EVB parameters were then used unchanged to model the reaction in all enzyme variants. This then provides a common reference point to compare the relative energies of all enzyme variants to each other. All EVB parameters used in this work are provided in Supplementary Tables 10 to 21 (Supplementary Fig. 16). Finally, all energy analyses were performed using the Q simulation package and Qtools \\(0.5.10^{62}\\), the RMSD and clustering analyses were performed using GROMACS [45] (the clustering algorithm described by Daura et al. [63], with the cutoff of \\(0.5\\AA\\) for the protein atoms), and the geometry analysis was performed using the MDTraj library [64]."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.504,
+                0.835,
+                0.928,
+                0.946
+            ],
+            "angle": 0,
+            "content": "Computational tunneling evaluation in the Kemp elimination. All molecular orbital theory and density functional theory calculations were carried out with Gaussian 09 software package[65]. Geometries and frequencies of all species were calculated using M06-2X functional. All species were optimized in vacuo or in a field of solvent using SMD/M06-2×/6-31 + G(d,p) method[66] with water. All transition state structures were characterized with a single imaginary frequency and minimum with zero imaginary frequencies. The tunneling probability was evaluated using the reaction-path variational transition state theory with multidimensional tunneling (RP-VTST/MT) method[67]. These calculations were performed with Polyrate 2010-A via the Gaussrate 2009-A interface to Gaussian"
+        },
+        {
+            "type": "page_number",
+            "bbox": [
+                0.071,
+                0.959,
+                0.08,
+                0.968
+            ],
+            "angle": 0,
+            "content": "8"
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.227,
+                0.958,
+                0.83,
+                0.97
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS | (2018)9:3900 | DOI: 10.1038/s41467-018-06305-y | www.nature.com/naturecommunications"
+        }
+    ],
+    [
+        {
+            "type": "header",
+            "bbox": [
+                0.07,
+                0.024,
+                0.462,
+                0.037
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS | DOI: 10.1038/s41467-018-06305-y"
+        },
+        {
+            "type": "header",
+            "bbox": [
+                0.83,
+                0.019,
+                0.929,
+                0.036
+            ],
+            "angle": 0,
+            "content": "ARTICLE"
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.068,
+                0.063,
+                0.489,
+                0.089
+            ],
+            "angle": 0,
+            "content": "09<sup>65</sup>. Gaussian archive entries of the optimized geometries are provided in Supplementary Note 1."
+        },
+        {
+            "type": "title",
+            "bbox": [
+                0.07,
+                0.101,
+                0.187,
+                0.114
+            ],
+            "angle": 0,
+            "content": "Data availability"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.068,
+                0.115,
+                0.491,
+                0.171
+            ],
+            "angle": 0,
+            "content": "The crystal structures of KE07 variants, with and without ligand, have been deposited in the Protein Data Bank under accession codes 6C7H, 4Z08, 5D2T, 5D2V, 5D2W, 6C7V, 6C7M, 6DNJ, 6C7T, 6C8B, 5D30, 5D32, 5D33, 6CAI, 6D31, 5D38, 6CT3. PDB validation reports are all available at www.rcsb.org. All relevant data are available from the corresponding author upon request."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.069,
+                0.186,
+                0.379,
+                0.2
+            ],
+            "angle": 0,
+            "content": "Received: 4 April 2017 Accepted: 21 August 2018"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.07,
+                0.201,
+                0.29,
+                0.214
+            ],
+            "angle": 0,
+            "content": "Published online: 25 September 2018"
+        },
+        {
+            "type": "title",
+            "bbox": [
+                0.07,
+                0.257,
+                0.15,
+                0.269
+            ],
+            "angle": 0,
+            "content": "References"
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.072,
+                0.27,
+                0.491,
+                0.292
+            ],
+            "angle": 0,
+            "content": "1. Rothlisberger, D. et al. Kemp elimination catalysts by computational enzyme design. Nature 453, 190-195 (2008)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.293,
+                0.49,
+                0.314
+            ],
+            "angle": 0,
+            "content": "2. Giger, L. et al. Evolution of a designed retro-aldolase leads to complete active site remodeling. Nat. Chem. Biol. 9, 494-498 (2013)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.315,
+                0.491,
+                0.348
+            ],
+            "angle": 0,
+            "content": "3. Liu, H. & Warshel, A. Origin of the temperature dependence of isotope effects in enzymatic reactions: the case of dihydrofolate reductase. J. Phys. Chem. B 111, 7852-7861 (2007)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.349,
+                0.49,
+                0.37
+            ],
+            "angle": 0,
+            "content": "4. Glowacki, D. R., Harvey, J. N. & Mulholland, A. J. Taking Ockham's razor to enzyme dynamics and catalysis. Nat. Chem. 4, 169-176 (2012)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.371,
+                0.485,
+                0.393
+            ],
+            "angle": 0,
+            "content": "5. Nagel, Z. D. & Klinman, J. P. A 21st century revisionist's view at a turning point in enzymology. Nat. Chem. Biol. 5, 543-550 (2009)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.394,
+                0.491,
+                0.415
+            ],
+            "angle": 0,
+            "content": "6. Warshel, A. Electrostatic origin of the catalytic power of enzymes and the role of preorganized active sites. J. Biol. Chem. 273, 27035-27038 (1998)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.416,
+                0.49,
+                0.437
+            ],
+            "angle": 0,
+            "content": "7. Jiménez-Osés, G. et al. The role of distant mutations and allosteric regulation on LovD active site dynamics. Nat. Chem. Biol. 10, 431-436 (2014)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.438,
+                0.491,
+                0.47
+            ],
+            "angle": 0,
+            "content": "8. Meyer, M. P., Tomchick, D. R. & Klinman, J. P. Enzyme structure and dynamics affect hydrogen tunneling: the impact of a remote side chain (I553) in soybean lipoxygenase-1. Proc. Natl Acad. Sci. USA 105, 1146-1151 (2008)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.471,
+                0.471,
+                0.493
+            ],
+            "angle": 0,
+            "content": "9. Campbell, E. et al. The role of protein dynamics in the evolution of new enzyme function. Nat. Chem. Biol. 12, 944-950 (2016)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.494,
+                0.482,
+                0.515
+            ],
+            "angle": 0,
+            "content": "10. Masgrau, L. et al. Atomic description of an enzyme reaction dominated by proton tunneling. Science 312, 237-241 (2006)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.516,
+                0.478,
+                0.549
+            ],
+            "angle": 0,
+            "content": "11. Casey, M. L., Kemp, D. S., Paul, K. G. & Cox, D. D. The physical organic chemistry of benzisoxazoles. I. The mechanism of the base-catalyzed decomposition of benzisoxazoles. J. Org. Chem. 38, 2294-2301 (1973)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.549,
+                0.469,
+                0.571
+            ],
+            "angle": 0,
+            "content": "12. Li, A. et al. A redox-mediated Kemp eliminase. Nat. Commun. 8, 14876 (2017)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.571,
+                0.486,
+                0.593
+            ],
+            "angle": 0,
+            "content": "13. Miao, Y., Metzner, R. & Asano, Y. Kemp elimination catalyzed by naturally occurring aldoxime dehydratases. ChemBioChem 18, 451-454 (2017)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.594,
+                0.491,
+                0.625
+            ],
+            "angle": 0,
+            "content": "14. Khersonsky, O. et al. Evolutionary optimization of computationally designed enzymes: Kemp eliminations of the KE07 series. J. Mol. Biol. 396, 1025-1042 (2010)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.627,
+                0.49,
+                0.66
+            ],
+            "angle": 0,
+            "content": "15. Frushicheva, M. P., Cao, J., Chu, Z. T. & Warshel, A. Exploring challenges in rational enzyme design by simulating the catalysis in artificial Kemp eliminase. Proc. Natl Acad. Sci. USA 107, 16869-16874 (2010)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.661,
+                0.49,
+                0.693
+            ],
+            "angle": 0,
+            "content": "16. Labas, A., Szabo, E., Mones, L. & Fuxreiter, M. Optimization of reorganization energy drives evolution of the designed Kemp eliminase KE07. Biochim. Biophys. Acta—Proteins Proteom. 1834, 908–917 (2013)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.694,
+                0.491,
+                0.737
+            ],
+            "angle": 0,
+            "content": "17. Bhowmick, A., Sharma, S. C., Honma, H. & Head-Gordon, T. The role of side chain entropy and mutual information for improving the de novo design of Kemp eliminases KE07 and KE70. Phys. Chem. Chem. Phys. 18, 19386-19396 (2016)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.738,
+                0.492,
+                0.76
+            ],
+            "angle": 0,
+            "content": "18. Kiss, G., Röthlisberger, D., Baker, D. & Houk, K. N. Evaluation and ranking of enzyme designs. Protein Sci. 19, 1760-1773 (2010)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.761,
+                0.485,
+                0.782
+            ],
+            "angle": 0,
+            "content": "19. Blomberg, R. et al. Precision is essential for efficient catalysis in an evolved Kemp eliminase. Nature 503, 418-421 (2013)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.783,
+                0.49,
+                0.805
+            ],
+            "angle": 0,
+            "content": "20. Kiss, G., Celebi-Olçüm, N., Moretti, R., Baker, D. & Houk, K. N. Computational enzyme design. Angew. Chem. Int. Ed. 52, 5700-5725 (2013)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.806,
+                0.49,
+                0.826
+            ],
+            "angle": 0,
+            "content": "21. Eyring, H. The activated complex and the absolute rate of chemical reactions. Chem. Rev. 17, 65-77 (1935)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.828,
+                0.49,
+                0.861
+            ],
+            "angle": 0,
+            "content": "22. Olsson, M. H. M., Søndergaard, C. R., Rostkowski, M. & Jensen, J. H. PROPKA3: consistent treatment of internal and surface residues in empirical pKa predictions. J. Chem. Theory Comput. 7, 525-537 (2011)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.862,
+                0.49,
+                0.883
+            ],
+            "angle": 0,
+            "content": "23. Moens, P. D. J., Helms, M. K. & Jameson, D. M. Detection of tryptophan to tryptophan energy transfer in proteins. Protein J. 23, 79-83 (2004)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.884,
+                0.49,
+                0.905
+            ],
+            "angle": 0,
+            "content": "24. Callis, P. R. & Liu, T. Quantitative prediction of fluorescence quantum yields for tryptophan in proteins. J. Phys. Chem. B 108, 4248-4259 (2004)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.906,
+                0.49,
+                0.939
+            ],
+            "angle": 0,
+            "content": "25. Petrovic, D., Frank, D., Kamerlin, S. C. L., Hoffmann, K. & Strodel, B. Shuffling active site substate populations affects catalytic activity: the case of glucose oxidase. ACS Catal. 7, 6188-6197 (2017)."
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.071,
+                0.27,
+                0.492,
+                0.939
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.064,
+                0.909,
+                0.098
+            ],
+            "angle": 0,
+            "content": "26. Pan, C. P., Muño, P. L., Barkley, M. D. & Callis, P. R. Correlation of tryptophan fluorescence spectral shifts and lifetimes arising directly from heterogeneous environment. J. Phys. Chem. B 115, 3245-3253 (2011)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.099,
+                0.908,
+                0.13
+            ],
+            "angle": 0,
+            "content": "27. Warshel, A. & Weiss, R. M. An empirical valence bond approach for comparing reactions in solution and in enzymes. J. Am. Chem. Soc. 102, 6218-6226 (1980)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.131,
+                0.911,
+                0.164
+            ],
+            "angle": 0,
+            "content": "28. Frushicheva, M. P., Cao, J. & Warshel, A. Challenges and advances in validating enzyme design proposals: the case of Kemp eliminase catalysis. Biochemistry 50, 3849-3858 (2011)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.165,
+                0.927,
+                0.198
+            ],
+            "angle": 0,
+            "content": "29. Manetsch, R., Zheng, L., Reymond, M. T., Woggon, W. D. & Reymond, J. L. A catalytic antibody against a tocopherol cyclase inhibitor. Chemistry 10, 2487-2506 (2004)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.199,
+                0.91,
+                0.22
+            ],
+            "angle": 0,
+            "content": "30. Döbele, M. et al. Traceless solid-phase synthesis of trifluoromethylarenes. Angew. Chem. Int. Ed. Engl. 50, 11533-11535 (2011)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.221,
+                0.928,
+                0.253
+            ],
+            "angle": 0,
+            "content": "31. Alexandrova, A. N., Röthlisberger, D., Baker, D. & Jorgensen, W. L. Catalytic mechanism and performance of computationally designed enzymes for Kemp elimination. J. Am. Chem. Soc. 130, 15907-15915 (2008)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.254,
+                0.928,
+                0.286
+            ],
+            "angle": 0,
+            "content": "32. Mabbitt, P. D. et al. Conformational disorganization within the active site of a recently evolved organophosphate hydrolase limits its catalytic efficiency. Biochemistry 55, 1408-1417 (2016)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.287,
+                0.928,
+                0.32
+            ],
+            "angle": 0,
+            "content": "33. Lassila, J. K., Baker, D. & Herschlag, D. Origins of catalysis by computationally designed retroaldolase enzymes. Proc. Natl Acad. Sci. USA 107, 4937-4942 (2010)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.321,
+                0.896,
+                0.343
+            ],
+            "angle": 0,
+            "content": "34. Raman, A. S., White, K. I. & Ranganathan, R. Origins of allostery and evolvability in proteins: a case study. Cell 166, 468-481 (2016)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.344,
+                0.915,
+                0.365
+            ],
+            "angle": 0,
+            "content": "35. Gasteiger, E. et al. The Proteomics Protocols Handbook 571-607 (Springer, New York, 2005)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.366,
+                0.912,
+                0.398
+            ],
+            "angle": 0,
+            "content": "36. Gibson, D. G., Smith, H. O., Lii, C. A. H., Venter, J. C. & Merryman, C. Chemical synthesis of the mouse mitochondrial genome. Nat. Methods 7, 901-903 (2010)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.399,
+                0.927,
+                0.431
+            ],
+            "angle": 0,
+            "content": "37. Hollfelder, F., Kirby, A. J., Tawfik, D. S., Kikuchi, K. & Hilvert, D. Characterization of proton-transfer catalysis by serum albumins. J. Am. Chem. Soc. 122, 1022-1029 (2000)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.432,
+                0.905,
+                0.453
+            ],
+            "angle": 0,
+            "content": "38. Kabsch, W. XDS. Acta Crystallogr. Sect. D Biol. Crystallogr. 66, 125-132 (2010)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.455,
+                0.907,
+                0.476
+            ],
+            "angle": 0,
+            "content": "39. Karplus, P. A. & Diederichs, K. Linking crystallographic model and data quality. Science 336, 1030-1033 (2012)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.477,
+                0.916,
+                0.499
+            ],
+            "angle": 0,
+            "content": "40. Winn, M. D. et al. Overview of the CCP4 suite and current developments. Acta Crystallogr. D Biol. Crystallogr. 67, 235-242 (2011)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.5,
+                0.927,
+                0.521
+            ],
+            "angle": 0,
+            "content": "41. Afonine, P. V. et al. Towards automated crystallographic structure refinement with phenix.refine. Acta Crystallogr. Sect. D Biol. Crystallogr. 68, 352-367 (2012)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.522,
+                0.926,
+                0.544
+            ],
+            "angle": 0,
+            "content": "42. Emsley, P. & Cowtan, K. Coot: model-building tools for molecular graphics. Acta Crystallogr. Sect. D Biol. Crystallogr. 60, 2126-2132 (2004)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.545,
+                0.928,
+                0.576
+            ],
+            "angle": 0,
+            "content": "43. Afonine, P. V. et al. Phenix.model-vs-data: a high-level tool for the calculation of crystallographic model and data statistics. J. Appl. Crystallogr. 43, 669-676 (2010)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.577,
+                0.928,
+                0.599
+            ],
+            "angle": 0,
+            "content": "44. DeLano, W. L. The PyMOL Molecular Graphics System (DeLano Scientific, Plo Alto, CA, 2002)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.6,
+                0.921,
+                0.632
+            ],
+            "angle": 0,
+            "content": "45. Abraham, M. J. et al. GROMACS: high performance molecular simulations through multi-level parallelism from laptops to supercomputers. *SoftwareX* 1-2, 19-25 (2015)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.633,
+                0.907,
+                0.665
+            ],
+            "angle": 0,
+            "content": "46. Tribello, G. A., Bonomi, M., Branduardi, D., Camilloni, C. & Bussi, G. PLUMED 2: new feathers for an old bird. Comput. Phys. Commun. 185, 604-613 (2014)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.666,
+                0.927,
+                0.699
+            ],
+            "angle": 0,
+            "content": "47. Best, R. B. & Hummer, G. Optimized molecular dynamics force fields applied to the helix-coil transition of polypeptides. J. Phys. Chem. B 113, 9004-9015 (2009)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.7,
+                0.902,
+                0.732
+            ],
+            "angle": 0,
+            "content": "48. Lindorff-Larsen, K. et al. Improved side-chain torsion potentials for the Amber ff99SB protein force field. Protein.: Struct., Funct., Bioinf. 78, 1950-1958 (2010)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.733,
+                0.885,
+                0.755
+            ],
+            "angle": 0,
+            "content": "49. Jorgensen, W. L. et al. Comparison of simple potential functions for simulating liquid water. J. Chem. Phys. 926, 926-935 (1983)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.756,
+                0.927,
+                0.777
+            ],
+            "angle": 0,
+            "content": "50. Essmann, U. et al. A smooth particle mesh Ewald method. J. Chem. Phys. 103, 8577-8593 (1995)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.778,
+                0.927,
+                0.8
+            ],
+            "angle": 0,
+            "content": "51. Hess, B. P-LINCS: a parallel linear constraint solver for molecular simulation. J. Chem. Theory Comput. 4, 116-122 (2008)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.801,
+                0.927,
+                0.822
+            ],
+            "angle": 0,
+            "content": "52. Bussi, G., Donadio, D. & Parrinello, M. Canonical sampling through velocity rescaling. J. Chem. Phys. 126, 014101 (2007)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.823,
+                0.922,
+                0.855
+            ],
+            "angle": 0,
+            "content": "53. Berendsen, H. J. C., Postma, J. P. M., Van Gunsteren, W. F., Dinola, A. & Haak, J. R. Molecular dynamics with coupling to an external bath. *J. Chem. Phys.* **81**, 3684–3690 (1984)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.856,
+                0.927,
+                0.878
+            ],
+            "angle": 0,
+            "content": "54. Parrinello, M. & Rahman, A. Polymorphic transitions in single crystals: a new molecular dynamics method. J. Appl. Phys. 52, 7182-7190 (1981)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.879,
+                0.868,
+                0.9
+            ],
+            "angle": 0,
+            "content": "55. Bussi, G. Hamiltonian replica exchange in GROMACS: a flexible implementation. Mol. Phys. 112, 379 (2014)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.508,
+                0.901,
+                0.923,
+                0.933
+            ],
+            "angle": 0,
+            "content": "56. Marelius, J., Kolmodin, K., Feierberg, I. & Aqvist, J. Q: an MD program for free energy calculations and empirical valence bond simulations in biomolecular systems. J. Mol. Graph. Model. 16, 213 (1999)."
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.508,
+                0.064,
+                0.928,
+                0.933
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.069,
+                0.958,
+                0.674,
+                0.97
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS | (2018)9:3900 | DOI: 10.1038/s41467-018-06305-y | www.nature.com/naturecommunications"
+        },
+        {
+            "type": "page_number",
+            "bbox": [
+                0.918,
+                0.959,
+                0.928,
+                0.969
+            ],
+            "angle": 0,
+            "content": "9"
+        }
+    ],
+    [
+        {
+            "type": "header",
+            "bbox": [
+                0.071,
+                0.019,
+                0.168,
+                0.036
+            ],
+            "angle": 0,
+            "content": "ARTICLE"
+        },
+        {
+            "type": "header",
+            "bbox": [
+                0.538,
+                0.024,
+                0.928,
+                0.037
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS | DOI: 10.1038/s41467-018-06305-y"
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.07,
+                0.064,
+                0.492,
+                0.098
+            ],
+            "angle": 0,
+            "content": "57. Jorgensen, W. L., Maxwell, D. S. & Tirado-Rives, J. Development and testing of the OPLS all-atom force field on conformational energetics and properties of organic liquids. J. Am. Chem. Soc. 118, 11225-11236 (1996)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.098,
+                0.486,
+                0.119
+            ],
+            "angle": 0,
+            "content": "58. Schrödinger Release 3. MacroModel 9.1. (Schrödinger, LLC, New York, NY, 2013)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.12,
+                0.49,
+                0.142
+            ],
+            "angle": 0,
+            "content": "59. King, G. & Warshel, A. A surface constrained all-atom solvent model for effective simulations of polar solutions. J. Chem. Phys. 91, 3647-3661 (1989)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.143,
+                0.49,
+                0.175
+            ],
+            "angle": 0,
+            "content": "60. Warshel, A., Lee, F. S. & Warshel, A. A local reaction field method for fast evaluation of long-range electrostatic interactions in molecular simulations. J. Chem. Phys. 97, 3100-3107 (1992)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.176,
+                0.49,
+                0.209
+            ],
+            "angle": 0,
+            "content": "61. Ryckaert, J., Ciccotti, G. & Berendsen, H. J. Numerical integration of the cartesian equations of motion of a system with constraints: molecular dynamics of n-alkanes. J. Comput. Phys. 23, 327-341 (1977)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.21,
+                0.491,
+                0.231
+            ],
+            "angle": 0,
+            "content": "62. Purg, M. & Bauer, P. qtools v0.5.9. https://doi.org/10.5281/ZENODO.842003 (2017)"
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.232,
+                0.489,
+                0.253
+            ],
+            "angle": 0,
+            "content": "63. Daura, X. et al. Peptide folding: when simulation meets experiment. Angew. Chem. Int. Ed. 38, 236-240 (1999)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.254,
+                0.48,
+                0.276
+            ],
+            "angle": 0,
+            "content": "64. McGibbon, R. T. et al. MDTraj: a modern open library for the analysis of molecular dynamics trajectories. Biophys. J. 109, 1528-1532 (2015)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.277,
+                0.49,
+                0.298
+            ],
+            "angle": 0,
+            "content": "65. Frisch, M. J. et al. Gaussian 09, revision D. 01 (Gaussian Inc., Wallingford, CT, 2009)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.299,
+                0.485,
+                0.343
+            ],
+            "angle": 0,
+            "content": "66. Marenich, A. V., Cramer, C. J. & Truhlar, D. G. Universal solvation model based on solute electron density and on a continuum model of the solvent defined by the bulk dielectric constant and atomic surface tensions. J. Phys. Chem. B 113, 6378-6396 (2009)."
+        },
+        {
+            "type": "ref_text",
+            "bbox": [
+                0.071,
+                0.344,
+                0.49,
+                0.376
+            ],
+            "angle": 0,
+            "content": "67. Fernandez-Ramos, A., Ellingson, B. A., Garrett, B. C. & Truhlar, D. G. in Reviews in Computational Chemistry (Lipkowitz, K. B. & Cundari, T. R.) Vol. 23, 125-232 (Wiley, Hoboken, NJ, 2007)."
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.07,
+                0.064,
+                0.492,
+                0.376
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "title",
+            "bbox": [
+                0.07,
+                0.399,
+                0.208,
+                0.412
+            ],
+            "angle": 0,
+            "content": "Acknowledgements"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.069,
+                0.412,
+                0.49,
+                0.491
+            ],
+            "angle": 0,
+            "content": "M.L.C. and C.J.J. gratefully acknowledge support from the Australian Research Council under their Discovery Projects program (DP130102144), and the award of a DECRA fellowship to C.J.J. (DE120102673). M.L.C. gratefully acknowledges generous allocations of supercomputing time on the National Facility of the Australian National Computational Infrastructure. S.C.L.K. thanks the European Research Council, which provided financial support under the European Community's Seventh Framework Programme (FP7/2007-2013)/ERC Grant Agreement 306474, the Knut and Alice Wallenberg Foun"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.505,
+                0.062,
+                0.928,
+                0.085
+            ],
+            "angle": 0,
+            "content": "dition for a Wallenberg Academy Fellowship, and the Swedish National Infrastructure for Computing (SNIC) for the generous allocation of supercomputing resources."
+        },
+        {
+            "type": "title",
+            "bbox": [
+                0.506,
+                0.1,
+                0.655,
+                0.112
+            ],
+            "angle": 0,
+            "content": "Author contributions"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.504,
+                0.113,
+                0.914,
+                0.158
+            ],
+            "angle": 0,
+            "content": "N.-S.H., S.C.L.K., D.P., M.P., P.B., R.L., G.G., J.S., C.-Y.L., W.Z. and T.A. performed experiments/simulations and analyzed the results. P.D.C., P.D.M., W.Z. and C.E. supervised research and analyzed the results. M.L.C., S.C.L.K. and C.J.J. supervised research, analyzed results and wrote the manuscript with input from all authors."
+        },
+        {
+            "type": "title",
+            "bbox": [
+                0.506,
+                0.173,
+                0.667,
+                0.185
+            ],
+            "angle": 0,
+            "content": "Additional information"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.505,
+                0.186,
+                0.927,
+                0.209
+            ],
+            "angle": 0,
+            "content": "Supplementary Information accompanies this paper at https://doi.org/10.1038/s41467-018-06305-y."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.505,
+                0.22,
+                0.828,
+                0.232
+            ],
+            "angle": 0,
+            "content": "Competing interests: The authors declare no competing interests."
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.505,
+                0.242,
+                0.906,
+                0.266
+            ],
+            "angle": 0,
+            "content": "Reprints and permission information is available online at http://npg.nature.com/reprintsandpermissions/"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.505,
+                0.275,
+                0.928,
+                0.298
+            ],
+            "angle": 0,
+            "content": "Publisher's note: Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional affiliations."
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.506,
+                0.33,
+                0.58,
+                0.351
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.584,
+                0.331,
+                0.928,
+                0.343
+            ],
+            "angle": 0,
+            "content": "Open Access This article is licensed under a Creative Commons"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.584,
+                0.344,
+                0.928,
+                0.457
+            ],
+            "angle": 0,
+            "content": "Attribution 4.0 International License, which permits use, sharing, distribution and reproduction in any medium or format, as long as you give credit to the original author(s) and the source, provide a link to the Creative Use, and indicate if changes were made. The images or other third party material in this article are included in the article's Creative Commons license, unless otherwise stated in a credit line to the material. If material is not included in the article's Creative Commons license and your intended use is not permitted by statutory regulation, exceeds the permitted use, you will need to obtain permission directly from the copyright holder. To view a copy of this license, visit http://creativecommons.org/"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.507,
+                0.476,
+                0.618,
+                0.487
+            ],
+            "angle": 0,
+            "content": "© The Author(s) 2018"
+        },
+        {
+            "type": "page_number",
+            "bbox": [
+                0.073,
+                0.959,
+                0.088,
+                0.968
+            ],
+            "angle": 0,
+            "content": "10"
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.228,
+                0.958,
+                0.83,
+                0.97
+            ],
+            "angle": 0,
+            "content": "NATURE COMMUNICATIONS | (2018)9:3900 | DOI: 10.1038/s41467-018-06305-y | www.nature.com/naturecommunications"
+        }
+    ]
+]
