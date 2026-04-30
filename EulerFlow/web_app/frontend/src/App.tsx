@@ -327,7 +327,7 @@ export default function App() {
       const slug = selectedTask.task_description.slice(0, 40).replace(/[^\w一-鿿]/g, '_');
       const date = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `miroflow_${slug}_${date}.html`;
+      a.download = `eulerflow_${slug}_${date}.html`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -338,7 +338,7 @@ export default function App() {
   };
 
   const handleDeleteTask = (taskId: string) => {
-    if (confirm('Delete this conversation?')) {
+    if (confirm('删除这次研究会话？')) {
       deleteMutation.mutate(taskId);
     }
   };
@@ -380,28 +380,36 @@ export default function App() {
     }
     return completedTaskStatus?.messages || [];
   })();
+  const trajectoryMessages = filterVisibleTrajectoryMessages(messages);
 
   return (
     <>
-    <div className="flex h-screen bg-gray-50 text-gray-900">
+    <div className="flex h-screen overflow-hidden bg-[var(--euler-paper)] text-[var(--euler-ink)]">
       {/* Left Sidebar */}
       <div
         style={{ width: sidebarOpen ? leftWidth : 0 }}
-        className="flex-shrink-0 bg-white border-r border-gray-200 overflow-hidden"
+        className="flex-shrink-0 overflow-hidden border-r border-[#ded4c6] bg-[#fbf7ef]/95 shadow-[0_10px_30px_rgba(39,35,31,0.08)] backdrop-blur"
       >
-        <div className="flex flex-col h-full p-2">
+        <div className="flex h-full flex-col p-3">
+          <div className="mb-3 flex items-center gap-3 px-2 py-2">
+            <img src="/north_star_researcher_logo.svg" alt="欧拉" className="h-9 w-9 rounded-xl shadow-[0_10px_30px_rgba(39,35,31,0.08)]" />
+            <div className="min-w-0">
+              <div className="text-sm font-semibold tracking-wide text-[var(--euler-ink)]">欧拉</div>
+              <div className="text-xs text-[#7d746a]">EulerFlow</div>
+            </div>
+          </div>
           {/* New Chat Button */}
           <button
             onClick={handleNewChat}
             disabled={isAnyTaskRunning}
-            className={`flex items-center gap-3 w-full p-3 rounded-lg border border-gray-300 transition-colors mb-2 ${
+            className={`mb-3 flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-sm transition-colors ${
               isAnyTaskRunning
-                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                : 'hover:bg-gray-100 text-gray-700'
+                ? 'cursor-not-allowed border-[#e3dbd0] bg-[#eee8dc] text-[#aaa196]'
+                : 'border-[#d8d0c4] bg-white/70 text-[var(--euler-graphite)] hover:border-[var(--euler-sage)] hover:bg-white'
             }`}
           >
             <Plus className="w-4 h-4" />
-            <span>New chat</span>
+            <span>新建研究</span>
           </button>
 
           {/* Chat History */}
@@ -411,19 +419,19 @@ export default function App() {
                 key={task.id}
                 className={`group flex items-center gap-2 p-3 rounded-lg cursor-pointer transition-colors ${
                   selectedTaskId === task.id
-                    ? 'bg-blue-50 border border-blue-200'
-                    : 'hover:bg-gray-100'
+                    ? 'border border-[#c9bca8] bg-[#efe7d9]'
+                    : 'hover:bg-white/65'
                 }`}
                 onClick={() => setSelectedTaskId(task.id)}
               >
-                <div className="flex-1 text-sm text-gray-700 break-words whitespace-normal">
+                <div className="flex-1 break-words text-sm leading-snug text-[var(--euler-graphite)]">
                   {task.task_description}
                 </div>
                 {(task.status === 'running' || task.status === 'pending') && (
-                  <Loader2 className="w-3 h-3 animate-spin text-blue-500" />
+                  <Loader2 className="h-3 w-3 animate-spin text-[var(--euler-copper)]" />
                 )}
                 {task.status === 'paused' && (
-                  <span className="text-xs text-yellow-500 font-medium">⏸</span>
+                  <span className="text-xs font-medium text-[var(--euler-copper)]">暂停</span>
                 )}
                 <button
                   onClick={(e) => {
@@ -456,64 +464,61 @@ export default function App() {
       {/* Main Content */}
       <div className="flex-1 flex flex-col">
         {/* Header */}
-        <header className="flex items-center gap-4 p-4 border-b border-gray-200 bg-white">
+        <header className="flex min-h-[56px] items-center gap-3 border-b border-[#ded4c6] bg-[#fbf7ef]/90 px-4 py-2 backdrop-blur">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="rounded-lg p-2 text-[#6f665d] transition-colors hover:bg-[#eee8dc]"
           >
-            {sidebarOpen ? <X className="w-5 h-5 text-gray-600" /> : <Menu className="w-5 h-5 text-gray-600" />}
+            {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          <div className="flex items-center gap-2">
-            <Bot className="w-6 h-6 text-blue-600" />
-            <span className="font-semibold text-gray-800">MiroFlow</span>
-          </div>
+          <HeaderWordmark />
           {currentStatus && (
             <div className="ml-auto flex items-center gap-3 text-sm">
               {(currentStatus.status === 'running' || currentStatus.status === 'pending') && (
                 <>
-                  <div className="flex items-center gap-2 text-blue-600">
+                  <div className="flex items-center gap-2 text-[var(--euler-blue)]">
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Turn {currentStatus.current_turn} • {currentStatus.step_count} steps</span>
+                    <span>第 {currentStatus.current_turn} 轮 · {currentStatus.step_count} 步</span>
                   </div>
                   <button
                     onClick={handlePauseTask}
                     disabled={pauseMutation.isPending}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors disabled:opacity-50"
+                    className="flex items-center gap-1.5 rounded-lg bg-[var(--euler-copper)] px-3 py-1.5 text-white transition-colors hover:bg-[#aa5635] disabled:opacity-50"
                   >
                     <svg className="w-3 h-3 fill-current" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-                    <span>Pause</span>
+                    <span>暂停</span>
                   </button>
                   <button
                     onClick={handleStopTask}
                     disabled={cancelMutation.isPending}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors disabled:opacity-50"
+                    className="flex items-center gap-1.5 rounded-lg border border-[#d8d0c4] bg-white/70 px-3 py-1.5 text-[var(--euler-graphite)] transition-colors hover:bg-white disabled:opacity-50"
                   >
                     <Square className="w-3 h-3 fill-current" />
-                    <span>Stop</span>
+                    <span>停止</span>
                   </button>
                 </>
               )}
               {currentStatus.status === 'paused' && (
                 <>
-                  <span className="text-yellow-600 font-medium">Paused</span>
+                  <span className="font-medium text-[var(--euler-copper)]">已暂停</span>
                   <button
                     onClick={handleResumeTask}
                     disabled={resumeMutation.isPending}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50"
+                    className="flex items-center gap-1.5 rounded-lg bg-[var(--euler-blue)] px-3 py-1.5 text-white transition-colors hover:bg-[#344b56] disabled:opacity-50"
                   >
                     <svg className="w-3 h-3 fill-current" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
-                    <span>Resume</span>
+                    <span>继续</span>
                   </button>
                 </>
               )}
               {currentStatus.status === 'completed' && (
-                <span className="text-green-600 font-medium">Completed</span>
+                <span className="font-medium text-[var(--euler-sage)]">已完成</span>
               )}
               {currentStatus.status === 'failed' && (
-                <span className="text-red-600 font-medium">Failed</span>
+                <span className="font-medium text-[var(--euler-copper)]">失败</span>
               )}
               {currentStatus.status === 'cancelled' && (
-                <span className="text-gray-500 font-medium">Stopped</span>
+                <span className="font-medium text-[#7d746a]">已停止</span>
               )}
             </div>
           )}
@@ -521,8 +526,8 @@ export default function App() {
           {selectedTaskId && (
             <button
               onClick={() => setPlanPanelOpen(o => !o)}
-              title={planPanelOpen ? 'Hide plan' : 'Show plan'}
-              className="ml-auto p-2 rounded-lg hover:bg-gray-100 transition-colors text-gray-500 hover:text-gray-700"
+              title={planPanelOpen ? '隐藏研究计划' : '显示研究计划'}
+              className="ml-auto rounded-lg p-2 text-[#7d746a] transition-colors hover:bg-[#eee8dc] hover:text-[var(--euler-ink)]"
             >
               <ClipboardList className="w-4 h-4" />
             </button>
@@ -531,8 +536,8 @@ export default function App() {
           {selectedTaskId && (
             <button
               onClick={() => setDebugOpen(true)}
-              title="Open debug log"
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors text-gray-400 hover:text-gray-600"
+              title="打开调试日志"
+              className="rounded-lg p-2 text-[#8a8176] transition-colors hover:bg-[#eee8dc] hover:text-[var(--euler-ink)]"
             >
               <Bug className="w-4 h-4" />
             </button>
@@ -542,8 +547,8 @@ export default function App() {
             <button
               onClick={handleShare}
               disabled={isSharing}
-              title="Export as HTML"
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors text-gray-400 hover:text-gray-600 disabled:opacity-50"
+              title="导出 HTML"
+              className="rounded-lg p-2 text-[#8a8176] transition-colors hover:bg-[#eee8dc] hover:text-[var(--euler-ink)] disabled:opacity-50"
             >
               {isSharing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Share2 className="w-4 h-4" />}
             </button>
@@ -556,20 +561,43 @@ export default function App() {
           <div
             ref={messagesContainerRef}
             onScroll={handleScroll}
-            className="flex-1 overflow-y-auto bg-gray-50 scroll-smooth overscroll-contain"
+            className="flex-1 overflow-y-auto bg-transparent scroll-smooth overscroll-contain"
             style={{ willChange: 'scroll-position' }}
           >
           {!selectedTask ? (
             // Welcome Screen
-            <div className="h-full flex flex-col items-center justify-center p-8">
-              <Bot className="w-16 h-16 text-blue-500 mb-6" />
-              <h1 className="text-2xl font-semibold text-gray-800 mb-2">MiroFlow</h1>
-              <p className="text-gray-500 text-center max-w-md">
-                AI Research Agent for complex tasks. Enter your question below to get started.
-              </p>
+            <div className="flex h-full flex-col items-center justify-center px-8 py-10">
+              <div className="mb-7 flex flex-col items-center gap-5">
+                <div className="flex items-center justify-center gap-4">
+                  <img src="/north_star_researcher_logo.svg" alt="欧拉" className="h-16 w-16 rounded-2xl shadow-[0_24px_70px_rgba(39,35,31,0.12)]" />
+                  <div className="text-left">
+                    <p className="text-xs uppercase tracking-[0.38em] text-[var(--euler-sage)]">EulerFlow</p>
+                    <h1 className="font-serif text-5xl leading-none text-[var(--euler-ink)]">欧拉</h1>
+                  </div>
+                </div>
+                <div className="space-y-5 text-center">
+                  <p className="text-[11px] leading-relaxed tracking-[0.18em] text-[#9a948c] sm:text-sm sm:tracking-[0.36em]">
+                    探索 · 发现 · 照亮
+                  </p>
+                  <div className="flex items-center justify-center gap-3 text-[10px] uppercase tracking-[0.22em] text-[var(--euler-sage)] sm:gap-5 sm:text-sm sm:tracking-[0.42em]">
+                    <span className="hidden h-px w-24 bg-[#d8d0c4] sm:block" />
+                    <span className="text-[var(--euler-blue)]">✦</span>
+                    <span>FOLLOW YOUR NORTH STAR</span>
+                    <span className="text-[var(--euler-blue)]">✦</span>
+                    <span className="hidden h-px w-24 bg-[#d8d0c4] sm:block" />
+                  </div>
+                </div>
+              </div>
+              <div className="mt-8 grid w-full max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
+                {['文献调研', '逻辑推演', '模拟计算'].map((label) => (
+                  <div key={label} className="rounded-lg border border-[#ded4c6] bg-white/55 px-4 py-3 text-center text-sm text-[#6f665d] shadow-[0_10px_30px_rgba(39,35,31,0.08)]">
+                    {label}
+                  </div>
+                ))}
+              </div>
               {isAnyTaskRunning && (
-                <div className="mt-4 px-4 py-2 bg-yellow-50 border border-yellow-200 rounded-lg text-yellow-700 text-sm">
-                  A task is currently running. Please wait for it to complete.
+                <div className="mt-6 rounded-lg border border-[#d9c7a7] bg-[#fff8eb] px-4 py-2 text-sm text-[var(--euler-copper)]">
+                  当前已有研究任务运行中，请等待它结束。
                 </div>
               )}
             </div>
@@ -586,15 +614,15 @@ export default function App() {
               {/* Running state: Show all messages with thinking expanded */}
               {(currentStatus?.status === 'running' || currentStatus?.status === 'pending') && (
                 <>
-                  {messages.map((msg, index) => {
+                  {trajectoryMessages.map((msg, index) => {
                     if (msg.role === 'system') return null;
-                    const prevAgent = index > 0 ? messages[index - 1].agent_name : null;
+                    const prevAgent = index > 0 ? trajectoryMessages[index - 1].agent_name : null;
                     const showLabel = msg.agent_name && msg.agent_name !== prevAgent;
                     const isMain = msg.agent_name === 'main_agent';
                     return (
                       <div key={index}>
                         {showLabel && (
-                          <div className={`flex items-center gap-2 mb-1 px-2 py-1 rounded text-xs font-medium w-fit ${isMain ? 'bg-blue-50 text-blue-600' : 'bg-purple-50 text-purple-600'}`}>
+                          <div className={`mb-1 flex w-fit items-center gap-2 rounded px-2 py-1 text-xs font-medium ${isMain ? 'bg-[#e6edf0] text-[var(--euler-blue)]' : 'bg-[#eee8dc] text-[var(--euler-copper)]'}`}>
                             <Bot className="w-3 h-3" />
                             {msg.agent_name}
                           </div>
@@ -604,13 +632,13 @@ export default function App() {
                     );
                   })}
                   <div className="flex items-start gap-4">
-                    <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center flex-shrink-0">
-                      <Bot className="w-5 h-5 text-white" />
+                    <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-white shadow-[0_10px_30px_rgba(39,35,31,0.08)]">
+                      <img src="/north_star_researcher_logo.svg" alt="欧拉" className="h-8 w-8 rounded-full" />
                     </div>
                     <div className="flex-1">
-                      <div className="flex items-center gap-2 text-gray-500">
+                      <div className="flex items-center gap-2 text-[#7d746a]">
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Thinking...</span>
+                        <span>正在推演...</span>
                       </div>
                       {statusUpdate?.recent_logs && statusUpdate.recent_logs.length > 0 && (
                         <div className="mt-3 space-y-2">
@@ -627,7 +655,7 @@ export default function App() {
               {/* Completed state: Show collapsed thinking trajectory, then summary */}
               {currentStatus?.status === 'completed' && (
                 <CompletedView
-                  messages={messages}
+                  messages={trajectoryMessages}
                   finalAnswer={currentStatus.final_answer || undefined}
                   summary={currentStatus.summary || undefined}
                 />
@@ -636,12 +664,12 @@ export default function App() {
               {/* Error */}
               {currentStatus?.status === 'failed' && currentStatus.error_message && (
                 <div className="flex items-start gap-4">
-                  <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center flex-shrink-0">
-                    <Bot className="w-5 h-5 text-white" />
+                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[var(--euler-copper)]">
+                    <Bot className="h-5 w-5 text-white" />
                   </div>
-                  <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex-1">
-                    <p className="text-red-700 font-medium mb-2">Error</p>
-                    <pre className="text-sm text-red-600 whitespace-pre-wrap">
+                  <div className="flex-1 rounded-lg border border-[#e3b9a4] bg-[#fff4ee] p-4">
+                    <p className="mb-2 font-medium text-[var(--euler-copper)]">错误</p>
+                    <pre className="whitespace-pre-wrap text-sm text-[#9d4d2d]">
                       {currentStatus.error_message}
                     </pre>
                   </div>
@@ -652,18 +680,18 @@ export default function App() {
               {currentStatus?.status === 'paused' && (
                 <>
                   <CompletedView
-                    messages={messages}
+                    messages={trajectoryMessages}
                     finalAnswer={undefined}
                     summary={undefined}
                   />
                   <div className="flex items-start gap-4">
-                    <div className="w-8 h-8 rounded-full bg-yellow-400 flex items-center justify-center flex-shrink-0">
+                    <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[var(--euler-copper)]">
                       <svg className="w-4 h-4 fill-white" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
                     </div>
-                    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex-1">
-                      <p className="text-yellow-700 font-medium">Task paused</p>
-                      <p className="text-yellow-600 text-sm mt-1">
-                        Progress saved. Click <strong>Resume</strong> to start a new run.
+                    <div className="flex-1 rounded-lg border border-[#d9c7a7] bg-[#fff8eb] p-4">
+                      <p className="font-medium text-[var(--euler-copper)]">研究已暂停</p>
+                      <p className="mt-1 text-sm text-[#8a6744]">
+                        进度已保存，可继续恢复这条研究线索。
                       </p>
                     </div>
                   </div>
@@ -673,11 +701,11 @@ export default function App() {
               {/* Cancelled */}
               {currentStatus?.status === 'cancelled' && (
                 <div className="flex items-start gap-4">
-                  <div className="w-8 h-8 rounded-full bg-gray-400 flex items-center justify-center flex-shrink-0">
+                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[#8a8176]">
                     <Square className="w-4 h-4 text-white" />
                   </div>
-                  <div className="bg-gray-100 border border-gray-200 rounded-lg p-4 flex-1">
-                    <p className="text-gray-600">Task was stopped.</p>
+                  <div className="flex-1 rounded-lg border border-[#ded4c6] bg-white/60 p-4">
+                    <p className="text-[#7d746a]">研究任务已停止。</p>
                   </div>
                 </div>
               )}
@@ -701,14 +729,14 @@ export default function App() {
               />
               <div
                 style={{ width: rightWidth }}
-                className="flex-shrink-0 bg-white overflow-y-auto flex flex-col"
+                className="flex flex-shrink-0 flex-col overflow-y-auto border-l border-[#ded4c6] bg-[#fbf7ef]/90"
               >
                 {/* Close button row */}
                 <div className="flex items-center justify-end px-2 pt-2 flex-shrink-0">
                   <button
                     onClick={() => setPlanPanelOpen(false)}
-                    className="p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
-                    title="Hide plan"
+                    className="rounded p-1 text-[#8a8176] transition-colors hover:bg-[#eee8dc] hover:text-[var(--euler-ink)]"
+                    title="隐藏计划"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -722,19 +750,19 @@ export default function App() {
         </div>{/* end content row */}
 
         {/* Input Area */}
-        <div className="border-t border-gray-200 p-4 bg-white">
+        <div className="border-t border-[#ded4c6] bg-[#fbf7ef]/90 p-4 backdrop-blur">
           <form onSubmit={handleSubmit} className="max-w-3xl mx-auto">
             {/* Config selector */}
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs text-gray-400 flex-shrink-0">Agent:</span>
+              <span className="flex-shrink-0 text-xs text-[#8a8176]">研究配置</span>
               <select
                 value={configPath}
                 onChange={(e) => setConfigPath(e.target.value)}
                 disabled={isAnyTaskRunning}
-                className={`text-xs border rounded px-2 py-0.5 flex-1 min-w-0 focus:outline-none focus:border-blue-400 ${
+                className={`min-w-0 flex-1 rounded border px-2 py-1 text-xs focus:outline-none ${
                   isAnyTaskRunning
-                    ? 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'
-                    : 'bg-white border-gray-200 text-gray-600 hover:border-gray-400'
+                    ? 'cursor-not-allowed border-[#e3dbd0] bg-[#eee8dc] text-[#aaa196]'
+                    : 'border-[#d8d0c4] bg-white/65 text-[#6f665d] hover:border-[var(--euler-sage)]'
                 }`}
               >
                 {configData?.configs.map((cfg) => (
@@ -746,17 +774,17 @@ export default function App() {
             </div>
             {/* Attached file display */}
             {uploadedFile && (
-              <div className="mb-2 flex items-center gap-2 p-2 bg-gray-50 border border-gray-200 rounded-lg">
-                <File className="w-4 h-4 text-gray-500" />
-                <span className="text-sm text-gray-700 flex-1 truncate">{uploadedFile.file_name}</span>
-                <span className="text-xs text-gray-400">({uploadedFile.file_type})</span>
+              <div className="mb-2 flex items-center gap-2 rounded-lg border border-[#d8d0c4] bg-white/55 p-2">
+                <File className="h-4 w-4 text-[var(--euler-sage)]" />
+                <span className="flex-1 truncate text-sm text-[var(--euler-graphite)]">{uploadedFile.file_name}</span>
+                <span className="text-xs text-[#8a8176]">({uploadedFile.file_type})</span>
                 <button
                   type="button"
                   onClick={handleRemoveFile}
-                  className="p-1 hover:bg-gray-200 rounded transition-colors"
-                  title="Remove file"
+                  className="rounded p-1 transition-colors hover:bg-[#eee8dc]"
+                  title="移除文件"
                 >
-                  <X className="w-4 h-4 text-gray-500" />
+                  <X className="h-4 w-4 text-[#7d746a]" />
                 </button>
               </div>
             )}
@@ -774,12 +802,12 @@ export default function App() {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isAnyTaskRunning || isUploading}
-                className={`p-3 rounded-xl border transition-colors flex-shrink-0 ${
+                className={`flex-shrink-0 rounded-xl border p-3 transition-colors ${
                   isAnyTaskRunning || isUploading
-                    ? 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'
-                    : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50 hover:text-gray-700'
+                    ? 'cursor-not-allowed border-[#e3dbd0] bg-[#eee8dc] text-[#aaa196]'
+                    : 'border-[#d8d0c4] bg-white/75 text-[#7d746a] hover:border-[var(--euler-sage)] hover:bg-white hover:text-[var(--euler-ink)]'
                 }`}
-                title="Attach file"
+                title="附加文件"
               >
                 {isUploading ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
@@ -798,20 +826,20 @@ export default function App() {
                       handleSubmit(e);
                     }
                   }}
-                  placeholder={isAnyTaskRunning ? "Please wait for current task to complete..." : "Message MiroFlow..."}
+                  placeholder={isAnyTaskRunning ? "请等待当前研究任务完成..." : "向欧拉描述你的研究问题、论文线索或计算目标..."}
                   disabled={isAnyTaskRunning}
                   rows={1}
-                  className={`w-full border rounded-xl px-4 py-3 pr-12 resize-none focus:outline-none placeholder-gray-400 ${
+                  className={`w-full resize-none rounded-xl border px-4 py-3 pr-12 shadow-[0_10px_30px_rgba(39,35,31,0.08)] focus:outline-none placeholder:text-[#a59b90] ${
                     isAnyTaskRunning
-                      ? 'bg-gray-100 border-gray-200 text-gray-500 cursor-not-allowed'
-                      : 'bg-white border-gray-300 focus:border-blue-400 focus:ring-2 focus:ring-blue-100'
+                      ? 'cursor-not-allowed border-[#e3dbd0] bg-[#eee8dc] text-[#8a8176]'
+                      : 'border-[#d8d0c4] bg-white/85 text-[var(--euler-ink)] focus:border-[var(--euler-copper)] focus:ring-2 focus:ring-[rgba(198,106,66,0.16)]'
                   }`}
                   style={{ minHeight: '52px', maxHeight: '200px' }}
                 />
                 <button
                   type="submit"
                   disabled={!inputValue.trim() || createMutation.isPending || isAnyTaskRunning || isUploading}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-blue-500 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-600 transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg bg-[var(--euler-ink)] p-2 text-white transition-colors hover:bg-[var(--euler-copper)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {createMutation.isPending ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -821,8 +849,8 @@ export default function App() {
                 </button>
               </div>
             </div>
-            <p className="text-xs text-gray-400 text-center mt-2">
-              MiroFlow can make mistakes. Verify important information.
+            <p className="mt-2 text-center text-xs text-[#8a8176]">
+              欧拉会给出推理与证据链，关键结论仍需研究者复核。
             </p>
           </form>
         </div>
@@ -841,13 +869,72 @@ export default function App() {
 }
 
 // Drag handle between resizable panels
+function HeaderWordmark() {
+  return (
+    <div className="flex min-w-0 items-center gap-2.5" aria-label="EulerFlow">
+      <div className="flex items-center gap-1.5 sm:gap-2" aria-hidden="true">
+        <WordmarkLetters letters={['E', 'U', 'L']} />
+        <PolarisStar />
+        <WordmarkLetters letters={['E', 'R', 'F', 'L', 'O', 'W']} />
+      </div>
+      <span className="hidden rounded-full border border-[#d8d0c4] bg-white/50 px-2 py-0.5 text-[11px] text-[#7d746a] lg:inline">
+        Scientific Research OS
+      </span>
+    </div>
+  );
+}
+
+function WordmarkLetters({ letters }: { letters: string[] }) {
+  return (
+    <span className="flex items-center gap-1.5 font-serif text-[1rem] font-medium leading-none text-[var(--euler-blue)] sm:gap-2 sm:text-[1.08rem]">
+      {letters.map((letter, index) => (
+        <span key={`${letter}-${index}`} className="block">
+          {letter}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function PolarisStar() {
+  return (
+    <svg
+      className="h-5 w-5 flex-shrink-0 sm:h-6 sm:w-6"
+      viewBox="-24 -24 48 48"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <path
+        d="M0 -23L3.2 -3.2L22 0L3.2 3.2L0 23L-3.2 3.2L-22 0L-3.2 -3.2L0 -23Z"
+        fill="#405B68"
+      />
+      <path
+        d="M0 -14.5L1.9 -1.9L14.5 0L1.9 1.9L0 14.5L-1.9 1.9L-14.5 0L-1.9 -1.9L0 -14.5Z"
+        fill="#D9C7A7"
+      />
+      <path
+        d="M0 -18V18M-18 0H18M-12.8 -12.8L12.8 12.8M12.8 -12.8L-12.8 12.8"
+        stroke="#405B68"
+        strokeWidth="0.7"
+        strokeLinecap="round"
+        opacity="0.34"
+      />
+      <path
+        d="M0 -6.5L1 -1L6.5 0L1 1L0 6.5L-1 1L-6.5 0L-1 -1L0 -6.5Z"
+        fill="#FFF7D6"
+      />
+    </svg>
+  );
+}
+
 function ResizeHandle({ onMouseDown }: { onMouseDown: (e: React.MouseEvent) => void }) {
   return (
     <div
       className="w-1 flex-shrink-0 cursor-col-resize group relative z-10"
       onMouseDown={onMouseDown}
     >
-      <div className="absolute inset-y-0 left-0 w-1 bg-transparent group-hover:bg-blue-400 active:bg-blue-500 transition-colors duration-100" />
+      <div className="absolute inset-y-0 left-0 w-1 bg-transparent transition-colors duration-100 group-hover:bg-[var(--euler-sage)] active:bg-[var(--euler-copper)]" />
     </div>
   );
 }
@@ -876,6 +963,33 @@ function agentContentToString(content: unknown): string {
   return String(content);
 }
 
+function isInternalPromptMessage(content: string): boolean {
+  const text = content.trim();
+  return (
+    text.includes('EXECUTION MODEL') ||
+    text.includes('You are a research orchestrator') ||
+    text.includes('You are a research worker executing a focused subtask') ||
+    text.includes('## Research Plan') ||
+    text.includes('### Execution Sequence')
+  );
+}
+
+function filterVisibleTrajectoryMessages(messages: Message[]): Message[] {
+  let firstMainUserSkipped = false;
+
+  return messages.filter((msg) => {
+    if (msg.role !== 'user') return true;
+
+    const isMainUser = !msg.agent_name || msg.agent_name === 'main_agent';
+    if (isMainUser && !firstMainUserSkipped) {
+      firstMainUserSkipped = true;
+      return false;
+    }
+
+    return !isInternalPromptMessage(msg.content);
+  });
+}
+
 // Build messages in chronological order using step_logs to determine where worker invocations
 // occur relative to main_agent turns.
 function buildChronologicalMessages(
@@ -892,7 +1006,7 @@ function buildChronologicalMessages(
   });
 
   if (workerNames.length === 0) {
-    return mainHistory.map(m => toMsg(m, 'main_agent'));
+    return filterVisibleTrajectoryMessages(mainHistory.map(m => toMsg(m, 'main_agent')));
   }
 
   // Find first worker span_start seq from step_logs
@@ -913,7 +1027,7 @@ function buildChronologicalMessages(
 
   if (workerStartSeq === null) {
     // No worker span found in step_logs — fallback: main_agent then workers
-    return [...mainHistory.map(m => toMsg(m, 'main_agent')), ...workerMsgs];
+    return filterVisibleTrajectoryMessages([...mainHistory.map(m => toMsg(m, 'main_agent')), ...workerMsgs]);
   }
 
   // Count completed main_agent LLM calls before the worker invocation
@@ -938,11 +1052,11 @@ function buildChronologicalMessages(
     mainHistory.length
   );
 
-  return [
+  return filterVisibleTrajectoryMessages([
     ...mainHistory.slice(0, splitIdx).map(m => toMsg(m, 'main_agent')),
     ...workerMsgs,
     ...mainHistory.slice(splitIdx).map(m => toMsg(m, 'main_agent')),
-  ];
+  ]);
 }
 
 // Parse content to extract thinking blocks, tool calls, and regular text
@@ -1037,21 +1151,21 @@ function ThinkingSection({ content, defaultExpanded = false }: { content: string
   const hasMore = lines.length > 2 || preview.length < content.length;
 
   return (
-    <div className="border rounded-lg overflow-hidden bg-white border-gray-200">
+    <div className="overflow-hidden rounded-lg border border-[#ded4c6] bg-white/65">
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+        className="flex w-full items-center gap-2 px-3 py-2 text-sm font-medium text-[var(--euler-graphite)] transition-colors hover:bg-[#f2eadf]"
       >
         {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
         <Brain className="w-4 h-4" />
-        <span>Thinking</span>
+        <span>推理</span>
       </button>
-      <div className="px-3 py-2 border-t border-gray-200 bg-white overflow-hidden">
-        <pre className={`text-sm text-gray-700 whitespace-pre-wrap leading-relaxed overflow-hidden ${!isExpanded ? 'line-clamp-2' : ''}`} style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
+      <div className="overflow-hidden border-t border-[#ded4c6] bg-[#fbf7ef]/70 px-3 py-2">
+        <pre className={`whitespace-pre-wrap text-sm leading-relaxed text-[#5f574f] ${!isExpanded ? 'line-clamp-2 overflow-hidden' : ''}`} style={{ wordBreak: 'break-word', overflowWrap: 'anywhere' }}>
           {isExpanded ? content : preview}
         </pre>
         {!isExpanded && hasMore && (
-          <span className="text-xs text-gray-500">...</span>
+          <span className="text-xs text-[#8a8176]">...</span>
         )}
       </div>
     </div>
@@ -1061,9 +1175,9 @@ function ThinkingSection({ content, defaultExpanded = false }: { content: string
 // Summary section header (for completed state)
 function SummaryHeader() {
   return (
-    <div className="flex items-center justify-center gap-2 py-2 text-sm font-medium text-green-700 bg-green-50 border border-green-200 rounded-lg">
+    <div className="flex items-center justify-center gap-2 rounded-lg border border-[#c7d4cb] bg-[#eef4ef] py-2 text-sm font-medium text-[var(--euler-sage)]">
       <CheckCircle className="w-4 h-4" />
-      <span>Summary</span>
+      <span>研究结论</span>
     </div>
   );
 }
@@ -1107,10 +1221,10 @@ function CompletedView({
         <div>
           <button
             onClick={() => setIsExpanded(!isExpanded)}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700 transition-colors"
+            className="flex w-full items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-[#7d746a] transition-colors hover:text-[var(--euler-ink)]"
           >
             <List className="w-4 h-4" />
-            <span>{isExpanded ? 'Hide' : 'Show'} thinking trajectory</span>
+            <span>{isExpanded ? '收起' : '展开'}推理轨迹</span>
             {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
           </button>
           {isExpanded && (
@@ -1129,12 +1243,12 @@ function CompletedView({
                   return (
                     <div key={index}>
                       {showLabel && (
-                        <div className={`flex items-center gap-2 mb-2 px-2 py-1 rounded text-xs font-medium w-fit ${isMain ? 'bg-blue-50 text-blue-600' : 'bg-purple-50 text-purple-600'}`}>
+                        <div className={`mb-2 flex w-fit items-center gap-2 rounded px-2 py-1 text-xs font-medium ${isMain ? 'bg-[#e6edf0] text-[var(--euler-blue)]' : 'bg-[#eee8dc] text-[var(--euler-copper)]'}`}>
                           <Bot className="w-3 h-3" />
                           {msg.agent_name}
                         </div>
                       )}
-                      <div className="pl-2 border-l-2 border-gray-100">
+                      <div className="border-l-2 border-[#ded4c6] pl-2">
                         <SmartTextContent content={trimmed} />
                       </div>
                     </div>
@@ -1147,7 +1261,7 @@ function CompletedView({
                 return (
                   <div key={index} className="space-y-3">
                     {showLabel && (
-                      <div className={`flex items-center gap-2 px-2 py-1 rounded text-xs font-medium w-fit ${isMain ? 'bg-blue-50 text-blue-600' : 'bg-purple-50 text-purple-600'}`}>
+                      <div className={`flex w-fit items-center gap-2 rounded px-2 py-1 text-xs font-medium ${isMain ? 'bg-[#e6edf0] text-[var(--euler-blue)]' : 'bg-[#eee8dc] text-[var(--euler-copper)]'}`}>
                         <Bot className="w-3 h-3" />
                         {msg.agent_name}
                       </div>
@@ -1193,14 +1307,14 @@ function CompletedView({
 
       {/* Final Answer - parsed to remove think tags */}
       {showFinalAnswer && (
-        <div className="prose prose-sm max-w-none text-gray-800">
+        <div className="prose prose-sm max-w-none text-[var(--euler-graphite)]">
           <MarkdownRenderer content={cleanFinalAnswer} />
         </div>
       )}
 
       {/* Detailed Report - parsed to remove think tags */}
       {cleanSummary && (
-        <div className="prose prose-sm max-w-none text-gray-800">
+        <div className="prose prose-sm max-w-none text-[var(--euler-graphite)]">
           <MarkdownRenderer content={cleanSummary} />
         </div>
       )}
@@ -1214,22 +1328,22 @@ function MessageBubble({ role, content, isAnswer, fileInfo, isRunning }: { role:
 
   return (
     <div className="flex items-start gap-4">
-      <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-        isUser ? 'bg-gray-700' : 'bg-blue-500'
+      <div className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full ${
+        isUser ? 'bg-[var(--euler-graphite)]' : 'bg-white shadow-[0_10px_30px_rgba(39,35,31,0.08)]'
       }`}>
         {isUser ? (
           <span className="text-sm font-medium text-white">U</span>
         ) : (
-          <Bot className="w-5 h-5 text-white" />
+          <img src="/north_star_researcher_logo.svg" alt="欧拉" className="h-8 w-8 rounded-full" />
         )}
       </div>
-      <div className={`flex-1 space-y-3 ${isAnswer ? 'bg-green-50 border border-green-200 rounded-lg p-4' : ''}`}>
+      <div className={`flex-1 space-y-3 ${isAnswer ? 'rounded-lg border border-[#c7d4cb] bg-[#eef4ef] p-4' : ''}`}>
         {/* Display attached file for user messages */}
         {isUser && fileInfo && (
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-gray-100 border border-gray-200 rounded-lg">
-            <File className="w-4 h-4 text-gray-500" />
-            <span className="text-sm text-gray-700">{fileInfo.file_name}</span>
-            <span className="text-xs text-gray-400">({fileInfo.file_type})</span>
+          <div className="inline-flex items-center gap-2 rounded-lg border border-[#d8d0c4] bg-white/55 px-3 py-1.5">
+            <File className="w-4 h-4 text-[var(--euler-sage)]" />
+            <span className="text-sm text-[var(--euler-graphite)]">{fileInfo.file_name}</span>
+            <span className="text-xs text-[#8a8176]">({fileInfo.file_type})</span>
           </div>
         )}
 
@@ -1309,16 +1423,16 @@ function SmartTextContent({ content }: { content: string }) {
       <div className="space-y-4">
         {/* Render remaining text if any */}
         {remainingText && (
-          <div className="prose prose-sm max-w-none text-gray-800">
+          <div className="prose prose-sm max-w-none text-[var(--euler-graphite)]">
             <MarkdownRenderer content={remainingText} />
           </div>
         )}
 
         {/* Render search results */}
         <div className="space-y-2">
-          <div className="flex items-center gap-1.5 text-xs text-gray-500">
+          <div className="flex items-center gap-1.5 text-xs text-[#8a8176]">
             <List className="w-3 h-3" />
-            <span>Found {searchResults.length} results</span>
+            <span>找到 {searchResults.length} 条结果</span>
           </div>
           <div className="flex flex-col gap-1.5">
             {searchResults.slice(0, 10).map((result, idx) => {
@@ -1338,15 +1452,15 @@ function SmartTextContent({ content }: { content: string }) {
                   href={resultUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex max-w-full items-center gap-2 rounded-[16px] bg-gray-100 px-2 py-1 text-sm text-gray-500 hover:bg-gray-200 transition-colors"
+                  className="flex max-w-full items-center gap-2 rounded-lg bg-white/65 px-2 py-1 text-sm text-[#6f665d] transition-colors hover:bg-[#eee8dc]"
                   title={result.snippet || result.title}
                 >
                   {faviconUrl ? (
-                    <img src={faviconUrl} alt={result.title || ''} className="h-4 w-4 rounded-full bg-slate-100 shadow flex-shrink-0" onError={(e) => {
+                    <img src={faviconUrl} alt={result.title || ''} className="h-4 w-4 flex-shrink-0 rounded-full bg-[#eee8dc] shadow" onError={(e) => {
                       (e.target as HTMLImageElement).style.display = 'none';
                     }} />
                   ) : (
-                    <Globe className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                    <Globe className="h-4 w-4 flex-shrink-0 text-[var(--euler-sage)]" />
                   )}
                   <span className="truncate flex-1">{result.title || resultUrl}</span>
                 </a>
@@ -1360,7 +1474,7 @@ function SmartTextContent({ content }: { content: string }) {
 
   // No search results detected, render as normal markdown
   return (
-    <div className="prose prose-sm max-w-none text-gray-800">
+    <div className="prose prose-sm max-w-none text-[var(--euler-graphite)]">
       <MarkdownRenderer content={content} />
     </div>
   );
@@ -1384,8 +1498,8 @@ function ToolCallDisplay({ tool }: { tool: { name: string; args: string; result?
     if (toolName.includes('search') || toolName.includes('google')) {
       const query = args.query || args.search_query || args.q || '';
       return {
-        icon: <Search className="w-4 h-4 text-blue-500" />,
-        action: 'Searching for',
+        icon: <Search className="w-4 h-4 text-[var(--euler-blue)]" />,
+        action: '检索',
         detail: `"${query}"`,
         type: 'search'
       };
@@ -1395,8 +1509,8 @@ function ToolCallDisplay({ tool }: { tool: { name: string; args: string; result?
     if (toolName.includes('scrape') || toolName.includes('read') || toolName.includes('fetch') || toolName.includes('browse')) {
       const url = args.url || args.webpage_url || args.link || '';
       return {
-        icon: <Globe className="w-4 h-4 text-green-500" />,
-        action: 'Reading',
+        icon: <Globe className="w-4 h-4 text-[var(--euler-sage)]" />,
+        action: '阅读',
         detail: String(url),
         type: 'read'
       };
@@ -1405,8 +1519,8 @@ function ToolCallDisplay({ tool }: { tool: { name: string; args: string; result?
     // Code/Python tool
     if (toolName.includes('python') || toolName.includes('code') || toolName.includes('execute')) {
       return {
-        icon: <Code className="w-4 h-4 text-purple-500" />,
-        action: 'Running code',
+        icon: <Code className="w-4 h-4 text-[var(--euler-copper)]" />,
+        action: '运行代码',
         detail: '',
         type: 'code'
       };
@@ -1415,8 +1529,8 @@ function ToolCallDisplay({ tool }: { tool: { name: string; args: string; result?
     // Reasoning tool
     if (toolName.includes('reason')) {
       return {
-        icon: <Lightbulb className="w-4 h-4 text-yellow-500" />,
-        action: 'Reasoning',
+        icon: <Lightbulb className="w-4 h-4 text-[#b28a34]" />,
+        action: '推理',
         detail: '',
         type: 'reasoning'
       };
@@ -1424,7 +1538,7 @@ function ToolCallDisplay({ tool }: { tool: { name: string; args: string; result?
 
     // Default
     return {
-      icon: <Wrench className="w-4 h-4 text-gray-500" />,
+      icon: <Wrench className="w-4 h-4 text-[#8a8176]" />,
       action: tool.name,
       detail: '',
       type: 'default'
@@ -1467,11 +1581,11 @@ function ToolCallDisplay({ tool }: { tool: { name: string; args: string; result?
       <div className="flex items-start gap-2">
         {display.icon}
         <div className="flex-1">
-          <span className="text-gray-700">{display.action}</span>
+          <span className="text-[var(--euler-graphite)]">{display.action}</span>
           {display.detail && (
-            <span className="text-gray-900 font-medium ml-1">
+            <span className="ml-1 font-medium text-[var(--euler-ink)]">
               {display.type === 'read' ? (
-                <a href={display.detail} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                <a href={display.detail} target="_blank" rel="noopener noreferrer" className="text-[var(--euler-blue)] hover:underline">
                   "{display.detail}"
                 </a>
               ) : (
@@ -1485,9 +1599,9 @@ function ToolCallDisplay({ tool }: { tool: { name: string; args: string; result?
       {/* Search results display - pill/chip style */}
       {searchResults && (
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-sm text-gray-600">
+          <div className="flex items-center gap-2 text-sm text-[#7d746a]">
             <List className="w-4 h-4" />
-            <span>Found {searchResults.length} results</span>
+            <span>找到 {searchResults.length} 条结果</span>
           </div>
           <div className="flex flex-col gap-2">
             {searchResults.map((result: { title?: string; link?: string; url?: string; favicon?: string; snippet?: string }, idx: number) => {
@@ -1508,15 +1622,15 @@ function ToolCallDisplay({ tool }: { tool: { name: string; args: string; result?
                   href={resultUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex max-w-full items-center gap-2 rounded-[16px] bg-gray-100 px-2 py-1 text-sm text-gray-500 hover:bg-gray-200 transition-colors"
+                  className="flex max-w-full items-center gap-2 rounded-lg bg-white/65 px-2 py-1 text-sm text-[#6f665d] transition-colors hover:bg-[#eee8dc]"
                   title={result.snippet || result.title}
                 >
                   {faviconUrl ? (
-                    <img src={faviconUrl} alt={result.title || ''} className="h-4 w-4 rounded-full bg-slate-100 shadow flex-shrink-0" onError={(e) => {
+                    <img src={faviconUrl} alt={result.title || ''} className="h-4 w-4 flex-shrink-0 rounded-full bg-[#eee8dc] shadow" onError={(e) => {
                       (e.target as HTMLImageElement).style.display = 'none';
                     }} />
                   ) : (
-                    <Globe className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                    <Globe className="h-4 w-4 flex-shrink-0 text-[var(--euler-sage)]" />
                   )}
                   <span className="truncate flex-1">{result.title || resultUrl}</span>
                 </a>
@@ -1531,13 +1645,13 @@ function ToolCallDisplay({ tool }: { tool: { name: string; args: string; result?
         <div className="ml-6">
           <button
             onClick={() => setIsExpanded(!isExpanded)}
-            className="flex items-center gap-1 text-xs text-gray-500 hover:text-gray-700"
+            className="flex items-center gap-1 text-xs text-[#8a8176] hover:text-[var(--euler-ink)]"
           >
             {isExpanded ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
-            <span>View result</span>
+            <span>查看结果</span>
           </button>
           {isExpanded && (
-            <pre className="mt-1 text-xs bg-gray-50 p-2 rounded overflow-x-auto max-h-48 overflow-y-auto whitespace-pre-wrap text-gray-600">
+            <pre className="mt-1 max-h-48 overflow-y-auto overflow-x-auto rounded border border-[#ded4c6] bg-white/60 p-2 text-xs text-[#6f665d] whitespace-pre-wrap">
               {tool.result.length > 1000 ? tool.result.slice(0, 1000) + '...' : tool.result}
             </pre>
           )}
@@ -1591,26 +1705,26 @@ function LogItem({ log }: { log: Record<string, unknown> }) {
 
     if (name.includes('search') || name.includes('google')) {
       const query = args.query || args.search_query || args.q || '';
-      return { icon: <Search className="w-4 h-4 text-blue-500" />, text: `Searching for "${query}"` };
+      return { icon: <Search className="w-4 h-4 text-[var(--euler-blue)]" />, text: `检索 "${query}"` };
     }
     if (name.includes('scrape') || name.includes('read') || name.includes('fetch')) {
       const url = args.url || args.webpage_url || '';
-      return { icon: <Globe className="w-4 h-4 text-green-500" />, text: `Reading ${url}` };
+      return { icon: <Globe className="w-4 h-4 text-[var(--euler-sage)]" />, text: `阅读 ${url}` };
     }
     if (name.includes('python') || name.includes('code')) {
-      return { icon: <Code className="w-4 h-4 text-purple-500" />, text: 'Running code...' };
+      return { icon: <Code className="w-4 h-4 text-[var(--euler-copper)]" />, text: '运行代码...' };
     }
     if (name.includes('reason')) {
-      return { icon: <Lightbulb className="w-4 h-4 text-yellow-500" />, text: 'Reasoning...' };
+      return { icon: <Lightbulb className="w-4 h-4 text-[#b28a34]" />, text: '推理...' };
     }
 
-    return { icon: <Wrench className="w-4 h-4 text-gray-500" />, text: serverName ? `${serverName} → ${toolName}` : toolName };
+    return { icon: <Wrench className="w-4 h-4 text-[#8a8176]" />, text: serverName ? `${serverName} → ${toolName}` : toolName };
   };
 
   const display = getDisplay();
 
   return (
-    <div className="flex items-center gap-2 text-sm text-gray-600">
+    <div className="flex items-center gap-2 text-sm text-[#7d746a]">
       {display.icon}
       <span className="truncate">{display.text}</span>
     </div>

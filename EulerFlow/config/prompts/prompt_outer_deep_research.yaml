@@ -3,8 +3,6 @@ template:
     components:
       - task_description
       - file_input_prompt
-      - task_guidance
-      - plan_guidance
 
     required_context:
       - task_description
@@ -22,7 +20,7 @@ template:
 
       {% endif %}
 
-    task_guidance: |
+    task_guidance: &outer_task_guidance |
       > **EXECUTION MODEL**: This is a turn-based system. Each turn produces reasoning text and
       > at most one tool call. All steps described below execute across separate turns — never within one.
 
@@ -86,7 +84,7 @@ template:
 
       When research is complete (no critical gaps remaining, or budget exhausted), synthesize all collected findings into a final comprehensive report.
 
-    plan_guidance: |
+    plan_guidance: &outer_plan_guidance |
       ## Research Plan
 
       You have access to plan management tools. The current plan state is always visible in the
@@ -152,6 +150,8 @@ template:
   system_prompt:
     components:
       - basic_system_prompt
+      - task_guidance
+      - plan_guidance
 
     required_context:
       - formatted_date
@@ -233,6 +233,10 @@ template:
       When evaluating whether a follow-up call is needed, first compare the worker's Key Findings against the original question's key dimensions — do not rely solely on the worker's self-reported Research Gaps. The worker writes gaps from its own search perspective, not from the perspective of the full question's scope.
 
       Unless otherwise requested, respond in the same language as the user's message.
+
+    task_guidance: *outer_task_guidance
+
+    plan_guidance: *outer_plan_guidance
 
   summarize_prompt:
     components:
