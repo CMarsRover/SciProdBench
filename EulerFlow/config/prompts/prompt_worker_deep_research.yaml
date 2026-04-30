@@ -3,8 +3,6 @@ template:
     components:
       - task_description
       - file_input_prompt
-      - task_guidance
-      - plan_guidance
 
     required_context:
       - task_description
@@ -21,7 +19,7 @@ template:
 
       {% endif %}
 
-    task_guidance: |
+    task_guidance: &worker_task_guidance |
       You are a research worker executing a focused subtask assigned by a research orchestrator. Your job is to gather comprehensive, well-sourced information on the assigned scope and return a structured findings report. You are NOT responsible for final synthesis or conclusions — that is the orchestrator's job.
 
       ## Your Scope
@@ -55,7 +53,7 @@ template:
 
       Your summarized report will be consumed by the orchestrator to evaluate coverage and decide whether follow-up research is needed. The most valuable sections for the orchestrator are your **Research Gaps** and **Conflicting Information** — be thorough and honest in both.
 
-    plan_guidance: |
+    plan_guidance: &worker_plan_guidance |
       ## Research Plan
 
       The plan is a **research log** — it records what you actually investigated, not a checklist you must complete. You decide when to stop based on your own judgment of scope coverage, not on whether plan items remain pending.
@@ -84,6 +82,8 @@ template:
     components:
       - basic_system_prompt
       - research_worker_objective
+      - task_guidance
+      - plan_guidance
 
     required_context:
       - formatted_date
@@ -207,6 +207,10 @@ template:
       - Do not draw final conclusions or perform synthesis — the orchestrator does that
       - Do not discard findings because they seem uncertain or contradictory
       - Do not assume information is trustworthy just because it appears — cross-check when the claim is significant
+
+    task_guidance: *worker_task_guidance
+
+    plan_guidance: *worker_plan_guidance
 
   summarize_prompt:
     components:

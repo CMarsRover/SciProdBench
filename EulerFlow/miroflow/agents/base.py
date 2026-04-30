@@ -213,12 +213,22 @@ class BaseAgent(ABC):
                 )
         sub_agent_results = []
         for agent_call in sub_agent_calls:
+            arguments = agent_call.get("arguments", {})
+            if isinstance(arguments, dict):
+                subtask = (
+                    arguments.get("subtask")
+                    or arguments.get("task_description")
+                    or json.dumps(arguments, ensure_ascii=False)
+                )
+            else:
+                subtask = str(arguments)
+
             # dynamic initialization of sub-agent
             sub_agent = self.create_sub_module(
                 self.sub_agents[agent_call["server_name"]], name="sub_agent"
             )
             sub_agent_result = await sub_agent.run_as_mcp_tool(
-                AgentContext(task_description=agent_call["arguments"]),
+                AgentContext(task_description=subtask),
                 return_ctx_key="summary",
             )
             sub_agent_results.append((agent_call["id"], sub_agent_result))

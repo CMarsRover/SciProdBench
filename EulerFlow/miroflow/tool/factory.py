@@ -8,11 +8,48 @@ Tool factory module - creates MCP server parameters from configuration
 Note: Tools are dynamically discovered through the MCP protocol, not the registry
 """
 
+import re
 import sys
 from typing import List, Dict, Any, Optional
 
 from mcp import StdioServerParameters
-from omegaconf import OmegaConf
+from omegaconf import DictConfig, OmegaConf
+
+
+_ENV_INTERPOLATION_RE = re.compile(r"\$\{oc\.env:([^,}]+)")
+
+
+def _env_to_plain_mapping(env_cfg: Any, config_path: str) -> dict[str, str]:
+    """Resolve an OmegaConf env block into a plain dict for Pydantic/MCP."""
+    if env_cfg is None:
+        return {}
+
+    try:
+        resolved_env = OmegaConf.to_container(env_cfg, resolve=True)
+    except Exception as e:
+        missing_vars: list[str] = []
+        if isinstance(env_cfg, DictConfig):
+            unresolved_env = OmegaConf.to_container(env_cfg, resolve=False)
+            for value in unresolved_env.values():
+                if isinstance(value, str):
+                    missing_vars.extend(_ENV_INTERPOLATION_RE.findall(value))
+        missing_hint = (
+            f" Missing environment variable(s): {', '.join(sorted(set(missing_vars)))}."
+            if missing_vars
+            else ""
+        )
+        raise RuntimeError(
+            f"Failed to resolve env for MCP tool {config_path}.{missing_hint} "
+            "Export the variable(s) in the shell that starts EulerFlow, not only in a YAML file."
+        ) from e
+
+    if not isinstance(resolved_env, dict):
+        raise TypeError(f"env in {config_path} must resolve to a mapping")
+
+    return {
+        str(key): "" if value is None else str(value)
+        for key, value in resolved_env.items()
+    }
 
 
 def get_mcp_server_configs_from_tool_cfg_paths(
@@ -36,6 +73,7 @@ def get_mcp_server_configs_from_tool_cfg_paths(
     for config_path in cfg_paths:
         try:
             tool_cfg = OmegaConf.load(config_path)
+            env = _env_to_plain_mapping(tool_cfg.get("env", {}), config_path)
             configs.append(
                 {
                     "name": tool_cfg.get("name"),
@@ -44,7 +82,7 @@ def get_mcp_server_configs_from_tool_cfg_paths(
                         if tool_cfg["tool_command"] == "python"
                         else tool_cfg["tool_command"],
                         args=tool_cfg.get("args", []),
-                        env=tool_cfg.get("env", {}),
+                        env=env,
                     ),
                 }
             )
