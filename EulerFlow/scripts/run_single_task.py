@@ -142,25 +142,17 @@ def test_single_task(cfg: DictConfig, task: Task):
 
     # Save full report to markdown
     llm_client = getattr(agent, "llm_client", None)
-    model_info = llm_client.model_name if llm_client else "unknown"
-    report_lines = [
-        f"# Task Report",
-        f"",
-        f"**Date:** {datetime.now(CST).strftime('%Y-%m-%d %H:%M:%S')}",
-        f"**Model:** {model_info}",
-        f"**Task ID:** {task.task_id}",
-        f"**Status:** {result.status}",
-        f"",
-        f"## Final Answer",
-        f"",
-        full_answer,
-    ]
-    if task.ground_truth:
-        report_lines += ["", f"## Ground Truth", "", task.ground_truth, "", f"**Correct:** {result.judge_result or 'N/A'}"]
-    if result.error_message:
-        report_lines += ["", f"## Error", "", result.error_message]
-    report_path = output_dir / f"report_{task.task_id}.md"
-    report_path.write_text("\n".join(report_lines), encoding="utf-8")
+    from miroflow.utils.report_utils import save_task_report
+    report_path = save_task_report(
+        output_dir=output_dir,
+        task_id=task.task_id,
+        status=result.status,
+        full_answer=full_answer,
+        model_info=llm_client.model_name if llm_client else "unknown",
+        ground_truth=task.ground_truth or None,
+        judge_result=result.judge_result or None,
+        error_message=result.error_message or None,
+    )
     print(f"Report: {report_path}")
 
     print("=" * 80)

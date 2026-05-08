@@ -112,12 +112,22 @@ class AgentStateEntry(BaseModel):
     state: Dict[str, Any] = Field(default_factory=dict)
 
 
+class WorkerRunEntry(BaseModel):
+    """A snapshot of one sub-agent invocation (preserved for trajectory export)."""
+
+    run_index: int = 0
+    started_at: str = Field(default_factory=utc_iso)
+    completed_at: str = Field(default_factory=utc_iso)
+    state: Dict[str, Any] = Field(default_factory=dict)
+
+
 class TaskLogFile(BaseModel):
     """Represents the structure of the JSON log file."""
 
     task_meta: TaskMeta = Field(default_factory=TaskMeta)
     current_span: Optional[Span] = None
     agent_states: Dict[str, AgentStateEntry] = Field(default_factory=dict)
+    worker_runs: Dict[str, List[WorkerRunEntry]] = Field(default_factory=dict)
     step_logs: list[Dict[str, Any]] = Field(default_factory=list)
 
 
@@ -272,10 +282,28 @@ class TaskTracer:
 
     def save_agent_states(self, node_name: str, states: Dict[str, Any]) -> None:
         key = self._get_context_key()
+        now = utc_iso()
         with self._data_lock:
             log_file = self._get_or_create_log(key)
+
+            # Archive completed worker runs (when state contains "summary")
+            if node_name != "main_agent" and "summary" in states and states["summary"]:
+                if node_name not in log_file.worker_runs:
+                    log_file.worker_runs[node_name] = []
+                run_index = len(log_file.worker_runs[node_name])
+                prev_entry = log_file.agent_states.get(node_name)
+                started_at = prev_entry.updated_at if prev_entry else now
+                log_file.worker_runs[node_name].append(
+                    WorkerRunEntry(
+                        run_index=run_index,
+                        started_at=started_at,
+                        completed_at=now,
+                        state=_ensure_jsonable(states),
+                    )
+                )
+
             log_file.agent_states[node_name] = AgentStateEntry(
-                updated_at=utc_iso(),
+                updated_at=now,
                 state=_ensure_jsonable(states),
             )
         self.flush()
