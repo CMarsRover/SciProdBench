@@ -221,7 +221,7 @@ class GPT5OpenAIClient(LLMClientBase):
         # flex_params["service_tier"] = "flex"
 
         try:
-            logger.debug("LLM call using service_tier='flex'")
+            logger.debug("LLM call (standard tier)")
             if is_async:
                 return await self.client.chat.completions.create(**flex_params)
             else:

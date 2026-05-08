@@ -188,24 +188,17 @@ class TaskExecutor:
 
                 # Save markdown report
                 try:
+                    from miroflow.utils.report_utils import save_task_report
                     model_info = llm_client.model_name if llm_client else "unknown"
-                    report_lines = [
-                        "# Task Report",
-                        "",
-                        f"**Date:** {datetime.now(CST).strftime('%Y-%m-%d %H:%M:%S')}",
-                        f"**Model:** {model_info}",
-                        f"**Task ID:** {task_id}",
-                        f"**Status:** {task_result.status}",
-                        "",
-                        "## Final Answer",
-                        "",
-                        full_answer,
-                    ]
-                    if task_result.error_message:
-                        report_lines += ["", "## Error", "", task_result.error_message]
-                    report_path = output_dir / f"report_{task_id}.md"
-                    report_path.write_text("\n".join(report_lines), encoding="utf-8")
-                    logger.info("Report saved: %s", report_path)
+                    save_task_report(
+                        output_dir=output_dir,
+                        task_id=task_id,
+                        status=task_result.status,
+                        full_answer=full_answer,
+                        model_info=model_info,
+                        error_message=task_result.error_message or None,
+                    )
+                    logger.info("Report saved: %s", output_dir / f"report_{task_id}.md")
                 except Exception:
                     logger.debug("Failed to save report", exc_info=True)
 

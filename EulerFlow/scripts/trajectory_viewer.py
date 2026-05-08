@@ -88,6 +88,19 @@ def get_trajectory(run_name: str):
                 }
                 for k, v in data.get("agent_states", {}).items()
             },
+            "worker_runs": {
+                agent_name: [
+                    {
+                        "run_index": run.get("run_index", i),
+                        "started_at": run.get("started_at", ""),
+                        "completed_at": run.get("completed_at", ""),
+                        "summary": run.get("state", {}).get("summary", ""),
+                        "message_history": run.get("state", {}).get("message_history", []),
+                    }
+                    for i, run in enumerate(runs)
+                ]
+                for agent_name, runs in data.get("worker_runs", {}).items()
+            },
         })
     return {"attempts": results}
 
@@ -129,6 +142,19 @@ def export_run(run_name: str):
                     "message_count": len(v.get("state", {}).get("message_history", [])),
                 }
                 for k, v in data.get("agent_states", {}).items()
+            },
+            "worker_runs": {
+                agent_name: [
+                    {
+                        "run_index": run.get("run_index", i),
+                        "started_at": run.get("started_at", ""),
+                        "completed_at": run.get("completed_at", ""),
+                        "summary": run.get("state", {}).get("summary", ""),
+                        "message_history": run.get("state", {}).get("message_history", []),
+                    }
+                    for i, run in enumerate(runs)
+                ]
+                for agent_name, runs in data.get("worker_runs", {}).items()
             },
         })
 
@@ -191,6 +217,7 @@ def _build_static_html(run_name: str, safe_json: str) -> str:
       <div class="tab active" onclick="switchTab('overview')">Overview</div>
       <div class="tab" onclick="switchTab('plan')">Plan</div>
       <div class="tab" onclick="switchTab('trajectory')">Trajectory</div>
+      <div class="tab" onclick="switchTab('worker')">Worker Runs</div>
       <div class="tab" onclick="switchTab('report')">Report</div>
     </div>
   </div>
@@ -218,7 +245,7 @@ switchTab('overview');
 function switchTab(tab) {{
   activeTab = tab;
   document.querySelectorAll('.tab').forEach((el,i) => {{
-    el.classList.toggle('active', ['overview','plan','trajectory','report'][i] === tab);
+    el.classList.toggle('active', ['overview','plan','trajectory','worker','report'][i] === tab);
   }});
   renderTab();
 }}
@@ -228,6 +255,7 @@ function renderTab() {{
   if (activeTab === 'overview') renderOverview(el);
   else if (activeTab === 'plan') renderPlan(el);
   else if (activeTab === 'trajectory') renderTrajectory(el);
+  else if (activeTab === 'worker') renderWorkerRuns(el);
   else if (activeTab === 'report') renderReport(el);
 }}
 
@@ -319,6 +347,92 @@ function renderStepLogs(logs) {{
   return html + '</div>';
 }}
 
+function renderWorkerRuns(el) {{
+  const traj = STATIC.trajectory;
+  if (!traj || !traj.attempts.length) {{ el.innerHTML = err('No trajectory data'); return; }}
+  const attempt = traj.attempts[activeAttempt] || traj.attempts[0];
+  const workerRuns = attempt.worker_runs || {{}};
+  const allRuns = Object.values(workerRuns).flat();
+  if (!allRuns.length) {{ el.innerHTML = err('No worker_runs recorded. Run a new task to capture all worker invocations.'); return; }}
+
+  let html = '';
+  if (traj.attempts.length > 1) {{
+    html += '<div class="attempt-bar">' + traj.attempts.map((a,i) =>
+      `<div class="attempt-btn${{i===activeAttempt?' active':''}}" onclick="setAttempt(${{i}})">${{a.filename.replace(/^task_[^_]+_/,'')}}</div>`
+    ).join('') + '</div>';
+  }}
+
+  for (const [agentName, runs] of Object.entries(workerRuns)) {{
+    html += `<h3 style="color:#94a3b8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px">${{escHtml(agentName)}} — ${{runs.length}} invocation${{runs.length!==1?'s':''}}</h3>`;
+    runs.forEach((run, idx) => {{
+      const msgs = run.message_history || [];
+      const nonSystemMsgs = msgs.filter(m => m.role !== 'system');
+      const dur = run.started_at && run.completed_at ? durationStr(run.started_at, run.completed_at) : '—';
+      const bodyId = `wr-body-${{agentName}}-${{idx}}`;
+      const toggleId = `wr-toggle-${{agentName}}-${{idx}}`;
+      html += `<div class="worker-run-card">
+        <div class="worker-run-header" onclick="toggleWorkerRun('${{bodyId}}','${{toggleId}}')">
+          <div class="worker-run-index">${{run.run_index + 1}}</div>
+          <div class="worker-run-meta">
+            <strong>Call ${{run.run_index + 1}}</strong> &nbsp;·&nbsp; ${{nonSystemMsgs.length}} messages &nbsp;·&nbsp; ${{dur}}
+            ${{run.summary ? `<div style="margin-top:3px;color:#64748b;font-size:11px">${{escHtml(run.summary.slice(0,120))}}${{run.summary.length>120?'…':''}}</div>` : ''}}
+          </div>
+          <span class="worker-run-toggle" id="${{toggleId}}">▶</span>
+        </div>
+        <div class="worker-run-body" id="${{bodyId}}">
+          ${{renderWorkerMessages(msgs, `${{agentName}}-${{idx}}`)}}
+        </div>
+      </div>`;
+    }});
+  }}
+  el.innerHTML = html;
+}}
+
+function toggleWorkerRun(bodyId, toggleId) {{
+  const body = document.getElementById(bodyId);
+  const toggle = document.getElementById(toggleId);
+  if (!body) return;
+  const open = body.classList.toggle('open');
+  toggle.classList.toggle('open', open);
+}}
+
+function renderWorkerMessages(msgs, prefix) {{
+  if (!msgs.length) return '<div style="color:#94a3b8;font-size:12px">No messages</div>';
+  const showSysId = `show-sys-${{prefix}}`;
+  let html = `<span class="show-system-toggle" onclick="toggleSystemMsgs('${{prefix}}')" id="${{showSysId}}">Show system message</span>`;
+  msgs.forEach((msg, i) => {{
+    const role = msg.role || 'unknown';
+    const rawContent = typeof msg.content === 'string' ? msg.content
+      : Array.isArray(msg.content) ? msg.content.map(c => c.text || '').join('\\n')
+      : JSON.stringify(msg.content);
+    const toolMatch = rawContent.match(/^([\\s\\S]*?)<use_mcp_tool>[\\s\\S]*<server_name>(.*?)<\\/server_name>[\\s\\S]*<tool_name>(.*?)<\\/tool_name>[\\s\\S]*<arguments>([\\s\\S]*?)<\\/arguments>[\\s\\S]*<\\/use_mcp_tool>$/);
+    let displayContent = escHtml(rawContent);
+    let toolHtml = '';
+    if (toolMatch) {{
+      const reasoning = toolMatch[1].trim();
+      const server = toolMatch[2].trim();
+      const toolName = toolMatch[3].trim();
+      const args = toolMatch[4].trim();
+      displayContent = escHtml(reasoning);
+      toolHtml = `<div class="worker-tool-label">Tool Call</div><div class="worker-tool-call">${{escHtml(server)}}::${{escHtml(toolName)}}\\n${{escHtml(args)}}</div>`;
+    }}
+    html += `<div class="worker-msg ${{role}} sys-msg-${{prefix}}" style="${{role==='system'?'display:none':''}}">
+      <div class="worker-msg-role">${{escHtml(role)}}</div>
+      <div class="worker-msg-content">${{displayContent}}</div>
+      ${{toolHtml}}
+    </div>`;
+  }});
+  return html;
+}}
+
+function toggleSystemMsgs(prefix) {{
+  const toggle = document.getElementById(`show-sys-${{prefix}}`);
+  const msgs = document.querySelectorAll(`.sys-msg-${{prefix}}`);
+  const anyVisible = [...msgs].some(m => m.style.display !== 'none');
+  msgs.forEach(m => {{ m.style.display = anyVisible ? 'none' : ''; }});
+  toggle.textContent = anyVisible ? 'Show system message' : 'Hide system message';
+}}
+
 function renderReport(el) {{
   const report = STATIC.report;
   if (!report) {{ el.innerHTML = err('No report for this run'); return; }}
@@ -400,6 +514,27 @@ _SHARED_CSS = """<style>
   .filter-bar label{font-size:12px;color:#64748b}
   .filter-check{display:flex;align-items:center;gap:4px;cursor:pointer;font-size:12px}
   .filter-check input{accent-color:#7c3aed}
+  .worker-run-card{background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05);overflow:hidden}
+  .worker-run-header{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;user-select:none;background:#f8fafc;border-bottom:1px solid #e2e8f0}
+  .worker-run-header:hover{background:#f1f5f9}
+  .worker-run-index{width:24px;height:24px;border-radius:50%;background:#7c3aed;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+  .worker-run-meta{flex:1;font-size:12px;color:#475569}
+  .worker-run-toggle{font-size:11px;color:#94a3b8;transition:transform .2s}
+  .worker-run-toggle.open{transform:rotate(90deg)}
+  .worker-run-body{display:none;padding:14px 16px}
+  .worker-run-body.open{display:block}
+  .worker-msg{border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:12px;line-height:1.55}
+  .worker-msg.assistant{background:#f5f3ff;border:1px solid #ddd6fe}
+  .worker-msg.user{background:#f0fdf4;border:1px solid #bbf7d0}
+  .worker-msg.system{background:#f8fafc;border:1px solid #e2e8f0;display:none}
+  .worker-msg-role{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;color:#7c3aed}
+  .worker-msg.user .worker-msg-role{color:#15803d}
+  .worker-msg.system .worker-msg-role{color:#94a3b8}
+  .worker-msg-content{color:#334155;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow-y:auto}
+  .worker-tool-call{background:#fefce8;border:1px solid #fde68a;border-radius:6px;padding:8px 10px;margin-top:6px;font-size:11px;font-family:monospace;color:#92400e;white-space:pre-wrap;overflow-x:auto}
+  .worker-tool-label{font-size:10px;font-weight:700;color:#b45309;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
+  .show-system-toggle{font-size:11px;color:#7c3aed;cursor:pointer;margin-bottom:10px;display:inline-block}
+  .show-system-toggle:hover{text-decoration:underline}
   .markdown{line-height:1.7;font-size:14px;color:#334155}
   .markdown h1,.markdown h2,.markdown h3{color:#0f172a;margin:20px 0 10px;font-weight:600}
   .markdown h1{font-size:22px;border-bottom:1px solid #e2e8f0;padding-bottom:8px}
@@ -574,8 +709,27 @@ HTML = r"""<!DOCTYPE html>
   .agent-name{font-size:13px;font-weight:600;color:#7c3aed;margin-bottom:8px}
   .agent-stat{font-size:12px;color:#64748b;margin-bottom:4px}
   .agent-summary{font-size:12px;color:#475569;background:#f8fafc;padding:10px;border-radius:6px;white-space:pre-wrap;line-height:1.5;margin-top:8px;max-height:200px;overflow-y:auto}
-
-  /* ── Attempt selector ── */
+  .worker-run-card{background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05);overflow:hidden}
+  .worker-run-header{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;user-select:none;background:#f8fafc;border-bottom:1px solid #e2e8f0}
+  .worker-run-header:hover{background:#f1f5f9}
+  .worker-run-index{width:24px;height:24px;border-radius:50%;background:#7c3aed;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+  .worker-run-meta{flex:1;font-size:12px;color:#475569}
+  .worker-run-toggle{font-size:11px;color:#94a3b8;transition:transform .2s}
+  .worker-run-toggle.open{transform:rotate(90deg)}
+  .worker-run-body{display:none;padding:14px 16px}
+  .worker-run-body.open{display:block}
+  .worker-msg{border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:12px;line-height:1.55}
+  .worker-msg.assistant{background:#f5f3ff;border:1px solid #ddd6fe}
+  .worker-msg.user{background:#f0fdf4;border:1px solid #bbf7d0}
+  .worker-msg.system{background:#f8fafc;border:1px solid #e2e8f0;display:none}
+  .worker-msg-role{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;color:#7c3aed}
+  .worker-msg.user .worker-msg-role{color:#15803d}
+  .worker-msg.system .worker-msg-role{color:#94a3b8}
+  .worker-msg-content{color:#334155;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow-y:auto}
+  .worker-tool-call{background:#fefce8;border:1px solid #fde68a;border-radius:6px;padding:8px 10px;margin-top:6px;font-size:11px;font-family:monospace;color:#92400e;white-space:pre-wrap;overflow-x:auto}
+  .worker-tool-label{font-size:10px;font-weight:700;color:#b45309;margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px}
+  .show-system-toggle{font-size:11px;color:#7c3aed;cursor:pointer;margin-bottom:10px;display:inline-block}
+  .show-system-toggle:hover{text-decoration:underline}
   .attempt-bar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
   .attempt-btn{padding:5px 14px;border-radius:6px;font-size:12px;cursor:pointer;border:1px solid #e2e8f0;background:#f8fafc;color:#64748b;transition:all .15s}
   .attempt-btn:hover{border-color:#94a3b8;color:#334155}
@@ -650,6 +804,7 @@ HTML = r"""<!DOCTYPE html>
         <div class="tab active" onclick="switchTab('overview')">Overview</div>
         <div class="tab" onclick="switchTab('plan')">Plan</div>
         <div class="tab" onclick="switchTab('trajectory')">Trajectory</div>
+        <div class="tab" onclick="switchTab('worker')">Worker Runs</div>
         <div class="tab" onclick="switchTab('report')">Report</div>
       </div>
     </div>
@@ -707,7 +862,7 @@ function renderSidebar(runs) {
 function switchTab(tab) {
   activeTab = tab;
   document.querySelectorAll('.tab').forEach((el,i) => {
-    el.classList.toggle('active', ['overview','plan','trajectory','report'][i] === tab);
+    el.classList.toggle('active', ['overview','plan','trajectory','worker','report'][i] === tab);
   });
   renderTab();
 }
@@ -743,6 +898,7 @@ async function renderTab() {
   if (activeTab === 'overview') await renderOverview(el);
   else if (activeTab === 'plan') await renderPlan(el);
   else if (activeTab === 'trajectory') await renderTrajectory(el);
+  else if (activeTab === 'worker') await renderWorkerRuns(el);
   else if (activeTab === 'report') await renderReport(el);
 }
 
@@ -895,6 +1051,110 @@ function renderStepLogs(logs) {
   }
   html += '</div>';
   return html;
+}
+
+// ── Worker Runs ────────────────────────────────────────────────────────────
+async function renderWorkerRuns(el) {
+  let traj = trajectoryData;
+  if (!traj) {
+    try {
+      const r = await fetch(`/api/runs/${encodeURIComponent(activeRun)}/trajectory`);
+      traj = await r.json();
+      trajectoryData = traj;
+    } catch(e) { el.innerHTML = err('Failed to load trajectory'); return; }
+  }
+
+  const attempt = traj.attempts[activeAttempt] || traj.attempts[0];
+  if (!attempt) { el.innerHTML = err('No trajectory data'); return; }
+
+  const workerRuns = attempt.worker_runs || {};
+  const allRuns = Object.values(workerRuns).flat();
+
+  if (!allRuns.length) {
+    el.innerHTML = err('No worker_runs recorded. Run a new task to capture all worker invocations.');
+    return;
+  }
+
+  let html = '';
+  if (traj.attempts.length > 1) {
+    html += '<div class="attempt-bar">' + traj.attempts.map((a,i) =>
+      `<div class="attempt-btn${i===activeAttempt?' active':''}" onclick="setAttempt(${i})">${a.filename.replace(/^task_[^_]+_/,'')}</div>`
+    ).join('') + '</div>';
+  }
+
+  for (const [agentName, runs] of Object.entries(workerRuns)) {
+    html += `<h3 style="color:#94a3b8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px">${escHtml(agentName)} — ${runs.length} invocation${runs.length!==1?'s':''}</h3>`;
+    runs.forEach((run, idx) => {
+      const msgs = run.message_history || [];
+      const nonSystemMsgs = msgs.filter(m => m.role !== 'system');
+      const dur = run.started_at && run.completed_at ? durationStr(run.started_at, run.completed_at) : '—';
+      const bodyId = `wr-body-${agentName}-${idx}`;
+      const toggleId = `wr-toggle-${agentName}-${idx}`;
+      html += `<div class="worker-run-card">
+        <div class="worker-run-header" onclick="toggleWorkerRun('${bodyId}','${toggleId}')">
+          <div class="worker-run-index">${run.run_index + 1}</div>
+          <div class="worker-run-meta">
+            <strong>Call ${run.run_index + 1}</strong> &nbsp;·&nbsp; ${nonSystemMsgs.length} messages &nbsp;·&nbsp; ${dur}
+            ${run.summary ? `<div style="margin-top:3px;color:#64748b;font-size:11px">${escHtml(run.summary.slice(0,120))}${run.summary.length>120?'…':''}</div>` : ''}
+          </div>
+          <span class="worker-run-toggle" id="${toggleId}">▶</span>
+        </div>
+        <div class="worker-run-body" id="${bodyId}">
+          ${renderWorkerMessages(msgs, `${agentName}-${idx}`)}
+        </div>
+      </div>`;
+    });
+  }
+
+  el.innerHTML = html;
+}
+
+function toggleWorkerRun(bodyId, toggleId) {
+  const body = document.getElementById(bodyId);
+  const toggle = document.getElementById(toggleId);
+  if (!body) return;
+  const open = body.classList.toggle('open');
+  toggle.classList.toggle('open', open);
+}
+
+function renderWorkerMessages(msgs, prefix) {
+  if (!msgs.length) return '<div style="color:#94a3b8;font-size:12px">No messages</div>';
+  const showSysId = `show-sys-${prefix}`;
+  let html = `<span class="show-system-toggle" onclick="toggleSystemMsgs('${prefix}')" id="${showSysId}">Show system message</span>`;
+  msgs.forEach((msg, i) => {
+    const role = msg.role || 'unknown';
+    const rawContent = typeof msg.content === 'string' ? msg.content
+      : Array.isArray(msg.content) ? msg.content.map(c => c.text || '').join('\\n')
+      : JSON.stringify(msg.content);
+
+    // Split tool call XML from reasoning text
+    const toolMatch = rawContent.match(/^([\\s\\S]*?)<use_mcp_tool>[\\s\\S]*<server_name>(.*?)<\\/server_name>[\\s\\S]*<tool_name>(.*?)<\\/tool_name>[\\s\\S]*<arguments>([\\s\\S]*?)<\\/arguments>[\\s\\S]*<\\/use_mcp_tool>$/);
+    let displayContent = escHtml(rawContent);
+    let toolHtml = '';
+    if (toolMatch) {
+      const reasoning = toolMatch[1].trim();
+      const server = toolMatch[2].trim();
+      const toolName = toolMatch[3].trim();
+      const args = toolMatch[4].trim();
+      displayContent = escHtml(reasoning);
+      toolHtml = `<div class="worker-tool-label">Tool Call</div><div class="worker-tool-call">${escHtml(server)}::${escHtml(toolName)}\\n${escHtml(args)}</div>`;
+    }
+
+    html += `<div class="worker-msg ${role} sys-msg-${prefix}" style="${role==='system'?'display:none':''}">
+      <div class="worker-msg-role">${escHtml(role)}</div>
+      <div class="worker-msg-content">${displayContent}</div>
+      ${toolHtml}
+    </div>`;
+  });
+  return html;
+}
+
+function toggleSystemMsgs(prefix) {
+  const toggle = document.getElementById(`show-sys-${prefix}`);
+  const msgs = document.querySelectorAll(`.sys-msg-${prefix}`);
+  const anyVisible = [...msgs].some(m => m.style.display !== 'none');
+  msgs.forEach(m => { m.style.display = anyVisible ? 'none' : ''; });
+  toggle.textContent = anyVisible ? 'Show system message' : 'Hide system message';
 }
 
 // ── Report ─────────────────────────────────────────────────────────────────
