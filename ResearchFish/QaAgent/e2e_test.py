@@ -4,10 +4,10 @@ e2e_test.py – 端到端验证脚本（多智能体模式）
 多智能体架构验证:
   - Orchestrator (GPT):    规划、协调、决策
   - Generator (Claude):    根据子图 LLM 生成问题
-  - Rewriter (Gemini):     根据 rubric 反馈 LLM 改写问题
+  - Rewriter (Gemini):     仅在 anti-retrieval gate 判定可被纯检索利用时改写
   - Rubric Scorer:         六维确定性评估（不用 LLM）
 
-全链路: 加载 → 规划 → 采样 → 生成 → 过滤 → 评估 → 改写 → 再评估
+全链路: 加载 → 规划 → 采样 → 生成 → 过滤 → anti-retrieval gate → 评估
 """
 from __future__ import annotations
 
@@ -30,9 +30,8 @@ from QaAgent.phase_distribution import PhaseDistributionPlanner
 from QaAgent.tools.dimension_profiler import DimensionProfiler
 from QaAgent.planner import Planner
 from QaAgent.prompt import PromptBuilder
-from QaAgent.rubrics import RubricRegistry, MultiDimensionScorer
+from QaAgent.rubrics import AntiRetrievalJudge, RubricRegistry, MultiDimensionScorer
 from QaAgent.rubrics.scorer import SubgraphDynamicRubric
-from QaAgent.schemas import RubricDimension
 from QaAgent.skill_loader import DisclosureLevel, SkillRegistry
 from QaAgent.tools import (
     GraphReader,
@@ -85,6 +84,9 @@ def main():
     start_all = time.monotonic()
     # 与 sys.path 一致：锚定到 ResearchFish 根目录，避免 cwd 在 QaAgent/ 或 DRA/ 时找不到 0423_output
     researchfish_root = Path(__file__).resolve().parent.parent
+    disable_rewrite = os.getenv("QAAGENT_DISABLE_REWRITE", "").strip().lower() in {
+        "1", "true", "yes", "on",
+    }
     # /Users/yangyajie/Desktop/DRA/ResearchFish/0423_output/s41467-018-06305-y/vlm/s41467-018-06305-y_epistemic_units_corrected.json
     paper_id = os.getenv("QA_E2E_PAPER_ID", "s41467-018-06305-y").strip()
     hierarchy_path = researchfish_root / f"0423_output/{paper_id}/vlm/{paper_id}_hierarchy.json"
@@ -108,6 +110,8 @@ def main():
     print(f"  Orchestrator : {orchestrator_cfg.model_name:40s} @ {orchestrator_cfg.api_base_url}")
     print(f"  Generator    : {generator_cfg.model_name:40s} @ {generator_cfg.api_base_url}")
     print(f"  Rewriter     : {rewriter_cfg.model_name:40s} @ {rewriter_cfg.api_base_url}")
+    if disable_rewrite:
+        print("  Rewrite      : DISABLED (ablation: keep original_text)")
 
     # ==================================================================
     # STEP 1: GraphReader — 加载知识图谱
@@ -498,12 +502,18 @@ def main():
     # ==================================================================
     # STEP 8-12: Agent Loop — 按 Planner 自动策略迭代
     # ==================================================================
-    banner("STEP 8-12: Agent Loop — 迭代采样→生成→过滤→评估→改写")
+    loop_title = "STEP 8-12: Agent Loop — 迭代采样→生成→过滤→评估"
+    if disable_rewrite:
+        loop_title += "→anti-retrieval过滤"
+    else:
+        loop_title += "→anti-retrieval必要改写"
+    banner(loop_title)
 
     sampler = SubgraphSampler(graph, seed=42)
     question_gen = QuestionGenerator(llm_config=generator_cfg)
     rule_filter = RuleFilter()
-    rewriter = Rewriter(rewriter_cfg)
+    rewriter = None if disable_rewrite else Rewriter(rewriter_cfg)
+    anti_retrieval_judge = AntiRetrievalJudge(generator_cfg)
 
     sample_steps = [s for s in plan.steps if s.action == "sample"]
     strategies = [s.params.get("strategy", "bfs") for s in sample_steps]
@@ -524,6 +534,55 @@ def main():
         mid = [nid for nid in node_ids if sampler.graph.nodes[nid].dimension.value in mid_level_dims]
         candidates = high or mid or node_ids
         return sampler.rng.choice(candidates)
+
+    def apply_anti_retrieval_gate(candidates: list) -> tuple[list, list]:
+        """先判 retrieval_exploitable；必要时改写，改后仍可利用则丢弃。"""
+        kept = []
+        dropped = []
+        for q in candidates:
+            anti = anti_retrieval_judge.evaluate(q)
+            q.metadata["anti_retrieval"] = anti
+            q.metadata.setdefault("original_text", q.text)
+            exploitable = bool(anti.get("retrieval_exploitable"))
+            print(
+                f"    [AntiRetrieval] {q.question_id}: "
+                f"{'EXPLOITABLE' if exploitable else 'OK'} — "
+                f"{anti.get('reason', '')}"
+            )
+            if not exploitable:
+                q.metadata["anti_retrieval_action"] = "keep_original"
+                kept.append(q)
+                continue
+
+            if disable_rewrite or rewriter is None:
+                q.metadata["anti_retrieval_action"] = "discard_no_rewrite_available"
+                dropped.append(q)
+                print("      -> discard: no rewrite available for retrieval-exploitable query")
+                continue
+
+            before_text = q.text
+            rewritten_q = rewriter.rewrite_for_anti_retrieval(q, anti)
+            if rewritten_q.text == before_text:
+                q.metadata["anti_retrieval_action"] = "discard_unrewritable"
+                dropped.append(q)
+                print(f"      -> discard: anti-retrieval rewrite produced no change")
+                continue
+
+            anti_after = anti_retrieval_judge.evaluate(rewritten_q)
+            rewritten_q.metadata["anti_retrieval"] = anti_after
+            after_exploitable = bool(anti_after.get("retrieval_exploitable"))
+            print(
+                f"      -> rewrite then rejudge: "
+                f"{'EXPLOITABLE' if after_exploitable else 'OK'} — "
+                f"{anti_after.get('reason', '')}"
+            )
+            if after_exploitable:
+                rewritten_q.metadata["anti_retrieval_action"] = "discard_after_rewrite"
+                dropped.append(rewritten_q)
+            else:
+                rewritten_q.metadata["anti_retrieval_action"] = "rewritten_keep"
+                kept.append(rewritten_q)
+        return kept, dropped
 
     for iteration, sample_step in enumerate(sample_steps):
         strategy = sample_step.params.get("strategy", "bfs")
@@ -637,6 +696,12 @@ def main():
 
         gen_step = plan.steps[sample_steps.index(sample_step) * 5 + 1] if len(plan.steps) > 1 else None
         phase_hints = gen_step.params.get("phase_hints") if gen_step and gen_step.action == "generate" else None
+        max_questions_this_step = min(
+            2,
+            max(1, gen_step.params.get("max_questions", 2))
+            if gen_step and gen_step.action == "generate"
+            else 2,
+        )
 
         sys_prompt = prompt_builder.build_system_prompt(
             tools_info=prompt_builder.get_tools_description(),
@@ -645,7 +710,7 @@ def main():
             profiling_text=profiling_text,
         )
         gen_prompt = prompt_builder.build_generation_prompt(
-            subgraph, max_questions=5, phase_hints=phase_hints,
+            subgraph, max_questions=max_questions_this_step, phase_hints=phase_hints,
             active_skills=active_skills or None,
         )
 
@@ -661,11 +726,41 @@ def main():
                 "iteration": iteration,
                 "strategy": strategy,
             })
-        questions = question_gen.generate_with_llm(
-            subgraph, graph, max_questions=5,
-            system_prompt=sys_prompt,
-            user_prompt=gen_prompt,
-        )
+        try:
+            questions = question_gen.generate_with_llm(
+                subgraph, graph, max_questions=max_questions_this_step,
+                system_prompt=sys_prompt,
+                user_prompt=gen_prompt,
+            )
+        except Exception as exc:
+            err = f"{exc.__class__.__name__}: {exc}"
+            log_tool_call("QuestionGenerator.generate_with_llm",
+                          {"max_questions": max_questions_this_step,
+                           "model": generator_cfg.model_name,
+                           "prompt_source": "PromptBuilder",
+                           "strategy": strategy},
+                          f"FAILED after retries; skip strategy ({err})")
+            ctx.add(
+                "evaluate",
+                f"iter={iteration}: generation_failed strategy={strategy} error={err[:120]}",
+                priority=0.7,
+            )
+            iter_summary = {
+                "iteration": iteration,
+                "strategy": strategy,
+                "generated": 0,
+                "filtered": 0,
+                "passed": 0,
+                "total": 0,
+                "avg_score": 0.0,
+                "best_score": 0.0,
+                "skipped": True,
+                "error": err,
+            }
+            all_iteration_results.append(iter_summary)
+            final_this_iter_map[iteration] = []
+            hooks.emit("on_iteration_end", iteration=iteration, result=iter_summary)
+            continue
 
         # 补充 metadata: dim_profile + phase fallback
         fallback_phase = ""
@@ -681,7 +776,7 @@ def main():
             q.metadata["sampling_strategy"] = strategy
 
         log_tool_call("QuestionGenerator.generate_with_llm",
-                      {"max_questions": 5, "model": generator_cfg.model_name,
+                      {"max_questions": max_questions_this_step, "model": generator_cfg.model_name,
                        "prompt_source": "PromptBuilder"},
                       f"生成 {len(questions)} 个问题")
         hooks.emit("on_question_generated", questions=questions, count=len(questions))
@@ -716,11 +811,71 @@ def main():
             for q, fr in rejected:
                 print(f"    REJECTED [{q.question_id}]: {fr.reasons}")
 
+        # ── 8c.5 Anti-retrieval gate ─────────────────────────
+        print(f"\n  [8c.5] Anti-retrieval gate")
+        filtered, anti_dropped = apply_anti_retrieval_gate(filtered)
+
+        if anti_dropped and not disable_rewrite:
+            regen_n = min(len(anti_dropped), max_questions_this_step)
+            regen_prompt = (
+                gen_prompt
+                + "\n\n## Anti-retrieval constraint\n"
+                + "请补生成问题，避免只靠文献检索和结果堆砌就能回答。"
+                  "问题必须要求因果识别、对照设计、反事实比较、证据充分性判断"
+                  "或替代解释排除。"
+            )
+            print(f"    丢弃 {len(anti_dropped)} 个可检索利用问题，补生成 {regen_n} 个")
+            try:
+                regen_questions = question_gen.generate_with_llm(
+                    subgraph, graph, max_questions=regen_n,
+                    system_prompt=sys_prompt,
+                    user_prompt=regen_prompt,
+                )
+            except Exception as exc:
+                regen_questions = []
+                log_tool_call(
+                    "QuestionGenerator.generate_with_llm",
+                    {"max_questions": regen_n, "strategy": strategy, "mode": "anti_retrieval_regen"},
+                    f"FAILED after retries; continue without replacements ({exc.__class__.__name__}: {exc})",
+                )
+
+            for q in regen_questions:
+                if "research_phase" not in q.metadata and fallback_phase:
+                    q.metadata["research_phase"] = fallback_phase
+                q.metadata["dominant_dims"] = top_dims_str
+                q.metadata["sampling_strategy"] = strategy
+                q.metadata["anti_retrieval_regenerated"] = True
+            regen_filtered = []
+            for q in regen_questions:
+                fr = rule_filter.filter(q, subgraph, graph)
+                log_tool_call(
+                    "RuleFilter.filter",
+                    {"question_id": q.question_id, "mode": "anti_retrieval_regen"},
+                    f"{'PASS' if fr.passed else 'REJECT'}: {fr.reasons or 'OK'}",
+                )
+                if fr.passed:
+                    regen_filtered.append(q)
+            regen_kept, regen_dropped = apply_anti_retrieval_gate(regen_filtered)
+            filtered.extend(regen_kept)
+            anti_dropped.extend(regen_dropped)
+
+        print(
+            f"  Anti-retrieval 结果: kept={len(filtered)}, "
+            f"dropped={len(anti_dropped)}"
+        )
+
         # ── 8d. Rubric 六维评估 ──────────────────────────────
         print(f"\n  [8d] Rubric 六维评估")
         rubric_results: list[tuple] = []
         for q in filtered:
-            rr = scorer.score(q, subgraph, graph)
+            try:
+                rr = scorer.score(q, subgraph, graph)
+            except Exception as exc:
+                err = f"{exc.__class__.__name__}: {exc}"
+                log_tool_call("MultiDimensionScorer.score",
+                              {"question_id": q.question_id},
+                              f"FAILED; skip question ({err})")
+                continue
             rubric_results.append((q, rr))
             hooks.emit("on_rubric_evaluated", question=q, result=rr)
 
@@ -738,107 +893,54 @@ def main():
                     print(f"    [{ds}] {di['item_id']}: {di.get('score',0):.3f} "
                           f"— {di.get('details','')}")
 
+            if rr.anti_retrieval:
+                ar = rr.anti_retrieval
+                status = "✗" if ar.get("retrieval_exploitable") else "✓"
+                print(
+                    f"    --- Anti-retrieval Gate ---\n"
+                    f"      [{status}] retrieval_exploitable="
+                    f"{ar.get('retrieval_exploitable')} "
+                    f"multiplier={ar.get('score_multiplier', 1.0)} "
+                    f"reason={ar.get('reason', '')}"
+                )
+
+            qspec = rr.question_specific
+            if qspec.status != "not_generated":
+                print(f"    --- 问题专属 Rubric ({qspec.status}) ---")
+                if qspec.missing_context:
+                    print(f"      insufficient_context: {qspec.missing_context}")
+                for item in qspec.items:
+                    qs = "✓" if item.get("passed") else "✗"
+                    anchors = (item.get("required_terms") or []) + (
+                        item.get("required_observables") or []
+                    )
+                    print(f"      [{qs}] {item.get('axis','')}: "
+                          f"{item.get('item_id','')} anchors={anchors[:4]}")
+
         ctx.add("evaluate",
                 f"iter={iteration}: {len(filtered)} 评估, "
                 f"pass={sum(1 for _,rr in rubric_results if rr.passed)}, "
                 f"best={max((rr.overall_score for _,rr in rubric_results), default=0):.3f}",
                 priority=0.7)
 
-        # ── 8e. LLM 改写迭代提升 ─────────────────────────────
-        print(f"\n  [8e] LLM 改写迭代提升")
+        # ── 8e. Rewrite gate 完成 ─────────────────────────────
+        print(f"\n  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写")
         final_this_iter = []
         for q, rr in rubric_results:
+            if disable_rewrite:
+                q.metadata.setdefault("original_text", q.text)
+                q.metadata["rewrite_count"] = q.metadata.get("rewrite_count", 0)
+                q.metadata["rewrite_disabled"] = True
+                q.metadata["ablation_mode"] = "no_rewrite"
+            final_this_iter.append((q, rr))
             if rr.passed:
-                final_this_iter.append((q, rr))
-                print(f"\n    [{q.question_id}] 已通过 (score={rr.overall_score:.4f}), 无需改写")
                 total_passed += 1
-                continue
-
-            print(f"\n    [{q.question_id}] 未通过 (score={rr.overall_score:.4f}), 开始 LLM 迭代改写...")
-
-            warning_dims = set(getattr(rr, "warning_dimensions", []))
-            failed_dims = [
-                (dim, s) for dim, s in rr.scores.items()
-                if not s.passed and dim.value not in warning_dims
-            ]
-            print(f"      失败维度: {[d.value for d,_ in failed_dims]}")
-
-            current_q = q
-            current_rr = rr
-            for rw_round in range(3):
-                print(f"\n      --- LLM 改写轮次 {rw_round + 1} ---")
-
-                old_text = current_q.text
-                new_q = rewriter.rewrite_with_feedback(current_q, current_rr)
-                current_warning_dims = set(getattr(current_rr, "warning_dimensions", []))
-                log_tool_call("Rewriter.rewrite_with_feedback",
-                              {"failed_dims": [
-                                  d.value for d, s in current_rr.scores.items()
-                                  if not s.passed and d.value not in current_warning_dims
-                              ],
-                               "model": rewriter_cfg.model_name},
-                              f"rewrite_count={new_q.metadata.get('rewrite_count',0)}")
-
-                print(f"      BEFORE: {old_text[:120]}")
-                print(f"      AFTER:  {new_q.text[:120]}")
-
-                hooks.emit("on_question_rewritten", question=new_q, iteration=rw_round)
-
-                new_rr = scorer.score(new_q, subgraph, graph)
-                hooks.emit("on_rubric_evaluated", question=new_q, result=new_rr)
-
-                delta = new_rr.overall_score - current_rr.overall_score
-                print(f"      再评估: {current_rr.overall_score:.4f} → {new_rr.overall_score:.4f} "
-                      f"(Δ={delta:+.4f}) {'PASS ✓' if new_rr.passed else 'FAIL ✗'}")
-
-                # 记录维度变化
-                dim_deltas_log: dict[str, dict[str, float]] = {}
-                for dim in RubricDimension:
-                    old_s = current_rr.scores.get(dim)
-                    new_s = new_rr.scores.get(dim)
-                    if old_s and new_s:
-                        d = new_s.score - old_s.score
-                        dim_deltas_log[dim.value] = {
-                            "before": round(old_s.score, 4),
-                            "after": round(new_s.score, 4),
-                            "delta": round(d, 4),
-                        }
-                        if abs(d) > 0.001:
-                            arrow = "↑" if d > 0 else "↓"
-                            print(f"        {dim.value:30s}: {old_s.score:.4f} → {new_s.score:.4f} {arrow}")
-
-                # P1: 保存改写模式到 Memory
-                rw_warning_dims = set(getattr(current_rr, "warning_dimensions", []))
-                rw_failed = [
-                    d.value for d, s in current_rr.scores.items()
-                    if not s.passed and d.value not in rw_warning_dims
-                ]
-                memory.save_rewrite_pattern(
-                    paper_id=graph.paper_id,
-                    question_id=q.question_id,
-                    rewrite_round=rw_round,
-                    failed_dims=rw_failed,
-                    rewrite_type="llm",
-                    score_before=current_rr.overall_score,
-                    score_after=new_rr.overall_score,
-                    dim_deltas=dim_deltas_log,
-                    text_before=current_q.text[:300],
-                    text_after=new_q.text[:300],
-                )
-                log_tool_call("Memory.save_rewrite_pattern",
-                              {"round": rw_round, "failed": rw_failed,
-                               "delta": round(delta, 4)},
-                              f"改写模式已保存 (effective={delta > 0.01})")
-
-                current_q = new_q
-                current_rr = new_rr
-
-                if current_rr.passed:
-                    print(f"      LLM 改写成功! 经过 {rw_round + 1} 轮达到通过标准")
-                    total_passed += 1
-                    break
-
-            final_this_iter.append((current_q, current_rr))
+            action = q.metadata.get("anti_retrieval_action", "keep_current")
+            print(
+                f"\n    [{q.question_id}] 保留当前题 "
+                f"(anti_action={action}, score={rr.overall_score:.4f}, "
+                f"{'PASS' if rr.passed else 'FAIL'})"
+            )
 
         # ── P1: 保存 Rubric 失败模式 ──────────────────────────
         from collections import Counter as Ctr, defaultdict as ddict
@@ -852,6 +954,18 @@ def main():
                 _dim_score_s[dim.value] += s.score
                 if not s.passed and dim.value not in warning_dims:
                     _dim_fail_c[dim.value] += 1
+            qspec = rr.question_specific
+            if qspec.status == "evaluated":
+                for item in qspec.items:
+                    key = f"question_specific:{item.get('axis', 'unknown')}"
+                    _dim_total_c[key] += 1
+                    _dim_score_s[key] += float(item.get("score", 0.0))
+                    if not item.get("passed"):
+                        _dim_fail_c[key] += 1
+            elif qspec.status == "insufficient_context":
+                key = "question_specific:insufficient_context"
+                _dim_total_c[key] += 1
+                _dim_score_s[key] += 1.0
         _dim_scores_agg = {
             dv: {
                 "avg_score": round(_dim_score_s[dv] / _dim_total_c[dv], 4),
@@ -1092,6 +1206,12 @@ def main():
     elapsed = time.monotonic() - start_all
     print(f"  论文: {graph.paper_id}")
     print(f"  总耗时: {elapsed:.2f}s")
+    rewrite_mode = (
+        "DISABLED / no_rewrite ablation"
+        if disable_rewrite
+        else "anti-retrieval gate only"
+    )
+    print(f"  Rewrite: {rewrite_mode}")
 
     # Skill 状态
     if active_skills:
@@ -1104,10 +1224,12 @@ def main():
         print(f"  激活 Skills: 无")
     print(f"  迭代汇总:")
     for ir in all_iteration_results:
+        skip_note = " SKIPPED" if ir.get("skipped") else ""
         print(f"    Iter {ir['iteration']} [{ir['strategy']:20s}]: "
               f"gen={ir['generated']}, filter={ir['filtered']}, "
               f"pass={ir['passed']}/{ir['total']}, "
-              f"avg={ir['avg_score']:.4f}, best={ir['best_score']:.4f}")
+              f"avg={ir['avg_score']:.4f}, best={ir['best_score']:.4f}"
+              f"{skip_note}")
 
     total_gen = sum(ir["generated"] for ir in all_iteration_results)
     total_filter = sum(ir["filtered"] for ir in all_iteration_results)
@@ -1118,21 +1240,32 @@ def main():
     print(f"    最终问题: {total_final}")
     print(f"    通过问题: {total_passed}")
 
-    # ── 收集通过的问题 + 来源子图，序列化为 JSON ──
+    # ── 收集全部最终问题 + 来源子图，序列化为 JSON ──
+    all_question_records: list[dict] = []
     passed_records: list[dict] = []
     for ir in all_iteration_results:
         for q, rr in final_this_iter_map.get(ir["iteration"], []):
-            if not rr.passed:
-                continue
             sg = q.source_subgraph
+            failed_dimensions = [
+                dim.value
+                for dim, s in rr.scores.items()
+                if not s.passed and dim.value not in set(rr.warning_dimensions)
+            ]
             record: dict = {
                 "question_id": q.question_id,
                 "text": q.text,
+                "original_text": q.metadata.get("original_text", q.text),
+                "rewrite_count": q.metadata.get("rewrite_count", 0),
+                "rewrite_disabled": bool(q.metadata.get("rewrite_disabled", False)),
                 "overall_score": round(rr.overall_score, 4),
+                "passed": rr.passed,
+                "status": "passed" if rr.passed else "failed",
+                "failed_dimensions": failed_dimensions,
                 "target_dimensions": q.target_dimensions,
                 "expected_answer_elements": q.expected_answer_elements,
                 "hard_dimensions": rr.hard_dimensions,
                 "warning_dimensions": rr.warning_dimensions,
+                "anti_retrieval": rr.anti_retrieval,
                 "iteration": ir["iteration"],
                 "sampling_strategy": ir["strategy"],
                 "scores": {
@@ -1145,6 +1278,16 @@ def main():
                     for dim, s in rr.scores.items()
                 },
                 "metadata": q.metadata,
+            }
+            qspec = rr.question_specific
+            record["question_specific_rubric"] = {
+                "status": qspec.status,
+                "score": qspec.score,
+                "passed": qspec.passed,
+                "items": qspec.items,
+                "missing_context": qspec.missing_context,
+                "feedback_items": qspec.feedback_items,
+                "failure_tags": qspec.failure_tags(),
             }
             if sg is not None:
                 record["source_subgraph"] = {
@@ -1194,7 +1337,9 @@ def main():
                         for ref_id, cp in sg.graph.cited_papers.items()
                     },
                 }
-            passed_records.append(record)
+            all_question_records.append(record)
+            if rr.passed:
+                passed_records.append(record)
 
     run_at = datetime.now()
     run_ts_compact = run_at.strftime("%Y%m%d_%H%M%S")
@@ -1203,7 +1348,7 @@ def main():
     # ── research_phase 分布分析 ──
     phase_distribution_analysis: dict[str, int] = {}
     phase_missing_count = 0
-    for rec in passed_records:
+    for rec in all_question_records:
         phase = rec.get("metadata", {}).get("research_phase", "")
         if phase:
             phase_distribution_analysis[phase] = phase_distribution_analysis.get(phase, 0) + 1
@@ -1217,14 +1362,18 @@ def main():
         if phase_missing_count:
             print(f"    (未标注): {phase_missing_count}")
     else:
-        print(f"\n  ⚠ 元数据中未记录 research_phase (全部 {len(passed_records)} 条)")
+        print(f"\n  ⚠ 元数据中未记录 research_phase (全部 {len(all_question_records)} 条)")
 
     output_json = {
         "run_timestamp": run_ts_iso,
         "paper_id": graph.paper_id,
+        "ablation_mode": "no_rewrite" if disable_rewrite else "rewrite_enabled",
+        "rewrite_disabled": disable_rewrite,
         "elapsed_seconds": round(elapsed, 2),
         "total_generated": total_gen,
+        "total_final": total_final,
         "total_passed": total_passed,
+        "total_failed": max(0, total_final - total_passed),
         "dimension_profile": dim_profile.to_dict(),
         "research_phase_distribution": phase_distribution_analysis,
         "research_phase_missing_count": phase_missing_count,
@@ -1239,20 +1388,28 @@ def main():
         ],
         "skill_trace": skill_trace,
         "iterations_summary": all_iteration_results,
+        "questions": all_question_records,
         "passed_questions": passed_records,
     }
 
-    out_path = researchfish_root / "QaAgent" / f"e2e_passed_questions_{run_ts_compact}.json"
+    suffix = "no_rewrite_" if disable_rewrite else ""
+    out_path = researchfish_root / "QaAgent" / f"e2e_passed_questions_{suffix}{run_ts_compact}.json"
     out_path.write_text(
         json.dumps(output_json, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
 
-    banner("PASSED QUESTIONS + SOURCE SUBGRAPH")
-    for i, rec in enumerate(passed_records, 1):
+    banner("ALL FINAL QUESTIONS + SOURCE SUBGRAPH")
+    for i, rec in enumerate(all_question_records, 1):
         sg_info = rec.get("source_subgraph", {})
-        print(f"\n  [{i}] {rec['question_id']}  score={rec['overall_score']:.4f}  strategy={rec['sampling_strategy']}")
+        status = "PASS" if rec.get("passed") else "FAIL"
+        print(
+            f"\n  [{i}] {rec['question_id']}  {status}  "
+            f"score={rec['overall_score']:.4f}  strategy={rec['sampling_strategy']}"
+        )
         print(f"      {rec['text'][:200]}")
+        if not rec.get("passed") and rec.get("failed_dimensions"):
+            print(f"      failed_dimensions={rec['failed_dimensions']}")
         if sg_info:
             print(f"      ── 来源子图: seed={sg_info['seed_node']}, "
                   f"nodes={sg_info['node_count']}, edges={sg_info['edge_count']}, "

@@ -146,6 +146,7 @@ class Planner:
             questions_for_this = strategy_quotas.get(strategy, max(
                 1, target_questions // len(selected_strategies)
             ))
+            questions_for_this = min(2, max(1, questions_for_this))
             plan.steps.append(PlanStep(
                 step_id=step_id,
                 action="generate",
@@ -179,7 +180,7 @@ class Planner:
             ))
             step_id += 1
 
-            max_rw = 3 if fragile_dims else 2
+            max_rw = 2
             plan.steps.append(PlanStep(
                 step_id=step_id,
                 action="rewrite",
@@ -187,7 +188,7 @@ class Planner:
                     "max_rewrites": max_rw,
                     "fragile_dims": fragile_dims,
                 },
-                description=f"根据评估反馈改写问题 (最多 {max_rw} 轮)",
+                description="anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写",
             ))
             step_id += 1
 

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 import uuid
 from typing import Any
 
@@ -96,7 +97,7 @@ class QuestionGenerator:
         self,
         subgraph: SubgraphSlice,
         full_graph: KnowledgeGraph,
-        max_questions: int = 5,
+        max_questions: int = 2,
         system_prompt: str | None = None,
         user_prompt: str | None = None,
     ) -> list[GeneratedQuestion]:
@@ -129,7 +130,7 @@ class QuestionGenerator:
                 user_prompt += f"\n\n## 被引文献信息 (Citation Context)\n{citation_context}"
             user_prompt += f"\n\n请生成 {max_questions} 个问题（其中至少 1 个聚焦于引用关系），输出纯 JSON 数组。"
 
-        response = self.client.chat.completions.create(
+        response = self._request_completion(
             model=self._llm_config.model_name,
             temperature=self._llm_config.temperature + 0.1,
             max_tokens=2048,
@@ -140,6 +141,26 @@ class QuestionGenerator:
         )
         raw = (response.choices[0].message.content or "").strip()
         return self._parse_llm_output(raw, subgraph, max_questions)
+
+    def _request_completion(self, **kwargs: Any) -> Any:
+        """Call the LLM with a small retry budget for transient gateway errors."""
+        max_attempts = 3
+        for attempt in range(max_attempts):
+            try:
+                return self.client.chat.completions.create(**kwargs)
+            except Exception as exc:
+                if attempt >= max_attempts - 1 or not self._is_retryable_error(exc):
+                    raise
+                time.sleep(2 * (attempt + 1))
+        raise RuntimeError("unreachable")
+
+    @staticmethod
+    def _is_retryable_error(exc: Exception) -> bool:
+        status_code = getattr(exc, "status_code", None)
+        if isinstance(status_code, int):
+            return status_code in {408, 409, 429} or status_code >= 500
+        name = exc.__class__.__name__.lower()
+        return "timeout" in name or "connection" in name
 
     def _build_default_user_prompt(
         self,
@@ -289,7 +310,7 @@ class QuestionGenerator:
         self,
         subgraph: SubgraphSlice,
         full_graph: KnowledgeGraph,
-        max_questions: int = 5,
+        max_questions: int = 2,
     ) -> list[GeneratedQuestion]:
         """根据子图结构生成问题候选列表。"""
         questions: list[GeneratedQuestion] = []

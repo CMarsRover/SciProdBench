@@ -77,6 +77,7 @@ class MultiDimensionScorer:
         result.question_specific = self.question_specific_generator.evaluate(
             question, subgraph
         )
+        result.anti_retrieval = dict(question.metadata.get("anti_retrieval") or {})
 
         # ── 计算综合分 ────────────────────────────────────────
         weights = {
@@ -111,6 +112,11 @@ class MultiDimensionScorer:
                     + (1 - core_weight) * dyn_avg
                 )
 
+        if result.anti_retrieval.get("retrieval_exploitable"):
+            multiplier = float(result.anti_retrieval.get("score_multiplier", 0.5))
+            multiplier = max(0.0, min(1.0, multiplier))
+            result.overall_score = round(result.overall_score * multiplier, 4)
+
         hard_passed = all(
             result.scores[d].passed
             for d in hard_dims
@@ -124,6 +130,7 @@ class MultiDimensionScorer:
             result.overall_score >= self.config.pass_threshold
             and hard_passed
             and qspec_blocks_pass
+            and not result.anti_retrieval.get("retrieval_exploitable", False)
         )
 
         return result
@@ -203,6 +210,16 @@ class MultiDimensionScorer:
                     f"  [{status}] {d['item_id']}: {d.get('score', 0):.3f} — {d.get('details', '')}"
                 )
 
+        if result.anti_retrieval:
+            status = "✗" if result.anti_retrieval.get("retrieval_exploitable") else "✓"
+            lines.append("")
+            lines.append("--- Anti-Retrieval Gate ---")
+            lines.append(
+                f"  [{status}] retrieval_exploitable="
+                f"{result.anti_retrieval.get('retrieval_exploitable')} — "
+                f"{result.anti_retrieval.get('reason', '')}"
+            )
+
         qspec = result.question_specific
         if qspec.status != "not_generated":
             lines.append("")
@@ -216,6 +233,11 @@ class MultiDimensionScorer:
                 lines.append(
                     f"  [{'✓' if qspec.passed else '✗'}] score: {qspec.score:.3f}"
                 )
+                if qspec.missing_context:
+                    lines.append(
+                        "  [N/A] skipped insufficient_context: "
+                        + "; ".join(qspec.missing_context)
+                    )
                 for item in qspec.items:
                     status = "✓" if item.get("passed") else "✗"
                     lines.append(

@@ -336,6 +336,138 @@ class TestPromptBuilderSkillInjection(unittest.TestCase):
         self.assertIn("认知科学图谱", prompt)
 
 
+class TestRuleFilter(unittest.TestCase):
+    """测试规则过滤器的基础边界。"""
+
+    def test_long_grounded_question_has_no_hard_length_cap(self):
+        from .schemas import GeneratedQuestion
+        from .tools.rule_filter import RuleFilter
+
+        graph = _make_chem_graph(4)
+        subgraph = SubgraphSlice(
+            graph=graph,
+            seed_node="node_0",
+            sampling_strategy="bfs",
+            depth=2,
+        )
+        long_context = (
+            "在理想共聚反应性比、链增长速率、取代基位阻和热力学判据共同影响"
+            "单体进入共聚物的讨论中，"
+        )
+        q = GeneratedQuestion(
+            question_id="long_ok",
+            text=(
+                long_context * 25
+                + "是否仍然可以把 r1 r2 接近 1 解释为随机共聚，"
+                "而不是由实验条件或模型假设造成的表观结果？"
+            ),
+            target_dimensions=["claim"],
+        )
+
+        result = RuleFilter().filter(q, subgraph, graph)
+
+        self.assertGreater(len(q.text), 500)
+        self.assertTrue(result.passed, result.reasons)
+
+
+class TestAntiRetrievalGate(unittest.TestCase):
+    """测试抗检索 gate：只在必要时改写，改后仍可利用则丢弃。"""
+
+    def test_parse_retrieval_exploitable_output(self):
+        from .rubrics.base import AntiRetrievalJudge
+
+        parsed = AntiRetrievalJudge._parse_anti_retrieval_output(
+            '{"retrieval_exploitable": true, "reason": "只需堆砌文献结果"}'
+        )
+
+        self.assertTrue(parsed["retrieval_exploitable"])
+        self.assertEqual(parsed["score_multiplier"], 0.5)
+        self.assertIn("堆砌", parsed["reason"])
+
+    def test_rewrite_for_anti_retrieval_preserves_metadata(self):
+        from .schemas import GeneratedQuestion
+        from .tools.rewriter import Rewriter
+
+        rewriter = Rewriter.__new__(Rewriter)
+        rewriter._request_rewrite = MagicMock(return_value="如果移除关键对照，该结论是否仍然成立？")
+        rewriter._normalize_paper_specificity = MagicMock(side_effect=lambda text, **_: text)
+        rewriter._should_keep_explicit_paper_anchor = MagicMock(return_value=False)
+        q = GeneratedQuestion(
+            question_id="q_retrieval",
+            text="这篇文章报道了哪些实验结果？",
+            target_dimensions=["evidence"],
+            metadata={"sampling_strategy": "entropy_driven"},
+        )
+
+        rewritten = rewriter.rewrite_for_anti_retrieval(
+            q,
+            {"reason": "可通过检索结果列表回答"},
+        )
+
+        self.assertEqual(rewritten.metadata["original_text"], q.text)
+        self.assertEqual(rewritten.metadata["rewrite_count"], 1)
+        self.assertEqual(rewritten.metadata["rewrite_type"], "anti_retrieval")
+        self.assertTrue(rewritten.metadata["anti_retrieval_rewrite"])
+
+    def test_agent_gate_keeps_non_exploitable_without_rewrite(self):
+        from .agent import QaAgent
+        from .schemas import GeneratedQuestion
+
+        agent = QaAgent(AgentConfig())
+        agent.anti_retrieval_judge.evaluate = MagicMock(return_value={
+            "retrieval_exploitable": False,
+            "reason": "需要反事实判断",
+            "score_multiplier": 1.0,
+        })
+        agent._rewriter = MagicMock()
+        q = GeneratedQuestion(question_id="q_ok", text="如果缺少对照，该机制还能成立吗？")
+
+        kept, dropped = agent._apply_anti_retrieval_gate([q], use_llm_rewrite=True)
+
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(len(dropped), 0)
+        self.assertEqual(kept[0].metadata["anti_retrieval_action"], "keep_original")
+        agent._rewriter.rewrite_for_anti_retrieval.assert_not_called()
+
+    def test_agent_gate_discards_rewrite_still_exploitable(self):
+        from .agent import QaAgent
+        from .schemas import GeneratedQuestion
+
+        agent = QaAgent(AgentConfig())
+        original = GeneratedQuestion(
+            question_id="q_bad",
+            text="总结这篇文章的所有实验结果？",
+        )
+        rewritten = GeneratedQuestion(
+            question_id="q_bad",
+            text="总结这些结果并说明它们支持什么结论？",
+            metadata=original.metadata.copy(),
+        )
+        agent._rewriter = MagicMock()
+        agent._rewriter.rewrite_for_anti_retrieval.return_value = rewritten
+        agent.anti_retrieval_judge.evaluate = MagicMock(side_effect=[
+            {
+                "retrieval_exploitable": True,
+                "reason": "可堆砌检索结果",
+                "score_multiplier": 0.5,
+            },
+            {
+                "retrieval_exploitable": True,
+                "reason": "改写后仍只需总结结果",
+                "score_multiplier": 0.5,
+            },
+        ])
+
+        kept, dropped = agent._apply_anti_retrieval_gate(
+            [original],
+            use_llm_rewrite=True,
+        )
+
+        self.assertEqual(len(kept), 0)
+        self.assertEqual(len(dropped), 1)
+        self.assertEqual(dropped[0].metadata["anti_retrieval_action"], "discard_after_rewrite")
+
+
 # ── 4. Skill 对象方法测试 ──────────────────────────────────────
 
 class TestSkillMethods(unittest.TestCase):
@@ -790,6 +922,219 @@ class TestParseLlmOutputResearchPhase(unittest.TestCase):
         self.assertEqual(results[0].metadata["research_phase"], "literature_review")
         self.assertEqual(results[1].metadata["research_phase"], "experiment_design")
         self.assertNotIn("research_phase", results[2].metadata)
+
+
+# ══════════════════════════════════════════════════════════════════
+# QuestionSpecificRubric + rewrite memory 测试
+# ══════════════════════════════════════════════════════════════════
+
+def _make_qspec_subgraph() -> SubgraphSlice:
+    nodes = {
+        "m1": EpistemicNode(
+            local_id="m1",
+            dimension=Dimension.MECHANISM,
+            text=(
+                "KE07 Kemp eliminase evolution can be interpreted as a contrast "
+                "between static complementarity to the transition state and "
+                "dynamic coupling through vibrational motions."
+            ),
+            confidence=0.9,
+        ),
+        "e1": EpistemicNode(
+            local_id="e1",
+            dimension=Dimension.EXPERIMENT,
+            text=(
+                "Arrhenius plots estimate Ea and the pre-exponential factor "
+                "from temperature-dependent kcat measurements."
+            ),
+            confidence=0.9,
+        ),
+        "a1": EpistemicNode(
+            local_id="a1",
+            dimension=Dimension.ASSUMPTION,
+            text=(
+                "The same mutational changes may alter active site electrostatics "
+                "and lead to disorder, creating a possible confounder."
+            ),
+            confidence=0.8,
+        ),
+    }
+    graph = KnowledgeGraph(
+        paper_id="qspec_paper",
+        nodes=nodes,
+        edges=[
+            HierarchyEdge(source="m1", target="e1", relation_type="explains"),
+            HierarchyEdge(source="a1", target="m1", relation_type="constrains"),
+        ],
+    )
+    return SubgraphSlice(graph=graph, seed_node="m1", sampling_strategy="bfs")
+
+
+class TestQuestionSpecificRubricGenerator(unittest.TestCase):
+
+    def test_extracts_mechanism_experiment_confounder_rubrics(self):
+        from .rubrics.specific import QuestionSpecificRubricGenerator
+        from .schemas import GeneratedQuestion
+
+        q = GeneratedQuestion(
+            question_id="qspec_ok",
+            text=(
+                "在 KE07 Kemp eliminase 的 Arrhenius Ea 变化中，如何区分 "
+                "dynamic coupling 和 static complementarity，并用什么 control "
+                "排除同一突变导致 disorder 的混淆？"
+            ),
+            target_dimensions=["mechanism", "experiment"],
+        )
+        result = QuestionSpecificRubricGenerator().evaluate(q, _make_qspec_subgraph())
+
+        self.assertEqual(result.status, "evaluated")
+        axes = {item["axis"] for item in result.items}
+        self.assertIn("mechanism", axes)
+        self.assertIn("experiment", axes)
+        self.assertIn("confounder", axes)
+        self.assertTrue(result.passed)
+
+    def test_marks_insufficient_context_when_requested_terms_not_in_nodes(self):
+        from .rubrics.specific import QuestionSpecificRubricGenerator
+        from .schemas import GeneratedQuestion
+
+        graph = KnowledgeGraph(
+            paper_id="qspec_missing",
+            nodes={
+                "c1": EpistemicNode(
+                    local_id="c1",
+                    dimension=Dimension.CLAIM,
+                    text="A general claim about bacterial growth across strains.",
+                    confidence=0.7,
+                )
+            },
+            edges=[],
+        )
+        subgraph = SubgraphSlice(graph=graph, seed_node="c1", sampling_strategy="bfs")
+        q = GeneratedQuestion(
+            question_id="qspec_missing",
+            text="HMM smoothing artifacts 在 essentiality analysis 中如何造成 false positives？",
+            target_dimensions=["mechanism"],
+        )
+
+        result = QuestionSpecificRubricGenerator().evaluate(q, subgraph)
+        self.assertEqual(result.status, "insufficient_context")
+        self.assertTrue(result.passed)
+        self.assertIn("question_specific/mechanism", result.missing_context[0])
+
+    def test_rewriter_does_not_rewrite_only_insufficient_context(self):
+        from .config import LLMConfig
+        from .schemas import GeneratedQuestion, QuestionSpecificRubricResult, RubricResult
+        from .tools.rewriter import Rewriter
+
+        q = GeneratedQuestion(question_id="q1", text="HMM smoothing 为什么会误判？")
+        rr = RubricResult(
+            question_id="q1",
+            question_specific=QuestionSpecificRubricResult(
+                status="insufficient_context",
+                missing_context=["question_specific/mechanism: 子图无 HMM 节点"],
+            ),
+        )
+        rewriter = Rewriter(LLMConfig(api_key="test"))
+        rewriter._request_rewrite = MagicMock(return_value="SHOULD NOT BE USED")
+
+        rewritten = rewriter.rewrite_with_feedback(q, rr)
+        self.assertIs(rewritten, q)
+        rewriter._request_rewrite.assert_not_called()
+
+    def test_rewriter_does_not_chase_question_specific_only_failures(self):
+        from .config import LLMConfig
+        from .schemas import GeneratedQuestion, QuestionSpecificRubricResult, RubricResult
+        from .tools.rewriter import Rewriter
+
+        q = GeneratedQuestion(question_id="q1", text="Glu101 pKa 为什么说明 disorder？")
+        rr = RubricResult(
+            question_id="q1",
+            question_specific=QuestionSpecificRubricResult(
+                status="evaluated",
+                passed=False,
+                score=0.0,
+                items=[{
+                    "axis": "mechanism",
+                    "item_id": "qspec_mechanism_contrast",
+                    "criterion": "需要区分文本中的机制项",
+                    "passed": False,
+                    "missing_elements": ["需要至少两个文本中的机制专业术语"],
+                    "required_terms": ["electrostatics", "disorder"],
+                }],
+            ),
+        )
+        rewriter = Rewriter(LLMConfig(api_key="test"))
+        rewriter._request_rewrite = MagicMock(return_value="SHOULD NOT BE USED")
+
+        rewritten = rewriter.rewrite_with_feedback(q, rr)
+        self.assertIs(rewritten, q)
+        rewriter._request_rewrite.assert_not_called()
+
+
+class TestPlannerGenerationRewriteCaps(unittest.TestCase):
+
+    def test_plan_caps_generation_per_strategy_and_rewrites(self):
+        from .planner import Planner
+
+        plan = Planner().create_plan(_make_chem_graph(), target_questions=8)
+        generate_steps = [s for s in plan.steps if s.action == "generate"]
+        rewrite_steps = [s for s in plan.steps if s.action == "rewrite"]
+
+        self.assertTrue(generate_steps)
+        self.assertTrue(rewrite_steps)
+        self.assertTrue(all(s.params["max_questions"] <= 2 for s in generate_steps))
+        self.assertTrue(all(s.params["max_rewrites"] <= 2 for s in rewrite_steps))
+
+
+class TestQuestionSpecificMemory(unittest.TestCase):
+
+    def test_memory_compacts_and_retrieves_question_specific_failures(self):
+        import tempfile
+        from .memory import Memory
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            memory = Memory(tmpdir)
+            memory.save_rewrite_pattern(
+                paper_id="paper_qspec",
+                question_id="q1",
+                rewrite_round=0,
+                failed_dims=["question_specific:mechanism"],
+                rewrite_type="llm",
+                score_before=0.4,
+                score_after=0.7,
+                dim_deltas={
+                    "mechanism_alignment": {
+                        "before": 0.3,
+                        "after": 0.8,
+                        "delta": 0.5,
+                    }
+                },
+                text_before="old text " * 80,
+                text_after="new text with static complementarity and dynamic coupling",
+                question_specific_failures=[{
+                    "axis": "mechanism",
+                    "item_id": "qspec_mechanism_contrast",
+                    "criterion": "long criterion " * 30,
+                    "missing_elements": ["需要至少两个文本中的机制专业术语"],
+                    "required_terms": ["static complementarity", "dynamic coupling"],
+                }],
+            )
+
+            matches = memory.get_effective_rewrites(
+                ["question_specific:mechanism"],
+                paper_id="paper_qspec",
+                min_delta=0.01,
+            )
+            self.assertEqual(len(matches), 1)
+            data = matches[0].data
+            self.assertIn("failure_signature", data)
+            self.assertIn("question_specific:mechanism", data["failure_signature"])
+            self.assertLessEqual(len(data["text_before"]), 300)
+
+            summary = memory.get_rewrite_summary("paper_qspec")
+            self.assertGreaterEqual(summary.get("record_count", 0), 1)
+            self.assertIn("top_patterns", summary)
 
 
 if __name__ == "__main__":

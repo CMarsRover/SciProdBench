@@ -242,7 +242,7 @@ json内包含对节点的分类，原文对应信息，原文对应位置，相�
     def build_generation_prompt(
         self,
         subgraph: SubgraphSlice,
-        max_questions: int = 5,
+        max_questions: int = 2,
         phase_hints: list[dict] | None = None,
         full_graph: KnowledgeGraph | None = None,
         active_skills: list[tuple[Skill, DisclosureLevel]] | None = None,
@@ -371,15 +371,47 @@ json内包含对节点的分类，原文对应信息，原文对应位置，相�
         prompt = f"## 原始问题\n\n{question.text}\n"
 
         if rubric_result:
-            feedback = []
+            core_feedback = []
+            qspec_feedback: list[str] = []
             warning_dims = set(getattr(rubric_result, "warning_dimensions", []))
             for dim, score in rubric_result.scores.items():
                 if dim.value in warning_dims:
                     continue
                 if not score.passed:
-                    feedback.append(f"- {dim.value}: {score.details}")
-            if feedback:
-                prompt += f"\n## Rubric 反馈\n\n" + "\n".join(feedback) + "\n"
+                    core_feedback.append(f"- {dim.value}: {score.details}")
+            qspec = getattr(rubric_result, "question_specific", None)
+            if qspec and getattr(qspec, "status", "") == "evaluated":
+                for item in qspec.failed_items():
+                    qspec_feedback.append(
+                        "- question_specific/"
+                        f"{item.get('axis', '')}: {item.get('criterion', '')}"
+                    )
+                    missing = item.get("missing_elements") or []
+                    if missing:
+                        qspec_feedback.append(f"  - missing: {', '.join(missing)}")
+                    anchors = (item.get("required_terms") or []) + (
+                        item.get("required_observables") or []
+                    )
+                    if anchors:
+                        qspec_feedback.append("  - 可使用的文本内锚点: " + ", ".join(anchors))
+                if qspec.missing_context:
+                    qspec_feedback.append(
+                        "- question_specific/insufficient_context: "
+                        + "; ".join(qspec.missing_context)
+                        + "。这些缺口不能通过 rewrite 补写事实。"
+                    )
+            elif qspec and getattr(qspec, "status", "") == "insufficient_context":
+                qspec_feedback.append(
+                    "- question_specific/insufficient_context: "
+                    + "; ".join(qspec.missing_context)
+                    + "。不要为这些缺口补写子图中不存在的事实。"
+                )
+            if core_feedback:
+                prompt += (
+                    f"\n## Rubric 反馈\n\n"
+                    + "\n".join(core_feedback + qspec_feedback)
+                    + "\n"
+                )
 
         skill_hint = ""
         if active_skills:

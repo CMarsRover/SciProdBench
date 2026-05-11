@@ -44,6 +44,13 @@ _DIM_SLUG: dict[str, str] = {
     "citation_alignment":        "cite",
 }
 
+_QSPEC_SLUG: dict[str, str] = {
+    "mechanism": "qspec_mech",
+    "experiment": "qspec_exp",
+    "confounder": "qspec_conf",
+    "insufficient_context": "qspec_ctx",
+}
+
 _SAFE_RE = re.compile(r"[/\\:*?\"<>|\s]")
 
 
@@ -54,11 +61,20 @@ def _safe(name: str) -> str:
 
 def _failed_slugs(rubric_result: RubricResult) -> list[str]:
     warning_dims = set(getattr(rubric_result, "warning_dimensions", []))
-    return [
+    slugs = [
         _DIM_SLUG.get(dim.value, dim.value[:8])
         for dim, score in rubric_result.scores.items()
         if not score.passed and dim.value not in warning_dims
     ]
+    qspec = getattr(rubric_result, "question_specific", None)
+    if qspec:
+        if getattr(qspec, "status", "") == "evaluated":
+            for item in qspec.failed_items():
+                axis = item.get("axis", "unknown")
+                slugs.append(_QSPEC_SLUG.get(axis, f"qspec_{axis}"[:16]))
+        elif getattr(qspec, "status", "") == "insufficient_context":
+            slugs.append(_QSPEC_SLUG["insufficient_context"])
+    return list(dict.fromkeys(slugs))
 
 
 def _log_filename(question_id: str, rubric_result: RubricResult) -> str:
@@ -144,6 +160,34 @@ class ErrorLogManager:
                     detail = sub.get("detail", "")
                     lines.append(f"- {item}: {detail}")
 
+        qspec = getattr(rubric_result, "question_specific", None)
+        if qspec and getattr(qspec, "status", "") != "not_generated":
+            lines += [
+                "",
+                "## Question-Specific Rubrics",
+                f"status={qspec.status} score={qspec.score:.3f} "
+                f"{'✅' if qspec.passed else '❌'}",
+            ]
+            if qspec.missing_context:
+                lines.append("### insufficient_context")
+                for missing in qspec.missing_context:
+                    lines.append(f"- {missing}")
+            for item in qspec.items:
+                icon = "✅" if item.get("passed") else "❌"
+                lines.append(
+                    f"### {item.get('axis', 'unknown')} / "
+                    f"{item.get('item_id', '')} {icon}"
+                )
+                lines.append(str(item.get("criterion", "")))
+                missing = item.get("missing_elements") or []
+                if missing:
+                    lines.append("- missing: " + ", ".join(missing))
+                anchors = (item.get("required_terms") or []) + (
+                    item.get("required_observables") or []
+                )
+                if anchors:
+                    lines.append("- grounded anchors: " + ", ".join(anchors))
+
         fpath.write_text("\n".join(lines) + "\n", encoding="utf-8")
         return fpath
 
@@ -187,6 +231,22 @@ class ErrorLogManager:
                 block_lines.append(
                     f"- {dim.value}: {old_score.score:.3f}{old_icon} → "
                     f"{new_score.score:.3f}{new_icon}  ({sign}{delta:.3f})"
+                )
+
+        old_qspec = getattr(initial_rubric, "question_specific", None)
+        new_qspec = getattr(new_rubric, "question_specific", None)
+        if old_qspec and new_qspec:
+            block_lines += [
+                "",
+                "**Question-Specific Delta**",
+                f"- status: {old_qspec.status} → {new_qspec.status}",
+                f"- score: {old_qspec.score:.3f} → {new_qspec.score:.3f}",
+            ]
+            old_tags = old_qspec.failure_tags()
+            new_tags = new_qspec.failure_tags()
+            if old_tags or new_tags:
+                block_lines.append(
+                    f"- failures: {old_tags or 'none'} → {new_tags or 'none'}"
                 )
 
         with fpath.open("a", encoding="utf-8") as f:

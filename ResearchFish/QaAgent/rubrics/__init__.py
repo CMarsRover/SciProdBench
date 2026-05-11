@@ -5,19 +5,27 @@ rubrics – 六维评估体系
 动态层（可变）: 每篇文章、每个子问题动态选条目。
 """
 
-from .base import CoreRubric, DynamicRubric, LLMJudgeMixin, RubricRegistry
+from .base import (
+    AntiRetrievalJudge,
+    CoreRubric,
+    DynamicRubric,
+    LLMJudgeMixin,
+    RubricRegistry,
+)
 from .structure import StructureAlignmentRubric
 from .evidence import EvidenceAlignmentRubric
 from .mechanism import MechanismAlignmentRubric
 from .boundary import BoundaryAlignmentRubric
 from .counterfactual import CounterfactualRubric
 from .citation import CitationAlignmentRubric
+from .specific import QuestionSpecificRubricGenerator
 from .scorer import MultiDimensionScorer
 
 __all__ = [
     "CoreRubric",
     "DynamicRubric",
     "LLMJudgeMixin",
+    "AntiRetrievalJudge",
     "RubricRegistry",
     "StructureAlignmentRubric",
     "EvidenceAlignmentRubric",
@@ -25,5 +33,6 @@ __all__ = [
     "BoundaryAlignmentRubric",
     "CounterfactualRubric",
     "CitationAlignmentRubric",
+    "QuestionSpecificRubricGenerator",
     "MultiDimensionScorer",
 ]

@@ -17,7 +17,10 @@ from ..schemas import GeneratedQuestion, QuestionSpecificRubricResult, SubgraphS
 
 TERM_PATTERN = re.compile(
     r"\b(?:pK_a|pKa|kcat|K_M|Ea|B-factor|NMR|RMSD|Arrhenius|Glu\d+|Lys\d+|"
-    r"KE\d+|PDB|EVB|QM/MM|UV-Vis)\b"
+    r"KE\d+|PDB|EVB|QM/MM|UV-Vis|HMM|PCR|DNA|RNA|siRNA|piRNA)\b"
+    r"|\b(?:static complementarity|dynamic coupling|transition state|active site|"
+    r"vibrational coupling|enthalpic barrier|electrostatics|disorder|"
+    r"model smoothing|growth-defect|essentiality)\b"
     r"|\b[A-Z][A-Za-z0-9-]{2,}\b"
     r"|(?:活化能|表观活化能|前因子|焓垒|熵|静态互补|动力学耦合|"
     r"振动辅助|盐桥|构象约束|构象异质性|局部介电环境|重组能|"
@@ -38,6 +41,7 @@ MECHANISM_CONTRAST_TERMS = (
 EXPERIMENT_TERMS = (
     "Arrhenius", "Ea", "前因子", "曲率", "温度窗口", "拟合误差",
     "B-factor", "NMR", "kcat", "K_M", "RMSD", "荧光光谱", "UV-Vis",
+    "PCR", "siRNA", "piRNA",
 )
 
 CONFOUNDER_TERMS = (
@@ -49,6 +53,31 @@ VAGUE_PLACEHOLDER = re.compile(
     r"(这里|此处|本文|本研究|这篇(?:论文|文章|工作)|该文|该论文|该工作|"
     r"该机制|这个机制|该体系|这个体系|具体研究对象|"
     r"\bthis\s+(?:paper|work|study|mechanism|system)\b|\bhere\b)",
+    re.IGNORECASE,
+)
+
+MECHANISM_REQUEST = re.compile(
+    r"(机制|机理|因果链|解释路径|mechanism|causal|explain|"
+    r"区分|辨析|rather than|versus|vs\.?|alternative mechanism)",
+    re.IGNORECASE,
+)
+
+EXPERIMENT_REQUEST = re.compile(
+    r"(实验|观测|测量|指标|数据|拟合|对照|experiment|evidence|observable|"
+    r"measurement|assay|data|fit|Arrhenius|kcat|K_M|RMSD|NMR|B-factor|Ea)",
+    re.IGNORECASE,
+)
+
+CONFOUNDER_REQUEST = re.compile(
+    r"(混淆|替代解释|对照|控制|排除|区分|而非|而不是|还是|"
+    r"confound|alternative|control|distinguish|rather than|versus|vs\.?)",
+    re.IGNORECASE,
+)
+
+CONFOUNDER_SIGNAL = re.compile(
+    r"(混淆|替代解释|对照|控制|排除|同时改变|同一(?:突变|处理|扰动)|"
+    r"trade[- ]?off|same .{0,40}(alter|change|affect|lead)|"
+    r"confound|alternative|control|rather than|versus|detrimental|disorder)",
     re.IGNORECASE,
 )
 
@@ -74,15 +103,21 @@ class QuestionSpecificRubricGenerator:
         corpus_text = self._corpus_text(subgraph)
         q_text = question.text
 
-        criteria = self._generate_criteria(q_text, corpus_text, subgraph)
+        criteria, missing_context = self._generate_criteria(
+            question, q_text, corpus_text, subgraph
+        )
         if not criteria:
+            if missing_context:
+                return QuestionSpecificRubricResult(
+                    status="insufficient_context",
+                    passed=True,
+                    score=1.0,
+                    missing_context=missing_context,
+                )
             return QuestionSpecificRubricResult(
-                status="insufficient_context",
+                status="not_generated",
                 passed=True,
                 score=1.0,
-                missing_context=[
-                    "未在问题/子图中识别出足够具体的机制对比、实验观测量或混淆变量信号"
-                ],
             )
 
         items: list[dict] = []
@@ -103,23 +138,51 @@ class QuestionSpecificRubricGenerator:
             score=round(score, 4),
             passed=score >= 0.75 and not feedback,
             items=items,
+            missing_context=missing_context,
             feedback_items=feedback,
         )
 
     def _generate_criteria(
         self,
+        question: GeneratedQuestion,
         question_text: str,
         corpus_text: str,
         subgraph: SubgraphSlice,
-    ) -> list[_Criterion]:
-        available_terms = self._extract_terms(question_text + "\n" + corpus_text)
+    ) -> tuple[list[_Criterion], list[str]]:
+        question_terms = self._extract_terms(question_text)
+        corpus_terms = self._extract_terms(corpus_text)
         criteria: list[_Criterion] = []
+        missing_context: list[str] = []
+        requested_axes = self._requested_axes(question, question_text)
+        dims = subgraph.graph.dimensions_present
 
-        mechanism_terms = self._matched_mechanism_terms(available_terms)
-        if mechanism_terms and (
-            "mechanism" in subgraph.graph.dimensions_present
-            or self._has_any(question_text, [t for pair in MECHANISM_CONTRAST_TERMS for t in pair])
-        ):
+        mechanism_terms = self._select_grounded_terms(
+            question_terms,
+            self._matched_mechanism_terms(corpus_terms),
+        )
+        if "mechanism" in requested_axes:
+            if "mechanism" not in dims and not mechanism_terms:
+                missing_context.append(
+                    "question_specific/mechanism: 问题需要机制专属 rubric，"
+                    "但子图节点中没有可定位的机制术语或 mechanism 节点"
+                )
+            elif len(mechanism_terms) < 2:
+                missing_context.append(
+                    "question_specific/mechanism: 子图节点中的机制锚点不足，"
+                    "无法安全要求 rewrite 补全竞争机制"
+                )
+            else:
+                criteria.append(_Criterion(
+                    item_id="qspec_mechanism_contrast",
+                    axis="mechanism",
+                    criterion=(
+                        "问题是否把文本研究中的竞争机制解释说清楚，并使用具体专业术语"
+                        "区分它们的物理含义与可观测预测"
+                    ),
+                    required_terms=mechanism_terms[:4],
+                    required_observables=[],
+                ))
+        elif mechanism_terms and "mechanism" in dims:
             criteria.append(_Criterion(
                 item_id="qspec_mechanism_contrast",
                 axis="mechanism",
@@ -129,14 +192,35 @@ class QuestionSpecificRubricGenerator:
                 ),
                 required_terms=mechanism_terms[:4],
                 required_observables=[],
-                weight=1.0,
             ))
 
-        observables = [t for t in available_terms if self._term_in_list(t, EXPERIMENT_TERMS)]
-        if observables and (
-            "experiment" in subgraph.graph.dimensions_present
-            or "evidence" in subgraph.graph.dimensions_present
-        ):
+        observables = self._select_grounded_terms(
+            question_terms,
+            [t for t in corpus_terms if self._term_in_list(t, EXPERIMENT_TERMS)],
+        )
+        if "experiment" in requested_axes:
+            if not ({"experiment", "evidence"} & dims):
+                missing_context.append(
+                    "question_specific/experiment: 问题需要实验/观测量专属 rubric，"
+                    "但子图中没有 experiment 或 evidence 节点"
+                )
+            elif not observables:
+                missing_context.append(
+                    "question_specific/experiment: 子图节点中没有可定位的实验观测量、"
+                    "测量指标或拟合限制"
+                )
+            else:
+                criteria.append(_Criterion(
+                    item_id="qspec_experiment_observables",
+                    axis="experiment",
+                    criterion=(
+                        "问题是否点名文本研究中的实验观测量/测量限制，并把机制判断"
+                        "落到这些可观测量上"
+                    ),
+                    required_terms=[],
+                    required_observables=observables[:4],
+                ))
+        elif observables and ({"experiment", "evidence"} & dims):
             criteria.append(_Criterion(
                 item_id="qspec_experiment_observables",
                 axis="experiment",
@@ -146,27 +230,36 @@ class QuestionSpecificRubricGenerator:
                 ),
                 required_terms=[],
                 required_observables=observables[:4],
-                weight=1.0,
             ))
 
-        confounders = [
-            t for t in available_terms
-            if self._term_in_list(t, CONFOUNDER_TERMS)
-        ]
-        if confounders or re.search(r"还是|而非|而不是|排除|区分|distinguish|rather than|versus", question_text, re.I):
-            criteria.append(_Criterion(
-                item_id="qspec_confounder_control",
-                axis="confounder",
-                criterion=(
-                    "问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，"
-                    "并要求控制实验或额外证据来区分"
-                ),
-                required_terms=confounders[:3],
-                required_observables=[],
-                weight=1.0,
-            ))
+        confounders = self._select_grounded_terms(
+            question_terms,
+            [t for t in corpus_terms if self._term_in_list(t, CONFOUNDER_TERMS)],
+        )
+        has_grounded_confounder_context = (
+            bool(confounders)
+            or bool(CONFOUNDER_SIGNAL.search(corpus_text))
+            or bool({"assumption", "boundary", "contrast"} & dims)
+        )
+        if "confounder" in requested_axes:
+            if not has_grounded_confounder_context:
+                missing_context.append(
+                    "question_specific/confounder: 问题需要混淆变量/对照专属 rubric，"
+                    "但子图节点中没有替代解释、混淆变量、assumption/boundary/contrast 线索"
+                )
+            else:
+                criteria.append(_Criterion(
+                    item_id="qspec_confounder_control",
+                    axis="confounder",
+                    criterion=(
+                        "问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，"
+                        "并要求控制实验或额外证据来区分"
+                    ),
+                    required_terms=confounders[:3],
+                    required_observables=[],
+                ))
 
-        return criteria
+        return criteria, missing_context
 
     def _evaluate_criterion(self, criterion: _Criterion, question_text: str) -> dict:
         has_vague = bool(VAGUE_PLACEHOLDER.search(question_text))
@@ -226,6 +319,40 @@ class QuestionSpecificRubricGenerator:
         }
 
     @staticmethod
+    def _requested_axes(
+        question: GeneratedQuestion,
+        question_text: str,
+    ) -> set[str]:
+        target_dims = {d.lower() for d in (question.target_dimensions or [])}
+        axes: set[str] = set()
+        if any("mechanism" in d for d in target_dims) or MECHANISM_REQUEST.search(question_text):
+            axes.add("mechanism")
+        if (
+            any(("experiment" in d or "evidence" in d) for d in target_dims)
+            or EXPERIMENT_REQUEST.search(question_text)
+        ):
+            axes.add("experiment")
+        if CONFOUNDER_REQUEST.search(question_text):
+            axes.add("confounder")
+        return axes
+
+    @staticmethod
+    def _select_grounded_terms(
+        question_terms: list[str],
+        corpus_terms: list[str],
+    ) -> list[str]:
+        """优先选问题和节点共同出现的锚点，不足时补节点内可用锚点。"""
+        q_keys = {t.lower() for t in question_terms}
+        selected: list[str] = []
+        for term in corpus_terms:
+            if term.lower() in q_keys:
+                selected.append(term)
+        for term in corpus_terms:
+            if term not in selected:
+                selected.append(term)
+        return selected
+
+    @staticmethod
     def _corpus_text(subgraph: SubgraphSlice) -> str:
         parts = [n.text for n in subgraph.graph.nodes.values()]
         parts.extend(e.evidence_text for e in subgraph.graph.edges if e.evidence_text)
@@ -249,11 +376,17 @@ class QuestionSpecificRubricGenerator:
         joined = " ".join(terms)
         matched: list[str] = []
         for left, right in MECHANISM_CONTRAST_TERMS:
-            if left.lower() in joined.lower() or right.lower() in joined.lower():
-                matched.extend([t for t in (left, right) if t not in matched])
+            for term in (left, right):
+                if term.lower() in joined.lower() and term not in matched:
+                    matched.append(term)
         matched.extend([
             t for t in terms
-            if re.search(r"盐桥|构象|动力学|焓垒|振动|重组能|transition|dynamic|enthalpic", t, re.I)
+            if re.search(
+                r"盐桥|构象|动力学|焓垒|振动|重组能|transition|dynamic|"
+                r"enthalpic|electrostatic|disorder|HMM|smoothing|essentiality",
+                t,
+                re.I,
+            )
             and t not in matched
         ])
         return matched
@@ -262,8 +395,3 @@ class QuestionSpecificRubricGenerator:
     def _term_in_list(term: str, candidates: tuple[str, ...]) -> bool:
         term_l = term.lower()
         return any(c.lower() in term_l or term_l in c.lower() for c in candidates)
-
-    @staticmethod
-    def _has_any(text: str, terms: list[str]) -> bool:
-        text_l = text.lower()
-        return any(t.lower() in text_l for t in terms)

@@ -394,7 +394,8 @@ mechanism_1 (3 条引用边, 锚点)
 | **citation_anchored** | 引用中心 | 中 | 中 | 引用支撑分析问题 | — | — |
 
 > `dimension_cover` 的低通过率不代表"坏策略"——它故意牺牲结构连通性换取维度覆盖，
-> 设计上就是用来触发改写循环的"挑战性策略"。Memory 的失败模式反馈会自动提高其改写轮次。
+> 设计上就是用来暴露失败模式的"挑战性策略"。Memory 的失败模式反馈用于调整采样参数，
+> 但改写轮次仍固定封顶为 2。
 
 ### 4.4 Rubrics 评分体系 (`rubrics/`)
 
@@ -477,7 +478,8 @@ _strategy_params()      基于脆弱维度 + 层级深度微调参数:
        │                  └── 全部策略透传 citation_aware
        │
 create_plan()           组装完整执行计划
-                          有脆弱维度时 max_rewrites=3 (否则 2)
+                          每种采样策略单次最多生成 2 个问题
+                          改写最多 2 轮，基础 rubrics 引导方向
 ```
 
 ### 4.6 Context Management (`context.py`)
@@ -525,15 +527,17 @@ on_question_rewritten                改写完成
 | `strategy` | `strategy_{paper_id}_{name}` | 每轮迭代结束 | Planner 策略选择 | 优先用高分策略 |
 | `question` | `q_{question_id}` | 问题通过 Rubric | 查询/统计 | 历史高分问题 |
 | `rewrite_pattern` | `rw_{qid}_r{round}` | 每次改写后 | Rewriter/统计 | 改写策略优化 |
+| `rewrite_summary` | `rw_summary_{paper_id}` | 改写记录写入后自动刷新 | Planner/调试 | 压缩后的改写失败签名摘要 |
 | `rubric_failure` | `rubfail_{pid}_{strategy}_{ts}` | 每轮评估后 | Planner 脆弱维度 | 策略降权/参数调整 |
 
 ### 5.2 改写模式学习
 
-每次改写后，将 `{失败维度, 改写手法, 各维度分数变化}` 作为一条 `rewrite_pattern` 写入 Memory。
+每次改写后，将 `{失败维度, 问题专属失败项, 改写手法, 各维度分数变化}` 作为一条 `rewrite_pattern` 写入 Memory。专属失败项使用 `question_specific:{axis}` / `question_specific:{axis}:{item_id}` 签名压缩保存，避免把整段 rubric 和长问题文本无限堆积。
 
 ```
 数据结构 (MemoryRecord, category="rewrite_pattern"):
   failed_dims      → ["mechanism_alignment", "boundary_alignment"]
+  failure_signature→ ["mechanism_alignment", "question_specific:mechanism"]
   rewrite_type     → "llm" | "heuristic"
   score_before     → 0.65
   score_after      → 0.82
@@ -544,11 +548,13 @@ on_question_rewritten                改写完成
                      }
   text_before      → "原始问题文本..."
   text_after       → "改写后问题文本..."
+  question_specific_failures → [{axis, item_id, missing_elements, required_terms, ...}]
   effective        → true (delta > 0.01)
 ```
 
 **查询接口**：
 - `get_effective_rewrites(failed_dims, paper_id)` — 按失败维度交集匹配 + delta 降序排列
+- `get_rewrite_summary(paper_id)` — 返回按失败签名聚合的压缩 rewrite 摘要
 
 ### 5.3 Rubric 失败模式分析
 
@@ -586,7 +592,7 @@ on_question_rewritten                改写完成
 具体行为：
 1. **Planner 策略选择**：脆弱维度高发策略降权（`top_down` 免降权）
 2. **Planner 参数微调**：`mechanism` 脆弱 → BFS depth +1、path length +1；`boundary` 脆弱 → dimension_cover 强制包含 `boundary`
-3. **Planner 改写轮次**：有脆弱维度时 `max_rewrites` 从 2 提升到 3
+3. **Planner 改写轮次**：`max_rewrites` 固定封顶为 2，避免专属 rubric 触发持续追改
 4. **Plan 元数据**：`avoid_fragile_dims` 传给生成步骤
 
 ### 5.4 跨论文知识迁移
