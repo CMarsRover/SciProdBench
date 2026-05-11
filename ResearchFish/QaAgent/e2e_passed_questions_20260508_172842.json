@@ -1,0 +1,4026 @@
+{
+  "run_timestamp": "2026-05-08T17:28:42",
+  "paper_id": "s41467-018-06305-y",
+  "elapsed_seconds": 911.32,
+  "total_generated": 20,
+  "total_passed": 12,
+  "active_skills": [
+    {
+      "name": "skill-chem",
+      "disclosure_level": 3,
+      "disclosure_label": "DEEP_GUIDE (深度指导)",
+      "domain_keywords_matched": 77
+    }
+  ],
+  "skill_trace": [
+    {
+      "event": "skill_detected",
+      "time": 0.0036790419835597277,
+      "skills": [
+        [
+          "skill-chem",
+          3
+        ]
+      ],
+      "paper_id": "s41467-018-06305-y"
+    },
+    {
+      "event": "skill_injected_system_prompt",
+      "time": 0.005054167006164789,
+      "delta_chars": 1320,
+      "levels": [
+        3
+      ]
+    },
+    {
+      "event": "skill_deep_guide_injected",
+      "time": 0.0753052500076592,
+      "iteration": 0,
+      "strategy": "citation_anchored"
+    },
+    {
+      "event": "skill_deep_guide_injected",
+      "time": 449.1415439590346,
+      "iteration": 1,
+      "strategy": "bfs"
+    },
+    {
+      "event": "skill_deep_guide_injected",
+      "time": 499.8033788749017,
+      "iteration": 2,
+      "strategy": "entropy_driven"
+    },
+    {
+      "event": "skill_deep_guide_injected",
+      "time": 556.2931853339542,
+      "iteration": 3,
+      "strategy": "dimension_cover"
+    }
+  ],
+  "iterations_summary": [
+    {
+      "iteration": 0,
+      "strategy": "citation_anchored",
+      "generated": 5,
+      "filtered": 5,
+      "passed": 2,
+      "total": 5,
+      "avg_score": 0.7906,
+      "best_score": 0.8087
+    },
+    {
+      "iteration": 1,
+      "strategy": "bfs",
+      "generated": 5,
+      "filtered": 5,
+      "passed": 5,
+      "total": 5,
+      "avg_score": 0.8418,
+      "best_score": 0.8672
+    },
+    {
+      "iteration": 2,
+      "strategy": "entropy_driven",
+      "generated": 5,
+      "filtered": 5,
+      "passed": 5,
+      "total": 5,
+      "avg_score": 0.8577,
+      "best_score": 0.8679
+    },
+    {
+      "iteration": 3,
+      "strategy": "dimension_cover",
+      "generated": 5,
+      "filtered": 5,
+      "passed": 0,
+      "total": 5,
+      "avg_score": 0.5968,
+      "best_score": 0.6115
+    }
+  ],
+  "passed_questions": [
+    {
+      "question_id": "q_923c3255",
+      "text": "在酶催化演化研究中，活化能（Ea）从 10.8 kcal/mol 降至 5.6 kcal/mol 常被视为演化利用动力学效应的证据。我想知道，若对比活性位点氢键网络的预组织程度或重组能（reorganization energy）的具体测量数值，这一能垒降幅在多大程度上能被静态结构优化解释？请结合实验观测到的动力学同位素效应（KIE）温度依赖性数据，说明该论证是否有效排除了在相关研究中这一替代机制，还是存在将物理属性误读为功能性动力学适应的风险？",
+      "overall_score": 0.8087,
+      "target_dimensions": [
+        "evidence",
+        "claim",
+        "formulation"
+      ],
+      "expected_answer_elements": [],
+      "iteration": 0,
+      "sampling_strategy": "citation_anchored",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4471,
+          "passed": false,
+          "details": "引用对齐评估: 2/5 通过 (cite_edges=17, papers=16)"
+        },
+        "evidence_alignment": {
+          "score": 0.9,
+          "passed": true,
+          "details": "证据对齐评估 (LLM): 7/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 mechanism 节点，跳过机制对齐检查"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 0.895,
+          "passed": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "original_text": "为什么活化能下降这件事，足以被拿来讨论短时振动是否被演化利用？ / Why should a decrease in activation energy be enough to discuss whether short-timescale vibrations were evolutionarily exploited?",
+        "rewrite_count": 2,
+        "feedback_applied": true
+      },
+      "source_subgraph": {
+        "seed_node": "experiment_3",
+        "sampling_strategy": "citation_anchored",
+        "depth": 3,
+        "node_count": 5,
+        "edge_count": 4,
+        "citation_edge_count": 17,
+        "cited_paper_count": 16,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "experiment"
+        ],
+        "nodes": {
+          "experiment_3": {
+            "dimension": "experiment",
+            "text": "The activation energies (Ea) and the pre-exponential factors (A) were obtained from Arrhenius plots where the plot of ln(k) against 1/T gives a straight line with slope -Ea/R and y-intercept ln(A), according to the linear form of the Arrhenius equation (Eq. 1).",
+            "confidence": 0.0
+          },
+          "claim_1": {
+            "dimension": "claim",
+            "text": "Our results highlight the significance of catalytic tradeoffs: the same mutational changes that alter active site electrostatics can lead to disorder that is detrimental to catalysis.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "Evolution has not involved optimization of short-timescale (fs) vibrations that could enhance quantum tunneling in this example.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "From R1 to R4 we observe a significant reduction in the Ea from 10.8 kcal mol-1 (R1) to 5.6 kcal mol-1 (R4).",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "All residues falling outside the mobile region were kept in their neutral forms to avoid introducing system instabilities due to the presence of charged residues outside the water droplet.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_3",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.96
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.74
+          },
+          {
+            "source": "experiment_3",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.55
+          },
+          {
+            "source": "claim_2",
+            "target": "claim_1",
+            "relation_type": "refines",
+            "confidence": 0.68
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_8",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "quantum tunneling[6-8]. ... Vibrational motions have also been suggested",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "quantum mechanical hydrogen tunneling[8,10]",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_11",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "quantum mechanical hydrogen tunneling[8,10]",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_20",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "optimization of catalytic precision",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_21",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "pre-exponential factor",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "reduction in the activation energy",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_23",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "residues falling outside the mobile region were kept in their neutral forms",
+            "confidence": 0.98
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_28",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "EVB off-diagonal element and gas-phase shift, which are described in detail in e.g. ref. [27]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_34",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Conformational selection has been observed in the optimization of catalytic precision",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_35",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "conformational plasticity of proteins underpins their remarkable evolutionary potential",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_36",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures (10, 20, 25, 30, 35, 40, 45, )",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_48",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "modeled with the AMBER -ILDN force field[47,48]",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_49",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "The protein, modeled with the AMBER -ILDN force field",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_50",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "solvated with TIP3P water molecules",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_57",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "subject to surface-constrained all-atom solvent (SCAAS) boundary conditions",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_60",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "subject to surface-constrained all-atom solvent (SCAAS) boundary conditions",
+            "confidence": 0.85
+          }
+        ],
+        "cited_papers": {
+          "ref_8": {
+            "ref_num": 7,
+            "title": "The role of distant mutations and allosteric regulation on LovD active site dynamics",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_10": {
+            "ref_num": 9,
+            "title": "The role of protein dynamics in the evolution of new enzyme function",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_11": {
+            "ref_num": 10,
+            "title": "Atomic description of an enzyme reaction dominated by proton tunneling",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_20": {
+            "ref_num": 19,
+            "title": "Precision is essential for efficient catalysis in an evolved Kemp eliminase",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_21": {
+            "ref_num": 20,
+            "title": "Computational enzyme design",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_22": {
+            "ref_num": 21,
+            "title": "The activated complex and the absolute rate of chemical reactions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_23": {
+            "ref_num": 22,
+            "title": "PROPKA3: consistent treatment of internal and surface residues in empirical pKa predictions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_28": {
+            "ref_num": 27,
+            "title": "An empirical valence bond approach for comparing reactions in solution and in enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_34": {
+            "ref_num": 33,
+            "title": "Origins of catalysis by computationally designed retroaldolase enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_35": {
+            "ref_num": 34,
+            "title": "Origins of allostery and evolvability in proteins: a case study",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_36": {
+            "ref_num": 35,
+            "title": "The Proteomics Protocols Handbook",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_48": {
+            "ref_num": 47,
+            "title": "Optimized molecular dynamics force fields applied to the helix-coil transition of polypeptides",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_49": {
+            "ref_num": 48,
+            "title": "Improved side-chain torsion potentials for the Amber ff99SB protein force field",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_50": {
+            "ref_num": 49,
+            "title": "Comparison of simple potential functions for simulating liquid water",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_57": {
+            "ref_num": 56,
+            "title": "Q: an MD program for free energy calculations and empirical valence bond simulations in biomolecular systems",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_60": {
+            "ref_num": 59,
+            "title": "A surface constrained all-atom solvent model for effective simulations of polar solutions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_c0510882",
+      "text": "我想知道，在催化体系中观测到表观活化能从 10.8 降至 5.6 kcal/mol，是否足以判定反应机制发生了切换？如果考虑到反应物吸附焓的温度依赖性，这种 $E_a$ 的数值变化是否可能只是表面覆盖度演变产生的表观现象？在不引入 Eyring 方程拆解活化焓与活化熵贡献的前提下，我们该如何排除动力学补偿效应的干扰，以确保这一推论不是对预指数因子波动的过度解读？",
+      "overall_score": 0.8087,
+      "target_dimensions": [
+        "experiment",
+        "contrast",
+        "formulation"
+      ],
+      "expected_answer_elements": [],
+      "iteration": 0,
+      "sampling_strategy": "citation_anchored",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4471,
+          "passed": false,
+          "details": "引用对齐评估: 2/5 通过 (cite_edges=17, papers=16)"
+        },
+        "evidence_alignment": {
+          "score": 0.9,
+          "passed": true,
+          "details": "证据对齐评估 (LLM): 7/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 mechanism 节点，跳过机制对齐检查"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 0.895,
+          "passed": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "original_text": "为什么这里采用 Arrhenius 作图，而不是优先按《The activated complex and the absolute rate of chemical reactions》的思路检验活化焓和活化熵？ / Why is an Arrhenius plot used here instead of first examining activation enthalpy and activation entropy in the spirit of 'The activated complex and the absolute rate of chemical reactions'?",
+        "rewrite_count": 2,
+        "feedback_applied": true
+      },
+      "source_subgraph": {
+        "seed_node": "experiment_3",
+        "sampling_strategy": "citation_anchored",
+        "depth": 3,
+        "node_count": 5,
+        "edge_count": 4,
+        "citation_edge_count": 17,
+        "cited_paper_count": 16,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "experiment"
+        ],
+        "nodes": {
+          "experiment_3": {
+            "dimension": "experiment",
+            "text": "The activation energies (Ea) and the pre-exponential factors (A) were obtained from Arrhenius plots where the plot of ln(k) against 1/T gives a straight line with slope -Ea/R and y-intercept ln(A), according to the linear form of the Arrhenius equation (Eq. 1).",
+            "confidence": 0.0
+          },
+          "claim_1": {
+            "dimension": "claim",
+            "text": "Our results highlight the significance of catalytic tradeoffs: the same mutational changes that alter active site electrostatics can lead to disorder that is detrimental to catalysis.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "Evolution has not involved optimization of short-timescale (fs) vibrations that could enhance quantum tunneling in this example.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "From R1 to R4 we observe a significant reduction in the Ea from 10.8 kcal mol-1 (R1) to 5.6 kcal mol-1 (R4).",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "All residues falling outside the mobile region were kept in their neutral forms to avoid introducing system instabilities due to the presence of charged residues outside the water droplet.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_3",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.96
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.74
+          },
+          {
+            "source": "experiment_3",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.55
+          },
+          {
+            "source": "claim_2",
+            "target": "claim_1",
+            "relation_type": "refines",
+            "confidence": 0.68
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_8",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "quantum tunneling[6-8]. ... Vibrational motions have also been suggested",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "quantum mechanical hydrogen tunneling[8,10]",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_11",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "quantum mechanical hydrogen tunneling[8,10]",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_20",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "optimization of catalytic precision",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_21",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "pre-exponential factor",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "reduction in the activation energy",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_23",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "residues falling outside the mobile region were kept in their neutral forms",
+            "confidence": 0.98
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_28",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "EVB off-diagonal element and gas-phase shift, which are described in detail in e.g. ref. [27]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_34",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Conformational selection has been observed in the optimization of catalytic precision",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_35",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "conformational plasticity of proteins underpins their remarkable evolutionary potential",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_36",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures (10, 20, 25, 30, 35, 40, 45, )",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_48",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "modeled with the AMBER -ILDN force field[47,48]",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_49",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "The protein, modeled with the AMBER -ILDN force field",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_50",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "solvated with TIP3P water molecules",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_57",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "subject to surface-constrained all-atom solvent (SCAAS) boundary conditions",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_60",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "subject to surface-constrained all-atom solvent (SCAAS) boundary conditions",
+            "confidence": 0.85
+          }
+        ],
+        "cited_papers": {
+          "ref_8": {
+            "ref_num": 7,
+            "title": "The role of distant mutations and allosteric regulation on LovD active site dynamics",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_10": {
+            "ref_num": 9,
+            "title": "The role of protein dynamics in the evolution of new enzyme function",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_11": {
+            "ref_num": 10,
+            "title": "Atomic description of an enzyme reaction dominated by proton tunneling",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_20": {
+            "ref_num": 19,
+            "title": "Precision is essential for efficient catalysis in an evolved Kemp eliminase",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_21": {
+            "ref_num": 20,
+            "title": "Computational enzyme design",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_22": {
+            "ref_num": 21,
+            "title": "The activated complex and the absolute rate of chemical reactions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_23": {
+            "ref_num": 22,
+            "title": "PROPKA3: consistent treatment of internal and surface residues in empirical pKa predictions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_28": {
+            "ref_num": 27,
+            "title": "An empirical valence bond approach for comparing reactions in solution and in enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_34": {
+            "ref_num": 33,
+            "title": "Origins of catalysis by computationally designed retroaldolase enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_35": {
+            "ref_num": 34,
+            "title": "Origins of allostery and evolvability in proteins: a case study",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_36": {
+            "ref_num": 35,
+            "title": "The Proteomics Protocols Handbook",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_48": {
+            "ref_num": 47,
+            "title": "Optimized molecular dynamics force fields applied to the helix-coil transition of polypeptides",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_49": {
+            "ref_num": 48,
+            "title": "Improved side-chain torsion potentials for the Amber ff99SB protein force field",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_50": {
+            "ref_num": 49,
+            "title": "Comparison of simple potential functions for simulating liquid water",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_57": {
+            "ref_num": 56,
+            "title": "Q: an MD program for free energy calculations and empirical valence bond simulations in biomolecular systems",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_60": {
+            "ref_num": 59,
+            "title": "A surface constrained all-atom solvent model for effective simulations of polar solutions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_09cb1b96",
+      "text": "我想知道，Glu101 的 pKa 上升就足以支持“活性位点无序变大”吗，还是还需要独立的构象证据才能把这两个现象连起来？",
+      "overall_score": 0.8265,
+      "target_dimensions": [
+        "evidence",
+        "mechanism",
+        "claim"
+      ],
+      "expected_answer_elements": [],
+      "iteration": 1,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4825,
+          "passed": false,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=20, papers=18)"
+        },
+        "evidence_alignment": {
+          "score": 0.68,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.57,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 3/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 6,
+        "edge_count": 6,
+        "citation_edge_count": 20,
+        "cited_paper_count": 18,
+        "dimensions_present": [
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "experiment_3": {
+            "dimension": "experiment",
+            "text": "The activation energies (Ea) and the pre-exponential factors (A) were obtained from Arrhenius plots where the plot of ln(k) against 1/T gives a straight line with slope -Ea/R and y-intercept ln(A), according to the linear form of the Arrhenius equation (Eq. 1).",
+            "confidence": 0.0
+          },
+          "claim_1": {
+            "dimension": "claim",
+            "text": "Our results highlight the significance of catalytic tradeoffs: the same mutational changes that alter active site electrostatics can lead to disorder that is detrimental to catalysis.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "Evolution has not involved optimization of short-timescale (fs) vibrations that could enhance quantum tunneling in this example.",
+            "confidence": 0.0
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "The loss of the salt-bridge to Lys222 reduces any H-bonding conformational constraint on the catalytic general base Glu101, which leads to increased disorder of the catalytic residue.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "From R1 to R4 we observe a significant reduction in the Ea from 10.8 kcal mol-1 (R1) to 5.6 kcal mol-1 (R4).",
+            "confidence": 0.0
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "The pKa of Glu101 increases from 4.49 (R1) to 6.04 (average of six chains in R4; 3IIO).",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_3",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.96
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.74
+          },
+          {
+            "source": "evidence_2",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.62
+          },
+          {
+            "source": "evidence_2",
+            "target": "mechanism_2",
+            "relation_type": "supports",
+            "confidence": 0.71
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.9
+          },
+          {
+            "source": "claim_2",
+            "target": "claim_1",
+            "relation_type": "refines",
+            "confidence": 0.68
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_3",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Lys222 to move from the salt bridge it forms with Glu101",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_8",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "quantum tunneling[6-8]. ... Vibrational motions have also been suggested",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "quantum mechanical hydrogen tunneling[8,10]",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_11",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "quantum mechanical hydrogen tunneling[8,10]",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_15",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "salt bridge between Lys222 and the Ile7Asp mutation replaces the Glu101 to Lys222 salt bridge[14]",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_15",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "increasing the basicity of Glu101",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_16",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "removal of the Glu101-Lys222 salt bridge appears to increase the /charge of the Glu101",
+            "confidence": 0.9
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_17",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "removal of the Glu101-Lys222 salt bridge",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_18",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "removal of the Glu101-Lys222 salt bridge",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_20",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "optimization of catalytic precision",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_21",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "pre-exponential factor",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "reduction in the activation energy",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_23",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "pKa of Glu101 increases from 4.49",
+            "confidence": 0.95
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "H-bonding between the atom of tryptophan and negatively charged amino acids leads to fluorescence quenching",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_28",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "EVB off-diagonal element and gas-phase shift, which are described in detail in e.g. ref. [27]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "modeled using the 4-nitrobenzisoxazole substrate and propionate as a model for Glu101",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_34",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Conformational selection has been observed in the optimization of catalytic precision",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_35",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "conformational plasticity of proteins underpins their remarkable evolutionary potential",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_36",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures (10, 20, 25, 30, 35, 40, 45, )",
+            "confidence": 0.82
+          }
+        ],
+        "cited_papers": {
+          "ref_3": {
+            "ref_num": 2,
+            "title": "Evolution of a designed retro-aldolase leads to complete active site remodeling",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_8": {
+            "ref_num": 7,
+            "title": "The role of distant mutations and allosteric regulation on LovD active site dynamics",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_10": {
+            "ref_num": 9,
+            "title": "The role of protein dynamics in the evolution of new enzyme function",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_11": {
+            "ref_num": 10,
+            "title": "Atomic description of an enzyme reaction dominated by proton tunneling",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_15": {
+            "ref_num": 14,
+            "title": "Evolutionary optimization of computationally designed enzymes: Kemp eliminations of the KE07 series",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_16": {
+            "ref_num": 15,
+            "title": "Exploring challenges in rational enzyme design by simulating the catalysis in artificial Kemp eliminase",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_17": {
+            "ref_num": 16,
+            "title": "Optimization of reorganization energy drives evolution of the designed Kemp eliminase KE07",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_18": {
+            "ref_num": 17,
+            "title": "The role of side chain entropy and mutual information for improving the de novo design of Kemp eliminases KE07 and KE70",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_20": {
+            "ref_num": 19,
+            "title": "Precision is essential for efficient catalysis in an evolved Kemp eliminase",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_21": {
+            "ref_num": 20,
+            "title": "Computational enzyme design",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_22": {
+            "ref_num": 21,
+            "title": "The activated complex and the absolute rate of chemical reactions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_23": {
+            "ref_num": 22,
+            "title": "PROPKA3: consistent treatment of internal and surface residues in empirical pKa predictions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 26,
+            "title": "Correlation of tryptophan fluorescence spectral shifts and lifetimes arising directly from heterogeneous environment",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_28": {
+            "ref_num": 27,
+            "title": "An empirical valence bond approach for comparing reactions in solution and in enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 28,
+            "title": "Challenges and advances in validating enzyme design proposals: the case of Kemp eliminase catalysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_34": {
+            "ref_num": 33,
+            "title": "Origins of catalysis by computationally designed retroaldolase enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_35": {
+            "ref_num": 34,
+            "title": "Origins of allostery and evolvability in proteins: a case study",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_36": {
+            "ref_num": 35,
+            "title": "The Proteomics Protocols Handbook",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_d329c33c",
+      "text": "Why does the drop in activation energy count as evidence about fast vibrations at all, rather than simply reflecting a different rate-limiting barrier on the Arrhenius plot?",
+      "overall_score": 0.8672,
+      "target_dimensions": [
+        "experiment",
+        "evidence",
+        "claim"
+      ],
+      "expected_answer_elements": [],
+      "iteration": 1,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4825,
+          "passed": false,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=20, papers=18)"
+        },
+        "evidence_alignment": {
+          "score": 0.68,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.87,
+          "passed": true,
+          "details": "机制对齐评估 (关键词): 4/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 6,
+        "edge_count": 6,
+        "citation_edge_count": 20,
+        "cited_paper_count": 18,
+        "dimensions_present": [
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "experiment_3": {
+            "dimension": "experiment",
+            "text": "The activation energies (Ea) and the pre-exponential factors (A) were obtained from Arrhenius plots where the plot of ln(k) against 1/T gives a straight line with slope -Ea/R and y-intercept ln(A), according to the linear form of the Arrhenius equation (Eq. 1).",
+            "confidence": 0.0
+          },
+          "claim_1": {
+            "dimension": "claim",
+            "text": "Our results highlight the significance of catalytic tradeoffs: the same mutational changes that alter active site electrostatics can lead to disorder that is detrimental to catalysis.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "Evolution has not involved optimization of short-timescale (fs) vibrations that could enhance quantum tunneling in this example.",
+            "confidence": 0.0
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "The loss of the salt-bridge to Lys222 reduces any H-bonding conformational constraint on the catalytic general base Glu101, which leads to increased disorder of the catalytic residue.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "From R1 to R4 we observe a significant reduction in the Ea from 10.8 kcal mol-1 (R1) to 5.6 kcal mol-1 (R4).",
+            "confidence": 0.0
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "The pKa of Glu101 increases from 4.49 (R1) to 6.04 (average of six chains in R4; 3IIO).",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_3",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.96
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.74
+          },
+          {
+            "source": "evidence_2",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.62
+          },
+          {
+            "source": "evidence_2",
+            "target": "mechanism_2",
+            "relation_type": "supports",
+            "confidence": 0.71
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.9
+          },
+          {
+            "source": "claim_2",
+            "target": "claim_1",
+            "relation_type": "refines",
+            "confidence": 0.68
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_3",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Lys222 to move from the salt bridge it forms with Glu101",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_8",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "quantum tunneling[6-8]. ... Vibrational motions have also been suggested",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "quantum mechanical hydrogen tunneling[8,10]",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_11",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "quantum mechanical hydrogen tunneling[8,10]",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_15",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "salt bridge between Lys222 and the Ile7Asp mutation replaces the Glu101 to Lys222 salt bridge[14]",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_15",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "increasing the basicity of Glu101",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_16",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "removal of the Glu101-Lys222 salt bridge appears to increase the /charge of the Glu101",
+            "confidence": 0.9
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_17",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "removal of the Glu101-Lys222 salt bridge",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_18",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "removal of the Glu101-Lys222 salt bridge",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_20",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "optimization of catalytic precision",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_21",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "pre-exponential factor",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "reduction in the activation energy",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_23",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "pKa of Glu101 increases from 4.49",
+            "confidence": 0.95
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "H-bonding between the atom of tryptophan and negatively charged amino acids leads to fluorescence quenching",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_28",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "EVB off-diagonal element and gas-phase shift, which are described in detail in e.g. ref. [27]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "modeled using the 4-nitrobenzisoxazole substrate and propionate as a model for Glu101",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_34",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Conformational selection has been observed in the optimization of catalytic precision",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_35",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "conformational plasticity of proteins underpins their remarkable evolutionary potential",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_36",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures (10, 20, 25, 30, 35, 40, 45, )",
+            "confidence": 0.82
+          }
+        ],
+        "cited_papers": {
+          "ref_3": {
+            "ref_num": 2,
+            "title": "Evolution of a designed retro-aldolase leads to complete active site remodeling",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_8": {
+            "ref_num": 7,
+            "title": "The role of distant mutations and allosteric regulation on LovD active site dynamics",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_10": {
+            "ref_num": 9,
+            "title": "The role of protein dynamics in the evolution of new enzyme function",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_11": {
+            "ref_num": 10,
+            "title": "Atomic description of an enzyme reaction dominated by proton tunneling",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_15": {
+            "ref_num": 14,
+            "title": "Evolutionary optimization of computationally designed enzymes: Kemp eliminations of the KE07 series",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_16": {
+            "ref_num": 15,
+            "title": "Exploring challenges in rational enzyme design by simulating the catalysis in artificial Kemp eliminase",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_17": {
+            "ref_num": 16,
+            "title": "Optimization of reorganization energy drives evolution of the designed Kemp eliminase KE07",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_18": {
+            "ref_num": 17,
+            "title": "The role of side chain entropy and mutual information for improving the de novo design of Kemp eliminases KE07 and KE70",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_20": {
+            "ref_num": 19,
+            "title": "Precision is essential for efficient catalysis in an evolved Kemp eliminase",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_21": {
+            "ref_num": 20,
+            "title": "Computational enzyme design",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_22": {
+            "ref_num": 21,
+            "title": "The activated complex and the absolute rate of chemical reactions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_23": {
+            "ref_num": 22,
+            "title": "PROPKA3: consistent treatment of internal and surface residues in empirical pKa predictions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 26,
+            "title": "Correlation of tryptophan fluorescence spectral shifts and lifetimes arising directly from heterogeneous environment",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_28": {
+            "ref_num": 27,
+            "title": "An empirical valence bond approach for comparing reactions in solution and in enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 28,
+            "title": "Challenges and advances in validating enzyme design proposals: the case of Kemp eliminase catalysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_34": {
+            "ref_num": 33,
+            "title": "Origins of catalysis by computationally designed retroaldolase enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_35": {
+            "ref_num": 34,
+            "title": "Origins of allostery and evolvability in proteins: a case study",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_36": {
+            "ref_num": 35,
+            "title": "The Proteomics Protocols Handbook",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_9c2eb5f6",
+      "text": "如果要验证 Lys222 相关相互作用的缺失会不会先改变 Glu101 的构象约束，再影响催化表现，对照组应该优先怎么设？",
+      "overall_score": 0.8265,
+      "target_dimensions": [
+        "mechanism",
+        "evidence",
+        "experiment"
+      ],
+      "expected_answer_elements": [],
+      "iteration": 1,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4825,
+          "passed": false,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=20, papers=18)"
+        },
+        "evidence_alignment": {
+          "score": 0.68,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.57,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 3/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 6,
+        "edge_count": 6,
+        "citation_edge_count": 20,
+        "cited_paper_count": 18,
+        "dimensions_present": [
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "experiment_3": {
+            "dimension": "experiment",
+            "text": "The activation energies (Ea) and the pre-exponential factors (A) were obtained from Arrhenius plots where the plot of ln(k) against 1/T gives a straight line with slope -Ea/R and y-intercept ln(A), according to the linear form of the Arrhenius equation (Eq. 1).",
+            "confidence": 0.0
+          },
+          "claim_1": {
+            "dimension": "claim",
+            "text": "Our results highlight the significance of catalytic tradeoffs: the same mutational changes that alter active site electrostatics can lead to disorder that is detrimental to catalysis.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "Evolution has not involved optimization of short-timescale (fs) vibrations that could enhance quantum tunneling in this example.",
+            "confidence": 0.0
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "The loss of the salt-bridge to Lys222 reduces any H-bonding conformational constraint on the catalytic general base Glu101, which leads to increased disorder of the catalytic residue.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "From R1 to R4 we observe a significant reduction in the Ea from 10.8 kcal mol-1 (R1) to 5.6 kcal mol-1 (R4).",
+            "confidence": 0.0
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "The pKa of Glu101 increases from 4.49 (R1) to 6.04 (average of six chains in R4; 3IIO).",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_3",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.96
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.74
+          },
+          {
+            "source": "evidence_2",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.62
+          },
+          {
+            "source": "evidence_2",
+            "target": "mechanism_2",
+            "relation_type": "supports",
+            "confidence": 0.71
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.9
+          },
+          {
+            "source": "claim_2",
+            "target": "claim_1",
+            "relation_type": "refines",
+            "confidence": 0.68
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_3",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Lys222 to move from the salt bridge it forms with Glu101",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_8",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "quantum tunneling[6-8]. ... Vibrational motions have also been suggested",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "quantum mechanical hydrogen tunneling[8,10]",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_11",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "quantum mechanical hydrogen tunneling[8,10]",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_15",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "salt bridge between Lys222 and the Ile7Asp mutation replaces the Glu101 to Lys222 salt bridge[14]",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_15",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "increasing the basicity of Glu101",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_16",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "removal of the Glu101-Lys222 salt bridge appears to increase the /charge of the Glu101",
+            "confidence": 0.9
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_17",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "removal of the Glu101-Lys222 salt bridge",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_18",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "removal of the Glu101-Lys222 salt bridge",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_20",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "optimization of catalytic precision",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_21",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "pre-exponential factor",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "reduction in the activation energy",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_23",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "pKa of Glu101 increases from 4.49",
+            "confidence": 0.95
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "H-bonding between the atom of tryptophan and negatively charged amino acids leads to fluorescence quenching",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_28",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "EVB off-diagonal element and gas-phase shift, which are described in detail in e.g. ref. [27]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "modeled using the 4-nitrobenzisoxazole substrate and propionate as a model for Glu101",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_34",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Conformational selection has been observed in the optimization of catalytic precision",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_35",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "conformational plasticity of proteins underpins their remarkable evolutionary potential",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_36",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures (10, 20, 25, 30, 35, 40, 45, )",
+            "confidence": 0.82
+          }
+        ],
+        "cited_papers": {
+          "ref_3": {
+            "ref_num": 2,
+            "title": "Evolution of a designed retro-aldolase leads to complete active site remodeling",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_8": {
+            "ref_num": 7,
+            "title": "The role of distant mutations and allosteric regulation on LovD active site dynamics",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_10": {
+            "ref_num": 9,
+            "title": "The role of protein dynamics in the evolution of new enzyme function",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_11": {
+            "ref_num": 10,
+            "title": "Atomic description of an enzyme reaction dominated by proton tunneling",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_15": {
+            "ref_num": 14,
+            "title": "Evolutionary optimization of computationally designed enzymes: Kemp eliminations of the KE07 series",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_16": {
+            "ref_num": 15,
+            "title": "Exploring challenges in rational enzyme design by simulating the catalysis in artificial Kemp eliminase",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_17": {
+            "ref_num": 16,
+            "title": "Optimization of reorganization energy drives evolution of the designed Kemp eliminase KE07",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_18": {
+            "ref_num": 17,
+            "title": "The role of side chain entropy and mutual information for improving the de novo design of Kemp eliminases KE07 and KE70",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_20": {
+            "ref_num": 19,
+            "title": "Precision is essential for efficient catalysis in an evolved Kemp eliminase",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_21": {
+            "ref_num": 20,
+            "title": "Computational enzyme design",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_22": {
+            "ref_num": 21,
+            "title": "The activated complex and the absolute rate of chemical reactions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_23": {
+            "ref_num": 22,
+            "title": "PROPKA3: consistent treatment of internal and surface residues in empirical pKa predictions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 26,
+            "title": "Correlation of tryptophan fluorescence spectral shifts and lifetimes arising directly from heterogeneous environment",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_28": {
+            "ref_num": 27,
+            "title": "An empirical valence bond approach for comparing reactions in solution and in enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 28,
+            "title": "Challenges and advances in validating enzyme design proposals: the case of Kemp eliminase catalysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_34": {
+            "ref_num": 33,
+            "title": "Origins of catalysis by computationally designed retroaldolase enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_35": {
+            "ref_num": 34,
+            "title": "Origins of allostery and evolvability in proteins: a case study",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_36": {
+            "ref_num": 35,
+            "title": "The Proteomics Protocols Handbook",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_61a76e29",
+      "text": "我想知道，能不能用 PDB 的 3IIO 做定量分析，计算六条链中 Glu101 邻域的构象差异或 RMSD 分布，来检验 pKa 变化是否真的伴随更大的局部异质性？",
+      "overall_score": 0.8265,
+      "target_dimensions": [
+        "evidence",
+        "mechanism",
+        "experiment"
+      ],
+      "expected_answer_elements": [],
+      "iteration": 1,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4825,
+          "passed": false,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=20, papers=18)"
+        },
+        "evidence_alignment": {
+          "score": 0.68,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.57,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 3/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 6,
+        "edge_count": 6,
+        "citation_edge_count": 20,
+        "cited_paper_count": 18,
+        "dimensions_present": [
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "experiment_3": {
+            "dimension": "experiment",
+            "text": "The activation energies (Ea) and the pre-exponential factors (A) were obtained from Arrhenius plots where the plot of ln(k) against 1/T gives a straight line with slope -Ea/R and y-intercept ln(A), according to the linear form of the Arrhenius equation (Eq. 1).",
+            "confidence": 0.0
+          },
+          "claim_1": {
+            "dimension": "claim",
+            "text": "Our results highlight the significance of catalytic tradeoffs: the same mutational changes that alter active site electrostatics can lead to disorder that is detrimental to catalysis.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "Evolution has not involved optimization of short-timescale (fs) vibrations that could enhance quantum tunneling in this example.",
+            "confidence": 0.0
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "The loss of the salt-bridge to Lys222 reduces any H-bonding conformational constraint on the catalytic general base Glu101, which leads to increased disorder of the catalytic residue.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "From R1 to R4 we observe a significant reduction in the Ea from 10.8 kcal mol-1 (R1) to 5.6 kcal mol-1 (R4).",
+            "confidence": 0.0
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "The pKa of Glu101 increases from 4.49 (R1) to 6.04 (average of six chains in R4; 3IIO).",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_3",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.96
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.74
+          },
+          {
+            "source": "evidence_2",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.62
+          },
+          {
+            "source": "evidence_2",
+            "target": "mechanism_2",
+            "relation_type": "supports",
+            "confidence": 0.71
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.9
+          },
+          {
+            "source": "claim_2",
+            "target": "claim_1",
+            "relation_type": "refines",
+            "confidence": 0.68
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_3",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Lys222 to move from the salt bridge it forms with Glu101",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_8",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "quantum tunneling[6-8]. ... Vibrational motions have also been suggested",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "quantum mechanical hydrogen tunneling[8,10]",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_11",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "quantum mechanical hydrogen tunneling[8,10]",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_15",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "salt bridge between Lys222 and the Ile7Asp mutation replaces the Glu101 to Lys222 salt bridge[14]",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_15",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "increasing the basicity of Glu101",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_16",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "removal of the Glu101-Lys222 salt bridge appears to increase the /charge of the Glu101",
+            "confidence": 0.9
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_17",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "removal of the Glu101-Lys222 salt bridge",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_18",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "removal of the Glu101-Lys222 salt bridge",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_20",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "optimization of catalytic precision",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_21",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "pre-exponential factor",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "reduction in the activation energy",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_23",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "pKa of Glu101 increases from 4.49",
+            "confidence": 0.95
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "H-bonding between the atom of tryptophan and negatively charged amino acids leads to fluorescence quenching",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_28",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "EVB off-diagonal element and gas-phase shift, which are described in detail in e.g. ref. [27]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "modeled using the 4-nitrobenzisoxazole substrate and propionate as a model for Glu101",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_34",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Conformational selection has been observed in the optimization of catalytic precision",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_35",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "conformational plasticity of proteins underpins their remarkable evolutionary potential",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_36",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures (10, 20, 25, 30, 35, 40, 45, )",
+            "confidence": 0.82
+          }
+        ],
+        "cited_papers": {
+          "ref_3": {
+            "ref_num": 2,
+            "title": "Evolution of a designed retro-aldolase leads to complete active site remodeling",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_8": {
+            "ref_num": 7,
+            "title": "The role of distant mutations and allosteric regulation on LovD active site dynamics",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_10": {
+            "ref_num": 9,
+            "title": "The role of protein dynamics in the evolution of new enzyme function",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_11": {
+            "ref_num": 10,
+            "title": "Atomic description of an enzyme reaction dominated by proton tunneling",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_15": {
+            "ref_num": 14,
+            "title": "Evolutionary optimization of computationally designed enzymes: Kemp eliminations of the KE07 series",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_16": {
+            "ref_num": 15,
+            "title": "Exploring challenges in rational enzyme design by simulating the catalysis in artificial Kemp eliminase",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_17": {
+            "ref_num": 16,
+            "title": "Optimization of reorganization energy drives evolution of the designed Kemp eliminase KE07",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_18": {
+            "ref_num": 17,
+            "title": "The role of side chain entropy and mutual information for improving the de novo design of Kemp eliminases KE07 and KE70",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_20": {
+            "ref_num": 19,
+            "title": "Precision is essential for efficient catalysis in an evolved Kemp eliminase",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_21": {
+            "ref_num": 20,
+            "title": "Computational enzyme design",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_22": {
+            "ref_num": 21,
+            "title": "The activated complex and the absolute rate of chemical reactions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_23": {
+            "ref_num": 22,
+            "title": "PROPKA3: consistent treatment of internal and surface residues in empirical pKa predictions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 26,
+            "title": "Correlation of tryptophan fluorescence spectral shifts and lifetimes arising directly from heterogeneous environment",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_28": {
+            "ref_num": 27,
+            "title": "An empirical valence bond approach for comparing reactions in solution and in enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 28,
+            "title": "Challenges and advances in validating enzyme design proposals: the case of Kemp eliminase catalysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_34": {
+            "ref_num": 33,
+            "title": "Origins of catalysis by computationally designed retroaldolase enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_35": {
+            "ref_num": 34,
+            "title": "Origins of allostery and evolvability in proteins: a case study",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_36": {
+            "ref_num": 35,
+            "title": "The Proteomics Protocols Handbook",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_aec24c4d",
+      "text": "Why is the interpretation here closer to the argument in \"Precision is essential for efficient catalysis in an evolved Kemp eliminase\" than to a simpler electrostatic-optimization view, and what reviewer-level evidence would make that distinction convincing?",
+      "overall_score": 0.8623,
+      "target_dimensions": [
+        "contrast",
+        "claim",
+        "mechanism"
+      ],
+      "expected_answer_elements": [],
+      "iteration": 1,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4825,
+          "passed": false,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=20, papers=18)"
+        },
+        "evidence_alignment": {
+          "score": 0.9,
+          "passed": true,
+          "details": "证据对齐评估 (LLM): 7/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.57,
+          "passed": false,
+          "details": "机制对齐评估 (关键词): 3/5 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 6,
+        "edge_count": 6,
+        "citation_edge_count": 20,
+        "cited_paper_count": 18,
+        "dimensions_present": [
+          "claim",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "experiment_3": {
+            "dimension": "experiment",
+            "text": "The activation energies (Ea) and the pre-exponential factors (A) were obtained from Arrhenius plots where the plot of ln(k) against 1/T gives a straight line with slope -Ea/R and y-intercept ln(A), according to the linear form of the Arrhenius equation (Eq. 1).",
+            "confidence": 0.0
+          },
+          "claim_1": {
+            "dimension": "claim",
+            "text": "Our results highlight the significance of catalytic tradeoffs: the same mutational changes that alter active site electrostatics can lead to disorder that is detrimental to catalysis.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "Evolution has not involved optimization of short-timescale (fs) vibrations that could enhance quantum tunneling in this example.",
+            "confidence": 0.0
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "The loss of the salt-bridge to Lys222 reduces any H-bonding conformational constraint on the catalytic general base Glu101, which leads to increased disorder of the catalytic residue.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "From R1 to R4 we observe a significant reduction in the Ea from 10.8 kcal mol-1 (R1) to 5.6 kcal mol-1 (R4).",
+            "confidence": 0.0
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "The pKa of Glu101 increases from 4.49 (R1) to 6.04 (average of six chains in R4; 3IIO).",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_3",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.96
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_2",
+            "relation_type": "supports",
+            "confidence": 0.74
+          },
+          {
+            "source": "evidence_2",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.62
+          },
+          {
+            "source": "evidence_2",
+            "target": "mechanism_2",
+            "relation_type": "supports",
+            "confidence": 0.71
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.9
+          },
+          {
+            "source": "claim_2",
+            "target": "claim_1",
+            "relation_type": "refines",
+            "confidence": 0.68
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_3",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Lys222 to move from the salt bridge it forms with Glu101",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_8",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "quantum tunneling[6-8]. ... Vibrational motions have also been suggested",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_10",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "quantum mechanical hydrogen tunneling[8,10]",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_11",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "quantum mechanical hydrogen tunneling[8,10]",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_15",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "salt bridge between Lys222 and the Ile7Asp mutation replaces the Glu101 to Lys222 salt bridge[14]",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_15",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "increasing the basicity of Glu101",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_16",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "removal of the Glu101-Lys222 salt bridge appears to increase the /charge of the Glu101",
+            "confidence": 0.9
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_17",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "removal of the Glu101-Lys222 salt bridge",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_18",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "removal of the Glu101-Lys222 salt bridge",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_20",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "optimization of catalytic precision",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_21",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "pre-exponential factor",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "reduction in the activation energy",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_23",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "pKa of Glu101 increases from 4.49",
+            "confidence": 0.95
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "H-bonding between the atom of tryptophan and negatively charged amino acids leads to fluorescence quenching",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_28",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "EVB off-diagonal element and gas-phase shift, which are described in detail in e.g. ref. [27]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "evidence_2",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "modeled using the 4-nitrobenzisoxazole substrate and propionate as a model for Glu101",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_34",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Conformational selection has been observed in the optimization of catalytic precision",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_35",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "conformational plasticity of proteins underpins their remarkable evolutionary potential",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_36",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures (10, 20, 25, 30, 35, 40, 45, )",
+            "confidence": 0.82
+          }
+        ],
+        "cited_papers": {
+          "ref_3": {
+            "ref_num": 2,
+            "title": "Evolution of a designed retro-aldolase leads to complete active site remodeling",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_8": {
+            "ref_num": 7,
+            "title": "The role of distant mutations and allosteric regulation on LovD active site dynamics",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_10": {
+            "ref_num": 9,
+            "title": "The role of protein dynamics in the evolution of new enzyme function",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_11": {
+            "ref_num": 10,
+            "title": "Atomic description of an enzyme reaction dominated by proton tunneling",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_15": {
+            "ref_num": 14,
+            "title": "Evolutionary optimization of computationally designed enzymes: Kemp eliminations of the KE07 series",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_16": {
+            "ref_num": 15,
+            "title": "Exploring challenges in rational enzyme design by simulating the catalysis in artificial Kemp eliminase",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_17": {
+            "ref_num": 16,
+            "title": "Optimization of reorganization energy drives evolution of the designed Kemp eliminase KE07",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_18": {
+            "ref_num": 17,
+            "title": "The role of side chain entropy and mutual information for improving the de novo design of Kemp eliminases KE07 and KE70",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_20": {
+            "ref_num": 19,
+            "title": "Precision is essential for efficient catalysis in an evolved Kemp eliminase",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_21": {
+            "ref_num": 20,
+            "title": "Computational enzyme design",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_22": {
+            "ref_num": 21,
+            "title": "The activated complex and the absolute rate of chemical reactions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_23": {
+            "ref_num": 22,
+            "title": "PROPKA3: consistent treatment of internal and surface residues in empirical pKa predictions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 26,
+            "title": "Correlation of tryptophan fluorescence spectral shifts and lifetimes arising directly from heterogeneous environment",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_28": {
+            "ref_num": 27,
+            "title": "An empirical valence bond approach for comparing reactions in solution and in enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 28,
+            "title": "Challenges and advances in validating enzyme design proposals: the case of Kemp eliminase catalysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_34": {
+            "ref_num": 33,
+            "title": "Origins of catalysis by computationally designed retroaldolase enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_35": {
+            "ref_num": 34,
+            "title": "Origins of allostery and evolvability in proteins: a case study",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_36": {
+            "ref_num": 35,
+            "title": "The Proteomics Protocols Handbook",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_bae9f4cd",
+      "text": "我想知道，用 Arrhenius 直线去比较不同轮次的活化参数时，先该怎么确认各温区的 ln(k) 对 1/T 真的处在同一个线性机制里？ / I want to know: before comparing activation parameters across rounds using Arrhenius plots, how do we verify that ln(k) versus 1/T stays within a single linear regime rather than switching mechanism across temperatures?",
+      "overall_score": 0.8484,
+      "target_dimensions": [
+        "experiment",
+        "evidence"
+      ],
+      "expected_answer_elements": [],
+      "iteration": 2,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 0.95,
+          "passed": true,
+          "details": "结构对齐评估: 10/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4,
+          "passed": false,
+          "details": "引用对齐评估: 2/5 通过 (cite_edges=13, papers=12)"
+        },
+        "evidence_alignment": {
+          "score": 0.56,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 5/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 mechanism 节点，跳过机制对齐检查"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "experiment_3",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 4,
+        "edge_count": 2,
+        "citation_edge_count": 13,
+        "cited_paper_count": 12,
+        "dimensions_present": [
+          "assumption",
+          "evidence",
+          "experiment"
+        ],
+        "nodes": {
+          "experiment_3": {
+            "dimension": "experiment",
+            "text": "The activation energies (Ea) and the pre-exponential factors (A) were obtained from Arrhenius plots where the plot of ln(k) against 1/T gives a straight line with slope -Ea/R and y-intercept ln(A), according to the linear form of the Arrhenius equation (Eq. 1).",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "The crystal structures of KE07 variants, with and without ligand, have been deposited in the Protein Data Bank under accession codes 6C7H, 4Z08, 5D2T, 5D2V, 5D2W, 6C7V, 6C7M, 6DNJ, 6C7T, 6C8B, 5D30, 5D32, 5D33, 6CAI, 6D31, 5D38, 6CT3.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "From R1 to R4 we observe a significant reduction in the Ea from 10.8 kcal mol-1 (R1) to 5.6 kcal mol-1 (R4).",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "All residues falling outside the mobile region were kept in their neutral forms to avoid introducing system instabilities due to the presence of charged residues outside the water droplet.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_3",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.96
+          },
+          {
+            "source": "experiment_3",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.55
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_21",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "pre-exponential factor",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "reduction in the activation energy",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_23",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "residues falling outside the mobile region were kept in their neutral forms",
+            "confidence": 0.98
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_28",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "EVB off-diagonal element and gas-phase shift, which are described in detail in e.g. ref. [27]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_36",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures (10, 20, 25, 30, 35, 40, 45, )",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_39",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "XDS",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_40",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Linking crystallographic model and data quality",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_48",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "modeled with the AMBER -ILDN force field[47,48]",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_49",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "The protein, modeled with the AMBER -ILDN force field",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_50",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "solvated with TIP3P water molecules",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_57",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "subject to surface-constrained all-atom solvent (SCAAS) boundary conditions",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_60",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "subject to surface-constrained all-atom solvent (SCAAS) boundary conditions",
+            "confidence": 0.85
+          }
+        ],
+        "cited_papers": {
+          "ref_21": {
+            "ref_num": 20,
+            "title": "Computational enzyme design",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_22": {
+            "ref_num": 21,
+            "title": "The activated complex and the absolute rate of chemical reactions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_23": {
+            "ref_num": 22,
+            "title": "PROPKA3: consistent treatment of internal and surface residues in empirical pKa predictions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_28": {
+            "ref_num": 27,
+            "title": "An empirical valence bond approach for comparing reactions in solution and in enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_36": {
+            "ref_num": 35,
+            "title": "The Proteomics Protocols Handbook",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_39": {
+            "ref_num": 38,
+            "title": "XDS",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_40": {
+            "ref_num": 39,
+            "title": "Linking crystallographic model and data quality",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_48": {
+            "ref_num": 47,
+            "title": "Optimized molecular dynamics force fields applied to the helix-coil transition of polypeptides",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_49": {
+            "ref_num": 48,
+            "title": "Improved side-chain torsion potentials for the Amber ff99SB protein force field",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_50": {
+            "ref_num": 49,
+            "title": "Comparison of simple potential functions for simulating liquid water",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_57": {
+            "ref_num": 56,
+            "title": "Q: an MD program for free energy calculations and empirical valence bond simulations in biomolecular systems",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_60": {
+            "ref_num": 59,
+            "title": "A surface constrained all-atom solvent model for effective simulations of polar solutions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_f36116e1",
+      "text": "为什么把水滴外残基统一设为中性不会重排活性位点附近的静电环境？ / Why would neutralizing residues outside the water droplet not perturb the electrostatic environment near the active site?",
+      "overall_score": 0.8679,
+      "target_dimensions": [
+        "experiment",
+        "assumption"
+      ],
+      "expected_answer_elements": [],
+      "iteration": 2,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 0.95,
+          "passed": true,
+          "details": "结构对齐评估: 10/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4,
+          "passed": false,
+          "details": "引用对齐评估: 2/5 通过 (cite_edges=13, papers=12)"
+        },
+        "evidence_alignment": {
+          "score": 0.68,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 mechanism 节点，跳过机制对齐检查"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "experiment_3",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 4,
+        "edge_count": 2,
+        "citation_edge_count": 13,
+        "cited_paper_count": 12,
+        "dimensions_present": [
+          "assumption",
+          "evidence",
+          "experiment"
+        ],
+        "nodes": {
+          "experiment_3": {
+            "dimension": "experiment",
+            "text": "The activation energies (Ea) and the pre-exponential factors (A) were obtained from Arrhenius plots where the plot of ln(k) against 1/T gives a straight line with slope -Ea/R and y-intercept ln(A), according to the linear form of the Arrhenius equation (Eq. 1).",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "The crystal structures of KE07 variants, with and without ligand, have been deposited in the Protein Data Bank under accession codes 6C7H, 4Z08, 5D2T, 5D2V, 5D2W, 6C7V, 6C7M, 6DNJ, 6C7T, 6C8B, 5D30, 5D32, 5D33, 6CAI, 6D31, 5D38, 6CT3.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "From R1 to R4 we observe a significant reduction in the Ea from 10.8 kcal mol-1 (R1) to 5.6 kcal mol-1 (R4).",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "All residues falling outside the mobile region were kept in their neutral forms to avoid introducing system instabilities due to the presence of charged residues outside the water droplet.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_3",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.96
+          },
+          {
+            "source": "experiment_3",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.55
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_21",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "pre-exponential factor",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "reduction in the activation energy",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_23",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "residues falling outside the mobile region were kept in their neutral forms",
+            "confidence": 0.98
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_28",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "EVB off-diagonal element and gas-phase shift, which are described in detail in e.g. ref. [27]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_36",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures (10, 20, 25, 30, 35, 40, 45, )",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_39",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "XDS",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_40",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Linking crystallographic model and data quality",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_48",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "modeled with the AMBER -ILDN force field[47,48]",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_49",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "The protein, modeled with the AMBER -ILDN force field",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_50",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "solvated with TIP3P water molecules",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_57",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "subject to surface-constrained all-atom solvent (SCAAS) boundary conditions",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_60",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "subject to surface-constrained all-atom solvent (SCAAS) boundary conditions",
+            "confidence": 0.85
+          }
+        ],
+        "cited_papers": {
+          "ref_21": {
+            "ref_num": 20,
+            "title": "Computational enzyme design",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_22": {
+            "ref_num": 21,
+            "title": "The activated complex and the absolute rate of chemical reactions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_23": {
+            "ref_num": 22,
+            "title": "PROPKA3: consistent treatment of internal and surface residues in empirical pKa predictions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_28": {
+            "ref_num": 27,
+            "title": "An empirical valence bond approach for comparing reactions in solution and in enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_36": {
+            "ref_num": 35,
+            "title": "The Proteomics Protocols Handbook",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_39": {
+            "ref_num": 38,
+            "title": "XDS",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_40": {
+            "ref_num": 39,
+            "title": "Linking crystallographic model and data quality",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_48": {
+            "ref_num": 47,
+            "title": "Optimized molecular dynamics force fields applied to the helix-coil transition of polypeptides",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_49": {
+            "ref_num": 48,
+            "title": "Improved side-chain torsion potentials for the Amber ff99SB protein force field",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_50": {
+            "ref_num": 49,
+            "title": "Comparison of simple potential functions for simulating liquid water",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_57": {
+            "ref_num": 56,
+            "title": "Q: an MD program for free energy calculations and empirical valence bond simulations in biomolecular systems",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_60": {
+            "ref_num": 59,
+            "title": "A surface constrained all-atom solvent model for effective simulations of polar solutions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_4b2b6625",
+      "text": "如果把水滴外残基改成更接近生理电荷态，得到的 Ea 排序会不会改变？ / If residues outside the water droplet were assigned more physiological charge states, would the ranking of Ea values change?",
+      "overall_score": 0.8679,
+      "target_dimensions": [
+        "assumption",
+        "experiment",
+        "evidence"
+      ],
+      "expected_answer_elements": [],
+      "iteration": 2,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 0.95,
+          "passed": true,
+          "details": "结构对齐评估: 10/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4,
+          "passed": false,
+          "details": "引用对齐评估: 2/5 通过 (cite_edges=13, papers=12)"
+        },
+        "evidence_alignment": {
+          "score": 0.68,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 mechanism 节点，跳过机制对齐检查"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "experiment_3",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 4,
+        "edge_count": 2,
+        "citation_edge_count": 13,
+        "cited_paper_count": 12,
+        "dimensions_present": [
+          "assumption",
+          "evidence",
+          "experiment"
+        ],
+        "nodes": {
+          "experiment_3": {
+            "dimension": "experiment",
+            "text": "The activation energies (Ea) and the pre-exponential factors (A) were obtained from Arrhenius plots where the plot of ln(k) against 1/T gives a straight line with slope -Ea/R and y-intercept ln(A), according to the linear form of the Arrhenius equation (Eq. 1).",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "The crystal structures of KE07 variants, with and without ligand, have been deposited in the Protein Data Bank under accession codes 6C7H, 4Z08, 5D2T, 5D2V, 5D2W, 6C7V, 6C7M, 6DNJ, 6C7T, 6C8B, 5D30, 5D32, 5D33, 6CAI, 6D31, 5D38, 6CT3.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "From R1 to R4 we observe a significant reduction in the Ea from 10.8 kcal mol-1 (R1) to 5.6 kcal mol-1 (R4).",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "All residues falling outside the mobile region were kept in their neutral forms to avoid introducing system instabilities due to the presence of charged residues outside the water droplet.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_3",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.96
+          },
+          {
+            "source": "experiment_3",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.55
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_21",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "pre-exponential factor",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "reduction in the activation energy",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_23",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "residues falling outside the mobile region were kept in their neutral forms",
+            "confidence": 0.98
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_28",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "EVB off-diagonal element and gas-phase shift, which are described in detail in e.g. ref. [27]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_36",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures (10, 20, 25, 30, 35, 40, 45, )",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_39",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "XDS",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_40",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Linking crystallographic model and data quality",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_48",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "modeled with the AMBER -ILDN force field[47,48]",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_49",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "The protein, modeled with the AMBER -ILDN force field",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_50",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "solvated with TIP3P water molecules",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_57",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "subject to surface-constrained all-atom solvent (SCAAS) boundary conditions",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_60",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "subject to surface-constrained all-atom solvent (SCAAS) boundary conditions",
+            "confidence": 0.85
+          }
+        ],
+        "cited_papers": {
+          "ref_21": {
+            "ref_num": 20,
+            "title": "Computational enzyme design",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_22": {
+            "ref_num": 21,
+            "title": "The activated complex and the absolute rate of chemical reactions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_23": {
+            "ref_num": 22,
+            "title": "PROPKA3: consistent treatment of internal and surface residues in empirical pKa predictions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_28": {
+            "ref_num": 27,
+            "title": "An empirical valence bond approach for comparing reactions in solution and in enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_36": {
+            "ref_num": 35,
+            "title": "The Proteomics Protocols Handbook",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_39": {
+            "ref_num": 38,
+            "title": "XDS",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_40": {
+            "ref_num": 39,
+            "title": "Linking crystallographic model and data quality",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_48": {
+            "ref_num": 47,
+            "title": "Optimized molecular dynamics force fields applied to the helix-coil transition of polypeptides",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_49": {
+            "ref_num": 48,
+            "title": "Improved side-chain torsion potentials for the Amber ff99SB protein force field",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_50": {
+            "ref_num": 49,
+            "title": "Comparison of simple potential functions for simulating liquid water",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_57": {
+            "ref_num": 56,
+            "title": "Q: an MD program for free energy calculations and empirical valence bond simulations in biomolecular systems",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_60": {
+            "ref_num": 59,
+            "title": "A surface constrained all-atom solvent model for effective simulations of polar solutions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_c74968dd",
+      "text": "我想知道，观察到 Ea 下降时，怎么排除这只是 Arrhenius 拟合窗口或采样误差带来的表观变化？ / I want to know: when a lower Ea is observed, how can we rule out that it is only an apparent shift caused by the Arrhenius fitting window or sampling error?",
+      "overall_score": 0.8679,
+      "target_dimensions": [
+        "experiment",
+        "evidence"
+      ],
+      "expected_answer_elements": [],
+      "iteration": 2,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 0.95,
+          "passed": true,
+          "details": "结构对齐评估: 10/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4,
+          "passed": false,
+          "details": "引用对齐评估: 2/5 通过 (cite_edges=13, papers=12)"
+        },
+        "evidence_alignment": {
+          "score": 0.68,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 mechanism 节点，跳过机制对齐检查"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "experiment_3",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 4,
+        "edge_count": 2,
+        "citation_edge_count": 13,
+        "cited_paper_count": 12,
+        "dimensions_present": [
+          "assumption",
+          "evidence",
+          "experiment"
+        ],
+        "nodes": {
+          "experiment_3": {
+            "dimension": "experiment",
+            "text": "The activation energies (Ea) and the pre-exponential factors (A) were obtained from Arrhenius plots where the plot of ln(k) against 1/T gives a straight line with slope -Ea/R and y-intercept ln(A), according to the linear form of the Arrhenius equation (Eq. 1).",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "The crystal structures of KE07 variants, with and without ligand, have been deposited in the Protein Data Bank under accession codes 6C7H, 4Z08, 5D2T, 5D2V, 5D2W, 6C7V, 6C7M, 6DNJ, 6C7T, 6C8B, 5D30, 5D32, 5D33, 6CAI, 6D31, 5D38, 6CT3.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "From R1 to R4 we observe a significant reduction in the Ea from 10.8 kcal mol-1 (R1) to 5.6 kcal mol-1 (R4).",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "All residues falling outside the mobile region were kept in their neutral forms to avoid introducing system instabilities due to the presence of charged residues outside the water droplet.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_3",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.96
+          },
+          {
+            "source": "experiment_3",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.55
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_21",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "pre-exponential factor",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "reduction in the activation energy",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_23",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "residues falling outside the mobile region were kept in their neutral forms",
+            "confidence": 0.98
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_28",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "EVB off-diagonal element and gas-phase shift, which are described in detail in e.g. ref. [27]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_36",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures (10, 20, 25, 30, 35, 40, 45, )",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_39",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "XDS",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_40",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Linking crystallographic model and data quality",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_48",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "modeled with the AMBER -ILDN force field[47,48]",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_49",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "The protein, modeled with the AMBER -ILDN force field",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_50",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "solvated with TIP3P water molecules",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_57",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "subject to surface-constrained all-atom solvent (SCAAS) boundary conditions",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_60",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "subject to surface-constrained all-atom solvent (SCAAS) boundary conditions",
+            "confidence": 0.85
+          }
+        ],
+        "cited_papers": {
+          "ref_21": {
+            "ref_num": 20,
+            "title": "Computational enzyme design",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_22": {
+            "ref_num": 21,
+            "title": "The activated complex and the absolute rate of chemical reactions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_23": {
+            "ref_num": 22,
+            "title": "PROPKA3: consistent treatment of internal and surface residues in empirical pKa predictions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_28": {
+            "ref_num": 27,
+            "title": "An empirical valence bond approach for comparing reactions in solution and in enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_36": {
+            "ref_num": 35,
+            "title": "The Proteomics Protocols Handbook",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_39": {
+            "ref_num": 38,
+            "title": "XDS",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_40": {
+            "ref_num": 39,
+            "title": "Linking crystallographic model and data quality",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_48": {
+            "ref_num": 47,
+            "title": "Optimized molecular dynamics force fields applied to the helix-coil transition of polypeptides",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_49": {
+            "ref_num": 48,
+            "title": "Improved side-chain torsion potentials for the Amber ff99SB protein force field",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_50": {
+            "ref_num": 49,
+            "title": "Comparison of simple potential functions for simulating liquid water",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_57": {
+            "ref_num": 56,
+            "title": "Q: an MD program for free energy calculations and empirical valence bond simulations in biomolecular systems",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_60": {
+            "ref_num": 59,
+            "title": "A surface constrained all-atom solvent model for effective simulations of polar solutions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_bd93121a",
+      "text": "我想知道，能不能用 PDB 中这些 KE07 结构（6C7H, 4Z08, 5D2T, 5D2V, 5D2W）计算活性位点构象差异，并检验它与 Arrhenius 得到的活化参数变化是否相关？ / I want to know: can we use the PDB structures of KE07 variants (6C7H, 4Z08, 5D2T, 5D2V, 5D2W) to quantify active-site conformational differences and test whether they correlate with the activation-parameter changes from Arrhenius analysis?",
+      "overall_score": 0.8363,
+      "target_dimensions": [
+        "experiment",
+        "evidence"
+      ],
+      "expected_answer_elements": [],
+      "iteration": 2,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 0.95,
+          "passed": true,
+          "details": "结构对齐评估: 10/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4,
+          "passed": false,
+          "details": "引用对齐评估: 2/5 通过 (cite_edges=13, papers=12)"
+        },
+        "evidence_alignment": {
+          "score": 0.68,
+          "passed": false,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 mechanism 节点，跳过机制对齐检查"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "details": "子图中无 boundary 节点，跳过边界对齐检查"
+        },
+        "counterfactual_robustness": {
+          "score": 0.7667,
+          "passed": false,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated"
+      },
+      "source_subgraph": {
+        "seed_node": "experiment_3",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 4,
+        "edge_count": 2,
+        "citation_edge_count": 13,
+        "cited_paper_count": 12,
+        "dimensions_present": [
+          "assumption",
+          "evidence",
+          "experiment"
+        ],
+        "nodes": {
+          "experiment_3": {
+            "dimension": "experiment",
+            "text": "The activation energies (Ea) and the pre-exponential factors (A) were obtained from Arrhenius plots where the plot of ln(k) against 1/T gives a straight line with slope -Ea/R and y-intercept ln(A), according to the linear form of the Arrhenius equation (Eq. 1).",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "The crystal structures of KE07 variants, with and without ligand, have been deposited in the Protein Data Bank under accession codes 6C7H, 4Z08, 5D2T, 5D2V, 5D2W, 6C7V, 6C7M, 6DNJ, 6C7T, 6C8B, 5D30, 5D32, 5D33, 6CAI, 6D31, 5D38, 6CT3.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "From R1 to R4 we observe a significant reduction in the Ea from 10.8 kcal mol-1 (R1) to 5.6 kcal mol-1 (R4).",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "All residues falling outside the mobile region were kept in their neutral forms to avoid introducing system instabilities due to the presence of charged residues outside the water droplet.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_3",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.96
+          },
+          {
+            "source": "experiment_3",
+            "target": "assumption_1",
+            "relation_type": "requires",
+            "confidence": 0.55
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_21",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "pre-exponential factor",
+            "confidence": 0.92
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "reduction in the activation energy",
+            "confidence": 0.88
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_23",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "residues falling outside the mobile region were kept in their neutral forms",
+            "confidence": 0.98
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_28",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "EVB off-diagonal element and gas-phase shift, which are described in detail in e.g. ref. [27]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_3",
+            "target_paper": "ref_36",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "at a range of temperatures (10, 20, 25, 30, 35, 40, 45, )",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_39",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "XDS",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "experiment_1",
+            "target_paper": "ref_40",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Linking crystallographic model and data quality",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_48",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "modeled with the AMBER -ILDN force field[47,48]",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_49",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "The protein, modeled with the AMBER -ILDN force field",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_50",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "solvated with TIP3P water molecules",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_57",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "subject to surface-constrained all-atom solvent (SCAAS) boundary conditions",
+            "confidence": 0.85
+          },
+          {
+            "source_node": "assumption_1",
+            "target_paper": "ref_60",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "subject to surface-constrained all-atom solvent (SCAAS) boundary conditions",
+            "confidence": 0.85
+          }
+        ],
+        "cited_papers": {
+          "ref_21": {
+            "ref_num": 20,
+            "title": "Computational enzyme design",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_22": {
+            "ref_num": 21,
+            "title": "The activated complex and the absolute rate of chemical reactions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_23": {
+            "ref_num": 22,
+            "title": "PROPKA3: consistent treatment of internal and surface residues in empirical pKa predictions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_28": {
+            "ref_num": 27,
+            "title": "An empirical valence bond approach for comparing reactions in solution and in enzymes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_36": {
+            "ref_num": 35,
+            "title": "The Proteomics Protocols Handbook",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_39": {
+            "ref_num": 38,
+            "title": "XDS",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_40": {
+            "ref_num": 39,
+            "title": "Linking crystallographic model and data quality",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_48": {
+            "ref_num": 47,
+            "title": "Optimized molecular dynamics force fields applied to the helix-coil transition of polypeptides",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_49": {
+            "ref_num": 48,
+            "title": "Improved side-chain torsion potentials for the Amber ff99SB protein force field",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_50": {
+            "ref_num": 49,
+            "title": "Comparison of simple potential functions for simulating liquid water",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_57": {
+            "ref_num": 56,
+            "title": "Q: an MD program for free energy calculations and empirical valence bond simulations in biomolecular systems",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_60": {
+            "ref_num": 59,
+            "title": "A surface constrained all-atom solvent model for effective simulations of polar solutions",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    }
+  ]
+}

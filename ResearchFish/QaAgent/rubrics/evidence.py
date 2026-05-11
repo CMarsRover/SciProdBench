@@ -22,7 +22,12 @@ from ..schemas import (
     RubricDimension,
     SubgraphSlice,
 )
-from .base import CoreRubric, LLMJudgeMixin, RubricItem
+from .base import (
+    CRITERION_JUDGE_SYSTEM_PROMPT,
+    CoreRubric,
+    LLMJudgeMixin,
+    RubricItem,
+)
 
 EVIDENCE_MARKERS = re.compile(
     r"(p\s*[<>=]\s*\d|fold[- ]change|significant|observed|measured|"
@@ -160,7 +165,8 @@ class EvidenceAlignmentRubric(LLMJudgeMixin, CoreRubric):
 
         if not evidence_nodes:
             return self._make_score(
-                1.0, "子图中无 evidence 节点，跳过证据对齐检查", []
+                1.0, "子图中无 evidence 节点，证据对齐不适用", [],
+                applicable=False,
             )
 
         # 01: evidence 含可验证事实
@@ -259,6 +265,9 @@ class EvidenceAlignmentRubric(LLMJudgeMixin, CoreRubric):
             "item": "evid_07",
             "passed": r7["passed"],
             "detail": r7["reason"],
+            "confidence": r7.get("confidence"),
+            "evidence_quotes": r7.get("evidence_quotes", []),
+            "missing_elements": r7.get("missing_elements", []),
         })
 
         # 08: 比较具体化 — 涉及比较时双方条件 + 维度必须显式给出
@@ -318,12 +327,24 @@ class EvidenceAlignmentRubric(LLMJudgeMixin, CoreRubric):
     ) -> dict[str, dict[str, Any]]:
         """用 LLM 判断问题是否要求引用具体证据。"""
         ctx = self._build_subgraph_context(subgraph)
-        user_prompt = EVID_JUDGE_USER_TEMPLATE.format(
+        user_prompt = self._build_criterion_judge_user_prompt(
             question_text=question.text,
             subgraph_context=ctx,
+            criteria=[{
+                "criterion_id": "evid_07",
+                "title": "Concrete Evidence Requirement",
+                "category": "Explicit Criteria",
+                "weight": 0.22,
+                "criterion": (
+                    "The question requires the respondent to cite concrete "
+                    "experimental evidence, data, observations, or numerical "
+                    "results from the source subgraph, rather than only describing "
+                    "a conclusion, mechanism, or qualitative judgment."
+                ),
+            }],
         )
         return self._call_llm_judge(
-            EVID_JUDGE_SYSTEM_PROMPT,
+            CRITERION_JUDGE_SYSTEM_PROMPT,
             user_prompt,
             ["evid_07"],
         )

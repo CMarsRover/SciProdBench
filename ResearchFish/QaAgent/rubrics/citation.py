@@ -59,7 +59,8 @@ class CitationAlignmentRubric(CoreRubric):
         has_any = nodes_with_citations or sub_cite_edges or full_graph.citation_edges
         if not has_any and not full_graph.cited_papers:
             return self._make_score(
-                1.0, "子图中无引用信息，跳过引用对齐检查", []
+                1.0, "子图中无引用信息，引用对齐不适用", [],
+                applicable=False,
             )
 
         all_cite_edges = sub_cite_edges or [

@@ -272,6 +272,18 @@ class DimensionScore:
     passed: bool
     details: str = ""
     sub_items: list[dict[str, Any]] = field(default_factory=list)
+    applicable: bool = True
+
+
+@dataclass
+class QuestionSpecificRubricResult:
+    """从单个问题和子图派生出的专属 rubric 结果。"""
+    status: str = "not_generated"  # evaluated | insufficient_context | not_generated
+    score: float = 1.0
+    passed: bool = True
+    items: list[dict[str, Any]] = field(default_factory=list)
+    missing_context: list[str] = field(default_factory=list)
+    feedback_items: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -282,15 +294,26 @@ class RubricResult:
     overall_score: float = 0.0
     passed: bool = False
     dynamic_items: list[dict[str, Any]] = field(default_factory=list)
+    hard_dimensions: list[str] = field(default_factory=list)
+    warning_dimensions: list[str] = field(default_factory=list)
+    question_specific: QuestionSpecificRubricResult = field(
+        default_factory=QuestionSpecificRubricResult
+    )
 
     def compute_overall(self, weights: dict[RubricDimension, float] | None = None):
         if not self.scores:
             return
         w = weights or {d: 1.0 for d in RubricDimension}
-        total_w = sum(w.get(d, 1.0) for d in self.scores)
+        applicable_scores = {
+            d: s for d, s in self.scores.items()
+            if getattr(s, "applicable", True)
+        }
+        total_w = sum(w.get(d, 1.0) for d in applicable_scores)
         if total_w == 0:
+            self.overall_score = 1.0
+            self.passed = True
             return
         self.overall_score = sum(
-            s.score * w.get(d, 1.0) for d, s in self.scores.items()
+            s.score * w.get(d, 1.0) for d, s in applicable_scores.items()
         ) / total_w
-        self.passed = all(s.passed for s in self.scores.values())
+        self.passed = all(s.passed for s in applicable_scores.values())

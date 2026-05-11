@@ -8,6 +8,7 @@ scorer.py – 多维度评分器
 """
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from ..config import RubricConfig
@@ -20,6 +21,15 @@ from ..schemas import (
     SubgraphSlice,
 )
 from .base import DynamicRubric, RubricRegistry
+from .specific import QuestionSpecificRubricGenerator
+
+
+_CITATION_DISCUSSION_PATTERN = re.compile(
+    r"(citation|cited|reference|referenced|bibliograph|literature support|"
+    r"cited study|cited paper|引用|引文|被引|参考文献|文献支撑|所引文献|"
+    r"引用关系|背景引用|支撑性引用)",
+    re.IGNORECASE,
+)
 
 
 class MultiDimensionScorer:
@@ -32,6 +42,7 @@ class MultiDimensionScorer:
     ):
         self.registry = registry
         self.config = config or RubricConfig()
+        self.question_specific_generator = QuestionSpecificRubricGenerator()
 
     def score(
         self,
@@ -62,13 +73,28 @@ class MultiDimensionScorer:
                 })
         result.dynamic_items = dynamic_items
 
+        # ── 问题专属 Rubric 评估 ───────────────────────────────
+        result.question_specific = self.question_specific_generator.evaluate(
+            question, subgraph
+        )
+
         # ── 计算综合分 ────────────────────────────────────────
         weights = {
             RubricDimension(k): v
             for k, v in self.config.weights.items()
             if k in {d.value for d in RubricDimension}
         }
-        result.compute_overall(weights)
+        citation_is_hard = self._citation_is_hard_constraint(question, subgraph)
+        hard_dims = self._hard_dimensions(result, citation_is_hard)
+        warning_dims = self._warning_dimensions(result, citation_is_hard)
+        dim_order = list(result.scores)
+        result.hard_dimensions = [d.value for d in dim_order if d in hard_dims]
+        result.warning_dimensions = [d.value for d in dim_order if d in warning_dims]
+
+        score_weights = dict(weights)
+        if not citation_is_hard:
+            score_weights[RubricDimension.CITATION] = 0.0
+        result.compute_overall(score_weights)
 
         # 如果有动态层分数，加权融合
         if dynamic_items:
@@ -85,9 +111,66 @@ class MultiDimensionScorer:
                     + (1 - core_weight) * dyn_avg
                 )
 
-        result.passed = result.overall_score >= self.config.pass_threshold
+        hard_passed = all(
+            result.scores[d].passed
+            for d in hard_dims
+            if d in result.scores and getattr(result.scores[d], "applicable", True)
+        )
+        qspec_blocks_pass = (
+            result.question_specific.status != "evaluated"
+            or result.question_specific.passed
+        )
+        result.passed = (
+            result.overall_score >= self.config.pass_threshold
+            and hard_passed
+            and qspec_blocks_pass
+        )
 
         return result
+
+    @staticmethod
+    def _citation_is_hard_constraint(
+        question: GeneratedQuestion,
+        subgraph: SubgraphSlice,
+    ) -> bool:
+        """Citation 只有在题目真正考察引用关系时才作为 hard pass 维度。"""
+        target_dims = {d.lower() for d in (question.target_dimensions or [])}
+        targets_citation = bool(
+            target_dims & {"citation", "citation_alignment"}
+        )
+        if targets_citation:
+            return True
+
+        is_citation_anchored = subgraph.sampling_strategy == "citation_anchored"
+        discusses_citation = bool(_CITATION_DISCUSSION_PATTERN.search(question.text))
+        return is_citation_anchored and discusses_citation
+
+    @staticmethod
+    def _hard_dimensions(
+        result: RubricResult,
+        citation_is_hard: bool,
+    ) -> set[RubricDimension]:
+        hard_dims = {
+            dim for dim, score in result.scores.items()
+            if getattr(score, "applicable", True)
+        }
+        if not citation_is_hard:
+            hard_dims.discard(RubricDimension.CITATION)
+        return hard_dims
+
+    @staticmethod
+    def _warning_dimensions(
+        result: RubricResult,
+        citation_is_hard: bool,
+    ) -> set[RubricDimension]:
+        citation_score = result.scores.get(RubricDimension.CITATION)
+        if (
+            citation_is_hard
+            or citation_score is None
+            or not getattr(citation_score, "applicable", True)
+        ):
+            return set()
+        return {RubricDimension.CITATION}
 
     def format_report(self, result: RubricResult) -> str:
         lines = [
@@ -97,7 +180,13 @@ class MultiDimensionScorer:
             "--- Core Dimensions ---",
         ]
         for dim, score in result.scores.items():
-            status = "✓" if score.passed else "✗"
+            is_warning = dim.value in result.warning_dimensions
+            if not getattr(score, "applicable", True):
+                status = "N/A"
+            elif is_warning and not score.passed:
+                status = "!"
+            else:
+                status = "✓" if score.passed else "✗"
             lines.append(
                 f"  [{status}] {dim.value}: {score.score:.3f} — {score.details}"
             )
@@ -113,6 +202,25 @@ class MultiDimensionScorer:
                 lines.append(
                     f"  [{status}] {d['item_id']}: {d.get('score', 0):.3f} — {d.get('details', '')}"
                 )
+
+        qspec = result.question_specific
+        if qspec.status != "not_generated":
+            lines.append("")
+            lines.append("--- Question-Specific Rubrics ---")
+            if qspec.status == "insufficient_context":
+                lines.append(
+                    "  [N/A] insufficient_context: "
+                    + "; ".join(qspec.missing_context)
+                )
+            else:
+                lines.append(
+                    f"  [{'✓' if qspec.passed else '✗'}] score: {qspec.score:.3f}"
+                )
+                for item in qspec.items:
+                    status = "✓" if item.get("passed") else "✗"
+                    lines.append(
+                        f"      [{status}] {item.get('axis', '')}: {item.get('criterion', '')}"
+                    )
 
         lines.append("")
         return "\n".join(lines)

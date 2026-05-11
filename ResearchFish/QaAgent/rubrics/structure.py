@@ -23,6 +23,9 @@ from ..schemas import (
 from .base import CoreRubric, RubricItem
 
 UNANCHORED_REFERENCE = re.compile(
+    r"(?:这里|此处|本文|本研究|这篇(?:论文|文章|工作)|该文|该论文|该工作)"
+    r"|(?:here|this\s+(?:paper|article|work))\b"
+    r"|"
     r"(?:该|本|此|上述|前述|以上|如前所述的?)"
     r"(?:研究体系|研究|模型|方法|方案|实验|结果|数据|分析|假设|机制|结论|发现|系统|框架|技术|手段|流程|策略)"
     r"|(?:the|this|that|these|those|said|aforementioned|above(?:-mentioned)?)\s+"
@@ -119,7 +122,7 @@ class StructureAlignmentRubric(CoreRubric):
             RubricItem("struct_03", "每条边的 relation_type 符合维度约束表"),
             RubricItem("struct_04", "子图无环（DAG 性质保持）"),
             RubricItem("struct_05", "不存在悬挂节点（度为0且非seed）"),
-            RubricItem("struct_06", "问题不含未锚定指代（该研究体系/该模型/上述方法等）"),
+            RubricItem("struct_06", "问题不含未锚定指代（这里/本文/这篇工作/该研究体系/上述方法等）"),
             RubricItem("struct_07", "问题不预设未给定事实（辅助检查）"),
             RubricItem("struct_08", "问题应自足，不依赖“上文/上述”等外部上下文"),
             RubricItem("struct_09", "问题不应有“命题作文”式引导表达（如 direct evidence / cited study / supports the claim that）"),

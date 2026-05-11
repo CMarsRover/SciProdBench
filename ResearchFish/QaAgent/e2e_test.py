@@ -27,11 +27,13 @@ from QaAgent.context import ContextManager
 from QaAgent.hooks import HookManager, MetricsHook
 from QaAgent.memory import Memory
 from QaAgent.phase_distribution import PhaseDistributionPlanner
+from QaAgent.tools.dimension_profiler import DimensionProfiler
 from QaAgent.planner import Planner
 from QaAgent.prompt import PromptBuilder
 from QaAgent.rubrics import RubricRegistry, MultiDimensionScorer
 from QaAgent.rubrics.scorer import SubgraphDynamicRubric
 from QaAgent.schemas import RubricDimension
+from QaAgent.skill_loader import DisclosureLevel, SkillRegistry
 from QaAgent.tools import (
     GraphReader,
     QuestionGenerator,
@@ -154,6 +156,52 @@ def main():
         print(f"    {ref_id}: {cp.title[:60]}...")
 
     # ==================================================================
+    # STEP 1.5: SkillRegistry — 加载并检测领域技能
+    # ==================================================================
+    banner("STEP 1.5: SkillRegistry — 加载并检测领域技能")
+
+    skill_dir = researchfish_root / "QaAgent" / "skills"
+    skill_registry = SkillRegistry()
+    loaded_count = skill_registry.load_directory(skill_dir)
+    log_tool_call("SkillRegistry.load_directory",
+                  {"skill_dir": str(skill_dir)},
+                  f"加载 {loaded_count} 个 skill 文件")
+
+    print(f"\n  已注册 Skills:")
+    for sname, skill in skill_registry.skills.items():
+        print(f"    [{sname}] {skill.description[:80]}")
+        print(f"      关键词 ({len(skill.domain_keywords)}): "
+              f"{', '.join(skill.domain_keywords[:8])}{'...' if len(skill.domain_keywords) > 8 else ''}")
+        print(f"      触发维度: {skill.trigger_dimensions or '(auto)'}")
+
+    node_texts = [n.text for n in graph.nodes.values()]
+    active_skills = skill_registry.match_skills(
+        node_texts=node_texts,
+        dimensions=graph.dimensions_present,
+        paper_id=graph.paper_id,
+    )
+    log_tool_call("SkillRegistry.match_skills",
+                  {"node_count": len(node_texts), "dims": sorted(graph.dimensions_present)},
+                  f"匹配到 {len(active_skills)} 个 skill")
+
+    _LEVEL_NAMES = {
+        DisclosureLevel.DORMANT: "DORMANT (休眠)",
+        DisclosureLevel.AWARENESS: "AWARENESS (感知)",
+        DisclosureLevel.ACTIVATION: "ACTIVATION (激活)",
+        DisclosureLevel.DEEP_GUIDE: "DEEP_GUIDE (深度指导)",
+    }
+
+    if active_skills:
+        print(f"\n  Skill 匹配结果（渐进式披露层级）:")
+        for skill, level in active_skills:
+            print(f"    [{skill.name}] → {_LEVEL_NAMES[level]}")
+            if level >= DisclosureLevel.ACTIVATION:
+                protocol_preview = skill.get_activation_prompt()[:200]
+                print(f"      协议预览: {protocol_preview}...")
+    else:
+        print(f"\n  未匹配到任何 skill（当前图谱领域不在已注册技能范围内）")
+
+    # ==================================================================
     # STEP 2: Hooks — 注册钩子
     # ==================================================================
     banner("STEP 2: HookManager — 注册钩子")
@@ -177,6 +225,17 @@ def main():
                 "on_question_rewritten", "on_iteration_start", "on_iteration_end"]:
         hooks.register(evt, trace_hook(evt))
     print("  已注册: MetricsHook + TraceHook (全部事件)")
+
+    # Skill 专用 trace（不在 HookManager 事件系统内，独立记录）
+    skill_trace: list[dict] = []
+    if active_skills:
+        skill_trace.append({
+            "event": "skill_detected",
+            "time": time.monotonic() - start_all,
+            "skills": [(s.name, int(lvl)) for s, lvl in active_skills],
+            "paper_id": graph.paper_id,
+        })
+    print(f"  Skill trace 初始化: {len(skill_trace)} 条记录")
 
     # ==================================================================
     # STEP 3: Memory — 初始化跨会话记忆
@@ -231,6 +290,58 @@ def main():
     print(f"\n  Prompt 上下文预览:")
     for line in phase_dist.to_prompt_context().split("\n"):
         print(f"    {line}")
+
+    # ==================================================================
+    # STEP 3.6: DimensionProfiler — 维度分布感知 (Tool)
+    # ==================================================================
+    banner("STEP 3.6: DimensionProfiler — 维度分布感知 (Tool)")
+
+    dim_profiler = DimensionProfiler()
+    dim_profile = dim_profiler.profile(graph)
+    profiling_text = dim_profile.to_prompt_text()
+
+    log_tool_call("profile_paper_dimensions",
+                  {"paper_id": graph.paper_id, "total_nodes": dim_profile.total_nodes},
+                  f"nodes={dim_profile.total_nodes}, edges={dim_profile.total_edges}, "
+                  f"connectivity={dim_profile.connectivity:.2f}")
+
+    print(f"\n  维度分布 (客观数据，供 LLM 自主推理论文类型):")
+    for dim in sorted(dim_profile.dim_ratios, key=lambda d: dim_profile.dim_ratios[d], reverse=True):
+        ratio = dim_profile.dim_ratios[dim]
+        cnt = dim_profile.dim_counts[dim]
+        bar = "█" * int(ratio * 40)
+        print(f"    {dim:15s} │ {bar:40s} │ {ratio:.1%} ({cnt})")
+
+    print(f"\n  连通性: {dim_profile.connectivity:.2f} (edges/nodes)")
+    print(f"  平均置信度: {dim_profile.avg_confidence:.3f}")
+
+    if dim_profile.missing_dims:
+        print(f"  缺失维度: {', '.join(dim_profile.missing_dims)}")
+
+    if dim_profile.edge_type_counts:
+        print(f"\n  边类型分布:")
+        for et in sorted(dim_profile.edge_type_ratios, key=lambda e: dim_profile.edge_type_ratios[e], reverse=True):
+            ratio = dim_profile.edge_type_ratios[et]
+            cnt = dim_profile.edge_type_counts[et]
+            print(f"    {et:20s}: {ratio:.1%} ({cnt})")
+
+    if dim_profile.dim_pair_counts:
+        print(f"\n  维度间连接模式 (Top 5):")
+        sorted_pairs = sorted(dim_profile.dim_pair_counts.items(), key=lambda x: x[1], reverse=True)
+        for pair, cnt in sorted_pairs[:5]:
+            print(f"    {pair}: {cnt}")
+
+    print(f"\n  注入 Prompt 的文本长度: {len(profiling_text)} 字符")
+    print(f"  (模型将基于此数据 + 科研阶段表自主判断论文类型)")
+
+    # 记录到 hook trace
+    hooks.emit("on_dimension_profiled", profile=dim_profile, paper_id=graph.paper_id)
+    call_trace.append({
+        "event": "on_dimension_profiled",
+        "time": time.monotonic() - start_all,
+        "top_dims": sorted(dim_profile.dim_ratios, key=lambda d: dim_profile.dim_ratios[d], reverse=True)[:3],
+        "connectivity": round(dim_profile.connectivity, 2),
+    })
 
     # ==================================================================
     # STEP 4: Planner — 规划执行步骤（含阶段感知）
@@ -338,16 +449,51 @@ def main():
     # ==================================================================
     # STEP 7: PromptBuilder — 构建提示模板
     # ==================================================================
-    banner("STEP 7: PromptBuilder — 构建提示")
+    banner("STEP 7: PromptBuilder — 构建提示（含 Skill 注入）")
 
     prompt_builder = PromptBuilder(ctx)
-    sys_prompt = prompt_builder.build_system_prompt(
-        tools_info=prompt_builder.get_tools_description()
+
+    # 构建含 skill + profiling 的 system prompt
+    sys_prompt_with_skill = prompt_builder.build_system_prompt(
+        tools_info=prompt_builder.get_tools_description(),
+        active_skills=active_skills or None,
+        profiling_text=profiling_text,
     )
-    print(f"  System prompt 长度: {len(sys_prompt)} 字符")
-    print(f"  前 200 字符:")
-    print(textwrap.indent(sys_prompt[:200], "    "))
+    # 构建不含 skill/profiling 的 baseline（用于对比）
+    sys_prompt_baseline = prompt_builder.build_system_prompt(
+        tools_info=prompt_builder.get_tools_description(),
+    )
+
+    print(f"  System prompt (含 skill): {len(sys_prompt_with_skill)} 字符")
+    print(f"  System prompt (baseline): {len(sys_prompt_baseline)} 字符")
+    delta_chars = len(sys_prompt_with_skill) - len(sys_prompt_baseline)
+    print(f"  Skill 注入增量: {delta_chars:+d} 字符")
+
+    if active_skills:
+        print(f"\n  Skill 注入段落预览:")
+        skill_marker = "## 领域专家技能"
+        if skill_marker in sys_prompt_with_skill:
+            idx = sys_prompt_with_skill.index(skill_marker)
+            skill_block = sys_prompt_with_skill[idx:idx+500]
+            for line in skill_block.split("\n")[:15]:
+                print(f"    {line}")
+            if len(skill_block) >= 500:
+                print(f"    ... (更多内容)")
+        skill_trace.append({
+            "event": "skill_injected_system_prompt",
+            "time": time.monotonic() - start_all,
+            "delta_chars": delta_chars,
+            "levels": [int(lvl) for _, lvl in active_skills],
+        })
+    else:
+        print(f"\n  无 skill 注入（与 baseline 一致）")
+
+    print(f"\n  前 200 字符:")
+    print(textwrap.indent(sys_prompt_with_skill[:200], "    "))
     print("    ...")
+
+    # 后续循环中使用带 skill 的 prompt
+    sys_prompt = sys_prompt_with_skill
 
     # ==================================================================
     # STEP 8-12: Agent Loop — 按 Planner 自动策略迭代
@@ -486,8 +632,8 @@ def main():
                 f"cite_edges={len(subgraph.graph.citation_edges)}",
                 priority=0.4)
 
-        # ── 8b. LLM 生成问题（通过 PromptBuilder 统一构建 prompt）──
-        print(f"\n  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建)")
+        # ── 8b. LLM 生成问题（通过 PromptBuilder 统一构建 prompt，含 Skill）──
+        print(f"\n  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill={'ON' if active_skills else 'OFF'})")
 
         gen_step = plan.steps[sample_steps.index(sample_step) * 5 + 1] if len(plan.steps) > 1 else None
         phase_hints = gen_step.params.get("phase_hints") if gen_step and gen_step.action == "generate" else None
@@ -495,15 +641,45 @@ def main():
         sys_prompt = prompt_builder.build_system_prompt(
             tools_info=prompt_builder.get_tools_description(),
             phase_distribution=plan.phase_distribution,
+            active_skills=active_skills or None,
+            profiling_text=profiling_text,
         )
         gen_prompt = prompt_builder.build_generation_prompt(
             subgraph, max_questions=5, phase_hints=phase_hints,
+            active_skills=active_skills or None,
         )
+
+        # 记录 skill 对 generation prompt 的影响
+        has_deep_guide = any(
+            lvl >= DisclosureLevel.DEEP_GUIDE for _, lvl in (active_skills or [])
+        )
+        if has_deep_guide:
+            print(f"    [Skill DEEP_GUIDE] 完整协议已嵌入 generation prompt")
+            skill_trace.append({
+                "event": "skill_deep_guide_injected",
+                "time": time.monotonic() - start_all,
+                "iteration": iteration,
+                "strategy": strategy,
+            })
         questions = question_gen.generate_with_llm(
             subgraph, graph, max_questions=5,
             system_prompt=sys_prompt,
             user_prompt=gen_prompt,
         )
+
+        # 补充 metadata: dim_profile + phase fallback
+        fallback_phase = ""
+        if phase_hints:
+            best_hint = max(phase_hints, key=lambda h: h.get("weight", 0))
+            fallback_phase = best_hint.get("phase", best_hint.get("label", ""))
+        top_dims = sorted(dim_profile.dim_ratios.items(), key=lambda x: x[1], reverse=True)[:3]
+        top_dims_str = ", ".join(f"{d}({r:.0%})" for d, r in top_dims)
+        for q in questions:
+            if "research_phase" not in q.metadata and fallback_phase:
+                q.metadata["research_phase"] = fallback_phase
+            q.metadata["dominant_dims"] = top_dims_str
+            q.metadata["sampling_strategy"] = strategy
+
         log_tool_call("QuestionGenerator.generate_with_llm",
                       {"max_questions": 5, "model": generator_cfg.model_name,
                        "prompt_source": "PromptBuilder"},
@@ -513,6 +689,7 @@ def main():
         for q in questions:
             print(f"    [{q.question_id}] dims={q.target_dimensions}")
             print(f"      template: {q.metadata.get('template_type', '?')}")
+            print(f"      research_phase: {q.metadata.get('research_phase', '(未标注)')}")
             print(f"      text: {q.text[:120]}")
 
         print(f"\n  [PromptBuilder] System prompt 长度: {len(sys_prompt)} 字符")
@@ -579,7 +756,11 @@ def main():
 
             print(f"\n    [{q.question_id}] 未通过 (score={rr.overall_score:.4f}), 开始 LLM 迭代改写...")
 
-            failed_dims = [(dim, s) for dim, s in rr.scores.items() if not s.passed]
+            warning_dims = set(getattr(rr, "warning_dimensions", []))
+            failed_dims = [
+                (dim, s) for dim, s in rr.scores.items()
+                if not s.passed and dim.value not in warning_dims
+            ]
             print(f"      失败维度: {[d.value for d,_ in failed_dims]}")
 
             current_q = q
@@ -589,8 +770,12 @@ def main():
 
                 old_text = current_q.text
                 new_q = rewriter.rewrite_with_feedback(current_q, current_rr)
+                current_warning_dims = set(getattr(current_rr, "warning_dimensions", []))
                 log_tool_call("Rewriter.rewrite_with_feedback",
-                              {"failed_dims": [d.value for d,_ in [(dim,s) for dim,s in current_rr.scores.items() if not s.passed]],
+                              {"failed_dims": [
+                                  d.value for d, s in current_rr.scores.items()
+                                  if not s.passed and d.value not in current_warning_dims
+                              ],
                                "model": rewriter_cfg.model_name},
                               f"rewrite_count={new_q.metadata.get('rewrite_count',0)}")
 
@@ -623,7 +808,11 @@ def main():
                             print(f"        {dim.value:30s}: {old_s.score:.4f} → {new_s.score:.4f} {arrow}")
 
                 # P1: 保存改写模式到 Memory
-                rw_failed = [d.value for d, s in current_rr.scores.items() if not s.passed]
+                rw_warning_dims = set(getattr(current_rr, "warning_dimensions", []))
+                rw_failed = [
+                    d.value for d, s in current_rr.scores.items()
+                    if not s.passed and d.value not in rw_warning_dims
+                ]
                 memory.save_rewrite_pattern(
                     paper_id=graph.paper_id,
                     question_id=q.question_id,
@@ -657,10 +846,11 @@ def main():
         _dim_total_c: Ctr = Ctr()
         _dim_score_s: dict[str, float] = ddict(float)
         for _, rr in rubric_results:
+            warning_dims = set(getattr(rr, "warning_dimensions", []))
             for dim, s in rr.scores.items():
                 _dim_total_c[dim.value] += 1
                 _dim_score_s[dim.value] += s.score
-                if not s.passed:
+                if not s.passed and dim.value not in warning_dims:
                     _dim_fail_c[dim.value] += 1
         _dim_scores_agg = {
             dv: {
@@ -855,6 +1045,35 @@ def main():
         print(f"    [{t:6.3f}s] {evt:30s} | {params_str[:60]}")
 
     # ==================================================================
+    # STEP 15.5: Skill Trace — 技能事件轨迹
+    # ==================================================================
+    banner("STEP 15.5: Skill Trace — 技能检测与注入轨迹")
+
+    print(f"  总 skill 事件数: {len(skill_trace)}")
+    for entry in skill_trace:
+        t = entry.get("time", 0)
+        evt = entry.get("event", "?")
+        detail_parts = []
+        for k, v in entry.items():
+            if k in ("time", "event"):
+                continue
+            detail_parts.append(f"{k}={v}")
+        detail = ", ".join(detail_parts)
+        print(f"    [{t:6.3f}s] {evt:35s} | {detail[:80]}")
+
+    if active_skills:
+        print(f"\n  Skill 披露层级汇总:")
+        for skill, level in active_skills:
+            print(f"    {skill.name:20s} → {_LEVEL_NAMES[level]}")
+            print(f"      awareness摘要: {skill.get_awareness_summary()[:100]}")
+            if level >= DisclosureLevel.ACTIVATION:
+                print(f"      activation协议: {skill.get_activation_prompt()[:120]}...")
+            if level >= DisclosureLevel.DEEP_GUIDE:
+                print(f"      deep_guide全文: {len(skill.get_full_prompt())} 字符")
+    else:
+        print(f"\n  本次运行未激活任何 skill")
+
+    # ==================================================================
     # STEP 16: Metrics — 汇总
     # ==================================================================
     banner("STEP 16: MetricsHook — 最终汇总")
@@ -873,6 +1092,16 @@ def main():
     elapsed = time.monotonic() - start_all
     print(f"  论文: {graph.paper_id}")
     print(f"  总耗时: {elapsed:.2f}s")
+
+    # Skill 状态
+    if active_skills:
+        skill_summary = ", ".join(
+            f"{s.name}({_LEVEL_NAMES[lvl].split('(')[0].strip()})"
+            for s, lvl in active_skills
+        )
+        print(f"  激活 Skills: {skill_summary}")
+    else:
+        print(f"  激活 Skills: 无")
     print(f"  迭代汇总:")
     for ir in all_iteration_results:
         print(f"    Iter {ir['iteration']} [{ir['strategy']:20s}]: "
@@ -902,12 +1131,15 @@ def main():
                 "overall_score": round(rr.overall_score, 4),
                 "target_dimensions": q.target_dimensions,
                 "expected_answer_elements": q.expected_answer_elements,
+                "hard_dimensions": rr.hard_dimensions,
+                "warning_dimensions": rr.warning_dimensions,
                 "iteration": ir["iteration"],
                 "sampling_strategy": ir["strategy"],
                 "scores": {
                     dim.value: {
                         "score": round(s.score, 4),
                         "passed": s.passed,
+                        "applicable": s.applicable,
                         "details": s.details,
                     }
                     for dim, s in rr.scores.items()
@@ -968,12 +1200,44 @@ def main():
     run_ts_compact = run_at.strftime("%Y%m%d_%H%M%S")
     run_ts_iso = run_at.isoformat(timespec="seconds")
 
+    # ── research_phase 分布分析 ──
+    phase_distribution_analysis: dict[str, int] = {}
+    phase_missing_count = 0
+    for rec in passed_records:
+        phase = rec.get("metadata", {}).get("research_phase", "")
+        if phase:
+            phase_distribution_analysis[phase] = phase_distribution_analysis.get(phase, 0) + 1
+        else:
+            phase_missing_count += 1
+
+    if phase_distribution_analysis:
+        print(f"\n  research_phase 分布:")
+        for ph, cnt in sorted(phase_distribution_analysis.items(), key=lambda x: x[1], reverse=True):
+            print(f"    {ph:25s}: {cnt}")
+        if phase_missing_count:
+            print(f"    (未标注): {phase_missing_count}")
+    else:
+        print(f"\n  ⚠ 元数据中未记录 research_phase (全部 {len(passed_records)} 条)")
+
     output_json = {
         "run_timestamp": run_ts_iso,
         "paper_id": graph.paper_id,
         "elapsed_seconds": round(elapsed, 2),
         "total_generated": total_gen,
         "total_passed": total_passed,
+        "dimension_profile": dim_profile.to_dict(),
+        "research_phase_distribution": phase_distribution_analysis,
+        "research_phase_missing_count": phase_missing_count,
+        "active_skills": [
+            {
+                "name": s.name,
+                "disclosure_level": int(lvl),
+                "disclosure_label": _LEVEL_NAMES[lvl],
+                "domain_keywords_matched": len(s.domain_keywords),
+            }
+            for s, lvl in (active_skills or [])
+        ],
+        "skill_trace": skill_trace,
         "iterations_summary": all_iteration_results,
         "passed_questions": passed_records,
     }

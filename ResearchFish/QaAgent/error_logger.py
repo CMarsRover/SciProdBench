@@ -53,10 +53,11 @@ def _safe(name: str) -> str:
 
 
 def _failed_slugs(rubric_result: RubricResult) -> list[str]:
+    warning_dims = set(getattr(rubric_result, "warning_dimensions", []))
     return [
         _DIM_SLUG.get(dim.value, dim.value[:8])
         for dim, score in rubric_result.scores.items()
-        if not score.passed
+        if not score.passed and dim.value not in warning_dims
     ]
 
 
@@ -122,8 +123,15 @@ class ErrorLogManager:
             "## Failed Dimensions",
         ]
 
+        warning_dims = set(getattr(rubric_result, "warning_dimensions", []))
         for dim, score in rubric_result.scores.items():
-            icon = "✅" if score.passed else "❌"
+            is_warning = dim.value in warning_dims
+            if not getattr(score, "applicable", True):
+                icon = "N/A"
+            elif is_warning and not score.passed:
+                icon = "⚠️"
+            else:
+                icon = "✅" if score.passed else "❌"
             lines += [
                 "",
                 f"### {dim.value}  score={score.score:.3f}  {icon}",
