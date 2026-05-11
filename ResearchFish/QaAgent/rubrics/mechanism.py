@@ -22,7 +22,12 @@ from ..schemas import (
     RubricDimension,
     SubgraphSlice,
 )
-from .base import CoreRubric, LLMJudgeMixin, RubricItem
+from .base import (
+    CRITERION_JUDGE_SYSTEM_PROMPT,
+    CoreRubric,
+    LLMJudgeMixin,
+    RubricItem,
+)
 
 CAUSAL_MARKERS = re.compile(
     r"(mediated\s+by|leads\s+to|via|causes|results\s+in|"
@@ -41,6 +46,17 @@ MECH_QUESTION_PATTERN = re.compile(
     r"|通过.{0,10}(?:途径|机制|过程|步骤|信号通路)"
     r"|为(?:何|什么).{0,20}(?:导致|引起|造成|使得|上调|下调|增强|抑制|激活|磷酸化)"
     r"|什么.{0,6}(?:机制|过程|途径|信号通路|步骤)(?:[导致引起造成使得促进抑制调控]|[？?]|$)",
+    re.IGNORECASE,
+)
+
+TEXT_SPECIFIC_TERM_PATTERN = re.compile(
+    r"\b[A-Z][A-Za-z0-9-]{2,}\b"
+    r"|\b[A-Za-z]+[-/][A-Za-z0-9-]+\b"
+    r"|\b(?:pK_a|pKa|kcat|K_M|Ea|B-factor|NMR|RMSD|Arrhenius|Glu\d+|Lys\d+|"
+    r"KE\d+|PDB|EVB|QM/MM)\b"
+    r"|(?:活化能|前因子|焓垒|熵|静态互补|动力学耦合|振动辅助|"
+    r"盐桥|构象约束|构象异质性|局部介电环境|重组能|过渡态|"
+    r"催化碱|活性位点|定向演化|荧光光谱|晶体结构)",
     re.IGNORECASE,
 )
 
@@ -96,6 +112,7 @@ class MechanismAlignmentRubric(LLMJudgeMixin, CoreRubric):
             RubricItem("mech_03", "explains 边提供了因果解释而非关联描述"),
             RubricItem("mech_04", "mechanism 包含实体+活动+状态变化三要素"),
             RubricItem("mech_05", "问题追问了因果机制（LLM/规则语义判断）"),
+            RubricItem("mech_06", "机制对比使用文本研究中的具体专业术语与可观测量"),
         ]
 
     def evaluate(
@@ -117,7 +134,8 @@ class MechanismAlignmentRubric(LLMJudgeMixin, CoreRubric):
 
         if not mech_nodes:
             return self._make_score(
-                1.0, "子图中无 mechanism 节点，跳过机制对齐检查", []
+                1.0, "子图中无 mechanism 节点，机制对齐不适用", [],
+                applicable=False,
             )
 
         # 01: 因果链条标志词
@@ -173,22 +191,46 @@ class MechanismAlignmentRubric(LLMJudgeMixin, CoreRubric):
             "detail": f"{triad_count}/{len(mech_nodes)} mechanism 含三要素",
         })
 
-        # 05: 问题是否追问了因果机制（规则关键词判断）
-        llm_r = self._keyword_fallback(question)
+        # 05: 问题是否追问了因果机制
+        if self.use_llm:
+            llm_r = self._llm_judge(question, subgraph)
+        else:
+            llm_r = self._keyword_fallback(question)
         r5 = llm_r.get("mech_05", {"passed": False, "reason": "未知"})
         mech_q_score = 1.0 if r5["passed"] else 0.0
         items.append({
             "item": "mech_05",
             "passed": r5["passed"],
             "detail": r5["reason"],
+            "confidence": r5.get("confidence"),
+            "evidence_quotes": r5.get("evidence_quotes", []),
+            "missing_elements": r5.get("missing_elements", []),
         })
 
-        # mech_05（语义对齐）权重 0.30，其余规则层合计 0.70
-        weights = [0.18, 0.21, 0.18, 0.13, 0.30]
-        ratios  = [causal_ratio, non_para_ratio, explain_ratio, triad_ratio, mech_q_score]
+        r6 = llm_r.get("mech_06", self._specific_term_fallback(question).get("mech_06"))
+        specific_term_score = 1.0 if r6["passed"] else 0.0
+        items.append({
+            "item": "mech_06",
+            "passed": r6["passed"],
+            "detail": r6["reason"],
+            "confidence": r6.get("confidence"),
+            "evidence_quotes": r6.get("evidence_quotes", []),
+            "missing_elements": r6.get("missing_elements", []),
+        })
+
+        # 语义层包含机制追问与“文本专业术语”约束，避免泛化机制问法。
+        weights = [0.16, 0.19, 0.16, 0.12, 0.22, 0.15]
+        ratios  = [
+            causal_ratio,
+            non_para_ratio,
+            explain_ratio,
+            triad_ratio,
+            mech_q_score,
+            specific_term_score,
+        ]
         score = sum(w * r for w, r in zip(weights, ratios))
 
-        mode = "关键词"
+        mode = "LLM" if self.use_llm else "关键词"
         return self._make_score(
             score,
             f"机制对齐评估 ({mode}): {sum(1 for i in items if i['passed'])}/{len(items)} 通过",
@@ -202,14 +244,44 @@ class MechanismAlignmentRubric(LLMJudgeMixin, CoreRubric):
     ) -> dict[str, dict[str, Any]]:
         """用 LLM 判断问题是否追问了因果机制。"""
         ctx = self._build_subgraph_context(subgraph)
-        user_prompt = MECH_JUDGE_USER_TEMPLATE.format(
+        user_prompt = self._build_criterion_judge_user_prompt(
             question_text=question.text,
             subgraph_context=ctx,
+            criteria=[
+                {
+                    "criterion_id": "mech_05",
+                    "title": "Causal Mechanism Question",
+                    "category": "Explicit Criteria",
+                    "weight": 0.22,
+                    "criterion": (
+                        "The question asks how, why, through what process/pathway/"
+                        "mechanism, or by what causal steps one entity/activity "
+                        "leads to another outcome, rather than merely asking for "
+                        "a surface fact such as what, whether, when, or where."
+                    ),
+                },
+                {
+                    "criterion_id": "mech_06",
+                    "title": "Text-Specific Mechanistic Terminology",
+                    "category": "Instruction Following",
+                    "weight": 0.15,
+                    "criterion": (
+                        "The question states mechanistic alternatives using "
+                        "specific professional terms, observables, or named "
+                        "objects that appear in the source text/subgraph. It "
+                        "must not rely on vague placeholders such as this "
+                        "mechanism, this study, here, the system, or generic "
+                        "labels that are not text-specific. For mechanistic "
+                        "contrast questions, the competing mechanisms and their "
+                        "observable predictions should be named explicitly."
+                    ),
+                },
+            ],
         )
         return self._call_llm_judge(
-            MECH_JUDGE_SYSTEM_PROMPT,
+            CRITERION_JUDGE_SYSTEM_PROMPT,
             user_prompt,
-            ["mech_05"],
+            ["mech_05", "mech_06"],
         )
 
     @staticmethod
@@ -222,6 +294,22 @@ class MechanismAlignmentRubric(LLMJudgeMixin, CoreRubric):
                 "reason": (
                     "问题含因果机制追问标记" if has_mech_q
                     else "未检测到因果机制追问标记（关键词回退）"
+                ),
+            }
+        }
+
+    @staticmethod
+    def _specific_term_fallback(question: GeneratedQuestion) -> dict[str, dict[str, Any]]:
+        """关键词回退：问题需包含文本研究中的具体专业术语或可观测量。"""
+        hits = TEXT_SPECIFIC_TERM_PATTERN.findall(question.text)
+        passed = len(hits) >= 2
+        return {
+            "mech_06": {
+                "passed": passed,
+                "reason": (
+                    f"检测到文本专业术语/可观测量: {hits[:5]}"
+                    if passed
+                    else "缺少足够的文本专业术语或可观测量（关键词回退）"
                 ),
             }
         }

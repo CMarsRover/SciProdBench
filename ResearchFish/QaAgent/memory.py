@@ -156,6 +156,7 @@ class Memory:
         dim_deltas: dict[str, dict[str, float]],
         text_before: str = "",
         text_after: str = "",
+        question_specific_failures: list[dict[str, Any]] | None = None,
     ) -> None:
         """记录一次改写的完整模式：哪些维度失败 + 什么手法 → 各维度提升。
 
@@ -173,6 +174,7 @@ class Memory:
                 "score_after": round(score_after, 4),
                 "delta": round(delta, 4),
                 "dim_deltas": dim_deltas,
+                "question_specific_failures": question_specific_failures or [],
                 "text_before": text_before[:300],
                 "text_after": text_after[:300],
                 "effective": delta > 0.01,

@@ -207,6 +207,8 @@ REWRITE_WITH_FEEDBACK_PROMPT = f"""\
 - 涉及 comparison:明确比较对象与比较维度(证据强度 / 机制覆盖 / 边界约束)
 - 涉及 vagueness:替换泛化表述为具体的、可检验的提法
 - 涉及 unfounded assumption:把预设转为开放性追问
+- 涉及 question_specific:只使用原问题或 feedback 中已经出现的机制术语、实验观测量、
+  混淆变量/控制实验要求；若 feedback 标记 insufficient_context,不要补写缺失事实
 
 {ANALYTICAL_DEPTH_REQUIREMENT}
 
@@ -392,12 +394,34 @@ class Rewriter:
                           通过 grep errorlogs 目录自动检索得到，注入 prompt 供模型参考。
         """
         feedback_parts = []
+        warning_dims = set(getattr(rubric_result, "warning_dimensions", []))
         for dim, score in rubric_result.scores.items():
+            if dim.value in warning_dims:
+                continue
             if not score.passed:
                 feedback_parts.append(f"- {dim.value}: {score.details}")
                 for sub in score.sub_items:
                     if not sub.get("passed"):
                         feedback_parts.append(f"  - {sub.get('item', '')}: {sub.get('detail', '')}")
+
+        qspec = getattr(rubric_result, "question_specific", None)
+        if qspec and getattr(qspec, "status", "") == "evaluated":
+            for item in getattr(qspec, "items", []):
+                if not item.get("passed"):
+                    feedback_parts.append(
+                        "- question_specific/"
+                        f"{item.get('axis', '')}: {item.get('criterion', '')}"
+                    )
+                    missing = item.get("missing_elements") or []
+                    if missing:
+                        feedback_parts.append(f"  - missing: {', '.join(missing)}")
+                    anchors = (item.get("required_terms") or []) + (
+                        item.get("required_observables") or []
+                    )
+                    if anchors:
+                        feedback_parts.append(
+                            "  - 可使用的文本内锚点: " + ", ".join(anchors)
+                        )
 
         if not feedback_parts:
             return self.rewrite(question)

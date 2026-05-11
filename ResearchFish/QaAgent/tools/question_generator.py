@@ -223,7 +223,11 @@ class QuestionGenerator:
         subgraph: SubgraphSlice,
         max_questions: int,
     ) -> list[GeneratedQuestion]:
-        """解析 LLM 返回的 JSON，容错处理。"""
+        """解析 LLM 返回的 JSON，容错处理。
+
+        从 LLM 输出中提取: question, target_dimensions, research_phase,
+        requires_computation, data_source 等字段，全部写入 metadata。
+        """
         json_match = re.search(r"\[.*\]", raw, re.DOTALL)
         if not json_match:
             return []
@@ -238,6 +242,9 @@ class QuestionGenerator:
                 text = item.strip()
                 dims: list[str] = []
                 source_nodes: list[str] = []
+                research_phase: str = ""
+                requires_computation: bool = False
+                data_source: str = ""
             elif isinstance(item, dict) and "question" in item:
                 text = item["question"].strip()
                 dims = (item.get("target_dimensions")
@@ -249,11 +256,24 @@ class QuestionGenerator:
                                 or item.get("grounding")
                                 or item.get("nodes")
                                 or [])
+                research_phase = (item.get("research_phase")
+                                  or item.get("phase")
+                                  or "")
+                requires_computation = bool(item.get("requires_computation", False))
+                data_source = item.get("data_source", "")
             else:
                 continue
 
             if not text or len(text) < 10:
                 continue
+
+            metadata: dict[str, Any] = {"template_type": "llm_generated"}
+            if research_phase:
+                metadata["research_phase"] = research_phase
+            if requires_computation:
+                metadata["requires_computation"] = True
+            if data_source:
+                metadata["data_source"] = data_source
 
             results.append(GeneratedQuestion(
                 question_id=f"q_{uuid.uuid4().hex[:8]}",
@@ -261,7 +281,7 @@ class QuestionGenerator:
                 source_subgraph=subgraph,
                 target_dimensions=dims,
                 expected_answer_elements=source_nodes,
-                metadata={"template_type": "llm_generated"},
+                metadata=metadata,
             ))
         return results
 

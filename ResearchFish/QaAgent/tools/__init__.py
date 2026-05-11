@@ -11,6 +11,7 @@ tools – Agent 工具集
   - rewriter                  : LLM 改写使问题流畅自然
   - fs_tools                  : 文件系统终端工具（list_dir / read_file / grep / find）
   - quantitative_data_tools   : 定量数据分析工具（PDB / UniProt / GEO 等公共数据库）
+  - dimension_profiler        : 维度分布感知工具（客观数据，供 LLM 自主推理论文类型）
 """
 
 from .graph_reader import GraphReader
@@ -19,6 +20,7 @@ from .question_generator import QuestionGenerator
 from .rule_filter import RuleFilter
 from .rewriter import Rewriter
 from .fs_tools import FileSystemTool, FsResult
+from .dimension_profiler import DimensionProfiler, DimensionProfile
 from .quantitative_data_tools import (
     QuantitativeDataTool,
     QuantitativeFeature,
@@ -36,6 +38,9 @@ __all__ = [
     "Rewriter",
     "FileSystemTool",
     "FsResult",
+    # 维度分布感知
+    "DimensionProfiler",
+    "DimensionProfile",
     # 定量数据分析
     "QuantitativeDataTool",
     "QuantitativeFeature",

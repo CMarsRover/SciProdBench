@@ -22,7 +22,12 @@ from ..schemas import (
     RubricDimension,
     SubgraphSlice,
 )
-from .base import CoreRubric, LLMJudgeMixin, RubricItem
+from .base import (
+    CRITERION_JUDGE_SYSTEM_PROMPT,
+    CoreRubric,
+    LLMJudgeMixin,
+    RubricItem,
+)
 
 BOUNDARY_MARKERS = re.compile(
     r"(limitation|cannot|fails?\s+when|may\s+not\s+generaliz|"
@@ -116,7 +121,8 @@ class BoundaryAlignmentRubric(LLMJudgeMixin, CoreRubric):
 
         if not boundary_nodes:
             return self._make_score(
-                1.0, "子图中无 boundary 节点，跳过边界对齐检查", []
+                1.0, "子图中无 boundary 节点，边界对齐不适用", [],
+                applicable=False,
             )
 
         # 01: 含局限性描述（图质量）
@@ -145,21 +151,27 @@ class BoundaryAlignmentRubric(LLMJudgeMixin, CoreRubric):
             "detail": f"{len(connected_boundaries)}/{len(boundary_nodes)} boundary 有合法连边",
         })
 
-        # 03: 问题是否涉及研究局限或适用范围约束（规则关键词判断）
-        llm_r = self._keyword_fallback(question)
+        # 03: 问题是否涉及研究局限或适用范围约束
+        if self.use_llm:
+            llm_r = self._llm_judge(question, subgraph)
+        else:
+            llm_r = self._keyword_fallback(question)
         r3 = llm_r.get("bound_03", {"passed": False, "reason": "未知"})
         bound_q_score = 1.0 if r3["passed"] else 0.0
         items.append({
             "item": "bound_03",
             "passed": r3["passed"],
             "detail": r3["reason"],
+            "confidence": r3.get("confidence"),
+            "evidence_quotes": r3.get("evidence_quotes", []),
+            "missing_elements": r3.get("missing_elements", []),
         })
 
         weights = [0.35, 0.35, 0.30]
         ratios  = [lang_ratio, connect_ratio, bound_q_score]
         score = sum(w * r for w, r in zip(weights, ratios))
 
-        mode = "关键词"
+        mode = "LLM" if self.use_llm else "关键词"
         return self._make_score(
             score,
             f"边界对齐评估 ({mode}): {sum(1 for i in items if i['passed'])}/{len(items)} 通过",
@@ -173,12 +185,25 @@ class BoundaryAlignmentRubric(LLMJudgeMixin, CoreRubric):
     ) -> dict[str, dict[str, Any]]:
         """用 LLM 判断问题是否涉及研究局限性。"""
         ctx = self._build_subgraph_context(subgraph)
-        user_prompt = BOUND_JUDGE_USER_TEMPLATE.format(
+        user_prompt = self._build_criterion_judge_user_prompt(
             question_text=question.text,
             subgraph_context=ctx,
+            criteria=[{
+                "criterion_id": "bound_03",
+                "title": "Boundary or Limitation Question",
+                "category": "Explicit Criteria",
+                "weight": 0.30,
+                "criterion": (
+                    "The question asks about limitations, applicability "
+                    "conditions, failure cases, scope of generalization, "
+                    "constraints, or conditions under which the conclusion "
+                    "would not hold, rather than only asking about a positive "
+                    "result, mechanism, or conclusion."
+                ),
+            }],
         )
         return self._call_llm_judge(
-            BOUND_JUDGE_SYSTEM_PROMPT,
+            CRITERION_JUDGE_SYSTEM_PROMPT,
             user_prompt,
             ["bound_03"],
         )

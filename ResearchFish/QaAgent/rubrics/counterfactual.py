@@ -25,7 +25,7 @@ from ..schemas import (
     RubricDimension,
     SubgraphSlice,
 )
-from .base import CoreRubric, RubricItem
+from .base import CRITERION_JUDGE_SYSTEM_PROMPT, CoreRubric, LLMJudgeMixin, RubricItem
 
 CF_JUDGE_SYSTEM_PROMPT = """\
 你是科学问题质量评审专家，专门评估问题的"反事实推理能力"。
@@ -131,7 +131,8 @@ class CounterfactualRubric(CoreRubric):
 
         if len(sub.nodes) < 2:
             return self._make_score(
-                1.0, "子图节点数不足，跳过反事实检查", []
+                1.0, "子图节点数不足，反事实检查不适用", [],
+                applicable=False,
             )
 
         # ── 拓扑层 ─────────────────────────────────────────
@@ -203,6 +204,9 @@ class CounterfactualRubric(CoreRubric):
                 "item": key,
                 "passed": r["passed"],
                 "detail": r["reason"],
+                "confidence": r.get("confidence"),
+                "evidence_quotes": r.get("evidence_quotes", []),
+                "missing_elements": r.get("missing_elements", []),
             })
 
         # ── 加权得分 ───────────────────────────────────────
@@ -244,9 +248,44 @@ class CounterfactualRubric(CoreRubric):
             "边:\n" + "\n".join(edges_brief)
         )
 
-        user_prompt = CF_JUDGE_USER_TEMPLATE.format(
+        user_prompt = LLMJudgeMixin._build_criterion_judge_user_prompt(
             question_text=question.text,
             subgraph_context=ctx,
+            criteria=[
+                {
+                    "criterion_id": "cf_03",
+                    "title": "Counterfactual Framing",
+                    "category": "Explicit Criteria",
+                    "weight": 0.70,
+                    "criterion": (
+                        "The question requires considering how the conclusion "
+                        "would change if a key premise, evidence item, mechanism, "
+                        "or condition were absent, altered, or invalid."
+                    ),
+                },
+                {
+                    "criterion_id": "cf_04",
+                    "title": "Non-trivial Reasoning",
+                    "category": "Implicit Criteria",
+                    "weight": 0.70,
+                    "criterion": (
+                        "Answering the question requires multi-step reasoning "
+                        "across more than one node or edge, not merely extracting "
+                        "one fact from a single node."
+                    ),
+                },
+                {
+                    "criterion_id": "cf_05",
+                    "title": "Alternative Explanations",
+                    "category": "Implicit Criteria",
+                    "weight": 0.70,
+                    "criterion": (
+                        "The question encourages considering alternative "
+                        "explanations, competing hypotheses, confounders, or "
+                        "ways to rule out a non-target explanation."
+                    ),
+                },
+            ],
         )
 
         try:
@@ -255,7 +294,7 @@ class CounterfactualRubric(CoreRubric):
                 temperature=0.0,
                 max_tokens=1024,
                 messages=[
-                    {"role": "system", "content": CF_JUDGE_SYSTEM_PROMPT},
+                    {"role": "system", "content": CRITERION_JUDGE_SYSTEM_PROMPT},
                     {"role": "user", "content": user_prompt},
                 ],
             )
@@ -289,9 +328,25 @@ class CounterfactualRubric(CoreRubric):
         result = {}
         for key in ("cf_03", "cf_04", "cf_05"):
             item = data.get(key, {})
+            verdict = str(item.get("verdict", "")).lower()
+            raw_score = item.get("score")
+            try:
+                numeric_score = float(raw_score)
+            except (TypeError, ValueError):
+                numeric_score = 1.0 if item.get("passed", False) else 0.0
+            passed = (
+                bool(item.get("passed", False))
+                or verdict == "satisfied"
+                or numeric_score >= 0.5
+            )
+            reasoning = item.get("reasoning", item.get("reason", "无理由"))
             result[key] = {
-                "passed": bool(item.get("passed", False)),
-                "reason": str(item.get("reason", "无理由")),
+                "passed": passed,
+                "reason": str(reasoning),
+                "score": max(0.0, min(1.0, numeric_score)),
+                "confidence": item.get("confidence"),
+                "evidence_quotes": item.get("evidence_quotes", []),
+                "missing_elements": item.get("missing_elements", []),
             }
         return result
 

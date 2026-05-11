@@ -24,6 +24,18 @@ from ..schemas import (
 )
 
 
+CRITERION_JUDGE_SYSTEM_PROMPT = """\
+You are an expert evaluator tasked with assessing whether a scientific question
+satisfies specific rubric criteria.
+
+Evaluation Framework:
+- Not Satisfied (Score: 0.0): The question fails to meet the criterion.
+- Satisfied (Score: 1.0): The question fully meets the criterion.
+
+Use only the provided question and subgraph context. Do not infer hidden context.
+Return strict JSON only."""
+
+
 # ── LLM 混入基础设施 ──────────────────────────────────────────
 
 class LLMJudgeMixin:
@@ -71,6 +83,54 @@ class LLMJudgeMixin:
             "边:\n" + "\n".join(edges_brief)
         )
 
+    @staticmethod
+    def _build_criterion_judge_user_prompt(
+        *,
+        question_text: str,
+        subgraph_context: str,
+        criteria: list[dict[str, Any]],
+    ) -> str:
+        """构建统一 rubric criterion judge prompt。"""
+        criteria_blocks = []
+        for criterion in criteria:
+            criteria_blocks.append(
+                "### {criterion_id}\n"
+                "**Title**: {title}\n"
+                "**Category**: {category}\n"
+                "**Weight**: {weight}\n"
+                "**Criterion**: {criterion}\n".format(
+                    criterion_id=criterion["criterion_id"],
+                    title=criterion.get("title", criterion["criterion_id"]),
+                    category=criterion.get("category", "Explicit Criteria"),
+                    weight=criterion.get("weight", 1.0),
+                    criterion=criterion["criterion"],
+                )
+            )
+        response_shape = {
+            criterion["criterion_id"]: {
+                "verdict": "[Not Satisfied/Satisfied]",
+                "score": "[0.0/1.0]",
+                "confidence": "[0.0-1.0]",
+                "reasoning": "...",
+                "evidence_quotes": ["..."],
+                "missing_elements": ["..."],
+            }
+            for criterion in criteria
+        }
+        return (
+            "## Document Content\n"
+            f"{question_text}\n\n"
+            "## Source Subgraph Context\n"
+            f"{subgraph_context}\n\n"
+            "## Rubric Criteria to Evaluate\n"
+            + "\n".join(criteria_blocks)
+            + "\n## Required Response Format\n"
+            "Return one JSON object keyed by criterion_id exactly in this shape:\n"
+            "```json\n"
+            f"{json.dumps(response_shape, ensure_ascii=False, indent=2)}\n"
+            "```"
+        )
+
     def _call_llm_judge(
         self,
         system_prompt: str,
@@ -108,10 +168,31 @@ class LLMJudgeMixin:
             return {k: {"passed": False, "reason": "JSON解析失败"} for k in keys}
         result: dict[str, dict[str, Any]] = {}
         for k in keys:
-            item = data.get(k, {})
+            if k in data and isinstance(data.get(k), dict):
+                item = data.get(k, {})
+            elif len(keys) == 1:
+                item = data
+            else:
+                item = {}
+            verdict = str(item.get("verdict", "")).lower()
+            raw_score = item.get("score")
+            try:
+                numeric_score = float(raw_score)
+            except (TypeError, ValueError):
+                numeric_score = 1.0 if item.get("passed", False) else 0.0
+            passed = (
+                bool(item.get("passed", False))
+                or verdict == "satisfied"
+                or numeric_score >= 0.5
+            )
+            reasoning = item.get("reasoning", item.get("reason", "无理由"))
             result[k] = {
-                "passed": bool(item.get("passed", False)),
-                "reason": str(item.get("reason", "无理由")),
+                "passed": passed,
+                "reason": str(reasoning),
+                "score": max(0.0, min(1.0, numeric_score)),
+                "confidence": item.get("confidence"),
+                "evidence_quotes": item.get("evidence_quotes", []),
+                "missing_elements": item.get("missing_elements", []),
             }
         return result
 
@@ -158,6 +239,7 @@ class CoreRubric(ABC):
         score: float,
         details: str,
         sub_items: list[dict[str, Any]] | None = None,
+        applicable: bool = True,
     ) -> DimensionScore:
         return DimensionScore(
             dimension=self.dimension,
@@ -165,6 +247,7 @@ class CoreRubric(ABC):
             passed=score >= self.pass_threshold,
             details=details,
             sub_items=sub_items or [],
+            applicable=applicable,
         )
 
 

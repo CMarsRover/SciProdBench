@@ -36,7 +36,9 @@ from .schemas import (
     RubricResult,
     SubgraphSlice,
 )
+from .skill_loader import DisclosureLevel, Skill, SkillRegistry
 from .tools import (
+    DimensionProfiler,
     GraphReader,
     QuestionGenerator,
     Rewriter,
@@ -97,6 +99,10 @@ class QaAgent:
         self.prompt_builder = PromptBuilder(self.context)
         self.phase_planner = PhaseDistributionPlanner()
         self.planner = Planner(self.memory, phase_planner=self.phase_planner)
+        self.dim_profiler = DimensionProfiler()
+
+        self.skill_registry = SkillRegistry()
+        self._load_skills()
 
         rubric_llm = config.llm if config.llm.api_key else config.effective_generator_llm
         self.registry = RubricRegistry().build_default(
@@ -157,6 +163,23 @@ class QaAgent:
 
         plan = self.planner.create_plan(graph, target_questions, strategies)
 
+        active_skills = self._detect_skills(graph)
+        if active_skills:
+            skill_names = ", ".join(f"{s.name}(L{lvl})" for s, lvl in active_skills)
+            self.context.add(
+                "skill_detection",
+                f"已激活领域技能: {skill_names}",
+                priority=0.9,
+            )
+
+        dim_profile = self.dim_profiler.profile(graph)
+        profiling_text = dim_profile.to_prompt_text()
+        self.hooks.emit(
+            "on_dimension_profiled",
+            profile=dim_profile,
+            paper_id=graph.paper_id,
+        )
+
         if plan.phase_distribution:
             self.context.add(
                 "phase_distribution",
@@ -211,9 +234,12 @@ class QaAgent:
                 sys_prompt = self.prompt_builder.build_system_prompt(
                     tools_info=self.prompt_builder.get_tools_description(),
                     phase_distribution=plan.phase_distribution,
+                    active_skills=active_skills,
+                    profiling_text=profiling_text,
                 )
                 usr_prompt = self.prompt_builder.build_generation_prompt(
                     subgraph, max_questions=max_q, phase_hints=phase_hints,
+                    active_skills=active_skills,
                 )
                 questions = self.question_generator.generate_with_llm(
                     subgraph, graph, max_q,
@@ -222,6 +248,12 @@ class QaAgent:
                 )
             else:
                 questions = self.question_generator.generate(subgraph, graph, max_q)
+
+            # 补充 metadata: dim_profile + phase fallback
+            self._enrich_question_metadata(
+                questions, dim_profile, phase_hints, strategy,
+            )
+
             if gen_step:
                 plan.mark_complete(gen_step.step_id)
             self.hooks.emit(
@@ -477,15 +509,27 @@ class QaAgent:
             "expected_answer_elements": question.expected_answer_elements,
             "overall_score": rubric_result.overall_score,
             "passed": rubric_result.passed,
+            "hard_dimensions": rubric_result.hard_dimensions,
+            "warning_dimensions": rubric_result.warning_dimensions,
             "scores": {
                 dim.value: {
                     "score": score.score,
                     "passed": score.passed,
+                    "applicable": score.applicable,
                     "details": score.details,
                 }
                 for dim, score in rubric_result.scores.items()
             },
             "metadata": question.metadata,
+        }
+        qspec = rubric_result.question_specific
+        result["question_specific_rubric"] = {
+            "status": qspec.status,
+            "score": qspec.score,
+            "passed": qspec.passed,
+            "items": qspec.items,
+            "missing_context": qspec.missing_context,
+            "feedback_items": qspec.feedback_items,
         }
 
         sg = question.source_subgraph
@@ -525,10 +569,11 @@ class QaAgent:
     ) -> GeneratedQuestion:
         """无 LLM 的启发式改写: 根据 rubric 反馈微调问题文本。"""
         text = question.text
+        warning_dims = set(getattr(rubric_result, "warning_dimensions", []))
 
         failed_dims = [
             dim for dim, score in rubric_result.scores.items()
-            if not score.passed
+            if not score.passed and dim.value not in warning_dims
         ]
 
         for dim in failed_dims:
@@ -565,9 +610,27 @@ class QaAgent:
         new_rr: RubricResult,
         rewrite_type: str,
     ) -> None:
+        warning_dims = set(getattr(prev_rr, "warning_dimensions", []))
         failed_dims = [
-            dim.value for dim, s in prev_rr.scores.items() if not s.passed
+            dim.value
+            for dim, s in prev_rr.scores.items()
+            if not s.passed and dim.value not in warning_dims
         ]
+        qspec = getattr(prev_rr, "question_specific", None)
+        specific_failed = []
+        if qspec and getattr(qspec, "status", "") == "evaluated":
+            for item in qspec.items:
+                if not item.get("passed"):
+                    tag = f"question_specific:{item.get('axis', 'unknown')}"
+                    failed_dims.append(tag)
+                    specific_failed.append({
+                        "axis": item.get("axis", ""),
+                        "item_id": item.get("item_id", ""),
+                        "criterion": item.get("criterion", ""),
+                        "missing_elements": item.get("missing_elements", []),
+                        "required_terms": item.get("required_terms", []),
+                        "required_observables": item.get("required_observables", []),
+                    })
         dim_deltas: dict[str, dict[str, float]] = {}
         for dim in prev_rr.scores:
             old_s = prev_rr.scores[dim].score
@@ -586,6 +649,7 @@ class QaAgent:
             score_before=prev_rr.overall_score,
             score_after=new_rr.overall_score,
             dim_deltas=dim_deltas,
+            question_specific_failures=specific_failed,
         )
 
     def _save_rubric_failure_stats(
@@ -601,11 +665,24 @@ class QaAgent:
         dim_totals: Counter = Counter()
         dim_score_sums: dict[str, float] = defaultdict(float)
         for _, rr in rubric_results:
+            warning_dims = set(getattr(rr, "warning_dimensions", []))
             for dim, s in rr.scores.items():
                 dim_totals[dim.value] += 1
                 dim_score_sums[dim.value] += s.score
-                if not s.passed:
+                if not s.passed and dim.value not in warning_dims:
                     dim_fail_counts[dim.value] += 1
+            qspec = getattr(rr, "question_specific", None)
+            if qspec and qspec.status == "evaluated":
+                for item in qspec.items:
+                    key = f"question_specific:{item.get('axis', 'unknown')}"
+                    dim_totals[key] += 1
+                    dim_score_sums[key] += float(item.get("score", 0.0))
+                    if not item.get("passed"):
+                        dim_fail_counts[key] += 1
+            elif qspec and qspec.status == "insufficient_context":
+                key = "question_specific:insufficient_context"
+                dim_totals[key] += 1
+                dim_score_sums[key] += 1.0
         dim_scores = {}
         for dim_val in dim_totals:
             total = dim_totals[dim_val]
@@ -619,6 +696,55 @@ class QaAgent:
             strategy=strategy,
             dim_scores=dim_scores,
             total_evaluated=len(rubric_results),
+        )
+
+    @staticmethod
+    def _enrich_question_metadata(
+        questions: list[GeneratedQuestion],
+        dim_profile: Any,
+        phase_hints: list[dict] | None,
+        strategy: str,
+    ) -> None:
+        """为每个生成的问题补充 metadata（维度 profile + phase fallback）。
+
+        如果 LLM 已返回 research_phase，保留原值；否则根据 phase_hints 推断。
+        dim_profile 的客观数据（top dims）也写入 metadata 供后续分析。
+        """
+        fallback_phase = ""
+        if phase_hints:
+            best_hint = max(phase_hints, key=lambda h: h.get("weight", 0))
+            fallback_phase = best_hint.get("phase", best_hint.get("label", ""))
+
+        # 从 dim_profile 提取 top-3 维度（客观数据，不做主观判断）
+        top_dims = sorted(
+            dim_profile.dim_ratios.items(), key=lambda x: x[1], reverse=True,
+        )[:3]
+        top_dims_str = ", ".join(f"{d}({r:.0%})" for d, r in top_dims)
+
+        for q in questions:
+            if "research_phase" not in q.metadata and fallback_phase:
+                q.metadata["research_phase"] = fallback_phase
+            q.metadata["dominant_dims"] = top_dims_str
+            q.metadata["sampling_strategy"] = strategy
+
+    def _load_skills(self) -> None:
+        """从配置的 skill_dir 加载所有技能文件。"""
+        skill_dir = Path(self.config.skill_dir)
+        if not skill_dir.is_absolute():
+            skill_dir = Path(__file__).parent / skill_dir
+        self.skill_registry.load_directory(skill_dir)
+
+    def _detect_skills(
+        self,
+        graph: KnowledgeGraph,
+    ) -> list[tuple[Skill, DisclosureLevel]]:
+        """分析图谱内容，匹配并返回适用的 skill 及其披露层级。"""
+        node_texts = [node.text for node in graph.nodes.values()]
+        dimensions = graph.dimensions_present
+        return self.skill_registry.match_skills(
+            node_texts=node_texts,
+            dimensions=dimensions,
+            paper_id=graph.paper_id,
         )
 
     def run_from_file(
