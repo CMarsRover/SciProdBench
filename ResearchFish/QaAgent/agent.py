@@ -1,16 +1,15 @@
 """
 agent.py – Agent Loop 核心循环
 ================================
-Agent Loop: 生成 → rubrics 评估 → 反向改写 → 再评估
+Agent Loop: 生成 → anti-retrieval gate → rubrics 评估
 不断迭代直到问题质量达标或达到最大轮次。
 
 每一轮迭代:
   1. 采样子图 (sample)
   2. 生成问题 (generate)
   3. 规则过滤 (filter)
-  4. Rubric 评估 (evaluate)
-  5. 根据反馈改写 (rewrite)
-  6. 再评估 (re-evaluate)
+  4. Anti-retrieval gate: 只在可被纯检索利用时改写；改后仍可利用则丢弃
+  5. Rubric 评估 (evaluate)
 """
 from __future__ import annotations
 
@@ -28,7 +27,7 @@ from .memory import Memory
 from .phase_distribution import PhaseDistributionPlanner
 from .planner import Plan, Planner
 from .prompt import PromptBuilder
-from .rubrics.base import RubricRegistry
+from .rubrics.base import AntiRetrievalJudge, RubricRegistry
 from .rubrics.scorer import MultiDimensionScorer, SubgraphDynamicRubric
 from .schemas import (
     GeneratedQuestion,
@@ -69,6 +68,7 @@ class AgentResult:
     passed_questions: int
     best_overall_score: float
     iterations: list[IterationResult] = field(default_factory=list)
+    all_questions: list[dict[str, Any]] = field(default_factory=list)
     final_questions: list[dict[str, Any]] = field(default_factory=list)
     elapsed_seconds: float = 0.0
 
@@ -80,7 +80,7 @@ class QaAgent:
     """科学问题生成 Agent。
 
     核心循环:
-      采样 → 生成 → 过滤 → 评估 → 改写 → 再评估
+      采样 → 生成 → 过滤 → anti-retrieval gate → 评估
 
     可通过 HookManager 扩展行为，
     通过 Memory 持久化跨会话信息，
@@ -111,6 +111,9 @@ class QaAgent:
         )
         self.registry.register_dynamic(SubgraphDynamicRubric())
         self.scorer = MultiDimensionScorer(self.registry, config.rubric)
+        self.anti_retrieval_judge = AntiRetrievalJudge(
+            rubric_llm if rubric_llm.api_key else None
+        )
 
         gen_llm = config.effective_generator_llm
         self.question_generator = QuestionGenerator(
@@ -142,7 +145,7 @@ class QaAgent:
         架构:
           主 Agent (orchestrator) 协调以下 sub-agent:
             - Generator sub-agent: 根据子图生成问题 (LLM / 模板)
-            - Rewriter sub-agent:  根据 rubric 反馈改写问题 (LLM / 启发式)
+            - Rewriter sub-agent:  仅修复可被纯检索利用的问题
           评估 (Rubric scorer) 和过滤 (RuleFilter) 为确定性组件。
 
         Args:
@@ -199,6 +202,7 @@ class QaAgent:
         sampler = SubgraphSampler(graph, seed=self.config.seed)
 
         all_results: list[IterationResult] = []
+        all_final_questions: list[dict[str, Any]] = []
         all_passed_questions: list[dict[str, Any]] = []
         iteration = 0
 
@@ -229,7 +233,10 @@ class QaAgent:
             # ── 2. 生成问题 (Generator sub-agent) ──
             gen_step = plan.steps[step_idx + 1] if step_idx + 1 < len(plan.steps) else None
             max_q = gen_step.params.get("max_questions", 5) if gen_step else 5
+            max_q = min(2, max(1, max_q))
             phase_hints = (gen_step.params.get("phase_hints") if gen_step else None)
+            sys_prompt = ""
+            usr_prompt = ""
             if use_llm_generation:
                 sys_prompt = self.prompt_builder.build_system_prompt(
                     tools_info=self.prompt_builder.get_tools_description(),
@@ -277,6 +284,62 @@ class QaAgent:
                 total_count=len(questions),
             )
 
+            # ── 3.5 Anti-retrieval gate ──
+            filtered, anti_dropped = self._apply_anti_retrieval_gate(
+                filtered,
+                use_llm_rewrite=use_llm_rewrite,
+            )
+
+            if anti_dropped:
+                regen_n = min(len(anti_dropped), max_q)
+                regen_questions: list[GeneratedQuestion] = []
+                if use_llm_generation:
+                    regen_prompt = (
+                        usr_prompt
+                        + "\n\n## Anti-retrieval constraint\n"
+                        + "请补生成问题，避免只靠文献检索和结果堆砌就能回答。"
+                          "问题必须要求因果识别、对照设计、反事实比较、证据充分性判断"
+                          "或替代解释排除。"
+                    )
+                    try:
+                        regen_questions = self.question_generator.generate_with_llm(
+                            subgraph, graph, regen_n,
+                            system_prompt=sys_prompt,
+                            user_prompt=regen_prompt,
+                        )
+                    except Exception:
+                        regen_questions = []
+                elif regen_n > 0:
+                    regen_questions = self.question_generator.generate(
+                        subgraph, graph, regen_n,
+                    )
+
+                self._enrich_question_metadata(
+                    regen_questions, dim_profile, phase_hints, strategy,
+                )
+                for q in regen_questions:
+                    q.metadata["anti_retrieval_regenerated"] = True
+
+                regen_filtered = []
+                for q in regen_questions:
+                    result = self.rule_filter.filter(q, subgraph, graph)
+                    if result.passed:
+                        regen_filtered.append(q)
+
+                regen_kept, regen_dropped = self._apply_anti_retrieval_gate(
+                    regen_filtered,
+                    use_llm_rewrite=use_llm_rewrite,
+                )
+                filtered.extend(regen_kept)
+                anti_dropped.extend(regen_dropped)
+
+            self.context.add(
+                "anti_retrieval",
+                f"迭代 {iteration}: anti_retrieval kept={len(filtered)}, "
+                f"dropped={len(anti_dropped)}",
+                priority=0.6,
+            )
+
             # ── 4. Rubric 评估 ──
             rubric_results: list[tuple[GeneratedQuestion, RubricResult]] = []
             for q in filtered:
@@ -287,61 +350,14 @@ class QaAgent:
             if eval_step:
                 plan.mark_complete(eval_step.step_id)
 
-            # ── 5. 改写未通过的问题 ──
+            # ── 5. 收集结果：rubric 失败不再触发持续改写 ──
             rewrite_step = plan.steps[step_idx + 4] if step_idx + 4 < len(plan.steps) else None
-            max_rewrites = rewrite_step.params.get("max_rewrites", 2) if rewrite_step else 2
 
             final_questions: list[dict[str, Any]] = []
             for q, rr in rubric_results:
-                if rr.passed:
-                    final_questions.append(self._question_to_dict(q, rr))
-                    continue
-
-                # ── 初次失败：写入 errorlog ──
-                initial_rr = rr
-                self.error_logger.write_failure(q, initial_rr, graph.paper_id)
-
-                current_q = q
-                current_rr = rr
-                for rw_iter in range(max_rewrites):
-                    prev_rr = current_rr
-                    if use_llm_rewrite:
-                        similar_logs = self.error_logger.find_similar_logs(
-                            graph.paper_id, current_rr,
-                            current_question_id=q.question_id,
-                        )
-                        current_q = self.rewriter.rewrite_with_feedback(
-                            current_q, current_rr, similar_logs=similar_logs
-                        )
-                    else:
-                        current_q = self._heuristic_rewrite(current_q, current_rr)
-
-                    self.hooks.emit("on_question_rewritten", question=current_q, iteration=rw_iter)
-
-                    current_rr = self.scorer.score(current_q, subgraph, graph)
-                    self.hooks.emit("on_rubric_evaluated", question=current_q, result=current_rr)
-
-                    self._save_rewrite_pattern(
-                        graph.paper_id, q.question_id, rw_iter,
-                        prev_rr, current_rr,
-                        "llm" if use_llm_rewrite else "heuristic",
-                    )
-
-                    # ── 追加改写记录到 errorlog ──
-                    self.error_logger.append_rewrite(
-                        graph.paper_id, q.question_id, initial_rr,
-                        rw_iter, current_q.text, current_rr,
-                    )
-
-                    if current_rr.passed:
-                        # ── 改写成功：标记 RESOLVED ──
-                        self.error_logger.mark_resolved(
-                            graph.paper_id, q.question_id, initial_rr,
-                            current_rr.overall_score, current_q.text,
-                        )
-                        break
-
-                final_questions.append(self._question_to_dict(current_q, current_rr))
+                if not rr.passed:
+                    self.error_logger.write_failure(q, rr, graph.paper_id)
+                final_questions.append(self._question_to_dict(q, rr))
 
             if rewrite_step:
                 plan.mark_complete(rewrite_step.step_id)
@@ -353,6 +369,7 @@ class QaAgent:
 
             # ── 记录结果 ──
             passed = [fq for fq in final_questions if fq["passed"]]
+            all_final_questions.extend(final_questions)
             all_passed_questions.extend(passed)
 
             best = max(
@@ -417,6 +434,7 @@ class QaAgent:
                 (ir.best_score for ir in all_results), default=0.0
             ),
             iterations=all_results,
+            all_questions=all_final_questions,
             final_questions=all_passed_questions[:target_questions],
             elapsed_seconds=round(elapsed, 2),
         )
@@ -496,12 +514,62 @@ class QaAgent:
         else:
             raise ValueError(f"Unknown strategy: {strategy}")
 
+    def _apply_anti_retrieval_gate(
+        self,
+        questions: list[GeneratedQuestion],
+        *,
+        use_llm_rewrite: bool,
+    ) -> tuple[list[GeneratedQuestion], list[GeneratedQuestion]]:
+        """先判定抗检索性；只有可被纯检索利用的问题才允许改写一次。"""
+        kept: list[GeneratedQuestion] = []
+        dropped: list[GeneratedQuestion] = []
+
+        for q in questions:
+            anti = self.anti_retrieval_judge.evaluate(q)
+            q.metadata["anti_retrieval"] = anti
+            q.metadata.setdefault("original_text", q.text)
+
+            if not anti.get("retrieval_exploitable"):
+                q.metadata["anti_retrieval_action"] = "keep_original"
+                kept.append(q)
+                continue
+
+            if not use_llm_rewrite:
+                q.metadata["anti_retrieval_action"] = "discard_no_rewrite_available"
+                dropped.append(q)
+                continue
+
+            before_text = q.text
+            rewritten = self.rewriter.rewrite_for_anti_retrieval(q, anti)
+            if rewritten.text == before_text:
+                q.metadata["anti_retrieval_action"] = "discard_unrewritable"
+                dropped.append(q)
+                continue
+
+            anti_after = self.anti_retrieval_judge.evaluate(rewritten)
+            rewritten.metadata["anti_retrieval"] = anti_after
+            self.hooks.emit("on_question_rewritten", question=rewritten, iteration=0)
+
+            if anti_after.get("retrieval_exploitable"):
+                rewritten.metadata["anti_retrieval_action"] = "discard_after_rewrite"
+                dropped.append(rewritten)
+            else:
+                rewritten.metadata["anti_retrieval_action"] = "rewritten_keep"
+                kept.append(rewritten)
+
+        return kept, dropped
+
     @staticmethod
     def _question_to_dict(
         question: GeneratedQuestion,
         rubric_result: RubricResult,
     ) -> dict[str, Any]:
         """将问题和评估结果转为字典，包含来源子图信息。"""
+        failed_dimensions = [
+            dim.value
+            for dim, score in rubric_result.scores.items()
+            if not score.passed and dim.value not in set(rubric_result.warning_dimensions)
+        ]
         result: dict[str, Any] = {
             "question_id": question.question_id,
             "text": question.text,
@@ -509,8 +577,11 @@ class QaAgent:
             "expected_answer_elements": question.expected_answer_elements,
             "overall_score": rubric_result.overall_score,
             "passed": rubric_result.passed,
+            "status": "passed" if rubric_result.passed else "failed",
+            "failed_dimensions": failed_dimensions,
             "hard_dimensions": rubric_result.hard_dimensions,
             "warning_dimensions": rubric_result.warning_dimensions,
+            "anti_retrieval": rubric_result.anti_retrieval,
             "scores": {
                 dim.value: {
                     "score": score.score,
@@ -587,6 +658,22 @@ class QaAgent:
                 if "if" not in text.lower() and "without" not in text.lower():
                     text = text.rstrip("?") + ", and what would change if key evidence were removed?"
 
+        qspec = getattr(rubric_result, "question_specific", None)
+        if qspec and qspec.status == "evaluated":
+            for item in qspec.failed_items():
+                anchors = (item.get("required_terms") or []) + (
+                    item.get("required_observables") or []
+                )
+                anchor_text = ", ".join(anchors[:2])
+                axis = item.get("axis", "")
+                if axis == "mechanism" and anchor_text:
+                    text = text.rstrip("?") + f", distinguishing {anchor_text}?"
+                elif axis == "experiment" and anchor_text:
+                    text = text.rstrip("?") + f", using {anchor_text} as observable evidence?"
+                elif axis == "confounder":
+                    if "control" not in text.lower() and "confound" not in text.lower():
+                        text = text.rstrip("?") + ", and what control would rule out a confounder?"
+
         return GeneratedQuestion(
             question_id=question.question_id,
             text=text,
@@ -609,6 +696,8 @@ class QaAgent:
         prev_rr: RubricResult,
         new_rr: RubricResult,
         rewrite_type: str,
+        text_before: str = "",
+        text_after: str = "",
     ) -> None:
         warning_dims = set(getattr(prev_rr, "warning_dimensions", []))
         failed_dims = [
@@ -619,18 +708,8 @@ class QaAgent:
         qspec = getattr(prev_rr, "question_specific", None)
         specific_failed = []
         if qspec and getattr(qspec, "status", "") == "evaluated":
-            for item in qspec.items:
-                if not item.get("passed"):
-                    tag = f"question_specific:{item.get('axis', 'unknown')}"
-                    failed_dims.append(tag)
-                    specific_failed.append({
-                        "axis": item.get("axis", ""),
-                        "item_id": item.get("item_id", ""),
-                        "criterion": item.get("criterion", ""),
-                        "missing_elements": item.get("missing_elements", []),
-                        "required_terms": item.get("required_terms", []),
-                        "required_observables": item.get("required_observables", []),
-                    })
+            failed_dims.extend(qspec.failure_tags())
+            specific_failed.extend(qspec.compact_failures())
         dim_deltas: dict[str, dict[str, float]] = {}
         for dim in prev_rr.scores:
             old_s = prev_rr.scores[dim].score
@@ -649,6 +728,8 @@ class QaAgent:
             score_before=prev_rr.overall_score,
             score_after=new_rr.overall_score,
             dim_deltas=dim_deltas,
+            text_before=text_before,
+            text_after=text_after,
             question_specific_failures=specific_failed,
         )
 

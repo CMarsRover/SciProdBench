@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from typing import Any
 
 from openai import OpenAI
@@ -20,7 +21,7 @@ from ..schemas import GeneratedQuestion, RubricResult
 
 SHARED_QUALITY_CONSTRAINTS = """\
 ## 通用质量底线(任何改写都必须满足)
-A1. 长度 20–200 词;最多 1 个分号或 1 个并列从句
+A1. 长度不设硬上限;保持单一焦点和可读性;最多 1 个分号或 1 个并列从句
 A2. 不预设结论;强断言改为可检验问法(whether / to what extent / under what conditions)
 A3. 不使用引导式措辞(direct evidence / the cited study / supports the claim that)
 A4. 不使用空泛元话语(如"如何评估该证据链的严密性");改为对具体证据项的可检验比较
@@ -109,9 +110,9 @@ inferential validity, ascertainment bias, alternative mechanism 等。
 避免:口语化、文学化、营销化措辞。
 
 ## P6. 可读性与长度
-- 30-200 词为宜(中文按字数等价计算)
+- 不设硬性长度上限;为了自洽性、证据锚定或专属 rubric,问题可以较长
 - 至多 2 个嵌套从句,避免"五重定语"长难句
-- 必要时拆成两到三个短句
+- 必要时拆成两到三个短句,但不要删除关键机制、实验或混淆变量锚点
 
 # 三、必须避免的反模式(列出反例帮助你识别)
 
@@ -135,7 +136,7 @@ inferential validity, ascertainment bias, alternative mechanism 等。
    - [ ] 问题中提到的"证据/研究/系统"是否都有具体名称?
    - [ ] 比较类问题是否写明了维度?
    - [ ] 是否避免了把待检验命题当成事实?
-   - [ ] 长度是否在 30-200 词内?
+   - [ ] 即使较长,是否仍然只有一个主问题且逻辑可读?
 
 # 五、Few-shot 示例
 
@@ -244,7 +245,7 @@ REWRITE_RESCUE_PROMPT = f"""\
 - 若失败因"预设结论":从原问题中提取被预设的命题,改写为 whether-style 检验性问句
 - 若失败因"措辞引导":移除全部对"已知证据"的引用,改用条件假设句式
 - 若失败因"标签堆砌":用一个具体的实验/比较场景替代抽象的分析维度词
-- 若失败因"长度/复杂度":拆分为单一焦点问题,删除次要从句
+- 若失败因"复杂度/多焦点":保留关键锚点,拆成单一焦点问题,删除离题从句
 - 若失败因"空泛元话语":锚定到具体证据项或具体机制环节
 
 {ANALYTICAL_DEPTH_REQUIREMENT}
@@ -256,6 +257,30 @@ REWRITE_RESCUE_PROMPT = f"""\
 2. failure_reason 中的具体问题是否被消除?
 3. 是否仍然忠实于 {{original}} 的研究意图?
 4. 满足通用质量底线 A1–A8 了吗?
+"""
+
+ANTI_RETRIEVAL_REWRITE_PROMPT = f"""\
+你是科学问题改写专家。任务: **只修复一个问题——它可被纯检索堆料利用**。
+
+## 当前问题
+{{question}}
+
+## Anti-retrieval 判断
+{{anti_reason}}
+
+## 改写目标
+把问题改成必须进行推断、比较或证据充分性判断才能回答的形式。
+改写后,一个只检索文献并堆砌结果、不做因果识别或对照分析的 agent,不应能拿高分。
+
+## 操作约束
+- 保留原问题的研究对象、关键数值、PDB/实验系统等文本内锚点
+- 不新增子图外事实、作者、论文、数据集或机制实体
+- 不增加术语密度,不要把问题写得更炫技
+- 优先加入一个明确的判别任务: 对照实验、替代解释排除、反事实条件、最小可证伪测试、
+  或"哪些证据足以区分 A 与 B"
+- 只输出一个自然问题;最多一个限定性追问
+
+{SHARED_QUALITY_CONSTRAINTS}
 """
 
 LEADING_STYLE_MARKERS = re.compile(
@@ -393,40 +418,59 @@ class Rewriter:
             similar_logs: 由 ErrorLogManager.find_similar_logs() 返回的历史相似失败案例，
                           通过 grep errorlogs 目录自动检索得到，注入 prompt 供模型参考。
         """
-        feedback_parts = []
+        core_feedback_parts = []
+        qspec_feedback_parts: list[str] = []
+        insufficient_context_notes: list[str] = []
         warning_dims = set(getattr(rubric_result, "warning_dimensions", []))
         for dim, score in rubric_result.scores.items():
             if dim.value in warning_dims:
                 continue
             if not score.passed:
-                feedback_parts.append(f"- {dim.value}: {score.details}")
+                core_feedback_parts.append(f"- {dim.value}: {score.details}")
                 for sub in score.sub_items:
                     if not sub.get("passed"):
-                        feedback_parts.append(f"  - {sub.get('item', '')}: {sub.get('detail', '')}")
+                        core_feedback_parts.append(
+                            f"  - {sub.get('item', '')}: {sub.get('detail', '')}"
+                        )
 
         qspec = getattr(rubric_result, "question_specific", None)
         if qspec and getattr(qspec, "status", "") == "evaluated":
-            for item in getattr(qspec, "items", []):
-                if not item.get("passed"):
-                    feedback_parts.append(
-                        "- question_specific/"
-                        f"{item.get('axis', '')}: {item.get('criterion', '')}"
+            for item in qspec.failed_items():
+                qspec_feedback_parts.append(
+                    "- question_specific/"
+                    f"{item.get('axis', '')}: {item.get('criterion', '')}"
+                )
+                missing = item.get("missing_elements") or []
+                if missing:
+                    qspec_feedback_parts.append(f"  - missing: {', '.join(missing)}")
+                anchors = (item.get("required_terms") or []) + (
+                    item.get("required_observables") or []
+                )
+                if anchors:
+                    qspec_feedback_parts.append(
+                        "  - 可使用的文本内锚点: " + ", ".join(anchors)
                     )
-                    missing = item.get("missing_elements") or []
-                    if missing:
-                        feedback_parts.append(f"  - missing: {', '.join(missing)}")
-                    anchors = (item.get("required_terms") or []) + (
-                        item.get("required_observables") or []
-                    )
-                    if anchors:
-                        feedback_parts.append(
-                            "  - 可使用的文本内锚点: " + ", ".join(anchors)
-                        )
+            if getattr(qspec, "missing_context", []):
+                insufficient_context_notes.append(
+                    "- question_specific/insufficient_context: "
+                    + "; ".join(qspec.missing_context)
+                    + "。这些缺口不能通过 rewrite 补写事实。"
+                )
+        elif qspec and getattr(qspec, "status", "") == "insufficient_context":
+            insufficient_context_notes.append(
+                "- question_specific/insufficient_context: "
+                + "; ".join(qspec.missing_context)
+                + "。不要为这些缺口补写子图中不存在的事实。"
+            )
 
-        if not feedback_parts:
-            return self.rewrite(question)
+        # 基础 rubrics 决定 rewrite 方向；question_specific 只作为合理性约束。
+        # 若只有 question_specific 不过，不让模型为了补专属项而猜测子图外事实。
+        if not core_feedback_parts:
+            return question
 
-        feedback_text = "\n".join(feedback_parts)
+        feedback_text = "\n".join(
+            core_feedback_parts + qspec_feedback_parts + insufficient_context_notes
+        )
         user_prompt = REWRITE_WITH_FEEDBACK_PROMPT.format(
             question=question.text,
             feedback=feedback_text,
@@ -475,12 +519,51 @@ class Rewriter:
             },
         )
 
+    def rewrite_for_anti_retrieval(
+        self,
+        question: GeneratedQuestion,
+        anti_result: dict[str, Any] | None = None,
+    ) -> GeneratedQuestion:
+        """只针对 retrieval_exploitable 做最小化改写。"""
+        reason = str((anti_result or {}).get("reason", "")).strip()
+        user_prompt = ANTI_RETRIEVAL_REWRITE_PROMPT.format(
+            question=question.text,
+            anti_reason=reason or "问题可能可被纯检索堆料利用。",
+        )
+        rewritten = self._request_rewrite(
+            user_prompt,
+            system_prompt=REWRITE_SYSTEM_PROMPT,
+        )
+        if not rewritten or len(rewritten) < 10:
+            return question
+        rewritten = self._normalize_paper_specificity(
+            rewritten,
+            allow_specific_paper=self._should_keep_explicit_paper_anchor(question),
+        )
+        if not rewritten or len(rewritten) < 10:
+            return question
+        return GeneratedQuestion(
+            question_id=question.question_id,
+            text=rewritten,
+            source_subgraph=question.source_subgraph,
+            target_dimensions=question.target_dimensions,
+            expected_answer_elements=question.expected_answer_elements,
+            metadata={
+                **question.metadata,
+                "original_text": question.metadata.get("original_text", question.text),
+                "rewrite_count": question.metadata.get("rewrite_count", 0) + 1,
+                "rewrite_type": "anti_retrieval",
+                "anti_retrieval_rewrite": True,
+                "anti_retrieval_reason": reason,
+            },
+        )
+
     def _request_rewrite(
         self,
         user_prompt: str,
         system_prompt: str | None = None,
     ) -> str:
-        response = self.client.chat.completions.create(
+        response = self._request_completion(
             model=self.model,
             temperature=self.temperature + 0.1,
             max_tokens=2048,
@@ -494,6 +577,26 @@ class Rewriter:
             return ""
         rewritten = (choice.message.content or "").strip()
         return self._clean_output(rewritten)
+
+    def _request_completion(self, **kwargs: Any) -> Any:
+        """Call the LLM with a small retry budget for transient gateway errors."""
+        max_attempts = 3
+        for attempt in range(max_attempts):
+            try:
+                return self.client.chat.completions.create(**kwargs)
+            except Exception as exc:
+                if attempt >= max_attempts - 1 or not self._is_retryable_error(exc):
+                    raise
+                time.sleep(2 * (attempt + 1))
+        raise RuntimeError("unreachable")
+
+    @staticmethod
+    def _is_retryable_error(exc: Exception) -> bool:
+        status_code = getattr(exc, "status_code", None)
+        if isinstance(status_code, int):
+            return status_code in {408, 409, 429} or status_code >= 500
+        name = exc.__class__.__name__.lower()
+        return "timeout" in name or "connection" in name
 
     def _rescue_if_needed(
         self,

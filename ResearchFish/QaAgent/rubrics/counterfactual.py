@@ -25,7 +25,13 @@ from ..schemas import (
     RubricDimension,
     SubgraphSlice,
 )
-from .base import CRITERION_JUDGE_SYSTEM_PROMPT, CoreRubric, LLMJudgeMixin, RubricItem
+from .base import (
+    CRITERION_JUDGE_SYSTEM_PROMPT,
+    CoreRubric,
+    LLMJudgeMixin,
+    RubricItem,
+    _call_with_retries,
+)
 
 CF_JUDGE_SYSTEM_PROMPT = """\
 你是科学问题质量评审专家，专门评估问题的"反事实推理能力"。
@@ -289,14 +295,16 @@ class CounterfactualRubric(CoreRubric):
         )
 
         try:
-            resp = self.client.chat.completions.create(
-                model=self._llm_config.model_name,
-                temperature=0.0,
-                max_tokens=1024,
-                messages=[
-                    {"role": "system", "content": CRITERION_JUDGE_SYSTEM_PROMPT},
-                    {"role": "user", "content": user_prompt},
-                ],
+            resp = _call_with_retries(
+                lambda: self.client.chat.completions.create(
+                    model=self._llm_config.model_name,
+                    temperature=0.0,
+                    max_tokens=1024,
+                    messages=[
+                        {"role": "system", "content": CRITERION_JUDGE_SYSTEM_PROMPT},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                )
             )
             raw = (resp.choices[0].message.content or "").strip()
             return self._parse_judge_output(raw)

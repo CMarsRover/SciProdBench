@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any
@@ -34,6 +35,47 @@ Evaluation Framework:
 
 Use only the provided question and subgraph context. Do not infer hidden context.
 Return strict JSON only."""
+
+
+ANTI_RETRIEVAL_PROMPT = """\
+给定以下问题，判断：
+一个只执行文献检索、不做任何推断的 agent，
+能否通过堆砌检索结果获得高分？
+
+如果能 → retrieval_exploitable = true  （质量低）
+如果不能 → retrieval_exploitable = false （质量高）
+
+判断时不要奖励术语密度、长因果链或看起来专业的表述；重点看问题是否迫使回答者
+进行因果识别、对照设计、反事实比较、证据充分性判断或替代解释排除。
+
+问题：{query}
+
+只输出JSON：
+{{"retrieval_exploitable": bool, "reason": "一句话理由"}}
+"""
+
+
+def _is_retryable_llm_error(exc: Exception) -> bool:
+    status_code = getattr(exc, "status_code", None)
+    if isinstance(status_code, int):
+        return status_code in {408, 409, 429} or status_code >= 500
+    name = exc.__class__.__name__.lower()
+    return "timeout" in name or "connection" in name
+
+
+def _call_with_retries(callable_obj, *, max_attempts: int = 3) -> Any:
+    last_exc: Exception | None = None
+    for attempt in range(max_attempts):
+        try:
+            return callable_obj()
+        except Exception as exc:
+            last_exc = exc
+            if attempt >= max_attempts - 1 or not _is_retryable_llm_error(exc):
+                raise
+            time.sleep(2 * (attempt + 1))
+    if last_exc:
+        raise last_exc
+    raise RuntimeError("LLM retry loop exited without a response")
 
 
 # ── LLM 混入基础设施 ──────────────────────────────────────────
@@ -139,19 +181,88 @@ class LLMJudgeMixin:
     ) -> dict[str, dict[str, Any]]:
         """调用LLM并解析JSON输出，失败时返回failed状态。"""
         try:
-            resp = self.client.chat.completions.create(
-                model=self._llm_config.model_name,
-                temperature=0.0,
-                max_tokens=512,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
+            resp = _call_with_retries(
+                lambda: self.client.chat.completions.create(
+                    model=self._llm_config.model_name,
+                    temperature=0.0,
+                    max_tokens=512,
+                    messages=[
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                )
             )
             raw = (resp.choices[0].message.content or "").strip()
             return self._parse_llm_output(raw, keys)
         except Exception as e:
             return {k: {"passed": False, "reason": f"LLM调用失败: {e}"} for k in keys}
+
+    def _judge_retrieval_exploitability(self, query: str) -> dict[str, Any]:
+        """判断问题是否可被纯检索堆料拿高分，作为复杂度偏差的对抗信号。"""
+        if not self.use_llm:
+            return {
+                "retrieval_exploitable": False,
+                "reason": "anti-retrieval judge unavailable",
+                "score_multiplier": 1.0,
+                "applicable": False,
+            }
+        try:
+            resp = _call_with_retries(
+                lambda: self.client.chat.completions.create(
+                    model=self._llm_config.model_name,
+                    temperature=0.0,
+                    max_tokens=256,
+                    messages=[
+                        {
+                            "role": "system",
+                            "content": "你是科学问题质量评审专家。只输出严格 JSON。",
+                        },
+                        {
+                            "role": "user",
+                            "content": ANTI_RETRIEVAL_PROMPT.format(query=query),
+                        },
+                    ],
+                )
+            )
+            raw = (resp.choices[0].message.content or "").strip()
+            result = self._parse_anti_retrieval_output(raw)
+            result["applicable"] = True
+            return result
+        except Exception as exc:
+            return {
+                "retrieval_exploitable": False,
+                "reason": f"anti-retrieval judge failed: {exc}",
+                "score_multiplier": 1.0,
+                "applicable": False,
+            }
+
+    @staticmethod
+    def _parse_anti_retrieval_output(raw: str) -> dict[str, Any]:
+        json_match = re.search(r"\{.*\}", raw, re.DOTALL)
+        if not json_match:
+            return {
+                "retrieval_exploitable": False,
+                "reason": "anti-retrieval output parse failed",
+                "score_multiplier": 1.0,
+            }
+        try:
+            data = json.loads(json_match.group())
+        except json.JSONDecodeError:
+            return {
+                "retrieval_exploitable": False,
+                "reason": "anti-retrieval JSON parse failed",
+                "score_multiplier": 1.0,
+            }
+        raw_flag = data.get("retrieval_exploitable", False)
+        if isinstance(raw_flag, str):
+            flag = raw_flag.strip().lower() in {"true", "1", "yes", "y"}
+        else:
+            flag = bool(raw_flag)
+        return {
+            "retrieval_exploitable": flag,
+            "reason": str(data.get("reason", "")).strip()[:300],
+            "score_multiplier": 0.5 if flag else 1.0,
+        }
 
     @staticmethod
     def _parse_llm_output(
@@ -195,6 +306,17 @@ class LLMJudgeMixin:
                 "missing_elements": item.get("missing_elements", []),
             }
         return result
+
+
+class AntiRetrievalJudge(LLMJudgeMixin):
+    """对抗纯检索堆料的轻量 judge，用于控制 rewrite gate。"""
+
+    def __init__(self, llm_config: Any = None):
+        self._init_llm(llm_config)
+
+    def evaluate(self, question: GeneratedQuestion | str) -> dict[str, Any]:
+        query = question.text if isinstance(question, GeneratedQuestion) else str(question)
+        return self._judge_retrieval_exploitability(query)
 
 
 # ── 评估项 ────────────────────────────────────────────────────

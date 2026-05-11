@@ -14,11 +14,18 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import time
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
+
+_SAFE_RECORD_RE = re.compile(r"[/\\:*?\"<>|\s]+")
+
+
+def _safe_record_fragment(value: str) -> str:
+    return _SAFE_RECORD_RE.sub("_", value).strip("_")
 
 
 @dataclass
@@ -36,9 +43,14 @@ class MemoryRecord:
 class Memory:
     """基于文件系统的跨会话记忆存储。"""
 
-    def __init__(self, memory_dir: str | Path = ".qa_memory"):
+    def __init__(
+        self,
+        memory_dir: str | Path = ".qa_memory",
+        max_rewrite_records_for_summary: int = 300,
+    ):
         self.dir = Path(memory_dir)
         self.dir.mkdir(parents=True, exist_ok=True)
+        self.max_rewrite_records_for_summary = max_rewrite_records_for_summary
         self._index: dict[str, MemoryRecord] = {}
         self._load_index()
 
@@ -163,26 +175,33 @@ class Memory:
         dim_deltas 结构: {"mechanism_alignment": {"before": 0.45, "after": 0.78, "delta": 0.33}, ...}
         """
         delta = score_after - score_before
+        failed_dims = list(dict.fromkeys(failed_dims))
+        qspec_failures = self._compact_question_specific_failures(
+            question_specific_failures or []
+        )
+        failure_signature = self._failure_signature(failed_dims, qspec_failures)
         record = MemoryRecord(
             record_id=f"rw_{question_id}_r{rewrite_round}",
             category="rewrite_pattern",
             paper_id=paper_id,
             data={
                 "failed_dims": failed_dims,
+                "failure_signature": failure_signature,
                 "rewrite_type": rewrite_type,
                 "score_before": round(score_before, 4),
                 "score_after": round(score_after, 4),
                 "delta": round(delta, 4),
-                "dim_deltas": dim_deltas,
-                "question_specific_failures": question_specific_failures or [],
-                "text_before": text_before[:300],
-                "text_after": text_after[:300],
+                "dim_deltas": self._compact_dim_deltas(dim_deltas, failed_dims),
+                "question_specific_failures": qspec_failures,
+                "text_before": self._compact_text(text_before, 300),
+                "text_after": self._compact_text(text_after, 300),
                 "effective": delta > 0.01,
             },
             score=delta,
-            tags=failed_dims,
+            tags=failure_signature,
         )
         self.save(record)
+        self._refresh_rewrite_summary(paper_id)
 
     def get_effective_rewrites(
         self,
@@ -207,7 +226,10 @@ class Memory:
         target = set(failed_dims)
 
         def relevance(r: MemoryRecord) -> float:
-            rec_dims = set(r.data.get("failed_dims", []))
+            rec_dims = set(
+                r.data.get("failure_signature")
+                or r.data.get("failed_dims", [])
+            )
             overlap = len(target & rec_dims)
             if not rec_dims:
                 return 0.0
@@ -215,6 +237,16 @@ class Memory:
 
         all_rw.sort(key=lambda r: -relevance(r))
         return [r for r in all_rw if relevance(r) > 0][:limit]
+
+    def get_rewrite_summary(self, paper_id: str | None = None) -> dict[str, Any]:
+        """返回压缩后的 rewrite 记忆摘要，供调试或后续 prompt 注入使用。"""
+        if paper_id:
+            record = self.get(f"rw_summary_{_safe_record_fragment(paper_id)}")
+            return record.data if record else {}
+        records = self.query(category="rewrite_summary", limit=100)
+        return {
+            r.paper_id: r.data for r in records
+        }
 
     # ── P1: Rubric 失败模式聚合 ────────────────────────────────
 
@@ -416,3 +448,129 @@ class Memory:
             json.dumps(asdict(record), ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
+
+    # ── Memory 压缩与摘要 ─────────────────────────────────────
+
+    @staticmethod
+    def _compact_text(text: str, limit: int) -> str:
+        text = " ".join((text or "").split())
+        if len(text) <= limit:
+            return text
+        return text[: max(0, limit - 3)].rstrip() + "..."
+
+    @staticmethod
+    def _compact_dim_deltas(
+        dim_deltas: dict[str, dict[str, float]],
+        failed_dims: list[str],
+    ) -> dict[str, dict[str, float]]:
+        failed = set(failed_dims)
+        selected: dict[str, dict[str, float]] = {}
+        ranked = sorted(
+            dim_deltas.items(),
+            key=lambda kv: (kv[0] not in failed, -abs(kv[1].get("delta", 0.0))),
+        )
+        for dim, info in ranked[:10]:
+            delta = float(info.get("delta", 0.0))
+            if dim in failed or abs(delta) > 0.001:
+                selected[dim] = {
+                    "before": round(float(info.get("before", 0.0)), 4),
+                    "after": round(float(info.get("after", 0.0)), 4),
+                    "delta": round(delta, 4),
+                }
+        return selected
+
+    @staticmethod
+    def _compact_question_specific_failures(
+        failures: list[dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        compact: list[dict[str, Any]] = []
+        for item in failures[:8]:
+            compact.append({
+                "axis": item.get("axis", ""),
+                "item_id": item.get("item_id", ""),
+                "missing_elements": list(item.get("missing_elements") or [])[:4],
+                "required_terms": list(item.get("required_terms") or [])[:4],
+                "required_observables": list(item.get("required_observables") or [])[:4],
+                "criterion": Memory._compact_text(str(item.get("criterion", "")), 180),
+            })
+        return compact
+
+    @staticmethod
+    def _failure_signature(
+        failed_dims: list[str],
+        qspec_failures: list[dict[str, Any]],
+    ) -> list[str]:
+        signature = list(failed_dims)
+        for item in qspec_failures:
+            axis = str(item.get("axis") or "unknown")
+            item_id = str(item.get("item_id") or "")
+            signature.append(f"question_specific:{axis}")
+            if item_id:
+                signature.append(f"question_specific:{axis}:{item_id}")
+        return list(dict.fromkeys(signature))
+
+    def _refresh_rewrite_summary(self, paper_id: str) -> None:
+        records = self.query(
+            category="rewrite_pattern",
+            paper_id=paper_id,
+            limit=self.max_rewrite_records_for_summary,
+        )
+        if not records:
+            return
+
+        grouped: dict[str, dict[str, Any]] = {}
+        for record in records:
+            tags = record.data.get("failure_signature") or record.data.get("failed_dims", [])
+            key = "|".join(tags[:4]) if tags else "unknown"
+            bucket = grouped.setdefault(key, {
+                "failure_signature": tags[:6],
+                "count": 0,
+                "effective_count": 0,
+                "delta_sum": 0.0,
+                "best_delta": -math.inf,
+                "best_rewrite_type": "",
+                "example_after": "",
+                "qspec_axes": [],
+            })
+            delta = float(record.data.get("delta", 0.0))
+            bucket["count"] += 1
+            bucket["delta_sum"] += delta
+            if record.data.get("effective"):
+                bucket["effective_count"] += 1
+            if delta > bucket["best_delta"]:
+                bucket["best_delta"] = delta
+                bucket["best_rewrite_type"] = record.data.get("rewrite_type", "")
+                bucket["example_after"] = record.data.get("text_after", "")
+            for item in record.data.get("question_specific_failures", []):
+                axis = item.get("axis")
+                if axis and axis not in bucket["qspec_axes"]:
+                    bucket["qspec_axes"].append(axis)
+
+        patterns = []
+        for bucket in grouped.values():
+            count = max(1, bucket["count"])
+            patterns.append({
+                "failure_signature": bucket["failure_signature"],
+                "count": bucket["count"],
+                "effective_count": bucket["effective_count"],
+                "avg_delta": round(bucket["delta_sum"] / count, 4),
+                "best_delta": round(bucket["best_delta"], 4),
+                "best_rewrite_type": bucket["best_rewrite_type"],
+                "qspec_axes": bucket["qspec_axes"][:4],
+                "example_after": self._compact_text(bucket["example_after"], 180),
+            })
+        patterns.sort(key=lambda p: (-p["effective_count"], -p["best_delta"]))
+
+        summary = MemoryRecord(
+            record_id=f"rw_summary_{_safe_record_fragment(paper_id)}",
+            category="rewrite_summary",
+            paper_id=paper_id,
+            data={
+                "pattern_count": len(patterns),
+                "record_count": len(records),
+                "top_patterns": patterns[:20],
+            },
+            score=max((p["best_delta"] for p in patterns), default=0.0),
+            tags=["rewrite_summary"],
+        )
+        self.save(summary)

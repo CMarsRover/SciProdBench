@@ -24,7 +24,6 @@ class RuleFilter:
     """规则过滤器：按预设规则筛选问题。"""
 
     MIN_LENGTH = 15
-    MAX_LENGTH = 500
     MIN_WORDS = 5
 
     def filter(
@@ -63,8 +62,6 @@ class RuleFilter:
         text = q.text.strip()
         if len(text) < self.MIN_LENGTH:
             reasons.append(f"问题太短 ({len(text)} < {self.MIN_LENGTH})")
-        if len(text) > self.MAX_LENGTH:
-            reasons.append(f"问题太长 ({len(text)} > {self.MAX_LENGTH})")
         word_count = len(text.split())
         has_cjk = any("\u4e00" <= ch <= "\u9fff" for ch in text)
         if not has_cjk and word_count < self.MIN_WORDS:

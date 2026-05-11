@@ -285,6 +285,39 @@ class QuestionSpecificRubricResult:
     missing_context: list[str] = field(default_factory=list)
     feedback_items: list[str] = field(default_factory=list)
 
+    def failed_items(self) -> list[dict[str, Any]]:
+        """返回需要 rewrite 处理的专属失败项。"""
+        if self.status != "evaluated":
+            return []
+        return [item for item in self.items if not item.get("passed")]
+
+    def failure_tags(self) -> list[str]:
+        """用于 errorlog/memory 检索的紧凑失败标签。"""
+        tags: list[str] = []
+        for item in self.failed_items():
+            axis = str(item.get("axis") or "unknown").strip() or "unknown"
+            item_id = str(item.get("item_id") or "").strip()
+            tags.append(f"question_specific:{axis}")
+            if item_id:
+                tags.append(f"question_specific:{axis}:{item_id}")
+        if self.status == "insufficient_context":
+            tags.append("question_specific:insufficient_context")
+        return list(dict.fromkeys(tags))
+
+    def compact_failures(self) -> list[dict[str, Any]]:
+        """压缩保存到 Memory 的专属失败项，避免把整段 rubric 长期堆积。"""
+        compact: list[dict[str, Any]] = []
+        for item in self.failed_items():
+            compact.append({
+                "axis": item.get("axis", ""),
+                "item_id": item.get("item_id", ""),
+                "missing_elements": list(item.get("missing_elements") or [])[:4],
+                "required_terms": list(item.get("required_terms") or [])[:4],
+                "required_observables": list(item.get("required_observables") or [])[:4],
+                "criterion": str(item.get("criterion", ""))[:180],
+            })
+        return compact
+
 
 @dataclass
 class RubricResult:
@@ -296,6 +329,7 @@ class RubricResult:
     dynamic_items: list[dict[str, Any]] = field(default_factory=list)
     hard_dimensions: list[str] = field(default_factory=list)
     warning_dimensions: list[str] = field(default_factory=list)
+    anti_retrieval: dict[str, Any] = field(default_factory=dict)
     question_specific: QuestionSpecificRubricResult = field(
         default_factory=QuestionSpecificRubricResult
     )
