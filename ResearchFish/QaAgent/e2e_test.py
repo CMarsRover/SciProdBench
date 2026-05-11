@@ -12,7 +12,6 @@ e2e_test.py – 端到端验证脚本（多智能体模式）
 from __future__ import annotations
 
 import json
-import os
 import sys
 import textwrap
 import time
@@ -80,6 +79,7 @@ def log_rubric_detail(dim_name: str, score_obj) -> None:
 
 # ── 主测试 ────────────────────────────────────────────────────
 
+<<<<<<< HEAD
 def main():
     start_all = time.monotonic()
     # 与 sys.path 一致：锚定到 ResearchFish 根目录，避免 cwd 在 QaAgent/ 或 DRA/ 时找不到 0423_output
@@ -91,11 +91,50 @@ def main():
     paper_id = os.getenv("QA_E2E_PAPER_ID", "s41467-018-06305-y").strip()
     hierarchy_path = researchfish_root / f"0423_output/{paper_id}/vlm/{paper_id}_hierarchy.json"
     paper_graph_path = researchfish_root / f"0423_output/{paper_id}/vlm/{paper_id}_paper_graph.json"
+=======
+def parse_args():
+    import argparse
+    ap = argparse.ArgumentParser(description="QaAgent 端到端验证脚本")
+    ap.add_argument(
+        "--input-dir", "-i",
+        type=Path,
+        default=None,
+        help="输入目录，含 {paper_id}_hierarchy.json (如 output_clean/PMC11789484)",
+    )
+    ap.add_argument(
+        "--paper-id", "-p",
+        type=str,
+        default=None,
+        help="论文 ID (传统模式，从 0423_output/{id}/vlm/ 查找)",
+    )
+    return ap.parse_args()
+>>>>>>> c8b367696e9d3afb952d9a35f59f043ffbcf4247
 
-    if not hierarchy_path.exists() or not paper_graph_path.exists():
-        raise FileNotFoundError(
-            f"输入文件不存在: hierarchy={hierarchy_path}, paper_graph={paper_graph_path}"
-        )
+
+def main():
+    args = parse_args()
+    start_all = time.monotonic()
+    researchfish_root = Path(__file__).resolve().parent.parent
+    project_root = researchfish_root.parent
+
+    if args.input_dir:
+        input_dir = args.input_dir
+        if not input_dir.is_absolute():
+            input_dir = project_root / input_dir
+        paper_id = input_dir.name
+        hierarchy_path = input_dir / f"{paper_id}_hierarchy.json"
+        paper_graph_path = input_dir / f"{paper_id}_paper_graph.json"
+    else:
+        paper_id = args.paper_id or "s41467-018-06305-y"
+        hierarchy_path = researchfish_root / f"0423_output/{paper_id}/vlm/{paper_id}_hierarchy.json"
+        paper_graph_path = researchfish_root / f"0423_output/{paper_id}/vlm/{paper_id}_paper_graph.json"
+
+    if not hierarchy_path.exists():
+        raise FileNotFoundError(f"hierarchy 文件不存在: {hierarchy_path}")
+    if not paper_graph_path.exists():
+        print(f"[WARN] paper_graph 文件不存在: {paper_graph_path}")
+        print(f"[WARN] 将仅使用 hierarchy（citation_alignment 维度将无法真实评估）")
+        paper_graph_path = None
 
     # ── 加载多智能体 LLM 配置 ──
     # 分工:
@@ -120,8 +159,8 @@ def main():
 
     log_tool_call("GraphReader.load_from_hierarchy",
                   {"hierarchy_path": str(hierarchy_path),
-                   "paper_graph_path": str(paper_graph_path)},
-                  "加载中（含引用对齐边）...")
+                   "paper_graph_path": str(paper_graph_path or "N/A")},
+                  "加载中...")
     graph_hier = GraphReader.load_from_hierarchy(
         hierarchy_path, paper_graph_path=paper_graph_path
     )
@@ -131,13 +170,17 @@ def main():
                   f"cited_papers={len(graph_hier.cited_papers)}, "
                   f"dims={graph_hier.dimensions_present}")
 
-    log_tool_call("GraphReader.load_from_paper_graph",
-                  {"path": str(paper_graph_path)},
-                  "加载中...")
-    graph_full = GraphReader.load_from_paper_graph(paper_graph_path)
-    log_tool_call("GraphReader.load_from_paper_graph", {},
-                  f"nodes={len(graph_full.nodes)}, edges={len(graph_full.edges)}, "
-                  f"cited_papers={len(graph_full.cited_papers)}")
+    if paper_graph_path:
+        log_tool_call("GraphReader.load_from_paper_graph",
+                      {"path": str(paper_graph_path)},
+                      "加载中...")
+        graph_full = GraphReader.load_from_paper_graph(paper_graph_path)
+        log_tool_call("GraphReader.load_from_paper_graph", {},
+                      f"nodes={len(graph_full.nodes)}, edges={len(graph_full.edges)}, "
+                      f"cited_papers={len(graph_full.cited_papers)}")
+    else:
+        graph_full = graph_hier
+        print("  [INFO] 无 paper_graph，使用 hierarchy 作为完整图")
 
     # 使用 hierarchy 的图（有更清晰的边结构）
     graph = graph_hier
