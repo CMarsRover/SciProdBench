@@ -1,0 +1,2777 @@
+{
+  "run_timestamp": "2026-05-12T10:24:50",
+  "paper_id": "PMC12907563",
+  "ablation_mode": "rewrite_enabled",
+  "rewrite_disabled": false,
+  "elapsed_seconds": 261.7,
+  "total_generated": 7,
+  "total_final": 7,
+  "total_passed": 1,
+  "total_failed": 6,
+  "dimension_profile": {
+    "paper_id": "PMC12907563",
+    "total_nodes": 27,
+    "total_edges": 27,
+    "connectivity": 1.0,
+    "avg_confidence": 0.0,
+    "dim_counts": {
+      "formulation": 2,
+      "claim": 3,
+      "experiment": 6,
+      "mechanism": 1,
+      "evidence": 6,
+      "assumption": 1,
+      "contrast": 2,
+      "boundary": 3,
+      "open": 3
+    },
+    "dim_ratios": {
+      "formulation": 0.0741,
+      "claim": 0.1111,
+      "experiment": 0.2222,
+      "mechanism": 0.037,
+      "evidence": 0.2222,
+      "assumption": 0.037,
+      "contrast": 0.0741,
+      "boundary": 0.1111,
+      "open": 0.1111
+    },
+    "edge_type_counts": {
+      "derives": 2,
+      "guides": 2,
+      "produces": 7,
+      "requires": 1,
+      "supports": 8,
+      "explains": 1,
+      "replicates": 2,
+      "limits": 1,
+      "contradicts": 2,
+      "entails": 1
+    },
+    "edge_type_ratios": {
+      "derives": 0.0741,
+      "guides": 0.0741,
+      "produces": 0.2593,
+      "requires": 0.037,
+      "supports": 0.2963,
+      "explains": 0.037,
+      "replicates": 0.0741,
+      "limits": 0.037,
+      "contradicts": 0.0741,
+      "entails": 0.037
+    },
+    "dim_pair_counts": {
+      "formulation → claim": 2,
+      "formulation → experiment": 2,
+      "experiment → evidence": 7,
+      "experiment → assumption": 1,
+      "evidence → claim": 7,
+      "mechanism → claim": 1,
+      "evidence → mechanism": 1,
+      "evidence → evidence": 2,
+      "boundary → experiment": 1,
+      "claim → contrast": 2,
+      "assumption → claim": 1
+    },
+    "missing_dims": []
+  },
+  "research_phase_distribution": {
+    "实验设计期": 4,
+    "实验分析期": 2,
+    "文献调研期": 1
+  },
+  "research_phase_missing_count": 0,
+  "active_skills": [
+    {
+      "name": "skill-chem",
+      "disclosure_level": 2,
+      "disclosure_label": "ACTIVATION (激活)",
+      "domain_keywords_matched": 77
+    }
+  ],
+  "skill_trace": [
+    {
+      "event": "skill_detected",
+      "time": 0.062000000005355105,
+      "skills": [
+        [
+          "skill-chem",
+          2
+        ]
+      ],
+      "paper_id": "PMC12907563"
+    },
+    {
+      "event": "skill_injected_system_prompt",
+      "time": 0.07800000000861473,
+      "delta_chars": 2437,
+      "levels": [
+        2
+      ]
+    }
+  ],
+  "iterations_summary": [
+    {
+      "iteration": 0,
+      "strategy": "citation_anchored",
+      "generated": 1,
+      "filtered": 1,
+      "passed": 0,
+      "total": 1,
+      "avg_score": 0.8384,
+      "best_score": 0.8384
+    },
+    {
+      "iteration": 1,
+      "strategy": "bfs",
+      "generated": 2,
+      "filtered": 2,
+      "passed": 0,
+      "total": 2,
+      "avg_score": 0.9363,
+      "best_score": 0.9363
+    },
+    {
+      "iteration": 2,
+      "strategy": "entropy_driven",
+      "generated": 2,
+      "filtered": 2,
+      "passed": 1,
+      "total": 2,
+      "avg_score": 0.91,
+      "best_score": 0.91
+    },
+    {
+      "iteration": 3,
+      "strategy": "dimension_cover",
+      "generated": 2,
+      "filtered": 2,
+      "passed": 0,
+      "total": 2,
+      "avg_score": 0.8886,
+      "best_score": 0.9238
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "q_2f06adb2",
+      "text": "我想知道，在零样本启动子活性预测里，既然 PromoGen2-base 与实测转录水平的相关性是在铜绿假单胞菌和大肠杆菌中评估的，而对照模型还包含用不同预训练语料构建的基因组语言模型，那么这种优势到底更可能来自 next-token 生成式目标，还是主要来自预训练数据分布与物种启动子语法的匹配？",
+      "original_text": "我想知道，在零样本启动子活性预测里，既然 PromoGen2-base 与实测转录水平的相关性是在铜绿假单胞菌和大肠杆菌中评估的，而对照模型还包含用不同预训练语料构建的基因组语言模型，那么这种优势到底更可能来自 next-token 生成式目标，还是主要来自预训练数据分布与物种启动子语法的匹配？",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.8384,
+      "passed": false,
+      "status": "failed",
+      "failed_dimensions": [
+        "mechanism_alignment",
+        "boundary_alignment"
+      ],
+      "target_dimensions": [
+        "experiment",
+        "evidence",
+        "formulation",
+        "contrast"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "evidence_alignment",
+        "mechanism_alignment",
+        "boundary_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求区分生成式训练目标与预训练数据分布匹配这两个竞争性解释的因果贡献，必须依赖对照设计、反事实比较和替代解释排除，不能仅靠堆砌检索结果得出结论。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 0,
+      "sampling_strategy": "citation_anchored",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.63,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 4/5 通过 (cite_edges=10, papers=10)"
+        },
+        "evidence_alignment": {
+          "score": 0.9,
+          "passed": true,
+          "applicable": true,
+          "details": "证据对齐评估 (LLM): 7/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.35,
+          "passed": false,
+          "applicable": true,
+          "details": "机制对齐评估 (LLM): 2/6 通过"
+        },
+        "boundary_alignment": {
+          "score": 0.7,
+          "passed": false,
+          "applicable": true,
+          "details": "边界对齐评估 (LLM): 2/3 通过"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验设计期",
+        "dominant_dims": "experiment(22%), evidence(22%), claim(11%)",
+        "sampling_strategy": "citation_anchored",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求区分生成式训练目标与预训练数据分布匹配这两个竞争性解释的因果贡献，必须依赖对照设计、反事实比较和替代解释排除，不能仅靠堆砌检索结果得出结论。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "我想知道，在零样本启动子活性预测里，既然 PromoGen2-base 与实测转录水平的相关性是在铜绿假单胞菌和大肠杆菌中评估的，而对照模型还包含用不同预训练语料构建的基因组语言模型，那么这种优势到底更可能来自 next-token 生成式目标，还是主要来自预训练数据分布与物种启动子语法的匹配？",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "evaluated",
+        "score": 0.5,
+        "passed": false,
+        "items": [
+          {
+            "item_id": "qspec_experiment_observables",
+            "axis": "experiment",
+            "criterion": "问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上",
+            "required_terms": [],
+            "required_observables": [
+              "archaea",
+              "Spearman",
+              "measured",
+              "increased"
+            ],
+            "passed": false,
+            "score": 0.0,
+            "evidence_quotes": [],
+            "missing_elements": [
+              "需要至少一个文本中的实验观测量或测量限制"
+            ],
+            "feedback": "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制"
+          },
+          {
+            "item_id": "qspec_confounder_control",
+            "axis": "confounder",
+            "criterion": "问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，并要求控制实验或额外证据来区分",
+            "required_terms": [
+              "control"
+            ],
+            "required_observables": [],
+            "passed": true,
+            "score": 1.0,
+            "evidence_quotes": [],
+            "missing_elements": [],
+            "feedback": ""
+          }
+        ],
+        "missing_context": [],
+        "feedback_items": [
+          "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制"
+        ],
+        "failure_tags": [
+          "question_specific:experiment",
+          "question_specific:experiment:qspec_experiment_observables"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "experiment_2",
+        "sampling_strategy": "citation_anchored",
+        "depth": 3,
+        "node_count": 8,
+        "edge_count": 8,
+        "citation_edge_count": 10,
+        "cited_paper_count": 10,
+        "dimensions_present": [
+          "boundary",
+          "claim",
+          "evidence",
+          "experiment",
+          "formulation",
+          "mechanism"
+        ],
+        "nodes": {
+          "formulation_1": {
+            "dimension": "formulation",
+            "text": "Generative pretraining for prokaryotic cis-regulatory elements is formulated as a next-token prediction task where the model is trained to minimize the negative log-likelihood over a sequence of nucleotides.",
+            "confidence": 0.0
+          },
+          "formulation_2": {
+            "dimension": "formulation",
+            "text": "Conditional generation of species-specific promoters is framed as finding model parameters that minimize the negative log-likelihood over a dataset where sequences are prepended with control tags representing target species.",
+            "confidence": 0.0
+          },
+          "claim_1": {
+            "dimension": "claim",
+            "text": "PromoGen2 enables the design of functional prokaryotic cis-regulatory elements (CREs) across diverse bacteria and archaea without requiring prior experimental data.",
+            "confidence": 0.0
+          },
+          "experiment_2": {
+            "dimension": "experiment",
+            "text": "Comparison of PromoGen2 models against baseline genomic language models gLM2, Nucleotide Transformers, Evo, and MegaDNA for zero-shot promoter activity prediction.",
+            "confidence": 0.0
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "The sampling strategy parameters (T and P) enable a trade-off between sequence diversity and predicted activity by modulating the occurrence frequency of motifs like TATAAT and DNA homopolymers.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "PromoGen2-base achieved an average Spearman correlation of 0.50 for zero-shot promoter strength prediction across species.",
+            "confidence": 0.0
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "PromoGen2-base showed high zero-shot correlation with measured transcription levels in P. aeruginosa (Spearman rho = 0.52) and E. coli (Spearman rho = 0.68).",
+            "confidence": 0.0
+          },
+          "boundary_1": {
+            "dimension": "boundary",
+            "text": "BERT-like models trained with masked language modeling cannot support direct calculation of traditional perplexity scores.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "formulation_1",
+            "target": "claim_1",
+            "relation_type": "derives",
+            "confidence": 0.69
+          },
+          {
+            "source": "formulation_2",
+            "target": "claim_1",
+            "relation_type": "derives",
+            "confidence": 0.76
+          },
+          {
+            "source": "experiment_2",
+            "target": "evidence_2",
+            "relation_type": "produces",
+            "confidence": 0.95
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.77
+          },
+          {
+            "source": "evidence_2",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.83
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.71
+          },
+          {
+            "source": "evidence_2",
+            "target": "mechanism_2",
+            "relation_type": "supports",
+            "confidence": 0.55
+          },
+          {
+            "source": "boundary_1",
+            "target": "experiment_2",
+            "relation_type": "limits",
+            "confidence": 0.82
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_6",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "only a limited number of promoters, primarily from a few model organisms",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "demonstrated effectiveness within well-characterized species",
+            "confidence": 0.63
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "GPTs) was proved as few-shot learners",
+            "confidence": 0.76
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_32",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "enable the model to generalize to underrepresented or even previously unseen species",
+            "confidence": 0.74
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_33",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "trade off between diversity and quality of the generated sequences",
+            "confidence": 0.84
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_41",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "compared their performance against other state-of-the-art genomic language models",
+            "confidence": 0.63
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_42",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "compared their performance against other state-of-the-art genomic language models",
+            "confidence": 0.63
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_43",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "compared their performance against other state-of-the-art genomic language models",
+            "confidence": 0.63
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_44",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "compared their performance against other state-of-the-art genomic language models",
+            "confidence": 0.63
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_48",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "the -10 region is unwound within RNAP, facilitating transcription initiation",
+            "confidence": 0.79
+          }
+        ],
+        "cited_papers": {
+          "ref_6": {
+            "ref_num": 6,
+            "title": "Engineered bacterial orthogonal DNA replication system for continuous evolution",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 27,
+            "title": "Exploring the promoter generation and prediction of Halomonas spp. based on GAN and multi-model fusion methods",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 30,
+            "title": "Language models are few-shot learners",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_32": {
+            "ref_num": 31,
+            "title": "Large language models generate functional protein sequences across diverse families",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_33": {
+            "ref_num": 32,
+            "title": "Progen2: exploring the boundaries of protein language models",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_41": {
+            "ref_num": 40,
+            "title": "The OMG dataset: an open MetaGenomic corpus for mixed-modality genomic language modeling",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_42": {
+            "ref_num": 41,
+            "title": "Nucleotide transformer: building and evaluating robust foundation models for human genomics",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_43": {
+            "ref_num": 42,
+            "title": "Sequence modeling and design from molecular to genome scale with Evo",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_44": {
+            "ref_num": 43,
+            "title": "A long-context language model for deciphering and generating bacteriophage genomes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_48": {
+            "ref_num": 47,
+            "title": "Accurate structure prediction of biomolecular interactions with AlphaFold 3",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_46292ffb",
+      "text": "我想知道，把原核启动子生成写成 next-token prediction 之后，零样本强度相关性到底主要来自序列统计规律，还是来自控制标签提供的物种信息？",
+      "original_text": "我想知道，把原核启动子生成写成 next-token prediction 之后，零样本强度相关性到底主要来自序列统计规律，还是来自控制标签提供的物种信息？",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.9363,
+      "passed": false,
+      "status": "failed",
+      "failed_dimensions": [],
+      "target_dimensions": [
+        "formulation",
+        "experiment",
+        "evidence"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "evidence_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求区分零样本相关性的来源并比较“序列统计规律”与“控制标签物种信息”的因果贡献，必须依赖反事实/对照设计与替代解释排除，单纯堆砌检索结果不足以回答。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 1,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.55,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)"
+        },
+        "evidence_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "applicable": true,
+          "details": "证据对齐评估 (LLM): 7/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验分析期",
+        "dominant_dims": "experiment(22%), evidence(22%), claim(11%)",
+        "sampling_strategy": "bfs",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求区分零样本相关性的来源并比较“序列统计规律”与“控制标签物种信息”的因果贡献，必须依赖反事实/对照设计与替代解释排除，单纯堆砌检索结果不足以回答。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "我想知道，把原核启动子生成写成 next-token prediction 之后，零样本强度相关性到底主要来自序列统计规律，还是来自控制标签提供的物种信息？",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "evaluated",
+        "score": 0.5,
+        "passed": false,
+        "items": [
+          {
+            "item_id": "qspec_experiment_observables",
+            "axis": "experiment",
+            "criterion": "问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上",
+            "required_terms": [],
+            "required_observables": [
+              "archaea",
+              "upstream",
+              "Spearman",
+              "measured"
+            ],
+            "passed": false,
+            "score": 0.0,
+            "evidence_quotes": [],
+            "missing_elements": [
+              "需要至少一个文本中的实验观测量或测量限制"
+            ],
+            "feedback": "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制"
+          },
+          {
+            "item_id": "qspec_confounder_control",
+            "axis": "confounder",
+            "criterion": "问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，并要求控制实验或额外证据来区分",
+            "required_terms": [
+              "control",
+              "native"
+            ],
+            "required_observables": [],
+            "passed": true,
+            "score": 1.0,
+            "evidence_quotes": [],
+            "missing_elements": [],
+            "feedback": ""
+          }
+        ],
+        "missing_context": [],
+        "feedback_items": [
+          "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制"
+        ],
+        "failure_tags": [
+          "question_specific:experiment",
+          "question_specific:experiment:qspec_experiment_observables"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "formulation_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 8,
+        "edge_count": 10,
+        "citation_edge_count": 4,
+        "cited_paper_count": 4,
+        "dimensions_present": [
+          "claim",
+          "evidence",
+          "experiment",
+          "formulation"
+        ],
+        "nodes": {
+          "formulation_1": {
+            "dimension": "formulation",
+            "text": "Generative pretraining for prokaryotic cis-regulatory elements is formulated as a next-token prediction task where the model is trained to minimize the negative log-likelihood over a sequence of nucleotides.",
+            "confidence": 0.0
+          },
+          "formulation_2": {
+            "dimension": "formulation",
+            "text": "Conditional generation of species-specific promoters is framed as finding model parameters that minimize the negative log-likelihood over a dataset where sequences are prepended with control tags representing target species.",
+            "confidence": 0.0
+          },
+          "claim_1": {
+            "dimension": "claim",
+            "text": "PromoGen2 enables the design of functional prokaryotic cis-regulatory elements (CREs) across diverse bacteria and archaea without requiring prior experimental data.",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "Pretraining three PromoGen2 models (8M, 33M, and 149M parameters) on the PURD-core dataset consisting of 1.4 million curated prokaryotic upstream sequences.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "PromoGen2-base achieved an average Spearman correlation of 0.50 for zero-shot promoter strength prediction across species.",
+            "confidence": 0.0
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "PromoGen2-base showed high zero-shot correlation with measured transcription levels in P. aeruginosa (Spearman rho = 0.52) and E. coli (Spearman rho = 0.68).",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "62% of sequences generated by PromoGen2-bsu exhibited higher protein expression levels than the native strong promoter P43 in Bacillus subtilis.",
+            "confidence": 0.0
+          },
+          "evidence_4": {
+            "dimension": "evidence",
+            "text": "38 out of 50 generated sequences active in B. subtilis maintained higher promoter activity than control J23119 in B. licheniformis.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "formulation_1",
+            "target": "claim_1",
+            "relation_type": "derives",
+            "confidence": 0.69
+          },
+          {
+            "source": "formulation_2",
+            "target": "claim_1",
+            "relation_type": "derives",
+            "confidence": 0.76
+          },
+          {
+            "source": "formulation_2",
+            "target": "experiment_1",
+            "relation_type": "guides",
+            "confidence": 0.79
+          },
+          {
+            "source": "formulation_1",
+            "target": "experiment_1",
+            "relation_type": "guides",
+            "confidence": 0.86
+          },
+          {
+            "source": "experiment_1",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.82
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.77
+          },
+          {
+            "source": "evidence_2",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.83
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.91
+          },
+          {
+            "source": "evidence_4",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.79
+          },
+          {
+            "source": "evidence_4",
+            "target": "evidence_3",
+            "relation_type": "replicates",
+            "confidence": 0.72
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_6",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "only a limited number of promoters, primarily from a few model organisms",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "demonstrated effectiveness within well-characterized species",
+            "confidence": 0.63
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "GPTs) was proved as few-shot learners",
+            "confidence": 0.76
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_32",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "enable the model to generalize to underrepresented or even previously unseen species",
+            "confidence": 0.74
+          }
+        ],
+        "cited_papers": {
+          "ref_6": {
+            "ref_num": 6,
+            "title": "Engineered bacterial orthogonal DNA replication system for continuous evolution",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 27,
+            "title": "Exploring the promoter generation and prediction of Halomonas spp. based on GAN and multi-model fusion methods",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 30,
+            "title": "Language models are few-shot learners",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_32": {
+            "ref_num": 31,
+            "title": "Large language models generate functional protein sequences across diverse families",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_1c49ccef",
+      "text": "为什么 PromoGen2 声称不依赖先验实验数据也能设计跨物种可用的原核顺式调控元件时，和《Exploring the promoter generation and prediction of Halomonas spp. based on GAN and multi-model fusion》这类依赖特定物种数据的生成方法相比，最需要补强的对照验证会是哪些？",
+      "original_text": "为什么 PromoGen2 声称不依赖先验实验数据也能设计跨物种可用的原核顺式调控元件时，和《Exploring the promoter generation and prediction of Halomonas spp. based on GAN and multi-model fusion》这类依赖特定物种数据的生成方法相比，最需要补强的对照验证会是哪些？",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.9363,
+      "passed": false,
+      "status": "failed",
+      "failed_dimensions": [],
+      "target_dimensions": [
+        "claim",
+        "contrast",
+        "evidence",
+        "experiment"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "evidence_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求比较两类方法在跨物种主张上的关键对照验证，必须进行因果与反事实层面的实验设计、证据充分性评估及替代解释排除，单纯堆砌文献检索结果不足以得高分。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 1,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.55,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)"
+        },
+        "evidence_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "applicable": true,
+          "details": "证据对齐评估 (LLM): 7/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验设计期",
+        "dominant_dims": "experiment(22%), evidence(22%), claim(11%)",
+        "sampling_strategy": "bfs",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求比较两类方法在跨物种主张上的关键对照验证，必须进行因果与反事实层面的实验设计、证据充分性评估及替代解释排除，单纯堆砌文献检索结果不足以得高分。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "为什么 PromoGen2 声称不依赖先验实验数据也能设计跨物种可用的原核顺式调控元件时，和《Exploring the promoter generation and prediction of Halomonas spp. based on GAN and multi-model fusion》这类依赖特定物种数据的生成方法相比，最需要补强的对照验证会是哪些？",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "evaluated",
+        "score": 0.5,
+        "passed": false,
+        "items": [
+          {
+            "item_id": "qspec_experiment_observables",
+            "axis": "experiment",
+            "criterion": "问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上",
+            "required_terms": [],
+            "required_observables": [
+              "archaea",
+              "upstream",
+              "Spearman",
+              "measured"
+            ],
+            "passed": false,
+            "score": 0.0,
+            "evidence_quotes": [],
+            "missing_elements": [
+              "需要至少一个文本中的实验观测量或测量限制"
+            ],
+            "feedback": "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制"
+          },
+          {
+            "item_id": "qspec_confounder_control",
+            "axis": "confounder",
+            "criterion": "问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，并要求控制实验或额外证据来区分",
+            "required_terms": [
+              "control",
+              "native"
+            ],
+            "required_observables": [],
+            "passed": true,
+            "score": 1.0,
+            "evidence_quotes": [],
+            "missing_elements": [],
+            "feedback": ""
+          }
+        ],
+        "missing_context": [],
+        "feedback_items": [
+          "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制"
+        ],
+        "failure_tags": [
+          "question_specific:experiment",
+          "question_specific:experiment:qspec_experiment_observables"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "formulation_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 8,
+        "edge_count": 10,
+        "citation_edge_count": 4,
+        "cited_paper_count": 4,
+        "dimensions_present": [
+          "claim",
+          "evidence",
+          "experiment",
+          "formulation"
+        ],
+        "nodes": {
+          "formulation_1": {
+            "dimension": "formulation",
+            "text": "Generative pretraining for prokaryotic cis-regulatory elements is formulated as a next-token prediction task where the model is trained to minimize the negative log-likelihood over a sequence of nucleotides.",
+            "confidence": 0.0
+          },
+          "formulation_2": {
+            "dimension": "formulation",
+            "text": "Conditional generation of species-specific promoters is framed as finding model parameters that minimize the negative log-likelihood over a dataset where sequences are prepended with control tags representing target species.",
+            "confidence": 0.0
+          },
+          "claim_1": {
+            "dimension": "claim",
+            "text": "PromoGen2 enables the design of functional prokaryotic cis-regulatory elements (CREs) across diverse bacteria and archaea without requiring prior experimental data.",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "Pretraining three PromoGen2 models (8M, 33M, and 149M parameters) on the PURD-core dataset consisting of 1.4 million curated prokaryotic upstream sequences.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "PromoGen2-base achieved an average Spearman correlation of 0.50 for zero-shot promoter strength prediction across species.",
+            "confidence": 0.0
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "PromoGen2-base showed high zero-shot correlation with measured transcription levels in P. aeruginosa (Spearman rho = 0.52) and E. coli (Spearman rho = 0.68).",
+            "confidence": 0.0
+          },
+          "evidence_3": {
+            "dimension": "evidence",
+            "text": "62% of sequences generated by PromoGen2-bsu exhibited higher protein expression levels than the native strong promoter P43 in Bacillus subtilis.",
+            "confidence": 0.0
+          },
+          "evidence_4": {
+            "dimension": "evidence",
+            "text": "38 out of 50 generated sequences active in B. subtilis maintained higher promoter activity than control J23119 in B. licheniformis.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "formulation_1",
+            "target": "claim_1",
+            "relation_type": "derives",
+            "confidence": 0.69
+          },
+          {
+            "source": "formulation_2",
+            "target": "claim_1",
+            "relation_type": "derives",
+            "confidence": 0.76
+          },
+          {
+            "source": "formulation_2",
+            "target": "experiment_1",
+            "relation_type": "guides",
+            "confidence": 0.79
+          },
+          {
+            "source": "formulation_1",
+            "target": "experiment_1",
+            "relation_type": "guides",
+            "confidence": 0.86
+          },
+          {
+            "source": "experiment_1",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.82
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.77
+          },
+          {
+            "source": "evidence_2",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.83
+          },
+          {
+            "source": "evidence_3",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.91
+          },
+          {
+            "source": "evidence_4",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.79
+          },
+          {
+            "source": "evidence_4",
+            "target": "evidence_3",
+            "relation_type": "replicates",
+            "confidence": 0.72
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_6",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "only a limited number of promoters, primarily from a few model organisms",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "demonstrated effectiveness within well-characterized species",
+            "confidence": 0.63
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "GPTs) was proved as few-shot learners",
+            "confidence": 0.76
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_32",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "enable the model to generalize to underrepresented or even previously unseen species",
+            "confidence": 0.74
+          }
+        ],
+        "cited_papers": {
+          "ref_6": {
+            "ref_num": 6,
+            "title": "Engineered bacterial orthogonal DNA replication system for continuous evolution",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 27,
+            "title": "Exploring the promoter generation and prediction of Halomonas spp. based on GAN and multi-model fusion methods",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 30,
+            "title": "Language models are few-shot learners",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_32": {
+            "ref_num": 31,
+            "title": "Large language models generate functional protein sequences across diverse families",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_b7b42a16",
+      "text": "我想知道，把原核顺式调控元件的生成只写成 next-token prediction 之后，模型学到的到底是启动子语法还是大规模上游序列里的物种组成偏差？如果要用在 140 万条 PURD-core 原核上游序列的预训练上，最关键的对照组应该怎么设？ / I want to know: once generation of prokaryotic cis-regulatory elements is formulated only as a next-token prediction task, is the model really learning promoter grammar, or mainly the species-composition bias in large upstream-sequence corpora? For pretraining on the 1.4 million PURD-core upstream sequences, what is the most critical control design?",
+      "original_text": "我想知道，把原核顺式调控元件的生成只写成 next-token prediction 之后，模型学到的到底是启动子语法还是大规模上游序列里的物种组成偏差？如果要用在 140 万条 PURD-core 原核上游序列的预训练上，最关键的对照组应该怎么设？ / I want to know: once generation of prokaryotic cis-regulatory elements is formulated only as a next-token prediction task, is the model really learning promoter grammar, or mainly the species-composition bias in large upstream-sequence corpora? For pretraining on the 1.4 million PURD-core upstream sequences, what is the most critical control design?",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.91,
+      "passed": true,
+      "status": "passed",
+      "failed_dimensions": [],
+      "target_dimensions": [
+        "formulation",
+        "experiment",
+        "claim"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求区分‘启动子语法’与‘物种组成偏差’两种因果解释，并设计能做反事实/对照排除的关键控制组，单靠堆砌文献检索结果无法直接回答。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 2,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 10/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.55,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)"
+        },
+        "evidence_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 evidence 节点，证据对齐不适用"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验设计期",
+        "dominant_dims": "experiment(22%), evidence(22%), claim(11%)",
+        "sampling_strategy": "entropy_driven",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求区分‘启动子语法’与‘物种组成偏差’两种因果解释，并设计能做反事实/对照排除的关键控制组，单靠堆砌文献检索结果无法直接回答。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "我想知道，把原核顺式调控元件的生成只写成 next-token prediction 之后，模型学到的到底是启动子语法还是大规模上游序列里的物种组成偏差？如果要用在 140 万条 PURD-core 原核上游序列的预训练上，最关键的对照组应该怎么设？ / I want to know: once generation of prokaryotic cis-regulatory elements is formulated only as a next-token prediction task, is the model really learning promoter grammar, or mainly the species-composition bias in large upstream-sequence corpora? For pretraining on the 1.4 million PURD-core upstream sequences, what is the most critical control design?",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "evaluated",
+        "score": 1.0,
+        "passed": true,
+        "items": [
+          {
+            "item_id": "qspec_experiment_observables",
+            "axis": "experiment",
+            "criterion": "问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上",
+            "required_terms": [],
+            "required_observables": [
+              "upstream",
+              "archaea",
+              "each"
+            ],
+            "passed": true,
+            "score": 1.0,
+            "evidence_quotes": [
+              "upstream"
+            ],
+            "missing_elements": [],
+            "feedback": ""
+          },
+          {
+            "item_id": "qspec_confounder_control",
+            "axis": "confounder",
+            "criterion": "问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，并要求控制实验或额外证据来区分",
+            "required_terms": [
+              "control"
+            ],
+            "required_observables": [],
+            "passed": true,
+            "score": 1.0,
+            "evidence_quotes": [
+              "control"
+            ],
+            "missing_elements": [],
+            "feedback": ""
+          }
+        ],
+        "missing_context": [],
+        "feedback_items": [],
+        "failure_tags": []
+      },
+      "source_subgraph": {
+        "seed_node": "formulation_1",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 4,
+        "edge_count": 4,
+        "citation_edge_count": 4,
+        "cited_paper_count": 4,
+        "dimensions_present": [
+          "claim",
+          "experiment",
+          "formulation"
+        ],
+        "nodes": {
+          "formulation_1": {
+            "dimension": "formulation",
+            "text": "Generative pretraining for prokaryotic cis-regulatory elements is formulated as a next-token prediction task where the model is trained to minimize the negative log-likelihood over a sequence of nucleotides.",
+            "confidence": 0.0
+          },
+          "formulation_2": {
+            "dimension": "formulation",
+            "text": "Conditional generation of species-specific promoters is framed as finding model parameters that minimize the negative log-likelihood over a dataset where sequences are prepended with control tags representing target species.",
+            "confidence": 0.0
+          },
+          "claim_1": {
+            "dimension": "claim",
+            "text": "PromoGen2 enables the design of functional prokaryotic cis-regulatory elements (CREs) across diverse bacteria and archaea without requiring prior experimental data.",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "Pretraining three PromoGen2 models (8M, 33M, and 149M parameters) on the PURD-core dataset consisting of 1.4 million curated prokaryotic upstream sequences.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "formulation_1",
+            "target": "claim_1",
+            "relation_type": "derives",
+            "confidence": 0.69
+          },
+          {
+            "source": "formulation_2",
+            "target": "claim_1",
+            "relation_type": "derives",
+            "confidence": 0.76
+          },
+          {
+            "source": "formulation_2",
+            "target": "experiment_1",
+            "relation_type": "guides",
+            "confidence": 0.79
+          },
+          {
+            "source": "formulation_1",
+            "target": "experiment_1",
+            "relation_type": "guides",
+            "confidence": 0.86
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_6",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "only a limited number of promoters, primarily from a few model organisms",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "demonstrated effectiveness within well-characterized species",
+            "confidence": 0.63
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "GPTs) was proved as few-shot learners",
+            "confidence": 0.76
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_32",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "enable the model to generalize to underrepresented or even previously unseen species",
+            "confidence": 0.74
+          }
+        ],
+        "cited_papers": {
+          "ref_6": {
+            "ref_num": 6,
+            "title": "Engineered bacterial orthogonal DNA replication system for continuous evolution",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 27,
+            "title": "Exploring the promoter generation and prediction of Halomonas spp. based on GAN and multi-model fusion methods",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 30,
+            "title": "Language models are few-shot learners",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_32": {
+            "ref_num": 31,
+            "title": "Large language models generate functional protein sequences across diverse families",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_29e46919",
+      "text": "如果把物种标签加在序列前缀来做 species-specific promoter generation，我想知道生成质量对标签的依赖能不能用定量方式拆开评估？比如在 PURD-core 预训练并比较 8M、33M、149M 三个参数规模时，去掉或打乱控制标签后，负对数似然和物种可识别性各会下降多少？ / If species-specific promoter generation is implemented by prepending control tags, I want to know whether the model's dependence on those tags can be quantitatively disentangled. For the 8M, 33M, and 149M PromoGen2 models pretrained on the PURD-core dataset, how much do negative log-likelihood and species identifiability drop when the control tags are removed or randomized?",
+      "original_text": "如果把物种标签加在序列前缀来做 species-specific promoter generation，我想知道生成质量对标签的依赖能不能用定量方式拆开评估？比如在 PURD-core 预训练并比较 8M、33M、149M 三个参数规模时，去掉或打乱控制标签后，负对数似然和物种可识别性各会下降多少？ / If species-specific promoter generation is implemented by prepending control tags, I want to know whether the model's dependence on those tags can be quantitatively disentangled. For the 8M, 33M, and 149M PromoGen2 models pretrained on the PURD-core dataset, how much do negative log-likelihood and species identifiability drop when the control tags are removed or randomized?",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.91,
+      "passed": false,
+      "status": "failed",
+      "failed_dimensions": [],
+      "target_dimensions": [
+        "formulation",
+        "experiment"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求通过去除或打乱标签进行干预对照，并定量比较不同模型下NLL与物种可识别性的变化，必须依赖反事实和实验设计而非简单堆砌检索结果。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 2,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 10/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.55,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)"
+        },
+        "evidence_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 evidence 节点，证据对齐不适用"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验分析期",
+        "requires_computation": true,
+        "data_source": "PURD-core dataset with 1.4 million curated prokaryotic upstream sequences; pretrained PromoGen2 models with 8M, 33M, and 149M parameters",
+        "dominant_dims": "experiment(22%), evidence(22%), claim(11%)",
+        "sampling_strategy": "entropy_driven",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求通过去除或打乱标签进行干预对照，并定量比较不同模型下NLL与物种可识别性的变化，必须依赖反事实和实验设计而非简单堆砌检索结果。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "如果把物种标签加在序列前缀来做 species-specific promoter generation，我想知道生成质量对标签的依赖能不能用定量方式拆开评估？比如在 PURD-core 预训练并比较 8M、33M、149M 三个参数规模时，去掉或打乱控制标签后，负对数似然和物种可识别性各会下降多少？ / If species-specific promoter generation is implemented by prepending control tags, I want to know whether the model's dependence on those tags can be quantitatively disentangled. For the 8M, 33M, and 149M PromoGen2 models pretrained on the PURD-core dataset, how much do negative log-likelihood and species identifiability drop when the control tags are removed or randomized?",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "evaluated",
+        "score": 0.5,
+        "passed": false,
+        "items": [
+          {
+            "item_id": "qspec_experiment_observables",
+            "axis": "experiment",
+            "criterion": "问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上",
+            "required_terms": [],
+            "required_observables": [
+              "archaea",
+              "upstream",
+              "each"
+            ],
+            "passed": false,
+            "score": 0.0,
+            "evidence_quotes": [],
+            "missing_elements": [
+              "需要至少一个文本中的实验观测量或测量限制"
+            ],
+            "feedback": "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制"
+          },
+          {
+            "item_id": "qspec_confounder_control",
+            "axis": "confounder",
+            "criterion": "问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，并要求控制实验或额外证据来区分",
+            "required_terms": [
+              "control"
+            ],
+            "required_observables": [],
+            "passed": true,
+            "score": 1.0,
+            "evidence_quotes": [
+              "control"
+            ],
+            "missing_elements": [],
+            "feedback": ""
+          }
+        ],
+        "missing_context": [],
+        "feedback_items": [
+          "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制"
+        ],
+        "failure_tags": [
+          "question_specific:experiment",
+          "question_specific:experiment:qspec_experiment_observables"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "formulation_1",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 4,
+        "edge_count": 4,
+        "citation_edge_count": 4,
+        "cited_paper_count": 4,
+        "dimensions_present": [
+          "claim",
+          "experiment",
+          "formulation"
+        ],
+        "nodes": {
+          "formulation_1": {
+            "dimension": "formulation",
+            "text": "Generative pretraining for prokaryotic cis-regulatory elements is formulated as a next-token prediction task where the model is trained to minimize the negative log-likelihood over a sequence of nucleotides.",
+            "confidence": 0.0
+          },
+          "formulation_2": {
+            "dimension": "formulation",
+            "text": "Conditional generation of species-specific promoters is framed as finding model parameters that minimize the negative log-likelihood over a dataset where sequences are prepended with control tags representing target species.",
+            "confidence": 0.0
+          },
+          "claim_1": {
+            "dimension": "claim",
+            "text": "PromoGen2 enables the design of functional prokaryotic cis-regulatory elements (CREs) across diverse bacteria and archaea without requiring prior experimental data.",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "Pretraining three PromoGen2 models (8M, 33M, and 149M parameters) on the PURD-core dataset consisting of 1.4 million curated prokaryotic upstream sequences.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "formulation_1",
+            "target": "claim_1",
+            "relation_type": "derives",
+            "confidence": 0.69
+          },
+          {
+            "source": "formulation_2",
+            "target": "claim_1",
+            "relation_type": "derives",
+            "confidence": 0.76
+          },
+          {
+            "source": "formulation_2",
+            "target": "experiment_1",
+            "relation_type": "guides",
+            "confidence": 0.79
+          },
+          {
+            "source": "formulation_1",
+            "target": "experiment_1",
+            "relation_type": "guides",
+            "confidence": 0.86
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_6",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "only a limited number of promoters, primarily from a few model organisms",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "demonstrated effectiveness within well-characterized species",
+            "confidence": 0.63
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "GPTs) was proved as few-shot learners",
+            "confidence": 0.76
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_32",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "enable the model to generalize to underrepresented or even previously unseen species",
+            "confidence": 0.74
+          }
+        ],
+        "cited_papers": {
+          "ref_6": {
+            "ref_num": 6,
+            "title": "Engineered bacterial orthogonal DNA replication system for continuous evolution",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 27,
+            "title": "Exploring the promoter generation and prediction of Halomonas spp. based on GAN and multi-model fusion methods",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 30,
+            "title": "Language models are few-shot learners",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_32": {
+            "ref_num": 31,
+            "title": "Large language models generate functional protein sequences across diverse families",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_1732b3e7",
+      "text": "我想知道，PromoGen2-base 在跨物种启动子强度零样本预测中得到平均 Spearman 相关系数 0.50，这个结果为什么足以支持“无需先验实验数据也能设计原核顺式调控元件”这一说法，而不只是说明模型学到了一些跨物种共享的序列偏好？",
+      "original_text": "我想知道，PromoGen2-base 在跨物种启动子强度零样本预测中得到平均 Spearman 相关系数 0.50，这个结果为什么足以支持“无需先验实验数据也能设计原核顺式调控元件”这一说法，而不只是说明模型学到了一些跨物种共享的序列偏好？",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.8533,
+      "passed": false,
+      "status": "failed",
+      "failed_dimensions": [
+        "mechanism_alignment"
+      ],
+      "target_dimensions": [
+        "evidence",
+        "claim"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "evidence_alignment",
+        "mechanism_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求判断相关性结果是否足以支撑更强的设计性主张而非仅反映共享序列偏好，必须进行证据充分性、替代解释排除与主张强弱匹配的推断，不能靠堆砌检索结果得高分。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 3,
+      "sampling_strategy": "dimension_cover",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.5156,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=16, papers=16)"
+        },
+        "evidence_alignment": {
+          "score": 0.9,
+          "passed": true,
+          "applicable": true,
+          "details": "证据对齐评估 (LLM): 7/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.35,
+          "passed": false,
+          "applicable": true,
+          "details": "机制对齐评估 (LLM): 2/6 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "文献调研期",
+        "dominant_dims": "experiment(22%), evidence(22%), claim(11%)",
+        "sampling_strategy": "dimension_cover",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求判断相关性结果是否足以支撑更强的设计性主张而非仅反映共享序列偏好，必须进行证据充分性、替代解释排除与主张强弱匹配的推断，不能靠堆砌检索结果得高分。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "我想知道，PromoGen2-base 在跨物种启动子强度零样本预测中得到平均 Spearman 相关系数 0.50，这个结果为什么足以支持“无需先验实验数据也能设计原核顺式调控元件”这一说法，而不只是说明模型学到了一些跨物种共享的序列偏好？",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "evaluated",
+        "score": 1.0,
+        "passed": true,
+        "items": [
+          {
+            "item_id": "qspec_experiment_observables",
+            "axis": "experiment",
+            "criterion": "问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上",
+            "required_terms": [],
+            "required_observables": [
+              "Spearman",
+              "archaea",
+              "downstream",
+              "upstream"
+            ],
+            "passed": true,
+            "score": 1.0,
+            "evidence_quotes": [
+              "Spearman"
+            ],
+            "missing_elements": [],
+            "feedback": ""
+          }
+        ],
+        "missing_context": [],
+        "feedback_items": [],
+        "failure_tags": []
+      },
+      "source_subgraph": {
+        "seed_node": "evidence_1",
+        "sampling_strategy": "dimension_cover",
+        "depth": 2,
+        "node_count": 8,
+        "edge_count": 6,
+        "citation_edge_count": 16,
+        "cited_paper_count": 16,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "contrast",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "PromoGen2 enables the design of functional prokaryotic cis-regulatory elements (CREs) across diverse bacteria and archaea without requiring prior experimental data.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The Promoter-Factory framework allows for the efficient design and discovery of promoters from unannotated prokaryotic genomes.",
+            "confidence": 0.0
+          },
+          "experiment_3": {
+            "dimension": "experiment",
+            "text": "Wet-lab validation of 50 randomly sampled generated sequences from PromoGen2-bsu in Bacillus subtilis, using native promoter P43 as a positive control.",
+            "confidence": 0.0
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "The sampling strategy parameters (T and P) enable a trade-off between sequence diversity and predicted activity by modulating the occurrence frequency of motifs like TATAAT and DNA homopolymers.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "PromoGen2-base achieved an average Spearman correlation of 0.50 for zero-shot promoter strength prediction across species.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "Autoregressive models used for DNA are assumed to capture primarily the dependency of downstream sequences on upstream ones.",
+            "confidence": 0.0
+          },
+          "contrast_3": {
+            "dimension": "contrast",
+            "text": "It is assumed that the lack of reliable sequence-based classification for CREs (unlike proteins) makes experimental characterization the primary bottle-neck for discovery.",
+            "confidence": 0.0
+          },
+          "evidence_6": {
+            "dimension": "evidence",
+            "text": "The overall strength of promoters generated by PromoGen2 increased by 5.06-fold compared to the previous model PromoGen-bsu.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_3",
+            "target": "evidence_6",
+            "relation_type": "produces",
+            "confidence": 0.88
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.77
+          },
+          {
+            "source": "evidence_6",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.85
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.71
+          },
+          {
+            "source": "claim_2",
+            "target": "contrast_3",
+            "relation_type": "contradicts",
+            "confidence": 0.73
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_1",
+            "relation_type": "entails",
+            "confidence": 0.58
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_6",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "only a limited number of promoters, primarily from a few model organisms",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_12",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "mining exogenous promoters and engineering known promoters emerged as two primary approaches",
+            "confidence": 0.72
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_14",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "The limited availability of promoters for non-model organisms has hindered the development of new chassis",
+            "confidence": 0.77
+          },
+          {
+            "source_node": "contrast_3",
+            "target_paper": "ref_15",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Due to the relation between DNA sequences and potential regulatory functions remaining elusive",
+            "confidence": 0.87
+          },
+          {
+            "source_node": "contrast_3",
+            "target_paper": "ref_16",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Due to the relation between DNA sequences and potential regulatory functions remaining elusive",
+            "confidence": 0.78
+          },
+          {
+            "source_node": "contrast_3",
+            "target_paper": "ref_17",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "the relation between DNA sequences and potential regulatory functions remaining elusive",
+            "confidence": 0.78
+          },
+          {
+            "source_node": "contrast_3",
+            "target_paper": "ref_18",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "the relation between DNA sequences and potential regulatory functions remaining elusive",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "demonstrated effectiveness within well-characterized species",
+            "confidence": 0.63
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "GPTs) was proved as few-shot learners",
+            "confidence": 0.76
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_32",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "enable the model to generalize to underrepresented or even previously unseen species",
+            "confidence": 0.74
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_33",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "trade off between diversity and quality of the generated sequences",
+            "confidence": 0.84
+          },
+          {
+            "source_node": "evidence_6",
+            "target_paper": "ref_35",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "the overall strength of promoters generated by PromoGen2 increased by 5.06-fold",
+            "confidence": 0.97
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_46",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "limited by scarce promoter data",
+            "confidence": 0.72
+          },
+          {
+            "source_node": "evidence_6",
+            "target_paper": "ref_47",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "much higher than the GPro",
+            "confidence": 0.83
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_48",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "the -10 region is unwound within RNAP, facilitating transcription initiation",
+            "confidence": 0.79
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_49",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "could be solved by Promoter-Factory",
+            "confidence": 0.88
+          }
+        ],
+        "cited_papers": {
+          "ref_6": {
+            "ref_num": 6,
+            "title": "Engineered bacterial orthogonal DNA replication system for continuous evolution",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_12": {
+            "ref_num": 12,
+            "title": "Metagenomic mining of regulatory elements enables programmable species-selective gene expression",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_14": {
+            "ref_num": 14,
+            "title": "Challenges and advances for genetic engineering of non-model bacteria and uses in consolidated bioprocessing",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_15": {
+            "ref_num": 15,
+            "title": "Promoter and terminator discovery and engineering",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_16": {
+            "ref_num": 16,
+            "title": "Deciphering eukaryotic gene-regulatory logic with 100 million random promoters",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_17": {
+            "ref_num": 17,
+            "title": "Deep learning-assisted design of novel promoters in Escherichia coli",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_18": {
+            "ref_num": 18,
+            "title": "Natural promoters and promoter engineering strategies for metabolic regulation in Saccharomyces cerevisiae",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 27,
+            "title": "Exploring the promoter generation and prediction of Halomonas spp. based on GAN and multi-model fusion methods",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 30,
+            "title": "Language models are few-shot learners",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_32": {
+            "ref_num": 31,
+            "title": "Large language models generate functional protein sequences across diverse families",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_33": {
+            "ref_num": 32,
+            "title": "Progen2: exploring the boundaries of protein language models",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_35": {
+            "ref_num": 34,
+            "title": "Species-specific design of artificial promoters by transfer-learning based generative deep-learning model",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_46": {
+            "ref_num": 45,
+            "title": "A genetic toolkit for efficient production of secretory protein in Bacillus subtilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_47": {
+            "ref_num": 46,
+            "title": "GPro: generative AI-empowered toolkit for promoter design",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_48": {
+            "ref_num": 47,
+            "title": "Accurate structure prediction of biomolecular interactions with AlphaFold 3",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_49": {
+            "ref_num": 48,
+            "title": "Rapidly engineering an osmotic-pressure-tolerant gut bacterium for efficient non-sterile production of bulk chemicals",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_ec1ec9a7",
+      "text": "为什么在枯草芽孢杆菌里对 PromoGen2-bsu 随机抽取 50 条生成序列做湿实验、并以天然启动子 P43 作为阳性对照时，还需要进一步检验采样参数 T 和 P 改变后 TATAAT 和 DNA 同聚物出现频率的变化，才能判断生成启动子强度提升究竟来自采样策略本身还是来自序列基序富集？",
+      "original_text": "为什么在枯草芽孢杆菌里对 PromoGen2-bsu 随机抽取 50 条生成序列做湿实验、并以天然启动子 P43 作为阳性对照时，还需要进一步检验采样参数 T 和 P 改变后 TATAAT 和 DNA 同聚物出现频率的变化，才能判断生成启动子强度提升究竟来自采样策略本身还是来自序列基序富集？",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.9238,
+      "passed": false,
+      "status": "failed",
+      "failed_dimensions": [
+        "mechanism_alignment"
+      ],
+      "target_dimensions": [
+        "experiment",
+        "evidence",
+        "mechanism"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "evidence_alignment",
+        "mechanism_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求区分采样策略与基序富集对启动子强度提升的因果贡献，必须进行替代解释排除和反事实式比较，单靠堆砌检索结果无法得到高分。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 3,
+      "sampling_strategy": "dimension_cover",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.5156,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=16, papers=16)"
+        },
+        "evidence_alignment": {
+          "score": 0.9,
+          "passed": true,
+          "applicable": true,
+          "details": "证据对齐评估 (LLM): 7/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 0.72,
+          "passed": false,
+          "applicable": true,
+          "details": "机制对齐评估 (LLM): 4/6 通过"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 5/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验设计期",
+        "dominant_dims": "experiment(22%), evidence(22%), claim(11%)",
+        "sampling_strategy": "dimension_cover",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求区分采样策略与基序富集对启动子强度提升的因果贡献，必须进行替代解释排除和反事实式比较，单靠堆砌检索结果无法得到高分。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "为什么在枯草芽孢杆菌里对 PromoGen2-bsu 随机抽取 50 条生成序列做湿实验、并以天然启动子 P43 作为阳性对照时，还需要进一步检验采样参数 T 和 P 改变后 TATAAT 和 DNA 同聚物出现频率的变化，才能判断生成启动子强度提升究竟来自采样策略本身还是来自序列基序富集？",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "evaluated",
+        "score": 0.5,
+        "passed": false,
+        "items": [
+          {
+            "item_id": "qspec_experiment_observables",
+            "axis": "experiment",
+            "criterion": "问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上",
+            "required_terms": [],
+            "required_observables": [
+              "archaea",
+              "Spearman",
+              "downstream",
+              "upstream"
+            ],
+            "passed": false,
+            "score": 0.0,
+            "evidence_quotes": [],
+            "missing_elements": [
+              "需要至少一个文本中的实验观测量或测量限制"
+            ],
+            "feedback": "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制"
+          },
+          {
+            "item_id": "qspec_confounder_control",
+            "axis": "confounder",
+            "criterion": "问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，并要求控制实验或额外证据来区分",
+            "required_terms": [
+              "native",
+              "control"
+            ],
+            "required_observables": [],
+            "passed": true,
+            "score": 1.0,
+            "evidence_quotes": [],
+            "missing_elements": [],
+            "feedback": ""
+          }
+        ],
+        "missing_context": [
+          "question_specific/mechanism: 子图节点中的机制锚点不足，无法安全要求 rewrite 补全竞争机制"
+        ],
+        "feedback_items": [
+          "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制"
+        ],
+        "failure_tags": [
+          "question_specific:experiment",
+          "question_specific:experiment:qspec_experiment_observables"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "evidence_1",
+        "sampling_strategy": "dimension_cover",
+        "depth": 2,
+        "node_count": 8,
+        "edge_count": 6,
+        "citation_edge_count": 16,
+        "cited_paper_count": 16,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "contrast",
+          "evidence",
+          "experiment",
+          "mechanism"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "PromoGen2 enables the design of functional prokaryotic cis-regulatory elements (CREs) across diverse bacteria and archaea without requiring prior experimental data.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The Promoter-Factory framework allows for the efficient design and discovery of promoters from unannotated prokaryotic genomes.",
+            "confidence": 0.0
+          },
+          "experiment_3": {
+            "dimension": "experiment",
+            "text": "Wet-lab validation of 50 randomly sampled generated sequences from PromoGen2-bsu in Bacillus subtilis, using native promoter P43 as a positive control.",
+            "confidence": 0.0
+          },
+          "mechanism_2": {
+            "dimension": "mechanism",
+            "text": "The sampling strategy parameters (T and P) enable a trade-off between sequence diversity and predicted activity by modulating the occurrence frequency of motifs like TATAAT and DNA homopolymers.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "PromoGen2-base achieved an average Spearman correlation of 0.50 for zero-shot promoter strength prediction across species.",
+            "confidence": 0.0
+          },
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "Autoregressive models used for DNA are assumed to capture primarily the dependency of downstream sequences on upstream ones.",
+            "confidence": 0.0
+          },
+          "contrast_3": {
+            "dimension": "contrast",
+            "text": "It is assumed that the lack of reliable sequence-based classification for CREs (unlike proteins) makes experimental characterization the primary bottle-neck for discovery.",
+            "confidence": 0.0
+          },
+          "evidence_6": {
+            "dimension": "evidence",
+            "text": "The overall strength of promoters generated by PromoGen2 increased by 5.06-fold compared to the previous model PromoGen-bsu.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_3",
+            "target": "evidence_6",
+            "relation_type": "produces",
+            "confidence": 0.88
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.77
+          },
+          {
+            "source": "evidence_6",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.85
+          },
+          {
+            "source": "mechanism_2",
+            "target": "claim_1",
+            "relation_type": "explains",
+            "confidence": 0.71
+          },
+          {
+            "source": "claim_2",
+            "target": "contrast_3",
+            "relation_type": "contradicts",
+            "confidence": 0.73
+          },
+          {
+            "source": "assumption_1",
+            "target": "claim_1",
+            "relation_type": "entails",
+            "confidence": 0.58
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_6",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "only a limited number of promoters, primarily from a few model organisms",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_12",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "mining exogenous promoters and engineering known promoters emerged as two primary approaches",
+            "confidence": 0.72
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_14",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "The limited availability of promoters for non-model organisms has hindered the development of new chassis",
+            "confidence": 0.77
+          },
+          {
+            "source_node": "contrast_3",
+            "target_paper": "ref_15",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Due to the relation between DNA sequences and potential regulatory functions remaining elusive",
+            "confidence": 0.87
+          },
+          {
+            "source_node": "contrast_3",
+            "target_paper": "ref_16",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "Due to the relation between DNA sequences and potential regulatory functions remaining elusive",
+            "confidence": 0.78
+          },
+          {
+            "source_node": "contrast_3",
+            "target_paper": "ref_17",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "the relation between DNA sequences and potential regulatory functions remaining elusive",
+            "confidence": 0.78
+          },
+          {
+            "source_node": "contrast_3",
+            "target_paper": "ref_18",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "the relation between DNA sequences and potential regulatory functions remaining elusive",
+            "confidence": 0.75
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "demonstrated effectiveness within well-characterized species",
+            "confidence": 0.63
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "GPTs) was proved as few-shot learners",
+            "confidence": 0.76
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_32",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "enable the model to generalize to underrepresented or even previously unseen species",
+            "confidence": 0.74
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_33",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "trade off between diversity and quality of the generated sequences",
+            "confidence": 0.84
+          },
+          {
+            "source_node": "evidence_6",
+            "target_paper": "ref_35",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "the overall strength of promoters generated by PromoGen2 increased by 5.06-fold",
+            "confidence": 0.97
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_46",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "limited by scarce promoter data",
+            "confidence": 0.72
+          },
+          {
+            "source_node": "evidence_6",
+            "target_paper": "ref_47",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "much higher than the GPro",
+            "confidence": 0.83
+          },
+          {
+            "source_node": "mechanism_2",
+            "target_paper": "ref_48",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "the -10 region is unwound within RNAP, facilitating transcription initiation",
+            "confidence": 0.79
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_49",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "could be solved by Promoter-Factory",
+            "confidence": 0.88
+          }
+        ],
+        "cited_papers": {
+          "ref_6": {
+            "ref_num": 6,
+            "title": "Engineered bacterial orthogonal DNA replication system for continuous evolution",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_12": {
+            "ref_num": 12,
+            "title": "Metagenomic mining of regulatory elements enables programmable species-selective gene expression",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_14": {
+            "ref_num": 14,
+            "title": "Challenges and advances for genetic engineering of non-model bacteria and uses in consolidated bioprocessing",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_15": {
+            "ref_num": 15,
+            "title": "Promoter and terminator discovery and engineering",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_16": {
+            "ref_num": 16,
+            "title": "Deciphering eukaryotic gene-regulatory logic with 100 million random promoters",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_17": {
+            "ref_num": 17,
+            "title": "Deep learning-assisted design of novel promoters in Escherichia coli",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_18": {
+            "ref_num": 18,
+            "title": "Natural promoters and promoter engineering strategies for metabolic regulation in Saccharomyces cerevisiae",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 27,
+            "title": "Exploring the promoter generation and prediction of Halomonas spp. based on GAN and multi-model fusion methods",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 30,
+            "title": "Language models are few-shot learners",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_32": {
+            "ref_num": 31,
+            "title": "Large language models generate functional protein sequences across diverse families",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_33": {
+            "ref_num": 32,
+            "title": "Progen2: exploring the boundaries of protein language models",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_35": {
+            "ref_num": 34,
+            "title": "Species-specific design of artificial promoters by transfer-learning based generative deep-learning model",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_46": {
+            "ref_num": 45,
+            "title": "A genetic toolkit for efficient production of secretory protein in Bacillus subtilis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_47": {
+            "ref_num": 46,
+            "title": "GPro: generative AI-empowered toolkit for promoter design",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_48": {
+            "ref_num": 47,
+            "title": "Accurate structure prediction of biomolecular interactions with AlphaFold 3",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_49": {
+            "ref_num": 48,
+            "title": "Rapidly engineering an osmotic-pressure-tolerant gut bacterium for efficient non-sterile production of bulk chemicals",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    }
+  ],
+  "passed_questions": [
+    {
+      "question_id": "q_b7b42a16",
+      "text": "我想知道，把原核顺式调控元件的生成只写成 next-token prediction 之后，模型学到的到底是启动子语法还是大规模上游序列里的物种组成偏差？如果要用在 140 万条 PURD-core 原核上游序列的预训练上，最关键的对照组应该怎么设？ / I want to know: once generation of prokaryotic cis-regulatory elements is formulated only as a next-token prediction task, is the model really learning promoter grammar, or mainly the species-composition bias in large upstream-sequence corpora? For pretraining on the 1.4 million PURD-core upstream sequences, what is the most critical control design?",
+      "original_text": "我想知道，把原核顺式调控元件的生成只写成 next-token prediction 之后，模型学到的到底是启动子语法还是大规模上游序列里的物种组成偏差？如果要用在 140 万条 PURD-core 原核上游序列的预训练上，最关键的对照组应该怎么设？ / I want to know: once generation of prokaryotic cis-regulatory elements is formulated only as a next-token prediction task, is the model really learning promoter grammar, or mainly the species-composition bias in large upstream-sequence corpora? For pretraining on the 1.4 million PURD-core upstream sequences, what is the most critical control design?",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.91,
+      "passed": true,
+      "status": "passed",
+      "failed_dimensions": [],
+      "target_dimensions": [
+        "formulation",
+        "experiment",
+        "claim"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求区分‘启动子语法’与‘物种组成偏差’两种因果解释，并设计能做反事实/对照排除的关键控制组，单靠堆砌文献检索结果无法直接回答。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 2,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 10/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.55,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)"
+        },
+        "evidence_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 evidence 节点，证据对齐不适用"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验设计期",
+        "dominant_dims": "experiment(22%), evidence(22%), claim(11%)",
+        "sampling_strategy": "entropy_driven",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求区分‘启动子语法’与‘物种组成偏差’两种因果解释，并设计能做反事实/对照排除的关键控制组，单靠堆砌文献检索结果无法直接回答。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "我想知道，把原核顺式调控元件的生成只写成 next-token prediction 之后，模型学到的到底是启动子语法还是大规模上游序列里的物种组成偏差？如果要用在 140 万条 PURD-core 原核上游序列的预训练上，最关键的对照组应该怎么设？ / I want to know: once generation of prokaryotic cis-regulatory elements is formulated only as a next-token prediction task, is the model really learning promoter grammar, or mainly the species-composition bias in large upstream-sequence corpora? For pretraining on the 1.4 million PURD-core upstream sequences, what is the most critical control design?",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "evaluated",
+        "score": 1.0,
+        "passed": true,
+        "items": [
+          {
+            "item_id": "qspec_experiment_observables",
+            "axis": "experiment",
+            "criterion": "问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上",
+            "required_terms": [],
+            "required_observables": [
+              "upstream",
+              "archaea",
+              "each"
+            ],
+            "passed": true,
+            "score": 1.0,
+            "evidence_quotes": [
+              "upstream"
+            ],
+            "missing_elements": [],
+            "feedback": ""
+          },
+          {
+            "item_id": "qspec_confounder_control",
+            "axis": "confounder",
+            "criterion": "问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，并要求控制实验或额外证据来区分",
+            "required_terms": [
+              "control"
+            ],
+            "required_observables": [],
+            "passed": true,
+            "score": 1.0,
+            "evidence_quotes": [
+              "control"
+            ],
+            "missing_elements": [],
+            "feedback": ""
+          }
+        ],
+        "missing_context": [],
+        "feedback_items": [],
+        "failure_tags": []
+      },
+      "source_subgraph": {
+        "seed_node": "formulation_1",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 4,
+        "edge_count": 4,
+        "citation_edge_count": 4,
+        "cited_paper_count": 4,
+        "dimensions_present": [
+          "claim",
+          "experiment",
+          "formulation"
+        ],
+        "nodes": {
+          "formulation_1": {
+            "dimension": "formulation",
+            "text": "Generative pretraining for prokaryotic cis-regulatory elements is formulated as a next-token prediction task where the model is trained to minimize the negative log-likelihood over a sequence of nucleotides.",
+            "confidence": 0.0
+          },
+          "formulation_2": {
+            "dimension": "formulation",
+            "text": "Conditional generation of species-specific promoters is framed as finding model parameters that minimize the negative log-likelihood over a dataset where sequences are prepended with control tags representing target species.",
+            "confidence": 0.0
+          },
+          "claim_1": {
+            "dimension": "claim",
+            "text": "PromoGen2 enables the design of functional prokaryotic cis-regulatory elements (CREs) across diverse bacteria and archaea without requiring prior experimental data.",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "Pretraining three PromoGen2 models (8M, 33M, and 149M parameters) on the PURD-core dataset consisting of 1.4 million curated prokaryotic upstream sequences.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "formulation_1",
+            "target": "claim_1",
+            "relation_type": "derives",
+            "confidence": 0.69
+          },
+          {
+            "source": "formulation_2",
+            "target": "claim_1",
+            "relation_type": "derives",
+            "confidence": 0.76
+          },
+          {
+            "source": "formulation_2",
+            "target": "experiment_1",
+            "relation_type": "guides",
+            "confidence": 0.79
+          },
+          {
+            "source": "formulation_1",
+            "target": "experiment_1",
+            "relation_type": "guides",
+            "confidence": 0.86
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_6",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "only a limited number of promoters, primarily from a few model organisms",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "demonstrated effectiveness within well-characterized species",
+            "confidence": 0.63
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_31",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "GPTs) was proved as few-shot learners",
+            "confidence": 0.76
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_32",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "enable the model to generalize to underrepresented or even previously unseen species",
+            "confidence": 0.74
+          }
+        ],
+        "cited_papers": {
+          "ref_6": {
+            "ref_num": 6,
+            "title": "Engineered bacterial orthogonal DNA replication system for continuous evolution",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 27,
+            "title": "Exploring the promoter generation and prediction of Halomonas spp. based on GAN and multi-model fusion methods",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_31": {
+            "ref_num": 30,
+            "title": "Language models are few-shot learners",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_32": {
+            "ref_num": 31,
+            "title": "Large language models generate functional protein sequences across diverse families",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    }
+  ]
+}

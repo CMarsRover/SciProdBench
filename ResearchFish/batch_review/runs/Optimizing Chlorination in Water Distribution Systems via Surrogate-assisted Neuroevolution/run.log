@@ -1,0 +1,1314 @@
+# batch run for Optimizing Chlorination in Water Distribution Systems via Surrogate-assisted Neuroevolution
+# started: 2026-05-12T10:16:27
+# cwd:     D:\science\github\Deep-Research-Analysis-Agent\ResearchFish
+# cmd:     D:\science\github\Deep-Research-Analysis-Agent\EulerFlow\.venv\Scripts\python.exe -m QaAgent.e2e_test --input-dir D:\science\github\Deep-Research-Analysis-Agent\output_clean\Optimizing Chlorination in Water Distribution Systems via Surrogate-assisted Neuroevolution
+# ======================================================================
+
+
+================================================================================
+  Multi-Agent LLM Config
+================================================================================
+  Orchestrator : claude-sonnet-4-6                        @ http://34.13.73.248:3888/v1
+  Generator    : gpt-5.4                                  @ http://34.13.73.248:3888/v1
+  Rewriter     : gemini-3-flash-preview-thinking          @ http://34.13.73.248:3888/v1
+
+================================================================================
+  STEP 1: GraphReader — 加载知识图谱
+================================================================================
+
+  [TOOL] GraphReader.load_from_hierarchy
+         hierarchy_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\Optimizing Chlorinat...
+         paper_graph_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\Optimizing Chlorinat...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_hierarchy
+         => nodes=15, edges=22, citation_edges=24, cited_papers=36, dims={'evidence', 'boundary', 'claim', 'contrast', 'mechanism', 'open', 'assumption', 'experiment', 'formulation'}
+
+  [TOOL] GraphReader.load_from_paper_graph
+         path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\Optimizing Chlorinat...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_paper_graph
+         => nodes=15, edges=22, cited_papers=36
+
+  使用 hierarchy 图: Optimizing Chlorination in Water Distribution Systems via Surrogate-assisted Neuroevolution
+  节点明细:
+    assumption     : 1
+    boundary       : 1
+    claim          : 2
+    contrast       : 2
+    evidence       : 2
+    experiment     : 3
+    formulation    : 2
+    mechanism      : 1
+    open           : 1
+  边类型明细:
+    constrains     : 1
+    contradicts    : 2
+    derives        : 1
+    entails        : 2
+    explains       : 1
+    guides         : 2
+    limits         : 1
+    produces       : 3
+    replicates     : 1
+    requires       : 4
+    supports       : 4
+  引用对齐边: 24
+    CITED_CONTRASTING        : 6
+    CITED_DERIVATIVE         : 11
+    CITED_SUPPORTING         : 7
+  被引文献: 36
+    ref_1: EPANET...
+    ref_2: EPyT-Flow: A Toolkit for Generating Water Distribution Netwo...
+    ref_3: 1st AI for Drinking Water Chlorination Challenge...
+    ref_4: Physics-informed graph neural networks for water distributio...
+    ref_5: Analysis of flow in water distribution networks...
+
+================================================================================
+  STEP 1.5: SkillRegistry — 加载并检测领域技能
+================================================================================
+
+  [TOOL] SkillRegistry.load_directory
+         skill_dir: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\skills
+         => 加载 1 个 skill 文件
+
+  已注册 Skills:
+    [skill-chem] 用于化学科学认知图谱的批判性问题生成。当 agent 需要基于化学知识节点 （概念、机理、实验现象、教材结论）生成具有批判性和可查阅性的高质量问题时，使用此 s
+      关键词 (77): 化学, 反应, 聚合, 催化, 分子, 热力学, 动力学, 共聚...
+      触发维度: ['claim', 'mechanism', 'assumption']
+
+  [TOOL] SkillRegistry.match_skills
+         node_count: 15
+         dims: ['assumption', 'boundary', 'claim', 'contrast', 'evidence', 'experiment', 'formu...
+         => 匹配到 1 个 skill
+
+  Skill 匹配结果（渐进式披露层级）:
+    [skill-chem] → AWARENESS (感知)
+
+================================================================================
+  STEP 2: HookManager — 注册钩子
+================================================================================
+  已注册: MetricsHook + TraceHook (全部事件)
+  Skill trace 初始化: 1 条记录
+
+================================================================================
+  STEP 3: Memory — 初始化跨会话记忆
+================================================================================
+
+  [TOOL] Memory.__init__
+         dir: C:\Users\LENOVO\AppData\Local\Temp\qa_memory_ew5h3k6_
+         => 记忆存储已创建
+
+  [TOOL] Memory.save_paper_profile
+         paper_id: Optimizing Chlorination in Water Distribution Systems via Surrogate-assisted Neu...
+         dims: {'formulation': 2, 'claim': 2, 'experiment': 3, 'mechanism': 1, 'evidence': 2, '...
+         cited_papers: 36
+         => 论文特征已保存（引用 36 篇文献）
+
+================================================================================
+  STEP 3.5: PhaseDistributionPlanner — 科研阶段分布规划
+================================================================================
+
+  [TOOL] PhaseDistributionPlanner.plan
+         target_questions: 8
+         => 论文类型=混合型研究, 主导阶段=实验设计期
+
+  论文类型倾向: 混合型研究
+  主导科研阶段: 实验设计期
+
+  阶段分布详情 (按权重降序):
+    实验设计期    │ ███████████                              │ weight=0.281 quota=2
+             │ node_density=0.280  edge_density=0.591  prior=0.25
+             │ 偏好维度: ['evidence', 'experiment', 'mechanism']
+             │ 偏好策略: ['bfs', 'entropy_driven']
+             │ 问题特征: 操作细节型: '对照组怎么设' '用什么指标验证'
+    实验分析期    │ █████████                                │ weight=0.241 quota=2
+             │ node_density=0.227  edge_density=0.373  prior=0.25
+             │ 偏好维度: ['evidence', 'mechanism', 'open']
+             │ 偏好策略: ['entropy_driven', 'bfs']
+             │ 问题特征: 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+    文献调研期    │ ████████                                 │ weight=0.202 quota=2
+             │ node_density=0.320  edge_density=0.255  prior=0.20
+             │ 偏好维度: ['claim', 'contrast', 'formulation']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 概念理解型: '这个方法是什么' '和XX方法的区别'
+    论文写作期    │ █████                                    │ weight=0.143 quota=1
+             │ node_density=0.253  edge_density=0.291  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'contrast', 'open']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+    课题设计期    │ █████                                    │ weight=0.133 quota=1
+             │ node_density=0.187  edge_density=0.327  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'claim']
+             │ 偏好策略: ['dimension_cover', 'bfs']
+             │ 问题特征: 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+
+  Prompt 上下文预览:
+    论文类型倾向: 混合型研究
+    主导阶段: 实验设计期
+    
+    各阶段权重与问题配额:
+      - 实验设计期 (weight=0.28, quota=2): 操作细节型: '对照组怎么设' '用什么指标验证'
+      - 实验分析期 (weight=0.24, quota=2): 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+      - 文献调研期 (weight=0.20, quota=2): 概念理解型: '这个方法是什么' '和XX方法的区别'
+      - 论文写作期 (weight=0.14, quota=1): 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+      - 课题设计期 (weight=0.13, quota=1): 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+
+================================================================================
+  STEP 3.6: DimensionProfiler — 维度分布感知 (Tool)
+================================================================================
+
+  [TOOL] profile_paper_dimensions
+         paper_id: Optimizing Chlorination in Water Distribution Systems via Surrogate-assisted Neu...
+         total_nodes: 15
+         => nodes=15, edges=22, connectivity=1.47
+
+  维度分布 (客观数据，供 LLM 自主推理论文类型):
+    experiment      │ ████████                                 │ 20.0% (3)
+    formulation     │ █████                                    │ 13.3% (2)
+    claim           │ █████                                    │ 13.3% (2)
+    evidence        │ █████                                    │ 13.3% (2)
+    contrast        │ █████                                    │ 13.3% (2)
+    mechanism       │ ██                                       │ 6.7% (1)
+    assumption      │ ██                                       │ 6.7% (1)
+    boundary        │ ██                                       │ 6.7% (1)
+    open            │ ██                                       │ 6.7% (1)
+
+  连通性: 1.47 (edges/nodes)
+  平均置信度: 0.000
+
+  边类型分布:
+    requires            : 18.2% (4)
+    supports            : 18.2% (4)
+    produces            : 13.6% (3)
+    guides              : 9.1% (2)
+    contradicts         : 9.1% (2)
+    entails             : 9.1% (2)
+    derives             : 4.5% (1)
+    replicates          : 4.5% (1)
+    explains            : 4.5% (1)
+    constrains          : 4.5% (1)
+    limits              : 4.5% (1)
+
+  维度间连接模式 (Top 5):
+    experiment → assumption: 3
+    evidence → claim: 3
+    experiment → evidence: 3
+    formulation → experiment: 2
+    claim → contrast: 2
+
+  注入 Prompt 的文本长度: 1224 字符
+  (模型将基于此数据 + 科研阶段表自主判断论文类型)
+
+================================================================================
+  STEP 4: Planner — 规划执行步骤（含阶段感知）
+================================================================================
+
+  [TOOL] Planner.create_plan
+         target: 8
+         strategies: auto
+         phase_aware: True
+         => 生成 20 个步骤
+
+  完整执行计划:
+    Step  0 [sample    ] 使用 citation_anchored 策略采样子图
+              params: {'strategy': 'citation_anchored', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'max_depth': 3, 'max_nodes': 6, 'citation_aware': True}
+    Step  1 [generate  ] 从子图生成 1 个问题（阶段偏好: 文献调研期, 论文写作期）
+              params: {'max_questions': 1, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step  2 [filter    ] 规则过滤不合格问题
+    Step  3 [evaluate  ] 六维 rubric 评估
+    Step  4 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step  5 [sample    ] 使用 bfs 策略采样子图
+              params: {'strategy': 'bfs', 'phase_hints': "[{'phase': 'experiment_design', 'label':", 'max_depth': 4, 'max_nodes': 6, 'citation_aware': True}
+    Step  6 [generate  ] 从子图生成 2 个问题（阶段偏好: 实验设计期, 实验分析期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'experiment_design', 'label':"}
+    Step  7 [filter    ] 规则过滤不合格问题
+    Step  8 [evaluate  ] 六维 rubric 评估
+    Step  9 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 10 [sample    ] 使用 entropy_driven 策略采样子图
+              params: {'strategy': 'entropy_driven', 'phase_hints': "[{'phase': 'experiment_design', 'label':", 'max_nodes': 6, 'citation_aware': False}
+    Step 11 [generate  ] 从子图生成 2 个问题（阶段偏好: 实验设计期, 实验分析期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'experiment_design', 'label':"}
+    Step 12 [filter    ] 规则过滤不合格问题
+    Step 13 [evaluate  ] 六维 rubric 评估
+    Step 14 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 15 [sample    ] 使用 dimension_cover 策略采样子图
+              params: {'strategy': 'dimension_cover', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'required_dims': "['evidence', 'mechanism', 'claim', 'assu", 'max_nodes': 6, 'citation_aware': True}
+    Step 16 [generate  ] 从子图生成 2 个问题（阶段偏好: 文献调研期, 论文写作期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step 17 [filter    ] 规则过滤不合格问题
+    Step 18 [evaluate  ] 六维 rubric 评估
+    Step 19 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+
+  图谱分析:
+    总节点: 15
+    总边:   22
+    引用对齐边: 24
+    维度:   ['evidence', 'boundary', 'claim', 'contrast', 'mechanism', 'open', 'assumption', 'experiment', 'formulation']
+    平均置信度: 0.0
+
+  阶段分布 (元信息):
+    论文类型: 混合型研究
+    主导阶段: 实验设计期
+    文献调研期   : weight=0.202, quota=2
+    课题设计期   : weight=0.133, quota=1
+    实验设计期   : weight=0.281, quota=2
+    实验分析期   : weight=0.240, quota=2
+    论文写作期   : weight=0.143, quota=1
+
+  Memory 洞察:
+    历史最优策略: None
+    脆弱维度: 暂无（首次运行）
+    跨论文迁移: 无（被引论文尚未被 QaAgent 处理）
+
+================================================================================
+  STEP 5: ContextManager — 初始化上下文
+================================================================================
+
+  [TOOL] ContextManager.add
+         role: system
+         => tokens=28
+
+================================================================================
+  STEP 6: RubricRegistry — 初始化评估体系
+================================================================================
+  核心层 Rubrics:
+    structure_alignment: 11 项
+      - struct_01: 子图节点均存在于原图
+      - struct_02: 子图边均存在于原图
+      - struct_03: 每条边的 relation_type 符合维度约束表
+      - struct_04: 子图无环（DAG 性质保持）
+      - struct_05: 不存在悬挂节点（度为0且非seed）
+      - struct_06: 问题不含未锚定指代（这里/本文/这篇工作/该研究体系/上述方法等）
+      - struct_07: 问题不预设未给定事实（辅助检查）
+      - struct_08: 问题应自足，不依赖“上文/上述”等外部上下文
+      - struct_09: 问题不应有“命题作文”式引导表达（如 direct evidence / cited study / supports the claim that）
+      - struct_10: 问题中的假设角色与一跳推导关系应明确（避免错误前提与跳步推断）
+      - struct_11: 问题不得泄漏图谱内部 ID（ref_N / claim_N / evidence_N 等读者无法理解的标识符）
+    citation_alignment: 5 项
+      - cite_01: 引用文献与所支撑 EU 节点语义相关
+      - cite_02: citation_context / anchor_text 指向具体概念而非泛化背景
+      - cite_03: 批量引用已适当处理（过滤或降低置信度）
+      - cite_04: citation_type 与对齐目标 dimension 一致
+      - cite_05: 引用对齐边 anchor_text 与节点语义匹配
+    evidence_alignment: 8 项
+      - evid_01: evidence 节点含有可验证的观测事实
+      - evid_02: supports 边有非空 evidence_text
+      - evid_03: evidence_text 可在 evidence 节点文本中找到对应
+      - evid_04: evidence 支撑的 claim 在语义上相关
+      - evid_05: 问题不预设未给定事实（前提泄漏检查）
+      - evid_06: 问题中的证据指代必须给出可定位锚点（证据锚定完整性）
+      - evid_07: 问题要求引用子图中的具体证据（LLM/规则语义判断）
+      - evid_08: 比较类问题须给出比较对象与比较维度（比较具体化）
+    mechanism_alignment: 6 项
+      - mech_01: mechanism 节点含因果链条标志词
+      - mech_02: mechanism 非 claim 的简单复述
+      - mech_03: explains 边提供了因果解释而非关联描述
+      - mech_04: mechanism 包含实体+活动+状态变化三要素
+      - mech_05: 问题追问了因果机制（LLM/规则语义判断）
+      - mech_06: 机制对比使用文本研究中的具体专业术语与可观测量
+    boundary_alignment: 3 项
+      - bound_01: boundary 节点含有局限/失效条件描述
+      - bound_02: boundary 通过 constrains/limits 边连接相关节点
+      - bound_03: 问题涉及研究局限或适用范围约束（LLM/规则语义判断）
+    counterfactual_robustness: 5 项
+      - cf_01: 移除 seed 节点后子图断裂（seed 是关键节点）
+      - cf_02: 移除最高置信度 evidence 后 claim 仍有支撑路径
+      - cf_03: 问题蕴含反事实思维（若 X 不成立会怎样）
+      - cf_04: 回答需多步推理（非单节点摘抄）
+      - cf_05: 问题引导考虑替代解释或竞争假说
+
+  动态层: 1 个注册
+  通过阈值: 0.8
+  权重: {'structure_alignment': 1.0, 'evidence_alignment': 1.2, 'mechanism_alignment': 1.0, 'boundary_alignment': 0.8, 'counterfactual_robustness': 1.0, 'citation_alignment': 0.9}
+
+================================================================================
+  STEP 7: PromptBuilder — 构建提示（含 Skill 注入）
+================================================================================
+  System prompt (含 skill): 6358 字符
+  System prompt (baseline): 5070 字符
+  Skill 注入增量: +1288 字符
+
+  Skill 注入段落预览:
+    ## 领域专家技能
+    
+    以下技能可按需调用（当子图内容匹配时自动升级）：
+    
+    - [skill-chem] # Skill 名称
+    
+    
+    ## 历史上下文
+    
+    [Turn 0 | system]
+    论文 Optimizing Chlorination in Water Distribution Systems via Surrogate-assisted Neuroevolution | 节点=15 边=22
+    
+
+  前 200 字符:
+    ## 角色
+    你是一个基于认知科学图谱的科学问题生成专家。
+    你手边有论文的认知图谱（Epistemic Graph），根据子图结构反向生成问题。
+    你这些问题是在经过思考后提出的深刻有意义的科学问题，与你交流的是水平大于等于你的peer
+    **语气规则：**
+    - 中英问题都需要有，如果想提问中文，可以采用类似/"为什么..."/"如果...会不会..."/"...到底是因为X还是Y？"
+    - 不要把论文结
+    ...
+
+================================================================================
+  STEP 8-12: Agent Loop — 迭代采样→生成→过滤→评估→anti-retrieval必要改写
+================================================================================
+  自动采样策略顺序: ['citation_anchored', 'bfs', 'entropy_driven', 'dimension_cover']
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — 策略: citation_anchored
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=citation_anchored)
+
+  [TOOL] SubgraphSampler.sample_citation_anchored
+         max_depth: 3
+         max_nodes: 6
+         => nodes=6, edges=6
+
+  子图节点:
+    experiment_1         [experiment  ] conf=0.00 | We trained teacher and student surrogate models on a dataset...
+    experiment_2         [experiment  ] conf=0.00 | NEAT controllers were evolved for 100 generations with a pop...
+    mechanism_1          [mechanism   ] conf=0.00 | Modeling the incremental change in states (Delta_t) instead ...
+    experiment_3         [experiment  ] conf=0.00 | Knowledge distillation from a non-causal bidirectional LSTM ...
+    assumption_1         [assumption  ] conf=0.00 | The framework assumes that computational simulation via EPAN...
+    boundary_1           [boundary    ] conf=0.00 | The surrogate model may fail to generalize to real-world con...
+  子图边:
+    experiment_1         --[requires    ]--> assumption_1         conf=0.95
+    experiment_2         --[requires    ]--> assumption_1         conf=0.91
+    experiment_3         --[requires    ]--> assumption_1         conf=0.82
+    boundary_1           --[constrains  ]--> assumption_1         conf=0.92
+    boundary_1           --[limits      ]--> experiment_1         conf=0.94
+    mechanism_1          --[requires    ]--> assumption_1         conf=0.58
+  子图引用对齐边: 14
+    experiment_2         --[CITED_DERIVATIVE    ]--> ref_3      conf=0.76 | 1st AI for Drinking Water Chlorination C
+    experiment_2         --[CITED_DERIVATIVE    ]--> ref_7      conf=0.88 | NEAT-Python
+    experiment_2         --[CITED_DERIVATIVE    ]--> ref_9      conf=0.83 | A fast and elitist multiobjective geneti
+    assumption_1         --[CITED_CONTRASTING   ]--> ref_12     conf=0.62 | Evaluation of suitable chlorine bulk-dec
+    experiment_3         --[CITED_DERIVATIVE    ]--> ref_15     conf=0.88 | Distilling the Knowledge in a Neural Net
+    experiment_3         --[CITED_DERIVATIVE    ]--> ref_16     conf=0.82 | Long Short-Term Memory
+    boundary_1           --[CITED_CONTRASTING   ]--> ref_17     conf=0.63 | A variable reaction rate model for chlor
+    experiment_3         --[CITED_DERIVATIVE    ]--> ref_18     conf=0.82 | Bidirectional LSTM-CRF Models for Sequen
+    boundary_1           --[CITED_SUPPORTING    ]--> ref_20     conf=0.72 | Assessing the health impact of disinfect
+    experiment_3         --[CITED_DERIVATIVE    ]--> ref_21     conf=0.86 | Comparing Kullback-Leibler divergence an
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_22     conf=0.76 | EPyT: An EPANET-python toolkit for Smart
+    boundary_1           --[CITED_CONTRASTING   ]--> ref_23     conf=0.63 | Formation and influencing factors of dis
+    boundary_1           --[CITED_CONTRASTING   ]--> ref_26     conf=0.67 | DBP impacts from increased chlorine resi
+    experiment_2         --[CITED_DERIVATIVE    ]--> ref_33     conf=0.84 | Evolving neural networks through augment
+  子图关联文献: 14
+  子图维度: {'mechanism', 'assumption', 'experiment', 'boundary'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 1
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 1 个问题
+    [q_3e2601ab] dims=['experiment', 'assumption', 'boundary', 'contrast']
+      template: llm_generated
+      research_phase: 论文写作期
+      text: 我想知道，把双向 LSTM 教师的软监督蒸馏到因果学生模型时，为什么这种做法在饮用水配氯的 EPANET 三天仿真场景里不会只是把未来信息泄漏成一种训练捷径，从而削弱对真实供水系统动态的可迁移性？ / I want to know why 
+
+  [PromptBuilder] System prompt 长度: 6816 字符
+  [PromptBuilder] Generation prompt 长度: 3602 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_3e2601ab
+         => PASS: OK
+
+  过滤结果: 1/1 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_3e2601ab: OK — 该问题要求判断双向教师到因果学生蒸馏是否构成未来信息泄漏并损害迁移性，必须进行因果与反事实分析、比较替代解释和证据充分性评估，不能靠堆砌检索结果得高分。
+  Anti-retrieval 结果: kept=1, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_3e2601ab ===
+    text: 我想知道，把双向 LSTM 教师的软监督蒸馏到因果学生模型时，为什么这种做法在饮用水配氯的 EPANET 三天仿真场景里不会只是把未来信息泄漏成一种训练捷径，从而削弱对真实供水系统动态的可迁移性？ /
+    overall: 0.9118 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8600
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✗] struct_10: 出现推导连接词但未交代假设作用或证据落点; premise=[], infer=['从而']
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6179
+            引用对齐评估: 3/5 通过 (cite_edges=14, papers=14)
+              [✗] cite_01: 3/14 引用-节点对语义相关
+              [✓] cite_02: 14/14 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 12/14 citation edge type 与 node dimension 一致
+              [✗] cite_05: 3/14 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 0.8800
+            机制对齐评估 (LLM): 5/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 0/0 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✓] mech_05: The question explicitly asks for a causal explanation using 'why' and contrasts a proposed mechanism ('future information' becoming a 'training shortcut') with an outcome ('weakening transferability'). This is a how/why causal-process question rather than a request for a surface fact.
+              [✓] mech_06: The question uses text-specific mechanistic terminology and named objects from the subgraph, including 'bidirectional LSTM teacher', 'causal student', 'distilling soft targets', 'EPANET', 'three-day' simulation context, and 'transferability to real water distribution dynamics'. It also explicitly names the competing mechanistic alternative: future-information leakage as a training shortcut versus a representation that preserves transferability.
+    [PASS ✓] boundary_alignment: 1.0000
+            边界对齐评估 (LLM): 3/3 通过
+              [✓] bound_01: 1/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question explicitly asks whether a proposed method may fail because it leaks future information as a training shortcut and thereby harms transferability to real-world dynamics. This is a limitation/scope/generalization question rather than a request to explain only the positive mechanism.
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question is explicitly counterfactual because it asks why a specific method would not 'simply turn future information into a training shortcut' and thereby reduce transferability. This requires evaluating what would happen if the key premise behind distillation were problematic or invalid—i.e., if bidirectional-teacher supervision were effectively leaking future information rather than conveying useful delayed dynamics.
+              [✓] cf_04: Answering the question requires reasoning across multiple nodes and relations: the mechanism claimed for distillation in experiment_3, the representativeness assumption linking EPANET simulations to real systems, and the stated generalization boundary. It is not answerable by quoting a single node, because one must connect the teacher-student mechanism to concerns about leakage and then to transferability limits in real water distribution dynamics.
+              [✓] cf_05: The question directly raises a competing explanation: that the observed benefit of distillation could merely be a future-information leakage shortcut rather than learning meaningful delayed dynamics. It therefore invites evaluation of an alternative hypothesis and whether that alternative would undermine transferability to real systems.
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断双向教师到因果学生蒸馏是否构成未来信息泄漏并损害迁移性，必须进行因果与反事实分析、比较替代解释和证据充分性评估，不能靠堆砌检索结果得高分。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] mechanism: qspec_mechanism_contrast anchors=['dynamics', 'dynamic']
+      [✓] experiment: qspec_experiment_observables anchors=['teacher', 'NEAT', 'instead', 'leads']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_3e2601ab] 保留当前题 (anti_action=keep_original, score=0.9118, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: citation_anchored
+         evaluated: 1
+         => 失败模式已保存 (最脆弱: question_specific:mechanism)
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: citation_anchored
+         avg_score: 0.9118
+         count: 1
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 1
+         => 1 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — 策略: bfs
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=bfs)
+
+  [TOOL] SubgraphSampler.sample_bfs
+         seed: formulation_1
+         depth: 4
+         max_nodes: 6
+         citation_aware: True
+         => nodes=6, edges=7
+
+  子图节点:
+    formulation_1        [formulation ] conf=0.00 | The quality state of the water distribution system at time t...
+    formulation_2        [formulation ] conf=0.00 | The Horizon MSE is defined as the mean squared error over N ...
+    claim_2              [claim       ] conf=0.00 | Surrogate fine-tuning within the ESP framework enhances agen...
+    experiment_1         [experiment  ] conf=0.00 | We trained teacher and student surrogate models on a dataset...
+    assumption_1         [assumption  ] conf=0.00 | The framework assumes that computational simulation via EPAN...
+    boundary_1           [boundary    ] conf=0.00 | The surrogate model may fail to generalize to real-world con...
+  子图边:
+    formulation_1        --[guides      ]--> experiment_1         conf=0.84
+    formulation_1        --[derives     ]--> claim_2              conf=0.56
+    formulation_2        --[guides      ]--> experiment_1         conf=0.88
+    experiment_1         --[requires    ]--> assumption_1         conf=0.95
+    boundary_1           --[constrains  ]--> assumption_1         conf=0.92
+    boundary_1           --[limits      ]--> experiment_1         conf=0.94
+    assumption_1         --[entails     ]--> claim_2              conf=0.79
+  子图引用对齐边: 12
+    claim_2              --[CITED_SUPPORTING    ]--> ref_1      conf=0.78 | EPANET
+    claim_2              --[CITED_DERIVATIVE    ]--> ref_3      conf=0.72 | 1st AI for Drinking Water Chlorination C
+    formulation_1        --[CITED_SUPPORTING    ]--> ref_5      conf=0.79 | Analysis of flow in water distribution n
+    formulation_2        --[CITED_SUPPORTING    ]--> ref_6      conf=0.62 | Quantitative microbial risk assessment f
+    assumption_1         --[CITED_CONTRASTING   ]--> ref_12     conf=0.62 | Evaluation of suitable chlorine bulk-dec
+    claim_2              --[CITED_DERIVATIVE    ]--> ref_13     conf=0.79 | Effective reinforcement learning through
+    boundary_1           --[CITED_CONTRASTING   ]--> ref_17     conf=0.63 | A variable reaction rate model for chlor
+    boundary_1           --[CITED_SUPPORTING    ]--> ref_20     conf=0.72 | Assessing the health impact of disinfect
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_22     conf=0.76 | EPyT: An EPANET-python toolkit for Smart
+    boundary_1           --[CITED_CONTRASTING   ]--> ref_23     conf=0.63 | Formation and influencing factors of dis
+    boundary_1           --[CITED_CONTRASTING   ]--> ref_26     conf=0.67 | DBP impacts from increased chlorine resi
+    claim_2              --[CITED_SUPPORTING    ]--> ref_31     conf=0.76 | Recent trends in controlling the disinfe
+  子图关联文献: 12
+  子图维度: {'boundary', 'claim', 'assumption', 'experiment', 'formulation'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_7cbef6be] dims=['formulation', 'experiment', 'assumption']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，如果把水配系统状态表示成“流量、余氯观测和加氯动作”的联合向量，并用多步 Horizon MSE 训练替代模型，那么在 EPANET 生成的 90 个场景里，哪一类误差更先主导后续控制偏差：流量状态误差还是余氯预测误差？
+    [q_3016866e] dims=['claim', 'assumption', 'boundary', 'contrast']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 为什么基于 EPANET 的替代辅助神经进化会被认为能在物种分化压力下促进策略创新；如果训练只覆盖三天模拟窗口，这种创新到底还能不能迁移到病原体入侵这类真实污染事件？
+
+  [PromptBuilder] System prompt 长度: 6945 字符
+  [PromptBuilder] Generation prompt 长度: 3666 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_7cbef6be
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_3016866e
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_7cbef6be: OK — 该问题要求比较两类模型误差对后续控制偏差的因果主导性，需进行误差归因、反事实/对照分析与替代解释排除，不能靠堆砌文献检索结果直接得出答案。
+    [AntiRetrieval] q_3016866e: OK — 该问题要求判断“被认为能促进策略创新”的因果依据，并评估三天训练窗口下对真实病原体入侵场景的迁移有效性，必须进行机制、证据充分性、反事实与替代解释分析，无法靠堆砌检索结果高分回答。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_7cbef6be ===
+    text: 我想知道，如果把水配系统状态表示成“流量、余氯观测和加氯动作”的联合向量，并用多步 Horizon MSE 训练替代模型，那么在 EPANET 生成的 90 个场景里，哪一类误差更先主导后续控制偏差：
+    overall: 0.9100 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.4875
+            引用对齐评估: 3/5 通过 (cite_edges=12, papers=12)
+              [✗] cite_01: 1/12 引用-节点对语义相关
+              [✓] cite_02: 12/12 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 6/12 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/12 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.7000
+            边界对齐评估 (LLM): 2/3 通过
+              [✓] bound_01: 1/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✗] bound_03: The question asks which error source would dominate downstream control bias in a specific modeling setup using a joint state vector and Horizon MSE over 90 EPANET scenarios. This is a comparative/mechanistic performance question, not a question about limitations, boundary conditions, failure cases, applicability, or when conclusions would break down. Although the subgraph contains explicit boundary information, the question does not ask about those limits.
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks about changing modeling conditions: representing system state as a joint vector of flows, chlorine observations, and chlorination actions, and using multi-step Horizon MSE training, then asking which error source would dominate downstream control bias. This is a counterfactual/conditional framing because it asks what would happen under an altered setup rather than merely requesting a stated result.
+              [✓] cf_04: Answering the question would require combining multiple pieces of the subgraph: the state formulation, the Horizon MSE training objective, and the 90-scenario EPANET experiment context. It also requires reasoning about how different error types propagate into later control bias, which is not directly stated in any single node.
+              [✓] cf_05: The question explicitly contrasts two competing explanations for later control bias—flow-state error versus residual-chlorine prediction error—and asks which one dominates first. This directly invites evaluation of alternative hypotheses rather than assuming a single causal source.
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求比较两类模型误差对后续控制偏差的因果主导性，需进行误差归因、反事实/对照分析与替代解释排除，不能靠堆砌文献检索结果直接得出答案。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['features', 'mean', 'teacher', 'real-world']
+      [✓] confounder: qspec_confounder_control anchors=[]
+
+    === 问题 q_3016866e ===
+    text: 为什么基于 EPANET 的替代辅助神经进化会被认为能在物种分化压力下促进策略创新；如果训练只覆盖三天模拟窗口，这种创新到底还能不能迁移到病原体入侵这类真实污染事件？
+    overall: 0.9786 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.4875
+            引用对齐评估: 3/5 通过 (cite_edges=12, papers=12)
+              [✗] cite_01: 1/12 引用-节点对语义相关
+              [✓] cite_02: 12/12 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 6/12 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/12 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            边界对齐评估 (LLM): 3/3 通过
+              [✓] bound_01: 1/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question explicitly asks about whether the claimed innovation can transfer beyond the training setup, especially under a constrained three-day simulation window and for real contamination events such as pathogen intrusion. This directly targets limitations, scope of generalization, and conditions under which the conclusion may fail. The subgraph also contains an explicit boundary stating potential failure to generalize to real-world contamination events, which aligns closely with the question.
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks how the conclusion about innovation under speciation pressure changes when a key condition is altered: training coverage is restricted to a three-day simulation window and the target setting shifts to real contamination events such as pathogen intrusion. This is a counterfactual/conditional framing about whether the claimed benefit still holds under changed premises.
+              [✓] cf_04: Answering requires linking multiple nodes and edges: the innovation claim (claim_2), the experiment setup with EPANET-based teacher/student surrogates and scenario generation (experiment_1), the representativeness assumption connecting simulation to reality (assumption_1), and the boundary stating limited generalization to real pathogen events due to restricted training data (boundary_1). This is clearly more than extracting a single fact.
+              [✓] cf_05: The question invites consideration of alternative explanations and confounders by contrasting the claimed mechanism of innovation from speciation pressure with the possibility that limited training support and simulation-reality mismatch explain poor transfer. It effectively asks whether the observed innovation is genuine and transferable or merely an artifact of the EPANET-based, narrow-window training regime.
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断“被认为能促进策略创新”的因果依据，并评估三天训练窗口下对真实病原体入侵场景的迁移有效性，必须进行机制、证据充分性、反事实与替代解释分析，无法靠堆砌检索结果高分回答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['features', 'mean', 'teacher', 'real-world']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_7cbef6be] 保留当前题 (anti_action=keep_original, score=0.9100, FAIL)
+
+    [q_3016866e] 保留当前题 (anti_action=keep_original, score=0.9786, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: bfs
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: question_specific:experiment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: bfs
+         avg_score: 0.9443
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — 策略: entropy_driven
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=entropy_driven)
+
+  [TOOL] SubgraphSampler.sample_entropy_driven
+         max_nodes: 6
+         citation_aware: False
+         => nodes=4, edges=3
+
+  子图节点:
+    formulation_1        [formulation ] conf=0.00 | The quality state of the water distribution system at time t...
+    formulation_2        [formulation ] conf=0.00 | The Horizon MSE is defined as the mean squared error over N ...
+    claim_2              [claim       ] conf=0.00 | Surrogate fine-tuning within the ESP framework enhances agen...
+    experiment_1         [experiment  ] conf=0.00 | We trained teacher and student surrogate models on a dataset...
+  子图边:
+    formulation_1        --[guides      ]--> experiment_1         conf=0.84
+    formulation_1        --[derives     ]--> claim_2              conf=0.56
+    formulation_2        --[guides      ]--> experiment_1         conf=0.88
+  子图引用对齐边: 6
+    claim_2              --[CITED_SUPPORTING    ]--> ref_1      conf=0.78 | EPANET
+    claim_2              --[CITED_DERIVATIVE    ]--> ref_3      conf=0.72 | 1st AI for Drinking Water Chlorination C
+    formulation_1        --[CITED_SUPPORTING    ]--> ref_5      conf=0.79 | Analysis of flow in water distribution n
+    formulation_2        --[CITED_SUPPORTING    ]--> ref_6      conf=0.62 | Quantitative microbial risk assessment f
+    claim_2              --[CITED_DERIVATIVE    ]--> ref_13     conf=0.79 | Effective reinforcement learning through
+    claim_2              --[CITED_SUPPORTING    ]--> ref_31     conf=0.76 | Recent trends in controlling the disinfe
+  子图关联文献: 6
+  子图维度: {'claim', 'experiment', 'formulation'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_6dc54588] dims=['formulation', 'experiment']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，如果把水厂状态只写成流量、余氯观测和加氯量这三个部分，那么在用 EPANET 生成的 90 个工况训练代理模型时，哪些关键状态变量最容易被这种表示遗漏，从而让多步余氯预测在真实调度里失真？ / I want to know: if
+    [q_d63d11e2] dims=['formulation', 'experiment', 'claim']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 为什么要用多步 Horizon MSE 来指导基于 EPANET 的 teacher-student 代理模型训练；如果把评估改成单步误差，ESP 里的代理微调还会不会学到同样类型的控制策略差异？ / Why use Horizon MSE
+
+  [PromptBuilder] System prompt 长度: 7084 字符
+  [PromptBuilder] Generation prompt 长度: 2599 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_6dc54588
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_d63d11e2
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_6dc54588: OK — 该问题要求识别状态表示遗漏导致多步预测失真的关键隐变量并判断其因果作用，需进行机制分析与替代解释排除，无法靠堆砌检索结果直接高分。
+    [AntiRetrieval] q_d63d11e2: OK — 该问题要求比较多步与单步误差对策略差异学习的因果影响并进行反事实判断，不能仅靠罗列文献结论获得可靠答案。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_6dc54588 ===
+    text: 我想知道，如果把水厂状态只写成流量、余氯观测和加氯量这三个部分，那么在用 EPANET 生成的 90 个工况训练代理模型时，哪些关键状态变量最容易被这种表示遗漏，从而让多步余氯预测在真实调度里失真？ 
+    overall: 1.0000 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.4917
+            引用对齐评估: 2/5 通过 (cite_edges=6, papers=6)
+              [✗] cite_01: 1/6 引用-节点对语义相关
+              [✓] cite_02: 6/6 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 2/6 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/6 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question is explicitly counterfactual: it asks what happens if the system state is represented only by three components and therefore omits other state variables. It asks how prediction failure would arise under that altered representation, i.e., how conclusions about multi-step chlorine prediction would change when key state information is absent.
+              [✓] cf_04: Answering the question requires combining the state formulation node with the experiment setup and the multi-step prediction objective. One must reason from the defined state representation, then connect that to training on 90 EPANET scenarios, and then infer consequences for horizon-based multi-step chlorine prediction error. This goes beyond a single fact lookup.
+              [✓] cf_05: The question asks which omitted variables are most likely responsible for prediction distortion, which inherently invites alternative explanations for failure besides the included variables. It focuses on possible confounders due to missing state information and asks which of those missing factors best explain degraded real-world multi-step chlorine prediction.
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求识别状态表示遗漏导致多步预测失真的关键隐变量并判断其因果作用，需进行机制分析与替代解释排除，无法靠堆砌检索结果直接高分。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['features', 'mean', 'teacher']
+
+    === 问题 q_d63d11e2 ===
+    text: 为什么要用多步 Horizon MSE 来指导基于 EPANET 的 teacher-student 代理模型训练；如果把评估改成单步误差，ESP 里的代理微调还会不会学到同样类型的控制策略差异？ /
+    overall: 1.0000 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.4917
+            引用对齐评估: 2/5 通过 (cite_edges=6, papers=6)
+              [✗] cite_01: 1/6 引用-节点对语义相关
+              [✓] cite_02: 6/6 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 2/6 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/6 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question is explicitly counterfactual: it asks what would happen if the evaluation criterion were changed from Horizon MSE to one-step error, and whether the ESP fine-tuning outcome would still favor the same control-policy differences. This directly probes how conclusions depend on an altered condition.
+              [✓] cf_04: Answering the question requires linking multiple pieces: the definition and training role of Horizon MSE, the EPANET teacher-student training setup, and the claim about ESP fine-tuning affecting agent innovation and control-policy differences. This goes beyond a single fact lookup and requires reasoning across formulations, experiment setup, and claimed mechanism.
+              [✓] cf_05: The question invites comparison between two possible explanations for learned control-policy differences: that they arise specifically from Horizon MSE-based multi-step training, or that they would persist even under one-step error evaluation. This framing encourages considering a competing hypothesis about the source of the policy differences.
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求比较多步与单步误差对策略差异学习的因果影响并进行反事实判断，不能仅靠罗列文献结论获得可靠答案。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/confounder: 问题需要混淆变量/对照专属 rubric，但子图节点中没有替代解释、混淆变量、assumption/boundary/contrast 线索']
+      [✓] experiment: qspec_experiment_observables anchors=['features', 'mean', 'teacher']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_6dc54588] 保留当前题 (anti_action=keep_original, score=1.0000, FAIL)
+
+    [q_d63d11e2] 保留当前题 (anti_action=keep_original, score=1.0000, PASS)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: entropy_driven
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: question_specific:experiment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: entropy_driven
+         avg_score: 1.0
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — 策略: dimension_cover
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=dimension_cover)
+
+  [TOOL] SubgraphSampler.sample_dimension_cover
+         required: ['evidence', 'mechanism', 'claim', 'assumption']
+         max_nodes: 6
+         citation_aware: True
+         => nodes=6, edges=7
+
+  子图节点:
+    claim_1              [claim       ] conf=0.00 | The curricular NSGA-II approach provides better and more cen...
+    experiment_1         [experiment  ] conf=0.00 | We trained teacher and student surrogate models on a dataset...
+    mechanism_1          [mechanism   ] conf=0.00 | Modeling the incremental change in states (Delta_t) instead ...
+    evidence_1           [evidence    ] conf=0.00 | The NSGA-II curricular agent achieved an 18% decrease in inf...
+    assumption_1         [assumption  ] conf=0.00 | The framework assumes that computational simulation via EPAN...
+    boundary_1           [boundary    ] conf=0.00 | The surrogate model may fail to generalize to real-world con...
+  子图边:
+    experiment_1         --[requires    ]--> assumption_1         conf=0.95
+    evidence_1           --[supports    ]--> claim_1              conf=0.96
+    boundary_1           --[constrains  ]--> assumption_1         conf=0.92
+    boundary_1           --[limits      ]--> experiment_1         conf=0.94
+    experiment_1         --[produces    ]--> evidence_1           conf=0.74
+    mechanism_1          --[requires    ]--> assumption_1         conf=0.58
+    assumption_1         --[entails     ]--> claim_1              conf=0.83
+  子图引用对齐边: 7
+    assumption_1         --[CITED_CONTRASTING   ]--> ref_12     conf=0.62 | Evaluation of suitable chlorine bulk-dec
+    boundary_1           --[CITED_CONTRASTING   ]--> ref_17     conf=0.63 | A variable reaction rate model for chlor
+    boundary_1           --[CITED_SUPPORTING    ]--> ref_20     conf=0.72 | Assessing the health impact of disinfect
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_22     conf=0.76 | EPyT: An EPANET-python toolkit for Smart
+    boundary_1           --[CITED_CONTRASTING   ]--> ref_23     conf=0.63 | Formation and influencing factors of dis
+    boundary_1           --[CITED_CONTRASTING   ]--> ref_26     conf=0.67 | DBP impacts from increased chlorine resi
+    claim_1              --[CITED_CONTRASTING   ]--> ref_28     conf=0.79 | Proximal Policy Optimization Algorithms
+  子图关联文献: 7
+  子图维度: {'evidence', 'boundary', 'claim', 'mechanism', 'assumption', 'experiment'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_faf74cf0] dims=['assumption', 'claim', 'contrast', 'boundary']
+      template: llm_generated
+      research_phase: 论文写作期
+      text: 我想知道，把 EPANET 仿真当作真实配水系统代理时，关于氯衰减动力学的简化到底会在多大程度上改变“课程式 NSGA-II 优于 PPO”这个比较的解释力？
+    [q_ad9b8324] dims=['experiment', 'evidence', 'claim', 'boundary']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 为什么在 90 个由不同用水需求和均匀加氯采样生成的 EPANET 场景上训练代理模型后，课程式 NSGA-II 相对随机策略出现的感染风险与加氯平滑性差异，可以被理解为优化策略本身的效果，而不只是三天仿真窗口带来的分布偏置？
+
+  [PromptBuilder] System prompt 长度: 7224 字符
+  [PromptBuilder] Generation prompt 长度: 3708 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_faf74cf0
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_ad9b8324
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_faf74cf0: OK — 该问题要求判断模型简化如何影响一种算法优于另一种算法结论的解释力，必须做反事实与替代解释评估而非简单堆砌文献检索结果。
+    [AntiRetrieval] q_ad9b8324: OK — 该问题要求区分优化策略效应与三天仿真窗口导致的分布偏置，必须进行因果归因、反事实/对照比较及替代解释排除，单纯堆砌检索结果无法充分回答。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_faf74cf0 ===
+    text: 我想知道，把 EPANET 仿真当作真实配水系统代理时，关于氯衰减动力学的简化到底会在多大程度上改变“课程式 NSGA-II 优于 PPO”这个比较的解释力？
+    overall: 0.8906 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.4929
+            引用对齐评估: 3/5 通过 (cite_edges=7, papers=7)
+              [✗] cite_01: 0/7 引用-节点对语义相关
+              [✓] cite_02: 7/7 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 5/7 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/7 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks about how the simplification of chlorine decay kinetics in EPANET affects the interpretive power of the comparison 'curricular NSGA-II outperforms PPO.' This is a conceptual/interpretive question about assumptions and external validity. It does not explicitly require the respondent to cite concrete experimental evidence, numerical results, or observations from the subgraph, even though such evidence exists there. A respondent could answer by discussing assumption_1 and boundary_1 qualitatively without referencing the reported 18% or 12-13x results.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 0.8800
+            机制对齐评估 (LLM): 5/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 0/0 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✓] mech_05: The question is explicitly causal/mechanistic: it asks to what extent a modeling simplification in chlorine decay kinetics changes the explanatory power of the comparison between curricular NSGA-II and PPO when EPANET is used as a proxy for a real water distribution system. This is a how/through-what-assumption pathway question, not a surface fact question.
+              [✓] mech_06: The question uses text-specific named entities and observables rather than vague placeholders. It explicitly mentions EPANET, real water distribution systems, chlorine decay kinetics, curricular NSGA-II, and PPO. These are professional, domain-specific terms closely aligned with the subgraph's objects and assumptions, even though 'PPO' is not explicitly named in the subgraph itself. The mechanistic framing is grounded in the source context's assumption about EPANET representativeness and the chlorination objective comparison.
+    [PASS ✓] boundary_alignment: 1.0000
+            边界对齐评估 (LLM): 3/3 通过
+              [✓] bound_01: 1/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question explicitly probes a limitation and scope condition of the reported comparison. It asks how simplifying chlorine decay kinetics when treating EPANET simulation as a proxy for the real water distribution system would alter the interpretability of the conclusion that curricular NSGA-II outperforms PPO. This is directly about applicability, external validity, and conditions under which the comparative conclusion may weaken or change, rather than merely asking for the positive result.
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question is explicitly counterfactual: it asks how the interpretive strength of the conclusion that curricular NSGA-II outperforms PPO would change if a key modeling premise were altered, namely the simplification of chlorine decay kinetics when treating EPANET simulation as a proxy for the real water distribution system. This directly targets what happens when an assumption underlying the experiment is weakened or made less realistic.
+              [✓] cf_04: Answering the question requires connecting multiple parts of the subgraph: the experimental evidence supporting the NSGA-II claim, the assumption that EPANET represents real-world dynamics, and the boundary that limits generalization. One must reason from altered chlorine-decay simplifications to the validity of the simulation proxy, then to the strength of the evidence, and finally to how persuasive the NSGA-II vs PPO comparison remains. This is clearly multi-step and not reducible to a single node lookup.
+              [✓] cf_05: The question invites alternative explanations by asking whether the observed superiority of curricular NSGA-II might be partly an artifact of simplified chlorine decay modeling in EPANET rather than a robust algorithmic advantage. This encourages considering a confounder or non-target explanation for the reported comparison, namely that model simplification affects the interpretation of the performance gap.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断模型简化如何影响一种算法优于另一种算法结论的解释力，必须做反事实与替代解释评估而非简单堆砌文献检索结果。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] mechanism: qspec_mechanism_contrast anchors=['dynamic', 'dynamics']
+      [✗] experiment: qspec_experiment_observables anchors=['teacher', 'instead', 'leads', 'decrease']
+
+    === 问题 q_ad9b8324 ===
+    text: 为什么在 90 个由不同用水需求和均匀加氯采样生成的 EPANET 场景上训练代理模型后，课程式 NSGA-II 相对随机策略出现的感染风险与加氯平滑性差异，可以被理解为优化策略本身的效果，而不只是三
+    overall: 0.8944 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.4929
+            引用对齐评估: 3/5 通过 (cite_edges=7, papers=7)
+              [✗] cite_01: 0/7 引用-节点对语义相关
+              [✓] cite_02: 7/7 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 5/7 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/7 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.9000
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: 该问题明确要求解释“为什么”课程式 NSGA-II 相对随机策略出现的感染风险与加氯平滑性差异可以归因于优化策略本身，而非三天仿真窗口的分布偏置。要回答这一点，必须援引子图中的具体实验设置与结果，例如“90 个不同场景上训练”“相对随机策略的风险下降与平滑性提升”等定量或可核验的实验事实，而不仅是重复结论或机制描述。因此该问题满足要求引用具体实验依据/数据的标准。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 0.8800
+            机制对齐评估 (LLM): 5/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 0/0 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✓] mech_05: The question explicitly asks for a causal explanation of why the observed difference in infection risk and chlorination smoothness should be attributed to the optimization strategy itself rather than an alternative cause, namely distribution bias from the three-day simulation window. This is a mechanism/causal-pathway question, not a surface factual query.
+              [✓] mech_06: The question uses text-specific mechanistic terminology and named entities from the source context: '90' scenarios, 'EPANET', '代理模型' (surrogate model), '课程式 NSGA-II', '随机策略', '感染风险', '加氯平滑性', and '三天仿真窗口带来的分布偏置'. It also frames an explicit mechanistic contrast between two competing explanations: effects caused by the optimization strategy versus effects caused by distribution bias from the simulation window.
+    [FAIL ✗] boundary_alignment: 0.7000
+            边界对齐评估 (LLM): 2/3 通过
+              [✓] bound_01: 1/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✗] bound_03: The question mainly asks for a causal/interpretive justification of why the observed difference between curricular NSGA-II and a random strategy should be attributed to the optimization strategy rather than to distribution bias from the three-day simulation window. This is about explaining a positive result and ruling out an alternative explanation, not primarily about limitations, scope, failure cases, applicability conditions, or when the conclusion would not hold. Although it mentions 'distribution bias' and references the simulation window, it does not ask about the study's boundary conditions or limitations in the sense required by the rubric.
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question is explicitly counterfactual because it asks why the observed difference should be attributed to the optimization strategy itself rather than to an alternative condition, namely distribution bias induced by the three-day simulation window. This requires considering how the conclusion would change if that condition were the true cause instead of the strategy.
+              [✓] cf_04: Answering the question requires linking multiple elements: the training setup across 90 EPANET scenarios, the resulting evidence comparing curricular NSGA-II to random strategy, and the boundary/limitation that training data are restricted in scope. One must reason from experiment to evidence to claim, while also assessing whether the limitation about the simulation window undermines that attribution. This is clearly more than extracting a single fact.
+              [✓] cf_05: The question explicitly raises an alternative explanation: that the observed performance differences are due not to the optimization strategy, but to distribution bias from the three-day simulation window. This directly invites evaluation of a competing hypothesis and asks how to distinguish the target explanation from a confounder.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求区分优化策略效应与三天仿真窗口导致的分布偏置，必须进行因果归因、反事实/对照比较及替代解释排除，单纯堆砌检索结果无法充分回答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] mechanism: qspec_mechanism_contrast anchors=['dynamic', 'dynamics']
+      [✗] experiment: qspec_experiment_observables anchors=['teacher', 'instead', 'leads', 'decrease']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_faf74cf0] 保留当前题 (anti_action=keep_original, score=0.8906, FAIL)
+
+    [q_ad9b8324] 保留当前题 (anti_action=keep_original, score=0.8944, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: dimension_cover
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: question_specific:mechanism)
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: dimension_cover
+         avg_score: 0.8925
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+================================================================================
+  STEP 13: Context — 最终上下文窗口
+================================================================================
+  总 tokens: 124
+  总 entries: 9
+    Turn 0 [system    ] prio=0.9 tokens=28 | 论文 Optimizing Chlorination in Water Distribution Systems via Surrogate-assisted 
+    Turn 1 [sample    ] prio=0.4 tokens=16 | iter=0 strategy=citation_anchored nodes=6 edges=6 cite_edges=14
+    Turn 1 [evaluate  ] prio=0.7 tokens=9 | iter=0: 1 评估, pass=0, best=0.912
+    Turn 2 [sample    ] prio=0.4 tokens=13 | iter=1 strategy=bfs nodes=6 edges=7 cite_edges=12
+    Turn 2 [evaluate  ] prio=0.7 tokens=9 | iter=1: 2 评估, pass=0, best=0.979
+    Turn 3 [sample    ] prio=0.4 tokens=15 | iter=2 strategy=entropy_driven nodes=4 edges=3 cite_edges=6
+    Turn 3 [evaluate  ] prio=0.7 tokens=9 | iter=2: 2 评估, pass=1, best=1.000
+    Turn 4 [sample    ] prio=0.4 tokens=16 | iter=3 strategy=dimension_cover nodes=6 edges=7 cite_edges=7
+    Turn 4 [evaluate  ] prio=0.7 tokens=9 | iter=3: 2 评估, pass=0, best=0.894
+
+================================================================================
+  STEP 14: Memory — 记忆查询
+================================================================================
+
+  [TOOL] Memory.get_best_strategy
+         paper_id: Optimizing Chlorination in Water Distribution Systems via Surrogate-assisted Neu...
+         => 最佳策略: entropy_driven
+
+  [TOOL] Memory.query
+         category: question
+         => 共 7 个问题
+
+  保存的问题 (按分数排序):
+    [1.0000] 我想知道，如果把水厂状态只写成流量、余氯观测和加氯量这三个部分，那么在用 EPANET 生成的 90 个工况训练代理模型时，哪些关键状态变量最容易被这种表示遗漏
+    [1.0000] 为什么要用多步 Horizon MSE 来指导基于 EPANET 的 teacher-student 代理模型训练；如果把评估改成单步误差，ESP 里的代理微调
+    [0.9786] 为什么基于 EPANET 的替代辅助神经进化会被认为能在物种分化压力下促进策略创新；如果训练只覆盖三天模拟窗口，这种创新到底还能不能迁移到病原体入侵这类真实污染
+    [0.9118] 我想知道，把双向 LSTM 教师的软监督蒸馏到因果学生模型时，为什么这种做法在饮用水配氯的 EPANET 三天仿真场景里不会只是把未来信息泄漏成一种训练捷径，从
+    [0.9100] 我想知道，如果把水配系统状态表示成“流量、余氯观测和加氯动作”的联合向量，并用多步 Horizon MSE 训练替代模型，那么在 EPANET 生成的 90 个
+
+  策略效果对比:
+    entropy_driven      : avg=1.0000, count=2
+    bfs                 : avg=0.9443, count=2
+    citation_anchored   : avg=0.9118, count=1
+    dimension_cover     : avg=0.8925, count=2
+
+  论文特征:
+    维度分布: {'formulation': 2, 'claim': 2, 'experiment': 3, 'mechanism': 1, 'evidence': 2, 'assumption': 1, 'boundary': 1, 'contrast': 2, 'open': 1}
+    边数: 22
+    全局熵: 1.0
+    被引论文: 36 篇
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: Rubric 失败模式分布
+--------------------------------------------------------------------------------
+  维度失败率排行 (降序):
+    question_specific:mechanism   : ████████████████████ 100.0% (fails=3/3, avg=0.0000, prone=['dimension_cover', 'citation_anchored'])
+    question_specific:experiment  : ██████████████       71.4% (fails=5/7, avg=0.2857, prone=['bfs', 'dimension_cover', 'entropy_driven'])
+    boundary_alignment            : █████                28.6% (fails=2/7, avg=0.9143, prone=['bfs', 'dimension_cover'])
+    evidence_alignment            : ██                   14.3% (fails=1/7, avg=0.9400, prone=['dimension_cover'])
+    structure_alignment           :                       0.0% (fails=0/7, avg=0.9800, prone=[])
+    citation_alignment            :                       0.0% (fails=0/7, avg=0.5089, prone=[])
+    mechanism_alignment           :                       0.0% (fails=0/7, avg=0.9486, prone=[])
+    counterfactual_robustness     :                       0.0% (fails=0/7, avg=0.9164, prone=[])
+    question_specific:confounder  :                       0.0% (fails=0/1, avg=1.0000, prone=[])
+
+  脆弱维度 (fail_rate ≥ 30%): ['question_specific:mechanism', 'question_specific:experiment']
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: 改写模式学习
+--------------------------------------------------------------------------------
+  暂无改写记录（所有问题首轮通过或未触发改写）
+
+--------------------------------------------------------------------------------
+  >> Memory — P2: 跨论文知识迁移
+--------------------------------------------------------------------------------
+  被引论文总数: 36
+  已处理过的被引论文: 0
+  无可迁移知识（被引论文尚未被 QaAgent 处理）
+  提示: 先对被引论文运行 QaAgent，即可在处理当前论文时获得迁移知识
+
+================================================================================
+  STEP 15: Hooks — 事件调用轨迹
+================================================================================
+  总事件数: 28
+    [ 0.062s] on_dimension_profiled          | top_dims=['experiment', 'formulation', 'claim'], connectivit
+    [ 1.969s] on_iteration_start             | iteration=0, strategy=citation_anchored
+    [ 1.969s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='Optimi
+    [13.000s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_3e2601ab', text=
+    [13.000s] on_question_filtered           | passed_count=1, total_count=1
+    [55.328s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_3e2601ab', text='我
+    [55.328s] on_iteration_end               | iteration=0, result={'iteration': 0, 'strategy': 'citation_a
+    [55.328s] on_iteration_start             | iteration=1, strategy=bfs
+    [55.328s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='Optimi
+    [62.703s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_7cbef6be', text=
+    [62.703s] on_question_filtered           | passed_count=2, total_count=2
+    [91.969s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_7cbef6be', text='我
+    [113.031s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_3016866e', text='为
+    [113.047s] on_iteration_end               | iteration=1, result={'iteration': 1, 'strategy': 'bfs', 'gen
+    [113.047s] on_iteration_start             | iteration=2, strategy=entropy_driven
+    [113.047s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='Optimi
+    [123.562s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_6dc54588', text=
+    [123.562s] on_question_filtered           | passed_count=2, total_count=2
+    [144.656s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_6dc54588', text='我
+    [154.297s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_d63d11e2', text='为
+    [154.328s] on_iteration_end               | iteration=2, result={'iteration': 2, 'strategy': 'entropy_dr
+    [154.328s] on_iteration_start             | iteration=3, strategy=dimension_cover
+    [154.328s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='Optimi
+    [162.828s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_faf74cf0', text=
+    [162.828s] on_question_filtered           | passed_count=2, total_count=2
+    [217.781s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_faf74cf0', text='我
+    [253.062s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_ad9b8324', text='为
+    [253.078s] on_iteration_end               | iteration=3, result={'iteration': 3, 'strategy': 'dimension_
+
+================================================================================
+  STEP 15.5: Skill Trace — 技能检测与注入轨迹
+================================================================================
+  总 skill 事件数: 2
+    [ 0.062s] skill_detected                      | skills=[('skill-chem', 1)], paper_id=Optimizing Chlorination in Water Distributi
+    [ 0.062s] skill_injected_system_prompt        | delta_chars=1288, levels=[1]
+
+  Skill 披露层级汇总:
+    skill-chem           → AWARENESS (感知)
+      awareness摘要: [skill-chem] # Skill 名称
+
+================================================================================
+  STEP 16: MetricsHook — 最终汇总
+================================================================================
+  总迭代: 7
+  平均得分: 0.9408
+  最佳得分: 1.0000
+  平均过滤通过率: 100.0%
+
+================================================================================
+  FINAL SUMMARY
+================================================================================
+  论文: Optimizing Chlorination in Water Distribution Systems via Surrogate-assisted Neuroevolution
+  总耗时: 253.08s
+  Rewrite: anti-retrieval gate only
+  激活 Skills: skill-chem(AWARENESS)
+  迭代汇总:
+    Iter 0 [citation_anchored   ]: gen=1, filter=1, pass=0/1, avg=0.9118, best=0.9118
+    Iter 1 [bfs                 ]: gen=2, filter=2, pass=0/2, avg=0.9443, best=0.9786
+    Iter 2 [entropy_driven      ]: gen=2, filter=2, pass=1/2, avg=1.0000, best=1.0000
+    Iter 3 [dimension_cover     ]: gen=2, filter=2, pass=0/2, avg=0.8925, best=0.8944
+
+  总计:
+    生成问题: 7
+    过滤后:   7
+    最终问题: 7
+    通过问题: 1
+
+  research_phase 分布:
+    论文写作期                    : 2
+    实验设计期                    : 2
+    实验分析期                    : 2
+    文献调研期                    : 1
+
+================================================================================
+  ALL FINAL QUESTIONS + SOURCE SUBGRAPH
+================================================================================
+
+  [1] q_3e2601ab  FAIL  score=0.9118  strategy=citation_anchored
+      我想知道，把双向 LSTM 教师的软监督蒸馏到因果学生模型时，为什么这种做法在饮用水配氯的 EPANET 三天仿真场景里不会只是把未来信息泄漏成一种训练捷径，从而削弱对真实供水系统动态的可迁移性？ / I want to know why distilling soft targets from a bidirectional LSTM teacher into a causal student 
+      ── 来源子图: seed=experiment_3, nodes=6, edges=6, dims=['assumption', 'boundary', 'experiment', 'mechanism']
+
+  [2] q_7cbef6be  FAIL  score=0.9100  strategy=bfs
+      我想知道，如果把水配系统状态表示成“流量、余氯观测和加氯动作”的联合向量，并用多步 Horizon MSE 训练替代模型，那么在 EPANET 生成的 90 个场景里，哪一类误差更先主导后续控制偏差：流量状态误差还是余氯预测误差？
+      failed_dimensions=['boundary_alignment']
+      ── 来源子图: seed=formulation_1, nodes=6, edges=7, dims=['assumption', 'boundary', 'claim', 'experiment', 'formulation']
+
+  [3] q_3016866e  FAIL  score=0.9786  strategy=bfs
+      为什么基于 EPANET 的替代辅助神经进化会被认为能在物种分化压力下促进策略创新；如果训练只覆盖三天模拟窗口，这种创新到底还能不能迁移到病原体入侵这类真实污染事件？
+      ── 来源子图: seed=formulation_1, nodes=6, edges=7, dims=['assumption', 'boundary', 'claim', 'experiment', 'formulation']
+
+  [4] q_6dc54588  FAIL  score=1.0000  strategy=entropy_driven
+      我想知道，如果把水厂状态只写成流量、余氯观测和加氯量这三个部分，那么在用 EPANET 生成的 90 个工况训练代理模型时，哪些关键状态变量最容易被这种表示遗漏，从而让多步余氯预测在真实调度里失真？ / I want to know: if the water distribution state is represented only by flows, chlorine observation
+      ── 来源子图: seed=formulation_1, nodes=4, edges=3, dims=['claim', 'experiment', 'formulation']
+
+  [5] q_d63d11e2  PASS  score=1.0000  strategy=entropy_driven
+      为什么要用多步 Horizon MSE 来指导基于 EPANET 的 teacher-student 代理模型训练；如果把评估改成单步误差，ESP 里的代理微调还会不会学到同样类型的控制策略差异？ / Why use Horizon MSE to guide training of the teacher-student surrogate on EPANET simulations, and i
+      ── 来源子图: seed=formulation_1, nodes=4, edges=3, dims=['claim', 'experiment', 'formulation']
+
+  [6] q_faf74cf0  FAIL  score=0.8906  strategy=dimension_cover
+      我想知道，把 EPANET 仿真当作真实配水系统代理时，关于氯衰减动力学的简化到底会在多大程度上改变“课程式 NSGA-II 优于 PPO”这个比较的解释力？
+      failed_dimensions=['evidence_alignment']
+      ── 来源子图: seed=evidence_1, nodes=6, edges=7, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment', 'mechanism']
+
+  [7] q_ad9b8324  FAIL  score=0.8944  strategy=dimension_cover
+      为什么在 90 个由不同用水需求和均匀加氯采样生成的 EPANET 场景上训练代理模型后，课程式 NSGA-II 相对随机策略出现的感染风险与加氯平滑性差异，可以被理解为优化策略本身的效果，而不只是三天仿真窗口带来的分布偏置？
+      failed_dimensions=['boundary_alignment']
+      ── 来源子图: seed=evidence_1, nodes=6, edges=7, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment', 'mechanism']
+
+  结果已保存: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\e2e_passed_questions_20260512_102042.json
+  所有组件验证通过 ✓

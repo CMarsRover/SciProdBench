@@ -1,0 +1,1335 @@
+# batch run for Temperature dependence of mycosubtilin homologue production in Bacillus subtilis ATCC6633
+# started: 2026-05-12T10:15:54
+# cwd:     D:\science\github\Deep-Research-Analysis-Agent\ResearchFish
+# cmd:     D:\science\github\Deep-Research-Analysis-Agent\EulerFlow\.venv\Scripts\python.exe -m QaAgent.e2e_test --input-dir D:\science\github\Deep-Research-Analysis-Agent\output_clean\Temperature dependence of mycosubtilin homologue production in Bacillus subtilis ATCC6633
+# ======================================================================
+
+
+================================================================================
+  Multi-Agent LLM Config
+================================================================================
+  Orchestrator : claude-sonnet-4-6                        @ http://34.13.73.248:3888/v1
+  Generator    : gpt-5.4                                  @ http://34.13.73.248:3888/v1
+  Rewriter     : gemini-3-flash-preview-thinking          @ http://34.13.73.248:3888/v1
+
+================================================================================
+  STEP 1: GraphReader — 加载知识图谱
+================================================================================
+
+  [TOOL] GraphReader.load_from_hierarchy
+         hierarchy_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\Temperature dependen...
+         paper_graph_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\Temperature dependen...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_hierarchy
+         => nodes=14, edges=19, citation_edges=15, cited_papers=37, dims={'evidence', 'mechanism', 'experiment', 'claim', 'contrast', 'boundary', 'assumption'}
+
+  [TOOL] GraphReader.load_from_paper_graph
+         path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\Temperature dependen...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_paper_graph
+         => nodes=14, edges=19, cited_papers=37
+
+  使用 hierarchy 图: Temperature dependence of mycosubtilin homologue production in Bacillus subtilis ATCC6633
+  节点明细:
+    assumption     : 2
+    boundary       : 1
+    claim          : 2
+    contrast       : 1
+    evidence       : 3
+    experiment     : 3
+    mechanism      : 2
+  边类型明细:
+    composes       : 1
+    constrains     : 1
+    contradicts    : 1
+    explains       : 1
+    grounds        : 1
+    limits         : 1
+    produces       : 3
+    refines        : 1
+    requires       : 3
+    supports       : 5
+    updates        : 1
+  引用对齐边: 15
+    CITED_CONTRASTING        : 5
+    CITED_DERIVATIVE         : 5
+    CITED_SUPPORTING         : 5
+  被引文献: 37
+    ref_1: A rapid and sensitive method for the quantitation of microgr...
+    ref_2: A series of integrative plasmids for Bacillus subtilis conta...
+    ref_3: Bacillus subtilis and other gram-positive bacteria...
+    ref_4: Novel methods for genetic transformation of natural Bacillus...
+    ref_5: The mycosubtilin synthetase of Bacillus subtilis ATCC 6633: ...
+
+================================================================================
+  STEP 1.5: SkillRegistry — 加载并检测领域技能
+================================================================================
+
+  [TOOL] SkillRegistry.load_directory
+         skill_dir: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\skills
+         => 加载 1 个 skill 文件
+
+  已注册 Skills:
+    [skill-chem] 用于化学科学认知图谱的批判性问题生成。当 agent 需要基于化学知识节点 （概念、机理、实验现象、教材结论）生成具有批判性和可查阅性的高质量问题时，使用此 s
+      关键词 (77): 化学, 反应, 聚合, 催化, 分子, 热力学, 动力学, 共聚...
+      触发维度: ['claim', 'mechanism', 'assumption']
+
+  [TOOL] SkillRegistry.match_skills
+         node_count: 14
+         dims: ['assumption', 'boundary', 'claim', 'contrast', 'evidence', 'experiment', 'mecha...
+         => 匹配到 1 个 skill
+
+  Skill 匹配结果（渐进式披露层级）:
+    [skill-chem] → ACTIVATION (激活)
+      协议预览: * Step 1：识别知识类型
+    判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+    ### 可能的分类处理方式 / Dispatch Table
+
+    | 知识类型 | 典型特征 | 主要攻击角度 |
+    |------|---------|---------|
+    | 热力学判据类 | 涉及 ΔG、自发性、方向性 | 物理量定义模糊、与先修课基础矛盾 |
+   ...
+
+================================================================================
+  STEP 2: HookManager — 注册钩子
+================================================================================
+  已注册: MetricsHook + TraceHook (全部事件)
+  Skill trace 初始化: 1 条记录
+
+================================================================================
+  STEP 3: Memory — 初始化跨会话记忆
+================================================================================
+
+  [TOOL] Memory.__init__
+         dir: C:\Users\LENOVO\AppData\Local\Temp\qa_memory_zp38yj_1
+         => 记忆存储已创建
+
+  [TOOL] Memory.save_paper_profile
+         paper_id: Temperature dependence of mycosubtilin homologue production in Bacillus subtilis...
+         dims: {'assumption': 2, 'claim': 2, 'experiment': 3, 'mechanism': 2, 'evidence': 3, 'b...
+         cited_papers: 37
+         => 论文特征已保存（引用 37 篇文献）
+
+================================================================================
+  STEP 3.5: PhaseDistributionPlanner — 科研阶段分布规划
+================================================================================
+
+  [TOOL] PhaseDistributionPlanner.plan
+         target_questions: 8
+         => 论文类型=混合型研究, 主导阶段=实验设计期
+
+  论文类型倾向: 混合型研究
+  主导科研阶段: 实验设计期
+
+  阶段分布详情 (按权重降序):
+    实验设计期    │ ███████████                              │ weight=0.296 quota=3
+             │ node_density=0.357  edge_density=0.663  prior=0.25
+             │ 偏好维度: ['evidence', 'experiment', 'mechanism']
+             │ 偏好策略: ['bfs', 'entropy_driven']
+             │ 问题特征: 操作细节型: '对照组怎么设' '用什么指标验证'
+    实验分析期    │ ███████████                              │ weight=0.279 quota=2
+             │ node_density=0.357  edge_density=0.495  prior=0.25
+             │ 偏好维度: ['evidence', 'mechanism', 'open']
+             │ 偏好策略: ['entropy_driven', 'bfs']
+             │ 问题特征: 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+    文献调研期    │ ██████                                   │ weight=0.152 quota=1
+             │ node_density=0.171  edge_density=0.200  prior=0.20
+             │ 偏好维度: ['claim', 'contrast', 'formulation']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 概念理解型: '这个方法是什么' '和XX方法的区别'
+    课题设计期    │ █████                                    │ weight=0.147 quota=1
+             │ node_density=0.271  edge_density=0.389  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'claim']
+             │ 偏好策略: ['dimension_cover', 'bfs']
+             │ 问题特征: 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+    论文写作期    │ █████                                    │ weight=0.125 quota=1
+             │ node_density=0.200  edge_density=0.263  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'contrast', 'open']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+
+  Prompt 上下文预览:
+    论文类型倾向: 混合型研究
+    主导阶段: 实验设计期
+    
+    各阶段权重与问题配额:
+      - 实验设计期 (weight=0.30, quota=3): 操作细节型: '对照组怎么设' '用什么指标验证'
+      - 实验分析期 (weight=0.28, quota=2): 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+      - 文献调研期 (weight=0.15, quota=1): 概念理解型: '这个方法是什么' '和XX方法的区别'
+      - 课题设计期 (weight=0.15, quota=1): 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+      - 论文写作期 (weight=0.13, quota=1): 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+
+================================================================================
+  STEP 3.6: DimensionProfiler — 维度分布感知 (Tool)
+================================================================================
+
+  [TOOL] profile_paper_dimensions
+         paper_id: Temperature dependence of mycosubtilin homologue production in Bacillus subtilis...
+         total_nodes: 14
+         => nodes=14, edges=19, connectivity=1.36
+
+  维度分布 (客观数据，供 LLM 自主推理论文类型):
+    experiment      │ ████████                                 │ 21.4% (3)
+    evidence        │ ████████                                 │ 21.4% (3)
+    assumption      │ █████                                    │ 14.3% (2)
+    claim           │ █████                                    │ 14.3% (2)
+    mechanism       │ █████                                    │ 14.3% (2)
+    boundary        │ ██                                       │ 7.1% (1)
+    contrast        │ ██                                       │ 7.1% (1)
+
+  连通性: 1.36 (edges/nodes)
+  平均置信度: 0.000
+  缺失维度: formulation, open
+
+  边类型分布:
+    supports            : 26.3% (5)
+    produces            : 15.8% (3)
+    requires            : 15.8% (3)
+    updates             : 5.3% (1)
+    limits              : 5.3% (1)
+    constrains          : 5.3% (1)
+    explains            : 5.3% (1)
+    composes            : 5.3% (1)
+    contradicts         : 5.3% (1)
+    refines             : 5.3% (1)
+    grounds             : 5.3% (1)
+
+  维度间连接模式 (Top 5):
+    evidence → claim: 4
+    experiment → evidence: 3
+    mechanism → assumption: 2
+    experiment → assumption: 1
+    evidence → assumption: 1
+
+  注入 Prompt 的文本长度: 1160 字符
+  (模型将基于此数据 + 科研阶段表自主判断论文类型)
+
+================================================================================
+  STEP 4: Planner — 规划执行步骤（含阶段感知）
+================================================================================
+
+  [TOOL] Planner.create_plan
+         target: 8
+         strategies: auto
+         phase_aware: True
+         => 生成 20 个步骤
+
+  完整执行计划:
+    Step  0 [sample    ] 使用 citation_anchored 策略采样子图
+              params: {'strategy': 'citation_anchored', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'max_depth': 3, 'max_nodes': 6, 'citation_aware': True}
+    Step  1 [generate  ] 从子图生成 1 个问题（阶段偏好: 文献调研期, 实验设计期）
+              params: {'max_questions': 1, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step  2 [filter    ] 规则过滤不合格问题
+    Step  3 [evaluate  ] 六维 rubric 评估
+    Step  4 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step  5 [sample    ] 使用 bfs 策略采样子图
+              params: {'strategy': 'bfs', 'phase_hints': "[{'phase': 'experiment_design', 'label':", 'max_depth': 4, 'max_nodes': 6, 'citation_aware': True}
+    Step  6 [generate  ] 从子图生成 2 个问题（阶段偏好: 实验设计期, 实验分析期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'experiment_design', 'label':"}
+    Step  7 [filter    ] 规则过滤不合格问题
+    Step  8 [evaluate  ] 六维 rubric 评估
+    Step  9 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 10 [sample    ] 使用 entropy_driven 策略采样子图
+              params: {'strategy': 'entropy_driven', 'phase_hints': "[{'phase': 'experiment_design', 'label':", 'max_nodes': 6, 'citation_aware': False}
+    Step 11 [generate  ] 从子图生成 2 个问题（阶段偏好: 实验设计期, 实验分析期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'experiment_design', 'label':"}
+    Step 12 [filter    ] 规则过滤不合格问题
+    Step 13 [evaluate  ] 六维 rubric 评估
+    Step 14 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 15 [sample    ] 使用 dimension_cover 策略采样子图
+              params: {'strategy': 'dimension_cover', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'required_dims': "['evidence', 'assumption', 'mechanism', ", 'max_nodes': 6, 'citation_aware': True}
+    Step 16 [generate  ] 从子图生成 2 个问题（阶段偏好: 文献调研期, 实验设计期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step 17 [filter    ] 规则过滤不合格问题
+    Step 18 [evaluate  ] 六维 rubric 评估
+    Step 19 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+
+  图谱分析:
+    总节点: 14
+    总边:   19
+    引用对齐边: 15
+    维度:   ['evidence', 'mechanism', 'experiment', 'claim', 'contrast', 'boundary', 'assumption']
+    平均置信度: 0.0
+
+  阶段分布 (元信息):
+    论文类型: 混合型研究
+    主导阶段: 实验设计期
+    文献调研期   : weight=0.152, quota=1
+    课题设计期   : weight=0.147, quota=1
+    实验设计期   : weight=0.296, quota=3
+    实验分析期   : weight=0.279, quota=2
+    论文写作期   : weight=0.125, quota=1
+
+  Memory 洞察:
+    历史最优策略: None
+    脆弱维度: 暂无（首次运行）
+    跨论文迁移: 无（被引论文尚未被 QaAgent 处理）
+
+================================================================================
+  STEP 5: ContextManager — 初始化上下文
+================================================================================
+
+  [TOOL] ContextManager.add
+         role: system
+         => tokens=28
+
+================================================================================
+  STEP 6: RubricRegistry — 初始化评估体系
+================================================================================
+  核心层 Rubrics:
+    structure_alignment: 11 项
+      - struct_01: 子图节点均存在于原图
+      - struct_02: 子图边均存在于原图
+      - struct_03: 每条边的 relation_type 符合维度约束表
+      - struct_04: 子图无环（DAG 性质保持）
+      - struct_05: 不存在悬挂节点（度为0且非seed）
+      - struct_06: 问题不含未锚定指代（这里/本文/这篇工作/该研究体系/上述方法等）
+      - struct_07: 问题不预设未给定事实（辅助检查）
+      - struct_08: 问题应自足，不依赖“上文/上述”等外部上下文
+      - struct_09: 问题不应有“命题作文”式引导表达（如 direct evidence / cited study / supports the claim that）
+      - struct_10: 问题中的假设角色与一跳推导关系应明确（避免错误前提与跳步推断）
+      - struct_11: 问题不得泄漏图谱内部 ID（ref_N / claim_N / evidence_N 等读者无法理解的标识符）
+    citation_alignment: 5 项
+      - cite_01: 引用文献与所支撑 EU 节点语义相关
+      - cite_02: citation_context / anchor_text 指向具体概念而非泛化背景
+      - cite_03: 批量引用已适当处理（过滤或降低置信度）
+      - cite_04: citation_type 与对齐目标 dimension 一致
+      - cite_05: 引用对齐边 anchor_text 与节点语义匹配
+    evidence_alignment: 8 项
+      - evid_01: evidence 节点含有可验证的观测事实
+      - evid_02: supports 边有非空 evidence_text
+      - evid_03: evidence_text 可在 evidence 节点文本中找到对应
+      - evid_04: evidence 支撑的 claim 在语义上相关
+      - evid_05: 问题不预设未给定事实（前提泄漏检查）
+      - evid_06: 问题中的证据指代必须给出可定位锚点（证据锚定完整性）
+      - evid_07: 问题要求引用子图中的具体证据（LLM/规则语义判断）
+      - evid_08: 比较类问题须给出比较对象与比较维度（比较具体化）
+    mechanism_alignment: 6 项
+      - mech_01: mechanism 节点含因果链条标志词
+      - mech_02: mechanism 非 claim 的简单复述
+      - mech_03: explains 边提供了因果解释而非关联描述
+      - mech_04: mechanism 包含实体+活动+状态变化三要素
+      - mech_05: 问题追问了因果机制（LLM/规则语义判断）
+      - mech_06: 机制对比使用文本研究中的具体专业术语与可观测量
+    boundary_alignment: 3 项
+      - bound_01: boundary 节点含有局限/失效条件描述
+      - bound_02: boundary 通过 constrains/limits 边连接相关节点
+      - bound_03: 问题涉及研究局限或适用范围约束（LLM/规则语义判断）
+    counterfactual_robustness: 5 项
+      - cf_01: 移除 seed 节点后子图断裂（seed 是关键节点）
+      - cf_02: 移除最高置信度 evidence 后 claim 仍有支撑路径
+      - cf_03: 问题蕴含反事实思维（若 X 不成立会怎样）
+      - cf_04: 回答需多步推理（非单节点摘抄）
+      - cf_05: 问题引导考虑替代解释或竞争假说
+
+  动态层: 1 个注册
+  通过阈值: 0.8
+  权重: {'structure_alignment': 1.0, 'evidence_alignment': 1.2, 'mechanism_alignment': 1.0, 'boundary_alignment': 0.8, 'counterfactual_robustness': 1.0, 'citation_alignment': 0.9}
+
+================================================================================
+  STEP 7: PromptBuilder — 构建提示（含 Skill 注入）
+================================================================================
+  System prompt (含 skill): 7549 字符
+  System prompt (baseline): 5068 字符
+  Skill 注入增量: +2481 字符
+
+  Skill 注入段落预览:
+    ## 领域专家技能
+    以下技能已被激活。生成问题时**必须主动运用**对应的提问策略和协议：
+    
+    ### skill-chem
+    用于化学科学认知图谱的批判性问题生成。当 agent 需要基于化学知识节点 （概念、机理、实验现象、教材结论）生成具有批判性和可查阅性的高质量问题时，使用此 skill。触发场景包括：输入为化学 EpistemicUnit 节点、要求对化学结论提出质疑、需要生成可转化为文献检索的问题、或用户要求"提出高质量化学问题"。即使用户没有明确说"批判性思维"，只要涉及化学概念辨析或教材结论验证，也应触发此 skill。
+    
+    **当检测到子图中包含该领域节点时，请主动遵循以下协议生成问题：**
+    
+    * Step 1：识别知识类型
+        判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+        ### 可能的分类处理方式 / Dispatch Table
+    
+        | 知识类型 | 典型特征 | 主要攻击角度 |
+        |------|---------|---------|
+        | 热力学判据类 | 涉及 ΔG、自发性、方向性 | 物理量定义模糊、与先修课基础矛
+    ... (更多内容)
+
+  前 200 字符:
+    ## 角色
+    你是一个基于认知科学图谱的科学问题生成专家。
+    你手边有论文的认知图谱（Epistemic Graph），根据子图结构反向生成问题。
+    你这些问题是在经过思考后提出的深刻有意义的科学问题，与你交流的是水平大于等于你的peer
+    **语气规则：**
+    - 中英问题都需要有，如果想提问中文，可以采用类似/"为什么..."/"如果...会不会..."/"...到底是因为X还是Y？"
+    - 不要把论文结
+    ...
+
+================================================================================
+  STEP 8-12: Agent Loop — 迭代采样→生成→过滤→评估→anti-retrieval必要改写
+================================================================================
+  自动采样策略顺序: ['citation_anchored', 'bfs', 'entropy_driven', 'dimension_cover']
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — 策略: citation_anchored
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=citation_anchored)
+
+  [TOOL] SubgraphSampler.sample_citation_anchored
+         max_depth: 3
+         max_nodes: 6
+         => nodes=6, edges=6
+
+  子图节点:
+    claim_1              [claim       ] conf=0.00 | Growth temperature modulates both the level of mycosubtilin ...
+    evidence_1           [evidence    ] conf=0.00 | A 30-fold increase in mycosubtilin production was observed w...
+    evidence_2           [evidence    ] conf=0.00 | No significant difference in the fenF mRNA level was found a...
+    evidence_3           [evidence    ] conf=0.00 | The proportion of mycosubtilin with odd-numbered fatty acids...
+    contrast_1           [contrast    ] conf=0.00 cites=['24', '26'] | Overproduction at low temperature is consistent with previou...
+    claim_2              [claim       ] conf=0.00 | This increased level of production could rather result from ...
+  子图边:
+    evidence_1           --[supports    ]--> claim_1              conf=0.95
+    evidence_2           --[supports    ]--> claim_1              conf=0.92
+    evidence_3           --[supports    ]--> claim_1              conf=0.94
+    evidence_1           --[supports    ]--> claim_2              conf=0.63
+    claim_1              --[contradicts ]--> contrast_1           conf=0.58
+    claim_2              --[refines     ]--> claim_1              conf=0.76
+  子图引用对齐边: 4
+    claim_1              --[CITED_DERIVATIVE    ]--> ref_10     conf=0.78 | Cold shock response in Bacillus subtilis
+    evidence_3           --[CITED_DERIVATIVE    ]--> ref_21     conf=0.68 | Mycosubtilin overproduction by Bacillus 
+    contrast_1           --[CITED_SUPPORTING    ]--> ref_24     conf=0.96 | Medium optimization of antifungal lipope
+    contrast_1           --[CITED_SUPPORTING    ]--> ref_26     conf=0.97 | Effect of temperature on production of l
+  子图关联文献: 4
+  子图维度: {'evidence', 'contrast', 'claim'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 1
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 1 个问题
+    [q_2afbe045] dims=['evidence', 'claim', 'contrast']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，既然在 Bacillus subtilis ATCC6633 和 BBG100 中把培养温度从 37°C 降到 25°C 会让 mycosubtilin 产量提高约 30 倍，但 20°C 与 37°C 之间相关 mRNA 水平又
+
+  [PromptBuilder] System prompt 长度: 8006 字符
+  [PromptBuilder] Generation prompt 长度: 3327 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_2afbe045
+         => PASS: OK
+
+  过滤结果: 1/1 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_2afbe045: OK — 该问题要求在两种机制解释间选出最关键的单一对照读数，本质上需要因果区分、对照设计与替代解释排除，不能靠简单堆砌文献检索结果获得高分。
+  Anti-retrieval 结果: kept=1, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_2afbe045 ===
+    text: 我想知道，既然在 Bacillus subtilis ATCC6633 和 BBG100 中把培养温度从 37°C 降到 25°C 会让 mycosubtilin 产量提高约 30 倍，但 20°C 
+    overall: 0.8927 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.7375
+            引用对齐评估: 4/5 通过 (cite_edges=4, papers=4)
+              [✓] cite_01: 3/4 引用-节点对语义相关
+              [✓] cite_02: 4/4 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/4 citation edge type 与 node dimension 一致
+              [✓] cite_05: 3/4 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.7050
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 3/3 evidence 含可验证事实
+              [✓] evid_02: 4/4 supports 边有 evidence_text
+              [✓] evid_03: 4/4 evidence_text 可溯源
+              [✗] evid_04: 1/4 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for the single most critical control readout to distinguish between two explanations. This is a design/judgment question about what measurement should be used, rather than a question that requires the respondent to cite concrete experimental evidence or numerical results from the subgraph. Although the prompt mentions specific observations from the source, the requested answer is still a proposed control indicator, not necessarily an evidence-based citation of data.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: The question explicitly asks how to distinguish between two explanations by selecting a control readout that would matter if one mechanism rather than another were operative. This is counterfactual in nature because it asks what measurement would separate the conclusion under an altered/invalid mechanism premise: general cold-shock response versus intrinsic synthetase activity change.
+              [✓] cf_04: Answering the question requires integrating multiple pieces of the subgraph: the temperature-dependent production increase, the lack of mRNA change, and the proposed mechanistic refinement that synthetase activity may be higher at low temperature. The respondent must reason across evidence and claims to decide what control readout would discriminate between a general cold-shock effect and an enzyme-specific effect, rather than simply retrieve a single fact.
+              [✓] cf_05: The question directly frames two competing explanations and asks for the key control needed to distinguish them. This strongly encourages consideration of alternative explanations and how to rule out a confounding non-target interpretation.
+    --- 动态层 (1 项) ---
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求在两种机制解释间选出最关键的单一对照读数，本质上需要因果区分、对照设计与替代解释排除，不能靠简单堆砌文献检索结果获得高分。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 问题需要机制专属 rubric，但子图节点中没有可定位的机制术语或 mechanism 节点']
+      [✓] experiment: qspec_experiment_observables anchors=['increase', 'decreased', 'increased']
+      [✓] confounder: qspec_confounder_control anchors=['found']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_2afbe045] 保留当前题 (anti_action=keep_original, score=0.8927, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: citation_anchored
+         evaluated: 1
+         => 失败模式已保存 (最脆弱: evidence_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: citation_anchored
+         avg_score: 0.8927
+         count: 1
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 1
+         => 1 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — 策略: bfs
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=bfs)
+
+  [TOOL] SubgraphSampler.sample_bfs
+         seed: assumption_2
+         depth: 4
+         max_nodes: 6
+         citation_aware: True
+         => nodes=6, edges=5
+
+  子图节点:
+    assumption_2         [assumption  ] conf=0.00 | One unit of β-galactosidase activity is defined as the amoun...
+    claim_1              [claim       ] conf=0.00 | Growth temperature modulates both the level of mycosubtilin ...
+    evidence_2           [evidence    ] conf=0.00 | No significant difference in the fenF mRNA level was found a...
+    assumption_1         [assumption  ] conf=0.00 | The predominant fatty acid homologue present in the cytoplas...
+    boundary_1           [boundary    ] conf=0.00 | Slight discrepancies in mycosubtilin synthetase concentratio...
+    experiment_3         [experiment  ] conf=0.00 | Strain BBG117, a B. subtilis ATCC6633 derivative containing ...
+  子图边:
+    experiment_3         --[produces    ]--> evidence_2           conf=0.68
+    experiment_3         --[requires    ]--> assumption_2         conf=0.93
+    evidence_2           --[supports    ]--> claim_1              conf=0.92
+    boundary_1           --[limits      ]--> experiment_3         conf=0.71
+    boundary_1           --[constrains  ]--> assumption_1         conf=0.56
+  子图引用对齐边: 3
+    assumption_2         --[CITED_DERIVATIVE    ]--> ref_7      conf=0.96 | Carbon and nitrogen source modulate lipa
+    claim_1              --[CITED_DERIVATIVE    ]--> ref_10     conf=0.78 | Cold shock response in Bacillus subtilis
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_13     conf=0.97 | The loading module of mycosubtilin: an a
+  子图关联文献: 3
+  子图维度: {'evidence', 'experiment', 'claim', 'boundary', 'assumption'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_3af7d81e] dims=['experiment', 'assumption', 'evidence']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，用携带 myc-lacZ 融合报告基因的 Bacillus subtilis ATCC6633 衍生株在不同温度下测 β-半乳糖苷酶活性时，如果酶活单位仍按“37°C 下每分钟生成 1 nmol 邻硝基苯酚”来定义，会不会把温度处
+    [q_bf1e79f1] dims=['evidence', 'claim', 'contrast', 'assumption']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 为什么在关于 Bacillus subtilis 冷激响应的研究背景下，20°C 与 37°C 之间 fenF mRNA 水平没有显著差异这一观察，就足以支撑“温度影响 mycosubtilin 产量主要不经转录层”这个解释，还是说还需要直
+
+  [PromptBuilder] System prompt 长度: 8134 字符
+  [PromptBuilder] Generation prompt 长度: 3306 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_3af7d81e
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_bf1e79f1
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_3af7d81e: OK — 该问题要求区分报告基因启动子响应与酶学检测温度效应的混杂，需进行对照与因果识别，不能靠简单堆砌文献检索结果作答。
+    [AntiRetrieval] q_bf1e79f1: OK — 该问题要求判断单一观测是否足以支持机制性结论并比较替代解释（转录层、前体选择、酶装载偏好），必须进行证据充分性与因果识别，不能靠堆砌检索结果高分。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_3af7d81e ===
+    text: 我想知道，用携带 myc-lacZ 融合报告基因的 Bacillus subtilis ATCC6633 衍生株在不同温度下测 β-半乳糖苷酶活性时，如果酶活单位仍按“37°C 下每分钟生成 1 nm
+    overall: 0.7379 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [PASS ✓] citation_alignment: 0.8667
+            引用对齐评估: 4/5 通过 (cite_edges=3, papers=3)
+              [✓] cite_01: 3/3 引用-节点对语义相关
+              [✓] cite_02: 3/3 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/3 citation edge type 与 node dimension 一致
+              [✓] cite_05: 3/3 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks whether defining β-galactosidase activity using a 37°C-based unit could confound promoter-activity differences with temperature dependence of the assay itself. This is a methodological/interpretive question. It does not explicitly require the respondent to cite concrete data, observations, or numerical results from the subgraph. Although it references the experimental setup and the assay definition, it can be answered conceptually without invoking specific evidence from the source subgraph.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question explicitly asks about a potential limitation/confound in interpreting the reporter assay across temperatures: whether defining β-galactosidase units at 37°C would mix true temperature-induced promoter activity differences with the temperature dependence of the assay itself. This is a boundary/limitation question because it probes applicability conditions and possible failure of the conclusion under differing measurement conditions, rather than asking only for the experimental result.
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks what happens if a key condition/premise in the assay definition is altered or becomes invalid across temperatures: namely, defining β-galactosidase units as activity measured at 37°C while comparing samples grown or assayed at different temperatures. This is a counterfactual challenge to the validity of the measurement premise underlying the conclusion about promoter activity.
+              [✓] cf_04: Answering requires linking multiple elements: the reporter experiment performed at different temperatures, the assay-unit definition fixed at 37°C, and the inference from β-galactosidase readout to promoter activity/fenF mRNA evidence. The question is not answered by a single fact; it requires reasoning about how a measurement convention could confound interpretation of evidence used to support the temperature-related claim.
+              [✓] cf_05: The question directly raises a confounder/alternative explanation: observed differences attributed to temperature-dependent promoter activity might instead reflect the temperature dependence of the β-galactosidase detection system itself. This is exactly a request to consider a non-target explanation and whether two effects are being mixed.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_claim_assumption: 0.000 — 缺少连接
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求区分报告基因启动子响应与酶学检测温度效应的混杂，需进行对照与因果识别，不能靠简单堆砌文献检索结果作答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['increased', 'measured']
+
+    === 问题 q_bf1e79f1 ===
+    text: 为什么在关于 Bacillus subtilis 冷激响应的研究背景下，20°C 与 37°C 之间 fenF mRNA 水平没有显著差异这一观察，就足以支撑“温度影响 mycosubtilin 产量
+    overall: 0.7907 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [PASS ✓] citation_alignment: 0.8667
+            引用对齐评估: 4/5 通过 (cite_edges=3, papers=3)
+              [✓] cite_01: 3/3 引用-节点对语义相关
+              [✓] cite_02: 3/3 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/3 citation edge type 与 node dimension 一致
+              [✓] cite_05: 3/3 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.9000
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: 该问题明确围绕一个具体实验观察来发问：20°C 与 37°C 之间 fenF mRNA 水平“没有显著差异”，并要求判断这一观察是否足以支撑某种机制性解释，还是还需要进一步区分其他贡献因素。回答该问题必须援引源子图中的具体实验结果与限制条件，而不能仅停留在笼统机制描述层面，因此满足“需要引用具体实验证据/数据/观察”的要求。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: 该问题明确在追问现有证据是否“足以支撑”某个解释，还是“还需要”进一步区分不同机制贡献，核心是在审视结论成立的边界与证据不足之处，而不是单纯询问正向机制本身。它直接涉及结论何时可以成立、何时需要额外区分变量，因此符合“边界/限制”类问题。
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks whether the observation of unchanged fenF mRNA is sufficient to support a conclusion, or whether additional mechanistic separation is needed. This requires considering how the conclusion would change if that key evidence were insufficient or if another mechanism dominated instead of transcriptional regulation.
+              [✓] cf_04: Answering the question requires combining multiple pieces of the subgraph: the experimental evidence on fenF mRNA, the boundary that small synthetase concentration differences cannot explain the production change, and the assumption about preferential incorporation of the predominant fatty-acid homologue. The question is not answerable by a single fact lookup; it asks whether one line of evidence is enough or whether competing mechanistic contributions must be disentangled.
+              [✓] cf_05: The question explicitly contrasts the transcription-based explanation with alternative non-transcriptional explanations, namely fatty-acid precursor selection versus synthetase loading preference. It therefore invites evaluation of competing mechanisms and whether direct experiments are needed to distinguish them.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_claim_assumption: 0.000 — 缺少连接
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断单一观测是否足以支持机制性结论并比较替代解释（转录层、前体选择、酶装载偏好），必须进行证据充分性与因果识别，不能靠堆砌检索结果高分。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 子图节点中的机制锚点不足，无法安全要求 rewrite 补全竞争机制']
+      [✗] experiment: qspec_experiment_observables anchors=['increased', 'measured']
+      [✓] confounder: qspec_confounder_control anchors=['found']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_3af7d81e] 保留当前题 (anti_action=keep_original, score=0.7379, FAIL)
+
+    [q_bf1e79f1] 保留当前题 (anti_action=keep_original, score=0.7907, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: bfs
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: boundary_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: bfs
+         avg_score: 0.7643
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — 策略: entropy_driven
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=entropy_driven)
+
+  [TOOL] SubgraphSampler.sample_entropy_driven
+         max_nodes: 6
+         citation_aware: False
+         => nodes=4, edges=2
+
+  子图节点:
+    experiment_1         [experiment  ] conf=0.00 | Mycosubtilin was measured after 72 h of culture at different...
+    experiment_2         [experiment  ] conf=0.00 | We performed cold shock experiments where strains were cultu...
+    evidence_1           [evidence    ] conf=0.00 | A 30-fold increase in mycosubtilin production was observed w...
+    evidence_3           [evidence    ] conf=0.00 | The proportion of mycosubtilin with odd-numbered fatty acids...
+  子图边:
+    experiment_1         --[produces    ]--> evidence_1           conf=0.96
+    experiment_1         --[produces    ]--> evidence_3           conf=0.86
+  子图引用对齐边: 1
+    evidence_3           --[CITED_DERIVATIVE    ]--> ref_21     conf=0.68 | Mycosubtilin overproduction by Bacillus 
+  子图关联文献: 1
+  子图维度: {'evidence', 'experiment'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_a2090171] dims=['experiment', 'evidence', 'assumption']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，在枯草芽孢杆菌 ATCC6633 和衍生株 BBG100 的 72 小时恒温培养里，怎么设置生物量或生长阶段对照，才能判断 37°C 降到 25°C 后 mycosubtilin 产量变化主要来自温度效应，而不是细胞量差异？ / 
+    [q_2d13a5cf] dims=['experiment', 'evidence', 'mechanism']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 为什么在枯草芽孢杆菌 ATCC6633 和 BBG100 的 72 小时温度培养中，低温会伴随 mycosubtilin 的 C15/C17 奇数脂肪酸同系物比例变化，这更像是前体供给改变，还是装配步骤本身的选择性改变？ / Why doe
+
+  [PromptBuilder] System prompt 长度: 8273 字符
+  [PromptBuilder] Generation prompt 长度: 2335 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_a2090171
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_2d13a5cf
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_a2090171: OK — 该问题要求设计生物量/生长阶段对照以区分温度效应与细胞量差异，必须进行因果识别和替代解释排除，无法靠简单堆砌检索结果高分。
+    [AntiRetrieval] q_2d13a5cf: OK — 该问题要求在两种机制（前体供给变化 vs 装配选择性变化）间做因果判别并评估哪种解释更符合观察，单纯堆砌检索结果无法完成这种替代解释比较。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_a2090171 ===
+    text: 我想知道，在枯草芽孢杆菌 ATCC6633 和衍生株 BBG100 的 72 小时恒温培养里，怎么设置生物量或生长阶段对照，才能判断 37°C 降到 25°C 后 mycosubtilin 产量变化主
+    overall: 0.8915 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['experiment_2']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/1 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 2/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks what biomass or growth-phase controls should be added to the culture design so that temperature effects can be distinguished from cell-density effects. This is a methodological design question. It does not require the respondent to cite concrete numerical results or specific observations from the subgraph, even though such evidence exists in the context. A respondent could answer by proposing OD, CFU, dry weight, or matched growth-phase controls without referencing the reported 30-fold increase or other explicit data.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks how to design controls so that the observed increase in mycosubtilin after lowering temperature from 37°C to 25°C can be attributed to temperature rather than biomass differences. This directly invokes a counterfactual condition: if cell-density/growth-stage differences were absent or controlled, would the conclusion about temperature being causal hold?
+              [✓] cf_04: Answering requires more than extracting a single fact. One must connect the 72 h temperature comparison experiment with the observed production increase and then reason about how added biomass or growth-phase controls would distinguish a temperature effect from differences in cell amount. This requires integrating the experimental setup and the interpretation of the evidence.
+              [✓] cf_05: The question explicitly raises a competing explanation: that the observed change in mycosubtilin could result from differences in biomass or growth phase rather than temperature itself. It asks for controls to rule out this confounder, which squarely matches the criterion about alternative explanations.
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求设计生物量/生长阶段对照以区分温度效应与细胞量差异，必须进行因果识别和替代解释排除，无法靠简单堆砌检索结果高分。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 问题需要机制专属 rubric，但子图节点中没有可定位的机制术语或 mechanism 节点', 'question_specific/confounder: 问题需要混淆变量/对照专属 rubric，但子图节点中没有替代解释、混淆变量、assumption/boundary/contrast 线索']
+      [✗] experiment: qspec_experiment_observables anchors=['measured', 'increase', 'decreased', 'increased']
+
+    === 问题 q_2d13a5cf ===
+    text: 为什么在枯草芽孢杆菌 ATCC6633 和 BBG100 的 72 小时温度培养中，低温会伴随 mycosubtilin 的 C15/C17 奇数脂肪酸同系物比例变化，这更像是前体供给改变，还是装配步
+    overall: 0.8992 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['experiment_2']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/1 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.9000
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 2/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question explicitly anchors the mechanism query to specific experimental conditions and observed pattern from the subgraph: 72 h cultures, lower temperature, and a shift in C15/C17 odd-chain mycosubtilin homologues. Answering it appropriately would require citing the concrete observations in the source evidence, not merely giving a generic mechanistic explanation.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [FAIL ✗] counterfactual_robustness: 0.7667
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✗] cf_03: The question asks for a causal interpretation of the observed temperature-associated shift in mycosubtilin homologues, but it does not explicitly ask how the conclusion would change if a premise, evidence item, or condition were absent or altered. It contrasts two mechanisms, yet does not frame the task as a counterfactual about removing or changing a key premise.
+              [✓] cf_04: Answering requires integrating multiple observations and making an interpretive inference rather than extracting a single fact. The responder must connect the experimental setup (72 h cultures at different temperatures in two strains) with the observed homolog distribution shift and then reason from that pattern to discriminate between two mechanistic possibilities: precursor supply versus assembly selectivity. This goes beyond a one-node lookup.
+              [✓] cf_05: The question explicitly poses two competing explanations for the same observation: changed precursor supply versus altered selectivity during assembly. This directly invites evaluation of alternative mechanisms rather than accepting a single explanation.
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求在两种机制（前体供给变化 vs 装配选择性变化）间做因果判别并评估哪种解释更符合观察，单纯堆砌检索结果无法完成这种替代解释比较。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 问题需要机制专属 rubric，但子图节点中没有可定位的机制术语或 mechanism 节点', 'question_specific/confounder: 问题需要混淆变量/对照专属 rubric，但子图节点中没有替代解释、混淆变量、assumption/boundary/contrast 线索']
+      [✗] experiment: qspec_experiment_observables anchors=['measured', 'increase', 'decreased', 'increased']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_a2090171] 保留当前题 (anti_action=keep_original, score=0.8915, FAIL)
+
+    [q_2d13a5cf] 保留当前题 (anti_action=keep_original, score=0.8992, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: entropy_driven
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: question_specific:experiment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: entropy_driven
+         avg_score: 0.8953
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — 策略: dimension_cover
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=dimension_cover)
+
+  [TOOL] SubgraphSampler.sample_dimension_cover
+         required: ['evidence', 'mechanism', 'claim', 'assumption']
+         max_nodes: 6
+         citation_aware: True
+         => nodes=7, edges=5
+
+  子图节点:
+    assumption_2         [assumption  ] conf=0.00 | One unit of β-galactosidase activity is defined as the amoun...
+    claim_1              [claim       ] conf=0.00 | Growth temperature modulates both the level of mycosubtilin ...
+    mechanism_2          [mechanism   ] conf=0.00 cites=['5'] | The acyl CoA-ligase domain of myc couples coenzyme A to a cy...
+    evidence_1           [evidence    ] conf=0.00 | A 30-fold increase in mycosubtilin production was observed w...
+    evidence_2           [evidence    ] conf=0.00 | No significant difference in the fenF mRNA level was found a...
+    contrast_1           [contrast    ] conf=0.00 cites=['24', '26'] | Overproduction at low temperature is consistent with previou...
+    experiment_3         [experiment  ] conf=0.00 | Strain BBG117, a B. subtilis ATCC6633 derivative containing ...
+  子图边:
+    experiment_3         --[produces    ]--> evidence_2           conf=0.68
+    experiment_3         --[requires    ]--> assumption_2         conf=0.93
+    evidence_1           --[supports    ]--> claim_1              conf=0.95
+    evidence_2           --[supports    ]--> claim_1              conf=0.92
+    claim_1              --[contradicts ]--> contrast_1           conf=0.58
+  子图引用对齐边: 6
+    mechanism_2          --[CITED_SUPPORTING    ]--> ref_5      conf=0.84 | The mycosubtilin synthetase of Bacillus 
+    assumption_2         --[CITED_DERIVATIVE    ]--> ref_7      conf=0.96 | Carbon and nitrogen source modulate lipa
+    claim_1              --[CITED_DERIVATIVE    ]--> ref_10     conf=0.78 | Cold shock response in Bacillus subtilis
+    mechanism_2          --[CITED_SUPPORTING    ]--> ref_13     conf=0.81 | The loading module of mycosubtilin: an a
+    contrast_1           --[CITED_SUPPORTING    ]--> ref_24     conf=0.96 | Medium optimization of antifungal lipope
+    contrast_1           --[CITED_SUPPORTING    ]--> ref_26     conf=0.97 | Effect of temperature on production of l
+  子图关联文献: 6
+  子图维度: {'evidence', 'mechanism', 'experiment', 'claim', 'contrast', 'assumption'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_efafbef5] dims=['experiment', 'evidence', 'claim', 'assumption']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，在枯草芽孢杆菌 ATCC6633 和 BBG100 中，温度从 37°C 降到 25°C 时 mycosubtilin 产量提高约 30 倍，而携带 myc-lacZ 报告融合的 BBG117 在 20°C 与 37°C 下又看不
+    [q_0a9180c7] dims=['claim', 'contrast', 'mechanism']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 为什么把低温增产现象与关于 iturin A 的固态发酵结果相比较时，会出现可比性上的张力；在 Bacillus subtilis ATCC6633 的液体培养中观察到的 mycosubtilin 温度响应，到底能在多大程度上借用“Cold
+
+  [PromptBuilder] System prompt 长度: 8413 字符
+  [PromptBuilder] Generation prompt 长度: 3575 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_efafbef5
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_0a9180c7
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_efafbef5: OK — 该问题要求在相互竞争的解释间做证据充分性判断并排除“报告系统温度不敏感”这一替代解释，涉及因果识别与替代解释排除，不能靠堆砌检索结果直接得分。
+    [AntiRetrieval] q_0a9180c7: OK — 该问题核心在于评估跨菌株、产物类型与培养体系（液体/固态）借用解释框架的合法边界，需要因果识别、可比性审查与替代解释排除，单纯堆砌文献检索结果难以直接获得高分。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_efafbef5 ===
+    text: 我想知道，在枯草芽孢杆菌 ATCC6633 和 BBG100 中，温度从 37°C 降到 25°C 时 mycosubtilin 产量提高约 30 倍，而携带 myc-lacZ 报告融合的 BBG11
+    overall: 0.8621 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['mechanism_2']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.7167
+            引用对齐评估: 4/5 通过 (cite_edges=6, papers=6)
+              [✓] cite_01: 4/6 引用-节点对语义相关
+              [✓] cite_02: 6/6 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 2/6 citation edge type 与 node dimension 一致
+              [✓] cite_05: 4/6 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.9500
+            证据对齐评估 (LLM): 8/8 通过
+              [✓] evid_01: 2/2 evidence 含可验证事实
+              [✓] evid_02: 2/2 supports 边有 evidence_text
+              [✓] evid_03: 2/2 evidence_text 可溯源
+              [✓] evid_04: 1/2 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question explicitly asks why a specific evidence chain is sufficient, and it cites concrete experimental observations and numerical results from the subgraph: a ~30-fold increase in mycosubtilin production with reduced temperature and the absence of a detectable fenF promoter transcription difference in the myc-lacZ reporter strain across temperatures. Answering it requires engaging directly with these data rather than only stating a qualitative conclusion.
+              [✓] evid_08: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.7200
+            机制对齐评估 (LLM): 4/6 通过
+              [✗] mech_01: 0/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 0/0 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✓] mech_05: The question explicitly asks for a causal explanation of why a particular evidence chain justifies prioritizing one regulatory level over another. It uses 'why' and contrasts two causal interpretations: post-transcriptional control versus temperature-insensitive reporter behavior. This is a mechanism-focused question rather than a request for a surface fact.
+              [✓] mech_06: The question uses text-specific mechanistic terminology and named entities from the source context. It explicitly names the competing explanations and the relevant observables: mycosubtilin production, the myc-lacZ reporter fusion, fenF promoter transcription/readout, temperature shift, and the specific strains ATCC6633, BBG100, and BBG117. The mechanistic alternatives are concrete and professionally framed, not vague placeholders.
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: The question is explicitly counterfactual because it asks why the inference toward post-transcriptional regulation is justified instead of an alternative in which the reporter system is itself temperature-insensitive. This requires evaluating how the conclusion would change if the reporter evidence were invalid or differently interpreted.
+              [✓] cf_04: Answering the question requires integrating multiple pieces of evidence and their relations: the production change with temperature, the reporter-fusion experiment in BBG117, and the implied inference from unchanged promoter/mRNA readout despite major product increase. It is not solvable by extracting a single fact; it requires comparing evidence_1 and evidence_2 via claim_1 and assessing whether that supports post-transcriptional control versus a reporter artifact.
+              [✓] cf_05: The question directly raises a competing explanation: that the observed lack of transcriptional difference may reflect temperature-insensitive behavior of the myc-lacZ reporter rather than true post-transcriptional regulation. This explicitly invites assessment of alternative explanations and how the evidence chain discriminates between them.
+    --- 动态层 (3 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_claim_assumption: 0.000 — 缺少连接
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求在相互竞争的解释间做证据充分性判断并排除“报告系统温度不敏感”这一替代解释，涉及因果识别与替代解释排除，不能靠堆砌检索结果直接得分。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 子图节点中的机制锚点不足，无法安全要求 rewrite 补全竞争机制']
+      [✗] experiment: qspec_experiment_observables anchors=['increase', 'decreased', 'measured']
+      [✓] confounder: qspec_confounder_control anchors=['found']
+
+    === 问题 q_0a9180c7 ===
+    text: 为什么把低温增产现象与关于 iturin A 的固态发酵结果相比较时，会出现可比性上的张力；在 Bacillus subtilis ATCC6633 的液体培养中观察到的 mycosubtilin 温
+    overall: 0.8346 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['mechanism_2']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.7167
+            引用对齐评估: 4/5 通过 (cite_edges=6, papers=6)
+              [✓] cite_01: 4/6 引用-节点对语义相关
+              [✓] cite_02: 6/6 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 2/6 citation edge type 与 node dimension 一致
+              [✓] cite_05: 4/6 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.8300
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 2/2 evidence 含可验证事实
+              [✓] evid_02: 2/2 supports 边有 evidence_text
+              [✓] evid_03: 2/2 evidence_text 可溯源
+              [✓] evid_04: 1/2 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question explicitly asks about the comparability of two experimental patterns and the extent to which one observed temperature response can borrow explanatory frameworks from other literature. To answer this, the respondent would need to ground the comparison in concrete observations from the subgraph, especially the reported low-temperature overproduction result, the liquid-culture context, and the transcriptional evidence showing no significant fenF mRNA difference. This goes beyond merely restating a conclusion and requires citing specific experimental evidence and numerical/observational results from the source subgraph.
+              [✗] evid_08: 比较标记 ['与关于 iturin A 的固态发酵结果相比', 'compared with']，条件具化=1，比较维度=False
+    [FAIL ✗] mechanism_alignment: 0.7200
+            机制对齐评估 (LLM): 4/6 通过
+              [✗] mech_01: 0/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 0/0 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✓] mech_05: The question is explicitly causal and explanatory. It asks why a comparability tension arises and to what extent one observed temperature response can legitimately borrow explanatory frameworks from other literature. This goes beyond asking for a fact and directly requests causal/mechanistic explanation and scope of explanation.
+              [✓] mech_06: The question uses text-specific mechanistic terminology and named entities rather than vague placeholders. It explicitly references low-temperature overproduction, solid-state fermentation, iturin A, mycosubtilin, liquid culture, Bacillus subtilis ATCC6633, and the named framework “Cold shock response in Bacillus subtilis.” These are concrete, source-linked terms suitable for mechanistic comparison.
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: The question explicitly asks how far one explanatory framework can be borrowed under changed conditions and why comparability breaks down across different experimental settings. This requires considering whether conclusions about mycosubtilin would still hold if key premises or conditions from the compared literature are altered or not shared, such as solid-state versus liquid culture and different explanatory frameworks.
+              [✓] cf_04: Answering the question requires integrating multiple nodes and relations: the low-temperature production evidence, the claim about temperature modulation, the lack of fenF mRNA change from the reporter experiment, and the contrast/contradiction with the prior iturin A solid-state result. It also asks for evaluating transferability of explanation across distinct contexts, which goes beyond single-fact retrieval.
+              [✓] cf_05: The question explicitly invites scrutiny of whether explanations from cold-shock literature and iturin A studies are appropriate, thereby prompting consideration of alternative explanations and confounders. The comparability tension itself signals competing hypotheses: similar low-temperature overproduction may reflect shared biology, or instead arise from different mechanisms due to different culture modes and the observed disconnect between production and fenF mRNA levels.
+    --- 动态层 (3 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_claim_assumption: 0.000 — 缺少连接
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题核心在于评估跨菌株、产物类型与培养体系（液体/固态）借用解释框架的合法边界，需要因果识别、可比性审查与替代解释排除，单纯堆砌文献检索结果难以直接获得高分。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 子图节点中的机制锚点不足，无法安全要求 rewrite 补全竞争机制']
+      [✗] experiment: qspec_experiment_observables anchors=['increase', 'decreased', 'measured']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_efafbef5] 保留当前题 (anti_action=keep_original, score=0.8621, FAIL)
+
+    [q_0a9180c7] 保留当前题 (anti_action=keep_original, score=0.8346, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: dimension_cover
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: mechanism_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: dimension_cover
+         avg_score: 0.8484
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+================================================================================
+  STEP 13: Context — 最终上下文窗口
+================================================================================
+  总 tokens: 124
+  总 entries: 9
+    Turn 0 [system    ] prio=0.9 tokens=28 | 论文 Temperature dependence of mycosubtilin homologue production in Bacillus subti
+    Turn 1 [sample    ] prio=0.4 tokens=16 | iter=0 strategy=citation_anchored nodes=6 edges=6 cite_edges=4
+    Turn 1 [evaluate  ] prio=0.7 tokens=9 | iter=0: 1 评估, pass=0, best=0.893
+    Turn 2 [sample    ] prio=0.4 tokens=13 | iter=1 strategy=bfs nodes=6 edges=5 cite_edges=3
+    Turn 2 [evaluate  ] prio=0.7 tokens=9 | iter=1: 2 评估, pass=0, best=0.791
+    Turn 3 [sample    ] prio=0.4 tokens=15 | iter=2 strategy=entropy_driven nodes=4 edges=2 cite_edges=1
+    Turn 3 [evaluate  ] prio=0.7 tokens=9 | iter=2: 2 评估, pass=0, best=0.899
+    Turn 4 [sample    ] prio=0.4 tokens=16 | iter=3 strategy=dimension_cover nodes=7 edges=5 cite_edges=6
+    Turn 4 [evaluate  ] prio=0.7 tokens=9 | iter=3: 2 评估, pass=0, best=0.862
+
+================================================================================
+  STEP 14: Memory — 记忆查询
+================================================================================
+
+  [TOOL] Memory.get_best_strategy
+         paper_id: Temperature dependence of mycosubtilin homologue production in Bacillus subtilis...
+         => 最佳策略: entropy_driven
+
+  [TOOL] Memory.query
+         category: question
+         => 共 7 个问题
+
+  保存的问题 (按分数排序):
+    [0.8992] 为什么在枯草芽孢杆菌 ATCC6633 和 BBG100 的 72 小时温度培养中，低温会伴随 mycosubtilin 的 C15/C17 奇数脂肪酸同系物比
+    [0.8927] 我想知道，既然在 Bacillus subtilis ATCC6633 和 BBG100 中把培养温度从 37°C 降到 25°C 会让 mycosubtili
+    [0.8915] 我想知道，在枯草芽孢杆菌 ATCC6633 和衍生株 BBG100 的 72 小时恒温培养里，怎么设置生物量或生长阶段对照，才能判断 37°C 降到 25°C 
+    [0.8621] 我想知道，在枯草芽孢杆菌 ATCC6633 和 BBG100 中，温度从 37°C 降到 25°C 时 mycosubtilin 产量提高约 30 倍，而携带 
+    [0.8346] 为什么把低温增产现象与关于 iturin A 的固态发酵结果相比较时，会出现可比性上的张力；在 Bacillus subtilis ATCC6633 的液体培养
+
+  策略效果对比:
+    entropy_driven      : avg=0.8953, count=2
+    citation_anchored   : avg=0.8927, count=1
+    dimension_cover     : avg=0.8484, count=2
+    bfs                 : avg=0.7643, count=2
+
+  论文特征:
+    维度分布: {'assumption': 2, 'claim': 2, 'experiment': 3, 'mechanism': 2, 'evidence': 3, 'boundary': 1, 'contrast': 1}
+    边数: 19
+    全局熵: 1.0
+    被引论文: 37 篇
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: Rubric 失败模式分布
+--------------------------------------------------------------------------------
+  维度失败率排行 (降序):
+    question_specific:experiment  : █████████████████    85.7% (fails=6/7, avg=0.1429, prone=['bfs', 'entropy_driven', 'dimension_cover'])
+    evidence_alignment            : ████████             42.9% (fails=3/7, avg=0.8064, prone=['citation_anchored', 'bfs', 'entropy_driven'])
+    mechanism_alignment           : █████                28.6% (fails=2/7, avg=0.9200, prone=['dimension_cover'])
+    boundary_alignment            : █████                28.6% (fails=2/7, avg=0.9000, prone=['bfs'])
+    counterfactual_robustness     : ██                   14.3% (fails=1/7, avg=0.9045, prone=['entropy_driven'])
+    structure_alignment           :                       0.0% (fails=0/7, avg=0.9714, prone=[])
+    citation_alignment            :                       0.0% (fails=0/7, avg=0.7149, prone=[])
+    question_specific:confounder  :                       0.0% (fails=0/3, avg=1.0000, prone=[])
+
+  脆弱维度 (fail_rate ≥ 30%): ['question_specific:experiment', 'evidence_alignment']
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: 改写模式学习
+--------------------------------------------------------------------------------
+  暂无改写记录（所有问题首轮通过或未触发改写）
+
+--------------------------------------------------------------------------------
+  >> Memory — P2: 跨论文知识迁移
+--------------------------------------------------------------------------------
+  被引论文总数: 37
+  已处理过的被引论文: 0
+  无可迁移知识（被引论文尚未被 QaAgent 处理）
+  提示: 先对被引论文运行 QaAgent，即可在处理当前论文时获得迁移知识
+
+================================================================================
+  STEP 15: Hooks — 事件调用轨迹
+================================================================================
+  总事件数: 28
+    [ 0.062s] on_dimension_profiled          | top_dims=['experiment', 'evidence', 'assumption'], connectiv
+    [ 1.500s] on_iteration_start             | iteration=0, strategy=citation_anchored
+    [ 1.500s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='Temper
+    [12.156s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_2afbe045', text=
+    [12.156s] on_question_filtered           | passed_count=1, total_count=1
+    [47.078s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_2afbe045', text='我
+    [47.078s] on_iteration_end               | iteration=0, result={'iteration': 0, 'strategy': 'citation_a
+    [47.078s] on_iteration_start             | iteration=1, strategy=bfs
+    [47.078s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='Temper
+    [56.625s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_3af7d81e', text=
+    [56.625s] on_question_filtered           | passed_count=2, total_count=2
+    [98.656s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_3af7d81e', text='我
+    [129.047s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_bf1e79f1', text='为
+    [129.062s] on_iteration_end               | iteration=1, result={'iteration': 1, 'strategy': 'bfs', 'gen
+    [129.062s] on_iteration_start             | iteration=2, strategy=entropy_driven
+    [129.062s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='Temper
+    [139.812s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_a2090171', text=
+    [139.812s] on_question_filtered           | passed_count=2, total_count=2
+    [166.062s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_a2090171', text='我
+    [186.000s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_2d13a5cf', text='为
+    [186.015s] on_iteration_end               | iteration=2, result={'iteration': 2, 'strategy': 'entropy_dr
+    [186.015s] on_iteration_start             | iteration=3, strategy=dimension_cover
+    [186.015s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='Temper
+    [194.562s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_efafbef5', text=
+    [194.562s] on_question_filtered           | passed_count=2, total_count=2
+    [237.453s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_efafbef5', text='我
+    [269.765s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_0a9180c7', text='为
+    [269.781s] on_iteration_end               | iteration=3, result={'iteration': 3, 'strategy': 'dimension_
+
+================================================================================
+  STEP 15.5: Skill Trace — 技能检测与注入轨迹
+================================================================================
+  总 skill 事件数: 2
+    [ 0.062s] skill_detected                      | skills=[('skill-chem', 2)], paper_id=Temperature dependence of mycosubtilin homo
+    [ 0.062s] skill_injected_system_prompt        | delta_chars=2481, levels=[2]
+
+  Skill 披露层级汇总:
+    skill-chem           → ACTIVATION (激活)
+      awareness摘要: [skill-chem] # Skill 名称
+      activation协议: * Step 1：识别知识类型
+    判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+    ### 可能的分类处理方式 / Dispatch Table
+
+    | 知识类型 | 典型特征 | 主要攻击角度 |
+    |-...
+
+================================================================================
+  STEP 16: MetricsHook — 最终汇总
+================================================================================
+  总迭代: 7
+  平均得分: 0.8441
+  最佳得分: 0.8992
+  平均过滤通过率: 100.0%
+
+================================================================================
+  FINAL SUMMARY
+================================================================================
+  论文: Temperature dependence of mycosubtilin homologue production in Bacillus subtilis ATCC6633
+  总耗时: 269.78s
+  Rewrite: anti-retrieval gate only
+  激活 Skills: skill-chem(ACTIVATION)
+  迭代汇总:
+    Iter 0 [citation_anchored   ]: gen=1, filter=1, pass=0/1, avg=0.8927, best=0.8927
+    Iter 1 [bfs                 ]: gen=2, filter=2, pass=0/2, avg=0.7643, best=0.7907
+    Iter 2 [entropy_driven      ]: gen=2, filter=2, pass=0/2, avg=0.8953, best=0.8992
+    Iter 3 [dimension_cover     ]: gen=2, filter=2, pass=0/2, avg=0.8484, best=0.8621
+
+  总计:
+    生成问题: 7
+    过滤后:   7
+    最终问题: 7
+    通过问题: 0
+
+  research_phase 分布:
+    实验设计期                    : 4
+    实验分析期                    : 2
+    文献调研期                    : 1
+
+================================================================================
+  ALL FINAL QUESTIONS + SOURCE SUBGRAPH
+================================================================================
+
+  [1] q_2afbe045  FAIL  score=0.8927  strategy=citation_anchored
+      我想知道，既然在 Bacillus subtilis ATCC6633 和 BBG100 中把培养温度从 37°C 降到 25°C 会让 mycosubtilin 产量提高约 30 倍，但 20°C 与 37°C 之间相关 mRNA 水平又没有显著变化，那么要区分“低温普遍诱导的冷休克反应”和“mycosubtilin 合成酶本身活性变化”这两种解释，最关键的对照指标应该设哪一个？ / I wan
+      failed_dimensions=['evidence_alignment']
+      ── 来源子图: seed=contrast_1, nodes=6, edges=6, dims=['claim', 'contrast', 'evidence']
+
+  [2] q_3af7d81e  FAIL  score=0.7379  strategy=bfs
+      我想知道，用携带 myc-lacZ 融合报告基因的 Bacillus subtilis ATCC6633 衍生株在不同温度下测 β-半乳糖苷酶活性时，如果酶活单位仍按“37°C 下每分钟生成 1 nmol 邻硝基苯酚”来定义，会不会把温度处理带来的启动子活性差异和检测体系本身的温度依赖性混在一起？
+      failed_dimensions=['evidence_alignment', 'boundary_alignment']
+      ── 来源子图: seed=assumption_2, nodes=6, edges=5, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment']
+
+  [3] q_bf1e79f1  FAIL  score=0.7907  strategy=bfs
+      为什么在关于 Bacillus subtilis 冷激响应的研究背景下，20°C 与 37°C 之间 fenF mRNA 水平没有显著差异这一观察，就足以支撑“温度影响 mycosubtilin 产量主要不经转录层”这个解释，还是说还需要直接区分脂肪酸前体选择与合成酶装载偏好的贡献？
+      failed_dimensions=['boundary_alignment']
+      ── 来源子图: seed=assumption_2, nodes=6, edges=5, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment']
+
+  [4] q_a2090171  FAIL  score=0.8915  strategy=entropy_driven
+      我想知道，在枯草芽孢杆菌 ATCC6633 和衍生株 BBG100 的 72 小时恒温培养里，怎么设置生物量或生长阶段对照，才能判断 37°C 降到 25°C 后 mycosubtilin 产量变化主要来自温度效应，而不是细胞量差异？ / I wonder what biomass or growth-phase controls should be added to the 72 h const
+      failed_dimensions=['evidence_alignment']
+      ── 来源子图: seed=experiment_1, nodes=4, edges=2, dims=['evidence', 'experiment']
+
+  [5] q_2d13a5cf  FAIL  score=0.8992  strategy=entropy_driven
+      为什么在枯草芽孢杆菌 ATCC6633 和 BBG100 的 72 小时温度培养中，低温会伴随 mycosubtilin 的 C15/C17 奇数脂肪酸同系物比例变化，这更像是前体供给改变，还是装配步骤本身的选择性改变？ / Why does lower temperature in the 72 h cultures of Bacillus subtilis ATCC6633 and BBG10
+      failed_dimensions=['counterfactual_robustness']
+      ── 来源子图: seed=experiment_1, nodes=4, edges=2, dims=['evidence', 'experiment']
+
+  [6] q_efafbef5  FAIL  score=0.8621  strategy=dimension_cover
+      我想知道，在枯草芽孢杆菌 ATCC6633 和 BBG100 中，温度从 37°C 降到 25°C 时 mycosubtilin 产量提高约 30 倍，而携带 myc-lacZ 报告融合的 BBG117 在 20°C 与 37°C 下又看不到 fenF 启动子转录差异，这样的证据链为什么足以把调控重点放到转录后过程，而不是报告系统本身对温度变化不敏感？ / I want to know why t
+      failed_dimensions=['mechanism_alignment']
+      ── 来源子图: seed=evidence_1, nodes=7, edges=5, dims=['assumption', 'claim', 'contrast', 'evidence', 'experiment', 'mechanism']
+
+  [7] q_0a9180c7  FAIL  score=0.8346  strategy=dimension_cover
+      为什么把低温增产现象与关于 iturin A 的固态发酵结果相比较时，会出现可比性上的张力；在 Bacillus subtilis ATCC6633 的液体培养中观察到的 mycosubtilin 温度响应，到底能在多大程度上借用“Cold shock response in Bacillus subtilis”和 iturin A 文献中的解释框架？ / Why does a comparabi
+      failed_dimensions=['mechanism_alignment']
+      ── 来源子图: seed=evidence_1, nodes=7, edges=5, dims=['assumption', 'claim', 'contrast', 'evidence', 'experiment', 'mechanism']
+
+  结果已保存: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\e2e_passed_questions_20260512_102026.json
+  所有组件验证通过 ✓

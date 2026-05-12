@@ -1,0 +1,2225 @@
+
+================================================================================
+  Multi-Agent LLM Config
+================================================================================
+  Orchestrator : claude-sonnet-4-6                        @ http://35.220.164.252:3888/v1
+  Generator    : gpt-5.4                                  @ http://35.220.164.252:3888/v1
+  Rewriter     : gemini-3-flash-preview-thinking          @ http://35.220.164.252:3888/v1
+
+================================================================================
+  STEP 1: GraphReader — 加载知识图谱
+================================================================================
+
+  [TOOL] GraphReader.load_from_hierarchy
+         hierarchy_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC11789484\PMC11789...
+         paper_graph_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC11789484\PMC11789...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_hierarchy
+         => nodes=14, edges=14, citation_edges=8, cited_papers=59, dims={'claim', 'experiment', 'assumption', 'evidence', 'contrast', 'open', 'boundary'}
+
+  [TOOL] GraphReader.load_from_paper_graph
+         path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC11789484\PMC11789...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_paper_graph
+         => nodes=14, edges=14, cited_papers=59
+
+  使用 hierarchy 图: PMC11789484
+  节点明细:
+    assumption     : 1
+    boundary       : 1
+    claim          : 2
+    contrast       : 1
+    evidence       : 5
+    experiment     : 3
+    open           : 1
+  边类型明细:
+    constrains     : 1
+    contradicts    : 1
+    limits         : 1
+    produces       : 4
+    refines        : 1
+    replicates     : 1
+    requires       : 1
+    supports       : 3
+    updates        : 1
+  引用对齐边: 8
+    CITED_CONTRASTING        : 1
+    CITED_DERIVATIVE         : 2
+    CITED_SUPPORTING         : 5
+  被引文献: 59
+    ref_1: Molecular mechanism for the denaturation of proteins by urea...
+    ref_2: The RNA-binding profile of the splicing factor SRSF6 in immo...
+    ref_3: Principles of mRNA targeting via the Arabidopsis m6A-binding...
+    ref_4: Extraction of high-quality RNA from pancreatic tissues for g...
+    ref_5: iCLIP analysis of RNA substrates of the archaeal exosome...
+
+================================================================================
+  STEP 2: HookManager — 注册钩子
+================================================================================
+  已注册: MetricsHook + TraceHook (全部事件)
+
+================================================================================
+  STEP 3: Memory — 初始化跨会话记忆
+================================================================================
+
+  [TOOL] Memory.__init__
+         dir: C:\Users\LENOVO\AppData\Local\Temp\qa_memory_1y4zw2hy
+         => 记忆存储已创建
+
+  [TOOL] Memory.save_paper_profile
+         paper_id: PMC11789484
+         dims: {'claim': 2, 'experiment': 3, 'assumption': 1, 'evidence': 5, 'contrast': 1, 'bo...
+         cited_papers: 59
+         => 论文特征已保存（引用 59 篇文献）
+
+================================================================================
+  STEP 3.5: PhaseDistributionPlanner — 科研阶段分布规划
+================================================================================
+
+  [TOOL] PhaseDistributionPlanner.plan
+         target_questions: 8
+         => 论文类型=混合型研究, 主导阶段=实验设计期
+
+  论文类型倾向: 混合型研究
+  主导科研阶段: 实验设计期
+
+  阶段分布详情 (按权重降序):
+    实验设计期    │ ████████████                             │ weight=0.300 quota=3
+             │ node_density=0.357  edge_density=0.657  prior=0.25
+             │ 偏好维度: ['evidence', 'experiment', 'mechanism']
+             │ 偏好策略: ['bfs', 'entropy_driven']
+             │ 问题特征: 操作细节型: '对照组怎么设' '用什么指标验证'
+    实验分析期    │ ███████████                              │ weight=0.284 quota=2
+             │ node_density=0.386  edge_density=0.429  prior=0.25
+             │ 偏好维度: ['evidence', 'mechanism', 'open']
+             │ 偏好策略: ['entropy_driven', 'bfs']
+             │ 问题特征: 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+    文献调研期    │ ██████                                   │ weight=0.153 quota=1
+             │ node_density=0.171  edge_density=0.186  prior=0.20
+             │ 偏好维度: ['claim', 'contrast', 'formulation']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 概念理解型: '这个方法是什么' '和XX方法的区别'
+    课题设计期    │ █████                                    │ weight=0.134 quota=1
+             │ node_density=0.200  edge_density=0.343  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'claim']
+             │ 偏好策略: ['dimension_cover', 'bfs']
+             │ 问题特征: 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+    论文写作期    │ █████                                    │ weight=0.128 quota=1
+             │ node_density=0.200  edge_density=0.271  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'contrast', 'open']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+
+  Prompt 上下文预览:
+    论文类型倾向: 混合型研究
+    主导阶段: 实验设计期
+    
+    各阶段权重与问题配额:
+      - 实验设计期 (weight=0.30, quota=3): 操作细节型: '对照组怎么设' '用什么指标验证'
+      - 实验分析期 (weight=0.28, quota=2): 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+      - 文献调研期 (weight=0.15, quota=1): 概念理解型: '这个方法是什么' '和XX方法的区别'
+      - 课题设计期 (weight=0.13, quota=1): 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+      - 论文写作期 (weight=0.13, quota=1): 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+
+================================================================================
+  STEP 4: Planner — 规划执行步骤（含阶段感知）
+================================================================================
+
+  [TOOL] Planner.create_plan
+         target: 8
+         strategies: auto
+         phase_aware: True
+         => 生成 20 个步骤
+
+  完整执行计划:
+    Step  0 [sample    ] 使用 citation_anchored 策略采样子图
+              params: {'strategy': 'citation_anchored', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'max_depth': 3, 'max_nodes': 6, 'citation_aware': True}
+    Step  1 [generate  ] 从子图生成 1 个问题（阶段偏好: 文献调研期, 实验设计期）
+              params: {'max_questions': 1, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step  2 [filter    ] 规则过滤不合格问题
+    Step  3 [evaluate  ] 六维 rubric 评估
+    Step  4 [rewrite   ] 根据评估反馈改写问题 (最多 2 轮)
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step  5 [sample    ] 使用 bfs 策略采样子图
+              params: {'strategy': 'bfs', 'phase_hints': "[{'phase': 'experiment_design', 'label':", 'max_depth': 4, 'max_nodes': 6, 'citation_aware': True}
+    Step  6 [generate  ] 从子图生成 3 个问题（阶段偏好: 实验设计期, 实验分析期）
+              params: {'max_questions': 3, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'experiment_design', 'label':"}
+    Step  7 [filter    ] 规则过滤不合格问题
+    Step  8 [evaluate  ] 六维 rubric 评估
+    Step  9 [rewrite   ] 根据评估反馈改写问题 (最多 2 轮)
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 10 [sample    ] 使用 entropy_driven 策略采样子图
+              params: {'strategy': 'entropy_driven', 'phase_hints': "[{'phase': 'experiment_design', 'label':", 'max_nodes': 6, 'citation_aware': False}
+    Step 11 [generate  ] 从子图生成 2 个问题（阶段偏好: 实验设计期, 实验分析期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'experiment_design', 'label':"}
+    Step 12 [filter    ] 规则过滤不合格问题
+    Step 13 [evaluate  ] 六维 rubric 评估
+    Step 14 [rewrite   ] 根据评估反馈改写问题 (最多 2 轮)
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 15 [sample    ] 使用 dimension_cover 策略采样子图
+              params: {'strategy': 'dimension_cover', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'required_dims': "['claim', 'experiment', 'assumption', 'e", 'max_nodes': 6, 'citation_aware': True}
+    Step 16 [generate  ] 从子图生成 2 个问题（阶段偏好: 文献调研期, 实验设计期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step 17 [filter    ] 规则过滤不合格问题
+    Step 18 [evaluate  ] 六维 rubric 评估
+    Step 19 [rewrite   ] 根据评估反馈改写问题 (最多 2 轮)
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+
+  图谱分析:
+    总节点: 14
+    总边:   14
+    引用对齐边: 8
+    维度:   ['claim', 'experiment', 'assumption', 'evidence', 'contrast', 'open', 'boundary']
+    平均置信度: 0.0
+
+  阶段分布 (元信息):
+    论文类型: 混合型研究
+    主导阶段: 实验设计期
+    文献调研期   : weight=0.153, quota=1
+    课题设计期   : weight=0.134, quota=1
+    实验设计期   : weight=0.300, quota=3
+    实验分析期   : weight=0.284, quota=2
+    论文写作期   : weight=0.128, quota=1
+
+  Memory 洞察:
+    历史最优策略: None
+    脆弱维度: 暂无（首次运行）
+    跨论文迁移: 无（被引论文尚未被 QaAgent 处理）
+
+================================================================================
+  STEP 5: ContextManager — 初始化上下文
+================================================================================
+
+  [TOOL] ContextManager.add
+         role: system
+         => tokens=8
+
+================================================================================
+  STEP 6: RubricRegistry — 初始化评估体系
+================================================================================
+  核心层 Rubrics:
+    structure_alignment: 11 项
+      - struct_01: 子图节点均存在于原图
+      - struct_02: 子图边均存在于原图
+      - struct_03: 每条边的 relation_type 符合维度约束表
+      - struct_04: 子图无环（DAG 性质保持）
+      - struct_05: 不存在悬挂节点（度为0且非seed）
+      - struct_06: 问题不含未锚定指代（该研究体系/该模型/上述方法等）
+      - struct_07: 问题不预设未给定事实（辅助检查）
+      - struct_08: 问题应自足，不依赖“上文/上述”等外部上下文
+      - struct_09: 问题不应有“命题作文”式引导表达（如 direct evidence / cited study / supports the claim that）
+      - struct_10: 问题中的假设角色与一跳推导关系应明确（避免错误前提与跳步推断）
+      - struct_11: 问题不得泄漏图谱内部 ID（ref_N / claim_N / evidence_N 等读者无法理解的标识符）
+    citation_alignment: 5 项
+      - cite_01: 引用文献与所支撑 EU 节点语义相关
+      - cite_02: citation_context / anchor_text 指向具体概念而非泛化背景
+      - cite_03: 批量引用已适当处理（过滤或降低置信度）
+      - cite_04: citation_type 与对齐目标 dimension 一致
+      - cite_05: 引用对齐边 anchor_text 与节点语义匹配
+    evidence_alignment: 8 项
+      - evid_01: evidence 节点含有可验证的观测事实
+      - evid_02: supports 边有非空 evidence_text
+      - evid_03: evidence_text 可在 evidence 节点文本中找到对应
+      - evid_04: evidence 支撑的 claim 在语义上相关
+      - evid_05: 问题不预设未给定事实（前提泄漏检查）
+      - evid_06: 问题中的证据指代必须给出可定位锚点（证据锚定完整性）
+      - evid_07: 问题要求引用子图中的具体证据（LLM/规则语义判断）
+      - evid_08: 比较类问题须给出比较对象与比较维度（比较具体化）
+    mechanism_alignment: 5 项
+      - mech_01: mechanism 节点含因果链条标志词
+      - mech_02: mechanism 非 claim 的简单复述
+      - mech_03: explains 边提供了因果解释而非关联描述
+      - mech_04: mechanism 包含实体+活动+状态变化三要素
+      - mech_05: 问题追问了因果机制（LLM/规则语义判断）
+    boundary_alignment: 3 项
+      - bound_01: boundary 节点含有局限/失效条件描述
+      - bound_02: boundary 通过 constrains/limits 边连接相关节点
+      - bound_03: 问题涉及研究局限或适用范围约束（LLM/规则语义判断）
+    counterfactual_robustness: 5 项
+      - cf_01: 移除 seed 节点后子图断裂（seed 是关键节点）
+      - cf_02: 移除最高置信度 evidence 后 claim 仍有支撑路径
+      - cf_03: 问题蕴含反事实思维（若 X 不成立会怎样）
+      - cf_04: 回答需多步推理（非单节点摘抄）
+      - cf_05: 问题引导考虑替代解释或竞争假说
+
+  动态层: 1 个注册
+  通过阈值: 0.8
+  权重: {'structure_alignment': 1.0, 'evidence_alignment': 1.2, 'mechanism_alignment': 1.0, 'boundary_alignment': 0.8, 'counterfactual_robustness': 1.0, 'citation_alignment': 0.9}
+
+================================================================================
+  STEP 7: PromptBuilder — 构建提示
+================================================================================
+  System prompt 长度: 3329 字符
+  前 200 字符:
+    ## 角色
+    你是一个基于认知科学图谱的科学问题生成专家。
+    你手边有论文的认知图谱（Epistemic Graph），根据子图结构反向生成问题。
+    你这些问题是在经过思考后提出的深刻有意义的科学问题，与你交流的是水平大于等于你的peer
+    **语气规则：**
+    - 中英问题都需要有，如果想提问中文，可以采用类似/"为什么..."/"如果...会不会..."/"...到底是因为X还是Y？"
+    - 不要把论文结
+    ...
+
+================================================================================
+  STEP 8-12: Agent Loop — 迭代采样→生成→过滤→评估→改写
+================================================================================
+  自动采样策略顺序: ['citation_anchored', 'bfs', 'entropy_driven', 'dimension_cover']
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — 策略: citation_anchored
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=citation_anchored)
+
+  [TOOL] SubgraphSampler.sample_citation_anchored
+         max_depth: 3
+         max_nodes: 6
+         => nodes=6, edges=6
+
+  子图节点:
+    experiment_2         [experiment  ] conf=0.00 | To assess the compatibility of urea, we verified pull-down e...
+    experiment_3         [experiment  ] conf=0.00 | We titrated added RNase I within 1:50 to 1:1000 dilutions an...
+    assumption_1         [assumption  ] conf=0.00 | Addition of 2M urea to the lysis buffer ensures protease den...
+    evidence_2           [evidence    ] conf=0.00 | Increasing urea concentration above 2M drastically reduced t...
+    evidence_5           [evidence    ] conf=0.00 | While intrinsic RNase gave best results for Rrm4, an externa...
+    boundary_1           [boundary    ] conf=0.00 cites=['Haberman et al. 2017b'] | Relying on intrinsic RNase activity is generally not recomme...
+  子图边:
+    experiment_2         --[produces    ]--> evidence_2           conf=0.97
+    experiment_3         --[produces    ]--> evidence_5           conf=0.94
+    experiment_2         --[requires    ]--> assumption_1         conf=0.72
+    evidence_2           --[updates     ]--> assumption_1         conf=0.78
+    boundary_1           --[limits      ]--> experiment_3         conf=0.86
+    boundary_1           --[constrains  ]--> assumption_1         conf=0.51
+  子图引用对齐边: 1
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_1      conf=0.76 | Molecular mechanism for the denaturation
+  子图关联文献: 1
+  子图维度: {'boundary', 'experiment', 'assumption', 'evidence'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 5 个问题
+    [q_23d31add] dims=['assumption', 'experiment', 'evidence']
+      template: llm_generated
+      text: 我想知道，把裂解液中的尿素固定在 2M 时，应该用什么对照来验证它真的主要是在保护全长蛋白-RNA复合物，而不只是改变了后续 pull-down 效率？ / I wonder what control would best test whe
+    [q_ff641fa1] dims=['experiment', 'evidence', 'assumption']
+      template: llm_generated
+      text: 为什么在尿素梯度实验里，RNA 信号会随着更高尿素而下降，但蛋白量看起来不变？ / Why would the RNA signal drop at higher urea while the protein level appears u
+    [q_64764fb5] dims=['experiment', 'evidence', 'boundary']
+      template: llm_generated
+      text: 如果要在 Rrm4 和 Grp1 之间比较 RNase 处理策略，我想知道该用哪个定量指标来判断‘内源 RNase’和‘外加 RNase I’谁更合适？ / If we want to compare RNase strategies be
+    [q_eda72366] dims=['assumption', 'boundary']
+      template: llm_generated
+      text: 我想知道，那篇关于尿素使蛋白变性的研究，能在多大程度上支持这里把 2M 尿素用于稳定蛋白-RNA复合物的前提？ / I wonder to what extent the study on urea-induced protein dena
+    [q_0e0941e6] dims=['boundary', 'experiment', 'evidence']
+      template: llm_generated
+      text: 如果 reviewer 质疑内源 RNase 可能带来切割偏差，我想知道这里的实验设计还需要补什么验证，才能说明这种偏差不会主导结果解释？ / If a reviewer questions that intrinsic RNase may
+
+  [PromptBuilder] System prompt 长度: 3786 字符
+  [PromptBuilder] Generation prompt 长度: 3230 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_23d31add
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_ff641fa1
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_64764fb5
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_eda72366
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_0e0941e6
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_23d31add ===
+    text: 我想知道，把裂解液中的尿素固定在 2M 时，应该用什么对照来验证它真的主要是在保护全长蛋白-RNA复合物，而不只是改变了后续 pull-down 效率？ / I wonder what control
+    overall: 0.8388 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.7500
+            引用对齐评估: 4/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6300
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题是在询问‘应该用什么对照来验证’，重点是实验设计建议，而不是明确要求回答者援引子图中的具体实验结果、观测或统计数值。虽然可参考子图中关于不同尿素浓度下 pull-down 效率和RNA信号的证据，但题目本身并未强制要求给出这些具体证据。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [FAIL ✗] boundary_alignment: 0.3500
+            边界对齐评估 (关键词): 1/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✗] bound_03: 未检测到研究局限性相关标记（关键词回退）
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题明确比较两种情形：2M尿素若是在保护全长复合物 vs 若只是改变后续pull-down效率，天然要求考察关键机制改变时结论是否仍成立。
+              [✓] cf_04: 回答需要结合assumption_1、experiment_2和evidence_2，并设计能区分复合物稳定性与pull-down步骤效应的对照，不是摘抄单一节点即可。
+              [✓] cf_05: 问题显式提出竞争解释：观察到的效果可能来自复合物保护，也可能只是技术性改变pull-down效率，因此需要排除替代解释。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+    === 问题 q_ff641fa1 ===
+    text: 为什么在尿素梯度实验里，RNA 信号会随着更高尿素而下降，但蛋白量看起来不变？ / Why would the RNA signal drop at higher urea while the pro
+    overall: 0.8388 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.7500
+            引用对齐评估: 4/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6300
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 该问题是在询问现象原因（“为什么……会……”），主要要求机制性解释或定性说明，而没有明确要求回答者引用子图中的具体实验结果、观测数据或统计数值。虽然题干提到了‘尿素梯度实验’以及‘RNA 信号下降但蛋白量不变’这一现象，与 evidence_2 有关，但问题本身并未要求说明‘什么证据支持’、‘根据哪项实验结果’或‘具体观察到什么变化’，因此不构成对具体证据引用的明确要求。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [FAIL ✗] boundary_alignment: 0.3500
+            边界对齐评估 (关键词): 1/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✗] bound_03: 未检测到研究局限性相关标记（关键词回退）
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题聚焦于‘更高尿素’这一条件变化后 RNA 信号为何下降而蛋白不变，天然要求思考若尿素不升高或其作用机制不同，结果是否还成立。
+              [✓] cf_04: 不能只摘抄单一证据节点；需要结合 experiment_2、evidence_2、assumption_1 及与 RNase/内源活性相关的上下文，推理是 RNA 丢失而非蛋白 pull-down 效率变化。
+              [✓] cf_05: 问题在解释 RNA 下降但蛋白不变时，隐含需要比较多种可能原因，如尿素影响 RNA/复合物稳定性、RNase 活性变化或检测偏差，而非默认唯一解释。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+    === 问题 q_64764fb5 ===
+    text: 如果要在 Rrm4 和 Grp1 之间比较 RNase 处理策略，我想知道该用哪个定量指标来判断‘内源 RNase’和‘外加 RNase I’谁更合适？ / If we want to compare
+    overall: 0.8388 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.7500
+            引用对齐评估: 4/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6300
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题虽然提到‘哪个定量指标’来判断 RNase 策略是否更合适，但并未明确要求回答者援引子图中的具体实验结果、观测数据或统计数值。它更像是在询问评价标准或判断依据，而不是要求提供‘哪项实验结果支持’、‘具体数值是多少’或‘根据哪条证据’来作答。因此回答者可以仅给出泛化的指标建议，而不必明确引用 evidence_5 中的具体比较结果，未满足证据引用要求。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [FAIL ✗] boundary_alignment: 0.3500
+            边界对齐评估 (关键词): 1/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✗] bound_03: 未检测到研究局限性相关标记（关键词回退）
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题是在比较两种 RNase 处理策略并决定何者更合适，隐含需要考虑若处理条件改变（内源 RNase vs 外加 RNase I），判断标准和结论是否会变化。
+              [✓] cf_04: 不能只摘抄单一事实；需综合 experiment_3 与 evidence_5，并结合 boundary_1 中对内源 RNase 偏倚风险的限制，推理应采用何种定量指标。
+              [✓] cf_05: 问题要求选择判据来决定哪种策略更合适，隐含需要比较不同解释路径，如效果差异是否来自蛋白丰度、RNase 偏倚或处理方式本身，而非默认唯一原因。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+    === 问题 q_eda72366 ===
+    text: 我想知道，那篇关于尿素使蛋白变性的研究，能在多大程度上支持这里把 2M 尿素用于稳定蛋白-RNA复合物的前提？ / I wonder to what extent the study on urea-
+    overall: 0.8184 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✗] struct_06: 未锚定指代: ['the study']
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.7500
+            引用对齐评估: 4/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6300
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题在询问某篇关于‘尿素使蛋白变性’的研究能在多大程度上支持一个前提，核心是做相关性/支持力度的判断，并未明确要求回答者援引子图中的具体实验结果、观测或数值。虽然‘to what extent’暗示需要论证，但从问题表述看，回答者可以仅做概括性评价，而不必具体引用如‘>2M 尿素显著降低放射性标记RNA信号而蛋白水平基本不变’这类证据，因此不满足证据引用要求。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [FAIL ✗] boundary_alignment: 0.3500
+            边界对齐评估 (关键词): 1/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✗] bound_03: 未检测到研究局限性相关标记（关键词回退）
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题在问一项‘尿素致蛋白变性’研究能否支持‘2M尿素稳定蛋白-RNA复合物’这一前提，本质上要求判断若机制从“变性”转到“稳定复合物”时，原结论是否仍成立，包含关键前提改变后的后果。
+              [✓] cf_04: 回答不能只摘抄单一节点，需综合 assumption_1、experiment_2、evidence_2 以及 boundary_1，比较外部研究结论与本图中2M阈值、RNA信号下降但蛋白不变等信息，属于多步推理。
+              [✓] cf_05: 问题要求评估支持力度而非直接接受该前提，因此需要考虑替代解释，例如2M尿素的作用可能是抑制蛋白酶而非直接稳定蛋白-RNA复合物，且RNA信号变化还可能受RNase条件等因素影响。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+    === 问题 q_0e0941e6 ===
+    text: 如果 reviewer 质疑内源 RNase 可能带来切割偏差，我想知道这里的实验设计还需要补什么验证，才能说明这种偏差不会主导结果解释？ / If a reviewer questions that
+    overall: 0.8388 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.7500
+            引用对齐评估: 4/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6300
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题是在询问‘还需要补什么验证’这一实验设计建议，重点是提出额外验证方案，以回应 reviewer 对内源 RNase 切割偏差的质疑；它并未明确要求回答者援引子图中的具体实验结果、观测数据或统计数值。虽然上下文中有与 RNase 偏差相关的证据（如 experiment_3 / evidence_5 / boundary_1），但回答该问题可以仅做方法学层面的建议，而不必引用这些具体证据，因此不满足“证据引用要求”。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [FAIL ✗] boundary_alignment: 0.3500
+            边界对齐评估 (关键词): 1/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✗] bound_03: 未检测到研究局限性相关标记（关键词回退）
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题明确以“如果 reviewer 质疑内源 RNase 带来切割偏差”为前提，要求思考在该关键条件成立时，现有结果解释是否仍站得住以及需补什么验证。
+              [✓] cf_04: 回答不能只摘抄单一节点，需结合 experiment_3、evidence_5 与 boundary_1，并联系不同 RNase 条件、蛋白对象差异及‘未发现偏差但一般不推荐’这一限制来推理额外验证需求。
+              [✓] cf_05: 问题核心就是排除一种替代解释：观察结果可能由内源 RNase 切割偏差主导，而非真实生物学信号，因此天然要求考虑竞争假说并设计验证来反驳它。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+  [8e] LLM 改写迭代提升
+
+    [q_23d31add] 已通过 (score=0.8388), 无需改写
+
+    [q_ff641fa1] 已通过 (score=0.8388), 无需改写
+
+    [q_64764fb5] 已通过 (score=0.8388), 无需改写
+
+    [q_eda72366] 已通过 (score=0.8184), 无需改写
+
+    [q_0e0941e6] 已通过 (score=0.8388), 无需改写
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: citation_anchored
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: citation_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: citation_anchored
+         avg_score: 0.8347
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — 策略: bfs
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=bfs)
+
+  [TOOL] SubgraphSampler.sample_bfs
+         seed: claim_1
+         depth: 4
+         max_nodes: 6
+         citation_aware: True
+         => nodes=6, edges=6
+
+  子图节点:
+    claim_1              [claim       ] conf=0.00 | We present the first microbial iCLIP2 approach using the mul...
+    claim_2              [claim       ] conf=0.00 | Our modifications increased the yield of cross-link events a...
+    evidence_4           [evidence    ] conf=0.00 | Dry-cryogenic milling reduces protein degradation by maintai...
+    evidence_1           [evidence    ] conf=0.00 | Dry-cryogenic milling in 2mL tubes (Bead mill tubes) showed ...
+    evidence_3           [evidence    ] conf=0.00 cites=['Olgeiser et al. 2019'] | The modified iCLIP2 protocol achieved an average of 10.7 mil...
+    contrast_1           [contrast    ] conf=0.00 cites=['Olgeiser et al. 2019'] | Unlike the original iCLIP protocol that produced very short ...
+  子图边:
+    evidence_1           --[supports    ]--> claim_2              conf=0.74
+    evidence_3           --[supports    ]--> claim_2              conf=0.98
+    evidence_4           --[supports    ]--> claim_2              conf=0.76
+    evidence_4           --[replicates  ]--> evidence_1           conf=0.83
+    claim_2              --[refines     ]--> claim_1              conf=0.71
+    claim_2              --[contradicts ]--> contrast_1           conf=0.91
+  子图引用对齐边: 6
+    claim_1              --[CITED_DERIVATIVE    ]--> ref_11     conf=0.78 | Improved library preparation with the ne
+    evidence_3           --[CITED_SUPPORTING    ]--> ref_15     conf=0.76 | Late endosomes act as mRNA translation p
+    contrast_1           --[CITED_SUPPORTING    ]--> ref_15     conf=0.72 | Late endosomes act as mRNA translation p
+    evidence_4           --[CITED_SUPPORTING    ]--> ref_37     conf=0.62 | Protein complex affinity capture from cr
+    claim_1              --[CITED_DERIVATIVE    ]--> ref_38     conf=0.61 | Mapping protein-RNA binding in plants wi
+    evidence_4           --[CITED_SUPPORTING    ]--> ref_40     conf=0.60 | A modified method using TRIzol reagent a
+  子图关联文献: 5
+  子图维度: {'contrast', 'claim', 'evidence'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 5 个问题
+    [q_5e58faef] dims=['evidence', 'mechanism', 'claim']
+      template: llm_generated
+      text: 我想知道，如果把干冷冻研磨替换成较慢裂解法，Rrm4 的交联位点数会先受蛋白降解影响，还是先受 RNA 酶活性影响？
+    [q_7bc57aca] dims=['evidence', 'mechanism', 'claim']
+      template: llm_generated
+      text: 为什么蛋白降解更少会具体转化为更多可识别的结合位点，而不只是提高总信号？
+    [q_346cc37f] dims=['evidence', 'experiment', 'claim']
+      template: llm_generated
+      text: 我想知道，验证改良裂解步骤是否真的提升位点识别时，最关键的对照是不是同一样本分别采用干冷冻研磨、匀浆器和 Vibrax 处理？
+    [q_d3ca0343] dims=['evidence', 'contrast', 'formulation']
+      template: llm_generated
+      text: 如果用“去重后的交联事件数”和“PCR 产物长度分布”一起评估新流程，哪些统计检验最能判断改动是否稳定优于旧数据集《Late endosomes act as mRNA translation platforms and sustain m
+    [q_c8c9c0bc] dims=['claim', 'contrast', 'boundary']
+      template: llm_generated
+      text: 我想知道，把真菌中的 microbial iCLIP2 建立在 iCLIP2 和植物 iCLIP 的框架上时，哪些样本处理环节最可能不能直接照搬关于 cryomilled mammalian cells 的研究？
+
+  [PromptBuilder] System prompt 长度: 3914 字符
+  [PromptBuilder] Generation prompt 长度: 3130 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_5e58faef
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_7bc57aca
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_346cc37f
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_d3ca0343
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_c8c9c0bc
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_5e58faef ===
+    text: 我想知道，如果把干冷冻研磨替换成较慢裂解法，Rrm4 的交联位点数会先受蛋白降解影响，还是先受 RNA 酶活性影响？
+    overall: 0.8951 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6500
+            引用对齐评估: 4/5 通过 (cite_edges=6, papers=5)
+              [✗] cite_01: 0/6 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 3/6 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 3/3 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题是在做一个反事实/机制性判断：把干冷冻研磨替换成较慢裂解法时，Rrm4 的交联位点数会先受蛋白降解还是先受 RNA 酶活性影响。它并没有明确要求回答者引用子图中的具体实验结果、观测数据或统计数值。虽然子图里有与蛋白降解减少、交联事件增加相关的证据，但问题本身更像是在询问因果推断或机制解释，而不是要求指出“哪条证据/什么数据支持”。因此不满足证据引用要求。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 问题明确改变了关键条件（将干冷冻研磨替换为较慢裂解法），要求判断交联位点数在该反事实条件下会如何受不同因素影响。
+              [✓] cf_04: 无法由单一节点直接回答；需结合慢裂解与低温快速破碎对蛋白降解的影响、交联事件产量变化，以及位点识别改进之间的关系做推理。
+              [✓] cf_05: 问题在比较两种可能机制（蛋白降解 vs RNA酶活性）何者先影响结果，属于显式要求考虑竞争解释。
+    --- 动态层 (1 项) ---
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+
+    === 问题 q_7bc57aca ===
+    text: 为什么蛋白降解更少会具体转化为更多可识别的结合位点，而不只是提高总信号？
+    overall: 0.8951 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6500
+            引用对齐评估: 4/5 通过 (cite_edges=6, papers=5)
+              [✗] cite_01: 0/6 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 3/6 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 3/3 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题是在追问机制性解释（‘为什么蛋白降解更少会具体转化为更多可识别的结合位点，而不只是提高总信号’），重点是因果/原理说明，而不是明确要求援引子图中的具体实验结果、统计数值或观察事实。虽然回答时可能会参考子图证据，但问题本身并未要求‘根据什么数据/实验/结果’来作答，也没有迫使回答者引用 evidence_1、evidence_3 或其具体数值。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 问题在比较两种后果：若蛋白降解更少，为什么结论是‘更多可识别结合位点’而非仅‘总信号提高’，天然要求考虑条件改变后结论是否仍成立。
+              [✓] cf_04: 回答需要结合‘降解减少’、‘cross-link事件增加’、‘结合位点识别改善’以及PCR产物长度变化等多项信息，不能直接从单一节点摘抄。
+              [✓] cf_05: 问题明确在排查替代解释：观察到的改进是否只是总信号增强，而不是位点分辨率或可识别位点数真正增加。
+    --- 动态层 (1 项) ---
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+
+    === 问题 q_346cc37f ===
+    text: 我想知道，验证改良裂解步骤是否真的提升位点识别时，最关键的对照是不是同一样本分别采用干冷冻研磨、匀浆器和 Vibrax 处理？
+    overall: 0.8951 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6500
+            引用对齐评估: 4/5 通过 (cite_edges=6, papers=5)
+              [✗] cite_01: 0/6 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 3/6 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 3/3 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题是在询问‘最关键的对照是不是……’这一判断，本质上要求的是对实验设计进行定性判断，而没有明确要求回答者援引子图中的具体实验结果、统计数值或观测事实。虽然问题提到了干冷冻研磨、匀浆器和Vibrax等处理方式，与子图证据相关，但回答该问题并不被结构性地迫使引用例如‘显著更少降解’或‘平均10.7 million cross-link events’等具体证据。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 问题在问‘最关键的对照是不是’同一样本采用不同裂解方式，本质上要求比较若改变裂解条件时，位点识别提升结论是否仍成立。
+              [✓] cf_04: 需要结合 claim_2 关于位点识别提升、evidence_1 关于不同裂解方法的比较，以及 evidence_3/contrast_1 对改良方案效果的支持，不能只摘抄单一句子。
+              [✓] cf_05: 问题强调‘验证是否真的提升’和‘最关键的对照’，隐含需要排除其他导致提升的解释，而不只是接受裂解步骤是唯一原因。
+    --- 动态层 (1 项) ---
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+
+    === 问题 q_d3ca0343 ===
+    text: 如果用“去重后的交联事件数”和“PCR 产物长度分布”一起评估新流程，哪些统计检验最能判断改动是否稳定优于旧数据集《Late endosomes act as mRNA translation pla
+    overall: 0.9308 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6500
+            引用对齐评估: 4/5 通过 (cite_edges=6, papers=5)
+              [✗] cite_01: 0/6 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 3/6 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.9000
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 3/3 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: 问题明确围绕“去重后的交联事件数”和“PCR产物长度分布”这两类具体证据展开，并要求判断‘哪些统计检验最能判断改动是否稳定优于旧数据集’，这在结构上迫使回答者援引子图中的具体实验结果与数据类型，例如 evidence_3 中去重后交联事件数的比较，以及 contrast_1 中 PCR 产物长度分布由原始流程‘很短’变为‘异常长’的观察。不是泛泛讨论结论或机制。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 问题要求判断新流程是否“稳定优于”旧数据集，并联合考察交联事件数与PCR长度分布；这隐含需要思考若某一指标不改善、波动过大或旧数据条件不同，优越结论是否仍成立。
+              [✓] cf_04: 不能直接摘抄单一事实作答；需要综合evidence_3中的去重后交联事件数、contrast_1中的PCR产物长度变化，以及claim_2关于改进效果的主张，并进一步推理应采用何种统计检验来评估稳定优势。
+              [✓] cf_05: 问题强调‘最能判断’和‘稳定优于’，这要求考虑替代解释，如测序深度、批次效应、分布差异或单一指标改善但另一指标恶化，因而需要排除竞争性解释。
+    --- 动态层 (1 项) ---
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+
+    === 问题 q_c8c9c0bc ===
+    text: 我想知道，把真菌中的 microbial iCLIP2 建立在 iCLIP2 和植物 iCLIP 的框架上时，哪些样本处理环节最可能不能直接照搬关于 cryomilled mammalian cell
+    overall: 0.8951 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6500
+            引用对齐评估: 4/5 通过 (cite_edges=6, papers=5)
+              [✗] cite_01: 0/6 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 3/6 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 3/3 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题在询问‘哪些样本处理环节最可能不能直接照搬’，本质上要求的是基于上下文做判断或迁移性推断，并未明确要求回答者给出子图中的具体实验结果、观测事实或统计数值作为依据。虽然回答时可能会参考 dry-cryogenic milling、蛋白降解减少等证据，但题目本身没有强制援引具体证据。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 问题要求判断哪些样本处理环节“不能直接照搬”哺乳动物 cryomilled cells 的研究，本质上是在问若研究对象/处理条件从哺乳动物变为真菌后，原结论是否仍成立，具有明确的条件变更后的反事实推理。
+              [✓] cf_04: 回答需要结合多个信息：真菌 microbial iCLIP2 是基于 iCLIP2 和植物 iCLIP 改造而来、dry-cryogenic milling 改善降解与交联事件产量、并与原 protocol 或其他裂解方式形成对比，不能只摘抄单一节点。
+              [✓] cf_05: 问题在比较哪些环节不能直接迁移时，隐含需要考虑失败原因是否来自物种差异、裂解方式、样本稳定性或 protocol 其他步骤，因此会引导对替代解释和竞争因素的权衡。
+    --- 动态层 (1 项) ---
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+
+  [8e] LLM 改写迭代提升
+
+    [q_5e58faef] 已通过 (score=0.8951), 无需改写
+
+    [q_7bc57aca] 已通过 (score=0.8951), 无需改写
+
+    [q_346cc37f] 已通过 (score=0.8951), 无需改写
+
+    [q_d3ca0343] 已通过 (score=0.9308), 无需改写
+
+    [q_c8c9c0bc] 已通过 (score=0.8951), 无需改写
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: bfs
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: citation_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: bfs
+         avg_score: 0.9022
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — 策略: entropy_driven
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=entropy_driven)
+
+  [TOOL] SubgraphSampler.sample_entropy_driven
+         max_nodes: 6
+         citation_aware: False
+         => nodes=6, edges=6
+
+  子图节点:
+    experiment_1         [experiment  ] conf=0.00 | We analyzed four different cell disruption techniques: 'Bead...
+    experiment_2         [experiment  ] conf=0.00 | To assess the compatibility of urea, we verified pull-down e...
+    assumption_1         [assumption  ] conf=0.00 | Addition of 2M urea to the lysis buffer ensures protease den...
+    evidence_4           [evidence    ] conf=0.00 | Dry-cryogenic milling reduces protein degradation by maintai...
+    evidence_1           [evidence    ] conf=0.00 | Dry-cryogenic milling in 2mL tubes (Bead mill tubes) showed ...
+    evidence_2           [evidence    ] conf=0.00 | Increasing urea concentration above 2M drastically reduced t...
+  子图边:
+    experiment_1         --[produces    ]--> evidence_1           conf=0.96
+    experiment_1         --[produces    ]--> evidence_4           conf=0.90
+    experiment_2         --[produces    ]--> evidence_2           conf=0.97
+    experiment_2         --[requires    ]--> assumption_1         conf=0.72
+    evidence_2           --[updates     ]--> assumption_1         conf=0.78
+    evidence_4           --[replicates  ]--> evidence_1           conf=0.83
+  子图引用对齐边: 3
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_1      conf=0.76 | Molecular mechanism for the denaturation
+    evidence_4           --[CITED_SUPPORTING    ]--> ref_37     conf=0.62 | Protein complex affinity capture from cr
+    evidence_4           --[CITED_SUPPORTING    ]--> ref_40     conf=0.60 | A modified method using TRIzol reagent a
+  子图关联文献: 3
+  子图维度: {'experiment', 'assumption', 'evidence'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 5 个问题
+    [q_6f869e12] dims=['experiment', 'evidence']
+      template: llm_generated
+      text: 我想知道，在比较四种破碎方式时，应该把什么指标作为首要读出，才能把“裂解更快”与“复合物更完整”区分开来？ / I wonder what primary readout should be used when comparing the 
+    [q_be92bafb] dims=['experiment', 'evidence', 'mechanism']
+      template: llm_generated
+      text: 为什么干式低温研磨带来的较低降解，可以被解释为低温和快速破碎的作用，而不是样品处理顺序或珠子体系本身的差异？ / Why can the lower degradation seen with dry-cryogenic milling b
+    [q_c05ba88b] dims=['experiment', 'evidence', 'assumption']
+      template: llm_generated
+      text: 如果把尿素浓度继续往上调而蛋白量基本不变，RNA信号下降到底更像是结合被破坏，还是后续拉下步骤受到了抑制？ / If urea concentration is increased further while protein level s
+    [q_7137eb3d] dims=['experiment', 'assumption', 'evidence']
+      template: llm_generated
+      text: 我想知道，要验证“2 M尿素主要是在保护全长蛋白-RNA复合物”这个前提，最关键的对照组应该怎么设？ / I wonder what the most critical control should be to test the premi
+    [q_192f471b] dims=['experiment', 'assumption', 'boundary']
+      template: llm_generated
+      text: 如果同样的裂解条件从Gfp换到Grp1-G，这个尿素兼容性结果会不会受蛋白本身RNA结合特性的影响？ / If the same lysis condition is transferred from Gfp to Grp1-G, coul
+
+  [PromptBuilder] System prompt 长度: 4053 字符
+  [PromptBuilder] Generation prompt 长度: 3237 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_6f869e12
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_be92bafb
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_c05ba88b
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_7137eb3d
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_192f471b
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_6f869e12 ===
+    text: 我想知道，在比较四种破碎方式时，应该把什么指标作为首要读出，才能把“裂解更快”与“复合物更完整”区分开来？ / I wonder what primary readout should be used
+    overall: 0.9174 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.7500
+            引用对齐评估: 4/5 通过 (cite_edges=3, papers=3)
+              [✗] cite_01: 0/3 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 3/3 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 3/3 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题是在询问比较四种破碎方式时应选择哪类‘首要读出/指标’，属于方法学与评价标准层面的提问，并未明确要求回答者引用子图中的具体实验结果、观测事实或数值。回答者可以仅凭概念性判断（如区分裂解效率与复合物完整性）作答，而不必援引 evidence_1/evidence_4 中的具体降解观察或其他实验数据，因此不满足证据引用要求。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题要求区分“裂解更快”与“复合物更完整”两种可能机制，本质上是在问若速度因素或完整性因素改变，观察结论是否仍成立，具有反事实比较。
+              [✓] cf_04: 回答需综合四种破碎方式比较、低温/快速裂解减少降解的证据，以及尿素对复合物保持与RNA信号的影响，不能只摘抄单一节点。
+              [✓] cf_05: 问题明确要求把“更快裂解”与“更好保持复合物完整性”分开，等于要求考虑竞争解释并选择能排除混杂解释的读出指标。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+    === 问题 q_be92bafb ===
+    text: 为什么干式低温研磨带来的较低降解，可以被解释为低温和快速破碎的作用，而不是样品处理顺序或珠子体系本身的差异？ / Why can the lower degradation seen with dry
+    overall: 0.9532 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.7500
+            引用对齐评估: 4/5 通过 (cite_edges=3, papers=3)
+              [✗] cite_01: 0/3 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 3/3 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.9000
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 3/3 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: 问题采用“为什么……而不是……”的比较性论证结构，要求回答者区分低温/快速破碎效应与处理顺序、珠子体系差异等替代解释。要完成这种归因，回答者必须援引子图中的具体实验观察与证据，尤其是 dry-cryogenic milling 显著降低 Rrm4-G 和 Rrm4mR1-G 降解的结果，以及其被解释为维持低温和快速机械破碎的证据，而不能仅凭泛泛机制描述作答。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题要求判断若去除‘低温和快速破碎’这一解释、改为‘处理顺序或珠子体系差异’时，结论是否仍成立，明显包含反事实比较。
+              [✓] cf_04: 回答需要结合 evidence_1 与 evidence_4，并对 experiment_1 中多种破碎方法的比较结果进行归因，不能只摘抄单一节点。
+              [✓] cf_05: 问题显式提出了竞争解释：低温/快速破碎 versus 处理顺序或珠子体系差异，因此需要排除替代解释。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+    === 问题 q_c05ba88b ===
+    text: 如果把尿素浓度继续往上调而蛋白量基本不变，RNA信号下降到底更像是结合被破坏，还是后续拉下步骤受到了抑制？ / If urea concentration is increased further w
+    overall: 0.9174 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.7500
+            引用对齐评估: 4/5 通过 (cite_edges=3, papers=3)
+              [✗] cite_01: 0/3 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 3/3 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 3/3 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题虽然涉及在尿素升高且蛋白量基本不变时如何解读RNA信号下降，但它本质上是在要求做机制性判断（更像是结合被破坏还是拉下步骤受抑），并没有明确要求回答者引用具体实验结果、观测事实或统计数值。回答者可以只给出基于现象的推断，而无需明确援引子图中的具体证据。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题显式改变了关键条件（继续提高尿素浓度且蛋白量基本不变），要求判断RNA信号下降在该反事实条件下意味着什么。
+              [✓] cf_04: 不能只摘抄单一事实；需结合“高于2M尿素时RNA信号大降而蛋白恒定”的证据，并推理这是结合受损还是后续pull-down步骤受抑。
+              [✓] cf_05: 问题明确在两个竞争解释之间做区分：结合被破坏 vs 下游拉下步骤受抑，要求考虑替代解释。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+    === 问题 q_7137eb3d ===
+    text: 我想知道，要验证“2 M尿素主要是在保护全长蛋白-RNA复合物”这个前提，最关键的对照组应该怎么设？ / I wonder what the most critical control should 
+    overall: 0.9174 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.7500
+            引用对齐评估: 4/5 通过 (cite_edges=3, papers=3)
+              [✗] cite_01: 0/3 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 3/3 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 3/3 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题询问的是“最关键的对照组应该怎么设”，核心是在讨论实验设计，而不是明确要求回答者援引子图中的具体实验结果、观测事实或统计数值。虽然回答时可能会参考子图中关于2 M尿素与RNA信号/蛋白降解的证据，但题目本身并未要求提供‘什么证据支持’‘具体结果是什么’或‘哪项数据表明’等证据型内容，因此不满足证据引用要求。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题是在问如何验证“2 M尿素主要起保护全长蛋白-RNA复合物作用”的前提，天然要求比较在去掉或改变尿素条件时结论是否仍成立，属于反事实思维。
+              [✓] cf_04: 回答需要结合assumption_1、experiment_2、evidence_2，以及细胞破碎方式相关证据，区分尿素效应与低温/机械破碎减少降解的效应，不能只摘抄单一节点。
+              [✓] cf_05: 问题要求设计‘最关键对照组’，本质上是在排除替代解释，例如观察到的保护是否主要来自低温快速破碎而非2 M尿素，或尿素是否只是影响pull-down/RNA信号。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+    === 问题 q_192f471b ===
+    text: 如果同样的裂解条件从Gfp换到Grp1-G，这个尿素兼容性结果会不会受蛋白本身RNA结合特性的影响？ / If the same lysis condition is transferred from
+    overall: 0.9174 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.7500
+            引用对齐评估: 4/5 通过 (cite_edges=3, papers=3)
+              [✗] cite_01: 0/3 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 3/3 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 3/3 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 该问题是在询问一种可能性判断（尿素兼容性是否会受Grp1-G自身RNA结合特性影响），属于机制/推断性提问。它没有明确要求回答者引用子图中的具体实验结果、观测事实或统计数值，也未使用“什么证据支持”“根据哪项实验结果”等表述。虽然回答时可能会参考experiment_2中Gfp的尿素兼容性结果，但问题本身并不迫使回答者援引具体证据，因此不满足证据引用要求。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题显式比较将相同裂解条件从Gfp转移到Grp1-G后的结果，并追问若蛋白自身RNA结合特性这一关键因素不同，尿素兼容性结论是否仍成立，属于典型反事实条件变更。
+              [✓] cf_04: 需要结合experiment_2中Gfp与Grp1-G的比较、evidence_2里Grp1-G在高尿素下RNA信号下降但蛋白量不变的结果，以及蛋白RNA结合特性这一潜在机制，不能仅靠单一节点直接摘抄。
+              [✓] cf_05: 问题明确提出尿素兼容性结果可能受另一因素——蛋白本身RNA结合特性——影响，要求考虑除裂解条件外的替代解释或竞争机制。
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+
+  [8e] LLM 改写迭代提升
+
+    [q_6f869e12] 已通过 (score=0.9174), 无需改写
+
+    [q_be92bafb] 已通过 (score=0.9532), 无需改写
+
+    [q_c05ba88b] 已通过 (score=0.9174), 无需改写
+
+    [q_7137eb3d] 已通过 (score=0.9174), 无需改写
+
+    [q_192f471b] 已通过 (score=0.9174), 无需改写
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: entropy_driven
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: citation_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: entropy_driven
+         avg_score: 0.9246
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — 策略: dimension_cover
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=dimension_cover)
+
+  [TOOL] SubgraphSampler.sample_dimension_cover
+         required: ['claim', 'experiment', 'assumption', 'evidence']
+         max_nodes: 6
+         citation_aware: True
+         => nodes=6, edges=1
+
+  子图节点:
+    claim_1              [claim       ] conf=0.00 | We present the first microbial iCLIP2 approach using the mul...
+    experiment_3         [experiment  ] conf=0.00 | We titrated added RNase I within 1:50 to 1:1000 dilutions an...
+    assumption_1         [assumption  ] conf=0.00 | Addition of 2M urea to the lysis buffer ensures protease den...
+    evidence_1           [evidence    ] conf=0.00 | Dry-cryogenic milling in 2mL tubes (Bead mill tubes) showed ...
+    evidence_5           [evidence    ] conf=0.00 | While intrinsic RNase gave best results for Rrm4, an externa...
+    open_1               [open        ] conf=0.00 | Finally, we envision that our improved lysis procedure is tr...
+  子图边:
+    experiment_3         --[produces    ]--> evidence_5           conf=0.94
+  子图引用对齐边: 4
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_1      conf=0.76 | Molecular mechanism for the denaturation
+    claim_1              --[CITED_DERIVATIVE    ]--> ref_11     conf=0.78 | Improved library preparation with the ne
+    open_1               --[CITED_CONTRASTING   ]--> ref_13     conf=0.62 | A modified cross-linking analysis of cDN
+    claim_1              --[CITED_DERIVATIVE    ]--> ref_38     conf=0.61 | Mapping protein-RNA binding in plants wi
+  子图关联文献: 4
+  子图维度: {'claim', 'experiment', 'assumption', 'evidence', 'open'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 5 个问题
+    [q_26321bb4] dims=['claim', 'contrast']
+      template: llm_generated
+      text: 我想知道，把真菌里的这个 iCLIP2 方案叫作“microbial iCLIP2”时，它和那篇改进版 iCLIP2 在关键步骤上的差别到底是什么？
+    [q_4875a78c] dims=['experiment', 'evidence']
+      template: llm_generated
+      text: 为什么要把外加 RNase I 做 1:50 到 1:1000 的梯度，并且和不加抑制条件下的内源性切割直接比较？
+    [q_14d88915] dims=['experiment', 'evidence', 'mechanism']
+      template: llm_generated
+      text: 我想知道，如果把同一套 RNase 梯度同时用于不同丰度的 RNA 结合蛋白，会不会因为蛋白丰度不同而需要完全不同的最优切割窗口？
+    [q_50f544a9] dims=['evidence', 'mechanism', 'assumption']
+      template: llm_generated
+      text: 为什么干冷研磨比 Homogenizer 或 Vibrax 更能保住全长复合物，这里主要是温升效应，还是裂解时长造成的？
+    [q_d6c730cc] dims=['assumption', 'open', 'contrast']
+      template: llm_generated
+      text: 如果把 2M 尿素加入裂解液的做法迁移到 CRAC 或 RIP，会不会因为这些方法对复合物完整性的要求不同而出现失效边界？
+
+  [PromptBuilder] System prompt 长度: 4193 字符
+  [PromptBuilder] Generation prompt 长度: 2558 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_26321bb4
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_4875a78c
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_14d88915
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_50f544a9
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_d6c730cc
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_26321bb4 ===
+    text: 我想知道，把真菌里的这个 iCLIP2 方案叫作“microbial iCLIP2”时，它和那篇改进版 iCLIP2 在关键步骤上的差别到底是什么？
+    overall: 0.6998 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['assumption_1', 'evidence_1', 'open_1']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6000
+            引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)
+              [✗] cite_01: 0/4 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/4 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6300
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题询问的是“关键步骤上的差别到底是什么”，重点在比较方案差异，属于总结性描述；它没有明确要求回答者引用子图中的具体实验结果、观测事实或数值证据（如 RNase I 稀释范围、哪种处理效果更好、降解程度等）。因此回答者可以仅做概括性比较，而不必援引具体证据。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] counterfactual_robustness: 0.4283
+            反事实评估 (LLM): 2/5 通过
+              [✓] cf_01: 移除 seed 后 4 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✗] cf_03: 问题主要是在比较“microbial iCLIP2”和改进版 iCLIP2 的关键步骤差别，属于现有方案差异的正面描述，没有显式要求分析若关键条件改变后结论是否仍成立。
+              [✓] cf_04: 回答需要综合多条上下文信息，如改进裂解流程、尿素稳定复合物、不同 RNase 条件对不同蛋白的效果等，不能仅从单一节点直接摘抄得出完整答案。
+              [✗] cf_05: 问题聚焦于步骤差别本身，没有要求讨论这些差别是否也可能由其他解释导致，或比较竞争性假说。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_claim_assumption: 0.000 — 缺少连接
+
+    === 问题 q_4875a78c ===
+    text: 为什么要把外加 RNase I 做 1:50 到 1:1000 的梯度，并且和不加抑制条件下的内源性切割直接比较？
+    overall: 0.7631 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['assumption_1', 'evidence_1', 'open_1']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6000
+            引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)
+              [✗] cite_01: 0/4 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/4 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6300
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题在询问“为什么要”这样设计实验，侧重于目的或原因解释，而不是明确要求回答者引用子图中的具体实验结果、观察事实或统计数值。虽然问题提到RNase I梯度和与内源性切割比较，但并未要求说明‘有什么证据表明’、‘结果如何’或‘具体观察到什么差异’，因此不构成对具体证据引用的明确要求。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 4 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: 问题要求解释为何要改变RNase I剂量并与无抑制的内源性切割比较，本质上是在问‘若切割来源或强度不同，结果是否改变’，包含反事实条件变更。
+              [✓] cf_04: 回答需结合experiment_3中的梯度设计与evidence_5中不同蛋白对内源/外源RNase反应不同的结果，不能只摘抄单一节点。
+              [✓] cf_05: 问题隐含要比较外源RNase与内源性切割两种解释路径，评估观察结果是否由不同切割机制导致，因此涉及替代解释与竞争假说。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_claim_assumption: 0.000 — 缺少连接
+
+    === 问题 q_14d88915 ===
+    text: 我想知道，如果把同一套 RNase 梯度同时用于不同丰度的 RNA 结合蛋白，会不会因为蛋白丰度不同而需要完全不同的最优切割窗口？
+    overall: 0.7314 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['assumption_1', 'evidence_1', 'open_1']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6000
+            引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)
+              [✗] cite_01: 0/4 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/4 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6300
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题是在询问一个总体性的判断：不同丰度的RNA结合蛋白是否会需要完全不同的最优切割窗口。虽然该问题与子图中的evidence_5相关，但表述上并没有明确要求回答者引用具体实验结果、RNase梯度处理条件、观测比较或统计/实验事实，只需给出结论性回答即可，因此不构成对具体证据的明确要求。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [FAIL ✗] counterfactual_robustness: 0.6617
+            反事实评估 (LLM): 3/5 通过
+              [✓] cf_01: 移除 seed 后 4 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: 问题明确改变关键条件（将同一套RNase梯度用于不同丰度的RBP），要求判断最优切割窗口是否随该条件变化，属于典型反事实推理。
+              [✓] cf_04: 不能只摘抄单一事实；需结合RNase梯度实验信息与证据中Rrm4和高丰度Grp1对内源/外源RNase反应不同，进一步推断丰度差异是否影响最优窗口。
+              [✗] cf_05: 问题主要把差异归因于蛋白丰度本身，未显式推动考虑其他竞争解释，如蛋白结构、RNA结合特性或内源RNase敏感性差异。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_claim_assumption: 0.000 — 缺少连接
+
+    === 问题 q_50f544a9 ===
+    text: 为什么干冷研磨比 Homogenizer 或 Vibrax 更能保住全长复合物，这里主要是温升效应，还是裂解时长造成的？
+    overall: 0.7631 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['assumption_1', 'evidence_1', 'open_1']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6000
+            引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)
+              [✗] cite_01: 0/4 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/4 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6300
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题在询问机制性归因（主要是温升效应还是裂解时长造成），要求的是解释与判断，而不是明确要求援引子图中的具体实验结果、数据或观察事实。虽然回答时可能会参考 evidence_1 中关于 dry-cryogenic milling 降低降解的观察，但题目本身没有要求提供具体证据、实验对比或数值，因此不满足证据引用要求。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 4 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: 问题在比较两种潜在因果条件（温升效应 vs 裂解时长），本质上要求思考若关键条件改变，保住全长复合物的结论是否仍成立。
+              [✓] cf_04: 子图只给出干冷研磨降解更少的证据，并未直接说明原因；回答需从裂解稳定性、蛋白降解机制和不同处理方式的差异做多步推理，不能直接摘抄单一节点。
+              [✓] cf_05: 问题显式提出两个竞争解释：主要是温升还是裂解时长，要求在替代机制之间进行权衡或排除。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_claim_assumption: 0.000 — 缺少连接
+
+    === 问题 q_d6c730cc ===
+    text: 如果把 2M 尿素加入裂解液的做法迁移到 CRAC 或 RIP，会不会因为这些方法对复合物完整性的要求不同而出现失效边界？
+    overall: 0.7631 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['assumption_1', 'evidence_1', 'open_1']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6000
+            引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)
+              [✗] cite_01: 0/4 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/4 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6300
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 问题是在询问将“2M尿素加入裂解液”迁移到CRAC或RIP时是否会因方法对复合物完整性要求不同而出现失效边界，属于推测性/机制性判断。它没有明确要求回答者引用子图中的具体实验结果、观测事实或统计数值，也不在结构上迫使回答者必须援引证据；回答者完全可以只做原理性分析或泛泛讨论。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，跳过机制对齐检查
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，跳过边界对齐检查
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 4 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: 问题明确询问把“2M尿素加入裂解液”迁移到CRAC或RIP时，若方法对复合物完整性的要求不同，结论是否仍成立，属于典型的关键条件改变后的后果推理。
+              [✓] cf_04: 回答需要结合assumption_1中2M尿素的作用、open_1中可迁移性的设想，以及CRAC/RIP对复合物完整性要求差异这一额外机制判断，不能只摘抄单一节点。
+              [✓] cf_05: 问题提出“会不会因为这些方法对复合物完整性的要求不同而出现失效边界”，实际上在比较不同失效原因与适用条件，要求考虑迁移失败是否由方法学差异而非原结论本身错误所致。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_claim_assumption: 0.000 — 缺少连接
+
+  [8e] LLM 改写迭代提升
+
+    [q_26321bb4] 未通过 (score=0.6998), 开始 LLM 迭代改写...
+      失败维度: ['citation_alignment', 'evidence_alignment', 'counterfactual_robustness']
+
+      --- LLM 改写轮次 1 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['citation_alignment', 'evidence_alignment', 'counterfactual_robustness']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=1
+      BEFORE: 我想知道，把真菌里的这个 iCLIP2 方案叫作“microbial iCLIP2”时，它和那篇改进版 iCLIP2 在关键步骤上的差别到底是什么？
+      AFTER:  Legler et al. (2023) 针对真菌开发的“microbial iCLIP2”方案，在宣称改进了 Buchbender et al. (2020) 的 iCLIP2 协议时，其核心差异是否仅在于针对真菌细胞壁破裂的物理干预，还
+      再评估: 0.6998 → 0.7989 (Δ=+0.0991) FAIL ✗
+        evidence_alignment            : 0.6300 → 0.8500 ↑
+        counterfactual_robustness     : 0.4283 → 0.8950 ↑
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 0
+         failed: ['citation_alignment', 'evidence_alignment', 'counterfactual_robustness']
+         delta: 0.0991
+         => 改写模式已保存 (effective=True)
+
+      --- LLM 改写轮次 2 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['citation_alignment']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=2
+      BEFORE: Legler et al. (2023) 针对真菌开发的“microbial iCLIP2”方案，在宣称改进了 Buchbender et al. (2020) 的 iCLIP2 协议时，其核心差异是否仅在于针对真菌细胞壁破裂的物理干预，还
+      AFTER:  Legler et al. (2023) 在将 Buchbender et al. (2020) 的 iCLIP2 协议应用于真菌系统时，其核心改进是源于针对细胞壁破裂的物理干预，还是在 RNase I 消化梯度与接头连接效率等生化步骤上实
+      再评估: 0.7989 → 0.7785 (Δ=-0.0203) FAIL ✗
+        structure_alignment           : 0.8500 → 0.7000 ↓
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 1
+         failed: ['citation_alignment']
+         delta: -0.0203
+         => 改写模式已保存 (effective=False)
+
+      --- LLM 改写轮次 3 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['structure_alignment', 'citation_alignment']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=3
+      BEFORE: Legler et al. (2023) 在将 Buchbender et al. (2020) 的 iCLIP2 协议应用于真菌系统时，其核心改进是源于针对细胞壁破裂的物理干预，还是在 RNase I 消化梯度与接头连接效率等生化步骤上实
+      AFTER:  Legler et al. (2023) 在将 Buchbender et al. (2020) 的 iCLIP2 协议应用于真菌系统时，其核心改进是源于针对细胞壁破裂的物理干预，还是在 RNase I 消化梯度与接头连接效率等生化步骤上实
+      再评估: 0.7785 → 0.7989 (Δ=+0.0203) FAIL ✗
+        structure_alignment           : 0.7000 → 0.8500 ↑
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 2
+         failed: ['structure_alignment', 'citation_alignment']
+         delta: 0.0203
+         => 改写模式已保存 (effective=True)
+
+    [q_4875a78c] 未通过 (score=0.7631), 开始 LLM 迭代改写...
+      失败维度: ['citation_alignment', 'evidence_alignment']
+
+      --- LLM 改写轮次 1 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['citation_alignment', 'evidence_alignment']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=1
+      BEFORE: 为什么要把外加 RNase I 做 1:50 到 1:1000 的梯度，并且和不加抑制条件下的内源性切割直接比较？
+      AFTER:  在 Ribo-seq 实验中，将 RNase I 进行 1:50 至 1:1000 的大幅度梯度稀释，并与不加酶的内源切割样本进行对比，这种设计的核心逻辑是否在于检验“片段长度分布”对酶浓度的依赖性？我想知道，如果观察到特定长度的 RNA 
+      再评估: 0.7631 → 0.7631 (Δ=+0.0000) FAIL ✗
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 0
+         failed: ['citation_alignment', 'evidence_alignment']
+         delta: 0.0
+         => 改写模式已保存 (effective=False)
+
+      --- LLM 改写轮次 2 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['citation_alignment', 'evidence_alignment']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=2
+      BEFORE: 在 Ribo-seq 实验中，将 RNase I 进行 1:50 至 1:1000 的大幅度梯度稀释，并与不加酶的内源切割样本进行对比，这种设计的核心逻辑是否在于检验“片段长度分布”对酶浓度的依赖性？我想知道，如果观察到特定长度的 RNA 
+      AFTER:  我想知道，在 Ribo-seq 中设置 1:50 到 1:1000 的 RNase I 稀释梯度并对比无酶对照，其核心逻辑是否在于利用在相关研究中来剔除干扰？如果某些 30nt 左右的片段在低浓度下依然稳健，甚至在内源样本中就已检出，这是否
+      再评估: 0.7631 → 0.7631 (Δ=+0.0000) FAIL ✗
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 1
+         failed: ['citation_alignment', 'evidence_alignment']
+         delta: 0.0
+         => 改写模式已保存 (effective=False)
+
+      --- LLM 改写轮次 3 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['citation_alignment', 'evidence_alignment']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=3
+      BEFORE: 我想知道，在 Ribo-seq 中设置 1:50 到 1:1000 的 RNase I 稀释梯度并对比无酶对照，其核心逻辑是否在于利用在相关研究中来剔除干扰？如果某些 30nt 左右的片段在低浓度下依然稳健，甚至在内源样本中就已检出，这是否
+      AFTER:  我想知道，在 Ribo-seq 中设置 1:50 到 1:1000 的 RNase I 稀释梯度，其区分翻译信号与背景的效力是否受限于“消化动力学差异”这一假设？如果某些 30nt 片段在低酶浓度下极其稳健，甚至在无酶对照中就已检出，我们是
+      再评估: 0.7631 → 0.7631 (Δ=+0.0000) FAIL ✗
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 2
+         failed: ['citation_alignment', 'evidence_alignment']
+         delta: 0.0
+         => 改写模式已保存 (effective=False)
+
+    [q_14d88915] 未通过 (score=0.7314), 开始 LLM 迭代改写...
+      失败维度: ['citation_alignment', 'evidence_alignment', 'counterfactual_robustness']
+
+      --- LLM 改写轮次 1 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['citation_alignment', 'evidence_alignment', 'counterfactual_robustness']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=1
+      BEFORE: 我想知道，如果把同一套 RNase 梯度同时用于不同丰度的 RNA 结合蛋白，会不会因为蛋白丰度不同而需要完全不同的最优切割窗口？
+      AFTER:  在 eCLIP 或 iCLIP 实验的 RNase I 滴定环节中，目标蛋白的细胞丰度是否会通过改变其在 RNA 上的占用率（occupancy），进而显著移动最优切割窗口所需的酶浓度？我想知道，高丰度 RBP 产生的空间位阻保护是否足以改
+      再评估: 0.7314 → 0.7631 (Δ=+0.0316) FAIL ✗
+        counterfactual_robustness     : 0.6617 → 0.8950 ↑
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 0
+         failed: ['citation_alignment', 'evidence_alignment', 'counterfactual_robustness']
+         delta: 0.0316
+         => 改写模式已保存 (effective=True)
+
+      --- LLM 改写轮次 2 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['citation_alignment', 'evidence_alignment']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=2
+      BEFORE: 在 eCLIP 或 iCLIP 实验的 RNase I 滴定环节中，目标蛋白的细胞丰度是否会通过改变其在 RNA 上的占用率（occupancy），进而显著移动最优切割窗口所需的酶浓度？我想知道，高丰度 RBP 产生的空间位阻保护是否足以改
+      AFTER:  在 eCLIP 或 iCLIP 实验中，RNase I 的滴定通常被认为受目标蛋白在 RNA 上占用率（occupancy）的影响。我想知道，高丰度 RBP 产生的空间位阻是否真的足以改变 RNase 的消化动力学，从而显著移动最优切割窗口
+      再评估: 0.7631 → 0.7441 (Δ=-0.0190) FAIL ✗
+        structure_alignment           : 0.8500 → 0.7100 ↓
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 1
+         failed: ['citation_alignment', 'evidence_alignment']
+         delta: -0.019
+         => 改写模式已保存 (effective=False)
+
+      --- LLM 改写轮次 3 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['structure_alignment', 'citation_alignment', 'evidence_alignment']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=3
+      BEFORE: 在 eCLIP 或 iCLIP 实验中，RNase I 的滴定通常被认为受目标蛋白在 RNA 上占用率（occupancy）的影响。我想知道，高丰度 RBP 产生的空间位阻是否真的足以改变 RNase 的消化动力学，从而显著移动最优切割窗口
+      AFTER:  在 eCLIP 实验中，我们通常假设高丰度 RBP 的结合能通过位阻效应保护 RNA，从而改变 RNase I 的消化动力学。我想知道，这种物理遮蔽效应在多大程度上能竞争过 RNase I 本身的序列偏好性？如果位阻效应并不显著，那么对低占
+      再评估: 0.7441 → 0.7631 (Δ=+0.0190) FAIL ✗
+        structure_alignment           : 0.7100 → 0.8500 ↑
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 2
+         failed: ['structure_alignment', 'citation_alignment', 'evidence_alignment']
+         delta: 0.019
+         => 改写模式已保存 (effective=True)
+
+    [q_50f544a9] 未通过 (score=0.7631), 开始 LLM 迭代改写...
+      失败维度: ['citation_alignment', 'evidence_alignment']
+
+      --- LLM 改写轮次 1 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['citation_alignment', 'evidence_alignment']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=1
+      BEFORE: 为什么干冷研磨比 Homogenizer 或 Vibrax 更能保住全长复合物，这里主要是温升效应，还是裂解时长造成的？
+      AFTER:  针对干冷研磨（dry-cryogenic milling）相比 Homogenizer 或 Vibrax 能更有效保留全长复合物的实验观察，这种保真度的提升究竟应归因于液氮环境对瞬时温升效应的抑制，还是由于裂解时长缩短减少了内源性蛋白酶的降
+      再评估: 0.7631 → 0.7785 (Δ=+0.0155) FAIL ✗
+        structure_alignment           : 0.8500 → 0.7000 ↓
+        evidence_alignment            : 0.6300 → 0.8500 ↑
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 0
+         failed: ['citation_alignment', 'evidence_alignment']
+         delta: 0.0155
+         => 改写模式已保存 (effective=True)
+
+      --- LLM 改写轮次 2 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['structure_alignment', 'citation_alignment']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=2
+      BEFORE: 针对干冷研磨（dry-cryogenic milling）相比 Homogenizer 或 Vibrax 能更有效保留全长复合物的实验观察，这种保真度的提升究竟应归因于液氮环境对瞬时温升效应的抑制，还是由于裂解时长缩短减少了内源性蛋白酶的降
+      AFTER:  针对干冷研磨（dry-cryogenic milling）相比 Homogenizer 或 Vibrax 能更有效保留全长复合物的实验观察，这种保真度的提升究竟应归因于液氮环境对瞬时温升效应的抑制，还是由于裂解时长缩短减少了内源性蛋白酶的降
+      再评估: 0.7785 → 0.7989 (Δ=+0.0203) FAIL ✗
+        structure_alignment           : 0.7000 → 0.8500 ↑
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 1
+         failed: ['structure_alignment', 'citation_alignment']
+         delta: 0.0203
+         => 改写模式已保存 (effective=True)
+
+      --- LLM 改写轮次 3 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['citation_alignment']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=3
+      BEFORE: 针对干冷研磨（dry-cryogenic milling）相比 Homogenizer 或 Vibrax 能更有效保留全长复合物的实验观察，这种保真度的提升究竟应归因于液氮环境对瞬时温升效应的抑制，还是由于裂解时长缩短减少了内源性蛋白酶的降
+      AFTER:  针对干冷研磨（dry-cryogenic milling）相比 Homogenizer 或 Vibrax 能更有效保留全长复合物的实验观察，这种保真度的提升究竟应归因于液氮环境对瞬时温升效应的抑制，还是由于裂解时长缩短减少了内源性蛋白酶的降
+      再评估: 0.7989 → 0.7989 (Δ=+0.0000) FAIL ✗
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 2
+         failed: ['citation_alignment']
+         delta: 0.0
+         => 改写模式已保存 (effective=False)
+
+    [q_d6c730cc] 未通过 (score=0.7631), 开始 LLM 迭代改写...
+      失败维度: ['citation_alignment', 'evidence_alignment']
+
+      --- LLM 改写轮次 1 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['citation_alignment', 'evidence_alignment']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=1
+      BEFORE: 如果把 2M 尿素加入裂解液的做法迁移到 CRAC 或 RIP，会不会因为这些方法对复合物完整性的要求不同而出现失效边界？
+      AFTER:  在 Granneman et al. (2009) 建立的 CRAC 技术中，裂解液加入 2M 尿素旨在通过变性条件打破非特异性相互作用，从而提高紫外交联复合物的纯度。如果将该处理迁移至 RIP 或常规 CLIP 实验，这种变性强度是否会越
+      再评估: 0.7631 → 0.7631 (Δ=+0.0000) FAIL ✗
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 0
+         failed: ['citation_alignment', 'evidence_alignment']
+         delta: 0.0
+         => 改写模式已保存 (effective=False)
+
+      --- LLM 改写轮次 2 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['citation_alignment', 'evidence_alignment']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=2
+      BEFORE: 在 Granneman et al. (2009) 建立的 CRAC 技术中，裂解液加入 2M 尿素旨在通过变性条件打破非特异性相互作用，从而提高紫外交联复合物的纯度。如果将该处理迁移至 RIP 或常规 CLIP 实验，这种变性强度是否会越
+      AFTER:  我想知道，CRAC 方案中利用 2M 尿素洗脱非特异性结合的逻辑，在多大程度上依赖于“共价交联”提供的物理稳定性？如果将这种强变性条件迁移到不依赖交联的 RIP 或交联效率极低的常规 CLIP 实验中，我们观察到的信号消失究竟是去除了背景噪
+      再评估: 0.7631 → 0.7631 (Δ=+0.0000) FAIL ✗
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 1
+         failed: ['citation_alignment', 'evidence_alignment']
+         delta: 0.0
+         => 改写模式已保存 (effective=False)
+
+      --- LLM 改写轮次 3 ---
+
+  [TOOL] Rewriter.rewrite_with_feedback
+         failed_dims: ['citation_alignment', 'evidence_alignment']
+         model: gemini-3-flash-preview-thinking
+         => rewrite_count=3
+      BEFORE: 我想知道，CRAC 方案中利用 2M 尿素洗脱非特异性结合的逻辑，在多大程度上依赖于“共价交联”提供的物理稳定性？如果将这种强变性条件迁移到不依赖交联的 RIP 或交联效率极低的常规 CLIP 实验中，我们观察到的信号消失究竟是去除了背景噪
+      AFTER:  我想知道 CRAC 方案中 2M 尿素洗脱的逻辑，是否完全建立在 UV 交联提供的共价保护这一前提之上？如果在交联效率极低或不依赖交联的 RIP 系统中套用这一强变性条件，信号的消失究竟代表了非特异性背景的清除，还是反映了尿素对 RNP 复
+      再评估: 0.7631 → 0.7631 (Δ=+0.0000) FAIL ✗
+
+  [TOOL] Memory.save_rewrite_pattern
+         round: 2
+         failed: ['citation_alignment', 'evidence_alignment']
+         delta: 0.0
+         => 改写模式已保存 (effective=False)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: dimension_cover
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: citation_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: dimension_cover
+         avg_score: 0.7774
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+================================================================================
+  STEP 13: Context — 最终上下文窗口
+================================================================================
+  总 tokens: 104
+  总 entries: 9
+    Turn 0 [system    ] prio=0.9 tokens=8 | 论文 PMC11789484 | 节点=14 边=14
+    Turn 1 [sample    ] prio=0.4 tokens=16 | iter=0 strategy=citation_anchored nodes=6 edges=6 cite_edges=1
+    Turn 1 [evaluate  ] prio=0.7 tokens=9 | iter=0: 5 评估, pass=5, best=0.839
+    Turn 2 [sample    ] prio=0.4 tokens=13 | iter=1 strategy=bfs nodes=6 edges=6 cite_edges=6
+    Turn 2 [evaluate  ] prio=0.7 tokens=9 | iter=1: 5 评估, pass=5, best=0.931
+    Turn 3 [sample    ] prio=0.4 tokens=15 | iter=2 strategy=entropy_driven nodes=6 edges=6 cite_edges=3
+    Turn 3 [evaluate  ] prio=0.7 tokens=9 | iter=2: 5 评估, pass=5, best=0.953
+    Turn 4 [sample    ] prio=0.4 tokens=16 | iter=3 strategy=dimension_cover nodes=6 edges=1 cite_edges=4
+    Turn 4 [evaluate  ] prio=0.7 tokens=9 | iter=3: 5 评估, pass=0, best=0.763
+
+================================================================================
+  STEP 14: Memory — 记忆查询
+================================================================================
+
+  [TOOL] Memory.get_best_strategy
+         paper_id: PMC11789484
+         => 最佳策略: entropy_driven
+
+  [TOOL] Memory.query
+         category: question
+         => 共 20 个问题
+
+  保存的问题 (按分数排序):
+    [0.9532] 为什么干式低温研磨带来的较低降解，可以被解释为低温和快速破碎的作用，而不是样品处理顺序或珠子体系本身的差异？ / Why can the lower degra
+    [0.9308] 如果用“去重后的交联事件数”和“PCR 产物长度分布”一起评估新流程，哪些统计检验最能判断改动是否稳定优于旧数据集《Late endosomes act as 
+    [0.9174] 我想知道，在比较四种破碎方式时，应该把什么指标作为首要读出，才能把“裂解更快”与“复合物更完整”区分开来？ / I wonder what primary re
+    [0.9174] 如果把尿素浓度继续往上调而蛋白量基本不变，RNA信号下降到底更像是结合被破坏，还是后续拉下步骤受到了抑制？ / If urea concentration is
+    [0.9174] 我想知道，要验证“2 M尿素主要是在保护全长蛋白-RNA复合物”这个前提，最关键的对照组应该怎么设？ / I wonder what the most crit
+
+  策略效果对比:
+    entropy_driven      : avg=0.9246, count=5
+    bfs                 : avg=0.9022, count=5
+    citation_anchored   : avg=0.8347, count=5
+    dimension_cover     : avg=0.7774, count=5
+
+  论文特征:
+    维度分布: {'claim': 2, 'experiment': 3, 'assumption': 1, 'evidence': 5, 'contrast': 1, 'boundary': 1, 'open': 1}
+    边数: 14
+    全局熵: 1.0
+    被引论文: 59 篇
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: Rubric 失败模式分布
+--------------------------------------------------------------------------------
+  维度失败率排行 (降序):
+    citation_alignment            : ████████████████████ 100.0% (fails=20/20, avg=0.6875, prone=['citation_anchored', 'bfs', 'entropy_driven'])
+    evidence_alignment            : ██████████████████   90.0% (fails=18/20, avg=0.6770, prone=['citation_anchored', 'dimension_cover', 'bfs'])
+    boundary_alignment            : █████                25.0% (fails=5/20, avg=0.8375, prone=['citation_anchored'])
+    counterfactual_robustness     : ██                   10.0% (fails=2/20, avg=0.9200, prone=['dimension_cover'])
+    structure_alignment           :                       0.0% (fails=0/20, avg=0.9550, prone=[])
+    mechanism_alignment           :                       0.0% (fails=0/20, avg=1.0000, prone=[])
+
+  脆弱维度 (fail_rate ≥ 30%): ['citation_alignment', 'evidence_alignment']
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: 改写模式学习
+--------------------------------------------------------------------------------
+  总记录: 15 | 有效: 6 | 无效: 9
+
+  有效改写模式 (按 Δ 降序):
+    Δ=+0.0991 | failed=['citation_alignment', 'evidence_alignment', 'counterfactual_robustness'] | type=llm
+      evidence_alignment: 0.6300 → 0.8500 ↑0.2200
+      counterfactual_robustness: 0.4283 → 0.8950 ↑0.4667
+    Δ=+0.0316 | failed=['citation_alignment', 'evidence_alignment', 'counterfactual_robustness'] | type=llm
+      counterfactual_robustness: 0.6617 → 0.8950 ↑0.2333
+    Δ=+0.0203 | failed=['structure_alignment', 'citation_alignment'] | type=llm
+      structure_alignment: 0.7000 → 0.8500 ↑0.1500
+    Δ=+0.0203 | failed=['structure_alignment', 'citation_alignment'] | type=llm
+      structure_alignment: 0.7000 → 0.8500 ↑0.1500
+    Δ=+0.0190 | failed=['structure_alignment', 'citation_alignment', 'evidence_alignment'] | type=llm
+      structure_alignment: 0.7100 → 0.8500 ↑0.1400
+
+  无效改写模式 (Δ ≤ 0.01):
+    Δ=+0.0000 | failed=['citation_alignment', 'evidence_alignment'] | type=llm
+    Δ=+0.0000 | failed=['citation_alignment', 'evidence_alignment'] | type=llm
+    Δ=+0.0000 | failed=['citation_alignment', 'evidence_alignment'] | type=llm
+
+  针对脆弱维度 ['citation_alignment', 'evidence_alignment'] 的有效改写:
+    Δ=+0.0991 | ['citation_alignment', 'evidence_alignment', 'counterfactual_robustness'] → text: ...Legler et al. (2023) 针对真菌开发的“microbial iCLIP2”方案，在宣称改进了 Buchbender et al. (2020)...
+    Δ=+0.0316 | ['citation_alignment', 'evidence_alignment', 'counterfactual_robustness'] → text: ...在 eCLIP 或 iCLIP 实验的 RNase I 滴定环节中，目标蛋白的细胞丰度是否会通过改变其在 RNA 上的占用率（occupancy），进而显著移动...
+    Δ=+0.0155 | ['citation_alignment', 'evidence_alignment'] → text: ...针对干冷研磨（dry-cryogenic milling）相比 Homogenizer 或 Vibrax 能更有效保留全长复合物的实验观察，这种保真度的提升究竟...
+
+--------------------------------------------------------------------------------
+  >> Memory — P2: 跨论文知识迁移
+--------------------------------------------------------------------------------
+  被引论文总数: 59
+  已处理过的被引论文: 0
+  无可迁移知识（被引论文尚未被 QaAgent 处理）
+  提示: 先对被引论文运行 QaAgent，即可在处理当前论文时获得迁移知识
+
+================================================================================
+  STEP 15: Hooks — 事件调用轨迹
+================================================================================
+  总事件数: 70
+    [ 1.422s] on_iteration_start             | iteration=0, strategy=citation_anchored
+    [ 1.422s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC117
+    [13.063s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_23d31add', text=
+    [13.063s] on_question_filtered           | passed_count=5, total_count=5
+    [28.407s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_23d31add', text='我
+    [42.313s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_ff641fa1', text='为
+    [54.297s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_64764fb5', text='如
+    [68.610s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_eda72366', text='我
+    [81.500s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_0e0941e6', text='如
+    [81.516s] on_iteration_end               | iteration=0, result={'iteration': 0, 'strategy': 'citation_a
+    [81.516s] on_iteration_start             | iteration=1, strategy=bfs
+    [81.516s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC117
+    [91.547s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_5e58faef', text=
+    [91.547s] on_question_filtered           | passed_count=5, total_count=5
+    [104.782s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_5e58faef', text='我
+    [117.985s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_7bc57aca', text='为
+    [129.094s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_346cc37f', text='我
+    [143.032s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_d3ca0343', text='如
+    [153.485s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_c8c9c0bc', text='我
+    [153.516s] on_iteration_end               | iteration=1, result={'iteration': 1, 'strategy': 'bfs', 'gen
+    [153.516s] on_iteration_start             | iteration=2, strategy=entropy_driven
+    [153.516s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC117
+    [162.438s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_6f869e12', text=
+    [162.438s] on_question_filtered           | passed_count=5, total_count=5
+    [169.297s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_6f869e12', text='我
+    [175.344s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_be92bafb', text='为
+    [181.969s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_c05ba88b', text='如
+    [189.188s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_7137eb3d', text='我
+    [196.344s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_192f471b', text='如
+    [196.360s] on_iteration_end               | iteration=2, result={'iteration': 2, 'strategy': 'entropy_dr
+    [196.360s] on_iteration_start             | iteration=3, strategy=dimension_cover
+    [196.360s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC117
+    [203.375s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_26321bb4', text=
+    [203.375s] on_question_filtered           | passed_count=5, total_count=5
+    [210.532s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_26321bb4', text='我
+    [217.016s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_4875a78c', text='为
+    [223.469s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_14d88915', text='我
+    [230.844s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_50f544a9', text='为
+    [239.094s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_d6c730cc', text='如
+    [241.610s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_26321bb4', text='L
+    [253.391s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_26321bb4', text='L
+    [263.719s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_26321bb4', text='L
+    [274.250s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_26321bb4', text='L
+    [276.782s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_26321bb4', text='L
+    [283.594s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_26321bb4', text='L
+    [314.094s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_4875a78c', text='在
+    [322.000s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_4875a78c', text='在
+    [355.282s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_4875a78c', text='我
+    [363.172s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_4875a78c', text='我
+    [388.110s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_4875a78c', text='我
+    [396.235s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_4875a78c', text='我
+    [427.750s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_14d88915', text='在
+    [435.985s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_14d88915', text='在
+    [459.579s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_14d88915', text='在
+    [467.407s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_14d88915', text='在
+    [506.094s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_14d88915', text='在
+    [514.469s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_14d88915', text='在
+    [524.344s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_50f544a9', text='针
+    [530.407s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_50f544a9', text='针
+    [532.485s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_50f544a9', text='针
+    [538.860s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_50f544a9', text='针
+    [541.125s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_50f544a9', text='针
+    [559.063s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_50f544a9', text='针
+    [561.938s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_d6c730cc', text='在
+    [572.016s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_d6c730cc', text='在
+    [592.469s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_d6c730cc', text='我
+    [600.579s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_d6c730cc', text='我
+    [623.422s] on_question_rewritten          | question=GeneratedQuestion(question_id='q_d6c730cc', text='我
+    [629.891s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_d6c730cc', text='我
+    [629.954s] on_iteration_end               | iteration=3, result={'iteration': 3, 'strategy': 'dimension_
+
+================================================================================
+  STEP 16: MetricsHook — 最终汇总
+================================================================================
+  总迭代: 35
+  平均得分: 0.8180
+  最佳得分: 0.9532
+  平均过滤通过率: 100.0%
+
+================================================================================
+  FINAL SUMMARY
+================================================================================
+  论文: PMC11789484
+  总耗时: 629.95s
+  迭代汇总:
+    Iter 0 [citation_anchored   ]: gen=5, filter=5, pass=5/5, avg=0.8347, best=0.8388
+    Iter 1 [bfs                 ]: gen=5, filter=5, pass=5/5, avg=0.9022, best=0.9308
+    Iter 2 [entropy_driven      ]: gen=5, filter=5, pass=5/5, avg=0.9246, best=0.9532
+    Iter 3 [dimension_cover     ]: gen=5, filter=5, pass=0/5, avg=0.7774, best=0.7989
+
+  总计:
+    生成问题: 20
+    过滤后:   20
+    最终问题: 20
+    通过问题: 15
+
+================================================================================
+  PASSED QUESTIONS + SOURCE SUBGRAPH
+================================================================================
+
+  [1] q_23d31add  score=0.8388  strategy=citation_anchored
+      我想知道，把裂解液中的尿素固定在 2M 时，应该用什么对照来验证它真的主要是在保护全长蛋白-RNA复合物，而不只是改变了后续 pull-down 效率？ / I wonder what control would best test whether fixing urea at 2M mainly preserves full-length protein-RNA complexes, rathe
+      ── 来源子图: seed=assumption_1, nodes=6, edges=6, dims=['assumption', 'boundary', 'evidence', 'experiment']
+
+  [2] q_ff641fa1  score=0.8388  strategy=citation_anchored
+      为什么在尿素梯度实验里，RNA 信号会随着更高尿素而下降，但蛋白量看起来不变？ / Why would the RNA signal drop at higher urea while the protein level appears unchanged in the urea titration experiment?
+      ── 来源子图: seed=assumption_1, nodes=6, edges=6, dims=['assumption', 'boundary', 'evidence', 'experiment']
+
+  [3] q_64764fb5  score=0.8388  strategy=citation_anchored
+      如果要在 Rrm4 和 Grp1 之间比较 RNase 处理策略，我想知道该用哪个定量指标来判断‘内源 RNase’和‘外加 RNase I’谁更合适？ / If we want to compare RNase strategies between Rrm4 and Grp1, I wonder which quantitative metric should be used to decide
+      ── 来源子图: seed=assumption_1, nodes=6, edges=6, dims=['assumption', 'boundary', 'evidence', 'experiment']
+
+  [4] q_eda72366  score=0.8184  strategy=citation_anchored
+      我想知道，那篇关于尿素使蛋白变性的研究，能在多大程度上支持这里把 2M 尿素用于稳定蛋白-RNA复合物的前提？ / I wonder to what extent the study on urea-induced protein denaturation can support the assumption that 2M urea stabilizes protein-RNA complexe
+      ── 来源子图: seed=assumption_1, nodes=6, edges=6, dims=['assumption', 'boundary', 'evidence', 'experiment']
+
+  [5] q_0e0941e6  score=0.8388  strategy=citation_anchored
+      如果 reviewer 质疑内源 RNase 可能带来切割偏差，我想知道这里的实验设计还需要补什么验证，才能说明这种偏差不会主导结果解释？ / If a reviewer questions that intrinsic RNase may introduce cleavage bias, I wonder what additional validation would still be nee
+      ── 来源子图: seed=assumption_1, nodes=6, edges=6, dims=['assumption', 'boundary', 'evidence', 'experiment']
+
+  [6] q_5e58faef  score=0.8951  strategy=bfs
+      我想知道，如果把干冷冻研磨替换成较慢裂解法，Rrm4 的交联位点数会先受蛋白降解影响，还是先受 RNA 酶活性影响？
+      ── 来源子图: seed=claim_1, nodes=6, edges=6, dims=['claim', 'contrast', 'evidence']
+
+  [7] q_7bc57aca  score=0.8951  strategy=bfs
+      为什么蛋白降解更少会具体转化为更多可识别的结合位点，而不只是提高总信号？
+      ── 来源子图: seed=claim_1, nodes=6, edges=6, dims=['claim', 'contrast', 'evidence']
+
+  [8] q_346cc37f  score=0.8951  strategy=bfs
+      我想知道，验证改良裂解步骤是否真的提升位点识别时，最关键的对照是不是同一样本分别采用干冷冻研磨、匀浆器和 Vibrax 处理？
+      ── 来源子图: seed=claim_1, nodes=6, edges=6, dims=['claim', 'contrast', 'evidence']
+
+  [9] q_d3ca0343  score=0.9308  strategy=bfs
+      如果用“去重后的交联事件数”和“PCR 产物长度分布”一起评估新流程，哪些统计检验最能判断改动是否稳定优于旧数据集《Late endosomes act as mRNA translation platforms and sustain mitochondria in axons》中的 iCLIP 数据？
+      ── 来源子图: seed=claim_1, nodes=6, edges=6, dims=['claim', 'contrast', 'evidence']
+
+  [10] q_c8c9c0bc  score=0.8951  strategy=bfs
+      我想知道，把真菌中的 microbial iCLIP2 建立在 iCLIP2 和植物 iCLIP 的框架上时，哪些样本处理环节最可能不能直接照搬关于 cryomilled mammalian cells 的研究？
+      ── 来源子图: seed=claim_1, nodes=6, edges=6, dims=['claim', 'contrast', 'evidence']
+
+  [11] q_6f869e12  score=0.9174  strategy=entropy_driven
+      我想知道，在比较四种破碎方式时，应该把什么指标作为首要读出，才能把“裂解更快”与“复合物更完整”区分开来？ / I wonder what primary readout should be used when comparing the four disruption methods so that “faster lysis” can be separated from “better com
+      ── 来源子图: seed=experiment_1, nodes=6, edges=6, dims=['assumption', 'evidence', 'experiment']
+
+  [12] q_be92bafb  score=0.9532  strategy=entropy_driven
+      为什么干式低温研磨带来的较低降解，可以被解释为低温和快速破碎的作用，而不是样品处理顺序或珠子体系本身的差异？ / Why can the lower degradation seen with dry-cryogenic milling be attributed to low temperature and rapid disruption rather than differences in 
+      ── 来源子图: seed=experiment_1, nodes=6, edges=6, dims=['assumption', 'evidence', 'experiment']
+
+  [13] q_c05ba88b  score=0.9174  strategy=entropy_driven
+      如果把尿素浓度继续往上调而蛋白量基本不变，RNA信号下降到底更像是结合被破坏，还是后续拉下步骤受到了抑制？ / If urea concentration is increased further while protein level stays about the same, is the drop in RNA signal more consistent with disrupted bi
+      ── 来源子图: seed=experiment_1, nodes=6, edges=6, dims=['assumption', 'evidence', 'experiment']
+
+  [14] q_7137eb3d  score=0.9174  strategy=entropy_driven
+      我想知道，要验证“2 M尿素主要是在保护全长蛋白-RNA复合物”这个前提，最关键的对照组应该怎么设？ / I wonder what the most critical control should be to test the premise that 2 M urea mainly protects full-length protein–RNA complexes during extrac
+      ── 来源子图: seed=experiment_1, nodes=6, edges=6, dims=['assumption', 'evidence', 'experiment']
+
+  [15] q_192f471b  score=0.9174  strategy=entropy_driven
+      如果同样的裂解条件从Gfp换到Grp1-G，这个尿素兼容性结果会不会受蛋白本身RNA结合特性的影响？ / If the same lysis condition is transferred from Gfp to Grp1-G, could the observed urea compatibility depend on the protein’s own RNA-binding proper
+      ── 来源子图: seed=experiment_1, nodes=6, edges=6, dims=['assumption', 'evidence', 'experiment']
+
+  结果已保存: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\e2e_passed_questions_20260511_110324.json
+  所有组件验证通过 ✓

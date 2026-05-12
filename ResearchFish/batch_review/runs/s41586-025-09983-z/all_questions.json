@@ -1,0 +1,2153 @@
+{
+  "run_timestamp": "2026-05-12T11:19:44",
+  "paper_id": "s41586-025-09983-z",
+  "ablation_mode": "rewrite_enabled",
+  "rewrite_disabled": false,
+  "elapsed_seconds": 279.06,
+  "total_generated": 8,
+  "total_final": 8,
+  "total_passed": 0,
+  "total_failed": 8,
+  "dimension_profile": {
+    "paper_id": "s41586-025-09983-z",
+    "total_nodes": 18,
+    "total_edges": 10,
+    "connectivity": 0.556,
+    "avg_confidence": 0.0,
+    "dim_counts": {
+      "formulation": 5,
+      "assumption": 1,
+      "claim": 3,
+      "experiment": 2,
+      "boundary": 2,
+      "contrast": 1,
+      "evidence": 2,
+      "open": 2
+    },
+    "dim_ratios": {
+      "formulation": 0.2778,
+      "assumption": 0.0556,
+      "claim": 0.1667,
+      "experiment": 0.1111,
+      "boundary": 0.1111,
+      "contrast": 0.0556,
+      "evidence": 0.1111,
+      "open": 0.1111
+    },
+    "edge_type_counts": {
+      "supports": 2,
+      "refines": 1,
+      "contradicts": 1,
+      "limits": 1,
+      "formalizes": 3,
+      "guides": 2
+    },
+    "edge_type_ratios": {
+      "supports": 0.2,
+      "refines": 0.1,
+      "contradicts": 0.1,
+      "limits": 0.1,
+      "formalizes": 0.3,
+      "guides": 0.2
+    },
+    "dim_pair_counts": {
+      "evidence → claim": 2,
+      "claim → claim": 1,
+      "claim → contrast": 1,
+      "boundary → experiment": 1,
+      "claim → formulation": 3,
+      "formulation → experiment": 2
+    },
+    "missing_dims": [
+      "mechanism"
+    ]
+  },
+  "research_phase_distribution": {
+    "文献调研期": 2,
+    "论文写作期": 1,
+    "课题设计期": 1,
+    "实验设计期": 2,
+    "实验分析期": 2
+  },
+  "research_phase_missing_count": 0,
+  "active_skills": [],
+  "skill_trace": [],
+  "iterations_summary": [
+    {
+      "iteration": 0,
+      "strategy": "citation_anchored",
+      "generated": 2,
+      "filtered": 2,
+      "passed": 0,
+      "total": 2,
+      "avg_score": 0.6919,
+      "best_score": 0.6919
+    },
+    {
+      "iteration": 1,
+      "strategy": "dimension_cover",
+      "generated": 2,
+      "filtered": 2,
+      "passed": 0,
+      "total": 2,
+      "avg_score": 0.6002,
+      "best_score": 0.6512
+    },
+    {
+      "iteration": 2,
+      "strategy": "bfs",
+      "generated": 2,
+      "filtered": 2,
+      "passed": 0,
+      "total": 2,
+      "avg_score": 0.8445,
+      "best_score": 0.895
+    },
+    {
+      "iteration": 3,
+      "strategy": "entropy_driven",
+      "generated": 2,
+      "filtered": 2,
+      "passed": 0,
+      "total": 2,
+      "avg_score": 0.7971,
+      "best_score": 0.8186
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "q_549841ea",
+      "text": "我想知道，把菌株共享定义为“系统发育树上样本间最短路径距离”在个体内分布与个体间分布之间找阈值，这种做法和基于 ANI gap 划分种内单元的思路到底差在哪里？",
+      "original_text": "我想知道，把菌株共享定义为“系统发育树上样本间最短路径距离”在个体内分布与个体间分布之间找阈值，这种做法和基于 ANI gap 划分种内单元的思路到底差在哪里？",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.6919,
+      "passed": false,
+      "status": "failed",
+      "failed_dimensions": [
+        "boundary_alignment",
+        "counterfactual_robustness"
+      ],
+      "target_dimensions": [
+        "formulation",
+        "contrast"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "boundary_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求比较两种划分思路在对象层级、距离定义、阈值依据与可识别性假设上的本质差异，需进行方法论分析而非简单罗列检索结果。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 0,
+      "sampling_strategy": "citation_anchored",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.35,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 2/5 通过 (cite_edges=2, papers=2)"
+        },
+        "evidence_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 evidence 节点，证据对齐不适用"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 0.65,
+          "passed": false,
+          "applicable": true,
+          "details": "边界对齐评估 (LLM): 2/3 通过"
+        },
+        "counterfactual_robustness": {
+          "score": 0.6917,
+          "passed": false,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 3/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "文献调研期",
+        "dominant_dims": "formulation(28%), claim(17%), experiment(11%)",
+        "sampling_strategy": "citation_anchored",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求比较两种划分思路在对象层级、距离定义、阈值依据与可识别性假设上的本质差异，需进行方法论分析而非简单罗列检索结果。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "我想知道，把菌株共享定义为“系统发育树上样本间最短路径距离”在个体内分布与个体间分布之间找阈值，这种做法和基于 ANI gap 划分种内单元的思路到底差在哪里？",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "not_generated",
+        "score": 1.0,
+        "passed": true,
+        "items": [],
+        "missing_context": [],
+        "feedback_items": [],
+        "failure_tags": []
+      },
+      "source_subgraph": {
+        "seed_node": "formulation_5",
+        "sampling_strategy": "citation_anchored",
+        "depth": 3,
+        "node_count": 4,
+        "edge_count": 3,
+        "citation_edge_count": 2,
+        "cited_paper_count": 2,
+        "dimensions_present": [
+          "boundary",
+          "experiment",
+          "formulation"
+        ],
+        "nodes": {
+          "formulation_4": {
+            "dimension": "formulation",
+            "text": "We calculated phylogenetic distances between all samples as the length of the shortest path between the samples along the tree branches.",
+            "confidence": 0.0
+          },
+          "formulation_5": {
+            "dimension": "formulation",
+            "text": "To define strain-sharing events, we calculated a threshold best separating the within-individual distribution from the across-individuals distribution of phylogenetic distances.",
+            "confidence": 0.0
+          },
+          "experiment_3": {
+            "dimension": "experiment",
+            "text": "When there were less than 20 pairs in the within-individual distribution ( n = 276 SGBs), we calculated the threshold as the 3rd percentile of the across-individual distribution, that is, setting the expected false discovery rate to 3%.",
+            "confidence": 0.0
+          },
+          "boundary_2": {
+            "dimension": "boundary",
+            "text": "For pairs with less than five SGBs profiled in common, we set the SSR as undefined and such pairs were excluded from SSR analysis.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "boundary_2",
+            "target": "experiment_3",
+            "relation_type": "limits",
+            "confidence": 0.78
+          },
+          {
+            "source": "formulation_5",
+            "target": "experiment_3",
+            "relation_type": "guides",
+            "confidence": 0.88
+          },
+          {
+            "source": "formulation_4",
+            "target": "experiment_3",
+            "relation_type": "guides",
+            "confidence": 0.73
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "formulation_5",
+            "target_paper": "ref_25",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "same-strain boundaries independently estimated elsewhere[25,26]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "formulation_5",
+            "target_paper": "ref_26",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "same-strain boundaries independently estimated elsewhere[25,26]",
+            "confidence": 0.82
+          }
+        ],
+        "cited_papers": {
+          "ref_25": {
+            "ref_num": 25,
+            "title": "Gut microbiota strain richness is species specific and affects engraftment",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_26": {
+            "ref_num": 26,
+            "title": "An ANI gap within bacterial species that advances the definitions of intra-species units",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_22bd284c",
+      "text": "为什么在共享菌株比率分析里，两个样本若共同测到的 SGB 少于 5 个就直接设为未定义，而在定义菌株共享阈值时又对个体内配对数少于 20 的 SGB 改用个体间系统发育距离分布的第 3 百分位数；如果把这两个下限改掉，菌株共享事件的判定会不会明显变化？",
+      "original_text": "为什么在共享菌株比率分析里，两个样本若共同测到的 SGB 少于 5 个就直接设为未定义，而在定义菌株共享阈值时又对个体内配对数少于 20 的 SGB 改用个体间系统发育距离分布的第 3 百分位数；如果把这两个下限改掉，菌株共享事件的判定会不会明显变化？",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.6919,
+      "passed": false,
+      "status": "failed",
+      "failed_dimensions": [
+        "boundary_alignment",
+        "counterfactual_robustness"
+      ],
+      "target_dimensions": [
+        "boundary",
+        "experiment",
+        "formulation"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "boundary_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求评估阈值变动对判定结果的影响及两类下限设定的统计与反事实后果，必须进行方法学推断、敏感性分析与替代解释判断，不能靠简单堆砌文献检索结果作答。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 0,
+      "sampling_strategy": "citation_anchored",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.35,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 2/5 通过 (cite_edges=2, papers=2)"
+        },
+        "evidence_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 evidence 节点，证据对齐不适用"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 0.65,
+          "passed": false,
+          "applicable": true,
+          "details": "边界对齐评估 (LLM): 2/3 通过"
+        },
+        "counterfactual_robustness": {
+          "score": 0.6917,
+          "passed": false,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 3/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "论文写作期",
+        "dominant_dims": "formulation(28%), claim(17%), experiment(11%)",
+        "sampling_strategy": "citation_anchored",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求评估阈值变动对判定结果的影响及两类下限设定的统计与反事实后果，必须进行方法学推断、敏感性分析与替代解释判断，不能靠简单堆砌文献检索结果作答。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "为什么在共享菌株比率分析里，两个样本若共同测到的 SGB 少于 5 个就直接设为未定义，而在定义菌株共享阈值时又对个体内配对数少于 20 的 SGB 改用个体间系统发育距离分布的第 3 百分位数；如果把这两个下限改掉，菌株共享事件的判定会不会明显变化？",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "insufficient_context",
+        "score": 1.0,
+        "passed": true,
+        "items": [],
+        "missing_context": [
+          "question_specific/experiment: 子图节点中没有可定位的实验观测量、测量指标或拟合限制"
+        ],
+        "feedback_items": [],
+        "failure_tags": [
+          "question_specific:insufficient_context"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "formulation_5",
+        "sampling_strategy": "citation_anchored",
+        "depth": 3,
+        "node_count": 4,
+        "edge_count": 3,
+        "citation_edge_count": 2,
+        "cited_paper_count": 2,
+        "dimensions_present": [
+          "boundary",
+          "experiment",
+          "formulation"
+        ],
+        "nodes": {
+          "formulation_4": {
+            "dimension": "formulation",
+            "text": "We calculated phylogenetic distances between all samples as the length of the shortest path between the samples along the tree branches.",
+            "confidence": 0.0
+          },
+          "formulation_5": {
+            "dimension": "formulation",
+            "text": "To define strain-sharing events, we calculated a threshold best separating the within-individual distribution from the across-individuals distribution of phylogenetic distances.",
+            "confidence": 0.0
+          },
+          "experiment_3": {
+            "dimension": "experiment",
+            "text": "When there were less than 20 pairs in the within-individual distribution ( n = 276 SGBs), we calculated the threshold as the 3rd percentile of the across-individual distribution, that is, setting the expected false discovery rate to 3%.",
+            "confidence": 0.0
+          },
+          "boundary_2": {
+            "dimension": "boundary",
+            "text": "For pairs with less than five SGBs profiled in common, we set the SSR as undefined and such pairs were excluded from SSR analysis.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "boundary_2",
+            "target": "experiment_3",
+            "relation_type": "limits",
+            "confidence": 0.78
+          },
+          {
+            "source": "formulation_5",
+            "target": "experiment_3",
+            "relation_type": "guides",
+            "confidence": 0.88
+          },
+          {
+            "source": "formulation_4",
+            "target": "experiment_3",
+            "relation_type": "guides",
+            "confidence": 0.73
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "formulation_5",
+            "target_paper": "ref_25",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "same-strain boundaries independently estimated elsewhere[25,26]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "formulation_5",
+            "target_paper": "ref_26",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "same-strain boundaries independently estimated elsewhere[25,26]",
+            "confidence": 0.82
+          }
+        ],
+        "cited_papers": {
+          "ref_25": {
+            "ref_num": 25,
+            "title": "Gut microbiota strain richness is species specific and affects engraftment",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_26": {
+            "ref_num": 26,
+            "title": "An ANI gap within bacterial species that advances the definitions of intra-species units",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_d4f764fa",
+      "text": "我想知道，把“婴儿肠道菌群主要在托婴环境中经由婴儿之间的菌株传播来组装和扩展”作为核心解释时，和关于剖宫产新生儿早期定植受母体与周围环境共同影响的那篇研究相比，两者对“传播来源”的界定差异会不会改变你对 nursery 作用强度的理解？",
+      "original_text": "我想知道，把“婴儿肠道菌群主要在托婴环境中经由婴儿之间的菌株传播来组装和扩展”作为核心解释时，和关于剖宫产新生儿早期定植受母体与周围环境共同影响的那篇研究相比，两者对“传播来源”的界定差异会不会改变你对 nursery 作用强度的理解？",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.5493,
+      "passed": false,
+      "status": "failed",
+      "failed_dimensions": [
+        "structure_alignment",
+        "evidence_alignment"
+      ],
+      "target_dimensions": [
+        "claim",
+        "contrast"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "evidence_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求比较两项研究对“传播来源”的操作性界定如何影响对 nursery 作用强度的因果解释，需进行概念对齐、反事实式比较与替代解释评估，不能靠堆砌检索结果作答。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 1,
+      "sampling_strategy": "dimension_cover",
+      "scores": {
+        "structure_alignment": {
+          "score": 0.75,
+          "passed": false,
+          "applicable": true,
+          "details": "结构对齐评估: 10/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.74,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 5/5 通过 (cite_edges=5, papers=5)"
+        },
+        "evidence_alignment": {
+          "score": 0.46,
+          "passed": false,
+          "applicable": true,
+          "details": "证据对齐评估 (LLM): 4/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 0.895,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "文献调研期",
+        "dominant_dims": "formulation(28%), claim(17%), experiment(11%)",
+        "sampling_strategy": "dimension_cover",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求比较两项研究对“传播来源”的操作性界定如何影响对 nursery 作用强度的因果解释，需进行概念对齐、反事实式比较与替代解释评估，不能靠堆砌检索结果作答。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "我想知道，把“婴儿肠道菌群主要在托婴环境中经由婴儿之间的菌株传播来组装和扩展”作为核心解释时，和关于剖宫产新生儿早期定植受母体与周围环境共同影响的那篇研究相比，两者对“传播来源”的界定差异会不会改变你对 nursery 作用强度的理解？",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "evaluated",
+        "score": 0.0,
+        "passed": false,
+        "items": [
+          {
+            "item_id": "qspec_experiment_observables",
+            "axis": "experiment",
+            "criterion": "问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上",
+            "required_terms": [],
+            "required_observables": [
+              "PCR",
+              "years"
+            ],
+            "passed": false,
+            "score": 0.0,
+            "evidence_quotes": [],
+            "missing_elements": [
+              "需要至少一个文本中的实验观测量或测量限制"
+            ],
+            "feedback": "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制"
+          }
+        ],
+        "missing_context": [],
+        "feedback_items": [
+          "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制"
+        ],
+        "failure_tags": [
+          "question_specific:experiment",
+          "question_specific:experiment:qspec_experiment_observables"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "dimension_cover",
+        "depth": 2,
+        "node_count": 6,
+        "edge_count": 0,
+        "citation_edge_count": 5,
+        "cited_paper_count": 5,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "experiment",
+          "open"
+        ],
+        "nodes": {
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "When appropriate, correction for multiple testing was applied using the Benjamini-Hochberg procedure (P_adj), with significance defined as P_adj < 0.05.",
+            "confidence": 0.0
+          },
+          "claim_1": {
+            "dimension": "claim",
+            "text": "The infant gut microbiome largely assembles, expands and modifies in the nursery via extensive baby-baby strain transmission.",
+            "confidence": 0.0
+          },
+          "experiment_4": {
+            "dimension": "experiment",
+            "text": "To further test how much potential problems with limit of detection in the metagenomic approach could influence strain transmission inference, we implemented an SGB-specific PCR assay for A. muciniphila (SGB9226).",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "The extent and the rate of post-antibiotic strain acquisition was substantially higher in babies compared with adults (Fig. 5).",
+            "confidence": 0.0
+          },
+          "open_1": {
+            "dimension": "open",
+            "text": "It remains unsettled whether colonization persisted for many years after the end of nursery school.",
+            "confidence": 0.0
+          },
+          "open_2": {
+            "dimension": "open",
+            "text": "Whether the rapid acquisition of microbial diversity after antibiotic courses in babies is driven specifically by the high level of peer-to-peer interaction should be investigated further.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [],
+        "citation_edges": [
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_32",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "newborn babies experience rapid colonization by microorganisms from their mothers and the surrounding environment",
+            "confidence": 0.77
+          },
+          {
+            "source_node": "open_2",
+            "target_paper": "ref_55",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "larger studies specifically focused on strain transmission and medium-term retention should be promoted",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "open_2",
+            "target_paper": "ref_56",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "larger studies specifically focused on strain transmission and medium-term retention should be promoted",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_63",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "substantially higher in babies compared with adults",
+            "confidence": 0.87
+          },
+          {
+            "source_node": "experiment_4",
+            "target_paper": "ref_95",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "consensus threshold 0.95)[95] and Primer3",
+            "confidence": 0.81
+          }
+        ],
+        "cited_papers": {
+          "ref_32": {
+            "ref_num": 32,
+            "title": "Stunted microbiota and opportunistic pathogen colonization in caesarean-section birth",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_55": {
+            "ref_num": 55,
+            "title": "Household pet ownership and the microbial diversity of the human gut microbiota",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_56": {
+            "ref_num": 56,
+            "title": "Effects of cat ownership on the gut microbiota of owners",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_63": {
+            "ref_num": 63,
+            "title": "Variability of strain engraftment and predictability of microbiome composition after fecal microbiota transplantation across different diseases",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_95": {
+            "ref_num": 95,
+            "title": "ConsensusPrime — a bioinformatic pipeline for ideal consensus primer design",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_792f7c33",
+      "text": "如果宏基因组学对低丰度菌株的检出存在漏检风险，而针对 A. muciniphila 物种基因组簇设计了特异性 PCR 来复核传播推断，我想知道在多重检验采用 Benjamini–Hochberg 校正的前提下，显著性阈值的设定会不会实质影响“婴儿之间传播”这一判断的稳健性？",
+      "original_text": "如果宏基因组学对低丰度菌株的检出存在漏检风险，而针对 A. muciniphila 物种基因组簇设计了特异性 PCR 来复核传播推断，我想知道在多重检验采用 Benjamini–Hochberg 校正的前提下，显著性阈值的设定会不会实质影响“婴儿之间传播”这一判断的稳健性？",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.6512,
+      "passed": false,
+      "status": "failed",
+      "failed_dimensions": [
+        "structure_alignment"
+      ],
+      "target_dimensions": [
+        "experiment",
+        "assumption",
+        "claim"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "evidence_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求判断显著性阈值在漏检风险、特异性PCR复核与多重校正共同作用下是否会实质改变传播结论的稳健性，必须进行证据充分性与替代解释评估，不能靠堆砌检索结果直接作答。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 1,
+      "sampling_strategy": "dimension_cover",
+      "scores": {
+        "structure_alignment": {
+          "score": 0.75,
+          "passed": false,
+          "applicable": true,
+          "details": "结构对齐评估: 10/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.74,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 5/5 通过 (cite_edges=5, papers=5)"
+        },
+        "evidence_alignment": {
+          "score": 0.8,
+          "passed": true,
+          "applicable": true,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 0.895,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "课题设计期",
+        "dominant_dims": "formulation(28%), claim(17%), experiment(11%)",
+        "sampling_strategy": "dimension_cover",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求判断显著性阈值在漏检风险、特异性PCR复核与多重校正共同作用下是否会实质改变传播结论的稳健性，必须进行证据充分性与替代解释评估，不能靠堆砌检索结果直接作答。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "如果宏基因组学对低丰度菌株的检出存在漏检风险，而针对 A. muciniphila 物种基因组簇设计了特异性 PCR 来复核传播推断，我想知道在多重检验采用 Benjamini–Hochberg 校正的前提下，显著性阈值的设定会不会实质影响“婴儿之间传播”这一判断的稳健性？",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "evaluated",
+        "score": 1.0,
+        "passed": true,
+        "items": [
+          {
+            "item_id": "qspec_experiment_observables",
+            "axis": "experiment",
+            "criterion": "问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上",
+            "required_terms": [],
+            "required_observables": [
+              "PCR",
+              "years"
+            ],
+            "passed": true,
+            "score": 1.0,
+            "evidence_quotes": [
+              "PCR"
+            ],
+            "missing_elements": [],
+            "feedback": ""
+          }
+        ],
+        "missing_context": [],
+        "feedback_items": [],
+        "failure_tags": []
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "dimension_cover",
+        "depth": 2,
+        "node_count": 6,
+        "edge_count": 0,
+        "citation_edge_count": 5,
+        "cited_paper_count": 5,
+        "dimensions_present": [
+          "assumption",
+          "claim",
+          "evidence",
+          "experiment",
+          "open"
+        ],
+        "nodes": {
+          "assumption_1": {
+            "dimension": "assumption",
+            "text": "When appropriate, correction for multiple testing was applied using the Benjamini-Hochberg procedure (P_adj), with significance defined as P_adj < 0.05.",
+            "confidence": 0.0
+          },
+          "claim_1": {
+            "dimension": "claim",
+            "text": "The infant gut microbiome largely assembles, expands and modifies in the nursery via extensive baby-baby strain transmission.",
+            "confidence": 0.0
+          },
+          "experiment_4": {
+            "dimension": "experiment",
+            "text": "To further test how much potential problems with limit of detection in the metagenomic approach could influence strain transmission inference, we implemented an SGB-specific PCR assay for A. muciniphila (SGB9226).",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "The extent and the rate of post-antibiotic strain acquisition was substantially higher in babies compared with adults (Fig. 5).",
+            "confidence": 0.0
+          },
+          "open_1": {
+            "dimension": "open",
+            "text": "It remains unsettled whether colonization persisted for many years after the end of nursery school.",
+            "confidence": 0.0
+          },
+          "open_2": {
+            "dimension": "open",
+            "text": "Whether the rapid acquisition of microbial diversity after antibiotic courses in babies is driven specifically by the high level of peer-to-peer interaction should be investigated further.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [],
+        "citation_edges": [
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_32",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "newborn babies experience rapid colonization by microorganisms from their mothers and the surrounding environment",
+            "confidence": 0.77
+          },
+          {
+            "source_node": "open_2",
+            "target_paper": "ref_55",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "larger studies specifically focused on strain transmission and medium-term retention should be promoted",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "open_2",
+            "target_paper": "ref_56",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "larger studies specifically focused on strain transmission and medium-term retention should be promoted",
+            "confidence": 0.7
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_63",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "substantially higher in babies compared with adults",
+            "confidence": 0.87
+          },
+          {
+            "source_node": "experiment_4",
+            "target_paper": "ref_95",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "consensus threshold 0.95)[95] and Primer3",
+            "confidence": 0.81
+          }
+        ],
+        "cited_papers": {
+          "ref_32": {
+            "ref_num": 32,
+            "title": "Stunted microbiota and opportunistic pathogen colonization in caesarean-section birth",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_55": {
+            "ref_num": 55,
+            "title": "Household pet ownership and the microbial diversity of the human gut microbiota",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_56": {
+            "ref_num": 56,
+            "title": "Effects of cat ownership on the gut microbiota of owners",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_63": {
+            "ref_num": 63,
+            "title": "Variability of strain engraftment and predictability of microbiome composition after fecal microbiota transplantation across different diseases",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_95": {
+            "ref_num": 95,
+            "title": "ConsensusPrime — a bioinformatic pipeline for ideal consensus primer design",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_92ec50ac",
+      "text": "我想知道，如果把“菌株共享率”定义为两名婴儿之间的菌株共享事件数除以双方都能被 StrainPhlAn 做到菌株分辨的 SGB 数，这个分母会不会系统性偏向高覆盖样本，从而把同组婴儿之间的传播强度放大？",
+      "original_text": "我想知道，如果把“菌株共享率”定义为两名婴儿之间的菌株共享事件数除以双方都能被 StrainPhlAn 做到菌株分辨的 SGB 数，这个分母会不会系统性偏向高覆盖样本，从而把同组婴儿之间的传播强度放大？",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.794,
+      "passed": false,
+      "status": "failed",
+      "failed_dimensions": [
+        "evidence_alignment"
+      ],
+      "target_dimensions": [
+        "formulation",
+        "claim",
+        "evidence"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "evidence_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求判断一个比值定义是否会因检测可分辨性的分母机制而产生系统性偏倚并放大组内传播效应，必须进行偏倚识别与替代解释分析，不能靠堆砌检索结果直接回答。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 2,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 0.86,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 10/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.3722,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 2/5 通过 (cite_edges=9, papers=11)"
+        },
+        "evidence_alignment": {
+          "score": 0.58,
+          "passed": false,
+          "applicable": true,
+          "details": "证据对齐评估 (LLM): 5/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 0.82,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 3/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验设计期",
+        "dominant_dims": "formulation(28%), claim(17%), experiment(11%)",
+        "sampling_strategy": "bfs",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求判断一个比值定义是否会因检测可分辨性的分母机制而产生系统性偏倚并放大组内传播效应，必须进行偏倚识别与替代解释分析，不能靠堆砌检索结果直接回答。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "我想知道，如果把“菌株共享率”定义为两名婴儿之间的菌株共享事件数除以双方都能被 StrainPhlAn 做到菌株分辨的 SGB 数，这个分母会不会系统性偏向高覆盖样本，从而把同组婴儿之间的传播强度放大？",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "evaluated",
+        "score": 0.0,
+        "passed": false,
+        "items": [
+          {
+            "item_id": "qspec_experiment_observables",
+            "axis": "experiment",
+            "criterion": "问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上",
+            "required_terms": [],
+            "required_observables": [
+              "revealed",
+              "earlier"
+            ],
+            "passed": false,
+            "score": 0.0,
+            "evidence_quotes": [],
+            "missing_elements": [
+              "需要至少一个文本中的实验观测量或测量限制"
+            ],
+            "feedback": "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制"
+          }
+        ],
+        "missing_context": [],
+        "feedback_items": [
+          "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制"
+        ],
+        "failure_tags": [
+          "question_specific:experiment",
+          "question_specific:experiment:qspec_experiment_observables"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "formulation_0",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 5,
+        "edge_count": 4,
+        "citation_edge_count": 9,
+        "cited_paper_count": 11,
+        "dimensions_present": [
+          "claim",
+          "contrast",
+          "evidence",
+          "formulation"
+        ],
+        "nodes": {
+          "formulation_1": {
+            "dimension": "formulation",
+            "text": "Strain retention rate is defined as the within-individual SSR.",
+            "confidence": 0.0
+          },
+          "claim_1": {
+            "dimension": "claim",
+            "text": "The infant gut microbiome largely assembles, expands and modifies in the nursery via extensive baby-baby strain transmission.",
+            "confidence": 0.0
+          },
+          "contrast_1": {
+            "dimension": "contrast",
+            "text": "Our longitudinal strain-resolved metagenomic framework revealed that the infant gut microbiome largely assembles, expands and modifies in the nursery via extensive baby-baby strain transmission, extending earlier work on family-to-baby transmission ^{1-4,34,35} and overviews of the infant microbiome in nurseries ^{14,51,52}.",
+            "confidence": 0.0,
+            "citations": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "14",
+              "34",
+              "35",
+              "51",
+              "52"
+            ]
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "After a few months of nursery attendance, the microbial strains acquired from peers in the same nursery group accounted for a larger proportion of the infant microbiome than those from the mother and more generally—family members (Fig. 4c).",
+            "confidence": 0.0
+          },
+          "formulation_0": {
+            "dimension": "formulation",
+            "text": "We define the SSR as the number of strain-sharing events divided by the number of SGBs profiled at the strain level in both of them by StrainPhlAn.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "evidence_2",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.9
+          },
+          {
+            "source": "claim_1",
+            "target": "contrast_1",
+            "relation_type": "contradicts",
+            "confidence": 0.72
+          },
+          {
+            "source": "claim_1",
+            "target": "formulation_0",
+            "relation_type": "formalizes",
+            "confidence": 0.58
+          },
+          {
+            "source": "claim_1",
+            "target": "formulation_1",
+            "relation_type": "formalizes",
+            "confidence": 0.56
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "contrast_1",
+            "target_paper": "ref_1",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "consistent with available reports[1,4,8,33-35]",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "contrast_1",
+            "target_paper": "ref_4",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "consistent with available reports[1,4,8,33-35]",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "contrast_1",
+            "target_paper": "ref_8",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "reinforce the role of horizontal intra-generational ... over vertical inter-generational transmission",
+            "confidence": 0.64
+          },
+          {
+            "source_node": "contrast_1",
+            "target_paper": "ref_14",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.9
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_32",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "newborn babies experience rapid colonization by microorganisms from their mothers and the surrounding environment",
+            "confidence": 0.77
+          },
+          {
+            "source_node": "contrast_1",
+            "target_paper": "ref_34",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "consistent with available reports[1,4,8,33-35]",
+            "confidence": 0.64
+          },
+          {
+            "source_node": "contrast_1",
+            "target_paper": "ref_35",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "consistent with available reports[1,4,8,33-35]",
+            "confidence": 0.64
+          },
+          {
+            "source_node": "contrast_1",
+            "target_paper": "ref_51",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "contrast_1",
+            "target_paper": "ref_52",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.62
+          }
+        ],
+        "cited_papers": {
+          "ref_1": {
+            "ref_num": 1,
+            "title": "Mother-to-infant microbial transmission from different body sites shapes the developing infant gut microbiome",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_2": {
+            "ref_num": 2,
+            "title": "Development of gut microbiota and bifidobacterial communities of neonates in the first 6 weeks and their inheritance from mother",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_3": {
+            "ref_num": 3,
+            "title": "Strain-level analysis of mother-to-child bacterial transmission during the first few months of life",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_4": {
+            "ref_num": 4,
+            "title": "Paternal and induced gut microbiota seeding complement mother-to-infant transmission",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_8": {
+            "ref_num": 8,
+            "title": "The person-to-person transmission landscape of the gut and oral microbiomes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_14": {
+            "ref_num": 14,
+            "title": "Gut microbiome development in early childhood is affected by day care attendance",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_32": {
+            "ref_num": 32,
+            "title": "Stunted microbiota and opportunistic pathogen colonization in caesarean-section birth",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_34": {
+            "ref_num": 34,
+            "title": "Mother-to-infant microbiota transmission and infant microbiota development across multiple body sites",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_35": {
+            "ref_num": 35,
+            "title": "Infant gut strain persistence is associated with maternal origin, phylogeny, and traits including surface adhesion and iron acquisition",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_51": {
+            "ref_num": 51,
+            "title": "Does entry to center-based childcare affect gut microbial colonization in young infants?",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_52": {
+            "ref_num": 52,
+            "title": "Milk- and solid-feeding practices and daycare attendance are associated with differences in bacterial diversity, predominant communities, and metabolic and immune function of the infant gut microbiome",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_7591b95c",
+      "text": "为什么在托育几个月后，同组婴儿来源菌株的占比会超过母亲来源菌株；这种现象到底更像是婴儿间真实传播，还是“个体内菌株保留率”定义带来的归因偏移？",
+      "original_text": "为什么在托育几个月后，同组婴儿来源菌株的占比会超过母亲来源菌株；这种现象到底更像是婴儿间真实传播，还是“个体内菌株保留率”定义带来的归因偏移？",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.895,
+      "passed": false,
+      "status": "failed",
+      "failed_dimensions": [],
+      "target_dimensions": [
+        "evidence",
+        "claim",
+        "formulation"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "evidence_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求区分真实传播与由菌株保留率定义引起的归因偏移，必须进行因果识别、替代解释排除和反事实比较，单纯堆砌检索结果不足以得出结论。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 2,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.3722,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 2/5 通过 (cite_edges=9, papers=11)"
+        },
+        "evidence_alignment": {
+          "score": 0.8,
+          "passed": true,
+          "applicable": true,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 0.82,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 3/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验分析期",
+        "dominant_dims": "formulation(28%), claim(17%), experiment(11%)",
+        "sampling_strategy": "bfs",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求区分真实传播与由菌株保留率定义引起的归因偏移，必须进行因果识别、替代解释排除和反事实比较，单纯堆砌检索结果不足以得出结论。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "为什么在托育几个月后，同组婴儿来源菌株的占比会超过母亲来源菌株；这种现象到底更像是婴儿间真实传播，还是“个体内菌株保留率”定义带来的归因偏移？",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "evaluated",
+        "score": 0.0,
+        "passed": false,
+        "items": [
+          {
+            "item_id": "qspec_experiment_observables",
+            "axis": "experiment",
+            "criterion": "问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上",
+            "required_terms": [],
+            "required_observables": [
+              "revealed",
+              "earlier"
+            ],
+            "passed": false,
+            "score": 0.0,
+            "evidence_quotes": [],
+            "missing_elements": [
+              "需要至少一个文本中的实验观测量或测量限制"
+            ],
+            "feedback": "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制"
+          },
+          {
+            "item_id": "qspec_confounder_control",
+            "axis": "confounder",
+            "criterion": "问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，并要求控制实验或额外证据来区分",
+            "required_terms": [],
+            "required_observables": [],
+            "passed": false,
+            "score": 0.0,
+            "evidence_quotes": [],
+            "missing_elements": [
+              "需要说明混淆变量或控制实验/额外证据"
+            ],
+            "feedback": "confounder: 问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，并要求控制实验或额外证据来区分; 缺失: 需要说明混淆变量或控制实验/额外证据"
+          }
+        ],
+        "missing_context": [],
+        "feedback_items": [
+          "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制",
+          "confounder: 问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，并要求控制实验或额外证据来区分; 缺失: 需要说明混淆变量或控制实验/额外证据"
+        ],
+        "failure_tags": [
+          "question_specific:experiment",
+          "question_specific:experiment:qspec_experiment_observables",
+          "question_specific:confounder",
+          "question_specific:confounder:qspec_confounder_control"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "formulation_0",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 5,
+        "edge_count": 4,
+        "citation_edge_count": 9,
+        "cited_paper_count": 11,
+        "dimensions_present": [
+          "claim",
+          "contrast",
+          "evidence",
+          "formulation"
+        ],
+        "nodes": {
+          "formulation_1": {
+            "dimension": "formulation",
+            "text": "Strain retention rate is defined as the within-individual SSR.",
+            "confidence": 0.0
+          },
+          "claim_1": {
+            "dimension": "claim",
+            "text": "The infant gut microbiome largely assembles, expands and modifies in the nursery via extensive baby-baby strain transmission.",
+            "confidence": 0.0
+          },
+          "contrast_1": {
+            "dimension": "contrast",
+            "text": "Our longitudinal strain-resolved metagenomic framework revealed that the infant gut microbiome largely assembles, expands and modifies in the nursery via extensive baby-baby strain transmission, extending earlier work on family-to-baby transmission ^{1-4,34,35} and overviews of the infant microbiome in nurseries ^{14,51,52}.",
+            "confidence": 0.0,
+            "citations": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "14",
+              "34",
+              "35",
+              "51",
+              "52"
+            ]
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "After a few months of nursery attendance, the microbial strains acquired from peers in the same nursery group accounted for a larger proportion of the infant microbiome than those from the mother and more generally—family members (Fig. 4c).",
+            "confidence": 0.0
+          },
+          "formulation_0": {
+            "dimension": "formulation",
+            "text": "We define the SSR as the number of strain-sharing events divided by the number of SGBs profiled at the strain level in both of them by StrainPhlAn.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "evidence_2",
+            "target": "claim_1",
+            "relation_type": "supports",
+            "confidence": 0.9
+          },
+          {
+            "source": "claim_1",
+            "target": "contrast_1",
+            "relation_type": "contradicts",
+            "confidence": 0.72
+          },
+          {
+            "source": "claim_1",
+            "target": "formulation_0",
+            "relation_type": "formalizes",
+            "confidence": 0.58
+          },
+          {
+            "source": "claim_1",
+            "target": "formulation_1",
+            "relation_type": "formalizes",
+            "confidence": 0.56
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "contrast_1",
+            "target_paper": "ref_1",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "consistent with available reports[1,4,8,33-35]",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "contrast_1",
+            "target_paper": "ref_4",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "consistent with available reports[1,4,8,33-35]",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "contrast_1",
+            "target_paper": "ref_8",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "reinforce the role of horizontal intra-generational ... over vertical inter-generational transmission",
+            "confidence": 0.64
+          },
+          {
+            "source_node": "contrast_1",
+            "target_paper": "ref_14",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.9
+          },
+          {
+            "source_node": "claim_1",
+            "target_paper": "ref_32",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "newborn babies experience rapid colonization by microorganisms from their mothers and the surrounding environment",
+            "confidence": 0.77
+          },
+          {
+            "source_node": "contrast_1",
+            "target_paper": "ref_34",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "consistent with available reports[1,4,8,33-35]",
+            "confidence": 0.64
+          },
+          {
+            "source_node": "contrast_1",
+            "target_paper": "ref_35",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "consistent with available reports[1,4,8,33-35]",
+            "confidence": 0.64
+          },
+          {
+            "source_node": "contrast_1",
+            "target_paper": "ref_51",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "contrast_1",
+            "target_paper": "ref_52",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.62
+          }
+        ],
+        "cited_papers": {
+          "ref_1": {
+            "ref_num": 1,
+            "title": "Mother-to-infant microbial transmission from different body sites shapes the developing infant gut microbiome",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_2": {
+            "ref_num": 2,
+            "title": "Development of gut microbiota and bifidobacterial communities of neonates in the first 6 weeks and their inheritance from mother",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_3": {
+            "ref_num": 3,
+            "title": "Strain-level analysis of mother-to-child bacterial transmission during the first few months of life",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_4": {
+            "ref_num": 4,
+            "title": "Paternal and induced gut microbiota seeding complement mother-to-infant transmission",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_8": {
+            "ref_num": 8,
+            "title": "The person-to-person transmission landscape of the gut and oral microbiomes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_14": {
+            "ref_num": 14,
+            "title": "Gut microbiome development in early childhood is affected by day care attendance",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_32": {
+            "ref_num": 32,
+            "title": "Stunted microbiota and opportunistic pathogen colonization in caesarean-section birth",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_34": {
+            "ref_num": 34,
+            "title": "Mother-to-infant microbiota transmission and infant microbiota development across multiple body sites",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_35": {
+            "ref_num": 35,
+            "title": "Infant gut strain persistence is associated with maternal origin, phylogeny, and traits including surface adhesion and iron acquisition",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_51": {
+            "ref_num": 51,
+            "title": "Does entry to center-based childcare affect gut microbial colonization in young infants?",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_52": {
+            "ref_num": 52,
+            "title": "Milk- and solid-feeding practices and daycare attendance are associated with differences in bacterial diversity, predominant communities, and metabolic and immune function of the infant gut microbiome",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_94fa8c08",
+      "text": "我想知道，如果要检验“婴儿在抗生素后更快获得新菌株”是不是主要来自托儿所同伴而不是兄弟姐妹，基于“个体内菌株替换率”这个指标，实验分组和对照组应该怎么设才不会把家庭内传播误判成环境获得？ / I want to know: if we test whether infants acquire new strains faster after antibiotics mainly from nursery peers rather than siblings, how should we set the comparison and control groups using the within-individual strain replacement rate so that household transmission is not misclassified as environmental acquisition?",
+      "original_text": "我想知道，如果要检验“婴儿在抗生素后更快获得新菌株”是不是主要来自托儿所同伴而不是兄弟姐妹，基于“个体内菌株替换率”这个指标，实验分组和对照组应该怎么设才不会把家庭内传播误判成环境获得？ / I want to know: if we test whether infants acquire new strains faster after antibiotics mainly from nursery peers rather than siblings, how should we set the comparison and control groups using the within-individual strain replacement rate so that household transmission is not misclassified as environmental acquisition?",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.8186,
+      "passed": false,
+      "status": "failed",
+      "failed_dimensions": [
+        "boundary_alignment"
+      ],
+      "target_dimensions": [
+        "claim",
+        "formulation",
+        "boundary"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "boundary_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "问题要求设计能区分托儿所同伴传播与兄弟姐妹家庭传播的对照与比较框架，必须进行因果识别和替代解释排除，单纯堆砌文献检索结果无法直接得高分。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 3,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.6357,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 4/5 通过 (cite_edges=7, papers=7)"
+        },
+        "evidence_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 evidence 节点，证据对齐不适用"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 0.3,
+          "passed": false,
+          "applicable": true,
+          "details": "边界对齐评估 (LLM): 1/3 通过"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验设计期",
+        "dominant_dims": "formulation(28%), claim(17%), experiment(11%)",
+        "sampling_strategy": "entropy_driven",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "问题要求设计能区分托儿所同伴传播与兄弟姐妹家庭传播的对照与比较框架，必须进行因果识别和替代解释排除，单纯堆砌文献检索结果无法直接得高分。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "我想知道，如果要检验“婴儿在抗生素后更快获得新菌株”是不是主要来自托儿所同伴而不是兄弟姐妹，基于“个体内菌株替换率”这个指标，实验分组和对照组应该怎么设才不会把家庭内传播误判成环境获得？ / I want to know: if we test whether infants acquire new strains faster after antibiotics mainly from nursery peers rather than siblings, how should we set the comparison and control groups using the within-individual strain replacement rate so that household transmission is not misclassified as environmental acquisition?",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "evaluated",
+        "score": 1.0,
+        "passed": true,
+        "items": [
+          {
+            "item_id": "qspec_confounder_control",
+            "axis": "confounder",
+            "criterion": "问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，并要求控制实验或额外证据来区分",
+            "required_terms": [
+              "found"
+            ],
+            "required_observables": [],
+            "passed": true,
+            "score": 1.0,
+            "evidence_quotes": [],
+            "missing_elements": [],
+            "feedback": ""
+          }
+        ],
+        "missing_context": [
+          "question_specific/mechanism: 问题需要机制专属 rubric，但子图节点中没有可定位的机制术语或 mechanism 节点",
+          "question_specific/experiment: 问题需要实验/观测量专属 rubric，但子图中没有 experiment 或 evidence 节点"
+        ],
+        "feedback_items": [],
+        "failure_tags": []
+      },
+      "source_subgraph": {
+        "seed_node": "boundary_1",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 4,
+        "edge_count": 2,
+        "citation_edge_count": 7,
+        "cited_paper_count": 7,
+        "dimensions_present": [
+          "boundary",
+          "claim",
+          "formulation"
+        ],
+        "nodes": {
+          "formulation_2": {
+            "dimension": "formulation",
+            "text": "The within-individual strain replacement rate is defined as the number of strains not retained longitudinally among retained SGBs over the number of retained SGBs.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The extent and the rate of post-antibiotic strain acquisition was substantially higher in babies compared with adults.",
+            "confidence": 0.0
+          },
+          "claim_3": {
+            "dimension": "claim",
+            "text": "Antibiotic treatment perturbs the infant microbiome structure, enabling fast recovery through extensive strain acquisition from the environment (e.g., nursery peers).",
+            "confidence": 0.0
+          },
+          "boundary_1": {
+            "dimension": "boundary",
+            "text": "Horizontal infant microbiome transmission does not occur only in nursery settings, as we found that baby-sibling strain-sharing surpasses transmission between parent-baby pairs.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "claim_2",
+            "target": "claim_3",
+            "relation_type": "refines",
+            "confidence": 0.79
+          },
+          {
+            "source": "claim_3",
+            "target": "formulation_2",
+            "relation_type": "formalizes",
+            "confidence": 0.63
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "boundary_1",
+            "target_paper": "ref_8",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "not only in adults[8] and nurseries ... but also within a family context",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "boundary_1",
+            "target_paper": "ref_21",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "siblings may provide important sources for infant microbiome enrichment",
+            "confidence": 0.81
+          },
+          {
+            "source_node": "boundary_1",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "siblings may provide important sources for infant microbiome enrichment",
+            "confidence": 0.81
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_60",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "infant microbiome being highly perturbed by antibiotic treatment",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_61",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "infant microbiome being highly perturbed by antibiotic treatment",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_62",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "infant microbiome being highly perturbed by antibiotic treatment",
+            "confidence": 0.8
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_63",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "substantially higher in babies compared with adults",
+            "confidence": 0.84
+          }
+        ],
+        "cited_papers": {
+          "ref_8": {
+            "ref_num": 8,
+            "title": "The person-to-person transmission landscape of the gut and oral microbiomes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_21": {
+            "ref_num": 21,
+            "title": "The developing airway and gut microbiota in early life is influenced by age of older siblings",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_22": {
+            "ref_num": 22,
+            "title": "Having older siblings is associated with gut microbiota development during early childhood",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_60": {
+            "ref_num": 60,
+            "title": "Antibiotic exposure prevents acquisition of beneficial metabolic functions in the preterm infant gut microbiome",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_61": {
+            "ref_num": 61,
+            "title": "Effects of early-life antibiotics on the developing infant gut microbiome and resistome: a randomized trial",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_62": {
+            "ref_num": 62,
+            "title": "Neonatal antibiotic exposure impairs child growth during the first six years of life by perturbing intestinal microbial colonization",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_63": {
+            "ref_num": 63,
+            "title": "Variability of strain engraftment and predictability of microbiome composition after fecal microbiota transplantation across different diseases",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_4501fdfd",
+      "text": "为什么“婴儿在抗生素后获得新菌株更多”可以被解释为微生物组扰动后的恢复过程，而不是单纯因为婴儿期本来就比成人更容易发生菌株更替；与粪菌移植后菌株植入变异性的研究相比，区分这两种解释最关键的证据应该是什么？ / Why can the observation that infants acquire more new strains after antibiotics be interpreted as recovery after microbiome perturbation, rather than simply reflecting a naturally higher baseline strain turnover in infancy; compared with the study on variability of strain engraftment after fecal microbiota transplantation, what evidence would be most decisive for separating these two explanations?",
+      "original_text": "为什么“婴儿在抗生素后获得新菌株更多”可以被解释为微生物组扰动后的恢复过程，而不是单纯因为婴儿期本来就比成人更容易发生菌株更替；与粪菌移植后菌株植入变异性的研究相比，区分这两种解释最关键的证据应该是什么？ / Why can the observation that infants acquire more new strains after antibiotics be interpreted as recovery after microbiome perturbation, rather than simply reflecting a naturally higher baseline strain turnover in infancy; compared with the study on variability of strain engraftment after fecal microbiota transplantation, what evidence would be most decisive for separating these two explanations?",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.7757,
+      "passed": false,
+      "status": "failed",
+      "failed_dimensions": [
+        "boundary_alignment"
+      ],
+      "target_dimensions": [
+        "claim",
+        "contrast",
+        "open"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "boundary_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求区分“抗生素致扰动后的恢复”与“婴儿期基线高更替”这两个竞争性解释，并明确追问最关键的判别性证据，必须依赖对照、反事实和证据充分性判断，无法靠堆砌检索结果直接得分。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 3,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 10/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.6357,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 4/5 通过 (cite_edges=7, papers=7)"
+        },
+        "evidence_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 evidence 节点，证据对齐不适用"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 0.3,
+          "passed": false,
+          "applicable": true,
+          "details": "边界对齐评估 (LLM): 1/3 通过"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验分析期",
+        "dominant_dims": "formulation(28%), claim(17%), experiment(11%)",
+        "sampling_strategy": "entropy_driven",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求区分“抗生素致扰动后的恢复”与“婴儿期基线高更替”这两个竞争性解释，并明确追问最关键的判别性证据，必须依赖对照、反事实和证据充分性判断，无法靠堆砌检索结果直接得分。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "为什么“婴儿在抗生素后获得新菌株更多”可以被解释为微生物组扰动后的恢复过程，而不是单纯因为婴儿期本来就比成人更容易发生菌株更替；与粪菌移植后菌株植入变异性的研究相比，区分这两种解释最关键的证据应该是什么？ / Why can the observation that infants acquire more new strains after antibiotics be interpreted as recovery after microbiome perturbation, rather than simply reflecting a naturally higher baseline strain turnover in infancy; compared with the study on variability of strain engraftment after fecal microbiota transplantation, what evidence would be most decisive for separating these two explanations?",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "evaluated",
+        "score": 1.0,
+        "passed": true,
+        "items": [
+          {
+            "item_id": "qspec_confounder_control",
+            "axis": "confounder",
+            "criterion": "问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，并要求控制实验或额外证据来区分",
+            "required_terms": [
+              "found"
+            ],
+            "required_observables": [],
+            "passed": true,
+            "score": 1.0,
+            "evidence_quotes": [],
+            "missing_elements": [],
+            "feedback": ""
+          }
+        ],
+        "missing_context": [
+          "question_specific/mechanism: 问题需要机制专属 rubric，但子图节点中没有可定位的机制术语或 mechanism 节点",
+          "question_specific/experiment: 问题需要实验/观测量专属 rubric，但子图中没有 experiment 或 evidence 节点"
+        ],
+        "feedback_items": [],
+        "failure_tags": []
+      },
+      "source_subgraph": {
+        "seed_node": "boundary_1",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 4,
+        "edge_count": 2,
+        "citation_edge_count": 7,
+        "cited_paper_count": 7,
+        "dimensions_present": [
+          "boundary",
+          "claim",
+          "formulation"
+        ],
+        "nodes": {
+          "formulation_2": {
+            "dimension": "formulation",
+            "text": "The within-individual strain replacement rate is defined as the number of strains not retained longitudinally among retained SGBs over the number of retained SGBs.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "The extent and the rate of post-antibiotic strain acquisition was substantially higher in babies compared with adults.",
+            "confidence": 0.0
+          },
+          "claim_3": {
+            "dimension": "claim",
+            "text": "Antibiotic treatment perturbs the infant microbiome structure, enabling fast recovery through extensive strain acquisition from the environment (e.g., nursery peers).",
+            "confidence": 0.0
+          },
+          "boundary_1": {
+            "dimension": "boundary",
+            "text": "Horizontal infant microbiome transmission does not occur only in nursery settings, as we found that baby-sibling strain-sharing surpasses transmission between parent-baby pairs.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "claim_2",
+            "target": "claim_3",
+            "relation_type": "refines",
+            "confidence": 0.79
+          },
+          {
+            "source": "claim_3",
+            "target": "formulation_2",
+            "relation_type": "formalizes",
+            "confidence": 0.63
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "boundary_1",
+            "target_paper": "ref_8",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "not only in adults[8] and nurseries ... but also within a family context",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "boundary_1",
+            "target_paper": "ref_21",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "siblings may provide important sources for infant microbiome enrichment",
+            "confidence": 0.81
+          },
+          {
+            "source_node": "boundary_1",
+            "target_paper": "ref_22",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "siblings may provide important sources for infant microbiome enrichment",
+            "confidence": 0.81
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_60",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "infant microbiome being highly perturbed by antibiotic treatment",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_61",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "infant microbiome being highly perturbed by antibiotic treatment",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_62",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "infant microbiome being highly perturbed by antibiotic treatment",
+            "confidence": 0.8
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_63",
+            "relation_type": "CITED_CONTRASTING",
+            "anchor_text": "substantially higher in babies compared with adults",
+            "confidence": 0.84
+          }
+        ],
+        "cited_papers": {
+          "ref_8": {
+            "ref_num": 8,
+            "title": "The person-to-person transmission landscape of the gut and oral microbiomes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_21": {
+            "ref_num": 21,
+            "title": "The developing airway and gut microbiota in early life is influenced by age of older siblings",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_22": {
+            "ref_num": 22,
+            "title": "Having older siblings is associated with gut microbiota development during early childhood",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_60": {
+            "ref_num": 60,
+            "title": "Antibiotic exposure prevents acquisition of beneficial metabolic functions in the preterm infant gut microbiome",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_61": {
+            "ref_num": 61,
+            "title": "Effects of early-life antibiotics on the developing infant gut microbiome and resistome: a randomized trial",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_62": {
+            "ref_num": 62,
+            "title": "Neonatal antibiotic exposure impairs child growth during the first six years of life by perturbing intestinal microbial colonization",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_63": {
+            "ref_num": 63,
+            "title": "Variability of strain engraftment and predictability of microbiome composition after fecal microbiota transplantation across different diseases",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    }
+  ],
+  "passed_questions": []
+}

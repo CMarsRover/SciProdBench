@@ -146,7 +146,7 @@ class Planner:
             questions_for_this = strategy_quotas.get(strategy, max(
                 1, target_questions // len(selected_strategies)
             ))
-            questions_for_this = min(2, max(1, questions_for_this))
+            questions_for_this = min(5, max(1, questions_for_this))
             plan.steps.append(PlanStep(
                 step_id=step_id,
                 action="generate",

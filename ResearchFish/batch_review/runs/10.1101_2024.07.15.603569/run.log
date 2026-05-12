@@ -1,0 +1,2015 @@
+# batch run for 10.1101_2024.07.15.603569
+# started: 2026-05-12T11:25:35
+# cwd:     D:\science\github\Deep-Research-Analysis-Agent\ResearchFish
+# cmd:     D:\science\github\Deep-Research-Analysis-Agent\EulerFlow\.venv\Scripts\python.exe -m QaAgent.e2e_test --input-dir D:\science\github\Deep-Research-Analysis-Agent\output_clean\10.1101_2024.07.15.603569
+# ======================================================================
+
+
+================================================================================
+  Multi-Agent LLM Config
+================================================================================
+  Orchestrator : claude-sonnet-4-6                        @ http://34.13.73.248:3888/v1
+  Generator    : gpt-5.4                                  @ http://34.13.73.248:3888/v1
+  Rewriter     : gemini-3-flash-preview-thinking          @ http://34.13.73.248:3888/v1
+
+================================================================================
+  STEP 1: GraphReader — 加载知识图谱
+================================================================================
+
+  [TOOL] GraphReader.load_from_hierarchy
+         hierarchy_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\10.1101_2024.07.15.6...
+         paper_graph_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\10.1101_2024.07.15.6...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_hierarchy
+         => nodes=17, edges=20, citation_edges=28, cited_papers=64, dims={'boundary', 'mechanism', 'formulation', 'evidence', 'experiment', 'claim', 'contrast', 'open', 'assumption'}
+
+  [TOOL] GraphReader.load_from_paper_graph
+         path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\10.1101_2024.07.15.6...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_paper_graph
+         => nodes=17, edges=19, cited_papers=64
+
+  使用 hierarchy 图: 10.1101_2024.07.15.603569
+  节点明细:
+    assumption     : 1
+    boundary       : 2
+    claim          : 2
+    contrast       : 3
+    evidence       : 2
+    experiment     : 2
+    formulation    : 3
+    mechanism      : 1
+    open           : 1
+  边类型明细:
+    constrains     : 2
+    contradicts    : 2
+    derives        : 3
+    entails        : 2
+    explains       : 1
+    guides         : 2
+    limits         : 2
+    produces       : 2
+    refines        : 1
+    supports       : 3
+  引用对齐边: 28
+    CITED_CONTRASTING        : 1
+    CITED_SUPPORTING         : 27
+  被引文献: 64
+    ref_1: Candida Albicans Colonization of the Gastrointestinal Tract:...
+    ref_2: The Practice of Fecal Microbiota Transplantation in Inflamma...
+    ref_3: Metabolic Ecology of Microbiomes: Nutrient Competition, Host...
+    ref_4: Nowthis/Sankeymatic...
+    ref_5: Dysbiosis of the Gut Microbiota in Disease...
+
+================================================================================
+  STEP 1.5: SkillRegistry — 加载并检测领域技能
+================================================================================
+
+  [TOOL] SkillRegistry.load_directory
+         skill_dir: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\skills
+         => 加载 1 个 skill 文件
+
+  已注册 Skills:
+    [skill-chem] 用于化学科学认知图谱的批判性问题生成。当 agent 需要基于化学知识节点 （概念、机理、实验现象、教材结论）生成具有批判性和可查阅性的高质量问题时，使用此 s
+      关键词 (77): 化学, 反应, 聚合, 催化, 分子, 热力学, 动力学, 共聚...
+      触发维度: ['claim', 'mechanism', 'assumption']
+
+  [TOOL] SkillRegistry.match_skills
+         node_count: 17
+         dims: ['assumption', 'boundary', 'claim', 'contrast', 'evidence', 'experiment', 'formu...
+         => 匹配到 1 个 skill
+
+  Skill 匹配结果（渐进式披露层级）:
+    [skill-chem] → ACTIVATION (激活)
+      协议预览: * Step 1：识别知识类型
+    判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+    ### 可能的分类处理方式 / Dispatch Table
+
+    | 知识类型 | 典型特征 | 主要攻击角度 |
+    |------|---------|---------|
+    | 热力学判据类 | 涉及 ΔG、自发性、方向性 | 物理量定义模糊、与先修课基础矛盾 |
+   ...
+
+================================================================================
+  STEP 2: HookManager — 注册钩子
+================================================================================
+  已注册: MetricsHook + TraceHook (全部事件)
+  Skill trace 初始化: 1 条记录
+
+================================================================================
+  STEP 3: Memory — 初始化跨会话记忆
+================================================================================
+
+  [TOOL] Memory.__init__
+         dir: C:\Users\LENOVO\AppData\Local\Temp\qa_memory_wj0e8ad9
+         => 记忆存储已创建
+
+  [TOOL] Memory.save_paper_profile
+         paper_id: 10.1101_2024.07.15.603569
+         dims: {'formulation': 3, 'claim': 2, 'experiment': 2, 'contrast': 3, 'mechanism': 1, '...
+         cited_papers: 64
+         => 论文特征已保存（引用 64 篇文献）
+
+================================================================================
+  STEP 3.5: PhaseDistributionPlanner — 科研阶段分布规划
+================================================================================
+
+  [TOOL] PhaseDistributionPlanner.plan
+         target_questions: 16
+         => 论文类型=混合型研究, 主导阶段=实验设计期
+
+  论文类型倾向: 混合型研究
+  主导科研阶段: 实验设计期
+
+  阶段分布详情 (按权重降序):
+    实验设计期    │ █████████                                │ weight=0.231 quota=4
+             │ node_density=0.188  edge_density=0.350  prior=0.25
+             │ 偏好维度: ['evidence', 'experiment', 'mechanism']
+             │ 偏好策略: ['bfs', 'entropy_driven']
+             │ 问题特征: 操作细节型: '对照组怎么设' '用什么指标验证'
+    实验分析期    │ █████████                                │ weight=0.228 quota=4
+             │ node_density=0.200  edge_density=0.300  prior=0.25
+             │ 偏好维度: ['evidence', 'mechanism', 'open']
+             │ 偏好策略: ['entropy_driven', 'bfs']
+             │ 问题特征: 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+    文献调研期    │ ████████                                 │ weight=0.224 quota=3
+             │ node_density=0.365  edge_density=0.320  prior=0.20
+             │ 偏好维度: ['claim', 'contrast', 'formulation']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 概念理解型: '这个方法是什么' '和XX方法的区别'
+    论文写作期    │ ██████                                   │ weight=0.165 quota=3
+             │ node_density=0.341  edge_density=0.340  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'contrast', 'open']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+    课题设计期    │ ██████                                   │ weight=0.151 quota=2
+             │ node_density=0.224  edge_density=0.420  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'claim']
+             │ 偏好策略: ['dimension_cover', 'bfs']
+             │ 问题特征: 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+
+  Prompt 上下文预览:
+    论文类型倾向: 混合型研究
+    主导阶段: 实验设计期
+    
+    各阶段权重与问题配额:
+      - 实验设计期 (weight=0.23, quota=4): 操作细节型: '对照组怎么设' '用什么指标验证'
+      - 实验分析期 (weight=0.23, quota=4): 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+      - 文献调研期 (weight=0.22, quota=3): 概念理解型: '这个方法是什么' '和XX方法的区别'
+      - 论文写作期 (weight=0.17, quota=3): 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+      - 课题设计期 (weight=0.15, quota=2): 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+
+================================================================================
+  STEP 3.6: DimensionProfiler — 维度分布感知 (Tool)
+================================================================================
+
+  [TOOL] profile_paper_dimensions
+         paper_id: 10.1101_2024.07.15.603569
+         total_nodes: 17
+         => nodes=17, edges=20, connectivity=1.18
+
+  维度分布 (客观数据，供 LLM 自主推理论文类型):
+    formulation     │ ███████                                  │ 17.6% (3)
+    contrast        │ ███████                                  │ 17.6% (3)
+    claim           │ ████                                     │ 11.8% (2)
+    experiment      │ ████                                     │ 11.8% (2)
+    evidence        │ ████                                     │ 11.8% (2)
+    boundary        │ ████                                     │ 11.8% (2)
+    mechanism       │ ██                                       │ 5.9% (1)
+    assumption      │ ██                                       │ 5.9% (1)
+    open            │ ██                                       │ 5.9% (1)
+
+  连通性: 1.18 (edges/nodes)
+  平均置信度: 0.000
+
+  边类型分布:
+    derives             : 15.0% (3)
+    supports            : 15.0% (3)
+    guides              : 10.0% (2)
+    produces            : 10.0% (2)
+    entails             : 10.0% (2)
+    constrains          : 10.0% (2)
+    limits              : 10.0% (2)
+    contradicts         : 10.0% (2)
+    explains            : 5.0% (1)
+    refines             : 5.0% (1)
+
+  维度间连接模式 (Top 5):
+    formulation → claim: 3
+    formulation → experiment: 2
+    experiment → evidence: 2
+    evidence → claim: 2
+    assumption → claim: 2
+
+  注入 Prompt 的文本长度: 1135 字符
+  (模型将基于此数据 + 科研阶段表自主判断论文类型)
+
+================================================================================
+  STEP 4: Planner — 规划执行步骤（含阶段感知）
+================================================================================
+
+  [TOOL] Planner.create_plan
+         target: 16
+         strategies: auto
+         phase_aware: True
+         => 生成 20 个步骤
+
+  完整执行计划:
+    Step  0 [sample    ] 使用 citation_anchored 策略采样子图
+              params: {'strategy': 'citation_anchored', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'max_depth': 3, 'max_nodes': 6, 'citation_aware': True}
+    Step  1 [generate  ] 从子图生成 3 个问题（阶段偏好: 文献调研期, 论文写作期）
+              params: {'max_questions': 3, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step  2 [filter    ] 规则过滤不合格问题
+    Step  3 [evaluate  ] 六维 rubric 评估
+    Step  4 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step  5 [sample    ] 使用 bfs 策略采样子图
+              params: {'strategy': 'bfs', 'phase_hints': "[{'phase': 'experiment_design', 'label':", 'max_depth': 4, 'max_nodes': 6, 'citation_aware': True}
+    Step  6 [generate  ] 从子图生成 5 个问题（阶段偏好: 实验设计期, 实验分析期）
+              params: {'max_questions': 5, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'experiment_design', 'label':"}
+    Step  7 [filter    ] 规则过滤不合格问题
+    Step  8 [evaluate  ] 六维 rubric 评估
+    Step  9 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 10 [sample    ] 使用 entropy_driven 策略采样子图
+              params: {'strategy': 'entropy_driven', 'phase_hints': "[{'phase': 'experiment_design', 'label':", 'max_nodes': 6, 'citation_aware': False}
+    Step 11 [generate  ] 从子图生成 4 个问题（阶段偏好: 实验设计期, 实验分析期）
+              params: {'max_questions': 4, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'experiment_design', 'label':"}
+    Step 12 [filter    ] 规则过滤不合格问题
+    Step 13 [evaluate  ] 六维 rubric 评估
+    Step 14 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 15 [sample    ] 使用 dimension_cover 策略采样子图
+              params: {'strategy': 'dimension_cover', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'required_dims': "['mechanism', 'evidence', 'assumption', ", 'max_nodes': 6, 'citation_aware': True}
+    Step 16 [generate  ] 从子图生成 4 个问题（阶段偏好: 文献调研期, 论文写作期）
+              params: {'max_questions': 4, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step 17 [filter    ] 规则过滤不合格问题
+    Step 18 [evaluate  ] 六维 rubric 评估
+    Step 19 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+
+  图谱分析:
+    总节点: 17
+    总边:   20
+    引用对齐边: 28
+    维度:   ['boundary', 'mechanism', 'formulation', 'evidence', 'experiment', 'claim', 'contrast', 'open', 'assumption']
+    平均置信度: 0.0
+
+  阶段分布 (元信息):
+    论文类型: 混合型研究
+    主导阶段: 实验设计期
+    文献调研期   : weight=0.224, quota=3
+    课题设计期   : weight=0.151, quota=2
+    实验设计期   : weight=0.231, quota=4
+    实验分析期   : weight=0.228, quota=4
+    论文写作期   : weight=0.166, quota=3
+
+  Memory 洞察:
+    历史最优策略: None
+    脆弱维度: 暂无（首次运行）
+    跨论文迁移: 无（被引论文尚未被 QaAgent 处理）
+
+================================================================================
+  STEP 5: ContextManager — 初始化上下文
+================================================================================
+
+  [TOOL] ContextManager.add
+         role: system
+         => tokens=12
+
+================================================================================
+  STEP 6: RubricRegistry — 初始化评估体系
+================================================================================
+  核心层 Rubrics:
+    structure_alignment: 11 项
+      - struct_01: 子图节点均存在于原图
+      - struct_02: 子图边均存在于原图
+      - struct_03: 每条边的 relation_type 符合维度约束表
+      - struct_04: 子图无环（DAG 性质保持）
+      - struct_05: 不存在悬挂节点（度为0且非seed）
+      - struct_06: 问题不含未锚定指代（这里/本文/这篇工作/该研究体系/上述方法等）
+      - struct_07: 问题不预设未给定事实（辅助检查）
+      - struct_08: 问题应自足，不依赖“上文/上述”等外部上下文
+      - struct_09: 问题不应有“命题作文”式引导表达（如 direct evidence / cited study / supports the claim that）
+      - struct_10: 问题中的假设角色与一跳推导关系应明确（避免错误前提与跳步推断）
+      - struct_11: 问题不得泄漏图谱内部 ID（ref_N / claim_N / evidence_N 等读者无法理解的标识符）
+    citation_alignment: 5 项
+      - cite_01: 引用文献与所支撑 EU 节点语义相关
+      - cite_02: citation_context / anchor_text 指向具体概念而非泛化背景
+      - cite_03: 批量引用已适当处理（过滤或降低置信度）
+      - cite_04: citation_type 与对齐目标 dimension 一致
+      - cite_05: 引用对齐边 anchor_text 与节点语义匹配
+    evidence_alignment: 8 项
+      - evid_01: evidence 节点含有可验证的观测事实
+      - evid_02: supports 边有非空 evidence_text
+      - evid_03: evidence_text 可在 evidence 节点文本中找到对应
+      - evid_04: evidence 支撑的 claim 在语义上相关
+      - evid_05: 问题不预设未给定事实（前提泄漏检查）
+      - evid_06: 问题中的证据指代必须给出可定位锚点（证据锚定完整性）
+      - evid_07: 问题要求引用子图中的具体证据（LLM/规则语义判断）
+      - evid_08: 比较类问题须给出比较对象与比较维度（比较具体化）
+    mechanism_alignment: 6 项
+      - mech_01: mechanism 节点含因果链条标志词
+      - mech_02: mechanism 非 claim 的简单复述
+      - mech_03: explains 边提供了因果解释而非关联描述
+      - mech_04: mechanism 包含实体+活动+状态变化三要素
+      - mech_05: 问题追问了因果机制（LLM/规则语义判断）
+      - mech_06: 机制对比使用文本研究中的具体专业术语与可观测量
+    boundary_alignment: 3 项
+      - bound_01: boundary 节点含有局限/失效条件描述
+      - bound_02: boundary 通过 constrains/limits 边连接相关节点
+      - bound_03: 问题涉及研究局限或适用范围约束（LLM/规则语义判断）
+    counterfactual_robustness: 5 项
+      - cf_01: 移除 seed 节点后子图断裂（seed 是关键节点）
+      - cf_02: 移除最高置信度 evidence 后 claim 仍有支撑路径
+      - cf_03: 问题蕴含反事实思维（若 X 不成立会怎样）
+      - cf_04: 回答需多步推理（非单节点摘抄）
+      - cf_05: 问题引导考虑替代解释或竞争假说
+
+  动态层: 1 个注册
+  通过阈值: 0.8
+  权重: {'structure_alignment': 1.0, 'evidence_alignment': 1.2, 'mechanism_alignment': 1.0, 'boundary_alignment': 0.8, 'counterfactual_robustness': 1.0, 'citation_alignment': 0.9}
+
+================================================================================
+  STEP 7: PromptBuilder — 构建提示（含 Skill 注入）
+================================================================================
+  System prompt (含 skill): 7460 字符
+  System prompt (baseline): 5004 字符
+  Skill 注入增量: +2456 字符
+
+  Skill 注入段落预览:
+    ## 领域专家技能
+    以下技能已被激活。生成问题时**必须主动运用**对应的提问策略和协议：
+    
+    ### skill-chem
+    用于化学科学认知图谱的批判性问题生成。当 agent 需要基于化学知识节点 （概念、机理、实验现象、教材结论）生成具有批判性和可查阅性的高质量问题时，使用此 skill。触发场景包括：输入为化学 EpistemicUnit 节点、要求对化学结论提出质疑、需要生成可转化为文献检索的问题、或用户要求"提出高质量化学问题"。即使用户没有明确说"批判性思维"，只要涉及化学概念辨析或教材结论验证，也应触发此 skill。
+    
+    **当检测到子图中包含该领域节点时，请主动遵循以下协议生成问题：**
+    
+    * Step 1：识别知识类型
+        判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+        ### 可能的分类处理方式 / Dispatch Table
+    
+        | 知识类型 | 典型特征 | 主要攻击角度 |
+        |------|---------|---------|
+        | 热力学判据类 | 涉及 ΔG、自发性、方向性 | 物理量定义模糊、与先修课基础矛
+    ... (更多内容)
+
+  前 200 字符:
+    ## 角色
+    你是一个基于认知科学图谱的科学问题生成专家。
+    你手边有论文的认知图谱（Epistemic Graph），根据子图结构反向生成问题。
+    你这些问题是在经过思考后提出的深刻有意义的科学问题，与你交流的是水平大于等于你的peer
+    **语气规则：**
+    - 中英问题都需要有，如果想提问中文，可以采用类似/"为什么..."/"如果...会不会..."/"...到底是因为X还是Y？"
+    - 不要把论文结
+    ...
+
+================================================================================
+  STEP 8-12: Agent Loop — 迭代采样→生成→过滤→评估→anti-retrieval必要改写
+================================================================================
+  自动采样策略顺序: ['citation_anchored', 'bfs', 'entropy_driven', 'dimension_cover']
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — 策略: citation_anchored
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=citation_anchored)
+
+  [TOOL] SubgraphSampler.sample_citation_anchored
+         max_depth: 3
+         max_nodes: 6
+         => nodes=6, edges=8
+
+  子图节点:
+    claim_1              [claim       ] conf=0.00 | Environmentally mediated pairwise interactions correctly pre...
+    claim_2              [claim       ] conf=0.00 cites=['Case 1990', 'Hu et al. 2025', 'Ye et al. 2025'] | The effect of the community members towards the invader domi...
+    experiment_3         [experiment  ] conf=0.00 | Invasion experiments were conducted where stable communities...
+    evidence_1           [evidence    ] conf=0.00 | 21.4% of the combinations were found to be stable with a max...
+    assumption_1         [assumption  ] conf=0.00 | The computational model assumes a homogeneous environment an...
+    boundary_2           [boundary    ] conf=0.00 | The culture medium used for measuring interactions does not ...
+  子图边:
+    experiment_3         --[produces    ]--> evidence_1           conf=0.74
+    evidence_1           --[supports    ]--> claim_1              conf=0.66
+    evidence_1           --[supports    ]--> claim_2              conf=0.71
+    assumption_1         --[entails     ]--> claim_1              conf=0.72
+    assumption_1         --[entails     ]--> claim_2              conf=0.63
+    boundary_2           --[constrains  ]--> assumption_1         conf=0.91
+    boundary_2           --[limits      ]--> experiment_3         conf=0.84
+    claim_2              --[refines     ]--> claim_1              conf=0.83
+  子图引用对齐边: 16
+    claim_1              --[CITED_SUPPORTING    ]--> ref_6      conf=0.78 | Invasion Resistance Arises in Strongly I
+    boundary_2           --[CITED_SUPPORTING    ]--> ref_14     conf=0.72 | Classifying Interactions in a Synthetic 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_24     conf=0.75 | Collective Dynamical Regimes Predict Inv
+    claim_1              --[CITED_SUPPORTING    ]--> ref_26     conf=0.75 | Computational Biology 17 (1): e1008643. 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_32     conf=0.72 | Microbial Invasions: The Process, Patter
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_33     conf=0.75 | Spatial Organization of a Model 15-Membe
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_34     conf=0.75 | Spatial Organization of a Model 15-Membe
+    assumption_1         --[CITED_CONTRASTING   ]--> ref_37     conf=0.85 | Lotka-Volterra Pairwise Modeling Fails t
+    claim_1              --[CITED_SUPPORTING    ]--> ref_39     conf=0.82 | The Strength of Interspecies Interaction
+    boundary_2           --[CITED_SUPPORTING    ]--> ref_40     conf=0.70 | Mucus Barrier, Mucins and Gut Microbiota
+    claim_2              --[CITED_SUPPORTING    ]--> ref_56     conf=0.65 | Structure and Evolution of Streptomyces 
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_58     conf=0.75 | Fluid Flow Structures Gut Microbiota Bio
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_59     conf=0.70 | Topological and Spatial Heterogeneity of
+    experiment_3         --[CITED_SUPPORTING    ]--> ref_60     conf=0.82 | Development of Interspecific Competition
+    claim_1              --[CITED_SUPPORTING    ]--> ref_61     conf=0.85 | Biotic Resistance Predictably Shifts Mic
+    claim_2              --[CITED_SUPPORTING    ]--> ref_64     conf=0.80 | Inducible Cooperation in a Synthetic Gut
+  子图关联文献: 16
+  子图维度: {'boundary', 'evidence', 'experiment', 'claim', 'assumption'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 3
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 3 个问题
+    [q_e2eeb575] dims=['claim', 'contrast']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 我想知道，把“环境介导的两两作用”用于预测肠道 SynCom 的入侵时，为什么要把居民群落对入侵者的作用看成核心量，而不是优先比较入侵者对居民群落的反馈；这种取舍和“Invasion Resistance Arises in Strongl
+    [q_8db5ac8d] dims=['experiment', 'evidence', 'claim']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 为什么在把稳定群落浓缩后重悬到新鲜培养基、再加入少量入侵者的入侵实验中，观察到的稳定群落比例及其相互作用分布就足以支撑对入侵方向性的判断；会不会是换液和重悬这一步本身改变了环境记忆，从而放大了居民群落一侧的效应？
+    [q_e9a4a01c] dims=['assumption', 'boundary', 'claim']
+      template: llm_generated
+      research_phase: 论文写作期
+      text: 如果计算模型把肠道 SynCom 视为均一环境，而且测相互作用所用培养基又不能直接代表真实肠道环境，那么“居民群落主导入侵预测”这个判断会不会只在无空间结构、无宿主影响的条件下成立？
+
+  [PromptBuilder] System prompt 长度: 7918 字符
+  [PromptBuilder] Generation prompt 长度: 3492 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_e2eeb575
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_8db5ac8d
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_e9a4a01c
+         => PASS: OK
+
+  过滤结果: 3/3 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_e2eeb575: OK — 该问题要求比较两种框架为何以不同方向的作用量为核心并辨析其概念差异，必须进行因果与反事实层面的框架对照，而非仅靠堆砌文献结论即可回答。
+    [AntiRetrieval] q_8db5ac8d: OK — 该问题要求区分入侵方向性是否源于群落相互作用还是由换液重悬造成的环境记忆混杂，必须做因果识别、替代解释排除和反事实对照设计，单纯堆砌检索结果不足以高分回答。
+    [AntiRetrieval] q_e9a4a01c: OK — 该问题要求判断结论是否仅在特定理想化条件下成立，必须比较模型假设与真实环境差异并评估替代解释，不能靠简单堆砌文献检索结果直接得分。
+  Anti-retrieval 结果: kept=3, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_e2eeb575 ===
+    text: 我想知道，把“环境介导的两两作用”用于预测肠道 SynCom 的入侵时，为什么要把居民群落对入侵者的作用看成核心量，而不是优先比较入侵者对居民群落的反馈；这种取舍和“Invasion Resistan
+    overall: 0.7832 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5156
+            引用对齐评估: 3/5 通过 (cite_edges=16, papers=16)
+              [✗] cite_01: 1/16 引用-节点对语义相关
+              [✓] cite_02: 15/16 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 12/16 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/16 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 2/2 supports 边有 evidence_text
+              [✓] evid_03: 2/2 evidence_text 可溯源
+              [✗] evid_04: 0/2 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for a conceptual comparison: why community-to-invader effects are treated as the core quantity and how that choice differs from a framework emphasizing interaction strength. Although it references a source claim and another paper, it does not explicitly require the respondent to cite concrete experimental data, numerical results, or specific observations from the subgraph. A respondent could answer at a purely interpretive or mechanistic level without invoking the available experimental evidence.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.3500
+            边界对齐评估 (LLM): 1/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✗] bound_03: The question mainly asks for a conceptual/mechanistic comparison: why resident-to-invader effects are treated as the core predictive quantity instead of prioritizing invader-to-resident feedback, and how this differs from another paper's interaction-strength framework. It does not explicitly ask about limitations, boundary conditions, failure cases, scope of generalization, or when the conclusion would not hold. Although the source context contains boundaries and assumptions, the question itself does not foreground them.
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks why one quantity is treated as core rather than an alternative comparison, and asks how that choice differs from another framework. This requires considering how the conclusion or emphasis would change if the predictive focus were shifted from 'community members towards the invader' to 'invader effects on the community,' i.e., an altered mechanism/premise.
+              [✓] cf_04: Answering the question requires connecting multiple nodes and relations: the main predictive claim, the refinement that resident-to-invader effects dominate, the invasion experiment/evidence supporting those claims, and the assumptions/boundaries that distinguish this framework from another interaction-strength framework. This is clearly multi-step reasoning rather than simple retrieval.
+              [✓] cf_05: The question explicitly contrasts two explanatory frameworks and asks why one interpretive choice is preferred over another. It also implicitly invites consideration of whether the observed predictive dominance could instead be understood through the competing 'community interaction strength' framing. The provided assumptions and boundaries further support evaluating confounders or alternative explanations tied to environment simplification.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求比较两种框架为何以不同方向的作用量为核心并辨析其概念差异，必须进行因果与反事实层面的框架对照，而非仅靠堆砌文献结论即可回答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['measuring']
+      [✗] confounder: qspec_confounder_control anchors=['found']
+
+    === 问题 q_8db5ac8d ===
+    text: 为什么在把稳定群落浓缩后重悬到新鲜培养基、再加入少量入侵者的入侵实验中，观察到的稳定群落比例及其相互作用分布就足以支撑对入侵方向性的判断；会不会是换液和重悬这一步本身改变了环境记忆，从而放大了居民群落
+    overall: 0.8560 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8600
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✗] struct_10: 出现推导连接词但未交代假设作用或证据落点; premise=[], infer=['从而']
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5156
+            引用对齐评估: 3/5 通过 (cite_edges=16, papers=16)
+              [✗] cite_01: 1/16 引用-节点对语义相关
+              [✓] cite_02: 15/16 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 12/16 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/16 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.9000
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 2/2 supports 边有 evidence_text
+              [✓] evid_03: 2/2 evidence_text 可溯源
+              [✗] evid_04: 0/2 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question explicitly asks whether the observed stable community proportion and interaction distribution are sufficient to support a directional invasion judgment, and it further challenges whether the medium replacement/resuspension step could have altered environmental memory. Answering this requires citing specific experimental setup details and concrete observations from the subgraph, not merely restating the claims.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question explicitly challenges whether the experimental conclusion about invasion directionality is robust under a specific procedural condition: concentrating stable communities, resuspending them in fresh medium, and thereby potentially altering environmental memory. This is a limitation/scope question because it asks whether the medium change and resuspension step itself could bias the observed resident-community effect, i.e., a condition under which the conclusion may not hold.
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks whether the conclusion about invasion directionality would still hold if a key experimental condition were altered or invalidated—namely, whether the medium replacement and resuspension step changed environmental memory and thereby biased the observed resident-side effect. This is a clear counterfactual challenge to the evidential basis linking the invasion experiment to the conclusion.
+              [✓] cf_04: Answering the question requires connecting the experimental procedure (resuspension in fresh medium), the resulting evidence about stable community proportions and interaction distributions, and the downstream claim about invasion directionality. It also requires reasoning through the limiting boundary that the medium may not reflect the original environment and assessing whether this procedural change could distort the mechanism used to support the claim. That is multi-step reasoning across several nodes and edges, not simple lookup.
+              [✓] cf_05: The question explicitly proposes an alternative explanation/confounder: that the act of changing medium and resuspending the stable community may erase environmental memory and artificially amplify resident-community effects, rather than the observed interaction distribution itself being sufficient for inferring invasion directionality. This directly invites evaluation of a competing hypothesis and whether the reported conclusion could be an artifact of the protocol.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求区分入侵方向性是否源于群落相互作用还是由换液重悬造成的环境记忆混杂，必须做因果识别、替代解释排除和反事实对照设计，单纯堆砌检索结果不足以高分回答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['measuring']
+
+    === 问题 q_e9a4a01c ===
+    text: 如果计算模型把肠道 SynCom 视为均一环境，而且测相互作用所用培养基又不能直接代表真实肠道环境，那么“居民群落主导入侵预测”这个判断会不会只在无空间结构、无宿主影响的条件下成立？
+    overall: 0.8312 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5156
+            引用对齐评估: 3/5 通过 (cite_edges=16, papers=16)
+              [✗] cite_01: 1/16 引用-节点对语义相关
+              [✓] cite_02: 15/16 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 12/16 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/16 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 2/2 supports 边有 evidence_text
+              [✓] evid_03: 2/2 evidence_text 可溯源
+              [✗] evid_04: 0/2 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks whether the judgment about 'resident community-dominated invasion prediction' would only hold under conditions without spatial structure and host influence, given model and medium limitations. This is a scope/validity question about assumptions and boundaries, not a prompt that requires citing concrete experimental data, numerical results, or specific observations from the subgraph. A respondent could answer using only the stated assumption and boundary without referencing experimental evidence.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question explicitly asks whether the conclusion that 'resident community dominates invasion prediction' only holds under restricted conditions, namely a homogeneous environment without spatial structure or host influence, given model and medium limitations. This directly targets applicability conditions, scope of generalization, and potential failure of the conclusion outside those conditions.
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks whether the conclusion about '居民群落主导入侵预测' would only hold under altered conditions where there is no spatial structure and no host influence, given that the model assumes homogeneity and the measurement medium does not reflect the real gut environment. This directly tests how the conclusion changes if key assumptions/conditions are invalid outside the simplified setup.
+              [✓] cf_04: Answering the question requires linking multiple pieces: the target conclusion in claim_2, the homogeneous-environment assumption in assumption_1, and the external-validity limitation from boundary_2 about the culture medium not matching the gut environment. The reasoning must connect assumptions and experimental boundaries to whether the conclusion generalizes beyond the simplified conditions, which is more than single-node extraction.
+              [✓] cf_05: The question invites consideration of alternative explanations and confounders by suggesting that the observed conclusion may be an artifact of simplified laboratory conditions rather than a general property of gut communities. It specifically points to omitted spatial structure, host influences, and non-representative medium as competing explanations for the reported predictive dominance of resident community effects.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断结论是否仅在特定理想化条件下成立，必须比较模型假设与真实环境差异并评估替代解释，不能靠简单堆砌文献检索结果直接得分。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['measuring']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_e2eeb575] 保留当前题 (anti_action=keep_original, score=0.7832, FAIL)
+
+    [q_8db5ac8d] 保留当前题 (anti_action=keep_original, score=0.8560, FAIL)
+
+    [q_e9a4a01c] 保留当前题 (anti_action=keep_original, score=0.8312, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: citation_anchored
+         evaluated: 3
+         => 失败模式已保存 (最脆弱: boundary_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: citation_anchored
+         avg_score: 0.8235
+         count: 3
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 3
+         => 3 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — 策略: bfs
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=bfs)
+
+  [TOOL] SubgraphSampler.sample_bfs
+         seed: formulation_1
+         depth: 4
+         max_nodes: 6
+         citation_aware: True
+         => nodes=6, edges=5
+
+  子图节点:
+    formulation_1        [formulation ] conf=0.00 cites=['de Vos et al. 2017'] | Co-culture predictions were made using the generalized Lotka...
+    formulation_2        [formulation ] conf=0.00 | For the invasion assays, species persistence was determined ...
+    claim_1              [claim       ] conf=0.00 | Environmentally mediated pairwise interactions correctly pre...
+    formulation_3        [formulation ] conf=0.00 cites=['de Vos et al. 2017'] | We used a generalised Lotka-Volterra model to predict the eq...
+    mechanism_2          [mechanism   ] conf=0.00 | Beneficial relationships between Lactobacillus and Roseburia...
+    evidence_1           [evidence    ] conf=0.00 | 21.4% of the combinations were found to be stable with a max...
+  子图边:
+    formulation_1        --[derives     ]--> claim_1              conf=0.78
+    formulation_2        --[derives     ]--> claim_1              conf=0.70
+    formulation_3        --[derives     ]--> claim_1              conf=0.86
+    evidence_1           --[supports    ]--> claim_1              conf=0.66
+    mechanism_2          --[explains    ]--> claim_1              conf=0.60
+  子图引用对齐边: 8
+    formulation_1        --[CITED_SUPPORTING    ]--> ref_6      conf=0.82 | Invasion Resistance Arises in Strongly I
+    claim_1              --[CITED_SUPPORTING    ]--> ref_6      conf=0.78 | Invasion Resistance Arises in Strongly I
+    claim_1              --[CITED_SUPPORTING    ]--> ref_24     conf=0.75 | Collective Dynamical Regimes Predict Inv
+    claim_1              --[CITED_SUPPORTING    ]--> ref_26     conf=0.75 | Computational Biology 17 (1): e1008643. 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_32     conf=0.72 | Microbial Invasions: The Process, Patter
+    claim_1              --[CITED_SUPPORTING    ]--> ref_39     conf=0.82 | The Strength of Interspecies Interaction
+    formulation_1        --[CITED_SUPPORTING    ]--> ref_55     conf=0.82 | Deciphering Microbial Interactions in Sy
+    claim_1              --[CITED_SUPPORTING    ]--> ref_61     conf=0.85 | Biotic Resistance Predictably Shifts Mic
+  子图关联文献: 7
+  子图维度: {'formulation', 'mechanism', 'evidence', 'claim'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 5 个问题
+    [q_b793ad0a] dims=['formulation', 'claim', 'experiment']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，用含 logistic 增长项的广义 Lotka-Volterra 方程从补充 spent medium 推断双菌共培养平衡密度时，怎样设置单菌培养和新鲜培养基的对照，才能区分“环境介导作用”与直接细胞接触带来的偏差？ / I w
+    [q_ebec8781] dims=['formulation', 'claim', 'boundary']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 为什么入侵实验把 48 小时模拟结束时高于初始接种量定义为“持续存在”，这个阈值会不会把增长很慢但真实可定殖的肠道菌错判为入侵失败？ / Why is persistence in the invasion assay defined as
+    [q_28099cf5] dims=['mechanism', 'claim', 'evidence']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 如果 Lactobacillus 与 Roseburia intestinalis 的有利关系真是由乳酸和乙酸供能介导的，那么在共培养中逐步补加这两种代谢物时，哪些动力学指标最能验证这个机制，而不是把相关性当成因果性？ / If the b
+    [q_2d1795d2] dims=['contrast', 'formulation', 'claim']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 我想知道，在那个使用模型竞争群落解释入侵阻力的研究和这个肠道 SynCom 场景之间，环境介导的成对作用为什么应该足以外推到多菌群落，而不需要显式加入高阶相互作用？ / I want to know why environmentally 
+    [q_123569a6] dims=['evidence', 'claim', 'formulation']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 我想知道，在稳定群落分析里，21.4% 的组合被判定为稳定且最多包含 6 个物种，同时稳定群落的相互作用参数分布更少负向、更多正向；如果用原始模拟输出按群落物种数分层，正向作用参数的比例与稳定性之间的关系到底有多强？ / I want to
+
+  [PromptBuilder] System prompt 长度: 8046 字符
+  [PromptBuilder] Generation prompt 长度: 3203 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_b793ad0a
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_ebec8781
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_28099cf5
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_2d1795d2
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_123569a6
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_b793ad0a: OK — 该问题要求设计能区分环境介导效应与直接接触偏差的对照并进行替代解释排除，必须依赖因果识别与实验比较而非简单堆砌文献检索结果。
+    [AntiRetrieval] q_ebec8781: OK — 该问题要求评估阈值定义是否导致系统性误判，必须进行反事实与替代阈值/生长情景比较并判断证据充分性，单靠堆砌文献检索结果难以高分。
+    [AntiRetrieval] q_28099cf5: OK — 该问题要求设计能区分机制性因果作用与相关性的共培养动力学读出与对照，需进行因果识别和替代解释排除，不能靠简单堆砌文献检索结果得高分。
+    [AntiRetrieval] q_2d1795d2: OK — 问题要求比较两类研究并论证为何可由成对作用外推到多菌群落、是否需引入高阶相互作用，本质上需要因果识别、替代解释排除与证据充分性判断，无法靠堆砌检索结果直接高分作答。
+    [AntiRetrieval] q_123569a6: OK — 问题要求基于原始模拟输出按群落大小分层后定量评估“正向作用参数比例—稳定性”的关联强度，涉及分层对照与证据量化，不能靠简单堆砌文献检索结果完成。
+  Anti-retrieval 结果: kept=5, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_b793ad0a ===
+    text: 我想知道，用含 logistic 增长项的广义 Lotka-Volterra 方程从补充 spent medium 推断双菌共培养平衡密度时，怎样设置单菌培养和新鲜培养基的对照，才能区分“环境介导作用
+    overall: 0.8697 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5563
+            引用对齐评估: 3/5 通过 (cite_edges=8, papers=7)
+              [✗] cite_01: 1/8 引用-节点对语义相关
+              [✓] cite_02: 8/8 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 6/8 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/8 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for how to set experimental controls when using a generalized Lotka-Volterra model with logistic growth to separate environmentally mediated effects from direct cell contact bias. This is a methodological design question. It does not explicitly require citing concrete experimental evidence, numerical results, or specific observations from the source subgraph. Although the subgraph contains one quantitative evidence node, the question does not ask the respondent to use or report that evidence.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 0.8800
+            机制对齐评估 (LLM): 5/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 1/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✓] mech_05: The question explicitly asks how to design controls so that one causal pathway can be separated from another. It is not asking for a simple fact, but for a method to distinguish environmentally mediated effects from biases caused by direct cell contact when inferring co-culture equilibrium densities. This is a causal-mechanism framing.
+              [✓] mech_06: The question uses text-specific mechanistic terminology and named observables from the subgraph: 'generalized Lotka-Volterra model', 'logistic growth', 'pairwise co-culture equilibrium densities', and 'environmentally mediated' effects. It also explicitly contrasts a competing mechanism, 'direct cell contact', against environmentally mediated effects. These are specific mechanistic alternatives rather than vague placeholders.
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks how to design controls so that one can separate environmentally mediated effects from biases due to direct cell contact. This is counterfactual because it asks how the inference of co-culture equilibrium densities would change if a key condition underlying the spent-medium-based model—namely that interactions are environmentally mediated rather than contact-dependent—is absent or violated.
+              [✓] cf_04: Answering this question requires integrating multiple pieces: the modeling setup (generalized Lotka-Volterra with logistic growth), the use of supplemented spent medium to infer pairwise interactions, and the claim that environmentally mediated interactions predict coculture outcomes. It also requires reasoning about how different controls would isolate contact-dependent bias versus medium-mediated effects. This goes beyond extracting a single fact from one node.
+              [✓] cf_05: The question directly raises an alternative explanation/confounder: apparent interaction effects inferred from spent medium may actually be biased by direct cell contact. It asks how to set controls to distinguish the target explanation (environmentally mediated effects) from the competing explanation (contact-mediated effects), which squarely matches this criterion.
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求设计能区分环境介导效应与直接接触偏差的对照并进行替代解释排除，必须依赖因果识别与实验比较而非简单堆砌文献检索结果。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 子图节点中的机制锚点不足，无法安全要求 rewrite 补全竞争机制', 'question_specific/experiment: 子图节点中没有可定位的实验观测量、测量指标或拟合限制']
+      [✓] confounder: qspec_confounder_control anchors=['found']
+
+    === 问题 q_ebec8781 ===
+    text: 为什么入侵实验把 48 小时模拟结束时高于初始接种量定义为“持续存在”，这个阈值会不会把增长很慢但真实可定殖的肠道菌错判为入侵失败？ / Why is persistence in the invas
+    overall: 0.8697 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5563
+            引用对齐评估: 3/5 通过 (cite_edges=8, papers=7)
+              [✗] cite_01: 1/8 引用-节点对语义相关
+              [✓] cite_02: 8/8 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 6/8 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/8 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for justification of a modeling threshold and whether it could misclassify slow-growing microbes. It does not explicitly require the respondent to cite concrete experimental evidence, numerical results, or observations from the subgraph. Although it mentions specific setup details ('48-hour simulation' and 'above the initial inoculum'), the request is primarily conceptual and evaluative rather than demanding source-based data citation.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 0.8800
+            机制对齐评估 (LLM): 5/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 1/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✓] mech_05: The question explicitly asks for a causal rationale ('Why is persistence... defined...') and a possible consequence of that choice ('could this threshold misclassify...'). This is asking about the reasoning/process by which a modeling threshold leads to classification of invasion success or failure, not merely a factual detail.
+              [✓] mech_06: The question uses text-specific mechanistic and observational terms from the source context: 'invasion assay', 'persistence', '48-hour simulation', 'initial inoculum', and 'invasion failures'. These are concrete model observables and named objects from the subgraph rather than vague placeholders. It also frames a mechanistic alternative in specific terms: the threshold may misclassify 'slow-growing' but 'genuinely establishing' gut microbes.
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks how the conclusion about persistence/invasion success might change if a key condition were altered: the 48-hour endpoint and the threshold of being above the initial inoculum. It directly probes whether this operational definition could invalidate or change the classification of some microbes.
+              [✓] cf_04: Answering requires more than retrieving the threshold definition. It requires linking the assay definition of persistence to the broader claim about predicting invasion success, and reasoning about how slow growth dynamics under the generalized Lotka-Volterra/logistic simulation could lead to different classifications at 48 hours versus longer times or different thresholds.
+              [✓] cf_05: The question explicitly raises an alternative explanation for apparent invasion failure: not true failure to establish, but misclassification caused by a stringent or time-limited threshold that misses slow-growing yet genuinely colonizing taxa. This is a competing hypothesis/confounder relative to the assay's conclusion.
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求评估阈值定义是否导致系统性误判，必须进行反事实与替代阈值/生长情景比较并判断证据充分性，单靠堆砌文献检索结果难以高分。
+    --- 问题专属 Rubric (insufficient_context) ---
+      insufficient_context: ['question_specific/experiment: 子图节点中没有可定位的实验观测量、测量指标或拟合限制']
+
+    === 问题 q_28099cf5 ===
+    text: 如果 Lactobacillus 与 Roseburia intestinalis 的有利关系真是由乳酸和乙酸供能介导的，那么在共培养中逐步补加这两种代谢物时，哪些动力学指标最能验证这个机制，而不是把
+    overall: 0.8411 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✗] struct_06: 未锚定指代: ['that mechanism']
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5563
+            引用对齐评估: 3/5 通过 (cite_edges=8, papers=7)
+              [✗] cite_01: 1/8 引用-节点对语义相关
+              [✓] cite_02: 8/8 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 6/8 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/8 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks which kinetic readouts would best test a hypothesized mechanism in co-culture. This is a design/mechanistic question about what measurements should be taken, not a question that requires citing concrete evidence, observed data, or numerical results from the provided subgraph. Although the subgraph contains one numerical evidence statement, the question does not ask the respondent to use or reference it.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 0.8800
+            机制对齐评估 (LLM): 5/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 1/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✓] mech_05: The question explicitly asks how to test a proposed causal mechanism: whether the beneficial relationship is mediated by lactate and acetate as energy sources, and which kinetic readouts would validate that mechanism rather than confuse correlation with causation. This is a process/causality-focused question, not a surface factual query.
+              [✓] mech_06: The question uses text-specific mechanistic terminology and named entities from the subgraph: Lactobacillus, Roseburia intestinalis, lactate, acetate, beneficial relationship, and co-culture. It also explicitly frames a mechanistic alternative in professional terms by contrasting true mediation by metabolites as energy sources against mere correlation, and asks for observable kinetic readouts to distinguish them.
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question is explicitly counterfactual because it asks how to test whether the claimed beneficial relationship would still hold as a mechanism if the presumed mediators were manipulated. By asking about 'gradually supplementing' lactate and acetate and identifying kinetic readouts that would validate mechanism rather than mere association, it requires considering how the conclusion changes when the key mechanistic premise is altered and experimentally probed.
+              [✓] cf_04: Answering the question requires more than retrieving a single fact. It involves connecting the mechanistic hypothesis about lactate/acetate mediation to the broader claim about co-culture growth prediction, and then reasoning about which time-resolved kinetic measurements in co-culture would distinguish causal energy cross-feeding from simpler association. This integrates at least the mechanism node with the coculture-prediction claim and its modeling context.
+              [✓] cf_05: The question explicitly asks how to avoid mistaking correlation for causation, which directly invites consideration of alternative explanations and confounders. It seeks readouts that can rule out non-target explanations for the beneficial relationship, rather than simply observing co-occurrence or association.
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求设计能区分机制性因果作用与相关性的共培养动力学读出与对照，需进行因果识别和替代解释排除，不能靠简单堆砌文献检索结果得高分。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 子图节点中的机制锚点不足，无法安全要求 rewrite 补全竞争机制', 'question_specific/experiment: 子图节点中没有可定位的实验观测量、测量指标或拟合限制']
+      [✗] confounder: qspec_confounder_control anchors=['found']
+
+    === 问题 q_2d1795d2 ===
+    text: 我想知道，在那个使用模型竞争群落解释入侵阻力的研究和这个肠道 SynCom 场景之间，环境介导的成对作用为什么应该足以外推到多菌群落，而不需要显式加入高阶相互作用？ / I want to know 
+    overall: 0.8411 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✗] struct_06: 未锚定指代: ['the study']
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5563
+            引用对齐评估: 3/5 通过 (cite_edges=8, papers=7)
+              [✗] cite_01: 1/8 引用-节点对语义相关
+              [✓] cite_02: 8/8 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 6/8 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/8 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for a conceptual explanation of why environmentally mediated pairwise interactions should suffice, contrasted with the need for explicit higher-order interactions. It does not explicitly require citing concrete experiments, numerical results, observations, or data from the subgraph. Although the subgraph contains evidence and model-derived claims, the wording of the question focuses on explanatory reasoning ('why ... should be sufficient') rather than demanding specific empirical support.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 0.8800
+            机制对齐评估 (LLM): 5/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 1/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✓] mech_05: The question explicitly asks for a causal explanation using 'why' and contrasts causal sufficiency of one interaction structure versus another. It asks why environmentally mediated pairwise interactions are sufficient to extrapolate to multispecies gut SynCom behavior instead of requiring explicit higher-order interactions, which is a mechanism-focused question rather than a surface factual query.
+              [✓] mech_06: The question uses text-specific mechanistic terminology and named entities from the source context: 'environmentally mediated pairwise interactions,' 'multispecies gut SynCom behavior,' and 'invasion resistance.' It also sets up an explicit mechanistic contrast with 'explicit higher-order interactions.' These are professional, source-grounded terms rather than vague placeholders.
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question is explicitly counterfactual because it asks why pairwise interactions should be sufficient 'rather than requiring explicit higher-order interactions.' This directly frames the issue as how the conclusion would change if the premise that environmentally mediated pairwise effects are adequate were altered or invalid, especially when contrasted with another study on invasion resistance.
+              [✓] cf_04: Answering this requires synthesizing multiple parts of the subgraph: the main claim about predictive sufficiency, the modeling formulations using generalized Lotka-Volterra and logistic growth, the simulation-based invasion criterion, the mechanistic explanation involving metabolites, and supporting evidence on stable communities. This is not answerable by extracting a single fact; it requires reasoning across claim, mechanism, evidence, and formulations, and relating them to the user's contrast with a separate invasion-resistance study.
+              [✓] cf_05: The question explicitly invites consideration of a competing hypothesis: that explicit higher-order interactions might be needed instead of pairwise environmentally mediated interactions. By referencing another study on invasion resistance and asking why pairwise effects are sufficient here, it encourages weighing alternative explanations and potential confounders in interpreting multispecies behavior.
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=问题要求比较两类研究并论证为何可由成对作用外推到多菌群落、是否需引入高阶相互作用，本质上需要因果识别、替代解释排除与证据充分性判断，无法靠堆砌检索结果直接高分作答。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 子图节点中的机制锚点不足，无法安全要求 rewrite 补全竞争机制', 'question_specific/experiment: 子图节点中没有可定位的实验观测量、测量指标或拟合限制']
+      [✗] confounder: qspec_confounder_control anchors=['found']
+
+    === 问题 q_123569a6 ===
+    text: 我想知道，在稳定群落分析里，21.4% 的组合被判定为稳定且最多包含 6 个物种，同时稳定群落的相互作用参数分布更少负向、更多正向；如果用原始模拟输出按群落物种数分层，正向作用参数的比例与稳定性之间的
+    overall: 0.8051 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✗] struct_06: 未锚定指代: ['here']
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5563
+            引用对齐评估: 3/5 通过 (cite_edges=8, papers=7)
+              [✗] cite_01: 1/8 引用-节点对语义相关
+              [✓] cite_02: 8/8 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 6/8 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/8 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.9000
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question explicitly asks about the strength of an association using the original simulation outputs after stratifying by community size. It grounds the request in concrete numerical and observational evidence from the source subgraph, including the reported 21.4% stable combinations, the maximum of 6 species, and the observed shift toward less negative and more positive interaction parameters in stable communities. Answering it would require citing or analyzing quantitative simulation data rather than giving only a qualitative conclusion.
+              [✓] evid_08: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.6600
+            机制对齐评估 (LLM): 4/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 1/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✗] mech_05: The question asks for the strength of an association between the fraction of positive interaction parameters and stability after stratifying by community size. This is a quantitative association/correlation request, not a how/why/process/pathway/causal-steps question.
+              [✓] mech_06: Although the question is not mechanistic, it uses text-specific scientific terminology and observables drawn directly from the source context, including stability analysis, community size/species number, and positive versus negative interaction parameters. These are specific named quantities from the subgraph rather than vague placeholders.
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [FAIL ✗] counterfactual_robustness: 0.5867
+            反事实评估 (LLM): 2/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✗] cf_03: The question asks for the strength of association between the fraction of positive interaction parameters and stability after stratifying by community size. It does not ask how the conclusion would change if a premise, evidence item, mechanism, or condition were altered or removed. Stratification is an analytic refinement, not a counterfactual alteration of a key premise.
+              [✓] cf_04: Answering the question requires more than extracting a single fact. It combines the evidence about stability prevalence and interaction-parameter distribution with an additional analytic operation: stratifying the original simulation outputs by community size and then evaluating the association between positivity fraction and stability within strata. This is multi-step reasoning rather than simple lookup.
+              [✓] cf_05: The question explicitly introduces stratification by community size, which functions as an attempt to address a potential confounder or alternative explanation: that the observed relationship between positive interaction parameters and stability might simply reflect differences in community size. By asking for the association after stratification, it encourages ruling out a non-target explanation.
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=问题要求基于原始模拟输出按群落大小分层后定量评估“正向作用参数比例—稳定性”的关联强度，涉及分层对照与证据量化，不能靠简单堆砌文献检索结果完成。
+    --- 问题专属 Rubric (insufficient_context) ---
+      insufficient_context: ['question_specific/experiment: 子图节点中没有可定位的实验观测量、测量指标或拟合限制']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_b793ad0a] 保留当前题 (anti_action=keep_original, score=0.8697, FAIL)
+
+    [q_ebec8781] 保留当前题 (anti_action=keep_original, score=0.8697, FAIL)
+
+    [q_28099cf5] 保留当前题 (anti_action=keep_original, score=0.8411, FAIL)
+
+    [q_2d1795d2] 保留当前题 (anti_action=keep_original, score=0.8411, FAIL)
+
+    [q_123569a6] 保留当前题 (anti_action=keep_original, score=0.8051, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: bfs
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: evidence_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: bfs
+         avg_score: 0.8454
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — 策略: entropy_driven
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=entropy_driven)
+
+  [TOOL] SubgraphSampler.sample_entropy_driven
+         max_nodes: 6
+         citation_aware: False
+         => nodes=4, edges=3
+
+  子图节点:
+    formulation_1        [formulation ] conf=0.00 cites=['de Vos et al. 2017'] | Co-culture predictions were made using the generalized Lotka...
+    formulation_2        [formulation ] conf=0.00 | For the invasion assays, species persistence was determined ...
+    claim_1              [claim       ] conf=0.00 | Environmentally mediated pairwise interactions correctly pre...
+    experiment_3         [experiment  ] conf=0.00 | Invasion experiments were conducted where stable communities...
+  子图边:
+    formulation_1        --[derives     ]--> claim_1              conf=0.78
+    formulation_2        --[derives     ]--> claim_1              conf=0.70
+    formulation_2        --[guides      ]--> experiment_3         conf=0.82
+  子图引用对齐边: 9
+    formulation_1        --[CITED_SUPPORTING    ]--> ref_6      conf=0.82 | Invasion Resistance Arises in Strongly I
+    claim_1              --[CITED_SUPPORTING    ]--> ref_6      conf=0.78 | Invasion Resistance Arises in Strongly I
+    claim_1              --[CITED_SUPPORTING    ]--> ref_24     conf=0.75 | Collective Dynamical Regimes Predict Inv
+    claim_1              --[CITED_SUPPORTING    ]--> ref_26     conf=0.75 | Computational Biology 17 (1): e1008643. 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_32     conf=0.72 | Microbial Invasions: The Process, Patter
+    claim_1              --[CITED_SUPPORTING    ]--> ref_39     conf=0.82 | The Strength of Interspecies Interaction
+    formulation_1        --[CITED_SUPPORTING    ]--> ref_55     conf=0.82 | Deciphering Microbial Interactions in Sy
+    experiment_3         --[CITED_SUPPORTING    ]--> ref_60     conf=0.82 | Development of Interspecific Competition
+    claim_1              --[CITED_SUPPORTING    ]--> ref_61     conf=0.85 | Biotic Resistance Predictably Shifts Mic
+  子图关联文献: 8
+  子图维度: {'experiment', 'formulation', 'claim'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 4
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 4 个问题
+    [q_d04a2817] dims=['formulation', 'experiment', 'claim']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，用广义 Lotka-Volterra 方程再叠加 logistic 增长来预测肠道菌群 SynCom 的双菌共培养时，怎样设置单菌生长对照，才能分开识别环境介导互作和资源上限各自的贡献？ / I wonder how single
+    [q_dc6f3123] dims=['formulation', 'experiment']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 为什么入侵实验里把物种是否持续存在定义为 48 小时模拟后不低于初始接种量，这个阈值不会把短暂适应期误判成入侵失败？ / Why does defining persistence in the invasion assay as rema
+    [q_50f60fe9] dims=['experiment', 'formulation', 'claim']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 如果把稳定群落先浓缩再重悬到新鲜培养基，然后只加入少量入侵者，我想知道这个换液步骤会不会先改变环境状态，从而让基于环境介导成对互作的入侵预测变得偏乐观或偏保守？ / If a stable community is first concen
+    [q_3cb4290b] dims=['formulation', 'claim', 'experiment']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，在肠道菌群 SynCom 的入侵模拟里，把‘持续存在’阈值从初始接种量改成初始接种量的 0.1 倍、1 倍和 10 倍时，入侵成败判定对阈值有多敏感？ / I wonder how sensitive invasion outco
+
+  [PromptBuilder] System prompt 长度: 8185 字符
+  [PromptBuilder] Generation prompt 长度: 2386 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_d04a2817
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_dc6f3123
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_50f60fe9
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_3cb4290b
+         => PASS: OK
+
+  过滤结果: 4/4 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_d04a2817: OK — 该问题要求设计能区分环境介导互作与容量上限效应的单菌对照，本质上涉及因果识别、反事实比较与替代解释排除，不能靠堆砌文献检索结果直接回答。
+    [AntiRetrieval] q_dc6f3123: OK — 该问题要求论证一个特定阈值为何能区分短暂适应期与真正失败，涉及判据合理性、替代解释排除和反事实比较，不能靠简单堆砌检索结果直接得分。
+    [AntiRetrieval] q_50f60fe9: OK — 该问题要求判断换液这一干预是否通过改变环境状态而系统性偏移入侵预测，必须进行因果识别、反事实比较与替代解释排除，单纯堆砌检索结果无法直接得出结论。
+    [AntiRetrieval] q_3cb4290b: OK — 该问题要求在同一模拟框架下对不同持续存在阈值进行反事实敏感性比较并重新判定入侵成败，不能靠堆砌文献检索结果直接回答。
+  Anti-retrieval 结果: kept=4, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_d04a2817 ===
+    text: 我想知道，用广义 Lotka-Volterra 方程再叠加 logistic 增长来预测肠道菌群 SynCom 的双菌共培养时，怎样设置单菌生长对照，才能分开识别环境介导互作和资源上限各自的贡献？ /
+    overall: 0.9700 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5333
+            引用对齐评估: 3/5 通过 (cite_edges=9, papers=8)
+              [✗] cite_01: 1/9 引用-节点对语义相关
+              [✓] cite_02: 9/9 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 6/9 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/9 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks how conclusions about coculture prediction should be structured so that two possible sources of observed effects can be separated: environmentally mediated interactions versus carrying-capacity effects from logistic growth. This is counterfactual in the rubric sense because it asks how inference would change if one mechanism were absent or controlled away relative to the other.
+              [✓] cf_04: Answering the question requires integrating at least two parts of the subgraph: the modeling formulation that combines generalized Lotka-Volterra with logistic growth, and the claim that environmentally mediated pairwise interactions predict coculture outcomes. The question is not answerable by extracting a single fact; it requires reasoning about how control design would distinguish the interaction term from the logistic carrying-capacity term within that modeling framework.
+              [✓] cf_05: The question directly seeks to distinguish a target explanation (environmentally mediated interactions) from a competing explanation/confounder (resource limitation or carrying-capacity effects). This is exactly the kind of alternative-explanations framing the criterion targets, since it asks how to set controls to rule out non-target explanations.
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求设计能区分环境介导互作与容量上限效应的单菌对照，本质上涉及因果识别、反事实比较与替代解释排除，不能靠堆砌文献检索结果直接回答。
+    --- 问题专属 Rubric (insufficient_context) ---
+      insufficient_context: ['question_specific/experiment: 子图节点中没有可定位的实验观测量、测量指标或拟合限制', 'question_specific/confounder: 问题需要混淆变量/对照专属 rubric，但子图节点中没有替代解释、混淆变量、assumption/boundary/contrast 线索']
+
+    === 问题 q_dc6f3123 ===
+    text: 为什么入侵实验里把物种是否持续存在定义为 48 小时模拟后不低于初始接种量，这个阈值不会把短暂适应期误判成入侵失败？ / Why does defining persistence in the in
+    overall: 0.9700 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5333
+            引用对齐评估: 3/5 通过 (cite_edges=9, papers=8)
+              [✗] cite_01: 1/9 引用-节点对语义相关
+              [✓] cite_02: 9/9 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 6/9 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/9 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question is explicitly counterfactual because it asks why a specific definition and threshold ('remaining above the initial inoculum after a 48-hour simulation') would avoid a different conclusion, namely misclassifying a transient adaptation phase as invasion failure. This directly probes how the conclusion would change if that condition/threshold were not appropriate or were altered.
+              [✓] cf_04: Answering requires more than extracting a single fact. One must connect the persistence rule in the invasion assay to the experimental setup involving a small invader introduced into a stable community, and reason about how a 48-hour simulation threshold distinguishes persistence from short-term dynamics such as transient adaptation. This uses multiple nodes/edges rather than one isolated statement.
+              [✓] cf_05: The question explicitly raises an alternative explanation/confounder: that an observed drop below threshold could reflect only a transient adaptation phase rather than true invasion failure. It asks why the assay definition avoids that misclassification, which directly invites consideration and ruling out of a non-target explanation.
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求论证一个特定阈值为何能区分短暂适应期与真正失败，涉及判据合理性、替代解释排除和反事实比较，不能靠简单堆砌检索结果直接得分。
+    --- 问题专属 Rubric (insufficient_context) ---
+      insufficient_context: ['question_specific/experiment: 子图节点中没有可定位的实验观测量、测量指标或拟合限制']
+
+    === 问题 q_50f60fe9 ===
+    text: 如果把稳定群落先浓缩再重悬到新鲜培养基，然后只加入少量入侵者，我想知道这个换液步骤会不会先改变环境状态，从而让基于环境介导成对互作的入侵预测变得偏乐观或偏保守？ / If a stable commu
+    overall: 0.9140 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8600
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✗] struct_10: 出现推导连接词但未交代假设作用或证据落点; premise=[], infer=['从而']
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5333
+            引用对齐评估: 3/5 通过 (cite_edges=9, papers=8)
+              [✗] cite_01: 1/9 引用-节点对语义相关
+              [✓] cite_02: 9/9 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 6/9 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/9 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks how the conclusion about invasion prediction would change if a key experimental condition were altered: the community is concentrated and resuspended in fresh medium before invasion, potentially resetting the environment. This is a counterfactual challenge to the premise underlying the claim that environmentally mediated pairwise interactions predict invasion success.
+              [✓] cf_04: Answering this requires connecting the experimental procedure (medium reset in invasion assays) to the mechanism in the claim (environmentally mediated pairwise interactions) and then reasoning about how that altered environmental state could bias predicted invasion outcomes. This goes beyond extracting a single fact and requires multi-step reasoning across the experiment and claim/formulation context.
+              [✓] cf_05: The question explicitly raises a competing explanation/confounder: successful or unsuccessful invasion predictions might reflect the medium-reset manipulation rather than the intended environmentally mediated pairwise interactions. It asks whether the procedure makes predictions systematically too optimistic or too conservative, which directly invites evaluation of an alternative explanation for the observed predictive performance.
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断换液这一干预是否通过改变环境状态而系统性偏移入侵预测，必须进行因果识别、反事实比较与替代解释排除，单纯堆砌检索结果无法直接得出结论。
+    --- 问题专属 Rubric (insufficient_context) ---
+      insufficient_context: ['question_specific/experiment: 子图节点中没有可定位的实验观测量、测量指标或拟合限制']
+
+    === 问题 q_3cb4290b ===
+    text: 我想知道，在肠道菌群 SynCom 的入侵模拟里，把‘持续存在’阈值从初始接种量改成初始接种量的 0.1 倍、1 倍和 10 倍时，入侵成败判定对阈值有多敏感？ / I wonder how sens
+    overall: 0.8767 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5333
+            引用对齐评估: 3/5 通过 (cite_edges=9, papers=8)
+              [✗] cite_01: 1/9 引用-节点对语义相关
+              [✓] cite_02: 9/9 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 6/9 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/9 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [FAIL ✗] counterfactual_robustness: 0.6917
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks how invasion outcome judgments would change if a key condition in the simulation were altered: the persistence threshold. This is a direct counterfactual modification of the premise used to determine persistence and invasion success.
+              [✓] cf_04: Answering the question requires more than reading a single fact. One must connect the simulation rule for persistence threshold to how invasion success is judged in the invasion assay setting, and then reason about how changing that threshold would affect outcome classification. This uses multiple nodes and their links to the claim/experiment context.
+              [✗] cf_05: The question focuses on sensitivity to one altered threshold parameter, not on comparing competing explanations or ruling out confounders. It does not ask whether some other mechanism, assumption, or non-target explanation could account for changes in invasion outcomes.
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求在同一模拟框架下对不同持续存在阈值进行反事实敏感性比较并重新判定入侵成败，不能靠堆砌文献检索结果直接回答。
+    --- 问题专属 Rubric (insufficient_context) ---
+      insufficient_context: ['question_specific/experiment: 子图节点中没有可定位的实验观测量、测量指标或拟合限制']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_d04a2817] 保留当前题 (anti_action=keep_original, score=0.9700, PASS)
+
+    [q_dc6f3123] 保留当前题 (anti_action=keep_original, score=0.9700, PASS)
+
+    [q_50f60fe9] 保留当前题 (anti_action=keep_original, score=0.9140, PASS)
+
+    [q_3cb4290b] 保留当前题 (anti_action=keep_original, score=0.8767, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: entropy_driven
+         evaluated: 4
+         => 失败模式已保存 (最脆弱: counterfactual_robustness)
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: entropy_driven
+         avg_score: 0.9327
+         count: 4
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 4
+         => 4 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — 策略: dimension_cover
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=dimension_cover)
+
+  [TOOL] SubgraphSampler.sample_dimension_cover
+         required: ['claim', 'evidence', 'assumption', 'mechanism']
+         max_nodes: 6
+         citation_aware: True
+         => nodes=6, edges=6
+
+  子图节点:
+    claim_1              [claim       ] conf=0.00 | Environmentally mediated pairwise interactions correctly pre...
+    experiment_1         [experiment  ] conf=0.00 | A spot on lawn assay was performed to test for killing effec...
+    mechanism_2          [mechanism   ] conf=0.00 | Beneficial relationships between Lactobacillus and Roseburia...
+    evidence_2           [evidence    ] conf=0.00 | No killing of Roseburia intestinalis was observed in a spot-...
+    assumption_1         [assumption  ] conf=0.00 | The computational model assumes a homogeneous environment an...
+    boundary_2           [boundary    ] conf=0.00 | The culture medium used for measuring interactions does not ...
+  子图边:
+    experiment_1         --[produces    ]--> evidence_2           conf=0.98
+    evidence_2           --[supports    ]--> mechanism_2          conf=0.76
+    mechanism_2          --[explains    ]--> claim_1              conf=0.60
+    assumption_1         --[entails     ]--> claim_1              conf=0.72
+    boundary_2           --[constrains  ]--> assumption_1         conf=0.91
+    boundary_2           --[limits      ]--> experiment_1         conf=0.77
+  子图引用对齐边: 13
+    claim_1              --[CITED_SUPPORTING    ]--> ref_6      conf=0.78 | Invasion Resistance Arises in Strongly I
+    boundary_2           --[CITED_SUPPORTING    ]--> ref_14     conf=0.72 | Classifying Interactions in a Synthetic 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_24     conf=0.75 | Collective Dynamical Regimes Predict Inv
+    claim_1              --[CITED_SUPPORTING    ]--> ref_26     conf=0.75 | Computational Biology 17 (1): e1008643. 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_32     conf=0.72 | Microbial Invasions: The Process, Patter
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_33     conf=0.75 | Spatial Organization of a Model 15-Membe
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_34     conf=0.75 | Spatial Organization of a Model 15-Membe
+    assumption_1         --[CITED_CONTRASTING   ]--> ref_37     conf=0.85 | Lotka-Volterra Pairwise Modeling Fails t
+    claim_1              --[CITED_SUPPORTING    ]--> ref_39     conf=0.82 | The Strength of Interspecies Interaction
+    boundary_2           --[CITED_SUPPORTING    ]--> ref_40     conf=0.70 | Mucus Barrier, Mucins and Gut Microbiota
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_58     conf=0.75 | Fluid Flow Structures Gut Microbiota Bio
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_59     conf=0.70 | Topological and Spatial Heterogeneity of
+    claim_1              --[CITED_SUPPORTING    ]--> ref_61     conf=0.85 | Biotic Resistance Predictably Shifts Mic
+  子图关联文献: 13
+  子图维度: {'boundary', 'mechanism', 'evidence', 'experiment', 'claim', 'assumption'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 4
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 4 个问题
+    [q_f18320d4] dims=['claim', 'contrast', 'formulation']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 我想知道，既然“环境介导的成对互作”被用来预测 SynCom 的共培养生长和入侵成败，它和关于 microbial invasion 的那些群落动力学模型相比，关键差别到底是在互作表示方式，还是在对环境效应的处理上？
+    [q_897eea2d] dims=['experiment', 'evidence', 'mechanism']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 为什么在涉及 Roseburia intestinalis 的实验里，条件培养基中长不出来和 spot-on-lawn 检测不到杀伤可以同时出现，这种组合现象更应该被理解为资源依赖，还是说明还缺了别的环境变量？
+    [q_c2c9c13b] dims=['assumption', 'boundary', 'claim']
+      template: llm_generated
+      research_phase: 论文写作期
+      text: 如果计算模型把肠道 SynCom 当成均一环境，而且没有纳入空间异质性和宿主影响，那么用这种模型得到的入侵成功预测会不会只在体外培养基条件下成立？
+    [q_13bfd492] dims=['evidence', 'mechanism', 'boundary']
+      template: llm_generated
+      research_phase: 论文写作期
+      text: 我想知道，关于 Lactobacillus 与 Roseburia intestinalis 的有利关系，如果解释依赖乳酸和乙酸作为能量来源，那么在没有直接杀伤证据的前提下，审稿人会不会质疑这个机制还缺少代谢通量层面的独立验证？
+
+  [PromptBuilder] System prompt 长度: 8326 字符
+  [PromptBuilder] Generation prompt 长度: 3175 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_f18320d4
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_897eea2d
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_c2c9c13b
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_13bfd492
+         => PASS: OK
+
+  过滤结果: 4/4 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_f18320d4: OK — 该问题要求比较两类方法在互作表示与环境效应处理上的关键差别，需进行概念辨析与模型层面的归因判断，不能靠简单堆砌检索结果直接得出。
+    [AntiRetrieval] q_897eea2d: OK — 该问题要求在相互矛盾的实验现象间进行机制区分并判断资源依赖与缺失环境变量这两种替代解释的证据充分性，单靠堆砌文献检索结果无法直接得出结论。
+    [AntiRetrieval] q_c2c9c13b: OK — 该问题要求判断模型假设缺失（空间异质性、宿主影响）对预测外推边界的因果后果，并比较体外与体内条件下结论是否成立，不能靠简单罗列检索结果直接得出高质量答案。
+    [AntiRetrieval] q_13bfd492: OK — 该问题要求判断在缺乏直接杀伤证据时某机制是否仍需代谢通量层面的独立验证，涉及证据充分性与替代解释排除，不能靠简单堆砌检索结果高质量回答。
+  Anti-retrieval 结果: kept=4, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_f18320d4 ===
+    text: 我想知道，既然“环境介导的成对互作”被用来预测 SynCom 的共培养生长和入侵成败，它和关于 microbial invasion 的那些群落动力学模型相比，关键差别到底是在互作表示方式，还是在对环
+    overall: 0.8458 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5231
+            引用对齐评估: 3/5 通过 (cite_edges=13, papers=13)
+              [✗] cite_01: 1/13 引用-节点对语义相关
+              [✓] cite_02: 12/13 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 10/13 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/13 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for a conceptual comparison between environmentally mediated pairwise interactions and microbial invasion community dynamics models, focusing on whether the key difference lies in interaction representation or treatment of environmental effects. It does not explicitly require the respondent to cite concrete experimental evidence, observations, or numerical results from the subgraph. Although the subgraph contains experimental evidence, the wording of the question does not ask for that evidence to be used.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 0.8800
+            机制对齐评估 (LLM): 5/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 1/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✓] mech_05: The question explicitly asks for the key difference in causal framing between two modeling approaches, contrasting whether the difference lies in the representation of interactions or in the treatment of environmental effects. This is a how/through-what-mechanistic-dimension question, not a request for a simple fact.
+              [✓] mech_06: The question uses text-specific mechanistic terminology from the source context: '环境介导的成对互作' aligns with the claim about environmentally mediated pairwise interactions; 'SynCom 的共培养生长和入侵成败' matches the predicted outcomes in the claim; and '环境效应' corresponds to the model assumptions and boundaries concerning environment. The contrast is explicitly formulated between two mechanistic dimensions: interaction representation and environmental treatment.
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: 该问题明确是在比较该方法与其他 microbial invasion 群落动力学模型的“关键差别”，并且聚焦于两类可能的限制性维度：互作表示方式，以及对环境效应的处理方式。尤其问题中点名“环境效应的处理”，这直接触及模型假设、适用边界与结论成立条件，而不是单纯询问正向结果或机制本身。结合子图中关于均一环境假设和培养基不能反映复杂肠道环境的边界信息，可判断该问题属于边界/局限性导向的问题。
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question is explicitly comparative and asks whether the key difference lies in interaction representation or treatment of environmental effects. This requires considering how the conclusion about predictive success would differ if the environmental-effect handling were changed versus if only the interaction formalism differed. That is a counterfactual framing about altered premises/conditions.
+              [✓] cf_04: Answering the question requires integrating multiple parts of the subgraph: the main claim about predictive success, the model assumption of a homogeneous environment, and the boundary that the measured medium does not reflect the gut environment. It also involves comparing mechanism-level representation of interactions with environmental modeling choices. This is multi-step reasoning across several nodes and edges, not a single-fact lookup.
+              [✓] cf_05: The question explicitly asks whether the key difference is one explanation (interaction representation) or another (treatment of environmental effects). That directly invites consideration of competing explanations for why this framework differs from microbial invasion community-dynamics models. The context also provides relevant confounding limitations via homogeneous-environment assumptions and non-gut-like medium.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求比较两类方法在互作表示与环境效应处理上的关键差别，需进行概念辨析与模型层面的归因判断，不能靠简单堆砌检索结果直接得出。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['measuring']
+      [✗] confounder: qspec_confounder_control anchors=[]
+
+    === 问题 q_897eea2d ===
+    text: 为什么在涉及 Roseburia intestinalis 的实验里，条件培养基中长不出来和 spot-on-lawn 检测不到杀伤可以同时出现，这种组合现象更应该被理解为资源依赖，还是说明还缺了别的
+    overall: 0.8880 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5231
+            引用对齐评估: 3/5 通过 (cite_edges=13, papers=13)
+              [✗] cite_01: 1/13 引用-节点对语义相关
+              [✓] cite_02: 12/13 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 10/13 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/13 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.9000
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question explicitly centers on a specific observed combination of experimental outcomes: failure to grow in conditioned medium and absence of killing in a spot-on-lawn assay involving Roseburia intestinalis. Answering it requires referring to those concrete observations from the subgraph, not merely stating a general mechanism or conclusion.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 0.8800
+            机制对齐评估 (LLM): 5/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 1/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✓] mech_05: 该问题明确在追问组合现象“为什么会同时出现”以及“更应该被理解为资源依赖，还是说明还缺了别的环境变量”，是在询问导致观察结果的因果解释与机制归因，而不是表面事实。
+              [✓] mech_06: 问题使用了与源文本高度一致的具体术语和观测项：'Roseburia intestinalis'、'条件培养基中长不出来'、'spot-on-lawn 检测不到杀伤'、'资源依赖'、'环境变量'。这些都对应子图中的具体实验、证据、机制与边界条件，而不是使用模糊代称。并且机制对比也被明确命名：一种是资源依赖，另一种是缺少其他环境变量。
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: 该问题明确在追问一种组合现象应如何解释：是资源依赖，还是说明还缺少别的环境变量。这不是单纯询问机制本身或正向结论，而是在质疑现有解释是否充分，并询问是否存在未被纳入的环境条件。结合子图中的边界与假设信息，问题明显指向结论的适用条件与局限性，属于边界/限制类提问。
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks how to interpret the observed combination if one explanatory premise is changed: whether the phenomenon should be understood as resource dependence versus indicating that other environmental variables are missing. This requires considering altered or absent conditions behind the conclusion.
+              [✓] cf_04: Answering the question requires integrating multiple nodes and relations: the experimental evidence that there was no killing in the spot-on-lawn assay, the conditioned-medium growth failure, the hypothesized metabolite-mediated mechanism, and the boundary/assumption that the medium omits relevant environmental complexity. This is clearly multi-step reasoning rather than single-fact retrieval.
+              [✓] cf_05: The question explicitly contrasts competing explanations: resource dependence versus missing environmental variables. It therefore encourages consideration of alternative explanations and possible confounders beyond a simple killing mechanism.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求在相互矛盾的实验现象间进行机制区分并判断资源依赖与缺失环境变量这两种替代解释的证据充分性，单靠堆砌文献检索结果无法直接得出结论。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 子图节点中的机制锚点不足，无法安全要求 rewrite 补全竞争机制']
+      [✗] experiment: qspec_experiment_observables anchors=['measuring']
+      [✗] confounder: qspec_confounder_control anchors=[]
+
+    === 问题 q_c2c9c13b ===
+    text: 如果计算模型把肠道 SynCom 当成均一环境，而且没有纳入空间异质性和宿主影响，那么用这种模型得到的入侵成功预测会不会只在体外培养基条件下成立？
+    overall: 0.8106 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5231
+            引用对齐评估: 3/5 通过 (cite_edges=13, papers=13)
+              [✗] cite_01: 1/13 引用-节点对语义相关
+              [✓] cite_02: 12/13 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 10/13 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/13 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks whether predictions from a model with simplifying assumptions would only hold under in vitro medium conditions. This is a conceptual limitation/boundary question about model applicability, not a question that explicitly requires the respondent to cite concrete experimental observations, assay results, or numerical data from the subgraph. Although the subgraph contains experimental evidence and boundary statements, the wording of the question can be answered qualitatively from the assumptions and boundary alone.
+              [✓] evid_08: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.6600
+            机制对齐评估 (LLM): 4/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 1/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✗] mech_05: The question asks whether a prediction would only hold under in vitro culture-medium conditions if the model assumes a homogeneous gut SynCom environment and omits spatial heterogeneity and host effects. This is a scope/validity question about applicability of predictions, not a question asking how or why one process causally leads to another outcome.
+              [✓] mech_06: The question uses text-specific mechanistic terminology and named entities from the subgraph: '肠道 SynCom', '均一环境', '空间异质性', '宿主影响', '入侵成功预测', and '体外培养基条件'. These are specific professional terms directly grounded in the source assumptions and boundaries rather than vague placeholders.
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: 该问题明确在追问模型结论的适用边界与外推限制：如果计算模型假设肠道 SynCom 是均一环境，且未纳入空间异质性和宿主影响，那么其对“入侵成功”的预测是否仅在体外培养基条件下成立。它不是单纯询问正向结果或机制，而是在询问结论何时可能不成立、能否推广到更复杂肠道环境，因此符合“边界/限制性问题”标准。
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question is explicitly counterfactual: it asks whether the invasion-success prediction would only hold under in vitro medium conditions if the model assumes homogeneity and omits spatial heterogeneity and host effects. This directly alters key assumptions/conditions and asks how the conclusion's scope would change.
+              [✓] cf_04: Answering requires linking multiple pieces: the model assumption of a homogeneous environment, the boundary that culture medium does not reflect the gut, and the claim about predicting invasion success. The question is not answerable by a single node alone; it requires reasoning from assumptions and experimental boundary conditions to the likely applicability of the conclusion.
+              [✓] cf_05: The question invites consideration of confounders and alternative explanations for predictive success—namely that the apparent invasion prediction may be valid only in vitro because spatial heterogeneity and host influences were omitted. This pushes evaluation beyond the target explanation toward non-target reasons for the observed predictive performance.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断模型假设缺失（空间异质性、宿主影响）对预测外推边界的因果后果，并比较体外与体内条件下结论是否成立，不能靠简单罗列检索结果直接得出高质量答案。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['measuring']
+
+    === 问题 q_13bfd492 ===
+    text: 我想知道，关于 Lactobacillus 与 Roseburia intestinalis 的有利关系，如果解释依赖乳酸和乙酸作为能量来源，那么在没有直接杀伤证据的前提下，审稿人会不会质疑这个机制还
+    overall: 0.8458 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5231
+            引用对齐评估: 3/5 通过 (cite_edges=13, papers=13)
+              [✗] cite_01: 1/13 引用-节点对语义相关
+              [✓] cite_02: 12/13 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 10/13 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/13 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks whether reviewers would question the proposed mechanism due to lack of independent metabolic-flux validation. This is a judgment about evidentiary sufficiency, not a request that the respondent cite specific experimental results, numerical data, or concrete observations from the subgraph. Although it references the absence of direct killing evidence and the hypothesized lactate/acetate mechanism, it does not require concrete evidence to be cited as part of the answer.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 0.8800
+            机制对齐评估 (LLM): 5/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✓] mech_03: 1/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✓] mech_05: The question explicitly targets a causal/mechanistic explanation: it asks whether the proposed beneficial relationship mechanism, explained via lactate and acetate as energy sources, would be seen as insufficient without independent validation at the metabolic flux level. This is about how the interaction is mechanistically mediated and what evidence is needed to support that causal pathway, not a surface fact.
+              [✓] mech_06: The question uses text-specific mechanistic terminology and named entities from the subgraph rather than vague placeholders. It explicitly mentions Lactobacillus, Roseburia intestinalis, lactate, acetate, and direct killing evidence, all of which map onto the source context. It also specifies a concrete type of additional validation, namely metabolic flux-level independent verification, in contrast to the existing no-killing evidence.
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: 该问题明确在追问机制解释是否存在证据不足与验证层面的局限：即如果 Lactobacillus 与 Roseburia intestinalis 的有利关系主要依赖乳酸和乙酸作为能量来源来解释，那么在“没有直接杀伤证据”的情况下，审稿人是否会质疑该机制仍缺少“代谢通量层面的独立验证”。这不是单纯询问正向机制本身，而是在问该机制解释的薄弱环节、证据边界和可能被质疑的限制条件，符合‘Boundary or Limitation Question’。
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks whether, in the absence of direct killing evidence, reviewers would challenge the proposed mechanism as lacking independent metabolic-flux validation. This is counterfactual because it asks how confidence in the mechanism changes when a key evidentiary premise is missing or insufficient.
+              [✓] cf_04: Answering the question requires linking multiple parts of the subgraph: the hypothesized lactate/acetate-mediated mechanism, the spot-on-lawn experiment and its no-killing evidence, and the implication that this evidence may still be insufficient without independent metabolic-flux validation. This goes beyond extracting a single fact and requires reasoning about evidentiary sufficiency across mechanism, experiment, and limitation.
+              [✓] cf_05: The question explicitly raises the possibility that the proposed lactate/acetate mechanism may not be adequately established and asks whether reviewers would demand independent metabolic-flux evidence. This encourages consideration of alternative explanations or unresolved confounders, such as mechanisms other than direct killing or simple metabolite provision, and asks how to rule them out.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断在缺乏直接杀伤证据时某机制是否仍需代谢通量层面的独立验证，涉及证据充分性与替代解释排除，不能靠简单堆砌检索结果高质量回答。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 子图节点中的机制锚点不足，无法安全要求 rewrite 补全竞争机制']
+      [✗] experiment: qspec_experiment_observables anchors=['measuring']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_f18320d4] 保留当前题 (anti_action=keep_original, score=0.8458, FAIL)
+
+    [q_897eea2d] 保留当前题 (anti_action=keep_original, score=0.8880, FAIL)
+
+    [q_c2c9c13b] 保留当前题 (anti_action=keep_original, score=0.8106, FAIL)
+
+    [q_13bfd492] 保留当前题 (anti_action=keep_original, score=0.8458, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: dimension_cover
+         evaluated: 4
+         => 失败模式已保存 (最脆弱: boundary_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: dimension_cover
+         avg_score: 0.8475
+         count: 4
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 4
+         => 4 个问题已持久化
+
+================================================================================
+  STEP 13: Context — 最终上下文窗口
+================================================================================
+  总 tokens: 108
+  总 entries: 9
+    Turn 0 [system    ] prio=0.9 tokens=12 | 论文 10.1101_2024.07.15.603569 | 节点=17 边=20
+    Turn 1 [sample    ] prio=0.4 tokens=16 | iter=0 strategy=citation_anchored nodes=6 edges=8 cite_edges=16
+    Turn 1 [evaluate  ] prio=0.7 tokens=9 | iter=0: 3 评估, pass=0, best=0.856
+    Turn 2 [sample    ] prio=0.4 tokens=13 | iter=1 strategy=bfs nodes=6 edges=5 cite_edges=8
+    Turn 2 [evaluate  ] prio=0.7 tokens=9 | iter=1: 5 评估, pass=0, best=0.870
+    Turn 3 [sample    ] prio=0.4 tokens=15 | iter=2 strategy=entropy_driven nodes=4 edges=3 cite_edges=9
+    Turn 3 [evaluate  ] prio=0.7 tokens=9 | iter=2: 4 评估, pass=3, best=0.970
+    Turn 4 [sample    ] prio=0.4 tokens=16 | iter=3 strategy=dimension_cover nodes=6 edges=6 cite_edges=13
+    Turn 4 [evaluate  ] prio=0.7 tokens=9 | iter=3: 4 评估, pass=0, best=0.888
+
+================================================================================
+  STEP 14: Memory — 记忆查询
+================================================================================
+
+  [TOOL] Memory.get_best_strategy
+         paper_id: 10.1101_2024.07.15.603569
+         => 最佳策略: entropy_driven
+
+  [TOOL] Memory.query
+         category: question
+         => 共 16 个问题
+
+  保存的问题 (按分数排序):
+    [0.9700] 我想知道，用广义 Lotka-Volterra 方程再叠加 logistic 增长来预测肠道菌群 SynCom 的双菌共培养时，怎样设置单菌生长对照，才能分开识
+    [0.9700] 为什么入侵实验里把物种是否持续存在定义为 48 小时模拟后不低于初始接种量，这个阈值不会把短暂适应期误判成入侵失败？ / Why does defining p
+    [0.9140] 如果把稳定群落先浓缩再重悬到新鲜培养基，然后只加入少量入侵者，我想知道这个换液步骤会不会先改变环境状态，从而让基于环境介导成对互作的入侵预测变得偏乐观或偏保守？
+    [0.8880] 为什么在涉及 Roseburia intestinalis 的实验里，条件培养基中长不出来和 spot-on-lawn 检测不到杀伤可以同时出现，这种组合现象更
+    [0.8767] 我想知道，在肠道菌群 SynCom 的入侵模拟里，把‘持续存在’阈值从初始接种量改成初始接种量的 0.1 倍、1 倍和 10 倍时，入侵成败判定对阈值有多敏感？
+
+  策略效果对比:
+    entropy_driven      : avg=0.9327, count=4
+    dimension_cover     : avg=0.8475, count=4
+    bfs                 : avg=0.8454, count=5
+    citation_anchored   : avg=0.8235, count=3
+
+  论文特征:
+    维度分布: {'formulation': 3, 'claim': 2, 'experiment': 2, 'contrast': 3, 'mechanism': 1, 'evidence': 2, 'assumption': 1, 'boundary': 2, 'open': 1}
+    边数: 20
+    全局熵: 1.0
+    被引论文: 64 篇
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: Rubric 失败模式分布
+--------------------------------------------------------------------------------
+  维度失败率排行 (降序):
+    question_specific:experiment  : ████████████████████ 100.0% (fails=7/7, avg=0.0000, prone=['dimension_cover', 'citation_anchored'])
+    question_specific:confounder  : ████████████████     83.3% (fails=5/6, avg=0.1666, prone=['bfs', 'dimension_cover', 'citation_anchored'])
+    evidence_alignment            : ███████████          56.2% (fails=9/16, avg=0.8012, prone=['bfs', 'dimension_cover', 'citation_anchored'])
+    boundary_alignment            : ████████             43.8% (fails=7/16, avg=0.8281, prone=['dimension_cover', 'citation_anchored'])
+    mechanism_alignment           : ██                   12.5% (fails=2/16, avg=0.9050, prone=['bfs', 'dimension_cover'])
+    counterfactual_robustness     : ██                   12.5% (fails=2/16, avg=0.8171, prone=['bfs', 'entropy_driven'])
+    structure_alignment           :                       0.0% (fails=0/16, avg=0.9544, prone=[])
+    citation_alignment            :                       0.0% (fails=0/16, avg=0.5346, prone=[])
+    question_specific:insufficient_context:                       0.0% (fails=0/6, avg=1.0000, prone=[])
+
+  脆弱维度 (fail_rate ≥ 30%): ['question_specific:experiment', 'question_specific:confounder', 'evidence_alignment', 'boundary_alignment']
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: 改写模式学习
+--------------------------------------------------------------------------------
+  暂无改写记录（所有问题首轮通过或未触发改写）
+
+--------------------------------------------------------------------------------
+  >> Memory — P2: 跨论文知识迁移
+--------------------------------------------------------------------------------
+  被引论文总数: 64
+  已处理过的被引论文: 0
+  无可迁移知识（被引论文尚未被 QaAgent 处理）
+  提示: 先对被引论文运行 QaAgent，即可在处理当前论文时获得迁移知识
+
+================================================================================
+  STEP 15: Hooks — 事件调用轨迹
+================================================================================
+  总事件数: 37
+    [ 0.031s] on_dimension_profiled          | top_dims=['formulation', 'contrast', 'claim'], connectivity=
+    [ 2.375s] on_iteration_start             | iteration=0, strategy=citation_anchored
+    [ 2.375s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='10.110
+    [16.015s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_e2eeb575', text=
+    [16.015s] on_question_filtered           | passed_count=3, total_count=3
+    [74.015s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_e2eeb575', text='我
+    [104.078s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_8db5ac8d', text='为
+    [133.093s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_e9a4a01c', text='如
+    [133.125s] on_iteration_end               | iteration=0, result={'iteration': 0, 'strategy': 'citation_a
+    [133.125s] on_iteration_start             | iteration=1, strategy=bfs
+    [133.125s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='10.110
+    [149.843s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_b793ad0a', text=
+    [149.843s] on_question_filtered           | passed_count=5, total_count=5
+    [218.125s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_b793ad0a', text='我
+    [242.718s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_ebec8781', text='为
+    [269.796s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_28099cf5', text='如
+    [302.281s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_2d1795d2', text='我
+    [332.031s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_123569a6', text='我
+    [332.062s] on_iteration_end               | iteration=1, result={'iteration': 1, 'strategy': 'bfs', 'gen
+    [332.062s] on_iteration_start             | iteration=2, strategy=entropy_driven
+    [332.062s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='10.110
+    [345.906s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_d04a2817', text=
+    [345.906s] on_question_filtered           | passed_count=4, total_count=4
+    [379.781s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_d04a2817', text='我
+    [390.984s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_dc6f3123', text='为
+    [403.328s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_50f60fe9', text='如
+    [415.062s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_3cb4290b', text='我
+    [415.093s] on_iteration_end               | iteration=2, result={'iteration': 2, 'strategy': 'entropy_dr
+    [415.093s] on_iteration_start             | iteration=3, strategy=dimension_cover
+    [415.093s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='10.110
+    [426.921s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_f18320d4', text=
+    [426.921s] on_question_filtered           | passed_count=4, total_count=4
+    [498.937s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_f18320d4', text='我
+    [535.453s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_897eea2d', text='为
+    [573.281s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_c2c9c13b', text='如
+    [614.921s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_13bfd492', text='我
+    [614.953s] on_iteration_end               | iteration=3, result={'iteration': 3, 'strategy': 'dimension_
+
+================================================================================
+  STEP 15.5: Skill Trace — 技能检测与注入轨迹
+================================================================================
+  总 skill 事件数: 2
+    [ 0.015s] skill_detected                      | skills=[('skill-chem', 2)], paper_id=10.1101_2024.07.15.603569
+    [ 0.031s] skill_injected_system_prompt        | delta_chars=2456, levels=[2]
+
+  Skill 披露层级汇总:
+    skill-chem           → ACTIVATION (激活)
+      awareness摘要: [skill-chem] # Skill 名称
+      activation协议: * Step 1：识别知识类型
+    判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+    ### 可能的分类处理方式 / Dispatch Table
+
+    | 知识类型 | 典型特征 | 主要攻击角度 |
+    |-...
+
+================================================================================
+  STEP 16: MetricsHook — 最终汇总
+================================================================================
+  总迭代: 16
+  平均得分: 0.8636
+  最佳得分: 0.9700
+  平均过滤通过率: 100.0%
+
+================================================================================
+  FINAL SUMMARY
+================================================================================
+  论文: 10.1101_2024.07.15.603569
+  总耗时: 614.97s
+  Rewrite: anti-retrieval gate only
+  激活 Skills: skill-chem(ACTIVATION)
+  迭代汇总:
+    Iter 0 [citation_anchored   ]: gen=3, filter=3, pass=0/3, avg=0.8235, best=0.8560
+    Iter 1 [bfs                 ]: gen=5, filter=5, pass=0/5, avg=0.8454, best=0.8697
+    Iter 2 [entropy_driven      ]: gen=4, filter=4, pass=3/4, avg=0.9327, best=0.9700
+    Iter 3 [dimension_cover     ]: gen=4, filter=4, pass=0/4, avg=0.8475, best=0.8880
+
+  总计:
+    生成问题: 16
+    过滤后:   16
+    最终问题: 16
+    通过问题: 3
+
+  research_phase 分布:
+    实验分析期                    : 5
+    文献调研期                    : 4
+    实验设计期                    : 4
+    论文写作期                    : 3
+
+================================================================================
+  ALL FINAL QUESTIONS + SOURCE SUBGRAPH
+================================================================================
+
+  [1] q_e2eeb575  FAIL  score=0.7832  strategy=citation_anchored
+      我想知道，把“环境介导的两两作用”用于预测肠道 SynCom 的入侵时，为什么要把居民群落对入侵者的作用看成核心量，而不是优先比较入侵者对居民群落的反馈；这种取舍和“Invasion Resistance Arises in Strongly Interacting Species-Rich Model Competition Communities”里强调的群落交互强度框架到底差在哪里？
+      failed_dimensions=['evidence_alignment', 'boundary_alignment']
+      ── 来源子图: seed=claim_2, nodes=6, edges=8, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment']
+
+  [2] q_8db5ac8d  FAIL  score=0.8560  strategy=citation_anchored
+      为什么在把稳定群落浓缩后重悬到新鲜培养基、再加入少量入侵者的入侵实验中，观察到的稳定群落比例及其相互作用分布就足以支撑对入侵方向性的判断；会不会是换液和重悬这一步本身改变了环境记忆，从而放大了居民群落一侧的效应？
+      failed_dimensions=['boundary_alignment']
+      ── 来源子图: seed=claim_2, nodes=6, edges=8, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment']
+
+  [3] q_e9a4a01c  FAIL  score=0.8312  strategy=citation_anchored
+      如果计算模型把肠道 SynCom 视为均一环境，而且测相互作用所用培养基又不能直接代表真实肠道环境，那么“居民群落主导入侵预测”这个判断会不会只在无空间结构、无宿主影响的条件下成立？
+      failed_dimensions=['evidence_alignment', 'boundary_alignment']
+      ── 来源子图: seed=claim_2, nodes=6, edges=8, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment']
+
+  [4] q_b793ad0a  FAIL  score=0.8697  strategy=bfs
+      我想知道，用含 logistic 增长项的广义 Lotka-Volterra 方程从补充 spent medium 推断双菌共培养平衡密度时，怎样设置单菌培养和新鲜培养基的对照，才能区分“环境介导作用”与直接细胞接触带来的偏差？ / I want to know how single-species and fresh-medium controls should be set when usin
+      failed_dimensions=['evidence_alignment']
+      ── 来源子图: seed=formulation_1, nodes=6, edges=5, dims=['claim', 'evidence', 'formulation', 'mechanism']
+
+  [5] q_ebec8781  FAIL  score=0.8697  strategy=bfs
+      为什么入侵实验把 48 小时模拟结束时高于初始接种量定义为“持续存在”，这个阈值会不会把增长很慢但真实可定殖的肠道菌错判为入侵失败？ / Why is persistence in the invasion assay defined as being above the initial inoculum after a 48-hour simulation, and could this thr
+      failed_dimensions=['evidence_alignment']
+      ── 来源子图: seed=formulation_1, nodes=6, edges=5, dims=['claim', 'evidence', 'formulation', 'mechanism']
+
+  [6] q_28099cf5  FAIL  score=0.8411  strategy=bfs
+      如果 Lactobacillus 与 Roseburia intestinalis 的有利关系真是由乳酸和乙酸供能介导的，那么在共培养中逐步补加这两种代谢物时，哪些动力学指标最能验证这个机制，而不是把相关性当成因果性？ / If the beneficial relationship between Lactobacillus and Roseburia intestinalis is truly
+      failed_dimensions=['evidence_alignment']
+      ── 来源子图: seed=formulation_1, nodes=6, edges=5, dims=['claim', 'evidence', 'formulation', 'mechanism']
+
+  [7] q_2d1795d2  FAIL  score=0.8411  strategy=bfs
+      我想知道，在那个使用模型竞争群落解释入侵阻力的研究和这个肠道 SynCom 场景之间，环境介导的成对作用为什么应该足以外推到多菌群落，而不需要显式加入高阶相互作用？ / I want to know why environmentally mediated pairwise interactions should be sufficient to extrapolate from pairwise
+      failed_dimensions=['evidence_alignment']
+      ── 来源子图: seed=formulation_1, nodes=6, edges=5, dims=['claim', 'evidence', 'formulation', 'mechanism']
+
+  [8] q_123569a6  FAIL  score=0.8051  strategy=bfs
+      我想知道，在稳定群落分析里，21.4% 的组合被判定为稳定且最多包含 6 个物种，同时稳定群落的相互作用参数分布更少负向、更多正向；如果用原始模拟输出按群落物种数分层，正向作用参数的比例与稳定性之间的关系到底有多强？ / I want to know, in the stability analysis where 21.4% of combinations were classified as 
+      failed_dimensions=['mechanism_alignment', 'counterfactual_robustness']
+      ── 来源子图: seed=formulation_1, nodes=6, edges=5, dims=['claim', 'evidence', 'formulation', 'mechanism']
+
+  [9] q_d04a2817  PASS  score=0.9700  strategy=entropy_driven
+      我想知道，用广义 Lotka-Volterra 方程再叠加 logistic 增长来预测肠道菌群 SynCom 的双菌共培养时，怎样设置单菌生长对照，才能分开识别环境介导互作和资源上限各自的贡献？ / I wonder how single-species growth controls should be set when predicting two-member cocultures in 
+      ── 来源子图: seed=formulation_1, nodes=4, edges=3, dims=['claim', 'experiment', 'formulation']
+
+  [10] q_dc6f3123  PASS  score=0.9700  strategy=entropy_driven
+      为什么入侵实验里把物种是否持续存在定义为 48 小时模拟后不低于初始接种量，这个阈值不会把短暂适应期误判成入侵失败？ / Why does defining persistence in the invasion assay as remaining above the initial inoculum after a 48-hour simulation avoid misclassifying
+      ── 来源子图: seed=formulation_1, nodes=4, edges=3, dims=['claim', 'experiment', 'formulation']
+
+  [11] q_50f60fe9  PASS  score=0.9140  strategy=entropy_driven
+      如果把稳定群落先浓缩再重悬到新鲜培养基，然后只加入少量入侵者，我想知道这个换液步骤会不会先改变环境状态，从而让基于环境介导成对互作的入侵预测变得偏乐观或偏保守？ / If a stable community is first concentrated and resuspended in fresh medium before adding a small invader inoculum, I
+      ── 来源子图: seed=formulation_1, nodes=4, edges=3, dims=['claim', 'experiment', 'formulation']
+
+  [12] q_3cb4290b  FAIL  score=0.8767  strategy=entropy_driven
+      我想知道，在肠道菌群 SynCom 的入侵模拟里，把‘持续存在’阈值从初始接种量改成初始接种量的 0.1 倍、1 倍和 10 倍时，入侵成败判定对阈值有多敏感？ / I wonder how sensitive invasion outcomes are in the gut-microbiota SynCom simulation if the persistence threshold is 
+      failed_dimensions=['counterfactual_robustness']
+      ── 来源子图: seed=formulation_1, nodes=4, edges=3, dims=['claim', 'experiment', 'formulation']
+
+  [13] q_f18320d4  FAIL  score=0.8458  strategy=dimension_cover
+      我想知道，既然“环境介导的成对互作”被用来预测 SynCom 的共培养生长和入侵成败，它和关于 microbial invasion 的那些群落动力学模型相比，关键差别到底是在互作表示方式，还是在对环境效应的处理上？
+      failed_dimensions=['evidence_alignment', 'boundary_alignment']
+      ── 来源子图: seed=claim_1, nodes=6, edges=6, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment', 'mechanism']
+
+  [14] q_897eea2d  FAIL  score=0.8880  strategy=dimension_cover
+      为什么在涉及 Roseburia intestinalis 的实验里，条件培养基中长不出来和 spot-on-lawn 检测不到杀伤可以同时出现，这种组合现象更应该被理解为资源依赖，还是说明还缺了别的环境变量？
+      failed_dimensions=['boundary_alignment']
+      ── 来源子图: seed=claim_1, nodes=6, edges=6, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment', 'mechanism']
+
+  [15] q_c2c9c13b  FAIL  score=0.8106  strategy=dimension_cover
+      如果计算模型把肠道 SynCom 当成均一环境，而且没有纳入空间异质性和宿主影响，那么用这种模型得到的入侵成功预测会不会只在体外培养基条件下成立？
+      failed_dimensions=['evidence_alignment', 'mechanism_alignment', 'boundary_alignment']
+      ── 来源子图: seed=claim_1, nodes=6, edges=6, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment', 'mechanism']
+
+  [16] q_13bfd492  FAIL  score=0.8458  strategy=dimension_cover
+      我想知道，关于 Lactobacillus 与 Roseburia intestinalis 的有利关系，如果解释依赖乳酸和乙酸作为能量来源，那么在没有直接杀伤证据的前提下，审稿人会不会质疑这个机制还缺少代谢通量层面的独立验证？
+      failed_dimensions=['evidence_alignment', 'boundary_alignment']
+      ── 来源子图: seed=claim_1, nodes=6, edges=6, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment', 'mechanism']
+
+  结果已保存: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\e2e_passed_questions_20260512_113552.json
+  所有组件验证通过 ✓

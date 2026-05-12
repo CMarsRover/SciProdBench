@@ -304,10 +304,10 @@ def main():
     banner("STEP 3.5: PhaseDistributionPlanner — 科研阶段分布规划")
 
     phase_planner = PhaseDistributionPlanner()
-    phase_dist = phase_planner.plan(graph, target_questions=8)
+    phase_dist = phase_planner.plan(graph, target_questions=16)
 
     log_tool_call("PhaseDistributionPlanner.plan",
-                  {"target_questions": 8},
+                  {"target_questions": 16},
                   f"论文类型={phase_dist.paper_type_hint}, 主导阶段={phase_dist.dominant_phase}")
 
     print(f"\n  论文类型倾向: {phase_dist.paper_type_hint}")
@@ -388,11 +388,11 @@ def main():
     planner = Planner(memory=memory, phase_planner=phase_planner)
     plan = planner.create_plan(
         graph,
-        target_questions=8,
+        target_questions=16,
     )
 
     log_tool_call("Planner.create_plan",
-                  {"target": 8, "strategies": "auto", "phase_aware": True},
+                  {"target": 16, "strategies": "auto", "phase_aware": True},
                   f"生成 {len(plan.steps)} 个步骤")
 
     print("\n  完整执行计划:")
@@ -730,10 +730,10 @@ def main():
         gen_step = plan.steps[sample_steps.index(sample_step) * 5 + 1] if len(plan.steps) > 1 else None
         phase_hints = gen_step.params.get("phase_hints") if gen_step and gen_step.action == "generate" else None
         max_questions_this_step = min(
-            2,
-            max(1, gen_step.params.get("max_questions", 2))
+            5,
+            max(1, gen_step.params.get("max_questions", 5))
             if gen_step and gen_step.action == "generate"
-            else 2,
+            else 5,
         )
 
         sys_prompt = prompt_builder.build_system_prompt(

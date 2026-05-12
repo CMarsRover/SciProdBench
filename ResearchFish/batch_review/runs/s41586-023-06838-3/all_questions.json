@@ -1,0 +1,3005 @@
+{
+  "run_timestamp": "2026-05-12T10:23:48",
+  "paper_id": "s41586-023-06838-3",
+  "ablation_mode": "rewrite_enabled",
+  "rewrite_disabled": false,
+  "elapsed_seconds": 183.64,
+  "total_generated": 7,
+  "total_final": 7,
+  "total_passed": 4,
+  "total_failed": 3,
+  "dimension_profile": {
+    "paper_id": "s41586-023-06838-3",
+    "total_nodes": 13,
+    "total_edges": 9,
+    "connectivity": 0.692,
+    "avg_confidence": 0.0,
+    "dim_counts": {
+      "claim": 3,
+      "experiment": 2,
+      "evidence": 2,
+      "formulation": 1,
+      "boundary": 3,
+      "open": 2
+    },
+    "dim_ratios": {
+      "claim": 0.2308,
+      "experiment": 0.1538,
+      "evidence": 0.1538,
+      "formulation": 0.0769,
+      "boundary": 0.2308,
+      "open": 0.1538
+    },
+    "edge_type_counts": {
+      "produces": 2,
+      "supports": 2,
+      "limits": 2,
+      "refines": 1,
+      "formalizes": 1,
+      "guides": 1
+    },
+    "edge_type_ratios": {
+      "produces": 0.2222,
+      "supports": 0.2222,
+      "limits": 0.2222,
+      "refines": 0.1111,
+      "formalizes": 0.1111,
+      "guides": 0.1111
+    },
+    "dim_pair_counts": {
+      "experiment → evidence": 2,
+      "evidence → claim": 2,
+      "boundary → experiment": 2,
+      "claim → claim": 1,
+      "claim → formulation": 1,
+      "formulation → experiment": 1
+    },
+    "missing_dims": [
+      "assumption",
+      "contrast",
+      "mechanism"
+    ]
+  },
+  "research_phase_distribution": {
+    "文献调研期": 2,
+    "实验设计期": 2,
+    "实验分析期": 2,
+    "课题设计期": 1
+  },
+  "research_phase_missing_count": 0,
+  "active_skills": [
+    {
+      "name": "skill-chem",
+      "disclosure_level": 1,
+      "disclosure_label": "AWARENESS (感知)",
+      "domain_keywords_matched": 77
+    }
+  ],
+  "skill_trace": [
+    {
+      "event": "skill_detected",
+      "time": 0.046999999991385266,
+      "skills": [
+        [
+          "skill-chem",
+          1
+        ]
+      ],
+      "paper_id": "s41586-023-06838-3"
+    },
+    {
+      "event": "skill_injected_system_prompt",
+      "time": 0.046999999991385266,
+      "delta_chars": 982,
+      "levels": [
+        1
+      ]
+    }
+  ],
+  "iterations_summary": [
+    {
+      "iteration": 0,
+      "strategy": "citation_anchored",
+      "generated": 1,
+      "filtered": 1,
+      "passed": 0,
+      "total": 1,
+      "avg_score": 0.9363,
+      "best_score": 0.9363
+    },
+    {
+      "iteration": 1,
+      "strategy": "bfs",
+      "generated": 2,
+      "filtered": 2,
+      "passed": 2,
+      "total": 2,
+      "avg_score": 1.0,
+      "best_score": 1.0
+    },
+    {
+      "iteration": 2,
+      "strategy": "entropy_driven",
+      "generated": 2,
+      "filtered": 2,
+      "passed": 2,
+      "total": 2,
+      "avg_score": 0.94,
+      "best_score": 0.97
+    },
+    {
+      "iteration": 3,
+      "strategy": "dimension_cover",
+      "generated": 2,
+      "filtered": 2,
+      "passed": 0,
+      "total": 2,
+      "avg_score": 0.7655,
+      "best_score": 0.8362
+    }
+  ],
+  "questions": [
+    {
+      "question_id": "q_06ed8cd2",
+      "text": "我想知道，把宏基因组组装得到的 Prevotella copri 基因组与微生物 RNA-seq 联合起来后，为什么可以把 MDCF-2 诱导的聚糖利用通路变化归因到少数 P. copri 菌株，而不是更广泛的 Bacteroidetes 多糖利用位点共同响应？ / I want to know why combining metagenome-assembled genomes of Prevotella copri with microbial RNA-seq is sufficient to attribute MDCF-2-induced glycan utilization pathway shifts to a few P. copri strains, rather than to a broader community-wide response of Bacteroidetes polysaccharide utilization loci.",
+      "original_text": "我想知道，把宏基因组组装得到的 Prevotella copri 基因组与微生物 RNA-seq 联合起来后，为什么可以把 MDCF-2 诱导的聚糖利用通路变化归因到少数 P. copri 菌株，而不是更广泛的 Bacteroidetes 多糖利用位点共同响应？ / I want to know why combining metagenome-assembled genomes of Prevotella copri with microbial RNA-seq is sufficient to attribute MDCF-2-induced glycan utilization pathway shifts to a few P. copri strains, rather than to a broader community-wide response of Bacteroidetes polysaccharide utilization loci.",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.9363,
+      "passed": false,
+      "status": "failed",
+      "failed_dimensions": [],
+      "target_dimensions": [
+        "claim",
+        "formulation",
+        "experiment",
+        "contrast"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "evidence_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求判断联合MAG与RNA-seq证据是否足以做出菌株层面的归因并排除更广泛Bacteroidetes共同响应这一替代解释，必须涉及证据充分性、替代解释排除和归因逻辑，不能靠堆砌检索结果得高分。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 0,
+      "sampling_strategy": "citation_anchored",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4945,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=26, papers=22)"
+        },
+        "evidence_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "applicable": true,
+          "details": "证据对齐评估 (LLM): 7/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "文献调研期",
+        "dominant_dims": "claim(23%), boundary(23%), experiment(15%)",
+        "sampling_strategy": "citation_anchored",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求判断联合MAG与RNA-seq证据是否足以做出菌株层面的归因并排除更广泛Bacteroidetes共同响应这一替代解释，必须涉及证据充分性、替代解释排除和归因逻辑，不能靠堆砌检索结果得高分。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "我想知道，把宏基因组组装得到的 Prevotella copri 基因组与微生物 RNA-seq 联合起来后，为什么可以把 MDCF-2 诱导的聚糖利用通路变化归因到少数 P. copri 菌株，而不是更广泛的 Bacteroidetes 多糖利用位点共同响应？ / I want to know why combining metagenome-assembled genomes of Prevotella copri with microbial RNA-seq is sufficient to attribute MDCF-2-induced glycan utilization pathway shifts to a few P. copri strains, rather than to a broader community-wide response of Bacteroidetes polysaccharide utilization loci.",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "evaluated",
+        "score": 0.5,
+        "passed": false,
+        "items": [
+          {
+            "item_id": "qspec_experiment_observables",
+            "axis": "experiment",
+            "criterion": "问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上",
+            "required_terms": [],
+            "required_observables": [
+              "RNA",
+              "treatment-induced",
+              "revealed",
+              "treatment"
+            ],
+            "passed": true,
+            "score": 1.0,
+            "evidence_quotes": [
+              "RNA"
+            ],
+            "missing_elements": [],
+            "feedback": ""
+          },
+          {
+            "item_id": "qspec_confounder_control",
+            "axis": "confounder",
+            "criterion": "问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，并要求控制实验或额外证据来区分",
+            "required_terms": [
+              "RNA"
+            ],
+            "required_observables": [],
+            "passed": false,
+            "score": 0.0,
+            "evidence_quotes": [
+              "RNA"
+            ],
+            "missing_elements": [
+              "需要说明混淆变量或控制实验/额外证据"
+            ],
+            "feedback": "confounder: 问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，并要求控制实验或额外证据来区分; 缺失: 需要说明混淆变量或控制实验/额外证据"
+          }
+        ],
+        "missing_context": [
+          "question_specific/mechanism: 问题需要机制专属 rubric，但子图节点中没有可定位的机制术语或 mechanism 节点"
+        ],
+        "feedback_items": [
+          "confounder: 问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，并要求控制实验或额外证据来区分; 缺失: 需要说明混淆变量或控制实验/额外证据"
+        ],
+        "failure_tags": [
+          "question_specific:confounder",
+          "question_specific:confounder:qspec_confounder_control"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "claim_2",
+        "sampling_strategy": "citation_anchored",
+        "depth": 3,
+        "node_count": 6,
+        "edge_count": 6,
+        "citation_edge_count": 26,
+        "cited_paper_count": 22,
+        "dimensions_present": [
+          "claim",
+          "evidence",
+          "experiment",
+          "formulation"
+        ],
+        "nodes": {
+          "claim_2": {
+            "dimension": "claim",
+            "text": "Two P. copri MAGs, positively associated with weight gain, are the principal contributors to MDCF-2-induced expression of metabolic pathways for glycan utilization.",
+            "confidence": 0.0
+          },
+          "experiment_2": {
+            "dimension": "experiment",
+            "text": "Metagenome-assembled genomes (MAGs) and microbial RNA-seq analysis were used to characterize treatment-induced changes in carbohydrate metabolic pathways.",
+            "confidence": 0.0
+          },
+          "claim_3": {
+            "dimension": "claim",
+            "text": "MDCF-2 'kick starts' a microbiome response where component glycans induce changes in the fitness and metabolic functions of key growth-associated bacterial strains like P. copri.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "MDCF-2 contains more galactans and mannans (for example, galactan, arabinogalactan I, galactomannan, β-mannan and glucomannan) compared to RUSF, as revealed by quantifying monosaccharides, glycosidic linkages and polysaccharides.",
+            "confidence": 0.0
+          },
+          "evidence_2": {
+            "dimension": "evidence",
+            "text": "High-responding children (upper quartile WLZ) showed higher levels of microbial metabolic products from legume/nut-associated glycans in their faeces than lower-quartile responders.",
+            "confidence": 0.0
+          },
+          "formulation_1": {
+            "dimension": "formulation",
+            "text": "The treatment effects on MAG abundance are modeled using a linear equation where coefficient β1 indicates mean change and β3 indicates the interaction between treatment and rate of change over time.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_2",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.63
+          },
+          {
+            "source": "evidence_2",
+            "target": "claim_3",
+            "relation_type": "supports",
+            "confidence": 0.82
+          },
+          {
+            "source": "evidence_1",
+            "target": "claim_3",
+            "relation_type": "supports",
+            "confidence": 0.74
+          },
+          {
+            "source": "claim_2",
+            "target": "claim_3",
+            "relation_type": "refines",
+            "confidence": 0.78
+          },
+          {
+            "source": "claim_2",
+            "target": "formulation_1",
+            "relation_type": "formalizes",
+            "confidence": 0.69
+          },
+          {
+            "source": "formulation_1",
+            "target": "experiment_2",
+            "relation_type": "guides",
+            "confidence": 0.58
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_1",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "These associations suggest that identi",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_2",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "These associations suggest that identi",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_3",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "testing for differentially expressed genes",
+            "confidence": 0.78
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_4",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "library-size normalization using trimmed mean of values (TMM)",
+            "confidence": 0.8
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_13",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_14",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_15",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_17",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Methods were adapted from previous publications[17,68]",
+            "confidence": 0.78
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_17",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Oligosaccharide identification was based on MS/MS fragmentation and retention time",
+            "confidence": 0.72
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "PULs that mediate the detection, import and metabolism of a specific glycan",
+            "confidence": 0.81
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "we identified PULs in these MAGs and compared them",
+            "confidence": 0.84
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "PULs that mediate the detection, import and metabolism of a specific glycan",
+            "confidence": 0.77
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_26",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "-mannan, xylan, arabinoxylan, glucomannan and xyloglucan[26,27]",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "-mannan, xylan, arabinoxylan, glucomannan and xyloglucan[26,27]",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "these copri strains were the principal mediators of MDCF-2 glycan degradation in vivo",
+            "confidence": 0.96
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "the combination of the presence of copri and MDCF-2 diet was associated with promoting ponderal growth",
+            "confidence": 0.93
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_40",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Genome quality was evaluated using CheckM[40]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_44",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "genomes were annotated using prokka[44]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_55",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "formulation_1",
+            "target_paper": "ref_56",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "",
+            "confidence": 0.68
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_60",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_61",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.6
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_63",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_64",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.78
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_68",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Methods were adapted from previous publications[17,68]",
+            "confidence": 0.64
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_70",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "The Flye[70] assembler",
+            "confidence": 0.78
+          }
+        ],
+        "cited_papers": {
+          "ref_1": {
+            "ref_num": 1,
+            "title": "Gut microbiomes of Malawian twin pairs discordant for kwashiorkor",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_2": {
+            "ref_num": 2,
+            "title": "Gut bacteria that prevent growth impairments transmitted by microbiota from malnourished children",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_3": {
+            "ref_num": 3,
+            "title": "Effects of microbiota-directed foods in gnotobiotic animals and undernourished children",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_4": {
+            "ref_num": 4,
+            "title": "A microbiota-directed food intervention for undernourished children",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_13": {
+            "ref_num": 13,
+            "title": "GTDB-Tk: a toolkit to classify genomes with the Genome Taxonomy Database",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_14": {
+            "ref_num": 14,
+            "title": "The subsystems approach to genome annotation and its use in the project to annotate 1000 genomes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_15": {
+            "ref_num": 15,
+            "title": "SEED servers: high-performance access to the SEED genomes, annotations, and metabolic models",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_17": {
+            "ref_num": 17,
+            "title": "A nonenzymatic method for cleaving polysaccharides to yield oligosaccharides for structural analysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_24": {
+            "ref_num": 24,
+            "title": "Automatic prediction of polysaccharide utilization loci in Bacteroidetes species",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_26": {
+            "ref_num": 26,
+            "title": "A multifunctional hybrid glycosyl hydrolase discovered in an uncultured microbial consortium from ruminant gut",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 27,
+            "title": "Structure-function analysis of a mixed-linkage β-glucanase/xyloglucanase from the key ruminal Bacteroidetes Prevotella bryantii B14",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 29,
+            "title": "Prevotella copri-linked effects of a therapeutic food for malnutrition",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_40": {
+            "ref_num": 40,
+            "title": "CheckM: assessing the quality of microbial genomes recovered from isolates, single cells, and metagenomes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_44": {
+            "ref_num": 44,
+            "title": "Prokka: rapid prokaryotic genome annotation",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_55": {
+            "ref_num": 55,
+            "title": "Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_56": {
+            "ref_num": 56,
+            "title": "Fitting linear mixed-effects models using lme4",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_60": {
+            "ref_num": 60,
+            "title": "Differential expression analysis of multifactor RNA-seq experiments with respect to biological variation",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_61": {
+            "ref_num": 61,
+            "title": "Fast gene set enrichment analysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_63": {
+            "ref_num": 63,
+            "title": "vegan: community ecology package",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_64": {
+            "ref_num": 64,
+            "title": "Revisiting monosaccharide analysis-quantitation of a comprehensive set of monosaccharides using dynamic multiple reaction monitoring",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_68": {
+            "ref_num": 68,
+            "title": "Polysaccharide identification through oligosaccharide fingerprinting",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_70": {
+            "ref_num": 70,
+            "title": "Assembly of long, error-prone reads using repeat graphs",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_fdbcdaa2",
+      "text": "我想知道，在孟加拉国中度急性营养不良儿童的 3 个月干预试验里，如果要判断 MDCF-2 相比常规 RUSF 是否真的带来更多体重增长，主要终点应该设为体重增量、体重增长速度，还是恢复到营养正常的比例？",
+      "original_text": "我想知道，在孟加拉国中度急性营养不良儿童的 3 个月干预试验里，如果要判断 MDCF-2 相比常规 RUSF 是否真的带来更多体重增长，主要终点应该设为体重增量、体重增长速度，还是恢复到营养正常的比例？",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 1.0,
+      "passed": true,
+      "status": "passed",
+      "failed_dimensions": [],
+      "target_dimensions": [
+        "experiment",
+        "evidence",
+        "claim"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求在具体试验目标下比较不同主要终点对因果效应识别与证据解释的适切性，不能靠简单罗列文献结果直接回答。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 1,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "引用对齐评估: 5/5 通过 (cite_edges=0, papers=0)"
+        },
+        "evidence_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 evidence 节点，证据对齐不适用"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图节点数不足，反事实检查不适用"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验设计期",
+        "dominant_dims": "claim(23%), boundary(23%), experiment(15%)",
+        "sampling_strategy": "bfs",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求在具体试验目标下比较不同主要终点对因果效应识别与证据解释的适切性，不能靠简单罗列文献结果直接回答。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "我想知道，在孟加拉国中度急性营养不良儿童的 3 个月干预试验里，如果要判断 MDCF-2 相比常规 RUSF 是否真的带来更多体重增长，主要终点应该设为体重增量、体重增长速度，还是恢复到营养正常的比例？",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "insufficient_context",
+        "score": 1.0,
+        "passed": true,
+        "items": [],
+        "missing_context": [
+          "question_specific/experiment: 问题需要实验/观测量专属 rubric，但子图中没有 experiment 或 evidence 节点",
+          "question_specific/confounder: 问题需要混淆变量/对照专属 rubric，但子图节点中没有替代解释、混淆变量、assumption/boundary/contrast 线索"
+        ],
+        "feedback_items": [],
+        "failure_tags": [
+          "question_specific:insufficient_context"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 1,
+        "edge_count": 0,
+        "citation_edge_count": 0,
+        "cited_paper_count": 0,
+        "dimensions_present": [
+          "claim"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "MDCF-2 produced significantly greater weight gain during a 3-month study of Bangladeshi children with MAM compared with a conventional, more calorically dense RUSF.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [],
+        "citation_edges": [],
+        "cited_papers": {}
+      }
+    },
+    {
+      "question_id": "q_117c61af",
+      "text": "为什么在孟加拉国中度急性营养不良儿童中，MDCF-2 与常规 RUSF 的比较会把‘体重增长更多’作为关键判断点；如果换成肠道菌群成熟度或线性生长作为主要指标，对干预效果的解释会不会不同？",
+      "original_text": "为什么在孟加拉国中度急性营养不良儿童中，MDCF-2 与常规 RUSF 的比较会把‘体重增长更多’作为关键判断点；如果换成肠道菌群成熟度或线性生长作为主要指标，对干预效果的解释会不会不同？",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 1.0,
+      "passed": true,
+      "status": "passed",
+      "failed_dimensions": [],
+      "target_dimensions": [
+        "claim",
+        "open",
+        "boundary"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求比较不同结局指标如何改变对干预效果的因果解释，涉及指标选择的合理性、替代解释与证据充分性判断，不能靠简单堆砌检索结果得高分。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 1,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "引用对齐评估: 5/5 通过 (cite_edges=0, papers=0)"
+        },
+        "evidence_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 evidence 节点，证据对齐不适用"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图节点数不足，反事实检查不适用"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验分析期",
+        "dominant_dims": "claim(23%), boundary(23%), experiment(15%)",
+        "sampling_strategy": "bfs",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求比较不同结局指标如何改变对干预效果的因果解释，涉及指标选择的合理性、替代解释与证据充分性判断，不能靠简单堆砌检索结果得高分。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "为什么在孟加拉国中度急性营养不良儿童中，MDCF-2 与常规 RUSF 的比较会把‘体重增长更多’作为关键判断点；如果换成肠道菌群成熟度或线性生长作为主要指标，对干预效果的解释会不会不同？",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "insufficient_context",
+        "score": 1.0,
+        "passed": true,
+        "items": [],
+        "missing_context": [
+          "question_specific/experiment: 问题需要实验/观测量专属 rubric，但子图中没有 experiment 或 evidence 节点"
+        ],
+        "feedback_items": [],
+        "failure_tags": [
+          "question_specific:insufficient_context"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 1,
+        "edge_count": 0,
+        "citation_edge_count": 0,
+        "cited_paper_count": 0,
+        "dimensions_present": [
+          "claim"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "MDCF-2 produced significantly greater weight gain during a 3-month study of Bangladeshi children with MAM compared with a conventional, more calorically dense RUSF.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [],
+        "citation_edges": [],
+        "cited_papers": {}
+      }
+    },
+    {
+      "question_id": "q_be2393ec",
+      "text": "我想知道，在孟加拉国中度急性营养不良儿童接受 MDCF-2 干预的纵向分析里，如果把与体重增长相关的两株 Prevotella copri 宏基因组组装基因组从统计模型中单独拿掉，MDCF-2 对糖链利用通路变化的时间交互项还会不会显著？ / I want to know, in the longitudinal analysis of Bangladeshi children with moderate acute malnutrition receiving MDCF-2, if the two Prevotella copri MAGs linked to weight gain are removed from the model one at a time, would the treatment-by-time interaction for glycan-utilization pathway change remain significant?",
+      "original_text": "我想知道，在孟加拉国中度急性营养不良儿童接受 MDCF-2 干预的纵向分析里，如果把与体重增长相关的两株 Prevotella copri 宏基因组组装基因组从统计模型中单独拿掉，MDCF-2 对糖链利用通路变化的时间交互项还会不会显著？ / I want to know, in the longitudinal analysis of Bangladeshi children with moderate acute malnutrition receiving MDCF-2, if the two Prevotella copri MAGs linked to weight gain are removed from the model one at a time, would the treatment-by-time interaction for glycan-utilization pathway change remain significant?",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.91,
+      "passed": true,
+      "status": "passed",
+      "failed_dimensions": [],
+      "target_dimensions": [
+        "claim",
+        "formulation"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求对特定纵向统计模型做变量剔除后的显著性反事实检验，必须进行重新建模并判断因果/替代解释，不能靠文献检索结果堆砌直接得到答案。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 2,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 10/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.5139,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=9, papers=7)"
+        },
+        "evidence_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 evidence 节点，证据对齐不适用"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验分析期",
+        "requires_computation": true,
+        "data_source": "纵向 MAG 丰度建模数据；线性模型中 β1 表示平均变化、β3 表示处理与时间变化速率的交互项",
+        "dominant_dims": "claim(23%), boundary(23%), experiment(15%)",
+        "sampling_strategy": "entropy_driven",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求对特定纵向统计模型做变量剔除后的显著性反事实检验，必须进行重新建模并判断因果/替代解释，不能靠文献检索结果堆砌直接得到答案。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "我想知道，在孟加拉国中度急性营养不良儿童接受 MDCF-2 干预的纵向分析里，如果把与体重增长相关的两株 Prevotella copri 宏基因组组装基因组从统计模型中单独拿掉，MDCF-2 对糖链利用通路变化的时间交互项还会不会显著？ / I want to know, in the longitudinal analysis of Bangladeshi children with moderate acute malnutrition receiving MDCF-2, if the two Prevotella copri MAGs linked to weight gain are removed from the model one at a time, would the treatment-by-time interaction for glycan-utilization pathway change remain significant?",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "insufficient_context",
+        "score": 1.0,
+        "passed": true,
+        "items": [],
+        "missing_context": [
+          "question_specific/experiment: 问题需要实验/观测量专属 rubric，但子图中没有 experiment 或 evidence 节点"
+        ],
+        "feedback_items": [],
+        "failure_tags": [
+          "question_specific:insufficient_context"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 4,
+        "edge_count": 2,
+        "citation_edge_count": 9,
+        "cited_paper_count": 7,
+        "dimensions_present": [
+          "claim",
+          "formulation"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "MDCF-2 produced significantly greater weight gain during a 3-month study of Bangladeshi children with MAM compared with a conventional, more calorically dense RUSF.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "Two P. copri MAGs, positively associated with weight gain, are the principal contributors to MDCF-2-induced expression of metabolic pathways for glycan utilization.",
+            "confidence": 0.0
+          },
+          "claim_3": {
+            "dimension": "claim",
+            "text": "MDCF-2 'kick starts' a microbiome response where component glycans induce changes in the fitness and metabolic functions of key growth-associated bacterial strains like P. copri.",
+            "confidence": 0.0
+          },
+          "formulation_1": {
+            "dimension": "formulation",
+            "text": "The treatment effects on MAG abundance are modeled using a linear equation where coefficient β1 indicates mean change and β3 indicates the interaction between treatment and rate of change over time.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "claim_2",
+            "target": "claim_3",
+            "relation_type": "refines",
+            "confidence": 0.78
+          },
+          {
+            "source": "claim_2",
+            "target": "formulation_1",
+            "relation_type": "formalizes",
+            "confidence": 0.69
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_1",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "These associations suggest that identi",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_2",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "These associations suggest that identi",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "PULs that mediate the detection, import and metabolism of a specific glycan",
+            "confidence": 0.81
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "PULs that mediate the detection, import and metabolism of a specific glycan",
+            "confidence": 0.77
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_26",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "-mannan, xylan, arabinoxylan, glucomannan and xyloglucan[26,27]",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "-mannan, xylan, arabinoxylan, glucomannan and xyloglucan[26,27]",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "these copri strains were the principal mediators of MDCF-2 glycan degradation in vivo",
+            "confidence": 0.96
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "the combination of the presence of copri and MDCF-2 diet was associated with promoting ponderal growth",
+            "confidence": 0.93
+          },
+          {
+            "source_node": "formulation_1",
+            "target_paper": "ref_56",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "",
+            "confidence": 0.68
+          }
+        ],
+        "cited_papers": {
+          "ref_1": {
+            "ref_num": 1,
+            "title": "Gut microbiomes of Malawian twin pairs discordant for kwashiorkor",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_2": {
+            "ref_num": 2,
+            "title": "Gut bacteria that prevent growth impairments transmitted by microbiota from malnourished children",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_24": {
+            "ref_num": 24,
+            "title": "Automatic prediction of polysaccharide utilization loci in Bacteroidetes species",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_26": {
+            "ref_num": 26,
+            "title": "A multifunctional hybrid glycosyl hydrolase discovered in an uncultured microbial consortium from ruminant gut",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 27,
+            "title": "Structure-function analysis of a mixed-linkage β-glucanase/xyloglucanase from the key ruminal Bacteroidetes Prevotella bryantii B14",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 29,
+            "title": "Prevotella copri-linked effects of a therapeutic food for malnutrition",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_56": {
+            "ref_num": 56,
+            "title": "Fitting linear mixed-effects models using lme4",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_545b5a8b",
+      "text": "为什么 MDCF-2 引发的微生物群响应会被表述为‘先由配方中的糖链触发，再带动关键菌株适应度和代谢功能变化’，而不是更直接的热量摄入效应？ / Why should the microbiome response to MDCF-2 be framed as being initiated by dietary glycans that then shift the fitness and metabolic functions of key strains, rather than as a more direct consequence of caloric intake?",
+      "original_text": "为什么 MDCF-2 引发的微生物群响应会被表述为‘先由配方中的糖链触发，再带动关键菌株适应度和代谢功能变化’，而不是更直接的热量摄入效应？ / Why should the microbiome response to MDCF-2 be framed as being initiated by dietary glycans that then shift the fitness and metabolic functions of key strains, rather than as a more direct consequence of caloric intake?",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.97,
+      "passed": true,
+      "status": "passed",
+      "failed_dimensions": [],
+      "target_dimensions": [
+        "claim",
+        "claim"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求区分‘糖链介导机制’与‘热量摄入效应’这两种竞争性解释，必须进行因果识别、证据充分性评估与替代解释排除，单纯堆砌文献检索结果难以直接得出结论。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 2,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.5139,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=9, papers=7)"
+        },
+        "evidence_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 evidence 节点，证据对齐不适用"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验设计期",
+        "dominant_dims": "claim(23%), boundary(23%), experiment(15%)",
+        "sampling_strategy": "entropy_driven",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求区分‘糖链介导机制’与‘热量摄入效应’这两种竞争性解释，必须进行因果识别、证据充分性评估与替代解释排除，单纯堆砌文献检索结果难以直接得出结论。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "为什么 MDCF-2 引发的微生物群响应会被表述为‘先由配方中的糖链触发，再带动关键菌株适应度和代谢功能变化’，而不是更直接的热量摄入效应？ / Why should the microbiome response to MDCF-2 be framed as being initiated by dietary glycans that then shift the fitness and metabolic functions of key strains, rather than as a more direct consequence of caloric intake?",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "insufficient_context",
+        "score": 1.0,
+        "passed": true,
+        "items": [],
+        "missing_context": [
+          "question_specific/mechanism: 问题需要机制专属 rubric，但子图节点中没有可定位的机制术语或 mechanism 节点",
+          "question_specific/experiment: 问题需要实验/观测量专属 rubric，但子图中没有 experiment 或 evidence 节点",
+          "question_specific/confounder: 问题需要混淆变量/对照专属 rubric，但子图节点中没有替代解释、混淆变量、assumption/boundary/contrast 线索"
+        ],
+        "feedback_items": [],
+        "failure_tags": [
+          "question_specific:insufficient_context"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 4,
+        "edge_count": 2,
+        "citation_edge_count": 9,
+        "cited_paper_count": 7,
+        "dimensions_present": [
+          "claim",
+          "formulation"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "MDCF-2 produced significantly greater weight gain during a 3-month study of Bangladeshi children with MAM compared with a conventional, more calorically dense RUSF.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "Two P. copri MAGs, positively associated with weight gain, are the principal contributors to MDCF-2-induced expression of metabolic pathways for glycan utilization.",
+            "confidence": 0.0
+          },
+          "claim_3": {
+            "dimension": "claim",
+            "text": "MDCF-2 'kick starts' a microbiome response where component glycans induce changes in the fitness and metabolic functions of key growth-associated bacterial strains like P. copri.",
+            "confidence": 0.0
+          },
+          "formulation_1": {
+            "dimension": "formulation",
+            "text": "The treatment effects on MAG abundance are modeled using a linear equation where coefficient β1 indicates mean change and β3 indicates the interaction between treatment and rate of change over time.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "claim_2",
+            "target": "claim_3",
+            "relation_type": "refines",
+            "confidence": 0.78
+          },
+          {
+            "source": "claim_2",
+            "target": "formulation_1",
+            "relation_type": "formalizes",
+            "confidence": 0.69
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_1",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "These associations suggest that identi",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_2",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "These associations suggest that identi",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "PULs that mediate the detection, import and metabolism of a specific glycan",
+            "confidence": 0.81
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "PULs that mediate the detection, import and metabolism of a specific glycan",
+            "confidence": 0.77
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_26",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "-mannan, xylan, arabinoxylan, glucomannan and xyloglucan[26,27]",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "-mannan, xylan, arabinoxylan, glucomannan and xyloglucan[26,27]",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "these copri strains were the principal mediators of MDCF-2 glycan degradation in vivo",
+            "confidence": 0.96
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "the combination of the presence of copri and MDCF-2 diet was associated with promoting ponderal growth",
+            "confidence": 0.93
+          },
+          {
+            "source_node": "formulation_1",
+            "target_paper": "ref_56",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "",
+            "confidence": 0.68
+          }
+        ],
+        "cited_papers": {
+          "ref_1": {
+            "ref_num": 1,
+            "title": "Gut microbiomes of Malawian twin pairs discordant for kwashiorkor",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_2": {
+            "ref_num": 2,
+            "title": "Gut bacteria that prevent growth impairments transmitted by microbiota from malnourished children",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_24": {
+            "ref_num": 24,
+            "title": "Automatic prediction of polysaccharide utilization loci in Bacteroidetes species",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_26": {
+            "ref_num": 26,
+            "title": "A multifunctional hybrid glycosyl hydrolase discovered in an uncultured microbial consortium from ruminant gut",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 27,
+            "title": "Structure-function analysis of a mixed-linkage β-glucanase/xyloglucanase from the key ruminal Bacteroidetes Prevotella bryantii B14",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 29,
+            "title": "Prevotella copri-linked effects of a therapeutic food for malnutrition",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_56": {
+            "ref_num": 56,
+            "title": "Fitting linear mixed-effects models using lme4",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_1e479884",
+      "text": "我想知道，用宏基因组组装基因组和微生物 RNA 测序来追踪碳水化合物代谢通路时，为什么这种设计足以把 MDCF-2 与 RUSF 在半乳聚糖和甘露聚糖组成上的差异转成可解释的菌群功能差异？",
+      "original_text": "我想知道，用宏基因组组装基因组和微生物 RNA 测序来追踪碳水化合物代谢通路时，为什么这种设计足以把 MDCF-2 与 RUSF 在半乳聚糖和甘露聚糖组成上的差异转成可解释的菌群功能差异？",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.6949,
+      "passed": false,
+      "status": "failed",
+      "failed_dimensions": [
+        "evidence_alignment",
+        "boundary_alignment",
+        "counterfactual_robustness"
+      ],
+      "target_dimensions": [
+        "experiment",
+        "evidence",
+        "claim"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "evidence_alignment",
+        "boundary_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求论证测量设计为何足以支持从底物组成差异到菌群功能差异的解释，涉及因果识别、证据充分性与替代解释排除，不能靠简单堆砌检索结果得高分。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 3,
+      "sampling_strategy": "dimension_cover",
+      "scores": {
+        "structure_alignment": {
+          "score": 0.95,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 10/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4794,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=17, papers=16)"
+        },
+        "evidence_alignment": {
+          "score": 0.68,
+          "passed": false,
+          "applicable": true,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 0.35,
+          "passed": false,
+          "applicable": true,
+          "details": "边界对齐评估 (LLM): 1/3 通过"
+        },
+        "counterfactual_robustness": {
+          "score": 0.4283,
+          "passed": false,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 2/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "文献调研期",
+        "dominant_dims": "claim(23%), boundary(23%), experiment(15%)",
+        "sampling_strategy": "dimension_cover",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求论证测量设计为何足以支持从底物组成差异到菌群功能差异的解释，涉及因果识别、证据充分性与替代解释排除，不能靠简单堆砌检索结果得高分。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "我想知道，用宏基因组组装基因组和微生物 RNA 测序来追踪碳水化合物代谢通路时，为什么这种设计足以把 MDCF-2 与 RUSF 在半乳聚糖和甘露聚糖组成上的差异转成可解释的菌群功能差异？",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "evaluated",
+        "score": 1.0,
+        "passed": true,
+        "items": [
+          {
+            "item_id": "qspec_experiment_observables",
+            "axis": "experiment",
+            "criterion": "问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上",
+            "required_terms": [],
+            "required_observables": [
+              "RNA",
+              "greater",
+              "treatment-induced",
+              "revealed"
+            ],
+            "passed": true,
+            "score": 1.0,
+            "evidence_quotes": [
+              "RNA"
+            ],
+            "missing_elements": [],
+            "feedback": ""
+          }
+        ],
+        "missing_context": [],
+        "feedback_items": [],
+        "failure_tags": []
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "dimension_cover",
+        "depth": 2,
+        "node_count": 6,
+        "edge_count": 2,
+        "citation_edge_count": 17,
+        "cited_paper_count": 16,
+        "dimensions_present": [
+          "boundary",
+          "claim",
+          "evidence",
+          "experiment",
+          "open"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "MDCF-2 produced significantly greater weight gain during a 3-month study of Bangladeshi children with MAM compared with a conventional, more calorically dense RUSF.",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "A 3-month randomized controlled clinical study was conducted with 12- to 18-month-old Bangladeshi children with MAM to evaluate the efficacy of MDCF-2 versus RUSF.",
+            "confidence": 0.0
+          },
+          "experiment_2": {
+            "dimension": "experiment",
+            "text": "Metagenome-assembled genomes (MAGs) and microbial RNA-seq analysis were used to characterize treatment-induced changes in carbohydrate metabolic pathways.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "MDCF-2 contains more galactans and mannans (for example, galactan, arabinogalactan I, galactomannan, β-mannan and glucomannan) compared to RUSF, as revealed by quantifying monosaccharides, glycosidic linkages and polysaccharides.",
+            "confidence": 0.0
+          },
+          "boundary_2": {
+            "dimension": "boundary",
+            "text": "The study does not exclude the contribution of other macro- or micronutrients to the superior weight gain observed with MDCF-2 compared to RUSF.",
+            "confidence": 0.0
+          },
+          "open_2": {
+            "dimension": "open",
+            "text": "The specific contributions of metabolites from other microbial community members to weight gain effects remain unclear.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_2",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.63
+          },
+          {
+            "source": "boundary_2",
+            "target": "experiment_1",
+            "relation_type": "limits",
+            "confidence": 0.86
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_3",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "testing for differentially expressed genes",
+            "confidence": 0.78
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_4",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "library-size normalization using trimmed mean of values (TMM)",
+            "confidence": 0.8
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_13",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_14",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_15",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_17",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Methods were adapted from previous publications[17,68]",
+            "confidence": 0.78
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_17",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Oligosaccharide identification was based on MS/MS fragmentation and retention time",
+            "confidence": 0.72
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "we identified PULs in these MAGs and compared them",
+            "confidence": 0.84
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_40",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Genome quality was evaluated using CheckM[40]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_44",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "genomes were annotated using prokka[44]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_55",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_60",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_61",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.6
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_63",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_64",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.78
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_68",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Methods were adapted from previous publications[17,68]",
+            "confidence": 0.64
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_70",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "The Flye[70] assembler",
+            "confidence": 0.78
+          }
+        ],
+        "cited_papers": {
+          "ref_3": {
+            "ref_num": 3,
+            "title": "Effects of microbiota-directed foods in gnotobiotic animals and undernourished children",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_4": {
+            "ref_num": 4,
+            "title": "A microbiota-directed food intervention for undernourished children",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_13": {
+            "ref_num": 13,
+            "title": "GTDB-Tk: a toolkit to classify genomes with the Genome Taxonomy Database",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_14": {
+            "ref_num": 14,
+            "title": "The subsystems approach to genome annotation and its use in the project to annotate 1000 genomes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_15": {
+            "ref_num": 15,
+            "title": "SEED servers: high-performance access to the SEED genomes, annotations, and metabolic models",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_17": {
+            "ref_num": 17,
+            "title": "A nonenzymatic method for cleaving polysaccharides to yield oligosaccharides for structural analysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_24": {
+            "ref_num": 24,
+            "title": "Automatic prediction of polysaccharide utilization loci in Bacteroidetes species",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_40": {
+            "ref_num": 40,
+            "title": "CheckM: assessing the quality of microbial genomes recovered from isolates, single cells, and metagenomes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_44": {
+            "ref_num": 44,
+            "title": "Prokka: rapid prokaryotic genome annotation",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_55": {
+            "ref_num": 55,
+            "title": "Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_60": {
+            "ref_num": 60,
+            "title": "Differential expression analysis of multifactor RNA-seq experiments with respect to biological variation",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_61": {
+            "ref_num": 61,
+            "title": "Fast gene set enrichment analysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_63": {
+            "ref_num": 63,
+            "title": "vegan: community ecology package",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_64": {
+            "ref_num": 64,
+            "title": "Revisiting monosaccharide analysis-quantitation of a comprehensive set of monosaccharides using dynamic multiple reaction monitoring",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_68": {
+            "ref_num": 68,
+            "title": "Polysaccharide identification through oligosaccharide fingerprinting",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_70": {
+            "ref_num": 70,
+            "title": "Assembly of long, error-prone reads using repeat graphs",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_0464fd86",
+      "text": "如果在孟加拉国 12–18 月龄中度急性营养不良儿童的 3 个月随机对照试验里，把 MDCF-2 相比 RUSF 的其他常量和微量营养素差异控制得更严格，MDCF-2 带来的体重增加优势会不会明显减弱？",
+      "original_text": "如果在孟加拉国 12–18 月龄中度急性营养不良儿童的 3 个月随机对照试验里，把 MDCF-2 相比 RUSF 的其他常量和微量营养素差异控制得更严格，MDCF-2 带来的体重增加优势会不会明显减弱？",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.8362,
+      "passed": false,
+      "status": "failed",
+      "failed_dimensions": [
+        "evidence_alignment",
+        "boundary_alignment"
+      ],
+      "target_dimensions": [
+        "boundary",
+        "experiment",
+        "claim"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "evidence_alignment",
+        "boundary_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求对随机对照中配方差异被更严格控制后的反事实结果作因果判断，不能仅靠罗列文献检索结果直接得出高质量答案。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 3,
+      "sampling_strategy": "dimension_cover",
+      "scores": {
+        "structure_alignment": {
+          "score": 0.95,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 10/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.4794,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=17, papers=16)"
+        },
+        "evidence_alignment": {
+          "score": 0.68,
+          "passed": false,
+          "applicable": true,
+          "details": "证据对齐评估 (LLM): 6/8 通过"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 0.65,
+          "passed": false,
+          "applicable": true,
+          "details": "边界对齐评估 (LLM): 2/3 通过"
+        },
+        "counterfactual_robustness": {
+          "score": 0.895,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "课题设计期",
+        "dominant_dims": "claim(23%), boundary(23%), experiment(15%)",
+        "sampling_strategy": "dimension_cover",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求对随机对照中配方差异被更严格控制后的反事实结果作因果判断，不能仅靠罗列文献检索结果直接得出高质量答案。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "如果在孟加拉国 12–18 月龄中度急性营养不良儿童的 3 个月随机对照试验里，把 MDCF-2 相比 RUSF 的其他常量和微量营养素差异控制得更严格，MDCF-2 带来的体重增加优势会不会明显减弱？",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "evaluated",
+        "score": 0.5,
+        "passed": false,
+        "items": [
+          {
+            "item_id": "qspec_experiment_observables",
+            "axis": "experiment",
+            "criterion": "问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上",
+            "required_terms": [],
+            "required_observables": [
+              "greater",
+              "RNA",
+              "treatment-induced",
+              "revealed"
+            ],
+            "passed": false,
+            "score": 0.0,
+            "evidence_quotes": [],
+            "missing_elements": [
+              "需要至少一个文本中的实验观测量或测量限制"
+            ],
+            "feedback": "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制"
+          },
+          {
+            "item_id": "qspec_confounder_control",
+            "axis": "confounder",
+            "criterion": "问题是否识别同一扰动可能同时改变多个解释路径的混淆变量，并要求控制实验或额外证据来区分",
+            "required_terms": [
+              "controlled",
+              "RNA"
+            ],
+            "required_observables": [],
+            "passed": true,
+            "score": 1.0,
+            "evidence_quotes": [],
+            "missing_elements": [],
+            "feedback": ""
+          }
+        ],
+        "missing_context": [],
+        "feedback_items": [
+          "experiment: 问题是否点名文本研究中的实验观测量/测量限制，并把机制判断落到这些可观测量上; 缺失: 需要至少一个文本中的实验观测量或测量限制"
+        ],
+        "failure_tags": [
+          "question_specific:experiment",
+          "question_specific:experiment:qspec_experiment_observables"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "dimension_cover",
+        "depth": 2,
+        "node_count": 6,
+        "edge_count": 2,
+        "citation_edge_count": 17,
+        "cited_paper_count": 16,
+        "dimensions_present": [
+          "boundary",
+          "claim",
+          "evidence",
+          "experiment",
+          "open"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "MDCF-2 produced significantly greater weight gain during a 3-month study of Bangladeshi children with MAM compared with a conventional, more calorically dense RUSF.",
+            "confidence": 0.0
+          },
+          "experiment_1": {
+            "dimension": "experiment",
+            "text": "A 3-month randomized controlled clinical study was conducted with 12- to 18-month-old Bangladeshi children with MAM to evaluate the efficacy of MDCF-2 versus RUSF.",
+            "confidence": 0.0
+          },
+          "experiment_2": {
+            "dimension": "experiment",
+            "text": "Metagenome-assembled genomes (MAGs) and microbial RNA-seq analysis were used to characterize treatment-induced changes in carbohydrate metabolic pathways.",
+            "confidence": 0.0
+          },
+          "evidence_1": {
+            "dimension": "evidence",
+            "text": "MDCF-2 contains more galactans and mannans (for example, galactan, arabinogalactan I, galactomannan, β-mannan and glucomannan) compared to RUSF, as revealed by quantifying monosaccharides, glycosidic linkages and polysaccharides.",
+            "confidence": 0.0
+          },
+          "boundary_2": {
+            "dimension": "boundary",
+            "text": "The study does not exclude the contribution of other macro- or micronutrients to the superior weight gain observed with MDCF-2 compared to RUSF.",
+            "confidence": 0.0
+          },
+          "open_2": {
+            "dimension": "open",
+            "text": "The specific contributions of metabolites from other microbial community members to weight gain effects remain unclear.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "experiment_2",
+            "target": "evidence_1",
+            "relation_type": "produces",
+            "confidence": 0.63
+          },
+          {
+            "source": "boundary_2",
+            "target": "experiment_1",
+            "relation_type": "limits",
+            "confidence": 0.86
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_3",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "testing for differentially expressed genes",
+            "confidence": 0.78
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_4",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "library-size normalization using trimmed mean of values (TMM)",
+            "confidence": 0.8
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_13",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_14",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_15",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_17",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Methods were adapted from previous publications[17,68]",
+            "confidence": 0.78
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_17",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Oligosaccharide identification was based on MS/MS fragmentation and retention time",
+            "confidence": 0.72
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "we identified PULs in these MAGs and compared them",
+            "confidence": 0.84
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_40",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Genome quality was evaluated using CheckM[40]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_44",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "genomes were annotated using prokka[44]",
+            "confidence": 0.82
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_55",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_60",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_61",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.6
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_63",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "",
+            "confidence": 0.61
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_64",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "",
+            "confidence": 0.78
+          },
+          {
+            "source_node": "evidence_1",
+            "target_paper": "ref_68",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "Methods were adapted from previous publications[17,68]",
+            "confidence": 0.64
+          },
+          {
+            "source_node": "experiment_2",
+            "target_paper": "ref_70",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "The Flye[70] assembler",
+            "confidence": 0.78
+          }
+        ],
+        "cited_papers": {
+          "ref_3": {
+            "ref_num": 3,
+            "title": "Effects of microbiota-directed foods in gnotobiotic animals and undernourished children",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_4": {
+            "ref_num": 4,
+            "title": "A microbiota-directed food intervention for undernourished children",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_13": {
+            "ref_num": 13,
+            "title": "GTDB-Tk: a toolkit to classify genomes with the Genome Taxonomy Database",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_14": {
+            "ref_num": 14,
+            "title": "The subsystems approach to genome annotation and its use in the project to annotate 1000 genomes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_15": {
+            "ref_num": 15,
+            "title": "SEED servers: high-performance access to the SEED genomes, annotations, and metabolic models",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_17": {
+            "ref_num": 17,
+            "title": "A nonenzymatic method for cleaving polysaccharides to yield oligosaccharides for structural analysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_24": {
+            "ref_num": 24,
+            "title": "Automatic prediction of polysaccharide utilization loci in Bacteroidetes species",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_40": {
+            "ref_num": 40,
+            "title": "CheckM: assessing the quality of microbial genomes recovered from isolates, single cells, and metagenomes",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_44": {
+            "ref_num": 44,
+            "title": "Prokka: rapid prokaryotic genome annotation",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_55": {
+            "ref_num": 55,
+            "title": "Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_60": {
+            "ref_num": 60,
+            "title": "Differential expression analysis of multifactor RNA-seq experiments with respect to biological variation",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_61": {
+            "ref_num": 61,
+            "title": "Fast gene set enrichment analysis",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_63": {
+            "ref_num": 63,
+            "title": "vegan: community ecology package",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_64": {
+            "ref_num": 64,
+            "title": "Revisiting monosaccharide analysis-quantitation of a comprehensive set of monosaccharides using dynamic multiple reaction monitoring",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_68": {
+            "ref_num": 68,
+            "title": "Polysaccharide identification through oligosaccharide fingerprinting",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_70": {
+            "ref_num": 70,
+            "title": "Assembly of long, error-prone reads using repeat graphs",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    }
+  ],
+  "passed_questions": [
+    {
+      "question_id": "q_fdbcdaa2",
+      "text": "我想知道，在孟加拉国中度急性营养不良儿童的 3 个月干预试验里，如果要判断 MDCF-2 相比常规 RUSF 是否真的带来更多体重增长，主要终点应该设为体重增量、体重增长速度，还是恢复到营养正常的比例？",
+      "original_text": "我想知道，在孟加拉国中度急性营养不良儿童的 3 个月干预试验里，如果要判断 MDCF-2 相比常规 RUSF 是否真的带来更多体重增长，主要终点应该设为体重增量、体重增长速度，还是恢复到营养正常的比例？",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 1.0,
+      "passed": true,
+      "status": "passed",
+      "failed_dimensions": [],
+      "target_dimensions": [
+        "experiment",
+        "evidence",
+        "claim"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求在具体试验目标下比较不同主要终点对因果效应识别与证据解释的适切性，不能靠简单罗列文献结果直接回答。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 1,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "引用对齐评估: 5/5 通过 (cite_edges=0, papers=0)"
+        },
+        "evidence_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 evidence 节点，证据对齐不适用"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图节点数不足，反事实检查不适用"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验设计期",
+        "dominant_dims": "claim(23%), boundary(23%), experiment(15%)",
+        "sampling_strategy": "bfs",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求在具体试验目标下比较不同主要终点对因果效应识别与证据解释的适切性，不能靠简单罗列文献结果直接回答。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "我想知道，在孟加拉国中度急性营养不良儿童的 3 个月干预试验里，如果要判断 MDCF-2 相比常规 RUSF 是否真的带来更多体重增长，主要终点应该设为体重增量、体重增长速度，还是恢复到营养正常的比例？",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "insufficient_context",
+        "score": 1.0,
+        "passed": true,
+        "items": [],
+        "missing_context": [
+          "question_specific/experiment: 问题需要实验/观测量专属 rubric，但子图中没有 experiment 或 evidence 节点",
+          "question_specific/confounder: 问题需要混淆变量/对照专属 rubric，但子图节点中没有替代解释、混淆变量、assumption/boundary/contrast 线索"
+        ],
+        "feedback_items": [],
+        "failure_tags": [
+          "question_specific:insufficient_context"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 1,
+        "edge_count": 0,
+        "citation_edge_count": 0,
+        "cited_paper_count": 0,
+        "dimensions_present": [
+          "claim"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "MDCF-2 produced significantly greater weight gain during a 3-month study of Bangladeshi children with MAM compared with a conventional, more calorically dense RUSF.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [],
+        "citation_edges": [],
+        "cited_papers": {}
+      }
+    },
+    {
+      "question_id": "q_117c61af",
+      "text": "为什么在孟加拉国中度急性营养不良儿童中，MDCF-2 与常规 RUSF 的比较会把‘体重增长更多’作为关键判断点；如果换成肠道菌群成熟度或线性生长作为主要指标，对干预效果的解释会不会不同？",
+      "original_text": "为什么在孟加拉国中度急性营养不良儿童中，MDCF-2 与常规 RUSF 的比较会把‘体重增长更多’作为关键判断点；如果换成肠道菌群成熟度或线性生长作为主要指标，对干预效果的解释会不会不同？",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 1.0,
+      "passed": true,
+      "status": "passed",
+      "failed_dimensions": [],
+      "target_dimensions": [
+        "claim",
+        "open",
+        "boundary"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求比较不同结局指标如何改变对干预效果的因果解释，涉及指标选择的合理性、替代解释与证据充分性判断，不能靠简单堆砌检索结果得高分。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 1,
+      "sampling_strategy": "bfs",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "引用对齐评估: 5/5 通过 (cite_edges=0, papers=0)"
+        },
+        "evidence_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 evidence 节点，证据对齐不适用"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图节点数不足，反事实检查不适用"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验分析期",
+        "dominant_dims": "claim(23%), boundary(23%), experiment(15%)",
+        "sampling_strategy": "bfs",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求比较不同结局指标如何改变对干预效果的因果解释，涉及指标选择的合理性、替代解释与证据充分性判断，不能靠简单堆砌检索结果得高分。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "为什么在孟加拉国中度急性营养不良儿童中，MDCF-2 与常规 RUSF 的比较会把‘体重增长更多’作为关键判断点；如果换成肠道菌群成熟度或线性生长作为主要指标，对干预效果的解释会不会不同？",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "insufficient_context",
+        "score": 1.0,
+        "passed": true,
+        "items": [],
+        "missing_context": [
+          "question_specific/experiment: 问题需要实验/观测量专属 rubric，但子图中没有 experiment 或 evidence 节点"
+        ],
+        "feedback_items": [],
+        "failure_tags": [
+          "question_specific:insufficient_context"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "bfs",
+        "depth": 4,
+        "node_count": 1,
+        "edge_count": 0,
+        "citation_edge_count": 0,
+        "cited_paper_count": 0,
+        "dimensions_present": [
+          "claim"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "MDCF-2 produced significantly greater weight gain during a 3-month study of Bangladeshi children with MAM compared with a conventional, more calorically dense RUSF.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [],
+        "citation_edges": [],
+        "cited_papers": {}
+      }
+    },
+    {
+      "question_id": "q_be2393ec",
+      "text": "我想知道，在孟加拉国中度急性营养不良儿童接受 MDCF-2 干预的纵向分析里，如果把与体重增长相关的两株 Prevotella copri 宏基因组组装基因组从统计模型中单独拿掉，MDCF-2 对糖链利用通路变化的时间交互项还会不会显著？ / I want to know, in the longitudinal analysis of Bangladeshi children with moderate acute malnutrition receiving MDCF-2, if the two Prevotella copri MAGs linked to weight gain are removed from the model one at a time, would the treatment-by-time interaction for glycan-utilization pathway change remain significant?",
+      "original_text": "我想知道，在孟加拉国中度急性营养不良儿童接受 MDCF-2 干预的纵向分析里，如果把与体重增长相关的两株 Prevotella copri 宏基因组组装基因组从统计模型中单独拿掉，MDCF-2 对糖链利用通路变化的时间交互项还会不会显著？ / I want to know, in the longitudinal analysis of Bangladeshi children with moderate acute malnutrition receiving MDCF-2, if the two Prevotella copri MAGs linked to weight gain are removed from the model one at a time, would the treatment-by-time interaction for glycan-utilization pathway change remain significant?",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.91,
+      "passed": true,
+      "status": "passed",
+      "failed_dimensions": [],
+      "target_dimensions": [
+        "claim",
+        "formulation"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求对特定纵向统计模型做变量剔除后的显著性反事实检验，必须进行重新建模并判断因果/替代解释，不能靠文献检索结果堆砌直接得到答案。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 2,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 0.85,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 10/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.5139,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=9, papers=7)"
+        },
+        "evidence_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 evidence 节点，证据对齐不适用"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验分析期",
+        "requires_computation": true,
+        "data_source": "纵向 MAG 丰度建模数据；线性模型中 β1 表示平均变化、β3 表示处理与时间变化速率的交互项",
+        "dominant_dims": "claim(23%), boundary(23%), experiment(15%)",
+        "sampling_strategy": "entropy_driven",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求对特定纵向统计模型做变量剔除后的显著性反事实检验，必须进行重新建模并判断因果/替代解释，不能靠文献检索结果堆砌直接得到答案。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "我想知道，在孟加拉国中度急性营养不良儿童接受 MDCF-2 干预的纵向分析里，如果把与体重增长相关的两株 Prevotella copri 宏基因组组装基因组从统计模型中单独拿掉，MDCF-2 对糖链利用通路变化的时间交互项还会不会显著？ / I want to know, in the longitudinal analysis of Bangladeshi children with moderate acute malnutrition receiving MDCF-2, if the two Prevotella copri MAGs linked to weight gain are removed from the model one at a time, would the treatment-by-time interaction for glycan-utilization pathway change remain significant?",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "insufficient_context",
+        "score": 1.0,
+        "passed": true,
+        "items": [],
+        "missing_context": [
+          "question_specific/experiment: 问题需要实验/观测量专属 rubric，但子图中没有 experiment 或 evidence 节点"
+        ],
+        "feedback_items": [],
+        "failure_tags": [
+          "question_specific:insufficient_context"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 4,
+        "edge_count": 2,
+        "citation_edge_count": 9,
+        "cited_paper_count": 7,
+        "dimensions_present": [
+          "claim",
+          "formulation"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "MDCF-2 produced significantly greater weight gain during a 3-month study of Bangladeshi children with MAM compared with a conventional, more calorically dense RUSF.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "Two P. copri MAGs, positively associated with weight gain, are the principal contributors to MDCF-2-induced expression of metabolic pathways for glycan utilization.",
+            "confidence": 0.0
+          },
+          "claim_3": {
+            "dimension": "claim",
+            "text": "MDCF-2 'kick starts' a microbiome response where component glycans induce changes in the fitness and metabolic functions of key growth-associated bacterial strains like P. copri.",
+            "confidence": 0.0
+          },
+          "formulation_1": {
+            "dimension": "formulation",
+            "text": "The treatment effects on MAG abundance are modeled using a linear equation where coefficient β1 indicates mean change and β3 indicates the interaction between treatment and rate of change over time.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "claim_2",
+            "target": "claim_3",
+            "relation_type": "refines",
+            "confidence": 0.78
+          },
+          {
+            "source": "claim_2",
+            "target": "formulation_1",
+            "relation_type": "formalizes",
+            "confidence": 0.69
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_1",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "These associations suggest that identi",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_2",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "These associations suggest that identi",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "PULs that mediate the detection, import and metabolism of a specific glycan",
+            "confidence": 0.81
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "PULs that mediate the detection, import and metabolism of a specific glycan",
+            "confidence": 0.77
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_26",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "-mannan, xylan, arabinoxylan, glucomannan and xyloglucan[26,27]",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "-mannan, xylan, arabinoxylan, glucomannan and xyloglucan[26,27]",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "these copri strains were the principal mediators of MDCF-2 glycan degradation in vivo",
+            "confidence": 0.96
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "the combination of the presence of copri and MDCF-2 diet was associated with promoting ponderal growth",
+            "confidence": 0.93
+          },
+          {
+            "source_node": "formulation_1",
+            "target_paper": "ref_56",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "",
+            "confidence": 0.68
+          }
+        ],
+        "cited_papers": {
+          "ref_1": {
+            "ref_num": 1,
+            "title": "Gut microbiomes of Malawian twin pairs discordant for kwashiorkor",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_2": {
+            "ref_num": 2,
+            "title": "Gut bacteria that prevent growth impairments transmitted by microbiota from malnourished children",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_24": {
+            "ref_num": 24,
+            "title": "Automatic prediction of polysaccharide utilization loci in Bacteroidetes species",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_26": {
+            "ref_num": 26,
+            "title": "A multifunctional hybrid glycosyl hydrolase discovered in an uncultured microbial consortium from ruminant gut",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 27,
+            "title": "Structure-function analysis of a mixed-linkage β-glucanase/xyloglucanase from the key ruminal Bacteroidetes Prevotella bryantii B14",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 29,
+            "title": "Prevotella copri-linked effects of a therapeutic food for malnutrition",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_56": {
+            "ref_num": 56,
+            "title": "Fitting linear mixed-effects models using lme4",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    },
+    {
+      "question_id": "q_545b5a8b",
+      "text": "为什么 MDCF-2 引发的微生物群响应会被表述为‘先由配方中的糖链触发，再带动关键菌株适应度和代谢功能变化’，而不是更直接的热量摄入效应？ / Why should the microbiome response to MDCF-2 be framed as being initiated by dietary glycans that then shift the fitness and metabolic functions of key strains, rather than as a more direct consequence of caloric intake?",
+      "original_text": "为什么 MDCF-2 引发的微生物群响应会被表述为‘先由配方中的糖链触发，再带动关键菌株适应度和代谢功能变化’，而不是更直接的热量摄入效应？ / Why should the microbiome response to MDCF-2 be framed as being initiated by dietary glycans that then shift the fitness and metabolic functions of key strains, rather than as a more direct consequence of caloric intake?",
+      "rewrite_count": 0,
+      "rewrite_disabled": false,
+      "overall_score": 0.97,
+      "passed": true,
+      "status": "passed",
+      "failed_dimensions": [],
+      "target_dimensions": [
+        "claim",
+        "claim"
+      ],
+      "expected_answer_elements": [],
+      "hard_dimensions": [
+        "structure_alignment",
+        "counterfactual_robustness"
+      ],
+      "warning_dimensions": [
+        "citation_alignment"
+      ],
+      "anti_retrieval": {
+        "retrieval_exploitable": false,
+        "reason": "该问题要求区分‘糖链介导机制’与‘热量摄入效应’这两种竞争性解释，必须进行因果识别、证据充分性评估与替代解释排除，单纯堆砌文献检索结果难以直接得出结论。",
+        "score_multiplier": 1.0,
+        "applicable": true
+      },
+      "iteration": 2,
+      "sampling_strategy": "entropy_driven",
+      "scores": {
+        "structure_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": true,
+          "details": "结构对齐评估: 11/11 通过"
+        },
+        "citation_alignment": {
+          "score": 0.5139,
+          "passed": false,
+          "applicable": true,
+          "details": "引用对齐评估: 3/5 通过 (cite_edges=9, papers=7)"
+        },
+        "evidence_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 evidence 节点，证据对齐不适用"
+        },
+        "mechanism_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 mechanism 节点，机制对齐不适用"
+        },
+        "boundary_alignment": {
+          "score": 1.0,
+          "passed": true,
+          "applicable": false,
+          "details": "子图中无 boundary 节点，边界对齐不适用"
+        },
+        "counterfactual_robustness": {
+          "score": 0.925,
+          "passed": true,
+          "applicable": true,
+          "details": "反事实评估 (LLM): 4/5 通过"
+        }
+      },
+      "metadata": {
+        "template_type": "llm_generated",
+        "research_phase": "实验设计期",
+        "dominant_dims": "claim(23%), boundary(23%), experiment(15%)",
+        "sampling_strategy": "entropy_driven",
+        "anti_retrieval": {
+          "retrieval_exploitable": false,
+          "reason": "该问题要求区分‘糖链介导机制’与‘热量摄入效应’这两种竞争性解释，必须进行因果识别、证据充分性评估与替代解释排除，单纯堆砌文献检索结果难以直接得出结论。",
+          "score_multiplier": 1.0,
+          "applicable": true
+        },
+        "original_text": "为什么 MDCF-2 引发的微生物群响应会被表述为‘先由配方中的糖链触发，再带动关键菌株适应度和代谢功能变化’，而不是更直接的热量摄入效应？ / Why should the microbiome response to MDCF-2 be framed as being initiated by dietary glycans that then shift the fitness and metabolic functions of key strains, rather than as a more direct consequence of caloric intake?",
+        "anti_retrieval_action": "keep_original"
+      },
+      "question_specific_rubric": {
+        "status": "insufficient_context",
+        "score": 1.0,
+        "passed": true,
+        "items": [],
+        "missing_context": [
+          "question_specific/mechanism: 问题需要机制专属 rubric，但子图节点中没有可定位的机制术语或 mechanism 节点",
+          "question_specific/experiment: 问题需要实验/观测量专属 rubric，但子图中没有 experiment 或 evidence 节点",
+          "question_specific/confounder: 问题需要混淆变量/对照专属 rubric，但子图节点中没有替代解释、混淆变量、assumption/boundary/contrast 线索"
+        ],
+        "feedback_items": [],
+        "failure_tags": [
+          "question_specific:insufficient_context"
+        ]
+      },
+      "source_subgraph": {
+        "seed_node": "claim_1",
+        "sampling_strategy": "entropy_driven",
+        "depth": 2,
+        "node_count": 4,
+        "edge_count": 2,
+        "citation_edge_count": 9,
+        "cited_paper_count": 7,
+        "dimensions_present": [
+          "claim",
+          "formulation"
+        ],
+        "nodes": {
+          "claim_1": {
+            "dimension": "claim",
+            "text": "MDCF-2 produced significantly greater weight gain during a 3-month study of Bangladeshi children with MAM compared with a conventional, more calorically dense RUSF.",
+            "confidence": 0.0
+          },
+          "claim_2": {
+            "dimension": "claim",
+            "text": "Two P. copri MAGs, positively associated with weight gain, are the principal contributors to MDCF-2-induced expression of metabolic pathways for glycan utilization.",
+            "confidence": 0.0
+          },
+          "claim_3": {
+            "dimension": "claim",
+            "text": "MDCF-2 'kick starts' a microbiome response where component glycans induce changes in the fitness and metabolic functions of key growth-associated bacterial strains like P. copri.",
+            "confidence": 0.0
+          },
+          "formulation_1": {
+            "dimension": "formulation",
+            "text": "The treatment effects on MAG abundance are modeled using a linear equation where coefficient β1 indicates mean change and β3 indicates the interaction between treatment and rate of change over time.",
+            "confidence": 0.0
+          }
+        },
+        "edges": [
+          {
+            "source": "claim_2",
+            "target": "claim_3",
+            "relation_type": "refines",
+            "confidence": 0.78
+          },
+          {
+            "source": "claim_2",
+            "target": "formulation_1",
+            "relation_type": "formalizes",
+            "confidence": 0.69
+          }
+        ],
+        "citation_edges": [
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_1",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "These associations suggest that identi",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_2",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "These associations suggest that identi",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "PULs that mediate the detection, import and metabolism of a specific glycan",
+            "confidence": 0.81
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_24",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "PULs that mediate the detection, import and metabolism of a specific glycan",
+            "confidence": 0.77
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_26",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "-mannan, xylan, arabinoxylan, glucomannan and xyloglucan[26,27]",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_27",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "-mannan, xylan, arabinoxylan, glucomannan and xyloglucan[26,27]",
+            "confidence": 0.62
+          },
+          {
+            "source_node": "claim_2",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "these copri strains were the principal mediators of MDCF-2 glycan degradation in vivo",
+            "confidence": 0.96
+          },
+          {
+            "source_node": "claim_3",
+            "target_paper": "ref_29",
+            "relation_type": "CITED_SUPPORTING",
+            "anchor_text": "the combination of the presence of copri and MDCF-2 diet was associated with promoting ponderal growth",
+            "confidence": 0.93
+          },
+          {
+            "source_node": "formulation_1",
+            "target_paper": "ref_56",
+            "relation_type": "CITED_DERIVATIVE",
+            "anchor_text": "",
+            "confidence": 0.68
+          }
+        ],
+        "cited_papers": {
+          "ref_1": {
+            "ref_num": 1,
+            "title": "Gut microbiomes of Malawian twin pairs discordant for kwashiorkor",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_2": {
+            "ref_num": 2,
+            "title": "Gut bacteria that prevent growth impairments transmitted by microbiota from malnourished children",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_24": {
+            "ref_num": 24,
+            "title": "Automatic prediction of polysaccharide utilization loci in Bacteroidetes species",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_26": {
+            "ref_num": 26,
+            "title": "A multifunctional hybrid glycosyl hydrolase discovered in an uncultured microbial consortium from ruminant gut",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_27": {
+            "ref_num": 27,
+            "title": "Structure-function analysis of a mixed-linkage β-glucanase/xyloglucanase from the key ruminal Bacteroidetes Prevotella bryantii B14",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_29": {
+            "ref_num": 29,
+            "title": "Prevotella copri-linked effects of a therapeutic food for malnutrition",
+            "citation_type": "supportive",
+            "citation_context": ""
+          },
+          "ref_56": {
+            "ref_num": 56,
+            "title": "Fitting linear mixed-effects models using lme4",
+            "citation_type": "supportive",
+            "citation_context": ""
+          }
+        }
+      }
+    }
+  ]
+}

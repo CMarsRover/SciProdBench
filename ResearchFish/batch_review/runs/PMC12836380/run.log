@@ -1,0 +1,1965 @@
+# batch run for PMC12836380
+# started: 2026-05-12T11:25:35
+# cwd:     D:\science\github\Deep-Research-Analysis-Agent\ResearchFish
+# cmd:     D:\science\github\Deep-Research-Analysis-Agent\EulerFlow\.venv\Scripts\python.exe -m QaAgent.e2e_test --input-dir D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC12836380
+# ======================================================================
+
+
+================================================================================
+  Multi-Agent LLM Config
+================================================================================
+  Orchestrator : claude-sonnet-4-6                        @ http://34.13.73.248:3888/v1
+  Generator    : gpt-5.4                                  @ http://34.13.73.248:3888/v1
+  Rewriter     : gemini-3-flash-preview-thinking          @ http://34.13.73.248:3888/v1
+
+================================================================================
+  STEP 1: GraphReader — 加载知识图谱
+================================================================================
+
+  [TOOL] GraphReader.load_from_hierarchy
+         hierarchy_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC12836380\PMC12836...
+         paper_graph_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC12836380\PMC12836...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_hierarchy
+         => nodes=18, edges=17, citation_edges=25, cited_papers=100, dims={'formulation', 'evidence', 'experiment', 'assumption', 'claim', 'boundary', 'contrast'}
+
+  [TOOL] GraphReader.load_from_paper_graph
+         path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC12836380\PMC12836...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_paper_graph
+         => nodes=18, edges=17, cited_papers=100
+
+  使用 hierarchy 图: PMC12836380
+  节点明细:
+    assumption     : 3
+    boundary       : 3
+    claim          : 2
+    contrast       : 1
+    evidence       : 4
+    experiment     : 3
+    formulation    : 2
+  边类型明细:
+    constrains     : 2
+    contradicts    : 1
+    derives        : 2
+    guides         : 1
+    limits         : 3
+    produces       : 3
+    requires       : 2
+    supports       : 2
+    updates        : 1
+  引用对齐边: 25
+    CITED_DERIVATIVE         : 3
+    CITED_SUPPORTING         : 22
+  被引文献: 100
+    ref_1: Reduction of spoilage of chilled vacuum-packed lamb by psych...
+    ref_2: Hygienic status assessment of two lamb slaughterhouses in Sp...
+    ref_3: Presence of foodborne bacteria in wild boar and wild boar me...
+    ref_4: Slaughter hygiene in European cattle and sheep abattoirs ass...
+    ref_5: Avis relatif à la sécurité et la salubrité microbiologique d...
+
+================================================================================
+  STEP 1.5: SkillRegistry — 加载并检测领域技能
+================================================================================
+
+  [TOOL] SkillRegistry.load_directory
+         skill_dir: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\skills
+         => 加载 1 个 skill 文件
+
+  已注册 Skills:
+    [skill-chem] 用于化学科学认知图谱的批判性问题生成。当 agent 需要基于化学知识节点 （概念、机理、实验现象、教材结论）生成具有批判性和可查阅性的高质量问题时，使用此 s
+      关键词 (77): 化学, 反应, 聚合, 催化, 分子, 热力学, 动力学, 共聚...
+      触发维度: ['claim', 'mechanism', 'assumption']
+
+  [TOOL] SkillRegistry.match_skills
+         node_count: 18
+         dims: ['assumption', 'boundary', 'claim', 'contrast', 'evidence', 'experiment', 'formu...
+         => 匹配到 1 个 skill
+
+  Skill 匹配结果（渐进式披露层级）:
+    [skill-chem] → ACTIVATION (激活)
+      协议预览: * Step 1：识别知识类型
+    判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+    ### 可能的分类处理方式 / Dispatch Table
+
+    | 知识类型 | 典型特征 | 主要攻击角度 |
+    |------|---------|---------|
+    | 热力学判据类 | 涉及 ΔG、自发性、方向性 | 物理量定义模糊、与先修课基础矛盾 |
+   ...
+
+================================================================================
+  STEP 2: HookManager — 注册钩子
+================================================================================
+  已注册: MetricsHook + TraceHook (全部事件)
+  Skill trace 初始化: 1 条记录
+
+================================================================================
+  STEP 3: Memory — 初始化跨会话记忆
+================================================================================
+
+  [TOOL] Memory.__init__
+         dir: C:\Users\LENOVO\AppData\Local\Temp\qa_memory_xlrotmn1
+         => 记忆存储已创建
+
+  [TOOL] Memory.save_paper_profile
+         paper_id: PMC12836380
+         dims: {'assumption': 3, 'formulation': 2, 'experiment': 3, 'claim': 2, 'boundary': 3, ...
+         cited_papers: 100
+         => 论文特征已保存（引用 100 篇文献）
+
+================================================================================
+  STEP 3.5: PhaseDistributionPlanner — 科研阶段分布规划
+================================================================================
+
+  [TOOL] PhaseDistributionPlanner.plan
+         target_questions: 16
+         => 论文类型=混合型研究, 主导阶段=实验设计期
+
+  论文类型倾向: 混合型研究
+  主导科研阶段: 实验设计期
+
+  阶段分布详情 (按权重降序):
+    实验设计期    │ ██████████                               │ weight=0.268 quota=4
+             │ node_density=0.256  edge_density=0.529  prior=0.25
+             │ 偏好维度: ['evidence', 'experiment', 'mechanism']
+             │ 偏好策略: ['bfs', 'entropy_driven']
+             │ 问题特征: 操作细节型: '对照组怎么设' '用什么指标验证'
+    实验分析期    │ ████████                                 │ weight=0.222 quota=4
+             │ node_density=0.222  edge_density=0.247  prior=0.25
+             │ 偏好维度: ['evidence', 'mechanism', 'open']
+             │ 偏好策略: ['entropy_driven', 'bfs']
+             │ 问题特征: 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+    课题设计期    │ ███████                                  │ weight=0.176 quota=3
+             │ node_density=0.378  edge_density=0.482  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'claim']
+             │ 偏好策略: ['dimension_cover', 'bfs']
+             │ 问题特征: 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+    文献调研期    │ ███████                                  │ weight=0.176 quota=3
+             │ node_density=0.244  edge_density=0.176  prior=0.20
+             │ 偏好维度: ['claim', 'contrast', 'formulation']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 概念理解型: '这个方法是什么' '和XX方法的区别'
+    论文写作期    │ ██████                                   │ weight=0.159 quota=2
+             │ node_density=0.289  edge_density=0.424  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'contrast', 'open']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+
+  Prompt 上下文预览:
+    论文类型倾向: 混合型研究
+    主导阶段: 实验设计期
+    
+    各阶段权重与问题配额:
+      - 实验设计期 (weight=0.27, quota=4): 操作细节型: '对照组怎么设' '用什么指标验证'
+      - 实验分析期 (weight=0.22, quota=4): 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+      - 课题设计期 (weight=0.18, quota=3): 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+      - 文献调研期 (weight=0.18, quota=3): 概念理解型: '这个方法是什么' '和XX方法的区别'
+      - 论文写作期 (weight=0.16, quota=2): 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+
+================================================================================
+  STEP 3.6: DimensionProfiler — 维度分布感知 (Tool)
+================================================================================
+
+  [TOOL] profile_paper_dimensions
+         paper_id: PMC12836380
+         total_nodes: 18
+         => nodes=18, edges=17, connectivity=0.94
+
+  维度分布 (客观数据，供 LLM 自主推理论文类型):
+    evidence        │ ████████                                 │ 22.2% (4)
+    assumption      │ ██████                                   │ 16.7% (3)
+    experiment      │ ██████                                   │ 16.7% (3)
+    boundary        │ ██████                                   │ 16.7% (3)
+    formulation     │ ████                                     │ 11.1% (2)
+    claim           │ ████                                     │ 11.1% (2)
+    contrast        │ ██                                       │ 5.6% (1)
+
+  连通性: 0.94 (edges/nodes)
+  平均置信度: 0.000
+  缺失维度: mechanism, open
+
+  边类型分布:
+    produces            : 17.6% (3)
+    limits              : 17.6% (3)
+    derives             : 11.8% (2)
+    requires            : 11.8% (2)
+    supports            : 11.8% (2)
+    constrains          : 11.8% (2)
+    guides              : 5.9% (1)
+    updates             : 5.9% (1)
+    contradicts         : 5.9% (1)
+
+  维度间连接模式 (Top 5):
+    experiment → evidence: 3
+    boundary → experiment: 3
+    formulation → claim: 2
+    experiment → assumption: 2
+    evidence → claim: 2
+
+  注入 Prompt 的文本长度: 1034 字符
+  (模型将基于此数据 + 科研阶段表自主判断论文类型)
+
+================================================================================
+  STEP 4: Planner — 规划执行步骤（含阶段感知）
+================================================================================
+
+  [TOOL] Planner.create_plan
+         target: 16
+         strategies: auto
+         phase_aware: True
+         => 生成 20 个步骤
+
+  完整执行计划:
+    Step  0 [sample    ] 使用 citation_anchored 策略采样子图
+              params: {'strategy': 'citation_anchored', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'max_depth': 3, 'max_nodes': 6, 'citation_aware': True}
+    Step  1 [generate  ] 从子图生成 3 个问题（阶段偏好: 文献调研期, 论文写作期）
+              params: {'max_questions': 3, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step  2 [filter    ] 规则过滤不合格问题
+    Step  3 [evaluate  ] 六维 rubric 评估
+    Step  4 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step  5 [sample    ] 使用 bfs 策略采样子图
+              params: {'strategy': 'bfs', 'phase_hints': "[{'phase': 'experiment_design', 'label':", 'max_depth': 4, 'max_nodes': 6, 'citation_aware': True}
+    Step  6 [generate  ] 从子图生成 5 个问题（阶段偏好: 实验设计期, 实验分析期）
+              params: {'max_questions': 5, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'experiment_design', 'label':"}
+    Step  7 [filter    ] 规则过滤不合格问题
+    Step  8 [evaluate  ] 六维 rubric 评估
+    Step  9 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 10 [sample    ] 使用 entropy_driven 策略采样子图
+              params: {'strategy': 'entropy_driven', 'phase_hints': "[{'phase': 'experiment_design', 'label':", 'max_nodes': 6, 'citation_aware': False}
+    Step 11 [generate  ] 从子图生成 4 个问题（阶段偏好: 实验设计期, 实验分析期）
+              params: {'max_questions': 4, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'experiment_design', 'label':"}
+    Step 12 [filter    ] 规则过滤不合格问题
+    Step 13 [evaluate  ] 六维 rubric 评估
+    Step 14 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 15 [sample    ] 使用 dimension_cover 策略采样子图
+              params: {'strategy': 'dimension_cover', 'phase_hints': "[{'phase': 'topic_design', 'label': '课题设", 'required_dims': "['assumption', 'claim', 'evidence', 'exp", 'max_nodes': 6, 'citation_aware': True}
+    Step 16 [generate  ] 从子图生成 4 个问题（阶段偏好: 课题设计期, 文献调研期）
+              params: {'max_questions': 4, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'topic_design', 'label': '课题设"}
+    Step 17 [filter    ] 规则过滤不合格问题
+    Step 18 [evaluate  ] 六维 rubric 评估
+    Step 19 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+
+  图谱分析:
+    总节点: 18
+    总边:   17
+    引用对齐边: 25
+    维度:   ['formulation', 'evidence', 'experiment', 'assumption', 'claim', 'boundary', 'contrast']
+    平均置信度: 0.0
+
+  阶段分布 (元信息):
+    论文类型: 混合型研究
+    主导阶段: 实验设计期
+    文献调研期   : weight=0.176, quota=3
+    课题设计期   : weight=0.176, quota=3
+    实验设计期   : weight=0.268, quota=4
+    实验分析期   : weight=0.222, quota=4
+    论文写作期   : weight=0.159, quota=2
+
+  Memory 洞察:
+    历史最优策略: None
+    脆弱维度: 暂无（首次运行）
+    跨论文迁移: 无（被引论文尚未被 QaAgent 处理）
+
+================================================================================
+  STEP 5: ContextManager — 初始化上下文
+================================================================================
+
+  [TOOL] ContextManager.add
+         role: system
+         => tokens=8
+
+================================================================================
+  STEP 6: RubricRegistry — 初始化评估体系
+================================================================================
+  核心层 Rubrics:
+    structure_alignment: 11 项
+      - struct_01: 子图节点均存在于原图
+      - struct_02: 子图边均存在于原图
+      - struct_03: 每条边的 relation_type 符合维度约束表
+      - struct_04: 子图无环（DAG 性质保持）
+      - struct_05: 不存在悬挂节点（度为0且非seed）
+      - struct_06: 问题不含未锚定指代（这里/本文/这篇工作/该研究体系/上述方法等）
+      - struct_07: 问题不预设未给定事实（辅助检查）
+      - struct_08: 问题应自足，不依赖“上文/上述”等外部上下文
+      - struct_09: 问题不应有“命题作文”式引导表达（如 direct evidence / cited study / supports the claim that）
+      - struct_10: 问题中的假设角色与一跳推导关系应明确（避免错误前提与跳步推断）
+      - struct_11: 问题不得泄漏图谱内部 ID（ref_N / claim_N / evidence_N 等读者无法理解的标识符）
+    citation_alignment: 5 项
+      - cite_01: 引用文献与所支撑 EU 节点语义相关
+      - cite_02: citation_context / anchor_text 指向具体概念而非泛化背景
+      - cite_03: 批量引用已适当处理（过滤或降低置信度）
+      - cite_04: citation_type 与对齐目标 dimension 一致
+      - cite_05: 引用对齐边 anchor_text 与节点语义匹配
+    evidence_alignment: 8 项
+      - evid_01: evidence 节点含有可验证的观测事实
+      - evid_02: supports 边有非空 evidence_text
+      - evid_03: evidence_text 可在 evidence 节点文本中找到对应
+      - evid_04: evidence 支撑的 claim 在语义上相关
+      - evid_05: 问题不预设未给定事实（前提泄漏检查）
+      - evid_06: 问题中的证据指代必须给出可定位锚点（证据锚定完整性）
+      - evid_07: 问题要求引用子图中的具体证据（LLM/规则语义判断）
+      - evid_08: 比较类问题须给出比较对象与比较维度（比较具体化）
+    mechanism_alignment: 6 项
+      - mech_01: mechanism 节点含因果链条标志词
+      - mech_02: mechanism 非 claim 的简单复述
+      - mech_03: explains 边提供了因果解释而非关联描述
+      - mech_04: mechanism 包含实体+活动+状态变化三要素
+      - mech_05: 问题追问了因果机制（LLM/规则语义判断）
+      - mech_06: 机制对比使用文本研究中的具体专业术语与可观测量
+    boundary_alignment: 3 项
+      - bound_01: boundary 节点含有局限/失效条件描述
+      - bound_02: boundary 通过 constrains/limits 边连接相关节点
+      - bound_03: 问题涉及研究局限或适用范围约束（LLM/规则语义判断）
+    counterfactual_robustness: 5 项
+      - cf_01: 移除 seed 节点后子图断裂（seed 是关键节点）
+      - cf_02: 移除最高置信度 evidence 后 claim 仍有支撑路径
+      - cf_03: 问题蕴含反事实思维（若 X 不成立会怎样）
+      - cf_04: 回答需多步推理（非单节点摘抄）
+      - cf_05: 问题引导考虑替代解释或竞争假说
+
+  动态层: 1 个注册
+  通过阈值: 0.8
+  权重: {'structure_alignment': 1.0, 'evidence_alignment': 1.2, 'mechanism_alignment': 1.0, 'boundary_alignment': 0.8, 'counterfactual_robustness': 1.0, 'citation_alignment': 0.9}
+
+================================================================================
+  STEP 7: PromptBuilder — 构建提示（含 Skill 注入）
+================================================================================
+  System prompt (含 skill): 7345 字符
+  System prompt (baseline): 4990 字符
+  Skill 注入增量: +2355 字符
+
+  Skill 注入段落预览:
+    ## 领域专家技能
+    以下技能已被激活。生成问题时**必须主动运用**对应的提问策略和协议：
+    
+    ### skill-chem
+    用于化学科学认知图谱的批判性问题生成。当 agent 需要基于化学知识节点 （概念、机理、实验现象、教材结论）生成具有批判性和可查阅性的高质量问题时，使用此 skill。触发场景包括：输入为化学 EpistemicUnit 节点、要求对化学结论提出质疑、需要生成可转化为文献检索的问题、或用户要求"提出高质量化学问题"。即使用户没有明确说"批判性思维"，只要涉及化学概念辨析或教材结论验证，也应触发此 skill。
+    
+    **当检测到子图中包含该领域节点时，请主动遵循以下协议生成问题：**
+    
+    * Step 1：识别知识类型
+        判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+        ### 可能的分类处理方式 / Dispatch Table
+    
+        | 知识类型 | 典型特征 | 主要攻击角度 |
+        |------|---------|---------|
+        | 热力学判据类 | 涉及 ΔG、自发性、方向性 | 物理量定义模糊、与先修课基础矛
+    ... (更多内容)
+
+  前 200 字符:
+    ## 角色
+    你是一个基于认知科学图谱的科学问题生成专家。
+    你手边有论文的认知图谱（Epistemic Graph），根据子图结构反向生成问题。
+    你这些问题是在经过思考后提出的深刻有意义的科学问题，与你交流的是水平大于等于你的peer
+    **语气规则：**
+    - 中英问题都需要有，如果想提问中文，可以采用类似/"为什么..."/"如果...会不会..."/"...到底是因为X还是Y？"
+    - 不要把论文结
+    ...
+
+================================================================================
+  STEP 8-12: Agent Loop — 迭代采样→生成→过滤→评估→anti-retrieval必要改写
+================================================================================
+  自动采样策略顺序: ['citation_anchored', 'bfs', 'entropy_driven', 'dimension_cover']
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — 策略: citation_anchored
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=citation_anchored)
+
+  [TOOL] SubgraphSampler.sample_citation_anchored
+         max_depth: 3
+         max_nodes: 6
+         => nodes=6, edges=6
+
+  子图节点:
+    formulation_5        [formulation ] conf=0.00 cites=['2016', 'EFSA BIOHAZ Panel'] | The level of 7 log10 CFU/cm2 for LAB and Pseudomonas was use...
+    experiment_3         [experiment  ] conf=0.00 | The defrosting scenarios were defined as a full factorial de...
+    assumption_3         [assumption  ] conf=0.00 | The endpoint of the defrosting process was defined as the ti...
+    boundary_2           [boundary    ] conf=0.00 | The effects of freezing and defrosting on bacterial cells (d...
+    evidence_1           [evidence    ] conf=0.00 | Storage at 7°C after defrosting led to substantial growth of...
+    evidence_5           [evidence    ] conf=0.00 | Psychrotrophic Clostridia showed virtually no growth (< 0.05...
+  子图边:
+    formulation_5        --[guides      ]--> experiment_3         conf=0.58
+    experiment_3         --[requires    ]--> assumption_3         conf=0.91
+    experiment_3         --[produces    ]--> evidence_1           conf=0.90
+    experiment_3         --[produces    ]--> evidence_5           conf=0.93
+    boundary_2           --[limits      ]--> experiment_3         conf=0.94
+    boundary_2           --[constrains  ]--> assumption_3         conf=0.58
+  子图引用对齐边: 15
+    experiment_3         --[CITED_SUPPORTING    ]--> ref_13     conf=0.82 | Correlation between slaughter practices 
+    assumption_3         --[CITED_SUPPORTING    ]--> ref_13     conf=0.74 | Correlation between slaughter practices 
+    boundary_2           --[CITED_SUPPORTING    ]--> ref_19     conf=0.62 | The survival of Escherichia coli from fr
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_20     conf=0.61 | Shelf-life and bacterial community dynam
+    assumption_3         --[CITED_SUPPORTING    ]--> ref_21     conf=0.66 | Prediction of thawing times for foods of
+    experiment_3         --[CITED_SUPPORTING    ]--> ref_21     conf=0.60 | Prediction of thawing times for foods of
+    evidence_5           --[CITED_SUPPORTING    ]--> ref_53     conf=0.62 | Blown pack spoilage in vacuum-packaged m
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_56     conf=0.66 | Development of spoilage bacterial commun
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_60     conf=0.72 | Development of a microbial model for the
+    experiment_3         --[CITED_SUPPORTING    ]--> ref_63     conf=0.70 | Mathematical modelling of the thawing pr
+    assumption_3         --[CITED_SUPPORTING    ]--> ref_63     conf=0.63 | Mathematical modelling of the thawing pr
+    boundary_2           --[CITED_SUPPORTING    ]--> ref_68     conf=0.66 | Effect of a commercial freeze/tempering 
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_82     conf=0.62 | Meat spoilage during distribution
+    experiment_3         --[CITED_SUPPORTING    ]--> ref_85     conf=0.66 | Extension to Planck's equation for predi
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_88     conf=0.68 | The microbiology of beef carcasses and p
+  子图关联文献: 12
+  子图维度: {'evidence', 'formulation', 'experiment', 'assumption', 'boundary'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 3
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 3 个问题
+    [q_8ff14e4c] dims=['experiment', 'assumption', 'boundary']
+      template: llm_generated
+      research_phase: 论文写作期
+      text: 我想知道，把解冻终点统一定义为牛肉中心温度达到 -1.5°C，这个设定为什么足以代表不同解冻方式下“同等解冻完成”状态，而不是只对传热过程方便、却未必对应细菌暴露风险的可比节点？ / I want to know why defining 
+    [q_b4ecc566] dims=['formulation', 'experiment', 'contrast']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 为什么把乳酸菌和假单胞菌达到 7 log10 CFU/cm2 定义为 time-to-spoilage 的终点，这个阈值在冷冻后解冻牛肉里到底是在预测感官腐败，还是主要是在沿用冷藏肉的经验标准？ / Why is reaching 7 lo
+    [q_63beb5f7] dims=['boundary', 'experiment', 'evidence']
+      template: llm_generated
+      research_phase: 论文写作期
+      text: 如果冷冻和解冻对菌体的脱水、胞内溶质浓缩和冰晶损伤没有被纳入评估，我想知道，在 7°C 贮藏后观察到的细菌增长差异会不会有一部分其实来自前处理造成的亚致死损伤恢复，而不是解冻温度或解冻方式本身？ / If bacterial dehydra
+
+  [PromptBuilder] System prompt 长度: 7803 字符
+  [PromptBuilder] Generation prompt 长度: 3417 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_8ff14e4c
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_b4ecc566
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_63beb5f7
+         => PASS: OK
+
+  过滤结果: 3/3 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_8ff14e4c: OK — 该问题要求论证-1.5°C作为跨解冻方式可比终点是否真正对应相当的微生物暴露风险而非仅是传热便利指标，必须进行替代解释排除和证据充分性判断，不能靠堆砌文献检索结果直接得分。
+    [AntiRetrieval] q_b4ecc566: OK — 该问题要求区分阈值是对解冻牛肉感官腐败的真实预测还是对冷藏肉经验标准的沿用，必须评估证据适用性、反事实比较与替代解释，单纯堆砌检索结果不足以高分作答。
+    [AntiRetrieval] q_63beb5f7: OK — 该问题要求区分前处理亚致死损伤恢复与解冻条件本身对7°C贮藏期生长差异的因果贡献，必须进行替代解释排除和反事实/对照设计判断，单靠文献堆砌无法充分回答。
+  Anti-retrieval 结果: kept=3, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_8ff14e4c ===
+    text: 我想知道，把解冻终点统一定义为牛肉中心温度达到 -1.5°C，这个设定为什么足以代表不同解冻方式下“同等解冻完成”状态，而不是只对传热过程方便、却未必对应细菌暴露风险的可比节点？ / I want t
+    overall: 0.8450 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5200
+            引用对齐评估: 3/5 通过 (cite_edges=15, papers=12)
+              [✗] cite_01: 1/15 引用-节点对语义相关
+              [✓] cite_02: 2/2 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 4/15 citation edge type 与 node dimension 一致
+              [✓] cite_05: 1/2 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.9000
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 2/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question explicitly challenges whether the -1.5°C core-temperature endpoint corresponds to comparable microbial exposure risk across defrosting methods, not merely to a heat-transfer convenience. Answering this requires citing concrete evidence from the subgraph about bacterial outcomes under the defined defrosting scenarios, including observed growth behavior and numerical/experimental results, rather than only giving a qualitative rationale.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question explicitly challenges whether the chosen endpoint (-1.5°C core temperature) is a valid comparable state across different defrosting methods, and asks whether it might be only a convenient heat-transfer definition rather than one that preserves comparability of microbial exposure risk. This directly targets scope, applicability, and possible failure of the assumption, which matches a boundary/limitation question.
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks whether the premise/assumption that 'defrosting is complete when the beef core reaches -1.5°C' is valid across methods, and contrasts that with a counterfactual possibility: that this endpoint is merely a convenient heat-transfer marker and not a comparable point for microbial exposure risk. This directly requires considering how the conclusion would change if the endpoint definition were altered or invalid.
+              [✓] cf_04: Answering this question requires more than retrieving the endpoint definition. It needs reasoning across the experimental design, the endpoint assumption, the microbial evidence, and the study boundary that excludes freezing/defrosting cellular effects. Specifically, one must connect the factorial defrosting scenarios to the shared endpoint, assess whether microbial comparability is supported by downstream bacterial growth evidence, and consider the limitation that some biological effects were not modeled. This is clearly multi-step and spans multiple nodes/edges.
+              [✓] cf_05: The question explicitly invites alternative explanations and a competing hypothesis: that the -1.5°C endpoint may be chosen for heat-transfer convenience rather than because it represents comparable microbial risk. It also implicitly asks how to distinguish these interpretations. The subgraph supports this by including a methodological assumption and a boundary condition limiting biological mechanisms considered, which are exactly the kinds of confounders or alternative explanations the criterion targets.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_formulation_path: 0.300 — formulation 孤立
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求论证-1.5°C作为跨解冻方式可比终点是否真正对应相当的微生物暴露风险而非仅是传热便利指标，必须进行替代解释排除和证据充分性判断，不能靠堆砌文献检索结果直接得分。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 子图节点中的机制锚点不足，无法安全要求 rewrite 补全竞争机制']
+      [✓] experiment: qspec_experiment_observables anchors=['reach', 'meat', 'reached', 'increases']
+      [✗] confounder: qspec_confounder_control anchors=[]
+
+    === 问题 q_b4ecc566 ===
+    text: 为什么把乳酸菌和假单胞菌达到 7 log10 CFU/cm2 定义为 time-to-spoilage 的终点，这个阈值在冷冻后解冻牛肉里到底是在预测感官腐败，还是主要是在沿用冷藏肉的经验标准？ / 
+    overall: 0.7922 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5200
+            引用对齐评估: 3/5 通过 (cite_edges=15, papers=12)
+              [✗] cite_01: 1/15 引用-节点对语义相关
+              [✓] cite_02: 2/2 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 4/15 citation edge type 与 node dimension 一致
+              [✓] cite_05: 1/2 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 2/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for the rationale behind using 7 log10 CFU/cm2 as a spoilage endpoint and whether, in defrosted beef, it predicts sensory spoilage or is inherited from chilled-meat standards. This is primarily an interpretive/conceptual question about justification and applicability of a threshold. It does not explicitly require the respondent to cite concrete experimental evidence, numerical results, or observations from the provided subgraph. Although the threshold value itself is numeric, the question does not demand use of source-subgraph data such as growth results, measured spoilage observations, or comparative experiments.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question explicitly probes the applicability and limitation of the 7 log10 CFU/cm2 spoilage endpoint in a specific context: defrosted beef. It asks whether the threshold truly predicts sensory spoilage in that setting or whether it is merely inherited from standards for chilled meat. This is a scope/generalization question about whether a criterion developed in one condition transfers validly to another, which directly matches the boundary/limitation rubric.
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks whether the 7 log10 CFU/cm2 endpoint in defrosted beef truly predicts sensory spoilage or instead reflects an inherited standard from chilled meat. This requires considering how the conclusion about time-to-spoilage would change if the key premise behind the threshold's validity were altered or invalid in the defrosted-beef context.
+              [✓] cf_04: Answering the question requires linking the spoilage threshold formulation to the experimental design and to the study boundary that excludes freezing/defrosting effects on bacterial cells. One must reason across multiple nodes: the threshold was used to define spoilage, the experiment generated growth evidence after defrosting, and the boundary limits whether that threshold can be interpreted as sensory spoilage prediction in defrosted beef rather than a borrowed convention.
+              [✓] cf_05: The question directly contrasts two alternative explanations for using the 7 log10 CFU/cm2 endpoint: (1) it predicts actual sensory spoilage in defrosted beef, or (2) it mainly inherits a standard from chilled meat. It therefore invites evaluation of competing hypotheses and whether the observed threshold has context-specific validity versus being a carryover assumption.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_formulation_path: 0.300 — formulation 孤立
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求区分阈值是对解冻牛肉感官腐败的真实预测还是对冷藏肉经验标准的沿用，必须评估证据适用性、反事实比较与替代解释，单纯堆砌检索结果不足以高分作答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✓] experiment: qspec_experiment_observables anchors=['meat', 'reach', 'reached', 'increases']
+      [✗] confounder: qspec_confounder_control anchors=[]
+
+    === 问题 q_63beb5f7 ===
+    text: 如果冷冻和解冻对菌体的脱水、胞内溶质浓缩和冰晶损伤没有被纳入评估，我想知道，在 7°C 贮藏后观察到的细菌增长差异会不会有一部分其实来自前处理造成的亚致死损伤恢复，而不是解冻温度或解冻方式本身？ / 
+    overall: 0.7922 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5200
+            引用对齐评估: 3/5 通过 (cite_edges=15, papers=12)
+              [✗] cite_01: 1/15 引用-节点对语义相关
+              [✓] cite_02: 2/2 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 4/15 citation edge type 与 node dimension 一致
+              [✓] cite_05: 1/2 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 2/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks about a possible alternative explanation for observed bacterial growth differences—recovery from sublethal injury versus effects of defrosting temperature/method. It does not explicitly require the respondent to cite specific numerical results, observations, or experimental data from the subgraph. Although it references observed growth differences during storage at 7°C, the request is framed as a causal interpretation question rather than a demand for concrete evidence citation.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question explicitly asks about a study limitation and an alternative explanation for the observed result. It focuses on whether omitted factors during freezing/defrosting assessment could constrain the interpretation of the bacterial growth differences observed at 7°C, rather than simply asking about the main positive finding. This is directly about boundary conditions and limits on causal attribution.
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question is explicitly counterfactual: it asks whether the observed conclusion about bacterial growth differences attributed to defrosting temperature/method would change if an omitted mechanism—freezing/defrosting-induced cell injury and later recovery—were taken into account. This directly invokes an altered premise/condition that was excluded from the assessment.
+              [✓] cf_04: Answering the question requires linking multiple parts of the subgraph: the experimental design on defrosting scenarios, the boundary that excluded cell-injury mechanisms, and the observed bacterial growth during 7°C storage. The reasoning is not simple retrieval; it requires assessing how an omitted mechanism could confound interpretation of the produced evidence.
+              [✓] cf_05: The question explicitly proposes an alternative explanation for the observed growth differences: recovery from sublethal injury caused by preprocessing, rather than the defrosting temperature or method itself. This directly aligns with considering confounders and competing hypotheses.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_formulation_path: 0.300 — formulation 孤立
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求区分前处理亚致死损伤恢复与解冻条件本身对7°C贮藏期生长差异的因果贡献，必须进行替代解释排除和反事实/对照设计判断，单靠文献堆砌无法充分回答。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 子图节点中的机制锚点不足，无法安全要求 rewrite 补全竞争机制']
+      [✗] experiment: qspec_experiment_observables anchors=['reach', 'meat', 'reached', 'increases']
+      [✗] confounder: qspec_confounder_control anchors=[]
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_8ff14e4c] 保留当前题 (anti_action=keep_original, score=0.8450, FAIL)
+
+    [q_b4ecc566] 保留当前题 (anti_action=keep_original, score=0.7922, FAIL)
+
+    [q_63beb5f7] 保留当前题 (anti_action=keep_original, score=0.7922, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: citation_anchored
+         evaluated: 3
+         => 失败模式已保存 (最脆弱: boundary_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: citation_anchored
+         avg_score: 0.8098
+         count: 3
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 3
+         => 3 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — 策略: bfs
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=bfs)
+
+  [TOOL] SubgraphSampler.sample_bfs
+         seed: assumption_1
+         depth: 4
+         max_nodes: 6
+         citation_aware: True
+         => nodes=6, edges=5
+
+  子图节点:
+    assumption_1         [assumption  ] conf=0.00 | Models took into account mean and conservative conditions of...
+    formulation_5        [formulation ] conf=0.00 cites=['2016', 'EFSA BIOHAZ Panel'] | The level of 7 log10 CFU/cm2 for LAB and Pseudomonas was use...
+    experiment_3         [experiment  ] conf=0.00 | The defrosting scenarios were defined as a full factorial de...
+    assumption_3         [assumption  ] conf=0.00 | The endpoint of the defrosting process was defined as the ti...
+    evidence_1           [evidence    ] conf=0.00 | Storage at 7°C after defrosting led to substantial growth of...
+    boundary_1           [boundary    ] conf=0.00 | Due to the scarcity of information across the different anim...
+  子图边:
+    formulation_5        --[guides      ]--> experiment_3         conf=0.58
+    experiment_3         --[requires    ]--> assumption_3         conf=0.91
+    experiment_3         --[produces    ]--> evidence_1           conf=0.90
+    boundary_1           --[limits      ]--> experiment_3         conf=0.92
+    boundary_1           --[constrains  ]--> assumption_1         conf=0.75
+  子图引用对齐边: 13
+    experiment_3         --[CITED_SUPPORTING    ]--> ref_13     conf=0.82 | Correlation between slaughter practices 
+    assumption_3         --[CITED_SUPPORTING    ]--> ref_13     conf=0.74 | Correlation between slaughter practices 
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_20     conf=0.61 | Shelf-life and bacterial community dynam
+    assumption_3         --[CITED_SUPPORTING    ]--> ref_21     conf=0.66 | Prediction of thawing times for foods of
+    experiment_3         --[CITED_SUPPORTING    ]--> ref_21     conf=0.60 | Prediction of thawing times for foods of
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_56     conf=0.66 | Development of spoilage bacterial commun
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_60     conf=0.72 | Development of a microbial model for the
+    experiment_3         --[CITED_SUPPORTING    ]--> ref_63     conf=0.70 | Mathematical modelling of the thawing pr
+    assumption_3         --[CITED_SUPPORTING    ]--> ref_63     conf=0.63 | Mathematical modelling of the thawing pr
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_82     conf=0.62 | Meat spoilage during distribution
+    experiment_3         --[CITED_SUPPORTING    ]--> ref_85     conf=0.66 | Extension to Planck's equation for predi
+    assumption_1         --[CITED_DERIVATIVE    ]--> ref_86     conf=0.76 | Modelling Salmonella concentration throu
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_88     conf=0.68 | The microbiology of beef carcasses and p
+  子图关联文献: 10
+  子图维度: {'evidence', 'formulation', 'experiment', 'assumption', 'boundary'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 5 个问题
+    [q_52625682] dims=['formulation', 'experiment']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，把乳酸菌和假单胞菌达到 7 log10 CFU/cm2 定义为肉类腐败阈值之后，这个“time-to-spoilage”指标会怎样具体影响后续解冻全因子设计里各处理组合的判别力？ / I want to know how defi
+    [q_a5c707c3] dims=['experiment', 'assumption']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 为什么把解冻终点设成肉芯温度达到 -1.5°C，而不是表面温度稳定或完全融化时刻，这个终点定义会不会改变静置解冻和动态解冻之间的可比性？ / Why was the defrosting endpoint defined as the co
+    [q_f13513d9] dims=['experiment', 'evidence']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 如果储存阶段采用 7°C 会带来接近高风险情景的菌落增长，那么在解冻实验里怎样设置对照组，才能把“解冻条件的作用”和“解冻后储存温度的作用”分开识别？ / If storage at 7°C yields bacterial growth 
+    [q_dc12d305] dims=['boundary', 'assumption']
+      template: llm_generated
+      research_phase: 课题设计期
+      text: 我想知道，在不同动物种信息稀缺且研究间变异很大的前提下，采用情景化建模时把温度、pH 和水分活度压缩成“平均”和“保守”两套条件，会不会掩盖某些物种特异的风险窗口？ / I want to know whether reducing tem
+    [q_f9f7dd18] dims=['assumption', 'boundary', 'contrast']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 我想知道，既然“沿猪肉供应链动态环境下预测沙门菌浓度”的那篇模型研究把温度、pH 和水分活度作为动态输入，那么把这些条件在冷藏、储存和解冻阶段近似成基线情景时，预测的细菌增长轨迹会偏离到什么程度？ / I want to know, giv
+
+  [PromptBuilder] System prompt 长度: 7932 字符
+  [PromptBuilder] Generation prompt 长度: 3341 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_52625682
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_a5c707c3
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_f13513d9
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_dc12d305
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_f9f7dd18
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_52625682: OK — 该问题要求评估阈值定义如何改变全因子设计中各处理组合的判别力，涉及操作化定义对比较效能的影响、反事实比较与设计层面的推断，不能靠简单堆砌文献检索结果完成。
+    [AntiRetrieval] q_a5c707c3: OK — 该问题要求比较不同终点定义对两种解冻方式可比性的影响，涉及反事实终点设定、测量偏倚与替代解释排除，不能靠简单堆砌文献检索结果直接得出充分答案。
+    [AntiRetrieval] q_f13513d9: OK — 该问题要求通过实验对照设计来分离解冻条件与解冻后储存温度的因果效应，必须进行变量控制与因果识别，单靠堆砌检索结果无法直接得出答案。
+    [AntiRetrieval] q_dc12d305: OK — 该问题要求判断参数压缩是否会掩盖物种特异风险窗口，本质上涉及模型设定对异质性与反事实风险识别的影响，不能靠简单堆砌文献检索结果直接得出结论。
+    [AntiRetrieval] q_f9f7dd18: OK — 该问题要求比较动态输入与基线近似下预测轨迹的偏离程度，本质上需要模型对照、反事实比较与定量误差评估，不能仅靠堆砌文献检索结果直接得出。
+  Anti-retrieval 结果: kept=5, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_52625682 ===
+    text: 我想知道，把乳酸菌和假单胞菌达到 7 log10 CFU/cm2 定义为肉类腐败阈值之后，这个“time-to-spoilage”指标会怎样具体影响后续解冻全因子设计里各处理组合的判别力？ / I w
+    overall: 0.7503 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5154
+            引用对齐评估: 3/5 通过 (cite_edges=13, papers=10)
+              [✗] cite_01: 1/13 引用-节点对语义相关
+              [✓] cite_02: 2/2 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 3/13 citation edge type 与 node dimension 一致
+              [✓] cite_05: 1/2 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.9000
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question explicitly asks how the spoilage definition based on LAB or Pseudomonas reaching 7 log10 CFU/cm2 affects the discriminative power of treatment combinations in the full-factorial defrosting design. Answering this requires using the specific numerical spoilage threshold and the experimentally defined factorial design from the source subgraph, rather than giving only a qualitative explanation.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.3500
+            边界对齐评估 (LLM): 1/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✗] bound_03: The question asks about the effect of defining spoilage at 7 log10 CFU/cm2 on the discriminative power of treatment combinations in a full-factorial defrosting design. This is about how a modeling/formulation choice affects comparative performance or differentiation across treatments, not about limitations, applicability boundaries, failure cases, or conditions where conclusions would not hold. Although the subgraph contains a boundary node, the user question does not explicitly ask about constraints, scope, or limitation.
+    [FAIL ✗] counterfactual_robustness: 0.6917
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks how the outcome would change when spoilage is defined using a specific threshold (LAB or Pseudomonas reaching 7 log10 CFU/cm2). This is a counterfactual/altered-premise framing because it focuses on the effect of adopting that threshold definition on the discriminative power of treatment combinations in the factorial design.
+              [✓] cf_04: Answering the question requires linking the spoilage-threshold formulation to the time-to-spoilage metric and then relating that metric to the full-factorial treatment structure and its ability to distinguish among treatment combinations. This involves reasoning across multiple nodes and edges rather than retrieving a single fact.
+              [✗] cf_05: The question asks about the impact of a spoilage-threshold definition on discriminative power, but it does not explicitly invite consideration of alternative explanations, competing hypotheses, confounders, or methods to rule them out. Although the subgraph contains boundary conditions and assumptions that could function as confounders, the question itself does not foreground them.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_formulation_path: 0.300 — formulation 孤立
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求评估阈值定义如何改变全因子设计中各处理组合的判别力，涉及操作化定义对比较效能的影响、反事实比较与设计层面的推断，不能靠简单堆砌文献检索结果完成。
+    --- 问题专属 Rubric (evaluated) ---
+      [✓] experiment: qspec_experiment_observables anchors=['mean', 'reach', 'meat', 'reached']
+
+    === 问题 q_a5c707c3 ===
+    text: 为什么把解冻终点设成肉芯温度达到 -1.5°C，而不是表面温度稳定或完全融化时刻，这个终点定义会不会改变静置解冻和动态解冻之间的可比性？ / Why was the defrosting endpoi
+    overall: 0.7922 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5154
+            引用对齐评估: 3/5 通过 (cite_edges=13, papers=10)
+              [✗] cite_01: 1/13 引用-节点对语义相关
+              [✓] cite_02: 2/2 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 3/13 citation edge type 与 node dimension 一致
+              [✓] cite_05: 1/2 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for justification of a methodological choice (why the endpoint was defined at core temperature -1.5°C) and whether that choice could affect comparability between static and dynamic defrosting. This can be answered with explanation or qualitative reasoning about the study design. It does not explicitly require citing concrete experimental data, numerical results, observations, or specific evidence from the subgraph beyond the endpoint definition itself.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question explicitly asks whether the chosen endpoint definition could affect comparability between static and dynamic defrosting, which is a limitation/scope question about the validity of comparing conditions under a specific methodological assumption. It is not merely asking for the positive rationale of using -1.5°C, but also whether that choice changes applicability or comparability of conclusions across defrosting modes.
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks how results or comparability might change if a key experimental condition—the defrosting endpoint definition—were altered from core temperature reaching -1.5°C to alternative endpoints such as surface stabilization or complete thawing. This is a direct counterfactual about changing a premise/condition used in the experiment.
+              [✓] cf_04: Answering requires more than retrieving the endpoint definition. It requires linking the endpoint assumption to the experimental design and then reasoning about whether changing that endpoint would affect comparability between static and dynamic defrosting conditions. This involves at least the experiment node and the endpoint assumption, and implicitly the produced evidence or conclusions derived from that setup.
+              [✓] cf_05: The question invites consideration of alternative ways to define the endpoint—surface stabilization or complete thawing—and asks whether the chosen definition could bias comparability between static and dynamic defrosting. This encourages evaluating competing explanations or confounding introduced by endpoint choice rather than assuming observed differences arise solely from the defrosting mode.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_formulation_path: 0.300 — formulation 孤立
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求比较不同终点定义对两种解冻方式可比性的影响，涉及反事实终点设定、测量偏倚与替代解释排除，不能靠简单堆砌文献检索结果直接得出充分答案。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 子图节点中的机制锚点不足，无法安全要求 rewrite 补全竞争机制']
+      [✓] experiment: qspec_experiment_observables anchors=['mean', 'reach', 'meat', 'reached']
+      [✗] confounder: qspec_confounder_control anchors=[]
+
+    === 问题 q_f13513d9 ===
+    text: 如果储存阶段采用 7°C 会带来接近高风险情景的菌落增长，那么在解冻实验里怎样设置对照组，才能把“解冻条件的作用”和“解冻后储存温度的作用”分开识别？ / If storage at 7°C yiel
+    overall: 0.7922 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5154
+            引用对齐评估: 3/5 通过 (cite_edges=13, papers=10)
+              [✗] cite_01: 1/13 引用-节点对语义相关
+              [✓] cite_02: 2/2 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 3/13 citation edge type 与 node dimension 一致
+              [✓] cite_05: 1/2 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks how to set control groups to distinguish the effect of defrosting conditions from the effect of post-defrost storage temperature. This is an experimental design question. It does not explicitly require citing concrete data, numerical results, or specific observations from the subgraph; a respondent could answer it conceptually by proposing factorial controls without referencing measured growth values or experimental evidence.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question explicitly asks about experimental control settings needed to separate two potentially confounded factors: defrosting conditions versus post-defrost storage temperature. This is a question about constraints on interpretation and conditions required for valid attribution of effects, which fits the boundary/limitation criterion. It is not merely asking for a positive result; it is asking how to design controls so conclusions do not fail due to confounding, especially given that 7°C storage can itself produce growth close to a high-risk scenario.
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks how the experimental controls should be changed under an altered condition: storage at 7°C produces growth close to the high-risk scenario. This is a counterfactual/conditional framing because it asks how inference about defrosting would change when a key condition (post-defrost storage temperature) is strong enough to mask or mimic the target effect.
+              [✓] cf_04: Answering the question requires combining multiple pieces of the subgraph: the factorial structure of the defrosting experiment, the evidence that 7°C storage itself drives major bacterial growth, and the need to define controls that isolate one factor from another. This goes beyond retrieving a single fact and requires reasoning about experimental design and separation of effects across at least two conditions.
+              [✓] cf_05: The question explicitly seeks to distinguish between two competing explanations for bacterial growth: the effect of defrosting conditions versus the effect of post-defrost storage temperature. It therefore centers on confounding and asks how controls can rule out the non-target explanation that observed growth is driven mainly by 7°C storage rather than defrosting itself.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_formulation_path: 0.300 — formulation 孤立
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求通过实验对照设计来分离解冻条件与解冻后储存温度的因果效应，必须进行变量控制与因果识别，单靠堆砌检索结果无法直接得出答案。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['mean', 'reach', 'meat', 'reached']
+      [✓] confounder: qspec_confounder_control anchors=[]
+
+    === 问题 q_dc12d305 ===
+    text: 我想知道，在不同动物种信息稀缺且研究间变异很大的前提下，采用情景化建模时把温度、pH 和水分活度压缩成“平均”和“保守”两套条件，会不会掩盖某些物种特异的风险窗口？ / I want to know 
+    overall: 0.7922 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5154
+            引用对齐评估: 3/5 通过 (cite_edges=13, papers=10)
+              [✗] cite_01: 1/13 引用-节点对语义相关
+              [✓] cite_02: 2/2 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 3/13 citation edge type 与 node dimension 一致
+              [✓] cite_05: 1/2 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks whether compressing temperature, pH, and water activity into 'mean' and 'conservative' condition sets could mask species-specific risk windows under sparse and heterogeneous cross-species data. This is a methodological and qualitative concern. It does not explicitly require the respondent to cite concrete experimental evidence, numerical results, or specific observations from the source subgraph. A respondent could answer by discussing modeling limitations and possible loss of species-specific variation without referencing any particular data point.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question explicitly asks whether a modeling simplification under data scarcity and heterogeneity could mask species-specific risk windows. This is a boundary/limitation question because it probes a potential failure case and constraint on applicability of the scenario-based model, rather than asking for a positive effect or mechanism alone.
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks how the risk assessment might change if a key modeling condition were altered: instead of compressing temperature, pH, and water activity into only two scenario sets ('mean' and 'conservative'), one considers whether that simplification could hide species-specific risk windows. This is a clear counterfactual about changing a core assumption/condition of the model.
+              [✓] cf_04: Answering the question requires linking multiple parts of the subgraph: the boundary condition about sparse and heterogeneous cross-species data, the constrained assumption that uses only mean/conservative environmental conditions, and the implication for scenario-based experiments and inferred growth/risk outcomes. This goes beyond extracting a single fact and requires reasoning about how a modeling simplification under data scarcity could affect detection of species-specific risk windows.
+              [✓] cf_05: The question encourages consideration of an alternative explanation for risk estimates: that apparent conclusions may be driven by the scenario aggregation itself rather than true absence of species-specific risk windows. It foregrounds a potential confounder/modeling artifact caused by compressing heterogeneous environmental variables into two condition sets under sparse data.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_formulation_path: 0.300 — formulation 孤立
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断参数压缩是否会掩盖物种特异风险窗口，本质上涉及模型设定对异质性与反事实风险识别的影响，不能靠简单堆砌文献检索结果直接得出结论。
+    --- 问题专属 Rubric (evaluated) ---
+      [✓] experiment: qspec_experiment_observables anchors=['mean', 'reach', 'meat', 'reached']
+
+    === 问题 q_f9f7dd18 ===
+    text: 我想知道，既然“沿猪肉供应链动态环境下预测沙门菌浓度”的那篇模型研究把温度、pH 和水分活度作为动态输入，那么把这些条件在冷藏、储存和解冻阶段近似成基线情景时，预测的细菌增长轨迹会偏离到什么程度？ /
+    overall: 0.7983 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5154
+            引用对齐评估: 3/5 通过 (cite_edges=13, papers=10)
+              [✗] cite_01: 1/13 引用-节点对语义相关
+              [✓] cite_02: 2/2 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 3/13 citation edge type 与 node dimension 一致
+              [✓] cite_05: 1/2 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.9000
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question asks 'how far bacterial growth trajectories may deviate' when dynamic inputs are approximated as baseline scenarios across chilling, storage, and defrosting. This explicitly requires quantitative comparison of predicted trajectories, implying use of concrete numerical results or observations from the source context rather than only a qualitative explanation. The subgraph contains experimental and evidentiary nodes with measurable conditions and growth outcomes that would need to be cited to answer the question.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question explicitly asks about how much predicted bacterial growth trajectories would deviate when dynamic input conditions are approximated as baseline scenarios across chilling, storage, and defrosting. This is a boundary/limitation-style question because it probes robustness to simplifying assumptions, applicability under approximated conditions, and potential divergence from the original model behavior rather than only asking for the main modeled result.
+    [FAIL ✗] counterfactual_robustness: 0.6917
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks how predicted bacterial growth trajectories would change if dynamic inputs (temperature, pH, water activity) were instead approximated as baseline scenarios during chilling, storage, and defrosting. This is a clear counterfactual alteration of model conditions.
+              [✓] cf_04: Answering requires linking the model assumption about dynamic environmental inputs to the staged experimental setup across chilling, storage, and defrosting, and then reasoning about how replacing those with baseline scenarios would affect predicted growth trajectories. This goes beyond a single fact and requires combining assumptions, experimental scenarios, and observed growth outcomes.
+              [✗] cf_05: The question focuses on sensitivity of predicted trajectories to substituting baseline scenarios for dynamic inputs. It does not explicitly invite consideration of competing explanations, confounders, or methods to distinguish whether deviations arise from other factors such as species variability, endpoint definitions, or scenario-design limitations.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✗] dyn_formulation_path: 0.300 — formulation 孤立
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求比较动态输入与基线近似下预测轨迹的偏离程度，本质上需要模型对照、反事实比较与定量误差评估，不能仅靠堆砌文献检索结果直接得出。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['mean', 'reach', 'meat', 'reached']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_52625682] 保留当前题 (anti_action=keep_original, score=0.7503, FAIL)
+
+    [q_a5c707c3] 保留当前题 (anti_action=keep_original, score=0.7922, FAIL)
+
+    [q_f13513d9] 保留当前题 (anti_action=keep_original, score=0.7922, FAIL)
+
+    [q_dc12d305] 保留当前题 (anti_action=keep_original, score=0.7922, FAIL)
+
+    [q_f9f7dd18] 保留当前题 (anti_action=keep_original, score=0.7983, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: bfs
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: boundary_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: bfs
+         avg_score: 0.7851
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — 策略: entropy_driven
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=entropy_driven)
+
+  [TOOL] SubgraphSampler.sample_entropy_driven
+         max_nodes: 6
+         citation_aware: False
+         => nodes=4, edges=2
+
+  子图节点:
+    formulation_2        [formulation ] conf=0.00 | These study-level mean values were then used to derive two r...
+    experiment_2         [experiment  ] conf=0.00 | Values reported as < or 'not detected' were treated as left-...
+    assumption_2         [assumption  ] conf=0.00 | The level of 0.5 log10 was defined as the threshold value to...
+    claim_1              [claim       ] conf=0.00 | Within the range of physicochemical characteristics of the u...
+  子图边:
+    formulation_2        --[derives     ]--> claim_1              conf=0.72
+    experiment_2         --[requires    ]--> assumption_2         conf=0.64
+  子图引用对齐边: 4
+    experiment_2         --[CITED_SUPPORTING    ]--> ref_22     conf=0.68 | Microbiological manual for sampling and 
+    formulation_2        --[CITED_SUPPORTING    ]--> ref_23     conf=0.64 | Caracterização do processo de rigor mort
+    claim_1              --[CITED_SUPPORTING    ]--> ref_60     conf=0.64 | Development of a microbial model for the
+    claim_1              --[CITED_DERIVATIVE    ]--> ref_86     conf=0.78 | Modelling Salmonella concentration throu
+  子图关联文献: 4
+  子图维度: {'assumption', 'claim', 'formulation', 'experiment'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 4
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 4 个问题
+    [q_4c6cc445] dims=['experiment', 'assumption', 'formulation']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，把不同研究里低于检出限或“未检出”的菌落计数都按左删失处理，并统一换算成肉表面菌数的 log10 CFU/cm² 之后，估计未生长 pH 阈值的方法会不会对检出限设定特别敏感？
+    [q_5d7e4e25] dims=['experiment', 'assumption']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 为什么把 0.5 log10 CFU/cm² 定义为不同情景下细菌生长差异的“微生物学等效”阈值，就足以支持后续的情景比较设计？
+    [q_68de2e3d] dims=['formulation', 'claim']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 如果把跨研究的平均未生长 pH 阈值先做研究层面的均值汇总，再导出代表性 pH 阈值，这种两步汇总会不会把研究内变异压平，从而影响对 pH 作用的解释？
+    [q_04d331ef] dims=['formulation', 'claim']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 我想知道，在反刍类肉品理化性质范围内比较水分活度和 pH 对细菌生长的影响时，代表性 pH 阈值的构造方式为什么不会改变变量重要性的排序？
+
+  [PromptBuilder] System prompt 长度: 8071 字符
+  [PromptBuilder] Generation prompt 长度: 2363 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_4c6cc445
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_5d7e4e25
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_68de2e3d
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_04d331ef
+         => PASS: OK
+
+  过滤结果: 4/4 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_4c6cc445: OK — 该问题要求判断阈值估计对左删失与检出限设定的敏感性，涉及统计建模稳健性、反事实比较与替代处理方案评估，不能靠简单堆砌文献结论直接回答。
+    [AntiRetrieval] q_5d7e4e25: OK — 该问题要求论证一个阈值设定为何足以支撑比较设计，必须评估证据充分性、方法学合理性及替代阈值解释，不能靠简单罗列文献结论获得高分。
+    [AntiRetrieval] q_68de2e3d: OK — 该问题要求判断两步汇总是否会压平研究内变异并改变对pH作用的解释，需进行统计与因果层面的方法学推断，而非靠堆砌文献检索结果即可直接回答。
+    [AntiRetrieval] q_04d331ef: OK — 该问题要求论证阈值构造方式变化为何不影响变量重要性排序，涉及建模稳健性、替代构造的反事实比较与机制层面的因果/解释判断，不能靠简单堆砌检索结果直接得出。
+  Anti-retrieval 结果: kept=4, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_4c6cc445 ===
+    text: 我想知道，把不同研究里低于检出限或“未检出”的菌落计数都按左删失处理，并统一换算成肉表面菌数的 log10 CFU/cm² 之后，估计未生长 pH 阈值的方法会不会对检出限设定特别敏感？
+    overall: 0.7990 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6000
+            引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)
+              [✗] cite_01: 0/4 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/4 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [FAIL ✗] counterfactual_robustness: 0.7667
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks whether the method for estimating the no-growth pH threshold would be sensitive to a changed condition: the setting of detection limits after treating <LOD or non-detects as left-censored and converting counts to a common unit. This is counterfactual because it asks how the estimate would change if a key analysis premise/condition (the detection-limit setting) were altered.
+              [✓] cf_04: Answering the question requires linking multiple elements: the treatment of non-detects as left-censored, the unit conversion to log10 CFU/cm², and the downstream estimation of representative pH threshold values across studies. This is not a single-fact lookup; it requires reasoning about how preprocessing choices propagate into threshold estimation.
+              [✗] cf_05: The question focuses on sensitivity to detection-limit settings within one analytic approach. It does not explicitly invite consideration of alternative explanations, competing hypotheses, or confounders beyond that parameter choice. While sensitivity analysis is adjacent to ruling out methodological artifacts, the wording does not clearly ask for alternative causal explanations or non-target explanations.
+    --- 动态层 (2 项) ---
+    [✗] dyn_claim_assumption: 0.000 — 缺少连接
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断阈值估计对左删失与检出限设定的敏感性，涉及统计建模稳健性、反事实比较与替代处理方案评估，不能靠简单堆砌文献结论直接回答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['mean', 'means', 'treated', 'meat']
+
+    === 问题 q_5d7e4e25 ===
+    text: 为什么把 0.5 log10 CFU/cm² 定义为不同情景下细菌生长差异的“微生物学等效”阈值，就足以支持后续的情景比较设计？
+    overall: 0.7990 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6000
+            引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)
+              [✗] cite_01: 0/4 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/4 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [FAIL ✗] counterfactual_robustness: 0.7667
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question asks whether defining 0.5 log10 CFU/cm² as a 'microbiological equivalence' threshold is sufficient to justify later scenario-comparison design. This explicitly probes how the support for the design would change if that threshold premise were altered, absent, or not sufficient, which is counterfactual framing around a key assumption.
+              [✓] cf_04: Answering requires more than retrieving the threshold value. One must connect the experimental normalization of microbial counts into a common unit with the assumption that 0.5 log10 is the decision threshold, and then reason from that assumption to why scenario comparisons are considered justified. This spans multiple nodes and at least one edge.
+              [✗] cf_05: The question focuses on justifying one threshold assumption as sufficient for scenario-comparison design. It does not explicitly invite competing explanations, confounders, or alternative reasons why the design might be supported or unsupported. While one could discuss them in an answer, the prompt itself does not encourage that framing.
+    --- 动态层 (2 项) ---
+    [✗] dyn_claim_assumption: 0.000 — 缺少连接
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求论证一个阈值设定为何足以支撑比较设计，必须评估证据充分性、方法学合理性及替代阈值解释，不能靠简单罗列文献结论获得高分。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['mean', 'means', 'treated', 'meat']
+
+    === 问题 q_68de2e3d ===
+    text: 如果把跨研究的平均未生长 pH 阈值先做研究层面的均值汇总，再导出代表性 pH 阈值，这种两步汇总会不会把研究内变异压平，从而影响对 pH 作用的解释？
+    overall: 0.8363 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8600
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✗] struct_10: 出现推导连接词但未交代假设作用或证据落点; premise=[], infer=['从而']
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6000
+            引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)
+              [✗] cite_01: 0/4 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/4 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks about a changed analytical condition: using a two-step aggregation procedure ('先做研究层面的均值汇总，再导出代表性 pH 阈值') and whether that altered premise would flatten within-study variation and thereby affect interpretation of pH's role. This is a counterfactual/what-if framing about how the conclusion or interpretation would change under a different summarization approach.
+              [✓] cf_04: Answering the question requires more than retrieving a single fact. One must connect the formulation node describing study-level means leading to representative pH threshold estimates with the downstream claim about the relative impact of pH versus a_w. The question asks whether the aggregation procedure suppresses within-study variability and thus changes interpretation of pH effects, which requires reasoning across the derivation relation and the conclusion.
+              [✓] cf_05: The question explicitly raises a potential alternative explanation for the observed interpretation of pH effects: that the apparent pH impact may be distorted by the two-step averaging procedure because it '压平' within-study variation. This invites consideration of a methodological confounder rather than taking the reported conclusion at face value.
+    --- 动态层 (2 项) ---
+    [✗] dyn_claim_assumption: 0.000 — 缺少连接
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断两步汇总是否会压平研究内变异并改变对pH作用的解释，需进行统计与因果层面的方法学推断，而非靠堆砌文献检索结果即可直接回答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['mean', 'means', 'treated', 'meat']
+
+    === 问题 q_04d331ef ===
+    text: 我想知道，在反刍类肉品理化性质范围内比较水分活度和 pH 对细菌生长的影响时，代表性 pH 阈值的构造方式为什么不会改变变量重要性的排序？
+    overall: 0.7990 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6000
+            引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)
+              [✗] cite_01: 0/4 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/4 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [FAIL ✗] counterfactual_robustness: 0.7667
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question is explicitly counterfactual because it asks why the ranking of variable importance would not change under an altered construction of the representative pH threshold. This requires considering whether changing a key methodological premise—the way representative pH thresholds are constructed—would alter the conclusion about the relative importance of aw versus pH.
+              [✓] cf_04: Answering the question requires multi-step reasoning across at least two subgraph elements: the methodological formulation that derives representative pH estimates and the claim about the ranking of aw versus pH effects. One must connect how alternative pH-threshold construction relates to whether the derived claim remains stable, rather than simply retrieving a single fact.
+              [✗] cf_05: The question focuses on explaining the robustness of the ranking to a change in pH-threshold construction, but it does not explicitly invite alternative explanations, competing hypotheses, confounders, or ways to rule out other reasons for the ranking. It asks for one causal/explanatory account rather than comparing multiple possible explanations.
+    --- 动态层 (2 项) ---
+    [✗] dyn_claim_assumption: 0.000 — 缺少连接
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求论证阈值构造方式变化为何不影响变量重要性排序，涉及建模稳健性、替代构造的反事实比较与机制层面的因果/解释判断，不能靠简单堆砌检索结果直接得出。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['mean', 'means', 'treated', 'meat']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_4c6cc445] 保留当前题 (anti_action=keep_original, score=0.7990, FAIL)
+
+    [q_5d7e4e25] 保留当前题 (anti_action=keep_original, score=0.7990, FAIL)
+
+    [q_68de2e3d] 保留当前题 (anti_action=keep_original, score=0.8363, FAIL)
+
+    [q_04d331ef] 保留当前题 (anti_action=keep_original, score=0.7990, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: entropy_driven
+         evaluated: 4
+         => 失败模式已保存 (最脆弱: question_specific:experiment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: entropy_driven
+         avg_score: 0.8083
+         count: 4
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 4
+         => 4 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — 策略: dimension_cover
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=dimension_cover)
+
+  [TOOL] SubgraphSampler.sample_dimension_cover
+         required: ['assumption', 'claim', 'evidence', 'experiment']
+         max_nodes: 6
+         citation_aware: True
+         => nodes=6, edges=2
+
+  子图节点:
+    assumption_1         [assumption  ] conf=0.00 | Models took into account mean and conservative conditions of...
+    experiment_2         [experiment  ] conf=0.00 | Values reported as < or 'not detected' were treated as left-...
+    formulation_5        [formulation ] conf=0.00 cites=['2016', 'EFSA BIOHAZ Panel'] | The level of 7 log10 CFU/cm2 for LAB and Pseudomonas was use...
+    experiment_3         [experiment  ] conf=0.00 | The defrosting scenarios were defined as a full factorial de...
+    claim_2              [claim       ] conf=0.00 | Under high initial contamination, the maximum practical stor...
+    evidence_2           [evidence    ] conf=0.00 | Under Baseline I conditions, Scenarios 3 and 5, applying low...
+  子图边:
+    formulation_5        --[derives     ]--> claim_2              conf=0.83
+    formulation_5        --[guides      ]--> experiment_3         conf=0.58
+  子图引用对齐边: 12
+    experiment_3         --[CITED_SUPPORTING    ]--> ref_13     conf=0.82 | Correlation between slaughter practices 
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_20     conf=0.61 | Shelf-life and bacterial community dynam
+    experiment_3         --[CITED_SUPPORTING    ]--> ref_21     conf=0.60 | Prediction of thawing times for foods of
+    experiment_2         --[CITED_SUPPORTING    ]--> ref_22     conf=0.68 | Microbiological manual for sampling and 
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_56     conf=0.66 | Development of spoilage bacterial commun
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_60     conf=0.72 | Development of a microbial model for the
+    experiment_3         --[CITED_SUPPORTING    ]--> ref_63     conf=0.70 | Mathematical modelling of the thawing pr
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_82     conf=0.62 | Meat spoilage during distribution
+    evidence_2           --[CITED_SUPPORTING    ]--> ref_84     conf=0.64 | Effects of modified atmosphere and packa
+    experiment_3         --[CITED_SUPPORTING    ]--> ref_85     conf=0.66 | Extension to Planck's equation for predi
+    assumption_1         --[CITED_DERIVATIVE    ]--> ref_86     conf=0.76 | Modelling Salmonella concentration throu
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_88     conf=0.68 | The microbiology of beef carcasses and p
+  子图关联文献: 12
+  子图维度: {'formulation', 'evidence', 'experiment', 'assumption', 'claim'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 4
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 4 个问题
+    [q_5fcba4a4] dims=['formulation', 'experiment']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 我想知道，把乳酸菌和假单胞菌达到肉表面 7 log10 CFU/cm² 定义为“腐败时间”时，这个阈值为什么可以直接用来指导包含两种解冻温度、两种冻结温度和两种解冻方式的全因子情景设计？
+    [q_147cfd3f] dims=['assumption', 'citation_context']
+      template: llm_generated
+      research_phase: 课题设计期
+      text: 为什么在猪肉供应链中用于描述沙门氏菌在动态温度、pH 和水分活度下变化的那类模型，可以支持把冷藏、贮藏和解冻阶段概括成 Baseline I 的平均或保守条件？
+    [q_a0787d9a] dims=['formulation', 'claim']
+      template: llm_generated
+      research_phase: 课题设计期
+      text: 如果把“腐败时间”定义建立在肉表面 7 log10 CFU/cm² 这个微生物阈值上，会不会使“高初始污染下实际可贮时间更短”这个判断过度依赖初始菌量，而弱化了冻结和解冻组合条件本身的作用？
+    [q_899e2438] dims=['experiment', 'formulation']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 我想知道，把低于检出限或未检出的菌落数按左删失处理并统一换算为肉表面 log10 CFU/cm² 后，是否会改变不同解冻情景下到达腐败阈值的排序稳定性？
+
+  [PromptBuilder] System prompt 长度: 8212 字符
+  [PromptBuilder] Generation prompt 长度: 3007 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_5fcba4a4
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_147cfd3f
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_a0787d9a
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_899e2438
+         => PASS: OK
+
+  过滤结果: 4/4 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_5fcba4a4: OK — 该问题要求论证一个特定腐败阈值能否跨不同温度与解冻方式的全因子情景直接适用，必须进行阈值外推的因果与证据充分性判断并考虑替代解释，不能靠简单堆砌文献结论作答。
+    [AntiRetrieval] q_147cfd3f: OK — 该问题要求论证为何可将多阶段动态条件简化为基线条件，涉及模型适用性的因果与反事实判断、证据充分性评估及替代解释排除，不能仅靠堆砌检索结果作答。
+    [AntiRetrieval] q_a0787d9a: OK — 该问题要求评估阈值定义是否引入对初始菌量的依赖并区分其与冻融条件本身的作用，必须进行因果识别、反事实比较和替代解释排除，单纯堆砌检索结果不足以作答。
+    [AntiRetrieval] q_899e2438: OK — 该问题要求判断左删失处理与单位换算是否会改变不同解冻情景达到腐败阈值的相对排序，需进行方法学比较、反事实稳定性分析和替代解释排除，不能靠简单堆砌文献检索结果作答。
+  Anti-retrieval 结果: kept=4, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_5fcba4a4 ===
+    text: 我想知道，把乳酸菌和假单胞菌达到肉表面 7 log10 CFU/cm² 定义为“腐败时间”时，这个阈值为什么可以直接用来指导包含两种解冻温度、两种冻结温度和两种解冻方式的全因子情景设计？
+    overall: 0.7099 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9000
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['experiment_2', 'evidence_2']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.3667
+            引用对齐评估: 2/5 通过 (cite_edges=12, papers=12)
+              [✗] cite_01: 0/12 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/12 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/1 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for a rationale ('为什么可以直接用来指导') for using the 7 log10 CFU/cm² spoilage threshold to guide a full-factorial scenario design. This primarily seeks explanation or justification, not an answer that must cite concrete experimental data, numerical results, or specific observations from the subgraph. Although the question mentions the numerical threshold and the factorial factors, it does not explicitly require the respondent to provide experimental evidence from the source context.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly challenges whether the 7 log10 CFU/cm² spoilage threshold can 'directly' guide the factorial scenario design, which requires considering how the design justification would change if that threshold premise were altered, unsupported, or not transferable across the two freezing temperatures, two defrosting temperatures, and two defrosting modes. This is counterfactual because it asks why a specific threshold is valid for guiding the design, implicitly raising what happens if that premise does not hold.
+              [✓] cf_04: Answering the question requires linking at least two distinct parts of the subgraph: the spoilage-threshold formulation and the factorial scenario design. One must reason through the edge showing that the threshold formulation guides the experiment, and likely also consider the modeling assumptions and common unit conversion that support comparability across scenarios. This is not a single-node lookup; it involves multi-step reasoning across nodes and edges.
+              [✓] cf_05: The question asks why the threshold can be used 'directly' to guide a more complex full-factorial design, which invites scrutiny of whether other factors besides the threshold might explain or constrain that guidance. This encourages consideration of alternative explanations or confounders, such as temperature, thawing mode, pH, water activity, and conservative versus mean modeling conditions, rather than assuming the threshold alone is sufficient.
+    --- 动态层 (3 项) ---
+    [✗] dyn_exp_evid: 0.000 — 缺少 produces 边
+    [✗] dyn_claim_assumption: 0.000 — 缺少连接
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求论证一个特定腐败阈值能否跨不同温度与解冻方式的全因子情景直接适用，必须进行阈值外推的因果与证据充分性判断并考虑替代解释，不能靠简单堆砌文献结论作答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['mean', 'treated', 'reach', 'meat']
+
+    === 问题 q_147cfd3f ===
+    text: 为什么在猪肉供应链中用于描述沙门氏菌在动态温度、pH 和水分活度下变化的那类模型，可以支持把冷藏、贮藏和解冻阶段概括成 Baseline I 的平均或保守条件？
+    overall: 0.5932 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9000
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['experiment_2', 'evidence_2']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.3667
+            引用对齐评估: 2/5 通过 (cite_edges=12, papers=12)
+              [✗] cite_01: 0/12 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/12 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/1 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for an explanatory justification of why a class of models can support summarizing refrigeration, storage, and defrosting stages as Baseline I average or conservative conditions. This is mainly about rationale/mechanism based on modeling assumptions, not a request to cite specific experimental results, numerical values, or concrete observations from the subgraph. Although the subgraph contains evidence-related nodes, the wording of the question does not explicitly require the respondent to reference those data or results.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [FAIL ✗] counterfactual_robustness: 0.4283
+            反事实评估 (LLM): 2/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✗] cf_03: The question asks for justification of why models can support summarizing stages as Baseline I average or conservative conditions. It does not explicitly ask how the conclusion would change if a premise or condition were altered, absent, or invalid. So it is explanatory, not counterfactual.
+              [✓] cf_04: Answering the question requires connecting the modeling assumption about dynamic temperature, pH, and water activity during chilling, storage, and defrosting with the abstraction into Baseline I conditions. This goes beyond extracting a single fact because it requires reasoning from the assumption node to the questioned support for the Baseline I summary, and potentially relating the modeling setup to scenario design.
+              [✗] cf_05: The question does not invite consideration of competing explanations or confounders; it asks for the rationale supporting one modeling choice. There is no explicit request to compare that rationale against alternative interpretations or to rule out non-target explanations.
+    --- 动态层 (3 项) ---
+    [✗] dyn_exp_evid: 0.000 — 缺少 produces 边
+    [✗] dyn_claim_assumption: 0.000 — 缺少连接
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求论证为何可将多阶段动态条件简化为基线条件，涉及模型适用性的因果与反事实判断、证据充分性评估及替代解释排除，不能仅靠堆砌检索结果作答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['mean', 'treated', 'reach', 'meat']
+
+    === 问题 q_a0787d9a ===
+    text: 如果把“腐败时间”定义建立在肉表面 7 log10 CFU/cm² 这个微生物阈值上，会不会使“高初始污染下实际可贮时间更短”这个判断过度依赖初始菌量，而弱化了冻结和解冻组合条件本身的作用？
+    overall: 0.7099 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9000
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['experiment_2', 'evidence_2']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.3667
+            引用对齐评估: 2/5 通过 (cite_edges=12, papers=12)
+              [✗] cite_01: 0/12 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/12 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/1 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question is asking for a conceptual evaluation of whether defining spoilage time using the 7 log10 CFU/cm² threshold may overemphasize initial contamination and understate the role of freezing/defrosting conditions. It does not explicitly require the respondent to cite concrete experimental results, numerical comparisons, scenario-specific observations, or other source-based evidence. Although the question mentions a numerical spoilage threshold, that number is part of the premise being questioned, not a request to provide supporting data from the subgraph.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks whether defining spoilage time using the 7 log10 CFU/cm² threshold changes the conclusion about shorter practical storage under high initial contamination, i.e., whether the conclusion is overly dependent on that premise and weakens the role of freezing/defrosting conditions. This is a counterfactual test of how the conclusion would change if a key formulation were altered or reconsidered.
+              [✓] cf_04: Answering the question requires linking the spoilage-threshold formulation to the derived claim about storage duration, and then comparing that with the factorial freezing/defrosting design to assess whether the observed judgment is driven by initial contamination versus treatment conditions. This goes beyond single-node lookup and requires reasoning across multiple nodes and edges.
+              [✓] cf_05: The question explicitly raises a competing explanation: that the conclusion about shorter practical storage might be an artifact of the initial contamination level and the spoilage threshold definition, rather than a consequence of the freezing/defrosting combination itself. This directly invites evaluation of confounding and alternative causal interpretations.
+    --- 动态层 (3 项) ---
+    [✗] dyn_exp_evid: 0.000 — 缺少 produces 边
+    [✗] dyn_claim_assumption: 0.000 — 缺少连接
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求评估阈值定义是否引入对初始菌量的依赖并区分其与冻融条件本身的作用，必须进行因果识别、反事实比较和替代解释排除，单纯堆砌检索结果不足以作答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['mean', 'treated', 'reach', 'meat']
+
+    === 问题 q_899e2438 ===
+    text: 我想知道，把低于检出限或未检出的菌落数按左删失处理并统一换算为肉表面 log10 CFU/cm² 后，是否会改变不同解冻情景下到达腐败阈值的排序稳定性？
+    overall: 0.6516 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9000
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['experiment_2', 'evidence_2']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.3667
+            引用对齐评估: 2/5 通过 (cite_edges=12, papers=12)
+              [✗] cite_01: 0/12 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/12 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/1 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks whether a specific data-processing choice (treating below-detection counts as left-censored and converting counts to log10 CFU/cm²) would change the ranking stability of thawing scenarios in reaching spoilage threshold. This is a methodological/interpretive question. It does not explicitly require the respondent to cite concrete numerical results, experimental observations, scenario-specific times, or other direct evidence from the subgraph. A respondent could answer qualitatively without referencing any specific data.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [FAIL ✗] counterfactual_robustness: 0.6617
+            反事实评估 (LLM): 3/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question is explicitly counterfactual: it asks whether changing a key data-handling premise—treating below-detection or non-detected counts as left-censored and converting counts to a common unit—would alter the stability of the ranking of defrosting scenarios by time to spoilage threshold. This directly asks how the conclusion would change under an altered methodological condition.
+              [✓] cf_04: Answering the question requires linking multiple pieces: the preprocessing of microbial counts (left-censoring and unit conversion), the spoilage criterion (7 log10 CFU/cm²), and the comparison across multiple defrosting scenarios. Determining whether ranking stability changes is not a single-fact lookup; it requires reasoning from altered measurement handling to predicted time-to-threshold across scenario comparisons.
+              [✗] cf_05: The question focuses on whether a specific methodological treatment changes ranking stability, but it does not explicitly invite consideration of alternative explanations, competing hypotheses, or confounders beyond that single alteration. It does not ask how to rule out other reasons for ranking changes, such as temperature assumptions, pH, water activity, or baseline contamination differences.
+    --- 动态层 (3 项) ---
+    [✗] dyn_exp_evid: 0.000 — 缺少 produces 边
+    [✗] dyn_claim_assumption: 0.000 — 缺少连接
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断左删失处理与单位换算是否会改变不同解冻情景达到腐败阈值的相对排序，需进行方法学比较、反事实稳定性分析和替代解释排除，不能靠简单堆砌文献检索结果作答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['mean', 'treated', 'reach', 'meat']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_5fcba4a4] 保留当前题 (anti_action=keep_original, score=0.7099, FAIL)
+
+    [q_147cfd3f] 保留当前题 (anti_action=keep_original, score=0.5932, FAIL)
+
+    [q_a0787d9a] 保留当前题 (anti_action=keep_original, score=0.7099, FAIL)
+
+    [q_899e2438] 保留当前题 (anti_action=keep_original, score=0.6516, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: dimension_cover
+         evaluated: 4
+         => 失败模式已保存 (最脆弱: evidence_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: dimension_cover
+         avg_score: 0.6661
+         count: 4
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 4
+         => 4 个问题已持久化
+
+================================================================================
+  STEP 13: Context — 最终上下文窗口
+================================================================================
+  总 tokens: 104
+  总 entries: 9
+    Turn 0 [system    ] prio=0.9 tokens=8 | 论文 PMC12836380 | 节点=18 边=17
+    Turn 1 [sample    ] prio=0.4 tokens=16 | iter=0 strategy=citation_anchored nodes=6 edges=6 cite_edges=15
+    Turn 1 [evaluate  ] prio=0.7 tokens=9 | iter=0: 3 评估, pass=0, best=0.845
+    Turn 2 [sample    ] prio=0.4 tokens=13 | iter=1 strategy=bfs nodes=6 edges=5 cite_edges=13
+    Turn 2 [evaluate  ] prio=0.7 tokens=9 | iter=1: 5 评估, pass=0, best=0.798
+    Turn 3 [sample    ] prio=0.4 tokens=15 | iter=2 strategy=entropy_driven nodes=4 edges=2 cite_edges=4
+    Turn 3 [evaluate  ] prio=0.7 tokens=9 | iter=2: 4 评估, pass=0, best=0.836
+    Turn 4 [sample    ] prio=0.4 tokens=16 | iter=3 strategy=dimension_cover nodes=6 edges=2 cite_edges=12
+    Turn 4 [evaluate  ] prio=0.7 tokens=9 | iter=3: 4 评估, pass=0, best=0.710
+
+================================================================================
+  STEP 14: Memory — 记忆查询
+================================================================================
+
+  [TOOL] Memory.get_best_strategy
+         paper_id: PMC12836380
+         => 最佳策略: citation_anchored
+
+  [TOOL] Memory.query
+         category: question
+         => 共 16 个问题
+
+  保存的问题 (按分数排序):
+    [0.8450] 我想知道，把解冻终点统一定义为牛肉中心温度达到 -1.5°C，这个设定为什么足以代表不同解冻方式下“同等解冻完成”状态，而不是只对传热过程方便、却未必对应细菌暴
+    [0.8363] 如果把跨研究的平均未生长 pH 阈值先做研究层面的均值汇总，再导出代表性 pH 阈值，这种两步汇总会不会把研究内变异压平，从而影响对 pH 作用的解释？
+    [0.7990] 我想知道，把不同研究里低于检出限或“未检出”的菌落计数都按左删失处理，并统一换算成肉表面菌数的 log10 CFU/cm² 之后，估计未生长 pH 阈值的方法会
+    [0.7990] 为什么把 0.5 log10 CFU/cm² 定义为不同情景下细菌生长差异的“微生物学等效”阈值，就足以支持后续的情景比较设计？
+    [0.7990] 我想知道，在反刍类肉品理化性质范围内比较水分活度和 pH 对细菌生长的影响时，代表性 pH 阈值的构造方式为什么不会改变变量重要性的排序？
+
+  策略效果对比:
+    citation_anchored   : avg=0.8098, count=3
+    entropy_driven      : avg=0.8083, count=4
+    bfs                 : avg=0.7851, count=5
+    dimension_cover     : avg=0.6661, count=4
+
+  论文特征:
+    维度分布: {'assumption': 3, 'formulation': 2, 'experiment': 3, 'claim': 2, 'boundary': 3, 'evidence': 4, 'contrast': 1}
+    边数: 17
+    全局熵: 1.0
+    被引论文: 100 篇
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: Rubric 失败模式分布
+--------------------------------------------------------------------------------
+  维度失败率排行 (降序):
+    question_specific:confounder  : ████████████████     80.0% (fails=4/5, avg=0.2000, prone=['citation_anchored', 'bfs'])
+    question_specific:experiment  : █████████████        68.8% (fails=11/16, avg=0.3125, prone=['entropy_driven', 'dimension_cover', 'bfs'])
+    evidence_alignment            : ███████████          56.2% (fails=9/16, avg=0.8012, prone=['dimension_cover', 'bfs', 'citation_anchored'])
+    boundary_alignment            : ██████████           50.0% (fails=8/16, avg=0.8063, prone=['bfs', 'citation_anchored'])
+    counterfactual_robustness     : ████████             43.8% (fails=7/16, avg=0.8196, prone=['entropy_driven', 'bfs', 'dimension_cover'])
+    structure_alignment           :                       0.0% (fails=0/16, avg=0.9662, prone=[])
+    citation_alignment            :                       0.0% (fails=0/16, avg=0.5002, prone=[])
+    mechanism_alignment           :                       0.0% (fails=0/16, avg=1.0000, prone=[])
+
+  脆弱维度 (fail_rate ≥ 30%): ['question_specific:confounder', 'question_specific:experiment', 'evidence_alignment', 'boundary_alignment', 'counterfactual_robustness']
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: 改写模式学习
+--------------------------------------------------------------------------------
+  暂无改写记录（所有问题首轮通过或未触发改写）
+
+--------------------------------------------------------------------------------
+  >> Memory — P2: 跨论文知识迁移
+--------------------------------------------------------------------------------
+  被引论文总数: 100
+  已处理过的被引论文: 0
+  无可迁移知识（被引论文尚未被 QaAgent 处理）
+  提示: 先对被引论文运行 QaAgent，即可在处理当前论文时获得迁移知识
+
+================================================================================
+  STEP 15: Hooks — 事件调用轨迹
+================================================================================
+  总事件数: 37
+    [ 0.016s] on_dimension_profiled          | top_dims=['evidence', 'assumption', 'experiment'], connectiv
+    [ 2.344s] on_iteration_start             | iteration=0, strategy=citation_anchored
+    [ 2.344s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC128
+    [19.313s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_8ff14e4c', text=
+    [19.313s] on_question_filtered           | passed_count=3, total_count=3
+    [79.844s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_8ff14e4c', text='我
+    [108.297s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_b4ecc566', text='为
+    [138.532s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_63beb5f7', text='如
+    [138.578s] on_iteration_end               | iteration=0, result={'iteration': 0, 'strategy': 'citation_a
+    [138.578s] on_iteration_start             | iteration=1, strategy=bfs
+    [138.578s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC128
+    [154.922s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_52625682', text=
+    [154.922s] on_question_filtered           | passed_count=5, total_count=5
+    [221.016s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_52625682', text='我
+    [248.547s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_a5c707c3', text='为
+    [278.657s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_f13513d9', text='如
+    [302.844s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_dc12d305', text='我
+    [331.172s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_f9f7dd18', text='我
+    [331.172s] on_iteration_end               | iteration=1, result={'iteration': 1, 'strategy': 'bfs', 'gen
+    [331.172s] on_iteration_start             | iteration=2, strategy=entropy_driven
+    [331.188s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC128
+    [342.828s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_4c6cc445', text=
+    [342.828s] on_question_filtered           | passed_count=4, total_count=4
+    [384.641s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_4c6cc445', text='我
+    [394.032s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_5d7e4e25', text='为
+    [406.594s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_68de2e3d', text='如
+    [419.891s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_04d331ef', text='我
+    [419.922s] on_iteration_end               | iteration=2, result={'iteration': 2, 'strategy': 'entropy_dr
+    [419.922s] on_iteration_start             | iteration=3, strategy=dimension_cover
+    [419.922s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC128
+    [432.141s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_5fcba4a4', text=
+    [432.141s] on_question_filtered           | passed_count=4, total_count=4
+    [483.016s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_5fcba4a4', text='我
+    [505.532s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_147cfd3f', text='为
+    [528.500s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_a0787d9a', text='如
+    [549.938s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_899e2438', text='我
+    [549.953s] on_iteration_end               | iteration=3, result={'iteration': 3, 'strategy': 'dimension_
+
+================================================================================
+  STEP 15.5: Skill Trace — 技能检测与注入轨迹
+================================================================================
+  总 skill 事件数: 2
+    [ 0.016s] skill_detected                      | skills=[('skill-chem', 2)], paper_id=PMC12836380
+    [ 0.016s] skill_injected_system_prompt        | delta_chars=2355, levels=[2]
+
+  Skill 披露层级汇总:
+    skill-chem           → ACTIVATION (激活)
+      awareness摘要: [skill-chem] # Skill 名称
+      activation协议: * Step 1：识别知识类型
+    判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+    ### 可能的分类处理方式 / Dispatch Table
+
+    | 知识类型 | 典型特征 | 主要攻击角度 |
+    |-...
+
+================================================================================
+  STEP 16: MetricsHook — 最终汇总
+================================================================================
+  总迭代: 16
+  平均得分: 0.7658
+  最佳得分: 0.8450
+  平均过滤通过率: 100.0%
+
+================================================================================
+  FINAL SUMMARY
+================================================================================
+  论文: PMC12836380
+  总耗时: 549.95s
+  Rewrite: anti-retrieval gate only
+  激活 Skills: skill-chem(ACTIVATION)
+  迭代汇总:
+    Iter 0 [citation_anchored   ]: gen=3, filter=3, pass=0/3, avg=0.8098, best=0.8450
+    Iter 1 [bfs                 ]: gen=5, filter=5, pass=0/5, avg=0.7851, best=0.7983
+    Iter 2 [entropy_driven      ]: gen=4, filter=4, pass=0/4, avg=0.8083, best=0.8363
+    Iter 3 [dimension_cover     ]: gen=4, filter=4, pass=0/4, avg=0.6661, best=0.7099
+
+  总计:
+    生成问题: 16
+    过滤后:   16
+    最终问题: 16
+    通过问题: 0
+
+  research_phase 分布:
+    实验设计期                    : 5
+    实验分析期                    : 4
+    课题设计期                    : 3
+    论文写作期                    : 2
+    文献调研期                    : 2
+
+================================================================================
+  ALL FINAL QUESTIONS + SOURCE SUBGRAPH
+================================================================================
+
+  [1] q_8ff14e4c  FAIL  score=0.8450  strategy=citation_anchored
+      我想知道，把解冻终点统一定义为牛肉中心温度达到 -1.5°C，这个设定为什么足以代表不同解冻方式下“同等解冻完成”状态，而不是只对传热过程方便、却未必对应细菌暴露风险的可比节点？ / I want to know why defining the end of defrosting as the beef core reaching -1.5°C is enough to represent an
+      failed_dimensions=['boundary_alignment']
+      ── 来源子图: seed=assumption_3, nodes=6, edges=6, dims=['assumption', 'boundary', 'evidence', 'experiment', 'formulation']
+
+  [2] q_b4ecc566  FAIL  score=0.7922  strategy=citation_anchored
+      为什么把乳酸菌和假单胞菌达到 7 log10 CFU/cm2 定义为 time-to-spoilage 的终点，这个阈值在冷冻后解冻牛肉里到底是在预测感官腐败，还是主要是在沿用冷藏肉的经验标准？ / Why is reaching 7 log10 CFU/cm2 for lactic acid bacteria and Pseudomonas used as the endpoint for ti
+      failed_dimensions=['evidence_alignment', 'boundary_alignment']
+      ── 来源子图: seed=assumption_3, nodes=6, edges=6, dims=['assumption', 'boundary', 'evidence', 'experiment', 'formulation']
+
+  [3] q_63beb5f7  FAIL  score=0.7922  strategy=citation_anchored
+      如果冷冻和解冻对菌体的脱水、胞内溶质浓缩和冰晶损伤没有被纳入评估，我想知道，在 7°C 贮藏后观察到的细菌增长差异会不会有一部分其实来自前处理造成的亚致死损伤恢复，而不是解冻温度或解冻方式本身？ / If bacterial dehydration, intracellular solute concentration, and ice-crystal injury during freezing
+      failed_dimensions=['evidence_alignment', 'boundary_alignment']
+      ── 来源子图: seed=assumption_3, nodes=6, edges=6, dims=['assumption', 'boundary', 'evidence', 'experiment', 'formulation']
+
+  [4] q_52625682  FAIL  score=0.7503  strategy=bfs
+      我想知道，把乳酸菌和假单胞菌达到 7 log10 CFU/cm2 定义为肉类腐败阈值之后，这个“time-to-spoilage”指标会怎样具体影响后续解冻全因子设计里各处理组合的判别力？ / I want to know how defining spoilage as LAB or Pseudomonas reaching 7 log10 CFU/cm2 changes the discrim
+      failed_dimensions=['boundary_alignment', 'counterfactual_robustness']
+      ── 来源子图: seed=assumption_1, nodes=6, edges=5, dims=['assumption', 'boundary', 'evidence', 'experiment', 'formulation']
+
+  [5] q_a5c707c3  FAIL  score=0.7922  strategy=bfs
+      为什么把解冻终点设成肉芯温度达到 -1.5°C，而不是表面温度稳定或完全融化时刻，这个终点定义会不会改变静置解冻和动态解冻之间的可比性？ / Why was the defrosting endpoint defined as the core reaching -1.5°C rather than surface stabilization or complete thawing, and co
+      failed_dimensions=['evidence_alignment', 'boundary_alignment']
+      ── 来源子图: seed=assumption_1, nodes=6, edges=5, dims=['assumption', 'boundary', 'evidence', 'experiment', 'formulation']
+
+  [6] q_f13513d9  FAIL  score=0.7922  strategy=bfs
+      如果储存阶段采用 7°C 会带来接近高风险情景的菌落增长，那么在解冻实验里怎样设置对照组，才能把“解冻条件的作用”和“解冻后储存温度的作用”分开识别？ / If storage at 7°C yields bacterial growth close to the high-risk scenario, how should controls be set so that the effect o
+      failed_dimensions=['evidence_alignment', 'boundary_alignment']
+      ── 来源子图: seed=assumption_1, nodes=6, edges=5, dims=['assumption', 'boundary', 'evidence', 'experiment', 'formulation']
+
+  [7] q_dc12d305  FAIL  score=0.7922  strategy=bfs
+      我想知道，在不同动物种信息稀缺且研究间变异很大的前提下，采用情景化建模时把温度、pH 和水分活度压缩成“平均”和“保守”两套条件，会不会掩盖某些物种特异的风险窗口？ / I want to know whether reducing temperature, pH, and water activity into only “mean” and “conservative” condition s
+      failed_dimensions=['evidence_alignment', 'boundary_alignment']
+      ── 来源子图: seed=assumption_1, nodes=6, edges=5, dims=['assumption', 'boundary', 'evidence', 'experiment', 'formulation']
+
+  [8] q_f9f7dd18  FAIL  score=0.7983  strategy=bfs
+      我想知道，既然“沿猪肉供应链动态环境下预测沙门菌浓度”的那篇模型研究把温度、pH 和水分活度作为动态输入，那么把这些条件在冷藏、储存和解冻阶段近似成基线情景时，预测的细菌增长轨迹会偏离到什么程度？ / I want to know, given that the pork supply-chain Salmonella modeling study treated temperature, pH,
+      failed_dimensions=['boundary_alignment', 'counterfactual_robustness']
+      ── 来源子图: seed=assumption_1, nodes=6, edges=5, dims=['assumption', 'boundary', 'evidence', 'experiment', 'formulation']
+
+  [9] q_4c6cc445  FAIL  score=0.7990  strategy=entropy_driven
+      我想知道，把不同研究里低于检出限或“未检出”的菌落计数都按左删失处理，并统一换算成肉表面菌数的 log10 CFU/cm² 之后，估计未生长 pH 阈值的方法会不会对检出限设定特别敏感？
+      failed_dimensions=['counterfactual_robustness']
+      ── 来源子图: seed=formulation_2, nodes=4, edges=2, dims=['assumption', 'claim', 'experiment', 'formulation']
+
+  [10] q_5d7e4e25  FAIL  score=0.7990  strategy=entropy_driven
+      为什么把 0.5 log10 CFU/cm² 定义为不同情景下细菌生长差异的“微生物学等效”阈值，就足以支持后续的情景比较设计？
+      failed_dimensions=['counterfactual_robustness']
+      ── 来源子图: seed=formulation_2, nodes=4, edges=2, dims=['assumption', 'claim', 'experiment', 'formulation']
+
+  [11] q_68de2e3d  FAIL  score=0.8363  strategy=entropy_driven
+      如果把跨研究的平均未生长 pH 阈值先做研究层面的均值汇总，再导出代表性 pH 阈值，这种两步汇总会不会把研究内变异压平，从而影响对 pH 作用的解释？
+      ── 来源子图: seed=formulation_2, nodes=4, edges=2, dims=['assumption', 'claim', 'experiment', 'formulation']
+
+  [12] q_04d331ef  FAIL  score=0.7990  strategy=entropy_driven
+      我想知道，在反刍类肉品理化性质范围内比较水分活度和 pH 对细菌生长的影响时，代表性 pH 阈值的构造方式为什么不会改变变量重要性的排序？
+      failed_dimensions=['counterfactual_robustness']
+      ── 来源子图: seed=formulation_2, nodes=4, edges=2, dims=['assumption', 'claim', 'experiment', 'formulation']
+
+  [13] q_5fcba4a4  FAIL  score=0.7099  strategy=dimension_cover
+      我想知道，把乳酸菌和假单胞菌达到肉表面 7 log10 CFU/cm² 定义为“腐败时间”时，这个阈值为什么可以直接用来指导包含两种解冻温度、两种冻结温度和两种解冻方式的全因子情景设计？
+      failed_dimensions=['evidence_alignment']
+      ── 来源子图: seed=assumption_1, nodes=6, edges=2, dims=['assumption', 'claim', 'evidence', 'experiment', 'formulation']
+
+  [14] q_147cfd3f  FAIL  score=0.5932  strategy=dimension_cover
+      为什么在猪肉供应链中用于描述沙门氏菌在动态温度、pH 和水分活度下变化的那类模型，可以支持把冷藏、贮藏和解冻阶段概括成 Baseline I 的平均或保守条件？
+      failed_dimensions=['evidence_alignment', 'counterfactual_robustness']
+      ── 来源子图: seed=assumption_1, nodes=6, edges=2, dims=['assumption', 'claim', 'evidence', 'experiment', 'formulation']
+
+  [15] q_a0787d9a  FAIL  score=0.7099  strategy=dimension_cover
+      如果把“腐败时间”定义建立在肉表面 7 log10 CFU/cm² 这个微生物阈值上，会不会使“高初始污染下实际可贮时间更短”这个判断过度依赖初始菌量，而弱化了冻结和解冻组合条件本身的作用？
+      failed_dimensions=['evidence_alignment']
+      ── 来源子图: seed=assumption_1, nodes=6, edges=2, dims=['assumption', 'claim', 'evidence', 'experiment', 'formulation']
+
+  [16] q_899e2438  FAIL  score=0.6516  strategy=dimension_cover
+      我想知道，把低于检出限或未检出的菌落数按左删失处理并统一换算为肉表面 log10 CFU/cm² 后，是否会改变不同解冻情景下到达腐败阈值的排序稳定性？
+      failed_dimensions=['evidence_alignment', 'counterfactual_robustness']
+      ── 来源子图: seed=assumption_1, nodes=6, edges=2, dims=['assumption', 'claim', 'evidence', 'experiment', 'formulation']
+
+  结果已保存: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\e2e_passed_questions_20260512_113447.json
+  所有组件验证通过 ✓

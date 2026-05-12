@@ -1,0 +1,1353 @@
+# batch run for PMC12907563
+# started: 2026-05-12T10:20:27
+# cwd:     D:\science\github\Deep-Research-Analysis-Agent\ResearchFish
+# cmd:     D:\science\github\Deep-Research-Analysis-Agent\EulerFlow\.venv\Scripts\python.exe -m QaAgent.e2e_test --input-dir D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC12907563
+# ======================================================================
+
+
+================================================================================
+  Multi-Agent LLM Config
+================================================================================
+  Orchestrator : claude-sonnet-4-6                        @ http://34.13.73.248:3888/v1
+  Generator    : gpt-5.4                                  @ http://34.13.73.248:3888/v1
+  Rewriter     : gemini-3-flash-preview-thinking          @ http://34.13.73.248:3888/v1
+
+================================================================================
+  STEP 1: GraphReader — 加载知识图谱
+================================================================================
+
+  [TOOL] GraphReader.load_from_hierarchy
+         hierarchy_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC12907563\PMC12907...
+         paper_graph_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC12907563\PMC12907...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_hierarchy
+         => nodes=27, edges=27, citation_edges=46, cited_papers=55, dims={'experiment', 'open', 'evidence', 'assumption', 'mechanism', 'claim', 'boundary', 'formulation', 'contrast'}
+
+  [TOOL] GraphReader.load_from_paper_graph
+         path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC12907563\PMC12907...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_paper_graph
+         => nodes=27, edges=27, cited_papers=55
+
+  使用 hierarchy 图: PMC12907563
+  节点明细:
+    assumption     : 1
+    boundary       : 3
+    claim          : 3
+    contrast       : 2
+    evidence       : 6
+    experiment     : 6
+    formulation    : 2
+    mechanism      : 1
+    open           : 3
+  边类型明细:
+    contradicts    : 2
+    derives        : 2
+    entails        : 1
+    explains       : 1
+    guides         : 2
+    limits         : 1
+    produces       : 7
+    replicates     : 2
+    requires       : 1
+    supports       : 8
+  引用对齐边: 46
+    CITED_CONTRASTING        : 17
+    CITED_DERIVATIVE         : 6
+    CITED_SUPPORTING         : 23
+  被引文献: 55
+    ref_1: Promoters in the environment: transcriptional regulation in ...
+    ref_2: The regulation of bacterial transcription initiation...
+    ref_3: Redefining fundamental concepts of transcription initiation ...
+    ref_4: Local and global regulation of transcription initiation in b...
+    ref_5: Designing eukaryotic gene expression regulation using machin...
+
+================================================================================
+  STEP 1.5: SkillRegistry — 加载并检测领域技能
+================================================================================
+
+  [TOOL] SkillRegistry.load_directory
+         skill_dir: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\skills
+         => 加载 1 个 skill 文件
+
+  已注册 Skills:
+    [skill-chem] 用于化学科学认知图谱的批判性问题生成。当 agent 需要基于化学知识节点 （概念、机理、实验现象、教材结论）生成具有批判性和可查阅性的高质量问题时，使用此 s
+      关键词 (77): 化学, 反应, 聚合, 催化, 分子, 热力学, 动力学, 共聚...
+      触发维度: ['claim', 'mechanism', 'assumption']
+
+  [TOOL] SkillRegistry.match_skills
+         node_count: 27
+         dims: ['assumption', 'boundary', 'claim', 'contrast', 'evidence', 'experiment', 'formu...
+         => 匹配到 1 个 skill
+
+  Skill 匹配结果（渐进式披露层级）:
+    [skill-chem] → ACTIVATION (激活)
+      协议预览: * Step 1：识别知识类型
+    判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+    ### 可能的分类处理方式 / Dispatch Table
+
+    | 知识类型 | 典型特征 | 主要攻击角度 |
+    |------|---------|---------|
+    | 热力学判据类 | 涉及 ΔG、自发性、方向性 | 物理量定义模糊、与先修课基础矛盾 |
+   ...
+
+================================================================================
+  STEP 2: HookManager — 注册钩子
+================================================================================
+  已注册: MetricsHook + TraceHook (全部事件)
+  Skill trace 初始化: 1 条记录
+
+================================================================================
+  STEP 3: Memory — 初始化跨会话记忆
+================================================================================
+
+  [TOOL] Memory.__init__
+         dir: C:\Users\LENOVO\AppData\Local\Temp\qa_memory_79qydczh
+         => 记忆存储已创建
+
+  [TOOL] Memory.save_paper_profile
+         paper_id: PMC12907563
+         dims: {'formulation': 2, 'claim': 3, 'experiment': 6, 'mechanism': 1, 'evidence': 6, '...
+         cited_papers: 55
+         => 论文特征已保存（引用 55 篇文献）
+
+================================================================================
+  STEP 3.5: PhaseDistributionPlanner — 科研阶段分布规划
+================================================================================
+
+  [TOOL] PhaseDistributionPlanner.plan
+         target_questions: 8
+         => 论文类型=混合型研究, 主导阶段=实验设计期
+
+  论文类型倾向: 混合型研究
+  主导科研阶段: 实验设计期
+
+  阶段分布详情 (按权重降序):
+    实验设计期    │ ███████████                              │ weight=0.298 quota=2
+             │ node_density=0.326  edge_density=0.681  prior=0.25
+             │ 偏好维度: ['evidence', 'experiment', 'mechanism']
+             │ 偏好策略: ['bfs', 'entropy_driven']
+             │ 问题特征: 操作细节型: '对照组怎么设' '用什么指标验证'
+    实验分析期    │ ██████████                               │ weight=0.274 quota=2
+             │ node_density=0.304  edge_density=0.511  prior=0.25
+             │ 偏好维度: ['evidence', 'mechanism', 'open']
+             │ 偏好策略: ['entropy_driven', 'bfs']
+             │ 问题特征: 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+    文献调研期    │ ███████                                  │ weight=0.176 quota=2
+             │ node_density=0.215  edge_density=0.267  prior=0.20
+             │ 偏好维度: ['claim', 'contrast', 'formulation']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 概念理解型: '这个方法是什么' '和XX方法的区别'
+    论文写作期    │ █████                                    │ weight=0.127 quota=1
+             │ node_density=0.244  edge_density=0.141  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'contrast', 'open']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+    课题设计期    │ █████                                    │ weight=0.125 quota=1
+             │ node_density=0.193  edge_density=0.244  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'claim']
+             │ 偏好策略: ['dimension_cover', 'bfs']
+             │ 问题特征: 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+
+  Prompt 上下文预览:
+    论文类型倾向: 混合型研究
+    主导阶段: 实验设计期
+    
+    各阶段权重与问题配额:
+      - 实验设计期 (weight=0.30, quota=2): 操作细节型: '对照组怎么设' '用什么指标验证'
+      - 实验分析期 (weight=0.27, quota=2): 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+      - 文献调研期 (weight=0.18, quota=2): 概念理解型: '这个方法是什么' '和XX方法的区别'
+      - 论文写作期 (weight=0.13, quota=1): 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+      - 课题设计期 (weight=0.13, quota=1): 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+
+================================================================================
+  STEP 3.6: DimensionProfiler — 维度分布感知 (Tool)
+================================================================================
+
+  [TOOL] profile_paper_dimensions
+         paper_id: PMC12907563
+         total_nodes: 27
+         => nodes=27, edges=27, connectivity=1.00
+
+  维度分布 (客观数据，供 LLM 自主推理论文类型):
+    experiment      │ ████████                                 │ 22.2% (6)
+    evidence        │ ████████                                 │ 22.2% (6)
+    claim           │ ████                                     │ 11.1% (3)
+    boundary        │ ████                                     │ 11.1% (3)
+    open            │ ████                                     │ 11.1% (3)
+    formulation     │ ██                                       │ 7.4% (2)
+    contrast        │ ██                                       │ 7.4% (2)
+    mechanism       │ █                                        │ 3.7% (1)
+    assumption      │ █                                        │ 3.7% (1)
+
+  连通性: 1.00 (edges/nodes)
+  平均置信度: 0.000
+
+  边类型分布:
+    supports            : 29.6% (8)
+    produces            : 25.9% (7)
+    derives             : 7.4% (2)
+    guides              : 7.4% (2)
+    replicates          : 7.4% (2)
+    contradicts         : 7.4% (2)
+    requires            : 3.7% (1)
+    explains            : 3.7% (1)
+    limits              : 3.7% (1)
+    entails             : 3.7% (1)
+
+  维度间连接模式 (Top 5):
+    experiment → evidence: 7
+    evidence → claim: 7
+    formulation → claim: 2
+    formulation → experiment: 2
+    evidence → evidence: 2
+
+  注入 Prompt 的文本长度: 1116 字符
+  (模型将基于此数据 + 科研阶段表自主判断论文类型)
+
+================================================================================
+  STEP 4: Planner — 规划执行步骤（含阶段感知）
+================================================================================
+
+  [TOOL] Planner.create_plan
+         target: 8
+         strategies: auto
+         phase_aware: True
+         => 生成 20 个步骤
+
+  完整执行计划:
+    Step  0 [sample    ] 使用 citation_anchored 策略采样子图
+              params: {'strategy': 'citation_anchored', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'max_depth': 3, 'max_nodes': 8, 'citation_aware': True}
+    Step  1 [generate  ] 从子图生成 1 个问题（阶段偏好: 文献调研期, 实验设计期）
+              params: {'max_questions': 1, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step  2 [filter    ] 规则过滤不合格问题
+    Step  3 [evaluate  ] 六维 rubric 评估
+    Step  4 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step  5 [sample    ] 使用 bfs 策略采样子图
+              params: {'strategy': 'bfs', 'phase_hints': "[{'phase': 'experiment_design', 'label':", 'max_depth': 4, 'max_nodes': 8, 'citation_aware': True}
+    Step  6 [generate  ] 从子图生成 2 个问题（阶段偏好: 实验设计期, 实验分析期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'experiment_design', 'label':"}
+    Step  7 [filter    ] 规则过滤不合格问题
+    Step  8 [evaluate  ] 六维 rubric 评估
+    Step  9 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 10 [sample    ] 使用 entropy_driven 策略采样子图
+              params: {'strategy': 'entropy_driven', 'phase_hints': "[{'phase': 'experiment_design', 'label':", 'max_nodes': 8, 'citation_aware': False}
+    Step 11 [generate  ] 从子图生成 2 个问题（阶段偏好: 实验设计期, 实验分析期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'experiment_design', 'label':"}
+    Step 12 [filter    ] 规则过滤不合格问题
+    Step 13 [evaluate  ] 六维 rubric 评估
+    Step 14 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 15 [sample    ] 使用 dimension_cover 策略采样子图
+              params: {'strategy': 'dimension_cover', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'required_dims': "['evidence', 'mechanism', 'claim', 'assu", 'max_nodes': 8, 'citation_aware': True}
+    Step 16 [generate  ] 从子图生成 2 个问题（阶段偏好: 文献调研期, 实验设计期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step 17 [filter    ] 规则过滤不合格问题
+    Step 18 [evaluate  ] 六维 rubric 评估
+    Step 19 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+
+  图谱分析:
+    总节点: 27
+    总边:   27
+    引用对齐边: 46
+    维度:   ['experiment', 'open', 'evidence', 'assumption', 'mechanism', 'claim', 'boundary', 'formulation', 'contrast']
+    平均置信度: 0.0
+
+  阶段分布 (元信息):
+    论文类型: 混合型研究
+    主导阶段: 实验设计期
+    文献调研期   : weight=0.175, quota=2
+    课题设计期   : weight=0.125, quota=1
+    实验设计期   : weight=0.298, quota=2
+    实验分析期   : weight=0.274, quota=2
+    论文写作期   : weight=0.127, quota=1
+
+  Memory 洞察:
+    历史最优策略: None
+    脆弱维度: 暂无（首次运行）
+    跨论文迁移: 无（被引论文尚未被 QaAgent 处理）
+
+================================================================================
+  STEP 5: ContextManager — 初始化上下文
+================================================================================
+
+  [TOOL] ContextManager.add
+         role: system
+         => tokens=8
+
+================================================================================
+  STEP 6: RubricRegistry — 初始化评估体系
+================================================================================
+  核心层 Rubrics:
+    structure_alignment: 11 项
+      - struct_01: 子图节点均存在于原图
+      - struct_02: 子图边均存在于原图
+      - struct_03: 每条边的 relation_type 符合维度约束表
+      - struct_04: 子图无环（DAG 性质保持）
+      - struct_05: 不存在悬挂节点（度为0且非seed）
+      - struct_06: 问题不含未锚定指代（这里/本文/这篇工作/该研究体系/上述方法等）
+      - struct_07: 问题不预设未给定事实（辅助检查）
+      - struct_08: 问题应自足，不依赖“上文/上述”等外部上下文
+      - struct_09: 问题不应有“命题作文”式引导表达（如 direct evidence / cited study / supports the claim that）
+      - struct_10: 问题中的假设角色与一跳推导关系应明确（避免错误前提与跳步推断）
+      - struct_11: 问题不得泄漏图谱内部 ID（ref_N / claim_N / evidence_N 等读者无法理解的标识符）
+    citation_alignment: 5 项
+      - cite_01: 引用文献与所支撑 EU 节点语义相关
+      - cite_02: citation_context / anchor_text 指向具体概念而非泛化背景
+      - cite_03: 批量引用已适当处理（过滤或降低置信度）
+      - cite_04: citation_type 与对齐目标 dimension 一致
+      - cite_05: 引用对齐边 anchor_text 与节点语义匹配
+    evidence_alignment: 8 项
+      - evid_01: evidence 节点含有可验证的观测事实
+      - evid_02: supports 边有非空 evidence_text
+      - evid_03: evidence_text 可在 evidence 节点文本中找到对应
+      - evid_04: evidence 支撑的 claim 在语义上相关
+      - evid_05: 问题不预设未给定事实（前提泄漏检查）
+      - evid_06: 问题中的证据指代必须给出可定位锚点（证据锚定完整性）
+      - evid_07: 问题要求引用子图中的具体证据（LLM/规则语义判断）
+      - evid_08: 比较类问题须给出比较对象与比较维度（比较具体化）
+    mechanism_alignment: 6 项
+      - mech_01: mechanism 节点含因果链条标志词
+      - mech_02: mechanism 非 claim 的简单复述
+      - mech_03: explains 边提供了因果解释而非关联描述
+      - mech_04: mechanism 包含实体+活动+状态变化三要素
+      - mech_05: 问题追问了因果机制（LLM/规则语义判断）
+      - mech_06: 机制对比使用文本研究中的具体专业术语与可观测量
+    boundary_alignment: 3 项
+      - bound_01: boundary 节点含有局限/失效条件描述
+      - bound_02: boundary 通过 constrains/limits 边连接相关节点
+      - bound_03: 问题涉及研究局限或适用范围约束（LLM/规则语义判断）
+    counterfactual_robustness: 5 项
+      - cf_01: 移除 seed 节点后子图断裂（seed 是关键节点）
+      - cf_02: 移除最高置信度 evidence 后 claim 仍有支撑路径
+      - cf_03: 问题蕴含反事实思维（若 X 不成立会怎样）
+      - cf_04: 回答需多步推理（非单节点摘抄）
+      - cf_05: 问题引导考虑替代解释或竞争假说
+
+  动态层: 1 个注册
+  通过阈值: 0.8
+  权重: {'structure_alignment': 1.0, 'evidence_alignment': 1.2, 'mechanism_alignment': 1.0, 'boundary_alignment': 0.8, 'counterfactual_robustness': 1.0, 'citation_alignment': 0.9}
+
+================================================================================
+  STEP 7: PromptBuilder — 构建提示（含 Skill 注入）
+================================================================================
+  System prompt (含 skill): 7427 字符
+  System prompt (baseline): 4990 字符
+  Skill 注入增量: +2437 字符
+
+  Skill 注入段落预览:
+    ## 领域专家技能
+    以下技能已被激活。生成问题时**必须主动运用**对应的提问策略和协议：
+    
+    ### skill-chem
+    用于化学科学认知图谱的批判性问题生成。当 agent 需要基于化学知识节点 （概念、机理、实验现象、教材结论）生成具有批判性和可查阅性的高质量问题时，使用此 skill。触发场景包括：输入为化学 EpistemicUnit 节点、要求对化学结论提出质疑、需要生成可转化为文献检索的问题、或用户要求"提出高质量化学问题"。即使用户没有明确说"批判性思维"，只要涉及化学概念辨析或教材结论验证，也应触发此 skill。
+    
+    **当检测到子图中包含该领域节点时，请主动遵循以下协议生成问题：**
+    
+    * Step 1：识别知识类型
+        判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+        ### 可能的分类处理方式 / Dispatch Table
+    
+        | 知识类型 | 典型特征 | 主要攻击角度 |
+        |------|---------|---------|
+        | 热力学判据类 | 涉及 ΔG、自发性、方向性 | 物理量定义模糊、与先修课基础矛
+    ... (更多内容)
+
+  前 200 字符:
+    ## 角色
+    你是一个基于认知科学图谱的科学问题生成专家。
+    你手边有论文的认知图谱（Epistemic Graph），根据子图结构反向生成问题。
+    你这些问题是在经过思考后提出的深刻有意义的科学问题，与你交流的是水平大于等于你的peer
+    **语气规则：**
+    - 中英问题都需要有，如果想提问中文，可以采用类似/"为什么..."/"如果...会不会..."/"...到底是因为X还是Y？"
+    - 不要把论文结
+    ...
+
+================================================================================
+  STEP 8-12: Agent Loop — 迭代采样→生成→过滤→评估→anti-retrieval必要改写
+================================================================================
+  自动采样策略顺序: ['citation_anchored', 'bfs', 'entropy_driven', 'dimension_cover']
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — 策略: citation_anchored
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=citation_anchored)
+
+  [TOOL] SubgraphSampler.sample_citation_anchored
+         max_depth: 3
+         max_nodes: 8
+         => nodes=8, edges=8
+
+  子图节点:
+    formulation_1        [formulation ] conf=0.00 | Generative pretraining for prokaryotic cis-regulatory elemen...
+    formulation_2        [formulation ] conf=0.00 | Conditional generation of species-specific promoters is fram...
+    claim_1              [claim       ] conf=0.00 | PromoGen2 enables the design of functional prokaryotic cis-r...
+    experiment_2         [experiment  ] conf=0.00 | Comparison of PromoGen2 models against baseline genomic lang...
+    mechanism_2          [mechanism   ] conf=0.00 | The sampling strategy parameters (T and P) enable a trade-of...
+    evidence_1           [evidence    ] conf=0.00 | PromoGen2-base achieved an average Spearman correlation of 0...
+    evidence_2           [evidence    ] conf=0.00 | PromoGen2-base showed high zero-shot correlation with measur...
+    boundary_1           [boundary    ] conf=0.00 | BERT-like models trained with masked language modeling canno...
+  子图边:
+    formulation_1        --[derives     ]--> claim_1              conf=0.69
+    formulation_2        --[derives     ]--> claim_1              conf=0.76
+    experiment_2         --[produces    ]--> evidence_2           conf=0.95
+    evidence_1           --[supports    ]--> claim_1              conf=0.77
+    evidence_2           --[supports    ]--> claim_1              conf=0.83
+    mechanism_2          --[explains    ]--> claim_1              conf=0.71
+    evidence_2           --[supports    ]--> mechanism_2          conf=0.55
+    boundary_1           --[limits      ]--> experiment_2         conf=0.82
+  子图引用对齐边: 10
+    claim_1              --[CITED_CONTRASTING   ]--> ref_6      conf=0.61 | Engineered bacterial orthogonal DNA repl
+    claim_1              --[CITED_CONTRASTING   ]--> ref_27     conf=0.63 | Exploring the promoter generation and pr
+    claim_1              --[CITED_SUPPORTING    ]--> ref_31     conf=0.76 | Language models are few-shot learners
+    claim_1              --[CITED_SUPPORTING    ]--> ref_32     conf=0.74 | Large language models generate functiona
+    mechanism_2          --[CITED_DERIVATIVE    ]--> ref_33     conf=0.84 | Progen2: exploring the boundaries of pro
+    experiment_2         --[CITED_CONTRASTING   ]--> ref_41     conf=0.63 | The OMG dataset: an open MetaGenomic cor
+    experiment_2         --[CITED_CONTRASTING   ]--> ref_42     conf=0.63 | Nucleotide transformer: building and eva
+    experiment_2         --[CITED_CONTRASTING   ]--> ref_43     conf=0.63 | Sequence modeling and design from molecu
+    experiment_2         --[CITED_CONTRASTING   ]--> ref_44     conf=0.63 | A long-context language model for deciph
+    mechanism_2          --[CITED_SUPPORTING    ]--> ref_48     conf=0.79 | Accurate structure prediction of biomole
+  子图关联文献: 10
+  子图维度: {'experiment', 'evidence', 'mechanism', 'claim', 'boundary', 'formulation'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 1
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 1 个问题
+    [q_2f06adb2] dims=['experiment', 'evidence', 'formulation', 'contrast']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，在零样本启动子活性预测里，既然 PromoGen2-base 与实测转录水平的相关性是在铜绿假单胞菌和大肠杆菌中评估的，而对照模型还包含用不同预训练语料构建的基因组语言模型，那么这种优势到底更可能来自 next-token 生成式
+
+  [PromptBuilder] System prompt 长度: 7885 字符
+  [PromptBuilder] Generation prompt 长度: 4169 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_2f06adb2
+         => PASS: OK
+
+  过滤结果: 1/1 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_2f06adb2: OK — 该问题要求区分生成式训练目标与预训练数据分布匹配这两个竞争性解释的因果贡献，必须依赖对照设计、反事实比较和替代解释排除，不能仅靠堆砌检索结果得出结论。
+  Anti-retrieval 结果: kept=1, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_2f06adb2 ===
+    text: 我想知道，在零样本启动子活性预测里，既然 PromoGen2-base 与实测转录水平的相关性是在铜绿假单胞菌和大肠杆菌中评估的，而对照模型还包含用不同预训练语料构建的基因组语言模型，那么这种优势到底
+    overall: 0.8384 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6300
+            引用对齐评估: 4/5 通过 (cite_edges=10, papers=10)
+              [✗] cite_01: 4/10 引用-节点对语义相关
+              [✓] cite_02: 10/10 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 5/10 citation edge type 与 node dimension 一致
+              [✓] cite_05: 4/10 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.9000
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 2/2 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: 该问题明确要求比较 PromoGen2-base 优势究竟来自哪一因素，并且论证核心直接建立在子图中的具体实验设置与测量结果之上：问题点名了零样本启动子活性预测、在铜绿假单胞菌和大肠杆菌中的相关性评估，以及“对照模型还包含用不同预训练语料构建的基因组语言模型”。要回答这一问题，必须引用具体比较实验与数值相关性证据，而不能只给出定性结论。
+              [✓] evid_08: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.3500
+            机制对齐评估 (LLM): 2/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✗] mech_03: 0/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✗] mech_05: JSON解析失败
+              [✗] mech_06: JSON解析失败
+    [FAIL ✗] boundary_alignment: 0.7000
+            边界对齐评估 (LLM): 2/3 通过
+              [✓] bound_01: 1/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✗] bound_03: 该问题主要是在追问 PromoGen2-base 零样本优势的来源，是 next-token 生成式目标还是预训练数据分布与物种启动子语法匹配所致。这是在比较因果解释或机制来源，而不是询问结论在哪些边界条件下失效、适用范围在哪里、有哪些限制或失败情形。因此不满足“边界/限制性问题”的标准。
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: 该问题明确在做一种反事实/归因式追问：如果 PromoGen2-base 的优势不是来自 next-token 生成式目标，而是来自“预训练数据分布与物种启动子语法的匹配”，那么对其零样本优势的结论将如何改变。也就是说，问题要求比较当关键机制被替换或削弱时，原有优势解释是否仍成立。
+              [✓] cf_04: 回答该问题不能只摘取单一事实，必须跨多个节点推理：一方面要用到 PromoGen2 的训练形式是 next-token 生成式目标；另一方面要结合零样本评估是在铜绿假单胞菌和大肠杆菌上的相关性结果；还要考虑对照模型包含“不同预训练语料构建的基因组语言模型”以及 BERT-like 模型在可比性上的限制。最终需要综合这些信息判断性能优势更可能归因于目标函数还是数据分布匹配，因此属于非平凡多步推理。
+              [✓] cf_05: 问题核心就是在比较两种竞争性解释：PromoGen2-base 的优势究竟来自 next-token 生成式训练目标，还是主要来自预训练数据分布与目标物种启动子语法更匹配。这正是在要求考虑替代解释和潜在混杂因素，而不是默认接受单一机制归因。
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求区分生成式训练目标与预训练数据分布匹配这两个竞争性解释的因果贡献，必须依赖对照设计、反事实比较和替代解释排除，不能仅靠堆砌检索结果得出结论。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['archaea', 'Spearman', 'measured', 'increased']
+      [✓] confounder: qspec_confounder_control anchors=['control']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_2f06adb2] 保留当前题 (anti_action=keep_original, score=0.8384, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: citation_anchored
+         evaluated: 1
+         => 失败模式已保存 (最脆弱: mechanism_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: citation_anchored
+         avg_score: 0.8384
+         count: 1
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 1
+         => 1 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — 策略: bfs
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=bfs)
+
+  [TOOL] SubgraphSampler.sample_bfs
+         seed: formulation_1
+         depth: 4
+         max_nodes: 8
+         citation_aware: True
+         => nodes=8, edges=10
+
+  子图节点:
+    formulation_1        [formulation ] conf=0.00 | Generative pretraining for prokaryotic cis-regulatory elemen...
+    formulation_2        [formulation ] conf=0.00 | Conditional generation of species-specific promoters is fram...
+    claim_1              [claim       ] conf=0.00 | PromoGen2 enables the design of functional prokaryotic cis-r...
+    experiment_1         [experiment  ] conf=0.00 | Pretraining three PromoGen2 models (8M, 33M, and 149M parame...
+    evidence_1           [evidence    ] conf=0.00 | PromoGen2-base achieved an average Spearman correlation of 0...
+    evidence_2           [evidence    ] conf=0.00 | PromoGen2-base showed high zero-shot correlation with measur...
+    evidence_3           [evidence    ] conf=0.00 | 62% of sequences generated by PromoGen2-bsu exhibited higher...
+    evidence_4           [evidence    ] conf=0.00 | 38 out of 50 generated sequences active in B. subtilis maint...
+  子图边:
+    formulation_1        --[derives     ]--> claim_1              conf=0.69
+    formulation_2        --[derives     ]--> claim_1              conf=0.76
+    formulation_2        --[guides      ]--> experiment_1         conf=0.79
+    formulation_1        --[guides      ]--> experiment_1         conf=0.86
+    experiment_1         --[produces    ]--> evidence_1           conf=0.82
+    evidence_1           --[supports    ]--> claim_1              conf=0.77
+    evidence_2           --[supports    ]--> claim_1              conf=0.83
+    evidence_3           --[supports    ]--> claim_1              conf=0.91
+    evidence_4           --[supports    ]--> claim_1              conf=0.79
+    evidence_4           --[replicates  ]--> evidence_3           conf=0.72
+  子图引用对齐边: 4
+    claim_1              --[CITED_CONTRASTING   ]--> ref_6      conf=0.61 | Engineered bacterial orthogonal DNA repl
+    claim_1              --[CITED_CONTRASTING   ]--> ref_27     conf=0.63 | Exploring the promoter generation and pr
+    claim_1              --[CITED_SUPPORTING    ]--> ref_31     conf=0.76 | Language models are few-shot learners
+    claim_1              --[CITED_SUPPORTING    ]--> ref_32     conf=0.74 | Large language models generate functiona
+  子图关联文献: 4
+  子图维度: {'formulation', 'experiment', 'claim', 'evidence'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_46292ffb] dims=['formulation', 'experiment', 'evidence']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 我想知道，把原核启动子生成写成 next-token prediction 之后，零样本强度相关性到底主要来自序列统计规律，还是来自控制标签提供的物种信息？
+    [q_1c49ccef] dims=['claim', 'contrast', 'evidence', 'experiment']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 为什么 PromoGen2 声称不依赖先验实验数据也能设计跨物种可用的原核顺式调控元件时，和《Exploring the promoter generation and prediction of Halomonas spp. based 
+
+  [PromptBuilder] System prompt 长度: 8014 字符
+  [PromptBuilder] Generation prompt 长度: 4349 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_46292ffb
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_1c49ccef
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_46292ffb: OK — 该问题要求区分零样本相关性的来源并比较“序列统计规律”与“控制标签物种信息”的因果贡献，必须依赖反事实/对照设计与替代解释排除，单纯堆砌检索结果不足以回答。
+    [AntiRetrieval] q_1c49ccef: OK — 该问题要求比较两类方法在跨物种主张上的关键对照验证，必须进行因果与反事实层面的实验设计、证据充分性评估及替代解释排除，单纯堆砌文献检索结果不足以得高分。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_46292ffb ===
+    text: 我想知道，把原核启动子生成写成 next-token prediction 之后，零样本强度相关性到底主要来自序列统计规律，还是来自控制标签提供的物种信息？
+    overall: 0.9363 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)
+              [✗] cite_01: 0/4 引用-节点对语义相关
+              [✓] cite_02: 4/4 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 4/4 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/4 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.8500
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 2/4 evidence 含可验证事实
+              [✓] evid_02: 4/4 supports 边有 evidence_text
+              [✓] evid_03: 4/4 evidence_text 可溯源
+              [✗] evid_04: 0/4 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question asks about the source of the observed zero-shot strength correlation after formulating promoter generation as next-token prediction, specifically contrasting sequence statistical regularities versus species information from control labels. To answer this, a respondent would need to ground the explanation in the experimental setup and reported zero-shot correlation results from the subgraph, i.e., concrete evidence rather than only a qualitative conclusion.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: The question is explicitly counterfactual because it asks whether the observed zero-shot strength correlation would primarily come from one source or another after reformulating promoter generation as next-token prediction. It contrasts two possible drivers of the conclusion—general sequence statistical regularities versus species information in control labels—thereby asking how the explanation for the observed result would change if one condition/mechanism were absent or not the main cause.
+              [✓] cf_04: Answering the question requires combining multiple parts of the subgraph: the next-token pretraining formulation, the conditional/species-specific generation setup, and the zero-shot correlation evidence. The respondent must reason across mechanisms and results, not just quote one node. Specifically, it requires linking formulation_1 and formulation_2 to experiment_1 and then interpreting evidence_1/evidence_2 in light of possible causal sources.
+              [✓] cf_05: The question explicitly invites alternative explanations for the observed zero-shot correlation by asking whether it mainly arises from sequence statistical regularities or from species information encoded in control labels. This directly frames competing hypotheses and a potential confound about the source of model performance.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求区分零样本相关性的来源并比较“序列统计规律”与“控制标签物种信息”的因果贡献，必须依赖反事实/对照设计与替代解释排除，单纯堆砌检索结果不足以回答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['archaea', 'upstream', 'Spearman', 'measured']
+      [✓] confounder: qspec_confounder_control anchors=['control', 'native']
+
+    === 问题 q_1c49ccef ===
+    text: 为什么 PromoGen2 声称不依赖先验实验数据也能设计跨物种可用的原核顺式调控元件时，和《Exploring the promoter generation and prediction of H
+    overall: 0.9363 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)
+              [✗] cite_01: 0/4 引用-节点对语义相关
+              [✓] cite_02: 4/4 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 4/4 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/4 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.8500
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 2/4 evidence 含可验证事实
+              [✓] evid_02: 4/4 supports 边有 evidence_text
+              [✓] evid_03: 4/4 evidence_text 可溯源
+              [✗] evid_04: 0/4 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question explicitly asks which comparative validation experiments would most need strengthening when assessing PromoGen2's claim of designing cross-species prokaryotic cis-regulatory elements without prior experimental data, in contrast to species-specific data-dependent methods. Answering this requires citing concrete evidence from the subgraph about PromoGen2's experimental support, including zero-shot prediction performance, measured correlations, and cross-species activity outcomes, rather than only giving a qualitative judgment.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: The question explicitly asks what comparison/validation would most need to be strengthened when PromoGen2 claims cross-species usability without prior experimental data, contrasted against methods that rely on species-specific data. This requires considering how the claim would hold up if the premise of 'not relying on prior experimental data' or the supporting evidence for cross-species generalization were insufficient or altered.
+              [✓] cf_04: Answering the question requires synthesizing multiple parts of the graph: the claim about no prior experimental data, the pretraining formulation/experiment, the zero-shot prediction evidence across species, and the cross-species activity evidence. It also requires contrasting this with the alternative formulation of species-specific conditional generation. This is clearly more than extracting a single fact.
+              [✓] cf_05: The question asks which control validations most need strengthening relative to a competing class of methods that depend on species-specific data. This naturally invites consideration of alternative explanations and confounders, such as whether apparent success comes from training data composition, taxonomic proximity, or limited cross-species tests rather than true species-agnostic generalization. The emphasis on '对照验证' directly points to ruling out non-target explanations.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求比较两类方法在跨物种主张上的关键对照验证，必须进行因果与反事实层面的实验设计、证据充分性评估及替代解释排除，单纯堆砌文献检索结果不足以得高分。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['archaea', 'upstream', 'Spearman', 'measured']
+      [✓] confounder: qspec_confounder_control anchors=['control', 'native']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_46292ffb] 保留当前题 (anti_action=keep_original, score=0.9363, FAIL)
+
+    [q_1c49ccef] 保留当前题 (anti_action=keep_original, score=0.9363, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: bfs
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: question_specific:experiment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: bfs
+         avg_score: 0.9363
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — 策略: entropy_driven
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=entropy_driven)
+
+  [TOOL] SubgraphSampler.sample_entropy_driven
+         max_nodes: 8
+         citation_aware: False
+         => nodes=4, edges=4
+
+  子图节点:
+    formulation_1        [formulation ] conf=0.00 | Generative pretraining for prokaryotic cis-regulatory elemen...
+    formulation_2        [formulation ] conf=0.00 | Conditional generation of species-specific promoters is fram...
+    claim_1              [claim       ] conf=0.00 | PromoGen2 enables the design of functional prokaryotic cis-r...
+    experiment_1         [experiment  ] conf=0.00 | Pretraining three PromoGen2 models (8M, 33M, and 149M parame...
+  子图边:
+    formulation_1        --[derives     ]--> claim_1              conf=0.69
+    formulation_2        --[derives     ]--> claim_1              conf=0.76
+    formulation_2        --[guides      ]--> experiment_1         conf=0.79
+    formulation_1        --[guides      ]--> experiment_1         conf=0.86
+  子图引用对齐边: 4
+    claim_1              --[CITED_CONTRASTING   ]--> ref_6      conf=0.61 | Engineered bacterial orthogonal DNA repl
+    claim_1              --[CITED_CONTRASTING   ]--> ref_27     conf=0.63 | Exploring the promoter generation and pr
+    claim_1              --[CITED_SUPPORTING    ]--> ref_31     conf=0.76 | Language models are few-shot learners
+    claim_1              --[CITED_SUPPORTING    ]--> ref_32     conf=0.74 | Large language models generate functiona
+  子图关联文献: 4
+  子图维度: {'formulation', 'experiment', 'claim'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_b7b42a16] dims=['formulation', 'experiment', 'claim']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，把原核顺式调控元件的生成只写成 next-token prediction 之后，模型学到的到底是启动子语法还是大规模上游序列里的物种组成偏差？如果要用在 140 万条 PURD-core 原核上游序列的预训练上，最关键的对照组应
+    [q_29e46919] dims=['formulation', 'experiment']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 如果把物种标签加在序列前缀来做 species-specific promoter generation，我想知道生成质量对标签的依赖能不能用定量方式拆开评估？比如在 PURD-core 预训练并比较 8M、33M、149M 三个参数规模时
+
+  [PromptBuilder] System prompt 长度: 8153 字符
+  [PromptBuilder] Generation prompt 长度: 2664 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_b7b42a16
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_29e46919
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_b7b42a16: OK — 该问题要求区分‘启动子语法’与‘物种组成偏差’两种因果解释，并设计能做反事实/对照排除的关键控制组，单靠堆砌文献检索结果无法直接回答。
+    [AntiRetrieval] q_29e46919: OK — 该问题要求通过去除或打乱标签进行干预对照，并定量比较不同模型下NLL与物种可识别性的变化，必须依赖反事实和实验设计而非简单堆砌检索结果。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_b7b42a16 ===
+    text: 我想知道，把原核顺式调控元件的生成只写成 next-token prediction 之后，模型学到的到底是启动子语法还是大规模上游序列里的物种组成偏差？如果要用在 140 万条 PURD-core 
+    overall: 0.9100 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✗] struct_06: 未锚定指代: ['the model']
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)
+              [✗] cite_01: 0/4 引用-节点对语义相关
+              [✓] cite_02: 4/4 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 4/4 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/4 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks how the interpretation changes if the next-token pretraining objective does not capture promoter grammar but instead captures species-composition bias. This is a counterfactual alteration of the assumed mechanism behind the model's success, and it asks what control is needed under that altered premise.
+              [✓] cf_04: Answering this requires linking the formulation node (next-token prediction), the experimental setup (pretraining on 1.4M PURD-core upstream sequences), and the claim about functional CRE design. It is not a single-fact lookup; one must reason across the relationship between objective formulation, dataset composition, and what controls would distinguish true promoter grammar learning from dataset-driven bias.
+              [✓] cf_05: The question directly contrasts two competing explanations for model behavior: learning promoter grammar versus exploiting species-composition bias in the corpus. It also asks for the key control design, which is explicitly about ruling out the non-target explanation/confounder.
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求区分‘启动子语法’与‘物种组成偏差’两种因果解释，并设计能做反事实/对照排除的关键控制组，单靠堆砌文献检索结果无法直接回答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✓] experiment: qspec_experiment_observables anchors=['upstream', 'archaea', 'each']
+      [✓] confounder: qspec_confounder_control anchors=['control']
+
+    === 问题 q_29e46919 ===
+    text: 如果把物种标签加在序列前缀来做 species-specific promoter generation，我想知道生成质量对标签的依赖能不能用定量方式拆开评估？比如在 PURD-core 预训练并比较
+    overall: 0.9100 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✗] struct_06: 未锚定指代: ['the model']
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=4, papers=4)
+              [✗] cite_01: 0/4 引用-节点对语义相关
+              [✓] cite_02: 4/4 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 4/4 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/4 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question is explicitly counterfactual because it asks how performance metrics would change if an important conditioning mechanism—the species control tags prepended to sequences—were removed or randomized. This directly probes how conclusions about species-specific generation depend on the presence and correctness of that premise/condition.
+              [✓] cf_04: Answering the question requires combining multiple pieces of the subgraph: the conditional generation objective based on negative log-likelihood, the pretraining experiment comparing 8M, 33M, and 149M models on PURD-core, and the claim about species-specific promoter design. The requested answer is not a single extracted fact; it requires reasoning about how altering the conditioning tags would affect both NLL and species identifiability across model scales.
+              [✓] cf_05: The question encourages ruling out a non-target explanation by asking whether generation quality truly depends on explicit species tags versus being recoverable from sequence statistics alone. Comparing normal tags to removed or randomized tags is a way to test alternative explanations for species identifiability and quality, such as the model learning species-specific patterns independent of the provided control labels.
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求通过去除或打乱标签进行干预对照，并定量比较不同模型下NLL与物种可识别性的变化，必须依赖反事实和实验设计而非简单堆砌检索结果。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['archaea', 'upstream', 'each']
+      [✓] confounder: qspec_confounder_control anchors=['control']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_b7b42a16] 保留当前题 (anti_action=keep_original, score=0.9100, PASS)
+
+    [q_29e46919] 保留当前题 (anti_action=keep_original, score=0.9100, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: entropy_driven
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: question_specific:experiment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: entropy_driven
+         avg_score: 0.91
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — 策略: dimension_cover
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=dimension_cover)
+
+  [TOOL] SubgraphSampler.sample_dimension_cover
+         required: ['evidence', 'mechanism', 'claim', 'assumption']
+         max_nodes: 8
+         citation_aware: True
+         => nodes=8, edges=6
+
+  子图节点:
+    claim_1              [claim       ] conf=0.00 | PromoGen2 enables the design of functional prokaryotic cis-r...
+    claim_2              [claim       ] conf=0.00 | The Promoter-Factory framework allows for the efficient desi...
+    experiment_3         [experiment  ] conf=0.00 | Wet-lab validation of 50 randomly sampled generated sequence...
+    mechanism_2          [mechanism   ] conf=0.00 | The sampling strategy parameters (T and P) enable a trade-of...
+    evidence_1           [evidence    ] conf=0.00 | PromoGen2-base achieved an average Spearman correlation of 0...
+    assumption_1         [assumption  ] conf=0.00 | Autoregressive models used for DNA are assumed to capture pr...
+    contrast_3           [contrast    ] conf=0.00 | It is assumed that the lack of reliable sequence-based class...
+    evidence_6           [evidence    ] conf=0.00 | The overall strength of promoters generated by PromoGen2 inc...
+  子图边:
+    experiment_3         --[produces    ]--> evidence_6           conf=0.88
+    evidence_1           --[supports    ]--> claim_1              conf=0.77
+    evidence_6           --[supports    ]--> claim_1              conf=0.85
+    mechanism_2          --[explains    ]--> claim_1              conf=0.71
+    claim_2              --[contradicts ]--> contrast_3           conf=0.73
+    assumption_1         --[entails     ]--> claim_1              conf=0.58
+  子图引用对齐边: 16
+    claim_1              --[CITED_CONTRASTING   ]--> ref_6      conf=0.61 | Engineered bacterial orthogonal DNA repl
+    claim_2              --[CITED_SUPPORTING    ]--> ref_12     conf=0.72 | Metagenomic mining of regulatory element
+    claim_2              --[CITED_SUPPORTING    ]--> ref_14     conf=0.77 | Challenges and advances for genetic engi
+    contrast_3           --[CITED_SUPPORTING    ]--> ref_15     conf=0.87 | Promoter and terminator discovery and en
+    contrast_3           --[CITED_SUPPORTING    ]--> ref_16     conf=0.78 | Deciphering eukaryotic gene-regulatory l
+    contrast_3           --[CITED_CONTRASTING   ]--> ref_17     conf=0.78 | Deep learning-assisted design of novel p
+    contrast_3           --[CITED_SUPPORTING    ]--> ref_18     conf=0.75 | Natural promoters and promoter engineeri
+    claim_1              --[CITED_CONTRASTING   ]--> ref_27     conf=0.63 | Exploring the promoter generation and pr
+    claim_1              --[CITED_SUPPORTING    ]--> ref_31     conf=0.76 | Language models are few-shot learners
+    claim_1              --[CITED_SUPPORTING    ]--> ref_32     conf=0.74 | Large language models generate functiona
+    mechanism_2          --[CITED_DERIVATIVE    ]--> ref_33     conf=0.84 | Progen2: exploring the boundaries of pro
+    evidence_6           --[CITED_DERIVATIVE    ]--> ref_35     conf=0.97 | Species-specific design of artificial pr
+    claim_2              --[CITED_SUPPORTING    ]--> ref_46     conf=0.72 | A genetic toolkit for efficient producti
+    evidence_6           --[CITED_CONTRASTING   ]--> ref_47     conf=0.83 | GPro: generative AI-empowered toolkit fo
+    mechanism_2          --[CITED_SUPPORTING    ]--> ref_48     conf=0.79 | Accurate structure prediction of biomole
+    claim_2              --[CITED_SUPPORTING    ]--> ref_49     conf=0.88 | Rapidly engineering an osmotic-pressure-
+  子图关联文献: 16
+  子图维度: {'experiment', 'evidence', 'assumption', 'mechanism', 'claim', 'contrast'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_1732b3e7] dims=['evidence', 'claim']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 我想知道，PromoGen2-base 在跨物种启动子强度零样本预测中得到平均 Spearman 相关系数 0.50，这个结果为什么足以支持“无需先验实验数据也能设计原核顺式调控元件”这一说法，而不只是说明模型学到了一些跨物种共享的序列偏好
+    [q_ec1ec9a7] dims=['experiment', 'evidence', 'mechanism']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 为什么在枯草芽孢杆菌里对 PromoGen2-bsu 随机抽取 50 条生成序列做湿实验、并以天然启动子 P43 作为阳性对照时，还需要进一步检验采样参数 T 和 P 改变后 TATAAT 和 DNA 同聚物出现频率的变化，才能判断生成启动
+
+  [PromptBuilder] System prompt 长度: 8294 字符
+  [PromptBuilder] Generation prompt 长度: 3763 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_1732b3e7
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_ec1ec9a7
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_1732b3e7: OK — 该问题要求判断相关性结果是否足以支撑更强的设计性主张而非仅反映共享序列偏好，必须进行证据充分性、替代解释排除与主张强弱匹配的推断，不能靠堆砌检索结果得高分。
+    [AntiRetrieval] q_ec1ec9a7: OK — 该问题要求区分采样策略与基序富集对启动子强度提升的因果贡献，必须进行替代解释排除和反事实式比较，单靠堆砌检索结果无法得到高分。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_1732b3e7 ===
+    text: 我想知道，PromoGen2-base 在跨物种启动子强度零样本预测中得到平均 Spearman 相关系数 0.50，这个结果为什么足以支持“无需先验实验数据也能设计原核顺式调控元件”这一说法，而不只
+    overall: 0.8533 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5156
+            引用对齐评估: 3/5 通过 (cite_edges=16, papers=16)
+              [✗] cite_01: 1/16 引用-节点对语义相关
+              [✓] cite_02: 16/16 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 11/16 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/16 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.9000
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 2/2 evidence 含可验证事实
+              [✓] evid_02: 2/2 supports 边有 evidence_text
+              [✓] evid_03: 2/2 evidence_text 可溯源
+              [✗] evid_04: 0/2 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question explicitly centers on a numerical result from the subgraph—'average Spearman correlation 0.50' in zero-shot cross-species promoter strength prediction—and asks why that result is sufficient to support a broader claim. Answering it requires citing and interpreting concrete evidence from the source subgraph, not merely restating the claim qualitatively.
+              [✓] evid_08: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.3500
+            机制对齐评估 (LLM): 2/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✗] mech_03: 0/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✗] mech_05: JSON解析失败
+              [✗] mech_06: JSON解析失败
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: The question explicitly asks why the reported evidence is sufficient to support a stronger conclusion rather than a weaker alternative interpretation. This requires considering a counterfactual framing: if the Spearman 0.50 result only reflected shared cross-species sequence preferences, then the conclusion '无需先验实验数据也能设计原核顺式调控元件' would not be justified. Thus the question asks how the conclusion changes under an altered interpretation of the key evidence.
+              [✓] cf_04: Answering this question is not a single-node lookup. It requires connecting the evidence node about zero-shot cross-species prediction to the broader claim about CRE design without prior experimental data, and evaluating whether that evidence distinguishes mere learned sequence bias from actionable design capability. This involves reasoning over at least the support relation between evidence_1 and claim_1, plus the semantic gap between prediction performance and design claims.
+              [✓] cf_05: The question explicitly raises a competing explanation: that the result may only show the model learned cross-species shared sequence preferences rather than true support for design without prior experimental data. This directly invites assessment of alternative explanations and whether the cited evidence rules out the weaker, non-target interpretation.
+    --- 动态层 (3 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断相关性结果是否足以支撑更强的设计性主张而非仅反映共享序列偏好，必须进行证据充分性、替代解释排除与主张强弱匹配的推断，不能靠堆砌检索结果得高分。
+    --- 问题专属 Rubric (evaluated) ---
+      [✓] experiment: qspec_experiment_observables anchors=['Spearman', 'archaea', 'downstream', 'upstream']
+
+    === 问题 q_ec1ec9a7 ===
+    text: 为什么在枯草芽孢杆菌里对 PromoGen2-bsu 随机抽取 50 条生成序列做湿实验、并以天然启动子 P43 作为阳性对照时，还需要进一步检验采样参数 T 和 P 改变后 TATAAT 和 DNA
+    overall: 0.9238 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5156
+            引用对齐评估: 3/5 通过 (cite_edges=16, papers=16)
+              [✗] cite_01: 1/16 引用-节点对语义相关
+              [✓] cite_02: 16/16 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 11/16 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/16 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.9000
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 2/2 evidence 含可验证事实
+              [✓] evid_02: 2/2 supports 边有 evidence_text
+              [✓] evid_03: 2/2 evidence_text 可溯源
+              [✗] evid_04: 0/2 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question explicitly references a specific wet-lab experiment and asks why additional testing of motif-frequency changes under altered sampling parameters is needed to determine the source of promoter-strength improvement. Answering it requires citing concrete experimental setup/details from the subgraph, including the validation of 50 randomly sampled sequences in Bacillus subtilis with P43 as a positive control, and the numerical strength improvement evidence. This goes beyond a purely qualitative mechanism question because the respondent must ground the explanation in the observed experimental evidence and reported result.
+              [✓] evid_08: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.7200
+            机制对齐评估 (LLM): 4/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✗] mech_03: 0/1 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✓] mech_05: The question is explicitly causal/mechanistic: it asks why an additional analysis is needed to distinguish whether promoter strength improvement is caused by the sampling strategy itself or by enrichment of specific sequence motifs. This is not a surface fact question; it asks how one explanatory factor leads to the observed outcome and how to discriminate between alternative causal explanations.
+              [✓] mech_06: The question uses text-specific mechanistic terminology and named observables from the provided context, including PromoGen2-bsu, Bacillus subtilis, P43, sampling parameters T and P, and explicit sequence features TATAAT and DNA homopolymers. It also clearly states the competing mechanistic alternatives: strength gains due to the sampling strategy itself versus due to sequence motif enrichment. These are concrete, professional, text-grounded terms rather than vague placeholders.
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 移除最强 evidence 后 claim 仍有支撑
+              [✓] cf_03: The question explicitly asks how the interpretation of the observed promoter-strength improvement would change if a key condition were altered: namely, changing sampling parameters T and P and examining resulting motif frequencies. This is counterfactual because it asks whether the conclusion ('strength improvement comes from sampling strategy itself') would still hold versus an alternative if motif enrichment changes under different sampling settings.
+              [✓] cf_04: Answering the question requires linking multiple pieces: the wet-lab validation setup, the observed increase in promoter strength, and the mechanism that T/P sampling affects motif occurrence frequency. One must reason that wet-lab improvement alone does not isolate causal source, then connect altered T/P to motif frequency changes, and finally assess whether strength gains are attributable to the sampling procedure or to enriched sequence motifs. This goes beyond extracting a single fact.
+              [✓] cf_05: The question directly raises competing explanations for the observed improvement: either the sampling strategy itself is responsible, or the apparent gain is actually due to enrichment of motifs such as TATAAT and DNA homopolymers. It therefore explicitly asks to rule out a confounding non-target explanation before attributing causality.
+    --- 动态层 (3 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求区分采样策略与基序富集对启动子强度提升的因果贡献，必须进行替代解释排除和反事实式比较，单靠堆砌检索结果无法得到高分。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 子图节点中的机制锚点不足，无法安全要求 rewrite 补全竞争机制']
+      [✗] experiment: qspec_experiment_observables anchors=['archaea', 'Spearman', 'downstream', 'upstream']
+      [✓] confounder: qspec_confounder_control anchors=['native', 'control']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_1732b3e7] 保留当前题 (anti_action=keep_original, score=0.8533, FAIL)
+
+    [q_ec1ec9a7] 保留当前题 (anti_action=keep_original, score=0.9238, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: dimension_cover
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: mechanism_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: dimension_cover
+         avg_score: 0.8886
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+================================================================================
+  STEP 13: Context — 最终上下文窗口
+================================================================================
+  总 tokens: 104
+  总 entries: 9
+    Turn 0 [system    ] prio=0.9 tokens=8 | 论文 PMC12907563 | 节点=27 边=27
+    Turn 1 [sample    ] prio=0.4 tokens=16 | iter=0 strategy=citation_anchored nodes=8 edges=8 cite_edges=10
+    Turn 1 [evaluate  ] prio=0.7 tokens=9 | iter=0: 1 评估, pass=0, best=0.838
+    Turn 2 [sample    ] prio=0.4 tokens=13 | iter=1 strategy=bfs nodes=8 edges=10 cite_edges=4
+    Turn 2 [evaluate  ] prio=0.7 tokens=9 | iter=1: 2 评估, pass=0, best=0.936
+    Turn 3 [sample    ] prio=0.4 tokens=15 | iter=2 strategy=entropy_driven nodes=4 edges=4 cite_edges=4
+    Turn 3 [evaluate  ] prio=0.7 tokens=9 | iter=2: 2 评估, pass=1, best=0.910
+    Turn 4 [sample    ] prio=0.4 tokens=16 | iter=3 strategy=dimension_cover nodes=8 edges=6 cite_edges=16
+    Turn 4 [evaluate  ] prio=0.7 tokens=9 | iter=3: 2 评估, pass=0, best=0.924
+
+================================================================================
+  STEP 14: Memory — 记忆查询
+================================================================================
+
+  [TOOL] Memory.get_best_strategy
+         paper_id: PMC12907563
+         => 最佳策略: bfs
+
+  [TOOL] Memory.query
+         category: question
+         => 共 7 个问题
+
+  保存的问题 (按分数排序):
+    [0.9363] 我想知道，把原核启动子生成写成 next-token prediction 之后，零样本强度相关性到底主要来自序列统计规律，还是来自控制标签提供的物种信息？
+    [0.9363] 为什么 PromoGen2 声称不依赖先验实验数据也能设计跨物种可用的原核顺式调控元件时，和《Exploring the promoter generation
+    [0.9238] 为什么在枯草芽孢杆菌里对 PromoGen2-bsu 随机抽取 50 条生成序列做湿实验、并以天然启动子 P43 作为阳性对照时，还需要进一步检验采样参数 T 
+    [0.9100] 我想知道，把原核顺式调控元件的生成只写成 next-token prediction 之后，模型学到的到底是启动子语法还是大规模上游序列里的物种组成偏差？如果要
+    [0.9100] 如果把物种标签加在序列前缀来做 species-specific promoter generation，我想知道生成质量对标签的依赖能不能用定量方式拆开评估？
+
+  策略效果对比:
+    bfs                 : avg=0.9363, count=2
+    entropy_driven      : avg=0.9100, count=2
+    dimension_cover     : avg=0.8886, count=2
+    citation_anchored   : avg=0.8384, count=1
+
+  论文特征:
+    维度分布: {'formulation': 2, 'claim': 3, 'experiment': 6, 'mechanism': 1, 'evidence': 6, 'assumption': 1, 'contrast': 2, 'boundary': 3, 'open': 3}
+    边数: 27
+    全局熵: 1.0
+    被引论文: 55 篇
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: Rubric 失败模式分布
+--------------------------------------------------------------------------------
+  维度失败率排行 (降序):
+    question_specific:experiment  : ██████████████       71.4% (fails=5/7, avg=0.2857, prone=['bfs', 'citation_anchored', 'entropy_driven'])
+    mechanism_alignment           : ████████             42.9% (fails=3/7, avg=0.7743, prone=['dimension_cover', 'citation_anchored'])
+    boundary_alignment            : ██                   14.3% (fails=1/7, avg=0.9571, prone=['citation_anchored'])
+    structure_alignment           :                       0.0% (fails=0/7, avg=0.9571, prone=[])
+    citation_alignment            :                       0.0% (fails=0/7, avg=0.5516, prone=[])
+    evidence_alignment            :                       0.0% (fails=0/7, avg=0.9143, prone=[])
+    counterfactual_robustness     :                       0.0% (fails=0/7, avg=0.9571, prone=[])
+    question_specific:confounder  :                       0.0% (fails=0/6, avg=1.0000, prone=[])
+
+  脆弱维度 (fail_rate ≥ 30%): ['question_specific:experiment', 'mechanism_alignment']
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: 改写模式学习
+--------------------------------------------------------------------------------
+  暂无改写记录（所有问题首轮通过或未触发改写）
+
+--------------------------------------------------------------------------------
+  >> Memory — P2: 跨论文知识迁移
+--------------------------------------------------------------------------------
+  被引论文总数: 55
+  已处理过的被引论文: 0
+  无可迁移知识（被引论文尚未被 QaAgent 处理）
+  提示: 先对被引论文运行 QaAgent，即可在处理当前论文时获得迁移知识
+
+================================================================================
+  STEP 15: Hooks — 事件调用轨迹
+================================================================================
+  总事件数: 28
+    [ 0.078s] on_dimension_profiled          | top_dims=['experiment', 'evidence', 'claim'], connectivity=1
+    [ 1.453s] on_iteration_start             | iteration=0, strategy=citation_anchored
+    [ 1.453s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC129
+    [11.047s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_2f06adb2', text=
+    [11.047s] on_question_filtered           | passed_count=1, total_count=1
+    [66.234s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_2f06adb2', text='我
+    [66.250s] on_iteration_end               | iteration=0, result={'iteration': 0, 'strategy': 'citation_a
+    [66.250s] on_iteration_start             | iteration=1, strategy=bfs
+    [66.250s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC129
+    [74.734s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_46292ffb', text=
+    [74.734s] on_question_filtered           | passed_count=2, total_count=2
+    [104.969s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_46292ffb', text='我
+    [126.703s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_1c49ccef', text='为
+    [126.719s] on_iteration_end               | iteration=1, result={'iteration': 1, 'strategy': 'bfs', 'gen
+    [126.719s] on_iteration_start             | iteration=2, strategy=entropy_driven
+    [126.719s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC129
+    [138.562s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_b7b42a16', text=
+    [138.562s] on_question_filtered           | passed_count=2, total_count=2
+    [170.031s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_b7b42a16', text='我
+    [178.562s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_29e46919', text="如
+    [178.594s] on_iteration_end               | iteration=2, result={'iteration': 2, 'strategy': 'entropy_dr
+    [178.594s] on_iteration_start             | iteration=3, strategy=dimension_cover
+    [178.594s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC129
+    [186.859s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_1732b3e7', text=
+    [186.859s] on_question_filtered           | passed_count=2, total_count=2
+    [230.141s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_1732b3e7', text='我
+    [261.687s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_ec1ec9a7', text='为
+    [261.703s] on_iteration_end               | iteration=3, result={'iteration': 3, 'strategy': 'dimension_
+
+================================================================================
+  STEP 15.5: Skill Trace — 技能检测与注入轨迹
+================================================================================
+  总 skill 事件数: 2
+    [ 0.062s] skill_detected                      | skills=[('skill-chem', 2)], paper_id=PMC12907563
+    [ 0.078s] skill_injected_system_prompt        | delta_chars=2437, levels=[2]
+
+  Skill 披露层级汇总:
+    skill-chem           → ACTIVATION (激活)
+      awareness摘要: [skill-chem] # Skill 名称
+      activation协议: * Step 1：识别知识类型
+    判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+    ### 可能的分类处理方式 / Dispatch Table
+
+    | 知识类型 | 典型特征 | 主要攻击角度 |
+    |-...
+
+================================================================================
+  STEP 16: MetricsHook — 最终汇总
+================================================================================
+  总迭代: 7
+  平均得分: 0.9011
+  最佳得分: 0.9363
+  平均过滤通过率: 100.0%
+
+================================================================================
+  FINAL SUMMARY
+================================================================================
+  论文: PMC12907563
+  总耗时: 261.70s
+  Rewrite: anti-retrieval gate only
+  激活 Skills: skill-chem(ACTIVATION)
+  迭代汇总:
+    Iter 0 [citation_anchored   ]: gen=1, filter=1, pass=0/1, avg=0.8384, best=0.8384
+    Iter 1 [bfs                 ]: gen=2, filter=2, pass=0/2, avg=0.9363, best=0.9363
+    Iter 2 [entropy_driven      ]: gen=2, filter=2, pass=1/2, avg=0.9100, best=0.9100
+    Iter 3 [dimension_cover     ]: gen=2, filter=2, pass=0/2, avg=0.8886, best=0.9238
+
+  总计:
+    生成问题: 7
+    过滤后:   7
+    最终问题: 7
+    通过问题: 1
+
+  research_phase 分布:
+    实验设计期                    : 4
+    实验分析期                    : 2
+    文献调研期                    : 1
+
+================================================================================
+  ALL FINAL QUESTIONS + SOURCE SUBGRAPH
+================================================================================
+
+  [1] q_2f06adb2  FAIL  score=0.8384  strategy=citation_anchored
+      我想知道，在零样本启动子活性预测里，既然 PromoGen2-base 与实测转录水平的相关性是在铜绿假单胞菌和大肠杆菌中评估的，而对照模型还包含用不同预训练语料构建的基因组语言模型，那么这种优势到底更可能来自 next-token 生成式目标，还是主要来自预训练数据分布与物种启动子语法的匹配？
+      failed_dimensions=['mechanism_alignment', 'boundary_alignment']
+      ── 来源子图: seed=experiment_2, nodes=8, edges=8, dims=['boundary', 'claim', 'evidence', 'experiment', 'formulation', 'mechanism']
+
+  [2] q_46292ffb  FAIL  score=0.9363  strategy=bfs
+      我想知道，把原核启动子生成写成 next-token prediction 之后，零样本强度相关性到底主要来自序列统计规律，还是来自控制标签提供的物种信息？
+      ── 来源子图: seed=formulation_1, nodes=8, edges=10, dims=['claim', 'evidence', 'experiment', 'formulation']
+
+  [3] q_1c49ccef  FAIL  score=0.9363  strategy=bfs
+      为什么 PromoGen2 声称不依赖先验实验数据也能设计跨物种可用的原核顺式调控元件时，和《Exploring the promoter generation and prediction of Halomonas spp. based on GAN and multi-model fusion》这类依赖特定物种数据的生成方法相比，最需要补强的对照验证会是哪些？
+      ── 来源子图: seed=formulation_1, nodes=8, edges=10, dims=['claim', 'evidence', 'experiment', 'formulation']
+
+  [4] q_b7b42a16  PASS  score=0.9100  strategy=entropy_driven
+      我想知道，把原核顺式调控元件的生成只写成 next-token prediction 之后，模型学到的到底是启动子语法还是大规模上游序列里的物种组成偏差？如果要用在 140 万条 PURD-core 原核上游序列的预训练上，最关键的对照组应该怎么设？ / I want to know: once generation of prokaryotic cis-regulatory elements i
+      ── 来源子图: seed=formulation_1, nodes=4, edges=4, dims=['claim', 'experiment', 'formulation']
+
+  [5] q_29e46919  FAIL  score=0.9100  strategy=entropy_driven
+      如果把物种标签加在序列前缀来做 species-specific promoter generation，我想知道生成质量对标签的依赖能不能用定量方式拆开评估？比如在 PURD-core 预训练并比较 8M、33M、149M 三个参数规模时，去掉或打乱控制标签后，负对数似然和物种可识别性各会下降多少？ / If species-specific promoter generation is imp
+      ── 来源子图: seed=formulation_1, nodes=4, edges=4, dims=['claim', 'experiment', 'formulation']
+
+  [6] q_1732b3e7  FAIL  score=0.8533  strategy=dimension_cover
+      我想知道，PromoGen2-base 在跨物种启动子强度零样本预测中得到平均 Spearman 相关系数 0.50，这个结果为什么足以支持“无需先验实验数据也能设计原核顺式调控元件”这一说法，而不只是说明模型学到了一些跨物种共享的序列偏好？
+      failed_dimensions=['mechanism_alignment']
+      ── 来源子图: seed=evidence_1, nodes=8, edges=6, dims=['assumption', 'claim', 'contrast', 'evidence', 'experiment', 'mechanism']
+
+  [7] q_ec1ec9a7  FAIL  score=0.9238  strategy=dimension_cover
+      为什么在枯草芽孢杆菌里对 PromoGen2-bsu 随机抽取 50 条生成序列做湿实验、并以天然启动子 P43 作为阳性对照时，还需要进一步检验采样参数 T 和 P 改变后 TATAAT 和 DNA 同聚物出现频率的变化，才能判断生成启动子强度提升究竟来自采样策略本身还是来自序列基序富集？
+      failed_dimensions=['mechanism_alignment']
+      ── 来源子图: seed=evidence_1, nodes=8, edges=6, dims=['assumption', 'claim', 'contrast', 'evidence', 'experiment', 'mechanism']
+
+  结果已保存: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\e2e_passed_questions_20260512_102450.json
+  所有组件验证通过 ✓

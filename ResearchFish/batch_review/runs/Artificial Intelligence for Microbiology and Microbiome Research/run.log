@@ -1,0 +1,1284 @@
+# batch run for Artificial Intelligence for Microbiology and Microbiome Research
+# started: 2026-05-12T11:15:03
+# cwd:     D:\science\github\Deep-Research-Analysis-Agent\ResearchFish
+# cmd:     D:\science\github\Deep-Research-Analysis-Agent\EulerFlow\.venv\Scripts\python.exe -m QaAgent.e2e_test --input-dir D:\science\github\Deep-Research-Analysis-Agent\output_clean\Artificial Intelligence for Microbiology and Microbiome Research
+# ======================================================================
+
+
+================================================================================
+  Multi-Agent LLM Config
+================================================================================
+  Orchestrator : claude-sonnet-4-6                        @ http://34.13.73.248:3888/v1
+  Generator    : gpt-5.4                                  @ http://34.13.73.248:3888/v1
+  Rewriter     : gemini-3-flash-preview-thinking          @ http://34.13.73.248:3888/v1
+
+================================================================================
+  STEP 1: GraphReader — 加载知识图谱
+================================================================================
+
+  [TOOL] GraphReader.load_from_hierarchy
+         hierarchy_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\Artificial Intellige...
+         paper_graph_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\Artificial Intellige...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_hierarchy
+         => nodes=30, edges=12, citation_edges=17, cited_papers=100, dims={'assumption', 'claim', 'boundary', 'open', 'evidence', 'contrast', 'formulation'}
+
+  [TOOL] GraphReader.load_from_paper_graph
+         path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\Artificial Intellige...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_paper_graph
+         => nodes=30, edges=12, cited_papers=100
+
+  使用 hierarchy 图: Artificial Intelligence for Microbiology and Microbiome Research
+  节点明细:
+    assumption     : 2
+    boundary       : 3
+    claim          : 15
+    contrast       : 1
+    evidence       : 1
+    formulation    : 6
+    open           : 2
+  边类型明细:
+    constrains     : 2
+    contradicts    : 1
+    derives        : 1
+    formalizes     : 1
+    grounds        : 7
+  引用对齐边: 17
+    CITED_CONTRASTING        : 3
+    CITED_DERIVATIVE         : 3
+    CITED_SUPPORTING         : 11
+  被引文献: 100
+    ref_1: Toward a predictive understanding of earth's microbiomes to ...
+    ref_2: The rise of oxygen in earth's early ocean and atmosphere...
+    ref_3: Biotechnological solutions to the nitrogen problem...
+    ref_4: The human microbiome project...
+    ref_5: Metals, minerals and microbes: geomicrobiology and bioremedi...
+
+================================================================================
+  STEP 1.5: SkillRegistry — 加载并检测领域技能
+================================================================================
+
+  [TOOL] SkillRegistry.load_directory
+         skill_dir: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\skills
+         => 加载 1 个 skill 文件
+
+  已注册 Skills:
+    [skill-chem] 用于化学科学认知图谱的批判性问题生成。当 agent 需要基于化学知识节点 （概念、机理、实验现象、教材结论）生成具有批判性和可查阅性的高质量问题时，使用此 s
+      关键词 (77): 化学, 反应, 聚合, 催化, 分子, 热力学, 动力学, 共聚...
+      触发维度: ['claim', 'mechanism', 'assumption']
+
+  [TOOL] SkillRegistry.match_skills
+         node_count: 30
+         dims: ['assumption', 'boundary', 'claim', 'contrast', 'evidence', 'formulation', 'open...
+         => 匹配到 1 个 skill
+
+  Skill 匹配结果（渐进式披露层级）:
+    [skill-chem] → DEEP_GUIDE (深度指导)
+      协议预览: * Step 1：识别知识类型
+    判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+    ### 可能的分类处理方式 / Dispatch Table
+
+    | 知识类型 | 典型特征 | 主要攻击角度 |
+    |------|---------|---------|
+    | 热力学判据类 | 涉及 ΔG、自发性、方向性 | 物理量定义模糊、与先修课基础矛盾 |
+   ...
+
+================================================================================
+  STEP 2: HookManager — 注册钩子
+================================================================================
+  已注册: MetricsHook + TraceHook (全部事件)
+  Skill trace 初始化: 1 条记录
+
+================================================================================
+  STEP 3: Memory — 初始化跨会话记忆
+================================================================================
+
+  [TOOL] Memory.__init__
+         dir: C:\Users\LENOVO\AppData\Local\Temp\qa_memory_mbfd9usq
+         => 记忆存储已创建
+
+  [TOOL] Memory.save_paper_profile
+         paper_id: Artificial Intelligence for Microbiology and Microbiome Research
+         dims: {'formulation': 6, 'claim': 15, 'assumption': 2, 'evidence': 1, 'boundary': 3, '...
+         cited_papers: 100
+         => 论文特征已保存（引用 100 篇文献）
+
+================================================================================
+  STEP 3.5: PhaseDistributionPlanner — 科研阶段分布规划
+================================================================================
+
+  [TOOL] PhaseDistributionPlanner.plan
+         target_questions: 16
+         => 论文类型=混合型研究, 主导阶段=文献调研期
+
+  论文类型倾向: 混合型研究
+  主导科研阶段: 文献调研期
+
+  阶段分布详情 (按权重降序):
+    文献调研期    │ ██████████████                           │ weight=0.354 quota=6
+             │ node_density=0.713  edge_density=0.383  prior=0.20
+             │ 偏好维度: ['claim', 'contrast', 'formulation']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 概念理解型: '这个方法是什么' '和XX方法的区别'
+    课题设计期    │ █████████                                │ weight=0.243 quota=4
+             │ node_density=0.367  edge_density=0.850  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'claim']
+             │ 偏好策略: ['dimension_cover', 'bfs']
+             │ 问题特征: 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+    论文写作期    │ ███████                                  │ weight=0.180 quota=3
+             │ node_density=0.187  edge_density=0.483  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'contrast', 'open']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+    实验分析期    │ █████                                    │ weight=0.145 quota=2
+             │ node_density=0.060  edge_density=0.050  prior=0.25
+             │ 偏好维度: ['evidence', 'mechanism', 'open']
+             │ 偏好策略: ['entropy_driven', 'bfs']
+             │ 问题特征: 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+    实验设计期    │ ███                                      │ weight=0.078 quota=1
+             │ node_density=0.013  edge_density=0.000  prior=0.25
+             │ 偏好维度: ['evidence', 'experiment', 'mechanism']
+             │ 偏好策略: ['bfs', 'entropy_driven']
+             │ 问题特征: 操作细节型: '对照组怎么设' '用什么指标验证'
+
+  Prompt 上下文预览:
+    论文类型倾向: 混合型研究
+    主导阶段: 文献调研期
+    
+    各阶段权重与问题配额:
+      - 文献调研期 (weight=0.35, quota=6): 概念理解型: '这个方法是什么' '和XX方法的区别'
+      - 课题设计期 (weight=0.24, quota=4): 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+      - 论文写作期 (weight=0.18, quota=3): 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+      - 实验分析期 (weight=0.15, quota=2): 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+      - 实验设计期 (weight=0.08, quota=1): 操作细节型: '对照组怎么设' '用什么指标验证'
+
+================================================================================
+  STEP 3.6: DimensionProfiler — 维度分布感知 (Tool)
+================================================================================
+
+  [TOOL] profile_paper_dimensions
+         paper_id: Artificial Intelligence for Microbiology and Microbiome Research
+         total_nodes: 30
+         => nodes=30, edges=12, connectivity=0.40
+
+  维度分布 (客观数据，供 LLM 自主推理论文类型):
+    claim           │ ████████████████████                     │ 50.0% (15)
+    formulation     │ ████████                                 │ 20.0% (6)
+    boundary        │ ████                                     │ 10.0% (3)
+    assumption      │ ██                                       │ 6.7% (2)
+    open            │ ██                                       │ 6.7% (2)
+    evidence        │ █                                        │ 3.3% (1)
+    contrast        │ █                                        │ 3.3% (1)
+
+  连通性: 0.40 (edges/nodes)
+  平均置信度: 0.000
+  缺失维度: experiment, mechanism
+
+  边类型分布:
+    grounds             : 58.3% (7)
+    constrains          : 16.7% (2)
+    formalizes          : 8.3% (1)
+    derives             : 8.3% (1)
+    contradicts         : 8.3% (1)
+
+  维度间连接模式 (Top 5):
+    claim → assumption: 7
+    boundary → assumption: 2
+    claim → formulation: 1
+    formulation → claim: 1
+    claim → contrast: 1
+
+  注入 Prompt 的文本长度: 984 字符
+  (模型将基于此数据 + 科研阶段表自主判断论文类型)
+
+================================================================================
+  STEP 4: Planner — 规划执行步骤（含阶段感知）
+================================================================================
+
+  [TOOL] Planner.create_plan
+         target: 16
+         strategies: auto
+         phase_aware: True
+         => 生成 20 个步骤
+
+  完整执行计划:
+    Step  0 [sample    ] 使用 citation_anchored 策略采样子图
+              params: {'strategy': 'citation_anchored', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'max_depth': 3, 'max_nodes': 8, 'citation_aware': True}
+    Step  1 [generate  ] 从子图生成 2 个问题（阶段偏好: 文献调研期, 论文写作期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step  2 [filter    ] 规则过滤不合格问题
+    Step  3 [evaluate  ] 六维 rubric 评估
+    Step  4 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step  5 [sample    ] 使用 dimension_cover 策略采样子图
+              params: {'strategy': 'dimension_cover', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'required_dims': ['assumption', 'evidence', 'claim'], 'max_nodes': 8, 'citation_aware': True}
+    Step  6 [generate  ] 从子图生成 2 个问题（阶段偏好: 文献调研期, 课题设计期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step  7 [filter    ] 规则过滤不合格问题
+    Step  8 [evaluate  ] 六维 rubric 评估
+    Step  9 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 10 [sample    ] 使用 bfs 策略采样子图
+              params: {'strategy': 'bfs', 'phase_hints': "[{'phase': 'topic_design', 'label': '课题设", 'max_depth': 4, 'max_nodes': 8, 'citation_aware': False}
+    Step 11 [generate  ] 从子图生成 2 个问题（阶段偏好: 课题设计期, 文献调研期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'topic_design', 'label': '课题设"}
+    Step 12 [filter    ] 规则过滤不合格问题
+    Step 13 [evaluate  ] 六维 rubric 评估
+    Step 14 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 15 [sample    ] 使用 entropy_driven 策略采样子图
+              params: {'strategy': 'entropy_driven', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'max_nodes': 8, 'citation_aware': True}
+    Step 16 [generate  ] 从子图生成 2 个问题（阶段偏好: 文献调研期, 实验分析期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step 17 [filter    ] 规则过滤不合格问题
+    Step 18 [evaluate  ] 六维 rubric 评估
+    Step 19 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+
+  图谱分析:
+    总节点: 30
+    总边:   12
+    引用对齐边: 17
+    维度:   ['assumption', 'claim', 'boundary', 'open', 'evidence', 'contrast', 'formulation']
+    平均置信度: 0.0
+
+  阶段分布 (元信息):
+    论文类型: 混合型研究
+    主导阶段: 文献调研期
+    文献调研期   : weight=0.354, quota=6
+    课题设计期   : weight=0.243, quota=4
+    实验设计期   : weight=0.078, quota=1
+    实验分析期   : weight=0.145, quota=2
+    论文写作期   : weight=0.180, quota=3
+
+  Memory 洞察:
+    历史最优策略: None
+    脆弱维度: 暂无（首次运行）
+    跨论文迁移: 无（被引论文尚未被 QaAgent 处理）
+
+================================================================================
+  STEP 5: ContextManager — 初始化上下文
+================================================================================
+
+  [TOOL] ContextManager.add
+         role: system
+         => tokens=21
+
+================================================================================
+  STEP 6: RubricRegistry — 初始化评估体系
+================================================================================
+  核心层 Rubrics:
+    structure_alignment: 11 项
+      - struct_01: 子图节点均存在于原图
+      - struct_02: 子图边均存在于原图
+      - struct_03: 每条边的 relation_type 符合维度约束表
+      - struct_04: 子图无环（DAG 性质保持）
+      - struct_05: 不存在悬挂节点（度为0且非seed）
+      - struct_06: 问题不含未锚定指代（这里/本文/这篇工作/该研究体系/上述方法等）
+      - struct_07: 问题不预设未给定事实（辅助检查）
+      - struct_08: 问题应自足，不依赖“上文/上述”等外部上下文
+      - struct_09: 问题不应有“命题作文”式引导表达（如 direct evidence / cited study / supports the claim that）
+      - struct_10: 问题中的假设角色与一跳推导关系应明确（避免错误前提与跳步推断）
+      - struct_11: 问题不得泄漏图谱内部 ID（ref_N / claim_N / evidence_N 等读者无法理解的标识符）
+    citation_alignment: 5 项
+      - cite_01: 引用文献与所支撑 EU 节点语义相关
+      - cite_02: citation_context / anchor_text 指向具体概念而非泛化背景
+      - cite_03: 批量引用已适当处理（过滤或降低置信度）
+      - cite_04: citation_type 与对齐目标 dimension 一致
+      - cite_05: 引用对齐边 anchor_text 与节点语义匹配
+    evidence_alignment: 8 项
+      - evid_01: evidence 节点含有可验证的观测事实
+      - evid_02: supports 边有非空 evidence_text
+      - evid_03: evidence_text 可在 evidence 节点文本中找到对应
+      - evid_04: evidence 支撑的 claim 在语义上相关
+      - evid_05: 问题不预设未给定事实（前提泄漏检查）
+      - evid_06: 问题中的证据指代必须给出可定位锚点（证据锚定完整性）
+      - evid_07: 问题要求引用子图中的具体证据（LLM/规则语义判断）
+      - evid_08: 比较类问题须给出比较对象与比较维度（比较具体化）
+    mechanism_alignment: 6 项
+      - mech_01: mechanism 节点含因果链条标志词
+      - mech_02: mechanism 非 claim 的简单复述
+      - mech_03: explains 边提供了因果解释而非关联描述
+      - mech_04: mechanism 包含实体+活动+状态变化三要素
+      - mech_05: 问题追问了因果机制（LLM/规则语义判断）
+      - mech_06: 机制对比使用文本研究中的具体专业术语与可观测量
+    boundary_alignment: 3 项
+      - bound_01: boundary 节点含有局限/失效条件描述
+      - bound_02: boundary 通过 constrains/limits 边连接相关节点
+      - bound_03: 问题涉及研究局限或适用范围约束（LLM/规则语义判断）
+    counterfactual_robustness: 5 项
+      - cf_01: 移除 seed 节点后子图断裂（seed 是关键节点）
+      - cf_02: 移除最高置信度 evidence 后 claim 仍有支撑路径
+      - cf_03: 问题蕴含反事实思维（若 X 不成立会怎样）
+      - cf_04: 回答需多步推理（非单节点摘抄）
+      - cf_05: 问题引导考虑替代解释或竞争假说
+
+  动态层: 1 个注册
+  通过阈值: 0.8
+  权重: {'structure_alignment': 1.0, 'evidence_alignment': 1.2, 'mechanism_alignment': 1.0, 'boundary_alignment': 0.8, 'counterfactual_robustness': 1.0, 'citation_alignment': 0.9}
+
+================================================================================
+  STEP 7: PromptBuilder — 构建提示（含 Skill 注入）
+================================================================================
+  System prompt (含 skill): 7348 字符
+  System prompt (baseline): 5043 字符
+  Skill 注入增量: +2305 字符
+
+  Skill 注入段落预览:
+    ## 领域专家技能
+    以下技能已被激活。生成问题时**必须主动运用**对应的提问策略和协议：
+    
+    ### skill-chem
+    用于化学科学认知图谱的批判性问题生成。当 agent 需要基于化学知识节点 （概念、机理、实验现象、教材结论）生成具有批判性和可查阅性的高质量问题时，使用此 skill。触发场景包括：输入为化学 EpistemicUnit 节点、要求对化学结论提出质疑、需要生成可转化为文献检索的问题、或用户要求"提出高质量化学问题"。即使用户没有明确说"批判性思维"，只要涉及化学概念辨析或教材结论验证，也应触发此 skill。
+    
+    **当检测到子图中包含该领域节点时，请主动遵循以下协议生成问题：**
+    
+    * Step 1：识别知识类型
+        判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+        ### 可能的分类处理方式 / Dispatch Table
+    
+        | 知识类型 | 典型特征 | 主要攻击角度 |
+        |------|---------|---------|
+        | 热力学判据类 | 涉及 ΔG、自发性、方向性 | 物理量定义模糊、与先修课基础矛
+    ... (更多内容)
+
+  前 200 字符:
+    ## 角色
+    你是一个基于认知科学图谱的科学问题生成专家。
+    你手边有论文的认知图谱（Epistemic Graph），根据子图结构反向生成问题。
+    你这些问题是在经过思考后提出的深刻有意义的科学问题，与你交流的是水平大于等于你的peer
+    **语气规则：**
+    - 中英问题都需要有，如果想提问中文，可以采用类似/"为什么..."/"如果...会不会..."/"...到底是因为X还是Y？"
+    - 不要把论文结
+    ...
+
+================================================================================
+  STEP 8-12: Agent Loop — 迭代采样→生成→过滤→评估→anti-retrieval必要改写
+================================================================================
+  自动采样策略顺序: ['citation_anchored', 'dimension_cover', 'bfs', 'entropy_driven']
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — 策略: citation_anchored
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=citation_anchored)
+
+  [TOOL] SubgraphSampler.sample_citation_anchored
+         max_depth: 3
+         max_nodes: 8
+         => nodes=2, edges=1
+
+  子图节点:
+    formulation_2        [formulation ] conf=0.00 cites=['356'] | Gap-filling of GEMs or inferring missing reactions in GEMs p...
+    claim_6              [claim       ] conf=0.00 cites=['358', '359'] | CHESHIRE outperforms topology-based hyperlink prediction met...
+  子图边:
+    formulation_2        --[derives     ]--> claim_6              conf=0.84
+  子图引用对齐边: 0
+  子图关联文献: 0
+  子图维度: {'claim', 'formulation'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+    [Skill DEEP_GUIDE] 完整协议已嵌入 generation prompt
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_f1bf707a] dims=['formulation', 'claim']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 我想知道，把 GEM 补全表述成基于网络拓扑的超边链接预测之后，为什么这个形式化不会先天偏向连接度高的代谢物或反应，从而把方法差异混同成图统计偏差？ / I want to know: once GEM gap-filling is for
+    [q_18fe106a] dims=['claim', 'formulation', 'boundary']
+      template: llm_generated
+      research_phase: 论文写作期
+      text: 如果 CHESHIRE 与 NHP、C3MM 的比较都建立在 GEM 反应预测这个同一任务定义上，我想知道审稿人最可能追问的边界条件是不是训练图稀疏度或物种间网络分布变化，因为这两类条件会不会改变“优于拓扑法”的成立范围？ / If CHE
+
+  [PromptBuilder] System prompt 长度: 7805 字符
+  [PromptBuilder] Generation prompt 长度: 3243 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_f1bf707a
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_18fe106a
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_f1bf707a: OK — 该问题要求判断形式化是否引入度偏置并区分方法差异与图统计混杂，必须进行因果与替代解释分析而非仅堆砌文献检索结果。
+    [AntiRetrieval] q_18fe106a: OK — 该问题要求判断哪些边界条件会改变结论成立范围并比较替代解释，必须进行因果与反事实层面的证据充分性评估，不能靠堆砌文献检索结果直接回答。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_f1bf707a ===
+    text: 我想知道，把 GEM 补全表述成基于网络拓扑的超边链接预测之后，为什么这个形式化不会先天偏向连接度高的代谢物或反应，从而把方法差异混同成图统计偏差？ / I want to know: once GE
+    overall: 0.9140 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8600
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✗] struct_10: 出现推导连接词但未交代假设作用或证据落点; premise=[], infer=['从而', 'thus']
+              [✓] struct_11: OK
+    [PASS ✓] citation_alignment: 1.0000
+            引用对齐评估: 5/5 通过 (cite_edges=0, papers=0)
+              [✓] cite_01: 0/0 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 0/0 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks what happens if the topology-based hyperlink prediction formulation introduces an inherent bias toward high-degree metabolites or reactions. This is a counterfactual/conditional framing because it probes whether the conclusion about the formulation or downstream model comparison would change under an altered condition: namely, if the formulation were statistically biased.
+              [✓] cf_04: Answering the question requires more than retrieving a single fact. One must connect the formulation node (gap-filling as topology-based hyperlink prediction) with the comparative claim about model performance, and reason through whether apparent performance differences could instead arise from degree bias induced by the formulation. This involves multi-step reasoning across the derivation relation and the notion of confounding.
+              [✓] cf_05: The question directly raises a competing explanation for observed model differences: that they may be artifacts of graph-statistical degree bias rather than genuine methodological superiority. This squarely asks about a confounder and whether it could explain the conclusion instead of the target explanation.
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断形式化是否引入度偏置并区分方法差异与图统计混杂，必须进行因果与替代解释分析而非仅堆砌文献检索结果。
+    --- 问题专属 Rubric (insufficient_context) ---
+      insufficient_context: ['question_specific/experiment: 问题需要实验/观测量专属 rubric，但子图中没有 experiment 或 evidence 节点', 'question_specific/confounder: 问题需要混淆变量/对照专属 rubric，但子图节点中没有替代解释、混淆变量、assumption/boundary/contrast 线索']
+
+    === 问题 q_18fe106a ===
+    text: 如果 CHESHIRE 与 NHP、C3MM 的比较都建立在 GEM 反应预测这个同一任务定义上，我想知道审稿人最可能追问的边界条件是不是训练图稀疏度或物种间网络分布变化，因为这两类条件会不会改变“优
+    overall: 0.9700 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [PASS ✓] citation_alignment: 1.0000
+            引用对齐评估: 5/5 通过 (cite_edges=0, papers=0)
+              [✓] cite_01: 0/0 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 0/0 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks whether changing boundary conditions—training-graph sparsity or cross-species network distribution shift—would alter the validity range of the claim that CHESHIRE outperforms topology-based methods. This is a counterfactual framing because it asks how the conclusion would change if important conditions were altered.
+              [✓] cf_04: Answering the question requires more than retrieving a single fact. One must connect the task formulation (reaction prediction in GEMs as hyperlink prediction) with the comparative performance claim about CHESHIRE versus NHP/C3MM, and then reason about how specific boundary conditions could affect the scope of that claim. This requires multi-step reasoning across the formulation and claim nodes.
+              [✓] cf_05: The question explicitly introduces competing explanations or confounding conditions for the reported superiority claim: training-graph sparsity and cross-species network shift. It asks which is the more likely reviewer concern and whether these factors delimit when the claim holds, thereby encouraging consideration of alternative explanations for the observed advantage.
+    --- 动态层 (1 项) ---
+    [✓] dyn_formulation_path: 1.000 — PATH 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断哪些边界条件会改变结论成立范围并比较替代解释，必须进行因果与反事实层面的证据充分性评估，不能靠堆砌文献检索结果直接回答。
+    --- 问题专属 Rubric (insufficient_context) ---
+      insufficient_context: ['question_specific/experiment: 问题需要实验/观测量专属 rubric，但子图中没有 experiment 或 evidence 节点']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_f1bf707a] 保留当前题 (anti_action=keep_original, score=0.9140, PASS)
+
+    [q_18fe106a] 保留当前题 (anti_action=keep_original, score=0.9700, PASS)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: citation_anchored
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: none)
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: citation_anchored
+         avg_score: 0.942
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — 策略: dimension_cover
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=dimension_cover)
+
+  [TOOL] SubgraphSampler.sample_dimension_cover
+         required: ['assumption', 'evidence', 'claim']
+         max_nodes: 8
+         citation_aware: True
+         => nodes=8, edges=5
+
+  子图节点:
+    claim_1              [claim       ] conf=0.00 cites=['241', '242', '256'] | DeepMicrobes outperforms traditional tools like Kraken, Krak...
+    claim_2              [claim       ] conf=0.00 | BERTax significantly outperforms any existing method for the...
+    claim_12             [claim       ] conf=0.00 | DeePhafier outperforms DeePhage and PhagePred....
+    assumption_3         [assumption  ] conf=0.00 cites=['6'] | Agricultural practices like excessive fertilizer use disrupt...
+    evidence_3           [evidence    ] conf=0.00 | GBR achieved a Pearson correlation coefficient of R = 0.70 b...
+    assumption_1         [assumption  ] conf=0.00 | Deep learning models can reach better performance than tradi...
+    boundary_1           [boundary    ] conf=0.00 | Deep learning models suffer from high complexity and low int...
+    boundary_2           [boundary    ] conf=0.00 | The 'small n, large p' issue in microbiome research can resu...
+  子图边:
+    boundary_1           --[constrains  ]--> assumption_1         conf=0.78
+    boundary_2           --[constrains  ]--> assumption_1         conf=0.74
+    claim_1              --[grounds     ]--> assumption_1         conf=0.72
+    claim_2              --[grounds     ]--> assumption_1         conf=0.71
+    claim_12             --[grounds     ]--> assumption_1         conf=0.63
+  子图引用对齐边: 3
+    assumption_3         --[CITED_SUPPORTING    ]--> ref_6      conf=0.97 | Long-term effects of mineral fertilizers
+    assumption_1         --[CITED_DERIVATIVE    ]--> ref_13     conf=0.64 | Imagenet classification with deep convol
+    assumption_1         --[CITED_CONTRASTING   ]--> ref_55     conf=0.67 | A cookbook of self-supervised learning
+  子图关联文献: 3
+  子图维度: {'boundary', 'assumption', 'evidence', 'claim'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+    [Skill DEEP_GUIDE] 完整协议已嵌入 generation prompt
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_c0535767] dims=['claim', 'assumption']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 我想知道，把 DeepMicrobes、BERTax 和 DeePhafier 这些不同任务上的性能优势，一起用来支撑“样本量足够时深度学习通常优于传统模型”，会不会存在概念外推过度的问题？ / I want to know whether
+    [q_cef8c876] dims=['assumption', 'boundary', 'contrast']
+      template: llm_generated
+      research_phase: 课题设计期
+      text: 为什么“样本量足够时深度学习更好”这个判断，会同时受到“小样本高维”与“临床可解释性差”这两类限制；如果参照《Imagenet classification with deep convolutional neural networks》和
+
+  [PromptBuilder] System prompt 长度: 7945 字符
+  [PromptBuilder] Generation prompt 长度: 4986 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_c0535767
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_cef8c876
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_c0535767: OK — 该问题要求判断跨任务证据能否支持一般性主张，必须进行概念外推边界、可比性与替代解释排除的分析，单纯堆砌文献结果不足以得出结论。
+    [AntiRetrieval] q_cef8c876: OK — 该问题要求比较并澄清“样本量充足”命题背后的因果前提，权衡标注规模与表示学习范式的相对作用，并同时处理小样本高维与可解释性作为不同类型约束，不能靠简单堆砌文献结论获得高分。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_c0535767 ===
+    text: 我想知道，把 DeepMicrobes、BERTax 和 DeePhafier 这些不同任务上的性能优势，一起用来支撑“样本量足够时深度学习通常优于传统模型”，会不会存在概念外推过度的问题？ / I 
+    overall: 0.8362 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['evidence_3']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5667
+            引用对齐评估: 2/5 通过 (cite_edges=3, papers=3)
+              [✗] cite_01: 1/3 引用-节点对语义相关
+              [✓] cite_02: 3/3 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/3 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/3 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks whether combining performance advantages from DeepMicrobes, BERTax, and DeePhafier to support a general claim would be an overextension across problem types. This is primarily a conceptual/methodological judgment about generalization, not a request that the respondent cite concrete experimental results, numerical data, or specific observations from the subgraph. Although it references performance gains, it does not explicitly require experimental details or quantitative evidence from the source nodes.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/2 boundary 含局限性描述
+              [✓] bound_02: 2/2 boundary 有合法连边
+              [✓] bound_03: The question explicitly asks whether combining evidence from DeepMicrobes, BERTax, and DeePhafier across different tasks to support a broader conclusion would be an overextension across problem types. This directly concerns scope of generalization, applicability limits, and whether the conclusion holds under cross-task extrapolation. Therefore it is a boundary/limitation question rather than a request about a positive finding alone.
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks whether combining evidence from DeepMicrobes, BERTax, and DeePhafier to support a general conclusion may be an overextension across problem types. This requires considering how the conclusion about assumption_1 would change if the premise that results from different tasks can be pooled/generalized were weakened or invalid. That is a counterfactual alteration of the evidentiary basis supporting the conclusion.
+              [✓] cf_04: Answering the question requires reasoning across multiple grounding claims and the shared assumption they support, while also evaluating whether cross-task aggregation is legitimate. This is not a single-node lookup; it involves relating claim_1, claim_2, and claim_12 to assumption_1 and assessing whether evidence from heterogeneous tasks supports a general statement.
+              [✓] cf_05: The question explicitly raises a potential non-target explanation: that the observed performance gains may be task-specific rather than evidence for a general sample-size-driven superiority of deep learning. By asking whether there is 'conceptual overextension' across problem types, it invites consideration of competing interpretations and confounders in the inference from specific benchmarks to a broad claim.
+    --- 动态层 (1 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断跨任务证据能否支持一般性主张，必须进行概念外推边界、可比性与替代解释排除的分析，单纯堆砌文献结果不足以得出结论。
+    --- 问题专属 Rubric (evaluated) ---
+      [✓] experiment: qspec_experiment_observables anchors=['learning', 'leading', 'increased', 'Pearson']
+
+    === 问题 q_cef8c876 ===
+    text: 为什么“样本量足够时深度学习更好”这个判断，会同时受到“小样本高维”与“临床可解释性差”这两类限制；如果参照《Imagenet classification with deep convolution
+    overall: 0.8362 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['evidence_3']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5667
+            引用对齐评估: 2/5 通过 (cite_edges=3, papers=3)
+              [✗] cite_01: 1/3 引用-节点对语义相关
+              [✓] cite_02: 3/3 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 1/3 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/3 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for an explanation of why the premise is constrained by two limitations and whether it depends more on label scale or representation learning. This is a conceptual/comparative prompt. It does not explicitly require citing concrete experimental evidence, numerical results, or observations from the provided subgraph. Although the subgraph contains one numerical evidence node, the question does not ask the respondent to use it, and the main referenced nodes are an assumption and two boundaries.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/2 boundary 含局限性描述
+              [✓] bound_02: 2/2 boundary 有合法连边
+              [✓] bound_03: The question explicitly asks about the limitations and applicability conditions of the premise that deep learning performs better when sample size is sufficient. It directly references two constraining factors from the subgraph—'small n, large p' and low clinical interpretability—and asks how these limit the conclusion. It also asks what the premise depends on, which is a scope/condition question rather than merely asking for a positive result.
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks how the premise that deep learning is better when sample size is sufficient is limited by two boundary conditions, and whether that premise would hinge more on one altered condition (label scale) or another (representation-learning paradigm). This requires considering how the conclusion changes when key premises/conditions are modified.
+              [✓] cf_04: Answering the question requires integrating the central assumption with multiple constraining boundaries, and then comparing two possible explanatory axes (label scale vs representation learning). This goes beyond single-node retrieval and requires reasoning across multiple nodes and edges in the subgraph.
+              [✓] cf_05: The question explicitly invites comparison between competing explanations for when deep learning performs better: one centered on sufficient labeled data scale and another on the representation-learning paradigm. It also asks why two different limitations jointly constrain the premise, encouraging consideration of confounders and non-target explanations rather than a single causal story.
+    --- 动态层 (1 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求比较并澄清“样本量充足”命题背后的因果前提，权衡标注规模与表示学习范式的相对作用，并同时处理小样本高维与可解释性作为不同类型约束，不能靠简单堆砌文献结论获得高分。
+    --- 问题专属 Rubric (evaluated) ---
+      [✓] experiment: qspec_experiment_observables anchors=['learning', 'leading', 'increased', 'Pearson']
+      [✗] confounder: qspec_confounder_control anchors=[]
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_c0535767] 保留当前题 (anti_action=keep_original, score=0.8362, FAIL)
+
+    [q_cef8c876] 保留当前题 (anti_action=keep_original, score=0.8362, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: dimension_cover
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: evidence_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: dimension_cover
+         avg_score: 0.8362
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — 策略: bfs
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=bfs)
+
+  [TOOL] SubgraphSampler.sample_bfs
+         seed: assumption_3
+         depth: 4
+         max_nodes: 8
+         citation_aware: False
+         => nodes=1, edges=0
+
+  子图节点:
+    assumption_3         [assumption  ] conf=0.00 cites=['6'] | Agricultural practices like excessive fertilizer use disrupt...
+  子图边:
+  子图引用对齐边: 1
+    assumption_3         --[CITED_SUPPORTING    ]--> ref_6      conf=0.97 | Long-term effects of mineral fertilizers
+  子图关联文献: 1
+  子图维度: {'assumption'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+    [Skill DEEP_GUIDE] 完整协议已嵌入 generation prompt
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_13bf3668] dims=['assumption', 'boundary']
+      template: llm_generated
+      research_phase: 课题设计期
+      text: 我想知道，过量施肥导致土壤微生物组失衡后，土壤更易侵蚀这件事到底是因为微生物多样性下降，还是因为团聚体稳定性先变差？
+    [q_00f7eb49] dims=['assumption', 'claim']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 为什么把过量施肥与侵蚀脆弱性直接连起来是合理的？如果土壤类型、作物制度和耕作强度不同，这种关联会不会只在部分农业场景中成立？
+
+  [PromptBuilder] System prompt 长度: 8073 字符
+  [PromptBuilder] Generation prompt 长度: 2868 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_13bf3668
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_00f7eb49
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_13bf3668: OK — 该问题要求区分两种可能机制的先后与因果主导关系，必须进行因果识别和替代解释排除，单纯堆砌检索结果无法充分回答。
+    [AntiRetrieval] q_00f7eb49: OK — 该问题要求判断因果关联在不同土壤、作物制度和耕作强度下的外部有效性并排除情境混杂，不能仅靠堆砌检索结果高分。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_13bf3668 ===
+    text: 我想知道，过量施肥导致土壤微生物组失衡后，土壤更易侵蚀这件事到底是因为微生物多样性下降，还是因为团聚体稳定性先变差？
+    overall: 1.0000 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [PASS ✓] citation_alignment: 1.0000
+            引用对齐评估: 5/5 通过 (cite_edges=1, papers=1)
+              [✓] cite_01: 1/1 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✓] cite_05: 1/1 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 1.0000
+            子图节点数不足，反事实检查不适用
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求区分两种可能机制的先后与因果主导关系，必须进行因果识别和替代解释排除，单纯堆砌检索结果无法充分回答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] confounder: qspec_confounder_control anchors=[]
+
+    === 问题 q_00f7eb49 ===
+    text: 为什么把过量施肥与侵蚀脆弱性直接连起来是合理的？如果土壤类型、作物制度和耕作强度不同，这种关联会不会只在部分农业场景中成立？
+    overall: 1.0000 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [PASS ✓] citation_alignment: 1.0000
+            引用对齐评估: 5/5 通过 (cite_edges=1, papers=1)
+              [✓] cite_01: 1/1 引用-节点对语义相关
+              [✓] cite_02: 1/1 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 1/1 citation edge type 与 node dimension 一致
+              [✓] cite_05: 1/1 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 1.0000
+            子图节点数不足，反事实检查不适用
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断因果关联在不同土壤、作物制度和耕作强度下的外部有效性并排除情境混杂，不能仅靠堆砌检索结果高分。
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_13bf3668] 保留当前题 (anti_action=keep_original, score=1.0000, FAIL)
+
+    [q_00f7eb49] 保留当前题 (anti_action=keep_original, score=1.0000, PASS)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: bfs
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: question_specific:confounder)
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: bfs
+         avg_score: 1.0
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — 策略: entropy_driven
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=entropy_driven)
+
+  [TOOL] SubgraphSampler.sample_entropy_driven
+         max_nodes: 8
+         citation_aware: True
+         => nodes=2, edges=0
+
+  子图节点:
+    formulation_5        [formulation ] conf=0.00 | Oligonucleotides or oligo-amino acids are treated as 'words,...
+    open_2               [open        ] conf=0.00 | Applying GRACES and other promising deep learning techniques...
+  子图边:
+  子图引用对齐边: 9
+    open_2               --[CITED_SUPPORTING    ]--> ref_56     conf=0.72 | A survey on transfer learning
+    open_2               --[CITED_SUPPORTING    ]--> ref_57     conf=0.82 | A survey on deep transfer learning
+    formulation_5        --[CITED_DERIVATIVE    ]--> ref_58     conf=0.79 | DNABERT: pre-trained Bidirectional Encod
+    formulation_5        --[CITED_DERIVATIVE    ]--> ref_60     conf=0.63 | Biological structure and function emerge
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_61     conf=0.62 | Protrans: Toward understanding the langu
+    open_2               --[CITED_SUPPORTING    ]--> ref_62     conf=0.78 | Proteinbert: a universal deep-learning m
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_62     conf=0.72 | Proteinbert: a universal deep-learning m
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_63     conf=0.76 | Sequence modeling and design from molecu
+    formulation_5        --[CITED_SUPPORTING    ]--> ref_65     conf=0.62 | Genome modeling and design across all do
+  子图关联文献: 8
+  子图维度: {'open', 'formulation'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+    [Skill DEEP_GUIDE] 完整协议已嵌入 generation prompt
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_d3cbe391] dims=['formulation', 'contrast']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 我想知道，把 k-mer 或短肽片段当作“词”、把 DNA 或蛋白序列当作“句子”的表述真的成立吗，还是说 DNABERT、ProTrans 和 ProteinBERT 之所以有效，主要依赖的是序列统计共现而不是语言学意义上的“词法结构”？
+    [q_05e66dd5] dims=['formulation', 'open', 'assumption']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 为什么把 DNABERT 一类的无监督预训练框架迁移到微生物组数据会被视为开放问题，微生物组样本从物种丰度表到宏基因组拼接序列之间的表示差异，是否已经改变了“词—句子”这套形式化的适用前提？
+
+  [PromptBuilder] System prompt 长度: 8212 字符
+  [PromptBuilder] Generation prompt 长度: 3118 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_d3cbe391
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_05e66dd5
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_d3cbe391: OK — 该问题要求区分‘语言学词法结构’与‘统计共现’两种机制并判断现有模型成功的因果来源，需进行概念辨析、替代解释比较和证据充分性评估，不能靠简单堆砌检索结果高分。
+    [AntiRetrieval] q_05e66dd5: OK — 该问题要求判断不同微生物组表示是否动摇了DNABERT式“词—句子”形式化的适用前提，必须进行概念映射、替代解释比较与证据充分性评估，不能靠简单堆砌检索结论作答。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_d3cbe391 ===
+    text: 我想知道，把 k-mer 或短肽片段当作“词”、把 DNA 或蛋白序列当作“句子”的表述真的成立吗，还是说 DNABERT、ProTrans 和 ProteinBERT 之所以有效，主要依赖的是序列统
+    overall: 0.7540 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8100
+            结构对齐评估: 9/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['open_2']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✗] struct_10: 出现推导连接词但未交代假设作用或证据落点; premise=[], infer=['所以']
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.4611
+            引用对齐评估: 3/5 通过 (cite_edges=9, papers=8)
+              [✗] cite_01: 0/9 引用-节点对语义相关
+              [✓] cite_02: 9/9 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 5/9 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/9 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks whether the 'word/sentence' framing truly holds or whether the effectiveness of DNABERT, ProTrans, and ProteinBERT would instead be explained by sequence co-occurrence statistics rather than lexical structure. This is a counterfactual/contrastive setup: if the linguistic premise is invalid, how would the explanation of model effectiveness change?
+              [✓] cf_04: Answering requires more than extracting the single formulation node. One must reason from the stated analogy ('words'/'sentences') to the proposed mechanism of model success, then compare that mechanism against an alternative explanation based on statistical co-occurrence. This is multi-step reasoning about interpretation and causal explanation, not simple retrieval.
+              [✓] cf_05: The question directly juxtaposes competing explanations for model effectiveness: a linguistically meaningful lexical structure versus a non-linguistic statistical co-occurrence explanation. This explicitly invites consideration of alternative hypotheses and how to distinguish them.
+    --- 动态层 (1 项) ---
+    [✗] dyn_formulation_path: 0.300 — formulation 孤立
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求区分‘语言学词法结构’与‘统计共现’两种机制并判断现有模型成功的因果来源，需进行概念辨析、替代解释比较和证据充分性评估，不能靠简单堆砌检索结果高分。
+    --- 问题专属 Rubric (insufficient_context) ---
+      insufficient_context: ['question_specific/confounder: 问题需要混淆变量/对照专属 rubric，但子图节点中没有替代解释、混淆变量、assumption/boundary/contrast 线索']
+
+    === 问题 q_05e66dd5 ===
+    text: 为什么把 DNABERT 一类的无监督预训练框架迁移到微生物组数据会被视为开放问题，微生物组样本从物种丰度表到宏基因组拼接序列之间的表示差异，是否已经改变了“词—句子”这套形式化的适用前提？
+    overall: 0.7700 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8500
+            结构对齐评估: 9/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['open_2']
+              [✓] struct_06: OK
+              [✗] struct_07: 前提泄漏: ['已经']
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.4611
+            引用对齐评估: 3/5 通过 (cite_edges=9, papers=8)
+              [✗] cite_01: 0/9 引用-节点对语义相关
+              [✓] cite_02: 9/9 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 5/9 citation edge type 与 node dimension 一致
+              [✗] cite_05: 0/9 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks whether a change in a key premise alters applicability: it asks if the representation shift from species abundance tables to metagenomic assembled sequences has changed the applicability precondition of the 'word-sentence' formalization. This is counterfactual/conditional framing because it evaluates how the conclusion about transferring DNABERT-like unsupervised pretraining would change if the underlying representational assumption no longer holds.
+              [✓] cf_04: Answering the question requires combining at least two ideas from the subgraph: the existing sequence-pretraining formulation ('words' and 'sentences') and the fact that transfer/deep learning for microbiome data remains an open area. The question further asks to reason about representation differences within microbiome data and whether those differences undermine the sequence-based formalization, which goes beyond extracting a single fact.
+              [✓] cf_05: The question invites alternative explanations for why transfer of DNABERT-like methods to microbiome data is an open problem. It does not assume the only reason is lack of investigation; instead, it raises a competing explanation that the representation mismatch between abundance tables and assembled sequences may invalidate the 'word-sentence' formalization itself. This encourages comparing alternative hypotheses about the source of the openness/problem.
+    --- 动态层 (1 项) ---
+    [✗] dyn_formulation_path: 0.300 — formulation 孤立
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断不同微生物组表示是否动摇了DNABERT式“词—句子”形式化的适用前提，必须进行概念映射、替代解释比较与证据充分性评估，不能靠简单堆砌检索结论作答。
+    --- 问题专属 Rubric (insufficient_context) ---
+      insufficient_context: ['question_specific/experiment: 问题需要实验/观测量专属 rubric，但子图中没有 experiment 或 evidence 节点']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_d3cbe391] 保留当前题 (anti_action=keep_original, score=0.7540, FAIL)
+
+    [q_05e66dd5] 保留当前题 (anti_action=keep_original, score=0.7700, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: entropy_driven
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: none)
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: entropy_driven
+         avg_score: 0.762
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+================================================================================
+  STEP 13: Context — 最终上下文窗口
+================================================================================
+  总 tokens: 117
+  总 entries: 9
+    Turn 0 [system    ] prio=0.9 tokens=21 | 论文 Artificial Intelligence for Microbiology and Microbiome Research | 节点=30 边=12
+    Turn 1 [sample    ] prio=0.4 tokens=16 | iter=0 strategy=citation_anchored nodes=2 edges=1 cite_edges=0
+    Turn 1 [evaluate  ] prio=0.7 tokens=9 | iter=0: 2 评估, pass=2, best=0.970
+    Turn 2 [sample    ] prio=0.4 tokens=16 | iter=1 strategy=dimension_cover nodes=8 edges=5 cite_edges=3
+    Turn 2 [evaluate  ] prio=0.7 tokens=9 | iter=1: 2 评估, pass=0, best=0.836
+    Turn 3 [sample    ] prio=0.4 tokens=13 | iter=2 strategy=bfs nodes=1 edges=0 cite_edges=1
+    Turn 3 [evaluate  ] prio=0.7 tokens=9 | iter=2: 2 评估, pass=1, best=1.000
+    Turn 4 [sample    ] prio=0.4 tokens=15 | iter=3 strategy=entropy_driven nodes=2 edges=0 cite_edges=9
+    Turn 4 [evaluate  ] prio=0.7 tokens=9 | iter=3: 2 评估, pass=0, best=0.770
+
+================================================================================
+  STEP 14: Memory — 记忆查询
+================================================================================
+
+  [TOOL] Memory.get_best_strategy
+         paper_id: Artificial Intelligence for Microbiology and Microbiome Research
+         => 最佳策略: bfs
+
+  [TOOL] Memory.query
+         category: question
+         => 共 8 个问题
+
+  保存的问题 (按分数排序):
+    [1.0000] 我想知道，过量施肥导致土壤微生物组失衡后，土壤更易侵蚀这件事到底是因为微生物多样性下降，还是因为团聚体稳定性先变差？
+    [1.0000] 为什么把过量施肥与侵蚀脆弱性直接连起来是合理的？如果土壤类型、作物制度和耕作强度不同，这种关联会不会只在部分农业场景中成立？
+    [0.9700] 如果 CHESHIRE 与 NHP、C3MM 的比较都建立在 GEM 反应预测这个同一任务定义上，我想知道审稿人最可能追问的边界条件是不是训练图稀疏度或物种间网
+    [0.9140] 我想知道，把 GEM 补全表述成基于网络拓扑的超边链接预测之后，为什么这个形式化不会先天偏向连接度高的代谢物或反应，从而把方法差异混同成图统计偏差？ / I w
+    [0.8362] 我想知道，把 DeepMicrobes、BERTax 和 DeePhafier 这些不同任务上的性能优势，一起用来支撑“样本量足够时深度学习通常优于传统模型”，
+
+  策略效果对比:
+    bfs                 : avg=1.0000, count=2
+    citation_anchored   : avg=0.9420, count=2
+    dimension_cover     : avg=0.8362, count=2
+    entropy_driven      : avg=0.7620, count=2
+
+  论文特征:
+    维度分布: {'formulation': 6, 'claim': 15, 'assumption': 2, 'evidence': 1, 'boundary': 3, 'contrast': 1, 'open': 2}
+    边数: 12
+    全局熵: 1.0
+    被引论文: 100 篇
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: Rubric 失败模式分布
+--------------------------------------------------------------------------------
+  维度失败率排行 (降序):
+    question_specific:confounder  : ████████████████████ 100.0% (fails=2/2, avg=0.0000, prone=['dimension_cover', 'bfs'])
+    evidence_alignment            : █████                25.0% (fails=2/8, avg=0.9200, prone=['dimension_cover'])
+    boundary_alignment            : █████                25.0% (fails=2/8, avg=0.9125, prone=['dimension_cover'])
+    structure_alignment           :                       0.0% (fails=0/8, avg=0.9275, prone=[])
+    citation_alignment            :                       0.0% (fails=0/8, avg=0.7570, prone=[])
+    mechanism_alignment           :                       0.0% (fails=0/8, avg=1.0000, prone=[])
+    counterfactual_robustness     :                       0.0% (fails=0/8, avg=0.9363, prone=[])
+    question_specific:insufficient_context:                       0.0% (fails=0/4, avg=1.0000, prone=[])
+    question_specific:experiment  :                       0.0% (fails=0/2, avg=1.0000, prone=[])
+
+  脆弱维度 (fail_rate ≥ 30%): ['question_specific:confounder']
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: 改写模式学习
+--------------------------------------------------------------------------------
+  暂无改写记录（所有问题首轮通过或未触发改写）
+
+--------------------------------------------------------------------------------
+  >> Memory — P2: 跨论文知识迁移
+--------------------------------------------------------------------------------
+  被引论文总数: 100
+  已处理过的被引论文: 0
+  无可迁移知识（被引论文尚未被 QaAgent 处理）
+  提示: 先对被引论文运行 QaAgent，即可在处理当前论文时获得迁移知识
+
+================================================================================
+  STEP 15: Hooks — 事件调用轨迹
+================================================================================
+  总事件数: 29
+    [ 0.046s] on_dimension_profiled          | top_dims=['claim', 'formulation', 'boundary'], connectivity=
+    [ 2.453s] on_iteration_start             | iteration=0, strategy=citation_anchored
+    [ 2.453s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='Artifi
+    [15.546s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_f1bf707a', text=
+    [15.546s] on_question_filtered           | passed_count=2, total_count=2
+    [46.734s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_f1bf707a', text='我
+    [59.296s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_18fe106a', text='如
+    [59.312s] on_iteration_end               | iteration=0, result={'iteration': 0, 'strategy': 'citation_a
+    [59.312s] on_iteration_start             | iteration=1, strategy=dimension_cover
+    [59.312s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='Artifi
+    [69.515s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_c0535767', text=
+    [69.515s] on_question_filtered           | passed_count=2, total_count=2
+    [115.906s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_c0535767', text='我
+    [151.015s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_cef8c876', text="为
+    [151.031s] on_iteration_end               | iteration=1, result={'iteration': 1, 'strategy': 'dimension_
+    [151.031s] on_iteration_start             | iteration=2, strategy=bfs
+    [151.031s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='Artifi
+    [157.625s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_13bf3668', text=
+    [157.625s] on_question_filtered           | passed_count=2, total_count=2
+    [169.093s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_13bf3668', text='我
+    [169.093s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_00f7eb49', text='为
+    [169.109s] on_iteration_end               | iteration=2, result={'iteration': 2, 'strategy': 'bfs', 'gen
+    [169.109s] on_iteration_start             | iteration=3, strategy=entropy_driven
+    [169.109s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='Artifi
+    [177.687s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_d3cbe391', text=
+    [177.687s] on_question_filtered           | passed_count=2, total_count=2
+    [203.812s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_d3cbe391', text='我
+    [214.500s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_05e66dd5', text='为
+    [214.515s] on_iteration_end               | iteration=3, result={'iteration': 3, 'strategy': 'entropy_dr
+
+================================================================================
+  STEP 15.5: Skill Trace — 技能检测与注入轨迹
+================================================================================
+  总 skill 事件数: 6
+    [ 0.031s] skill_detected                      | skills=[('skill-chem', 3)], paper_id=Artificial Intelligence for Microbiology an
+    [ 0.046s] skill_injected_system_prompt        | delta_chars=2305, levels=[3]
+    [ 2.468s] skill_deep_guide_injected           | iteration=0, strategy=citation_anchored
+    [59.312s] skill_deep_guide_injected           | iteration=1, strategy=dimension_cover
+    [151.031s] skill_deep_guide_injected           | iteration=2, strategy=bfs
+    [169.109s] skill_deep_guide_injected           | iteration=3, strategy=entropy_driven
+
+  Skill 披露层级汇总:
+    skill-chem           → DEEP_GUIDE (深度指导)
+      awareness摘要: [skill-chem] # Skill 名称
+      activation协议: * Step 1：识别知识类型
+    判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+    ### 可能的分类处理方式 / Dispatch Table
+
+    | 知识类型 | 典型特征 | 主要攻击角度 |
+    |-...
+      deep_guide全文: 1499 字符
+
+================================================================================
+  STEP 16: MetricsHook — 最终汇总
+================================================================================
+  总迭代: 8
+  平均得分: 0.8850
+  最佳得分: 1.0000
+  平均过滤通过率: 100.0%
+
+================================================================================
+  FINAL SUMMARY
+================================================================================
+  论文: Artificial Intelligence for Microbiology and Microbiome Research
+  总耗时: 214.52s
+  Rewrite: anti-retrieval gate only
+  激活 Skills: skill-chem(DEEP_GUIDE)
+  迭代汇总:
+    Iter 0 [citation_anchored   ]: gen=2, filter=2, pass=2/2, avg=0.9420, best=0.9700
+    Iter 1 [dimension_cover     ]: gen=2, filter=2, pass=0/2, avg=0.8362, best=0.8362
+    Iter 2 [bfs                 ]: gen=2, filter=2, pass=1/2, avg=1.0000, best=1.0000
+    Iter 3 [entropy_driven      ]: gen=2, filter=2, pass=0/2, avg=0.7620, best=0.7700
+
+  总计:
+    生成问题: 8
+    过滤后:   8
+    最终问题: 8
+    通过问题: 3
+
+  research_phase 分布:
+    文献调研期                    : 4
+    课题设计期                    : 2
+    论文写作期                    : 1
+    实验分析期                    : 1
+
+================================================================================
+  ALL FINAL QUESTIONS + SOURCE SUBGRAPH
+================================================================================
+
+  [1] q_f1bf707a  PASS  score=0.9140  strategy=citation_anchored
+      我想知道，把 GEM 补全表述成基于网络拓扑的超边链接预测之后，为什么这个形式化不会先天偏向连接度高的代谢物或反应，从而把方法差异混同成图统计偏差？ / I want to know: once GEM gap-filling is formulated as a topology-based hyperlink prediction problem, why would that formula
+      ── 来源子图: seed=claim_6, nodes=2, edges=1, dims=['claim', 'formulation']
+
+  [2] q_18fe106a  PASS  score=0.9700  strategy=citation_anchored
+      如果 CHESHIRE 与 NHP、C3MM 的比较都建立在 GEM 反应预测这个同一任务定义上，我想知道审稿人最可能追问的边界条件是不是训练图稀疏度或物种间网络分布变化，因为这两类条件会不会改变“优于拓扑法”的成立范围？ / If CHESHIRE, NHP, and C3MM are compared under the same task definition of reaction pre
+      ── 来源子图: seed=claim_6, nodes=2, edges=1, dims=['claim', 'formulation']
+
+  [3] q_c0535767  FAIL  score=0.8362  strategy=dimension_cover
+      我想知道，把 DeepMicrobes、BERTax 和 DeePhafier 这些不同任务上的性能优势，一起用来支撑“样本量足够时深度学习通常优于传统模型”，会不会存在概念外推过度的问题？ / I want to know whether using performance gains from DeepMicrobes, BERTax, and DeePhafier across differ
+      failed_dimensions=['evidence_alignment', 'boundary_alignment']
+      ── 来源子图: seed=assumption_3, nodes=8, edges=5, dims=['assumption', 'boundary', 'claim', 'evidence']
+
+  [4] q_cef8c876  FAIL  score=0.8362  strategy=dimension_cover
+      为什么“样本量足够时深度学习更好”这个判断，会同时受到“小样本高维”与“临床可解释性差”这两类限制；如果参照《Imagenet classification with deep convolutional neural networks》和《A cookbook of self-supervised learning》的语境，这个前提到底依赖标注规模，还是更依赖表示学习方式？ / Why is t
+      failed_dimensions=['evidence_alignment', 'boundary_alignment']
+      ── 来源子图: seed=assumption_3, nodes=8, edges=5, dims=['assumption', 'boundary', 'claim', 'evidence']
+
+  [5] q_13bf3668  FAIL  score=1.0000  strategy=bfs
+      我想知道，过量施肥导致土壤微生物组失衡后，土壤更易侵蚀这件事到底是因为微生物多样性下降，还是因为团聚体稳定性先变差？
+      ── 来源子图: seed=assumption_3, nodes=1, edges=0, dims=['assumption']
+
+  [6] q_00f7eb49  PASS  score=1.0000  strategy=bfs
+      为什么把过量施肥与侵蚀脆弱性直接连起来是合理的？如果土壤类型、作物制度和耕作强度不同，这种关联会不会只在部分农业场景中成立？
+      ── 来源子图: seed=assumption_3, nodes=1, edges=0, dims=['assumption']
+
+  [7] q_d3cbe391  FAIL  score=0.7540  strategy=entropy_driven
+      我想知道，把 k-mer 或短肽片段当作“词”、把 DNA 或蛋白序列当作“句子”的表述真的成立吗，还是说 DNABERT、ProTrans 和 ProteinBERT 之所以有效，主要依赖的是序列统计共现而不是语言学意义上的“词法结构”？
+      ── 来源子图: seed=formulation_5, nodes=2, edges=0, dims=['formulation', 'open']
+
+  [8] q_05e66dd5  FAIL  score=0.7700  strategy=entropy_driven
+      为什么把 DNABERT 一类的无监督预训练框架迁移到微生物组数据会被视为开放问题，微生物组样本从物种丰度表到宏基因组拼接序列之间的表示差异，是否已经改变了“词—句子”这套形式化的适用前提？
+      ── 来源子图: seed=formulation_5, nodes=2, edges=0, dims=['formulation', 'open']
+
+  结果已保存: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\e2e_passed_questions_20260512_111840.json
+  所有组件验证通过 ✓

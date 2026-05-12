@@ -1,0 +1,1987 @@
+# batch run for PMC12835947
+# started: 2026-05-12T11:34:47
+# cwd:     D:\science\github\Deep-Research-Analysis-Agent\ResearchFish
+# cmd:     D:\science\github\Deep-Research-Analysis-Agent\EulerFlow\.venv\Scripts\python.exe -m QaAgent.e2e_test --input-dir D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC12835947
+# ======================================================================
+
+
+================================================================================
+  Multi-Agent LLM Config
+================================================================================
+  Orchestrator : claude-sonnet-4-6                        @ http://34.13.73.248:3888/v1
+  Generator    : gpt-5.4                                  @ http://34.13.73.248:3888/v1
+  Rewriter     : gemini-3-flash-preview-thinking          @ http://34.13.73.248:3888/v1
+
+================================================================================
+  STEP 1: GraphReader — 加载知识图谱
+================================================================================
+
+  [TOOL] GraphReader.load_from_hierarchy
+         hierarchy_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC12835947\PMC12835...
+         paper_graph_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC12835947\PMC12835...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_hierarchy
+         => nodes=16, edges=14, citation_edges=25, cited_papers=30, dims={'boundary', 'assumption', 'evidence', 'experiment', 'open', 'claim', 'contrast'}
+
+  [TOOL] GraphReader.load_from_paper_graph
+         path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC12835947\PMC12835...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_paper_graph
+         => nodes=16, edges=14, cited_papers=30
+
+  使用 hierarchy 图: PMC12835947
+  节点明细:
+    assumption     : 3
+    boundary       : 5
+    claim          : 2
+    contrast       : 2
+    evidence       : 2
+    experiment     : 1
+    open           : 1
+  边类型明细:
+    constrains     : 4
+    contradicts    : 2
+    entails        : 2
+    limits         : 1
+    produces       : 2
+    refines        : 1
+    requires       : 1
+    supports       : 1
+  引用对齐边: 25
+    CITED_CONTRASTING        : 4
+    CITED_SUPPORTING         : 21
+  被引文献: 30
+    ref_1: Core elements of hospital Antibiotic Stewardship programs...
+    ref_2: Building an Antibiotic Stewardship program: an interactive t...
+    ref_3: Antimicrobial Stewardship education for medical students...
+    ref_4: Development of a multifaceted Antimicrobial Stewardship curr...
+    ref_5: On-line virtual patient learning: a pilot study of a new mod...
+
+================================================================================
+  STEP 1.5: SkillRegistry — 加载并检测领域技能
+================================================================================
+
+  [TOOL] SkillRegistry.load_directory
+         skill_dir: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\skills
+         => 加载 1 个 skill 文件
+
+  已注册 Skills:
+    [skill-chem] 用于化学科学认知图谱的批判性问题生成。当 agent 需要基于化学知识节点 （概念、机理、实验现象、教材结论）生成具有批判性和可查阅性的高质量问题时，使用此 s
+      关键词 (77): 化学, 反应, 聚合, 催化, 分子, 热力学, 动力学, 共聚...
+      触发维度: ['claim', 'mechanism', 'assumption']
+
+  [TOOL] SkillRegistry.match_skills
+         node_count: 16
+         dims: ['assumption', 'boundary', 'claim', 'contrast', 'evidence', 'experiment', 'open'...
+         => 匹配到 1 个 skill
+
+  Skill 匹配结果（渐进式披露层级）:
+    [skill-chem] → AWARENESS (感知)
+
+================================================================================
+  STEP 2: HookManager — 注册钩子
+================================================================================
+  已注册: MetricsHook + TraceHook (全部事件)
+  Skill trace 初始化: 1 条记录
+
+================================================================================
+  STEP 3: Memory — 初始化跨会话记忆
+================================================================================
+
+  [TOOL] Memory.__init__
+         dir: C:\Users\LENOVO\AppData\Local\Temp\qa_memory_5pnufv1y
+         => 记忆存储已创建
+
+  [TOOL] Memory.save_paper_profile
+         paper_id: PMC12835947
+         dims: {'assumption': 3, 'claim': 2, 'experiment': 1, 'boundary': 5, 'contrast': 2, 'ev...
+         cited_papers: 30
+         => 论文特征已保存（引用 30 篇文献）
+
+================================================================================
+  STEP 3.5: PhaseDistributionPlanner — 科研阶段分布规划
+================================================================================
+
+  [TOOL] PhaseDistributionPlanner.plan
+         target_questions: 16
+         => 论文类型=混合型研究, 主导阶段=课题设计期
+
+  论文类型倾向: 混合型研究
+  主导科研阶段: 课题设计期
+
+  阶段分布详情 (按权重降序):
+    课题设计期    │ ████████                                 │ weight=0.212 quota=4
+             │ node_density=0.550  edge_density=0.557  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'claim']
+             │ 偏好策略: ['dimension_cover', 'bfs']
+             │ 问题特征: 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+    论文写作期    │ ████████                                 │ weight=0.212 quota=3
+             │ node_density=0.537  edge_density=0.586  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'contrast', 'open']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+    实验设计期    │ ████████                                 │ weight=0.202 quota=3
+             │ node_density=0.113  edge_density=0.314  prior=0.25
+             │ 偏好维度: ['evidence', 'experiment', 'mechanism']
+             │ 偏好策略: ['bfs', 'entropy_driven']
+             │ 问题特征: 操作细节型: '对照组怎么设' '用什么指标验证'
+    实验分析期    │ ███████                                  │ weight=0.200 quota=3
+             │ node_density=0.150  edge_density=0.214  prior=0.25
+             │ 偏好维度: ['evidence', 'mechanism', 'open']
+             │ 偏好策略: ['entropy_driven', 'bfs']
+             │ 问题特征: 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+    文献调研期    │ ██████                                   │ weight=0.173 quota=3
+             │ node_density=0.175  edge_density=0.257  prior=0.20
+             │ 偏好维度: ['claim', 'contrast', 'formulation']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 概念理解型: '这个方法是什么' '和XX方法的区别'
+
+  Prompt 上下文预览:
+    论文类型倾向: 混合型研究
+    主导阶段: 课题设计期
+    
+    各阶段权重与问题配额:
+      - 课题设计期 (weight=0.21, quota=4): 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+      - 论文写作期 (weight=0.21, quota=3): 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+      - 实验设计期 (weight=0.20, quota=3): 操作细节型: '对照组怎么设' '用什么指标验证'
+      - 实验分析期 (weight=0.20, quota=3): 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+      - 文献调研期 (weight=0.17, quota=3): 概念理解型: '这个方法是什么' '和XX方法的区别'
+
+================================================================================
+  STEP 3.6: DimensionProfiler — 维度分布感知 (Tool)
+================================================================================
+
+  [TOOL] profile_paper_dimensions
+         paper_id: PMC12835947
+         total_nodes: 16
+         => nodes=16, edges=14, connectivity=0.88
+
+  维度分布 (客观数据，供 LLM 自主推理论文类型):
+    boundary        │ ████████████                             │ 31.2% (5)
+    assumption      │ ███████                                  │ 18.8% (3)
+    claim           │ █████                                    │ 12.5% (2)
+    contrast        │ █████                                    │ 12.5% (2)
+    evidence        │ █████                                    │ 12.5% (2)
+    experiment      │ ██                                       │ 6.2% (1)
+    open            │ ██                                       │ 6.2% (1)
+
+  连通性: 0.88 (edges/nodes)
+  平均置信度: 0.000
+  缺失维度: formulation, mechanism
+
+  边类型分布:
+    constrains          : 28.6% (4)
+    produces            : 14.3% (2)
+    entails             : 14.3% (2)
+    contradicts         : 14.3% (2)
+    requires            : 7.1% (1)
+    refines             : 7.1% (1)
+    limits              : 7.1% (1)
+    supports            : 7.1% (1)
+
+  维度间连接模式 (Top 5):
+    boundary → assumption: 4
+    experiment → evidence: 2
+    assumption → claim: 2
+    claim → contrast: 2
+    experiment → assumption: 1
+
+  注入 Prompt 的文本长度: 1008 字符
+  (模型将基于此数据 + 科研阶段表自主判断论文类型)
+
+================================================================================
+  STEP 4: Planner — 规划执行步骤（含阶段感知）
+================================================================================
+
+  [TOOL] Planner.create_plan
+         target: 16
+         strategies: auto
+         phase_aware: True
+         => 生成 20 个步骤
+
+  完整执行计划:
+    Step  0 [sample    ] 使用 citation_anchored 策略采样子图
+              params: {'strategy': 'citation_anchored', 'phase_hints': "[{'phase': 'paper_writing', 'label': '论文", 'max_depth': 3, 'max_nodes': 6, 'citation_aware': True}
+    Step  1 [generate  ] 从子图生成 3 个问题（阶段偏好: 论文写作期, 文献调研期）
+              params: {'max_questions': 3, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'paper_writing', 'label': '论文"}
+    Step  2 [filter    ] 规则过滤不合格问题
+    Step  3 [evaluate  ] 六维 rubric 评估
+    Step  4 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step  5 [sample    ] 使用 dimension_cover 策略采样子图
+              params: {'strategy': 'dimension_cover', 'phase_hints': "[{'phase': 'topic_design', 'label': '课题设", 'required_dims': "['assumption', 'experiment', 'claim', 'e", 'max_nodes': 6, 'citation_aware': True}
+    Step  6 [generate  ] 从子图生成 5 个问题（阶段偏好: 课题设计期, 论文写作期）
+              params: {'max_questions': 5, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'topic_design', 'label': '课题设"}
+    Step  7 [filter    ] 规则过滤不合格问题
+    Step  8 [evaluate  ] 六维 rubric 评估
+    Step  9 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 10 [sample    ] 使用 bfs 策略采样子图
+              params: {'strategy': 'bfs', 'phase_hints': "[{'phase': 'topic_design', 'label': '课题设", 'max_depth': 4, 'max_nodes': 6, 'citation_aware': False}
+    Step 11 [generate  ] 从子图生成 5 个问题（阶段偏好: 课题设计期, 实验设计期）
+              params: {'max_questions': 5, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'topic_design', 'label': '课题设"}
+    Step 12 [filter    ] 规则过滤不合格问题
+    Step 13 [evaluate  ] 六维 rubric 评估
+    Step 14 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 15 [sample    ] 使用 entropy_driven 策略采样子图
+              params: {'strategy': 'entropy_driven', 'phase_hints': "[{'phase': 'experiment_design', 'label':", 'max_nodes': 6, 'citation_aware': True}
+    Step 16 [generate  ] 从子图生成 3 个问题（阶段偏好: 实验设计期, 实验分析期）
+              params: {'max_questions': 3, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'experiment_design', 'label':"}
+    Step 17 [filter    ] 规则过滤不合格问题
+    Step 18 [evaluate  ] 六维 rubric 评估
+    Step 19 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+
+  图谱分析:
+    总节点: 16
+    总边:   14
+    引用对齐边: 25
+    维度:   ['boundary', 'assumption', 'evidence', 'experiment', 'open', 'claim', 'contrast']
+    平均置信度: 0.0
+
+  阶段分布 (元信息):
+    论文类型: 混合型研究
+    主导阶段: 课题设计期
+    文献调研期   : weight=0.173, quota=3
+    课题设计期   : weight=0.212, quota=4
+    实验设计期   : weight=0.202, quota=3
+    实验分析期   : weight=0.200, quota=3
+    论文写作期   : weight=0.212, quota=3
+
+  Memory 洞察:
+    历史最优策略: None
+    脆弱维度: 暂无（首次运行）
+    跨论文迁移: 无（被引论文尚未被 QaAgent 处理）
+
+================================================================================
+  STEP 5: ContextManager — 初始化上下文
+================================================================================
+
+  [TOOL] ContextManager.add
+         role: system
+         => tokens=8
+
+================================================================================
+  STEP 6: RubricRegistry — 初始化评估体系
+================================================================================
+  核心层 Rubrics:
+    structure_alignment: 11 项
+      - struct_01: 子图节点均存在于原图
+      - struct_02: 子图边均存在于原图
+      - struct_03: 每条边的 relation_type 符合维度约束表
+      - struct_04: 子图无环（DAG 性质保持）
+      - struct_05: 不存在悬挂节点（度为0且非seed）
+      - struct_06: 问题不含未锚定指代（这里/本文/这篇工作/该研究体系/上述方法等）
+      - struct_07: 问题不预设未给定事实（辅助检查）
+      - struct_08: 问题应自足，不依赖“上文/上述”等外部上下文
+      - struct_09: 问题不应有“命题作文”式引导表达（如 direct evidence / cited study / supports the claim that）
+      - struct_10: 问题中的假设角色与一跳推导关系应明确（避免错误前提与跳步推断）
+      - struct_11: 问题不得泄漏图谱内部 ID（ref_N / claim_N / evidence_N 等读者无法理解的标识符）
+    citation_alignment: 5 项
+      - cite_01: 引用文献与所支撑 EU 节点语义相关
+      - cite_02: citation_context / anchor_text 指向具体概念而非泛化背景
+      - cite_03: 批量引用已适当处理（过滤或降低置信度）
+      - cite_04: citation_type 与对齐目标 dimension 一致
+      - cite_05: 引用对齐边 anchor_text 与节点语义匹配
+    evidence_alignment: 8 项
+      - evid_01: evidence 节点含有可验证的观测事实
+      - evid_02: supports 边有非空 evidence_text
+      - evid_03: evidence_text 可在 evidence 节点文本中找到对应
+      - evid_04: evidence 支撑的 claim 在语义上相关
+      - evid_05: 问题不预设未给定事实（前提泄漏检查）
+      - evid_06: 问题中的证据指代必须给出可定位锚点（证据锚定完整性）
+      - evid_07: 问题要求引用子图中的具体证据（LLM/规则语义判断）
+      - evid_08: 比较类问题须给出比较对象与比较维度（比较具体化）
+    mechanism_alignment: 6 项
+      - mech_01: mechanism 节点含因果链条标志词
+      - mech_02: mechanism 非 claim 的简单复述
+      - mech_03: explains 边提供了因果解释而非关联描述
+      - mech_04: mechanism 包含实体+活动+状态变化三要素
+      - mech_05: 问题追问了因果机制（LLM/规则语义判断）
+      - mech_06: 机制对比使用文本研究中的具体专业术语与可观测量
+    boundary_alignment: 3 项
+      - bound_01: boundary 节点含有局限/失效条件描述
+      - bound_02: boundary 通过 constrains/limits 边连接相关节点
+      - bound_03: 问题涉及研究局限或适用范围约束（LLM/规则语义判断）
+    counterfactual_robustness: 5 项
+      - cf_01: 移除 seed 节点后子图断裂（seed 是关键节点）
+      - cf_02: 移除最高置信度 evidence 后 claim 仍有支撑路径
+      - cf_03: 问题蕴含反事实思维（若 X 不成立会怎样）
+      - cf_04: 回答需多步推理（非单节点摘抄）
+      - cf_05: 问题引导考虑替代解释或竞争假说
+
+  动态层: 1 个注册
+  通过阈值: 0.8
+  权重: {'structure_alignment': 1.0, 'evidence_alignment': 1.2, 'mechanism_alignment': 1.0, 'boundary_alignment': 0.8, 'counterfactual_robustness': 1.0, 'citation_alignment': 0.9}
+
+================================================================================
+  STEP 7: PromptBuilder — 构建提示（含 Skill 注入）
+================================================================================
+  System prompt (含 skill): 6062 字符
+  System prompt (baseline): 4990 字符
+  Skill 注入增量: +1072 字符
+
+  Skill 注入段落预览:
+    ## 领域专家技能
+    
+    以下技能可按需调用（当子图内容匹配时自动升级）：
+    
+    - [skill-chem] # Skill 名称
+    
+    
+    ## 历史上下文
+    
+    [Turn 0 | system]
+    论文 PMC12835947 | 节点=16 边=14
+    
+
+  前 200 字符:
+    ## 角色
+    你是一个基于认知科学图谱的科学问题生成专家。
+    你手边有论文的认知图谱（Epistemic Graph），根据子图结构反向生成问题。
+    你这些问题是在经过思考后提出的深刻有意义的科学问题，与你交流的是水平大于等于你的peer
+    **语气规则：**
+    - 中英问题都需要有，如果想提问中文，可以采用类似/"为什么..."/"如果...会不会..."/"...到底是因为X还是Y？"
+    - 不要把论文结
+    ...
+
+================================================================================
+  STEP 8-12: Agent Loop — 迭代采样→生成→过滤→评估→anti-retrieval必要改写
+================================================================================
+  自动采样策略顺序: ['citation_anchored', 'dimension_cover', 'bfs', 'entropy_driven']
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — 策略: citation_anchored
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=citation_anchored)
+
+  [TOOL] SubgraphSampler.sample_citation_anchored
+         max_depth: 3
+         max_nodes: 6
+         => nodes=6, edges=5
+
+  子图节点:
+    claim_1              [claim       ] conf=0.00 | Antimicrobial stewardship curricular content should acknowle...
+    claim_2              [claim       ] conf=0.00 | Flexible and engaging learning modalities encourage maximal ...
+    evidence_1           [evidence    ] conf=0.00 | 20 APPs and 6 ASP stakeholders (1 medical director, 3 pharma...
+    assumption_1         [assumption  ] conf=0.00 | Antimicrobial stewardship education must be tailored to the ...
+    assumption_2         [assumption  ] conf=0.00 cites=['12'] | Involving APP leadership in educational development allows f...
+    contrast_1           [contrast    ] conf=0.00 cites=['7', '11'] | In contrast to survey-based studies of NPs where lectures we...
+  子图边:
+    assumption_1         --[entails     ]--> claim_1              conf=0.90
+    assumption_2         --[entails     ]--> claim_1              conf=0.76
+    claim_1              --[refines     ]--> claim_2              conf=0.86
+    claim_2              --[contradicts ]--> contrast_1           conf=0.67
+    evidence_1           --[supports    ]--> claim_1              conf=0.56
+  子图引用对齐边: 17
+    contrast_1           --[CITED_CONTRASTING   ]--> ref_7      conf=0.81 | A seat at the table: delivering effectiv
+    claim_1              --[CITED_CONTRASTING   ]--> ref_10     conf=0.64 | Nurse practitioners' attitudes, percepti
+    contrast_1           --[CITED_CONTRASTING   ]--> ref_11     conf=0.62 | Knowledge, attitudes, and perceptions of
+    claim_1              --[CITED_CONTRASTING   ]--> ref_11     conf=0.65 | Knowledge, attitudes, and perceptions of
+    assumption_2         --[CITED_SUPPORTING    ]--> ref_12     conf=0.96 | One size does not fit all: advanced prac
+    claim_1              --[CITED_SUPPORTING    ]--> ref_12     conf=0.86 | One size does not fit all: advanced prac
+    claim_2              --[CITED_SUPPORTING    ]--> ref_14     conf=0.80 | Focus groups as a tool for critical soci
+    claim_2              --[CITED_SUPPORTING    ]--> ref_15     conf=0.78 | Numbers and narratives: how qualitative 
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_18     conf=0.72 | Knowledge, Attitudes, and practices rega
+    claim_1              --[CITED_SUPPORTING    ]--> ref_19     conf=0.78 | Evaluating current practice and knowledg
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_19     conf=0.74 | Evaluating current practice and knowledg
+    claim_1              --[CITED_SUPPORTING    ]--> ref_20     conf=0.78 | Developing a curriculum on Antimicrobial
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_20     conf=0.74 | Developing a curriculum on Antimicrobial
+    claim_1              --[CITED_SUPPORTING    ]--> ref_21     conf=0.80 | Leading practices in Antimicrobial Stewa
+    claim_1              --[CITED_SUPPORTING    ]--> ref_22     conf=0.84 | Applications of social theories of learn
+    claim_1              --[CITED_SUPPORTING    ]--> ref_23     conf=0.84 | Finding "what's wrong with us": antibiot
+    claim_1              --[CITED_SUPPORTING    ]--> ref_24     conf=0.84 | Cultural variation in antibiotic prescri
+  子图关联文献: 13
+  子图维度: {'assumption', 'claim', 'evidence', 'contrast'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 3
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 3 个问题
+    [q_53012a4f] dims=['claim', 'contrast', 'assumption']
+      template: llm_generated
+      research_phase: 论文写作期
+      text: 我想知道，既然关于 nurse practitioners 对抗菌药物管理态度的问卷研究把 lectures 评得较高，而这个 APP pilot education program 却把 lectures 评为最少使用的教育来源，那么“灵
+    [q_9f1c26f5] dims=['assumption', 'claim']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 为什么“针对目标 provider group 的具体处方行为来定制抗菌药物管理教育”会进一步收敛到“advanced practice providers 需要灵活且有参与感的学习形式”这个判断；如果教育内容已经高度定制，但授课形式保持传
+    [q_c590e403] dims=['evidence', 'claim', 'boundary']
+      template: llm_generated
+      research_phase: 论文写作期
+      text: 我想知道，在只有 20 名 advanced practice providers 和 6 名 antimicrobial stewardship stakeholders 参加焦点小组的前提下，研究者应如何界定“最大化参与”的外推边界，才
+
+  [PromptBuilder] System prompt 长度: 6520 字符
+  [PromptBuilder] Generation prompt 长度: 3177 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_53012a4f
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_9f1c26f5
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_c590e403
+         => PASS: OK
+
+  过滤结果: 3/3 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_53012a4f: OK — 该问题要求在角色差异与机构学习文化之间做因果归因并比较替代解释，单纯堆砌两类文献检索结果无法判定驱动因素。
+    [AntiRetrieval] q_9f1c26f5: OK — 该问题要求比较“内容定制”与“授课形式”对参与度的因果作用并评估替代解释，不能仅靠堆砌检索结果得出结论。
+    [AntiRetrieval] q_c590e403: OK — 该问题要求界定定性样本下“最大化参与”结论的外推边界并预先回应替代解释（机构偏好 vs 普遍规律），需要证据充分性与可推广性判断，不能靠堆砌检索结果直接得分。
+  Anti-retrieval 结果: kept=3, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_53012a4f ===
+    text: 我想知道，既然关于 nurse practitioners 对抗菌药物管理态度的问卷研究把 lectures 评得较高，而这个 APP pilot education program 却把 lectu
+    overall: 0.8478 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6029
+            引用对齐评估: 3/5 通过 (cite_edges=17, papers=13)
+              [✗] cite_01: 2/17 引用-节点对语义相关
+              [✓] cite_02: 17/17 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 17/17 citation edge type 与 node dimension 一致
+              [✗] cite_05: 2/17 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.5800
+            证据对齐评估 (LLM): 5/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for a causal/comparative interpretation of why flexible and engaging learning formats were more preferred—whether this is driven by APP role differences or institutional learning culture. It does not explicitly require the respondent to cite concrete data, numerical results, or specific observations from the subgraph. Although the subgraph contains one concrete participant-count datum and a contrast statement, the question itself is framed as an explanatory judgment rather than an evidence-citation task.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks whether the observed preference for flexible, engaging learning formats would be explained by one condition versus another: APP role differences or institutional learning culture. This requires considering how the conclusion changes if a key explanatory condition is altered, i.e., if the driver is role-based rather than culture-based.
+              [✓] cf_04: Answering the question requires synthesizing multiple parts of the subgraph: the contrast between NP survey findings and APP pilot findings, the claim about institutional cultural influences, and the idea that APP education should be tailored to specific provider groups. This is multi-step reasoning across several nodes and relations, not a single fact lookup.
+              [✓] cf_05: The question directly poses competing explanations for the same observation: APP role differences versus institutional learning culture. This explicitly invites evaluation of alternative hypotheses and possible confounding explanations for why flexible and engaging modalities appear more favored.
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求在角色差异与机构学习文化之间做因果归因并比较替代解释，单纯堆砌两类文献检索结果无法判定驱动因素。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['areas', 'learners', 'learning', 'meaningful']
+      [✗] confounder: qspec_confounder_control anchors=[]
+
+    === 问题 q_9f1c26f5 ===
+    text: 为什么“针对目标 provider group 的具体处方行为来定制抗菌药物管理教育”会进一步收敛到“advanced practice providers 需要灵活且有参与感的学习形式”这个判断；如
+    overall: 0.7927 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9000
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✗] struct_07: 前提泄漏: ['已经']
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6029
+            引用对齐评估: 3/5 通过 (cite_edges=17, papers=13)
+              [✗] cite_01: 2/17 引用-节点对语义相关
+              [✓] cite_02: 17/17 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 17/17 citation edge type 与 node dimension 一致
+              [✗] cite_05: 2/17 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.4800
+            证据对齐评估 (LLM): 4/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✗] evid_05: 前提泄漏: ['已经'], 缺少可检验形式
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for an explanation of why one claim narrows into another and whether traditional lectures might still fail to improve engagement. This primarily requests causal/conceptual reasoning and qualitative judgment. It does not explicitly require the respondent to cite concrete data, numerical results, or specific observations from the subgraph, even though such evidence exists.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks how the conclusion changes under an altered condition: even if educational content is highly tailored, what happens if the delivery format remains a traditional lecture. This directly requires evaluating the conclusion under a modified premise/condition and thus is counterfactual in framing.
+              [✓] cf_04: Answering the question requires linking multiple nodes and relations: from tailoring stewardship education to provider-specific prescribing behavior (assumption_1/claim_1), then understanding why this is refined into a further conclusion about APPs needing flexible and engaging modalities (claim_2), and finally evaluating that against the contrast involving lectures. This is clearly multi-step reasoning across several nodes and edges rather than simple retrieval.
+              [✓] cf_05: The question explicitly invites consideration of an alternative explanation for low participation: that delivery format (traditional lecture) may independently limit engagement even when content is well tailored. It also probes whether content customization alone is sufficient, thereby contrasting competing hypotheses about what drives participation.
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求比较“内容定制”与“授课形式”对参与度的因果作用并评估替代解释，不能仅靠堆砌检索结果得出结论。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['areas', 'learners', 'learning', 'meaningful']
+
+    === 问题 q_c590e403 ===
+    text: 我想知道，在只有 20 名 advanced practice providers 和 6 名 antimicrobial stewardship stakeholders 参加焦点小组的前提下，研究
+    overall: 0.9137 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.6029
+            引用对齐评估: 3/5 通过 (cite_edges=17, papers=13)
+              [✗] cite_01: 2/17 引用-节点对语义相关
+              [✓] cite_02: 17/17 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 17/17 citation edge type 与 node dimension 一致
+              [✗] cite_05: 2/17 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.8000
+            证据对齐评估 (LLM): 6/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question explicitly anchors the issue in concrete sample-size evidence from the subgraph and asks how researchers should define the extrapolation boundary given those specific participation numbers. Because the question foregrounds the limited focus-group composition (20 APPs and 6 stakeholders), a proper answer would need to reference those numerical details as evidence rather than relying only on qualitative conclusions.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks how researchers should define the extrapolation boundary of the 'maximal participation' conclusion given the limited focus-group sample ('only 20 APPs and 6 stakeholders'), so that reviewers do not overread it as a general educational law. This requires considering how the conclusion changes when a key evidentiary condition is limited or altered.
+              [✓] cf_04: Answering the question is not a single-node lookup. It requires connecting the sample-size evidence to the participation claim, then reasoning about whether that claim should be bounded by institutional culture and tailoring assumptions rather than generalized broadly. It also invites comparison against the contrast node showing different modality preferences in other studies, which further demands multi-step reasoning across several nodes and edges.
+              [✓] cf_05: The question explicitly raises a competing explanation: that the observed 'maximal participation' finding may reflect a specific institution's preference rather than a broader educational principle. This directly prompts consideration of alternative explanations and how to rule out confounding by institutional culture or local tailoring.
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求界定定性样本下“最大化参与”结论的外推边界并预先回应替代解释（机构偏好 vs 普遍规律），需要证据充分性与可推广性判断，不能靠堆砌检索结果直接得分。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['areas', 'learners', 'learning', 'meaningful']
+      [✗] confounder: qspec_confounder_control anchors=[]
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_53012a4f] 保留当前题 (anti_action=keep_original, score=0.8478, FAIL)
+
+    [q_9f1c26f5] 保留当前题 (anti_action=keep_original, score=0.7927, FAIL)
+
+    [q_c590e403] 保留当前题 (anti_action=keep_original, score=0.9137, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: citation_anchored
+         evaluated: 3
+         => 失败模式已保存 (最脆弱: question_specific:experiment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: citation_anchored
+         avg_score: 0.8514
+         count: 3
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 3
+         => 3 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — 策略: dimension_cover
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=dimension_cover)
+
+  [TOOL] SubgraphSampler.sample_dimension_cover
+         required: ['experiment', 'claim', 'evidence', 'assumption']
+         max_nodes: 6
+         citation_aware: True
+         => nodes=6, edges=4
+
+  子图节点:
+    assumption_3         [assumption  ] conf=0.00 | The study explores attitudes, prescribing practices, and kno...
+    claim_1              [claim       ] conf=0.00 | Antimicrobial stewardship curricular content should acknowle...
+    experiment_1         [experiment  ] conf=0.00 | The researchers conducted four focus groups with APPs and on...
+    boundary_5           [boundary    ] conf=0.00 | Low exposure to the Antimicrobial Stewardship Program on cli...
+    evidence_2           [evidence    ] conf=0.00 | Focus groups for the needs assessment lasted an average of 4...
+    assumption_2         [assumption  ] conf=0.00 cites=['12'] | Involving APP leadership in educational development allows f...
+  子图边:
+    experiment_1         --[produces    ]--> evidence_2           conf=0.94
+    experiment_1         --[requires    ]--> assumption_3         conf=0.83
+    assumption_2         --[entails     ]--> claim_1              conf=0.76
+    boundary_5           --[constrains  ]--> assumption_2         conf=0.78
+  子图引用对齐边: 12
+    claim_1              --[CITED_CONTRASTING   ]--> ref_10     conf=0.64 | Nurse practitioners' attitudes, percepti
+    claim_1              --[CITED_CONTRASTING   ]--> ref_11     conf=0.65 | Knowledge, attitudes, and perceptions of
+    assumption_2         --[CITED_SUPPORTING    ]--> ref_12     conf=0.96 | One size does not fit all: advanced prac
+    claim_1              --[CITED_SUPPORTING    ]--> ref_12     conf=0.86 | One size does not fit all: advanced prac
+    experiment_1         --[CITED_SUPPORTING    ]--> ref_14     conf=0.83 | Focus groups as a tool for critical soci
+    experiment_1         --[CITED_SUPPORTING    ]--> ref_15     conf=0.82 | Numbers and narratives: how qualitative 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_19     conf=0.78 | Evaluating current practice and knowledg
+    claim_1              --[CITED_SUPPORTING    ]--> ref_20     conf=0.78 | Developing a curriculum on Antimicrobial
+    claim_1              --[CITED_SUPPORTING    ]--> ref_21     conf=0.80 | Leading practices in Antimicrobial Stewa
+    claim_1              --[CITED_SUPPORTING    ]--> ref_22     conf=0.84 | Applications of social theories of learn
+    claim_1              --[CITED_SUPPORTING    ]--> ref_23     conf=0.84 | Finding "what's wrong with us": antibiot
+    claim_1              --[CITED_SUPPORTING    ]--> ref_24     conf=0.84 | Cultural variation in antibiotic prescri
+  子图关联文献: 11
+  子图维度: {'boundary', 'evidence', 'assumption', 'experiment', 'claim'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 5 个问题
+    [q_57d7cb2f] dims=['experiment', 'assumption', 'claim']
+      template: llm_generated
+      research_phase: 课题设计期
+      text: 我想知道，如果把“高级实践提供者的知识缺口和处方影响因素”作为课程定制的前提，那么仅凭4个高级实践提供者焦点小组和1个抗菌药物管理团队焦点小组，能不能覆盖同一机构内不同科室与不同培训背景的关键差异？ / I want to know whe
+    [q_b4925cd7] dims=['boundary', 'assumption', 'claim']
+      template: llm_generated
+      research_phase: 课题设计期
+      text: 为什么“让高级实践提供者领导层参与教学开发”会被视为可行前提；如果临床单元对抗菌药物管理项目的接触本来就很低，这种共建方式会不会先受到认知不足的限制？ / Why is involving APP leadership in educati
+    [q_9feba00c] dims=['experiment', 'evidence', 'assumption']
+      template: llm_generated
+      research_phase: 论文写作期
+      text: 我想知道，焦点小组平均47分钟、范围34到56分钟的访谈深度，对于识别抗菌药物管理相关的知识缺口来说到底够不够，还是更容易停留在态度层面的表述？ / I want to know whether focus groups that aver
+    [q_6bd3f92e] dims=['claim', 'contrast', 'assumption']
+      template: llm_generated
+      research_phase: 论文写作期
+      text: 如果课程设计强调机构文化影响，那么这种主张和关于护士从业者抗菌药物管理态度与知识的既有研究相比，新增的信息到底来自本地文化差异，还是只是在重复已知的知识缺口？ / If curriculum design emphasizes instit
+    [q_4ec594f6] dims=['boundary', 'assumption', 'claim']
+      template: llm_generated
+      research_phase: 课题设计期
+      text: 我想知道，如果先改善临床单元对抗菌药物管理项目角色的沟通，再让高级实践提供者领导层参与课程开发，课程定制的有效性会不会比直接启动共建更高？ / I want to know whether improving communication a
+
+  [PromptBuilder] System prompt 长度: 6661 字符
+  [PromptBuilder] Generation prompt 长度: 3098 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_57d7cb2f
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_b4925cd7
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_9feba00c
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_6bd3f92e
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_4ec594f6
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_57d7cb2f: OK — 该问题要求评估样本与设计是否足以代表同一机构内不同科室和培训背景的关键差异，涉及代表性、证据充分性与替代解释排除，不能靠简单检索堆砌结论。
+    [AntiRetrieval] q_b4925cd7: OK — 该问题要求判断“可行前提”是否成立并评估低基线认知是否构成先行限制，涉及机制分析、替代解释与反事实比较，不能靠简单堆砌文献检索结果直接得出高质量答案。
+    [AntiRetrieval] q_9feba00c: OK — 该问题要求判断访谈时长是否足以识别“知识缺口”而非仅反映态度，需要对测量深度、证据充分性和替代解释进行方法学评估，不能靠简单堆砌文献结论作答。
+    [AntiRetrieval] q_6bd3f92e: OK — 该问题要求区分“本地文化差异”与“已知知识缺口重复”这两种竞争解释，需进行比较性因果判断与替代解释排除，不能靠简单堆砌文献结论获得高分。
+    [AntiRetrieval] q_4ec594f6: OK — 该问题要求比较两种实施顺序对教育效果的因果影响，涉及反事实对照、干预设计与替代解释排除，不能靠堆砌文献检索结果直接得出高质量答案。
+  Anti-retrieval 结果: kept=5, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_57d7cb2f ===
+    text: 我想知道，如果把“高级实践提供者的知识缺口和处方影响因素”作为课程定制的前提，那么仅凭4个高级实践提供者焦点小组和1个抗菌药物管理团队焦点小组，能不能覆盖同一机构内不同科室与不同培训背景的关键差异？ 
+    overall: 0.8750 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5542
+            引用对齐评估: 3/5 通过 (cite_edges=12, papers=11)
+              [✗] cite_01: 1/12 引用-节点对语义相关
+              [✓] cite_02: 12/12 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 10/12 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/12 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.8000
+            证据对齐评估 (LLM): 6/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question explicitly asks whether the needs assessment is sufficient 'when the needs assessment relied on four APP focus groups and one ASP stakeholder focus group.' This requires the respondent to engage with concrete study design evidence from the subgraph, including the number and type of focus groups used. Because the adequacy of coverage across specialties and training backgrounds is being evaluated based on the specific sampled groups, the question calls for citation of experimental/observational details rather than only a general conclusion.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question explicitly probes a limitation and scope-of-generalization issue: whether a needs assessment based on only four APP focus groups and one ASP stakeholder focus group is sufficient to capture key differences across specialties and training backgrounds within a single institution. This directly asks about adequacy, constraints, and potential failure to represent heterogeneity, rather than asking only about the study's positive conclusion.
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question is explicitly counterfactual because it asks whether the curriculum-customization premise still holds given a potentially limited needs assessment design. It challenges whether conclusions based on APP knowledge gaps and prescribing influences would change if the evidence base consisted only of four APP focus groups and one ASP stakeholder focus group, i.e., if the sampling/premise were insufficient to capture institutional variation.
+              [✓] cf_04: Answering the question requires linking multiple parts of the subgraph: the experiment design (four APP groups plus one ASP group), the assumption that educational development can be customized to unique institutional and background needs, the claim that curricular content should target specific gaps and institutional influences, and the boundary that low ASP exposure/communication may limit awareness. This is more than fact retrieval; it requires evaluating whether the evidence is adequate to support the customization claim across specialties and training backgrounds.
+              [✓] cf_05: The question invites alternative explanations and possible confounders by asking whether the observed needs assessment could miss key differences across departments and training backgrounds. It implicitly raises rival explanations such as sampling limitations, underrepresentation of specialties, and institutional communication/exposure issues rather than true homogeneity of APP needs.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求评估样本与设计是否足以代表同一机构内不同科室和培训背景的关键差异，涉及代表性、证据充分性与替代解释排除，不能靠简单检索堆砌结论。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['areas', 'learners', 'researchers', 'leadership']
+
+    === 问题 q_b4925cd7 ===
+    text: 为什么“让高级实践提供者领导层参与教学开发”会被视为可行前提；如果临床单元对抗菌药物管理项目的接触本来就很低，这种共建方式会不会先受到认知不足的限制？ / Why is involving APP l
+    overall: 0.8222 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5542
+            引用对齐评估: 3/5 通过 (cite_edges=12, papers=11)
+              [✗] cite_01: 1/12 引用-节点对语义相关
+              [✓] cite_02: 12/12 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 10/12 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/12 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.5800
+            证据对齐评估 (LLM): 5/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for justification of an assumption and whether a co-design approach could be limited by low baseline awareness. This is primarily about interpreting premises, constraints, and conceptual feasibility. It does not explicitly require the respondent to cite concrete experimental evidence, numerical results, or specific observations from the subgraph, even though such evidence exists in the context.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question explicitly probes whether a stated premise is actually workable and asks whether low baseline exposure/awareness could limit the co-design approach. This directly targets constraints, applicability conditions, and a potential failure case of the conclusion rather than only asking for the positive rationale.
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks how the premise of involving APP leadership in educational development holds up under a changed condition: low ASP exposure and awareness on clinical units. This is a counterfactual/conditional framing because it asks whether the co-design premise would be limited if a constraining boundary condition is present.
+              [✓] cf_04: Answering this question requires linking multiple nodes and relations: the premise that APP leadership involvement enables customization, the claim about tailored curricular content, and the boundary that low ASP exposure and poor communication constrain that premise. This goes beyond a single-fact lookup and requires reasoning across at least assumption_2, boundary_5, and the constrains/entails relations.
+              [✓] cf_05: The question invites consideration of an alternative explanation or limiting factor for the success of co-design: not that APP leadership involvement is inherently workable, but that low baseline awareness due to low ASP exposure and poor communication may undermine it. This explicitly raises a competing explanation for why the educational-development approach may not function as assumed.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断“可行前提”是否成立并评估低基线认知是否构成先行限制，涉及机制分析、替代解释与反事实比较，不能靠简单堆砌文献检索结果直接得出高质量答案。
+    --- 问题专属 Rubric (evaluated) ---
+      [✓] experiment: qspec_experiment_observables anchors=['leadership', 'areas', 'learners', 'researchers']
+
+    === 问题 q_9feba00c ===
+    text: 我想知道，焦点小组平均47分钟、范围34到56分钟的访谈深度，对于识别抗菌药物管理相关的知识缺口来说到底够不够，还是更容易停留在态度层面的表述？ / I want to know whether fo
+    overall: 0.8750 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5542
+            引用对齐评估: 3/5 通过 (cite_edges=12, papers=11)
+              [✗] cite_01: 1/12 引用-节点对语义相关
+              [✓] cite_02: 12/12 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 10/12 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/12 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.8000
+            证据对齐评估 (LLM): 6/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question explicitly centers on whether the focus groups were sufficiently deep, and it directly references the numerical duration evidence from the source subgraph (average 47 minutes, range 34 to 56 minutes). Answering it requires engaging with concrete study design evidence and reported timing data rather than only restating a conclusion or giving a purely qualitative judgment.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question explicitly asks whether the focus-group interview duration was sufficient to support a specific inference, or whether the method is limited to capturing only attitudes and perceptions. This is a limitation/scope question about whether the study design provides enough depth to identify knowledge gaps, i.e., a boundary on what conclusions can be drawn from the evidence.
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks whether the evidentiary condition of focus-group duration (average 47 minutes, range 34–56) is sufficient for the study's inferred conclusion about identifying knowledge gaps, or whether under that condition the findings would instead mainly reflect attitudes and perceptions. This directly evaluates how the conclusion changes if a key evidence item/condition is considered insufficient or altered in its adequacy.
+              [✓] cf_04: Answering the question requires linking the experimental setup (focus groups), the evidence about interview duration, and the study aim of eliciting attitudes versus knowledge deficits. This is not a single-node lookup; it requires reasoning across the experiment producing the duration evidence and the assumption about what the qualitative assessment seeks to uncover, then judging whether the method depth supports one type of inference over another.
+              [✓] cf_05: The question explicitly contrasts two competing interpretations of what the focus groups can reveal: genuine identification of antimicrobial stewardship knowledge gaps versus merely capturing attitudes and perceptions. This invites consideration of an alternative explanation for the observed findings and whether the interview depth is enough to rule out the non-target interpretation.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断访谈时长是否足以识别“知识缺口”而非仅反映态度，需要对测量深度、证据充分性和替代解释进行方法学评估，不能靠简单堆砌文献结论作答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['areas', 'learners', 'researchers', 'leadership']
+      [✗] confounder: qspec_confounder_control anchors=[]
+
+    === 问题 q_6bd3f92e ===
+    text: 如果课程设计强调机构文化影响，那么这种主张和关于护士从业者抗菌药物管理态度与知识的既有研究相比，新增的信息到底来自本地文化差异，还是只是在重复已知的知识缺口？ / If curriculum desi
+    overall: 0.7734 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9000
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✗] struct_07: 前提泄漏: ['已知']
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5542
+            引用对齐评估: 3/5 通过 (cite_edges=12, papers=11)
+              [✗] cite_01: 1/12 引用-节点对语义相关
+              [✓] cite_02: 12/12 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 10/12 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/12 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.4600
+            证据对齐评估 (LLM): 4/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK（含可检验形式）
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for an evaluative comparison about whether the study's added value comes from local cultural variation or merely repeats known knowledge gaps. It does not explicitly require the respondent to cite concrete experimental evidence, numerical results, or specific observations from the subgraph. A respondent could answer at the level of interpretation or critique without referencing the available focus-group evidence or any data point.
+              [✗] evid_08: 比较标记 ['与知识的既有研究相比', 'compared with']，条件具化=0，比较维度=False
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question explicitly challenges whether the claimed contribution of emphasizing institutional culture is genuinely novel or whether it is limited to repeating known knowledge gaps from prior studies. This is a boundary/limitation question because it asks about the scope of added value, the condition under which the conclusion holds, and whether local cultural variation meaningfully changes applicability beyond existing literature.
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks whether the claimed contribution of emphasizing institutional culture would still hold if that emphasis does not reflect genuine local cultural variation and instead merely repeats already known knowledge gaps. This is a counterfactual test of the conclusion under an altered premise about the source of added value.
+              [✓] cf_04: Answering the question requires more than retrieving a single fact. It involves linking the claim about institutional culture to the assumption that customization addresses unique institutional needs, while also considering the study's qualitative needs assessment of attitudes and knowledge deficits and the boundary condition about low ASP exposure and poor communication. The evaluator must reason across multiple nodes to judge whether the novelty is cultural variation or just known knowledge gaps.
+              [✓] cf_05: The question explicitly pits two explanations against each other: that the contribution comes from local cultural variation versus that it merely restates previously known knowledge gaps. This directly invokes competing hypotheses and asks whether the non-target explanation can account for the claim.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求区分“本地文化差异”与“已知知识缺口重复”这两种竞争解释，需进行比较性因果判断与替代解释排除，不能靠简单堆砌文献结论获得高分。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 问题需要机制专属 rubric，但子图节点中没有可定位的机制术语或 mechanism 节点']
+      [✗] experiment: qspec_experiment_observables anchors=['areas', 'learners', 'researchers', 'leadership']
+      [✗] confounder: qspec_confounder_control anchors=[]
+
+    === 问题 q_4ec594f6 ===
+    text: 我想知道，如果先改善临床单元对抗菌药物管理项目角色的沟通，再让高级实践提供者领导层参与课程开发，课程定制的有效性会不会比直接启动共建更高？ / I want to know whether impro
+    overall: 0.8222 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5542
+            引用对齐评估: 3/5 通过 (cite_edges=12, papers=11)
+              [✗] cite_01: 1/12 引用-节点对语义相关
+              [✓] cite_02: 12/12 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 10/12 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/12 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.5800
+            证据对齐评估 (LLM): 5/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for a comparative effectiveness judgment about sequencing communication improvement and APP leadership involvement versus immediate co-design. It does not explicitly require citing concrete experimental evidence, numerical results, or observations from the subgraph. Although the subgraph contains one numeric observation about focus group duration, the question itself is framed as a hypothetical intervention comparison and can be answered qualitatively.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✗] bound_01: 0/1 boundary 含局限性描述
+              [✓] bound_02: 1/1 boundary 有合法连边
+              [✓] bound_03: The question is framed around a conditional comparison: whether tailored education would be more effective if communication about the ASP role is improved before involving APP leadership, rather than beginning co-design immediately. This directly asks about applicability conditions and constraints affecting the expected benefit of co-design/customization. It is not merely asking for the positive conclusion that co-design works; it asks whether a boundary condition identified in the subgraph (poor communication/low exposure) should be addressed first for the conclusion to hold more effectively.
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 3 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question is explicitly counterfactual because it asks whether changing a prior condition—first improving communication about the ASP role on clinical units before involving APP leadership—would change the effectiveness of tailored education compared with starting co-design immediately. This alters a key condition represented in the subgraph: poor communication and low exposure constrain the customization process.
+              [✓] cf_04: Answering the question requires linking multiple parts of the subgraph: boundary_5 says poor communication and low exposure reduce awareness; that boundary constrains assumption_2 about APP leadership enabling customized educational development; assumption_2 in turn entails claim_1 about tailoring curricular content to institutional culture and knowledge gaps. Comparing a communication-first strategy versus immediate co-design therefore requires multi-step reasoning across several nodes and edges, not simple fact lookup.
+              [✓] cf_05: The question invites consideration of alternative explanations for educational effectiveness by contrasting two possible mechanisms: immediate co-design led by APP leadership versus improved ASP-role communication first, then curriculum involvement. This comparison implicitly raises a competing hypothesis that limited effectiveness may stem not from lack of co-design itself but from low awareness caused by poor communication and low exposure.
+    --- 动态层 (2 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求比较两种实施顺序对教育效果的因果影响，涉及反事实对照、干预设计与替代解释排除，不能靠堆砌文献检索结果直接得出高质量答案。
+    --- 问题专属 Rubric (evaluated) ---
+      [✓] experiment: qspec_experiment_observables anchors=['leadership', 'areas', 'learners', 'researchers']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_57d7cb2f] 保留当前题 (anti_action=keep_original, score=0.8750, FAIL)
+
+    [q_b4925cd7] 保留当前题 (anti_action=keep_original, score=0.8222, FAIL)
+
+    [q_9feba00c] 保留当前题 (anti_action=keep_original, score=0.8750, FAIL)
+
+    [q_6bd3f92e] 保留当前题 (anti_action=keep_original, score=0.7734, FAIL)
+
+    [q_4ec594f6] 保留当前题 (anti_action=keep_original, score=0.8222, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: dimension_cover
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: boundary_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: dimension_cover
+         avg_score: 0.8336
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — 策略: bfs
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=bfs)
+
+  [TOOL] SubgraphSampler.sample_bfs
+         seed: claim_1
+         depth: 4
+         max_nodes: 6
+         citation_aware: False
+         => nodes=6, edges=5
+
+  子图节点:
+    claim_1              [claim       ] conf=0.00 | Antimicrobial stewardship curricular content should acknowle...
+    claim_2              [claim       ] conf=0.00 | Flexible and engaging learning modalities encourage maximal ...
+    contrast_2           [contrast    ] conf=0.00 cites=['25', '27'] | Senior physician preferences and social norms shape junior d...
+    evidence_1           [evidence    ] conf=0.00 | 20 APPs and 6 ASP stakeholders (1 medical director, 3 pharma...
+    assumption_1         [assumption  ] conf=0.00 | Antimicrobial stewardship education must be tailored to the ...
+    assumption_2         [assumption  ] conf=0.00 cites=['12'] | Involving APP leadership in educational development allows f...
+  子图边:
+    assumption_1         --[entails     ]--> claim_1              conf=0.90
+    assumption_2         --[entails     ]--> claim_1              conf=0.76
+    claim_1              --[refines     ]--> claim_2              conf=0.86
+    evidence_1           --[supports    ]--> claim_1              conf=0.56
+    claim_1              --[contradicts ]--> contrast_2           conf=0.58
+  子图引用对齐边: 17
+    claim_1              --[CITED_CONTRASTING   ]--> ref_10     conf=0.64 | Nurse practitioners' attitudes, percepti
+    claim_1              --[CITED_CONTRASTING   ]--> ref_11     conf=0.65 | Knowledge, attitudes, and perceptions of
+    assumption_2         --[CITED_SUPPORTING    ]--> ref_12     conf=0.96 | One size does not fit all: advanced prac
+    claim_1              --[CITED_SUPPORTING    ]--> ref_12     conf=0.86 | One size does not fit all: advanced prac
+    claim_2              --[CITED_SUPPORTING    ]--> ref_14     conf=0.80 | Focus groups as a tool for critical soci
+    claim_2              --[CITED_SUPPORTING    ]--> ref_15     conf=0.78 | Numbers and narratives: how qualitative 
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_18     conf=0.72 | Knowledge, Attitudes, and practices rega
+    claim_1              --[CITED_SUPPORTING    ]--> ref_19     conf=0.78 | Evaluating current practice and knowledg
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_19     conf=0.74 | Evaluating current practice and knowledg
+    claim_1              --[CITED_SUPPORTING    ]--> ref_20     conf=0.78 | Developing a curriculum on Antimicrobial
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_20     conf=0.74 | Developing a curriculum on Antimicrobial
+    claim_1              --[CITED_SUPPORTING    ]--> ref_21     conf=0.80 | Leading practices in Antimicrobial Stewa
+    claim_1              --[CITED_SUPPORTING    ]--> ref_22     conf=0.84 | Applications of social theories of learn
+    claim_1              --[CITED_SUPPORTING    ]--> ref_23     conf=0.84 | Finding "what's wrong with us": antibiot
+    claim_1              --[CITED_SUPPORTING    ]--> ref_24     conf=0.84 | Cultural variation in antibiotic prescri
+    contrast_2           --[CITED_SUPPORTING    ]--> ref_25     conf=0.93 | The social determinants of antibiotic pr
+    contrast_2           --[CITED_SUPPORTING    ]--> ref_27     conf=0.96 | Balancing the risks to individual and so
+  子图关联文献: 14
+  子图维度: {'evidence', 'claim', 'assumption', 'contrast'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 5
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 5 个问题
+    [q_9759d803] dims=['assumption', 'claim']
+      template: llm_generated
+      research_phase: 课题设计期
+      text: 我想知道，如果抗菌药物管理教育真的要按不同提供者的具体处方行为来定制，那么高级实践提供者内部不同培训背景之间的差异会不会已经大到需要分层设计课程，而不是把他们当成一个整体？ / I wonder whether, if antimicrob
+    [q_0aa2ccb7] dims=['assumption', 'claim']
+      template: llm_generated
+      research_phase: 课题设计期
+      text: 为什么把高级实践提供者领导纳入课程开发，就能代表机构层面的文化差异被充分识别了？ / Why should involving APP leadership in curriculum development be enough to ca
+    [q_c5e41e54] dims=['evidence', 'claim']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，在有20名高级实践提供者和6名抗菌药物管理相关利益方参加焦点小组的这个定性取样框架里，是否能用编码频次或主题饱和度来检验“知识缺口”和“兴趣点”到底来自学习者本身，还是主要来自管理方的表述？ / I wonder whether,
+    [q_6c8924f2] dims=['claim', 'contrast']
+      template: llm_generated
+      research_phase: 课题设计期
+      text: 如果资深医师的偏好和科室规范会通过社交压力影响抗生素处方，那么面向高级实践提供者的课程定制会不会在真实临床环境中被这种层级文化抵消？ / If senior physician preferences and local social no
+    [q_4a93d21e] dims=['claim', 'evidence']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，若要验证“灵活且有吸引力的学习方式”是否真的提高高级实践提供者的参与度，最合适的对照是固定时段的传统授课，还是内容相同但互动性更低的在线模块？ / I wonder what the most appropriate contro
+
+  [PromptBuilder] System prompt 长度: 6790 字符
+  [PromptBuilder] Generation prompt 长度: 3142 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_9759d803
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_0aa2ccb7
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_c5e41e54
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_6c8924f2
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_4a93d21e
+         => PASS: OK
+
+  过滤结果: 5/5 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_9759d803: OK — 该问题要求判断APP内部培训背景差异是否足以支持分层课程设计，必须比较亚组处方行为差异的大小、排除情境与岗位混杂并评估证据是否足以支持教育干预分层，单纯堆砌检索结果无法直接得出结论。
+    [AntiRetrieval] q_0aa2ccb7: OK — 该问题要求论证“纳入APP领导”是否足以识别机构层面文化影响，必须评估代表性、替代解释与证据充分性，不能靠堆砌检索结果直接得出结论。
+    [AntiRetrieval] q_c5e41e54: OK — 该问题要求判断定性研究中来源归因与证据充分性，需比较学习者与管理方表述的混杂、检验编码频次/饱和度能否支持这种因果或归因主张，不能靠简单检索结果堆砌作答。
+    [AntiRetrieval] q_6c8924f2: OK — 该问题要求判断层级文化是否会抵消干预效果，涉及机制识别、真实场景中的因果干扰、替代解释与证据充分性评估，不能靠堆砌文献结论直接高质量回答。
+    [AntiRetrieval] q_4a93d21e: OK — 该问题要求通过对照设计来识别“灵活性/吸引力”对参与度的因果作用，并比较不同控制组能否排除内容、时间安排与互动性等混杂因素，不能靠简单堆砌检索结果得出高分答案。
+  Anti-retrieval 结果: kept=5, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_9759d803 ===
+    text: 我想知道，如果抗菌药物管理教育真的要按不同提供者的具体处方行为来定制，那么高级实践提供者内部不同培训背景之间的差异会不会已经大到需要分层设计课程，而不是把他们当成一个整体？ / I wonder wh
+    overall: 0.7644 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9000
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✗] struct_07: 前提泄漏: ['已经']
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5794
+            引用对齐评估: 3/5 通过 (cite_edges=17, papers=14)
+              [✗] cite_01: 2/17 引用-节点对语义相关
+              [✓] cite_02: 17/17 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 15/17 citation edge type 与 node dimension 一致
+              [✗] cite_05: 2/17 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.5800
+            证据对齐评估 (LLM): 5/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK（含可检验形式）
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks whether variation within advanced practice providers is large enough to justify stratified curricula, but it does not explicitly require the respondent to cite concrete experimental evidence, numerical results, or specific observations from the source subgraph. It is framed as a conceptual/interpretive judgment about educational design rather than a request for data-backed evidence. Although the subgraph contains one concrete evidence node, the question itself does not demand that such evidence be cited.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [FAIL ✗] counterfactual_robustness: 0.6617
+            反事实评估 (LLM): 3/5 通过
+              [✓] cf_01: 移除 seed 后 5 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question is explicitly counterfactual because it asks whether, under the premise that stewardship education must be tailored to prescribing behavior, the internal variation among APPs is large enough to change the educational conclusion from treating APPs as one group to stratifying curricula. This requires considering how the conclusion would shift if a key condition about within-group variation were different.
+              [✓] cf_04: Answering the question requires multi-step reasoning across several nodes: starting from assumption_1 about tailoring education to provider actions, linking through claim_1 about targeting specific knowledge gaps and institutional influences, and then incorporating assumption_2 about varied APP backgrounds. The question is not answerable by a single extracted fact; it asks whether those combined premises imply a more granular curricular design within the APP category.
+              [✗] cf_05: The question focuses on whether internal heterogeneity among APPs warrants stratified curricula, but it does not explicitly invite consideration of competing explanations or confounders for prescribing variation. Although the subgraph contains a possible alternative mechanism—social norms and senior physician preferences shaping prescribing—the question itself does not ask to compare that explanation against the training-background explanation or to rule alternatives out.
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断APP内部培训背景差异是否足以支持分层课程设计，必须比较亚组处方行为差异的大小、排除情境与岗位混杂并评估证据是否足以支持教育干预分层，单纯堆砌检索结果无法直接得出结论。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 问题需要机制专属 rubric，但子图节点中没有可定位的机制术语或 mechanism 节点']
+      [✗] experiment: qspec_experiment_observables anchors=['areas', 'learners', 'learning', 'threat']
+      [✗] confounder: qspec_confounder_control anchors=[]
+
+    === 问题 q_0aa2ccb7 ===
+    text: 为什么把高级实践提供者领导纳入课程开发，就能代表机构层面的文化差异被充分识别了？ / Why should involving APP leadership in curriculum develop
+    overall: 0.8478 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5794
+            引用对齐评估: 3/5 通过 (cite_edges=17, papers=14)
+              [✗] cite_01: 2/17 引用-节点对语义相关
+              [✓] cite_02: 17/17 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 15/17 citation edge type 与 node dimension 一致
+              [✗] cite_05: 2/17 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.5800
+            证据对齐评估 (LLM): 5/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question challenges whether involving APP leadership is sufficient to represent institution-level cultural differences, but it does not explicitly require the respondent to cite concrete data, numerical results, or specific observations from the subgraph. It can be answered by discussing the adequacy of assumption_2 and the conceptual gap between APP leadership involvement and institutional culture. Although the subgraph contains one concrete evidence node, the wording of the question does not demand use of that evidence.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 5 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question is explicitly counterfactual because it asks whether involving APP leadership is 'enough' to capture institution-level cultural influences, which directly challenges the sufficiency of a key premise/mechanism in the subgraph. Answering it requires considering what happens if that premise is not sufficient or is invalid.
+              [✓] cf_04: The question cannot be answered by a single statement alone. It requires linking the assumption about APP leadership's role in customization to the broader claim that curricula should acknowledge institutional cultural influences, and potentially weighing this against the contrasting node about senior physician preferences and social norms shaping prescribing. This is multi-step reasoning across multiple nodes and edges.
+              [✓] cf_05: The question invites scrutiny of whether APP leadership alone adequately captures institution-level culture, which naturally raises alternative explanations and competing influences. In the subgraph, the most salient alternative is that broader social norms and senior physician preferences may shape stewardship learning needs independently of APP leadership input.
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求论证“纳入APP领导”是否足以识别机构层面文化影响，必须评估代表性、替代解释与证据充分性，不能靠堆砌检索结果直接得出结论。
+    --- 问题专属 Rubric (evaluated) ---
+      [✓] experiment: qspec_experiment_observables anchors=['learning', 'leadership', 'areas', 'learners']
+
+    === 问题 q_c5e41e54 ===
+    text: 我想知道，在有20名高级实践提供者和6名抗菌药物管理相关利益方参加焦点小组的这个定性取样框架里，是否能用编码频次或主题饱和度来检验“知识缺口”和“兴趣点”到底来自学习者本身，还是主要来自管理方的表述？
+    overall: 0.9137 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5794
+            引用对齐评估: 3/5 通过 (cite_edges=17, papers=14)
+              [✗] cite_01: 2/17 引用-节点对语义相关
+              [✓] cite_02: 17/17 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 15/17 citation edge type 与 node dimension 一致
+              [✗] cite_05: 2/17 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.8000
+            证据对齐评估 (LLM): 6/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question explicitly anchors its inquiry in concrete sample sizes from the source and asks whether coding frequencies or thematic saturation could be used to test the origin of identified knowledge gaps and interests. This requires engagement with empirical evidence and numerical details from the subgraph rather than only restating qualitative conclusions.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 5 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks whether the conclusion about 'identified knowledge gaps and areas of interest' would hold if the apparent source of those themes were altered from learners to stewardship leadership. This is a counterfactual test of whether the supporting evidence changes interpretation under a different underlying premise about source attribution.
+              [✓] cf_04: Answering this requires reasoning across multiple elements: the composition of the sample (20 APPs vs 6 stakeholders), the evidentiary role of the focus groups in supporting the curricular claim, and the possibility that the themes reflect institutional or leadership influence rather than learner-originated needs. This goes beyond extracting a single fact and requires linking evidence_1 to claim_1 and evaluating source attribution within that support relation.
+              [✓] cf_05: The question directly raises an alternative explanation: that the identified knowledge gaps and interests may have been driven mainly by stewardship leadership rather than learners. It also asks whether coding frequencies or thematic saturation could be used to rule out that competing explanation. This squarely fits consideration of confounding and non-target explanations.
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断定性研究中来源归因与证据充分性，需比较学习者与管理方表述的混杂、检验编码频次/饱和度能否支持这种因果或归因主张，不能靠简单检索结果堆砌作答。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 问题需要机制专属 rubric，但子图节点中没有可定位的机制术语或 mechanism 节点']
+      [✓] experiment: qspec_experiment_observables anchors=['areas', 'learners', 'leadership', 'learning']
+      [✗] confounder: qspec_confounder_control anchors=[]
+
+    === 问题 q_6c8924f2 ===
+    text: 如果资深医师的偏好和科室规范会通过社交压力影响抗生素处方，那么面向高级实践提供者的课程定制会不会在真实临床环境中被这种层级文化抵消？ / If senior physician preferences
+    overall: 0.8478 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5794
+            引用对齐评估: 3/5 通过 (cite_edges=17, papers=14)
+              [✗] cite_01: 2/17 引用-节点对语义相关
+              [✓] cite_02: 17/17 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 15/17 citation edge type 与 node dimension 一致
+              [✗] cite_05: 2/17 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.5800
+            证据对齐评估 (LLM): 5/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks whether a tailored APP curriculum could be neutralized by hierarchy-driven culture in real practice. This is a conceptual/causal question about interaction between hierarchy culture and curriculum effectiveness. It does not explicitly require the respondent to cite concrete experimental evidence, numerical results, observations, or specific data from the subgraph. Although the subgraph contains one concrete evidence node, the question itself does not ask for evidence-based support or data citation.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 5 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question is explicitly counterfactual because it asks whether the effect of a tailored APP curriculum would change under an altered condition: the presence of hierarchy-driven culture and social pressure in real clinical practice. It probes whether the intended educational impact could be neutralized if a competing mechanism dominates.
+              [✓] cf_04: Answering the question requires integrating multiple parts of the subgraph: the claim that tailored stewardship curricula should account for institutional culture, the contrast that hierarchy and social sanctions shape prescribing, and the implication that educational effects in practice may differ from design intent. This is more than retrieving one fact; it requires reasoning across the contradiction between claim_1 and contrast_2 and applying it to APP curriculum effectiveness.
+              [✓] cf_05: The question explicitly raises an alternative explanation for prescribing behavior and educational outcomes: hierarchy-driven culture and social pressure may explain real-world prescribing better than curricular tailoring alone. It therefore invites comparison between the target explanation (curriculum effectiveness) and a competing explanation (socially enforced norms from senior physicians).
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断层级文化是否会抵消干预效果，涉及机制识别、真实场景中的因果干扰、替代解释与证据充分性评估，不能靠堆砌文献结论直接高质量回答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['areas', 'learners', 'learning', 'threat']
+
+    === 问题 q_4a93d21e ===
+    text: 我想知道，若要验证“灵活且有吸引力的学习方式”是否真的提高高级实践提供者的参与度，最合适的对照是固定时段的传统授课，还是内容相同但互动性更低的在线模块？ / I wonder what the mos
+    overall: 0.8478 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5794
+            引用对齐评估: 3/5 通过 (cite_edges=17, papers=14)
+              [✗] cite_01: 2/17 引用-节点对语义相关
+              [✓] cite_02: 17/17 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 15/17 citation edge type 与 node dimension 一致
+              [✗] cite_05: 2/17 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.5800
+            证据对齐评估 (LLM): 5/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks about the most appropriate experimental control for testing a claim, but it does not require the respondent to cite concrete evidence, numerical results, or observations from the source subgraph. It is a study design/comparator question rather than a request for specific supporting data. The subgraph contains only one concrete evidence node, but the question does not explicitly ask for that evidence or any data-based justification from the source.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8950
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 5 个连通分量
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question is explicitly counterfactual because it asks what control condition is most appropriate for testing whether the claimed effect of 'flexible and engaging learning modalities' on APP participation would still hold when key conditions are altered. It compares two alternative controls that remove or change different components of the intervention: fixed scheduling versus reduced interactivity.
+              [✓] cf_04: Answering the question requires more than retrieving a single fact. It requires reasoning about the relationship between claim_2 and claim_1, and about which manipulated control better isolates the causal contribution of 'flexible' versus 'engaging' aspects while holding content constant. This involves multi-step comparison across the refined claim structure rather than simple extraction.
+              [✓] cf_05: The question explicitly considers competing explanations by asking which control would best test the target hypothesis. The two proposed controls correspond to different possible confounds: scheduling format versus interactivity/content delivery. Choosing between them requires thinking about how to rule out non-target explanations for APP participation increases.
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求通过对照设计来识别“灵活性/吸引力”对参与度的因果作用，并比较不同控制组能否排除内容、时间安排与互动性等混杂因素，不能靠简单堆砌检索结果得出高分答案。
+    --- 问题专属 Rubric (evaluated) ---
+      [✓] experiment: qspec_experiment_observables anchors=['learning', 'areas', 'learners', 'threat']
+      [✓] confounder: qspec_confounder_control anchors=[]
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_9759d803] 保留当前题 (anti_action=keep_original, score=0.7644, FAIL)
+
+    [q_0aa2ccb7] 保留当前题 (anti_action=keep_original, score=0.8478, FAIL)
+
+    [q_c5e41e54] 保留当前题 (anti_action=keep_original, score=0.9137, FAIL)
+
+    [q_6c8924f2] 保留当前题 (anti_action=keep_original, score=0.8478, FAIL)
+
+    [q_4a93d21e] 保留当前题 (anti_action=keep_original, score=0.8478, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: bfs
+         evaluated: 5
+         => 失败模式已保存 (最脆弱: evidence_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: bfs
+         avg_score: 0.8443
+         count: 5
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 5
+         => 5 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — 策略: entropy_driven
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=entropy_driven)
+
+  [TOOL] SubgraphSampler.sample_entropy_driven
+         max_nodes: 6
+         citation_aware: True
+         => nodes=6, edges=4
+
+  子图节点:
+    claim_1              [claim       ] conf=0.00 | Antimicrobial stewardship curricular content should acknowle...
+    claim_2              [claim       ] conf=0.00 | Flexible and engaging learning modalities encourage maximal ...
+    evidence_1           [evidence    ] conf=0.00 | 20 APPs and 6 ASP stakeholders (1 medical director, 3 pharma...
+    assumption_1         [assumption  ] conf=0.00 | Antimicrobial stewardship education must be tailored to the ...
+    assumption_2         [assumption  ] conf=0.00 cites=['12'] | Involving APP leadership in educational development allows f...
+    open_1               [open        ] conf=0.00 | The cultural influences of healthcare institutions on provid...
+  子图边:
+    assumption_1         --[entails     ]--> claim_1              conf=0.90
+    assumption_2         --[entails     ]--> claim_1              conf=0.76
+    claim_1              --[refines     ]--> claim_2              conf=0.86
+    evidence_1           --[supports    ]--> claim_1              conf=0.56
+  子图引用对齐边: 18
+    claim_1              --[CITED_CONTRASTING   ]--> ref_10     conf=0.64 | Nurse practitioners' attitudes, percepti
+    claim_1              --[CITED_CONTRASTING   ]--> ref_11     conf=0.65 | Knowledge, attitudes, and perceptions of
+    assumption_2         --[CITED_SUPPORTING    ]--> ref_12     conf=0.96 | One size does not fit all: advanced prac
+    claim_1              --[CITED_SUPPORTING    ]--> ref_12     conf=0.86 | One size does not fit all: advanced prac
+    claim_2              --[CITED_SUPPORTING    ]--> ref_14     conf=0.80 | Focus groups as a tool for critical soci
+    claim_2              --[CITED_SUPPORTING    ]--> ref_15     conf=0.78 | Numbers and narratives: how qualitative 
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_18     conf=0.72 | Knowledge, Attitudes, and practices rega
+    claim_1              --[CITED_SUPPORTING    ]--> ref_19     conf=0.78 | Evaluating current practice and knowledg
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_19     conf=0.74 | Evaluating current practice and knowledg
+    claim_1              --[CITED_SUPPORTING    ]--> ref_20     conf=0.78 | Developing a curriculum on Antimicrobial
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_20     conf=0.74 | Developing a curriculum on Antimicrobial
+    claim_1              --[CITED_SUPPORTING    ]--> ref_21     conf=0.80 | Leading practices in Antimicrobial Stewa
+    claim_1              --[CITED_SUPPORTING    ]--> ref_22     conf=0.84 | Applications of social theories of learn
+    open_1               --[CITED_SUPPORTING    ]--> ref_22     conf=0.68 | Applications of social theories of learn
+    claim_1              --[CITED_SUPPORTING    ]--> ref_23     conf=0.84 | Finding "what's wrong with us": antibiot
+    open_1               --[CITED_SUPPORTING    ]--> ref_23     conf=0.68 | Finding "what's wrong with us": antibiot
+    claim_1              --[CITED_SUPPORTING    ]--> ref_24     conf=0.84 | Cultural variation in antibiotic prescri
+    open_1               --[CITED_SUPPORTING    ]--> ref_24     conf=0.68 | Cultural variation in antibiotic prescri
+  子图关联文献: 12
+  子图维度: {'assumption', 'open', 'claim', 'evidence'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 3
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 3 个问题
+    [q_1e7535e9] dims=['assumption', 'claim']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，如果把抗菌药物管理教学从“按岗位定制”改成统一课程，先进实践提供者的处方行为改变会不会明显变弱？
+    [q_29f757bc] dims=['evidence', 'claim', 'open']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 为什么在抗菌药物管理焦点小组里纳入20名先进实践提供者和6名管理项目利益相关者，这样的样本构成足以支持“机构文化会影响学习需求”这个判断，还是更可能放大了特定角色的话语权？
+    [q_1e30e40c] dims=['claim', 'contrast', 'open']
+      template: llm_generated
+      research_phase: 论文写作期
+      text: 我想知道，与关于护士执业者抗菌药物管理态度和知识的两项既往研究相比，把机构文化和本地知识缺口一起纳入课程设计，到底能不能解释不同机构之间参与度差异的来源？
+
+  [PromptBuilder] System prompt 长度: 6930 字符
+  [PromptBuilder] Generation prompt 长度: 3009 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_1e7535e9
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_29f757bc
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_1e30e40c
+         => PASS: OK
+
+  过滤结果: 3/3 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_1e7535e9: OK — 该问题要求比较两种教学设计对处方行为改变的因果效应并隐含控制混杂与反事实对照，单靠堆砌文献检索结果无法直接得出高质量答案。
+    [AntiRetrieval] q_29f757bc: OK — 该问题要求评估样本构成是否足以支撑因果性/解释性判断并比较替代解释（角色话语权偏倚），不能仅靠堆砌文献检索结果获得高分。
+    [AntiRetrieval] q_1e30e40c: OK — 该问题要求判断将机构文化与本地知识缺口纳入课程设计是否能解释机构间参与度差异的来源，涉及因果归因、跨机构比较与替代解释排除，不能靠堆砌文献检索结果直接回答。
+  Anti-retrieval 结果: kept=3, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_1e7535e9 ===
+    text: 我想知道，如果把抗菌药物管理教学从“按岗位定制”改成统一课程，先进实践提供者的处方行为改变会不会明显变弱？
+    overall: 0.7707 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5750
+            引用对齐评估: 3/5 通过 (cite_edges=18, papers=12)
+              [✗] cite_01: 1/18 引用-节点对语义相关
+              [✓] cite_02: 18/18 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 18/18 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/18 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.5800
+            证据对齐评估 (LLM): 5/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks a hypothetical causal/comparative outcome question about whether changing antimicrobial stewardship teaching from role-tailored to a unified course would weaken prescribing behavior change among advanced practice providers. It does not explicitly require the respondent to cite concrete data, numerical results, observations, or experimental evidence from the subgraph. A respondent could answer using the qualitative claims and assumptions alone.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [FAIL ✗] counterfactual_robustness: 0.5867
+            反事实评估 (LLM): 2/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question is explicitly counterfactual: it asks what would happen to prescribing behavior change if antimicrobial stewardship teaching were changed from tailored-by-role to a uniform curriculum. This directly alters a key condition/premise in the subgraph, namely the assumption that education must be tailored to the target provider group to meaningfully affect prescribing.
+              [✓] cf_04: Answering the question requires chaining multiple ideas from the graph rather than retrieving one isolated fact. One must reason from the assumption that tailored education is needed for meaningful prescribing impact, through the claim that curricular content should target specific gaps and institutional context, and then evaluate how replacing tailored instruction with a uniform course could weaken behavior change among APPs. This uses more than one node and relation.
+              [✗] cf_05: Although the question asks about the effect of changing from tailored to uniform teaching, it does not explicitly invite consideration of alternative explanations, confounders, or competing hypotheses for any observed weakening in prescribing behavior change. It focuses on one causal contrast rather than asking how to distinguish that effect from other factors such as institutional culture, learning modality, or leadership involvement.
+    --- 动态层 (1 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求比较两种教学设计对处方行为改变的因果效应并隐含控制混杂与反事实对照，单靠堆砌文献检索结果无法直接得出高质量答案。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['areas', 'learners', 'learning', 'meaningful']
+
+    === 问题 q_29f757bc ===
+    text: 为什么在抗菌药物管理焦点小组里纳入20名先进实践提供者和6名管理项目利益相关者，这样的样本构成足以支持“机构文化会影响学习需求”这个判断，还是更可能放大了特定角色的话语权？
+    overall: 0.8950 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5750
+            引用对齐评估: 3/5 通过 (cite_edges=18, papers=12)
+              [✗] cite_01: 1/18 引用-节点对语义相关
+              [✓] cite_02: 18/18 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 18/18 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/18 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.8000
+            证据对齐评估 (LLM): 6/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: 该问题明确要求基于样本构成来判断结论是否成立，并直接点名“纳入20名先进实践提供者和6名管理项目利益相关者，这样的样本构成足以支持……还是更可能放大了特定角色的话语权”。这迫使回答者引用来源子图中的具体人数、角色分布等实证性信息，而不仅是泛泛讨论‘机构文化影响学习需求’这一结论本身，因此满足‘需要具体证据’的要求。
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks whether the stated sample composition is sufficient to support the conclusion about institutional culture, or whether that composition instead biases the conclusion by amplifying certain roles. This requires evaluating how the conclusion would change if a key evidentiary condition—the participant mix of 20 APPs and 6 stakeholders—were altered or considered invalid as support.
+              [✓] cf_04: Answering the question requires more than retrieving a single fact. It requires connecting the evidence node about focus group composition to the claim about institutional cultural influences, while also assessing whether the sample structure introduces role-based bias as an alternative interpretation. This involves reasoning across at least the evidence-supports-claim relation and the broader issue of whether participant roles shape the inferred conclusion.
+              [✓] cf_05: The question explicitly invites an alternative explanation: instead of the data genuinely supporting the claim that institutional culture affects learning needs, the observed conclusion may reflect overrepresentation or amplified voice from specific professional roles. This directly prompts consideration of confounding and competing explanations.
+    --- 动态层 (1 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求评估样本构成是否足以支撑因果性/解释性判断并比较替代解释（角色话语权偏倚），不能仅靠堆砌文献检索结果获得高分。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['areas', 'learners', 'learning', 'meaningful']
+      [✗] confounder: qspec_confounder_control anchors=[]
+
+    === 问题 q_1e30e40c ===
+    text: 我想知道，与关于护士执业者抗菌药物管理态度和知识的两项既往研究相比，把机构文化和本地知识缺口一起纳入课程设计，到底能不能解释不同机构之间参与度差异的来源？
+    overall: 0.7930 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5750
+            引用对齐评估: 3/5 通过 (cite_edges=18, papers=12)
+              [✗] cite_01: 1/18 引用-节点对语义相关
+              [✓] cite_02: 18/18 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 18/18 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/18 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.4600
+            证据对齐评估 (LLM): 4/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 1/1 supports 边有 evidence_text
+              [✓] evid_03: 1/1 evidence_text 可溯源
+              [✗] evid_04: 0/1 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks whether incorporating institutional culture and local knowledge gaps into curriculum design can explain differences in participation across institutions, especially relative to two prior studies. This is a comparative explanatory question, but it does not explicitly require the respondent to cite concrete data, numerical results, or specific observations from the source subgraph. A respondent could answer at the level of claims and interpretations alone. Although the subgraph contains one concrete evidence node, the wording of the question does not demand its use.
+              [✗] evid_08: 比较标记 ['与关于护士执业者抗菌药物管理态度和知识的两项既往研究相比']，条件具化=0，比较维度=False
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question is explicitly comparative and counterfactual: it asks whether adding institutional culture and local knowledge gaps into curriculum design, relative to two prior studies on NP attitudes and knowledge, can explain differences in participation across institutions. This requires considering how the explanatory conclusion changes when key premises/conditions are altered by including additional factors that were not part of the earlier framing.
+              [✓] cf_04: Answering the question requires synthesizing multiple nodes and relations: claim_1 about institutional culture and knowledge gaps, claim_2 about participation, and the refinement relation between them. It also implicitly compares these with prior studies focused on attitudes/knowledge, so the answer cannot be obtained by extracting a single fact; it requires reasoning about whether the added curricular factors provide a better explanation for cross-institutional participation differences.
+              [✓] cf_05: The question explicitly probes whether a different explanatory account—institutional culture plus local knowledge gaps—can account for participation differences better than the explanation foregrounded by prior studies on attitudes and knowledge. That framing invites consideration of alternative explanations for cross-institutional variation rather than assuming a single cause.
+    --- 动态层 (1 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求判断将机构文化与本地知识缺口纳入课程设计是否能解释机构间参与度差异的来源，涉及因果归因、跨机构比较与替代解释排除，不能靠堆砌文献检索结果直接回答。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['areas', 'learners', 'learning', 'meaningful']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_1e7535e9] 保留当前题 (anti_action=keep_original, score=0.7707, FAIL)
+
+    [q_29f757bc] 保留当前题 (anti_action=keep_original, score=0.8950, FAIL)
+
+    [q_1e30e40c] 保留当前题 (anti_action=keep_original, score=0.7930, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: entropy_driven
+         evaluated: 3
+         => 失败模式已保存 (最脆弱: question_specific:experiment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: entropy_driven
+         avg_score: 0.8196
+         count: 3
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 3
+         => 3 个问题已持久化
+
+================================================================================
+  STEP 13: Context — 最终上下文窗口
+================================================================================
+  总 tokens: 105
+  总 entries: 9
+    Turn 0 [system    ] prio=0.9 tokens=8 | 论文 PMC12835947 | 节点=16 边=14
+    Turn 1 [sample    ] prio=0.4 tokens=16 | iter=0 strategy=citation_anchored nodes=6 edges=5 cite_edges=17
+    Turn 1 [evaluate  ] prio=0.7 tokens=9 | iter=0: 3 评估, pass=0, best=0.914
+    Turn 2 [sample    ] prio=0.4 tokens=16 | iter=1 strategy=dimension_cover nodes=6 edges=4 cite_edges=12
+    Turn 2 [evaluate  ] prio=0.7 tokens=9 | iter=1: 5 评估, pass=0, best=0.875
+    Turn 3 [sample    ] prio=0.4 tokens=13 | iter=2 strategy=bfs nodes=6 edges=5 cite_edges=17
+    Turn 3 [evaluate  ] prio=0.7 tokens=9 | iter=2: 5 评估, pass=0, best=0.914
+    Turn 4 [sample    ] prio=0.4 tokens=16 | iter=3 strategy=entropy_driven nodes=6 edges=4 cite_edges=18
+    Turn 4 [evaluate  ] prio=0.7 tokens=9 | iter=3: 3 评估, pass=0, best=0.895
+
+================================================================================
+  STEP 14: Memory — 记忆查询
+================================================================================
+
+  [TOOL] Memory.get_best_strategy
+         paper_id: PMC12835947
+         => 最佳策略: citation_anchored
+
+  [TOOL] Memory.query
+         category: question
+         => 共 16 个问题
+
+  保存的问题 (按分数排序):
+    [0.9137] 我想知道，在只有 20 名 advanced practice providers 和 6 名 antimicrobial stewardship stakeh
+    [0.9137] 我想知道，在有20名高级实践提供者和6名抗菌药物管理相关利益方参加焦点小组的这个定性取样框架里，是否能用编码频次或主题饱和度来检验“知识缺口”和“兴趣点”到底来
+    [0.8950] 为什么在抗菌药物管理焦点小组里纳入20名先进实践提供者和6名管理项目利益相关者，这样的样本构成足以支持“机构文化会影响学习需求”这个判断，还是更可能放大了特定角
+    [0.8750] 我想知道，如果把“高级实践提供者的知识缺口和处方影响因素”作为课程定制的前提，那么仅凭4个高级实践提供者焦点小组和1个抗菌药物管理团队焦点小组，能不能覆盖同一机
+    [0.8750] 我想知道，焦点小组平均47分钟、范围34到56分钟的访谈深度，对于识别抗菌药物管理相关的知识缺口来说到底够不够，还是更容易停留在态度层面的表述？ / I wan
+
+  策略效果对比:
+    citation_anchored   : avg=0.8514, count=3
+    bfs                 : avg=0.8443, count=5
+    dimension_cover     : avg=0.8336, count=5
+    entropy_driven      : avg=0.8196, count=3
+
+  论文特征:
+    维度分布: {'assumption': 3, 'claim': 2, 'experiment': 1, 'boundary': 5, 'contrast': 2, 'evidence': 2, 'open': 1}
+    边数: 14
+    全局熵: 1.0
+    被引论文: 30 篇
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: Rubric 失败模式分布
+--------------------------------------------------------------------------------
+  维度失败率排行 (降序):
+    question_specific:confounder  : █████████████████    87.5% (fails=7/8, avg=0.1250, prone=['citation_anchored', 'dimension_cover', 'bfs'])
+    evidence_alignment            : █████████████        68.8% (fails=11/16, avg=0.6275, prone=['bfs', 'dimension_cover', 'citation_anchored'])
+    question_specific:experiment  : █████████████        68.8% (fails=11/16, avg=0.3125, prone=['citation_anchored', 'dimension_cover', 'entropy_driven'])
+    boundary_alignment            : ██████               31.2% (fails=5/16, avg=0.8906, prone=['dimension_cover'])
+    counterfactual_robustness     : ██                   12.5% (fails=2/16, avg=0.8518, prone=['bfs', 'entropy_driven'])
+    structure_alignment           :                       0.0% (fails=0/16, avg=0.9813, prone=[])
+    citation_alignment            :                       0.0% (fails=0/16, avg=0.5751, prone=[])
+    mechanism_alignment           :                       0.0% (fails=0/16, avg=1.0000, prone=[])
+
+  脆弱维度 (fail_rate ≥ 30%): ['question_specific:confounder', 'evidence_alignment', 'question_specific:experiment', 'boundary_alignment']
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: 改写模式学习
+--------------------------------------------------------------------------------
+  暂无改写记录（所有问题首轮通过或未触发改写）
+
+--------------------------------------------------------------------------------
+  >> Memory — P2: 跨论文知识迁移
+--------------------------------------------------------------------------------
+  被引论文总数: 30
+  已处理过的被引论文: 0
+  无可迁移知识（被引论文尚未被 QaAgent 处理）
+  提示: 先对被引论文运行 QaAgent，即可在处理当前论文时获得迁移知识
+
+================================================================================
+  STEP 15: Hooks — 事件调用轨迹
+================================================================================
+  总事件数: 37
+    [ 0.093s] on_dimension_profiled          | top_dims=['boundary', 'assumption', 'claim'], connectivity=0
+    [ 0.984s] on_iteration_start             | iteration=0, strategy=citation_anchored
+    [ 0.984s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC128
+    [10.453s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_53012a4f', text=
+    [10.453s] on_question_filtered           | passed_count=3, total_count=3
+    [51.968s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_53012a4f', text='我
+    [72.922s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_9f1c26f5', text='为
+    [95.109s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_c590e403', text='我
+    [95.125s] on_iteration_end               | iteration=0, result={'iteration': 0, 'strategy': 'citation_a
+    [95.125s] on_iteration_start             | iteration=1, strategy=dimension_cover
+    [95.125s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC128
+    [110.515s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_57d7cb2f', text=
+    [110.515s] on_question_filtered           | passed_count=5, total_count=5
+    [176.562s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_57d7cb2f', text='我
+    [208.812s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_b4925cd7', text='为
+    [233.234s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_9feba00c', text='我
+    [260.437s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_6bd3f92e', text='如
+    [291.062s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_4ec594f6', text='我
+    [291.125s] on_iteration_end               | iteration=1, result={'iteration': 1, 'strategy': 'dimension_
+    [291.125s] on_iteration_start             | iteration=2, strategy=bfs
+    [291.125s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC128
+    [306.062s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_9759d803', text=
+    [306.062s] on_question_filtered           | passed_count=5, total_count=5
+    [360.078s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_9759d803', text='我
+    [381.531s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_0aa2ccb7', text='为
+    [397.922s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_c5e41e54', text='我
+    [420.218s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_6c8924f2', text='如
+    [436.687s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_4a93d21e', text='我
+    [436.703s] on_iteration_end               | iteration=2, result={'iteration': 2, 'strategy': 'bfs', 'gen
+    [436.703s] on_iteration_start             | iteration=3, strategy=entropy_driven
+    [436.718s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC128
+    [447.500s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_1e7535e9', text=
+    [447.500s] on_question_filtered           | passed_count=3, total_count=3
+    [489.765s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_1e7535e9', text='我
+    [513.265s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_29f757bc', text='为
+    [538.797s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_1e30e40c', text='我
+    [538.843s] on_iteration_end               | iteration=3, result={'iteration': 3, 'strategy': 'entropy_dr
+
+================================================================================
+  STEP 15.5: Skill Trace — 技能检测与注入轨迹
+================================================================================
+  总 skill 事件数: 2
+    [ 0.078s] skill_detected                      | skills=[('skill-chem', 1)], paper_id=PMC12835947
+    [ 0.093s] skill_injected_system_prompt        | delta_chars=1072, levels=[1]
+
+  Skill 披露层级汇总:
+    skill-chem           → AWARENESS (感知)
+      awareness摘要: [skill-chem] # Skill 名称
+
+================================================================================
+  STEP 16: MetricsHook — 最终汇总
+================================================================================
+  总迭代: 16
+  平均得分: 0.8376
+  最佳得分: 0.9137
+  平均过滤通过率: 100.0%
+
+================================================================================
+  FINAL SUMMARY
+================================================================================
+  论文: PMC12835947
+  总耗时: 538.86s
+  Rewrite: anti-retrieval gate only
+  激活 Skills: skill-chem(AWARENESS)
+  迭代汇总:
+    Iter 0 [citation_anchored   ]: gen=3, filter=3, pass=0/3, avg=0.8514, best=0.9137
+    Iter 1 [dimension_cover     ]: gen=5, filter=5, pass=0/5, avg=0.8336, best=0.8750
+    Iter 2 [bfs                 ]: gen=5, filter=5, pass=0/5, avg=0.8443, best=0.9137
+    Iter 3 [entropy_driven      ]: gen=3, filter=3, pass=0/3, avg=0.8196, best=0.8950
+
+  总计:
+    生成问题: 16
+    过滤后:   16
+    最终问题: 16
+    通过问题: 0
+
+  research_phase 分布:
+    课题设计期                    : 6
+    论文写作期                    : 5
+    实验设计期                    : 3
+    文献调研期                    : 1
+    实验分析期                    : 1
+
+================================================================================
+  ALL FINAL QUESTIONS + SOURCE SUBGRAPH
+================================================================================
+
+  [1] q_53012a4f  FAIL  score=0.8478  strategy=citation_anchored
+      我想知道，既然关于 nurse practitioners 对抗菌药物管理态度的问卷研究把 lectures 评得较高，而这个 APP pilot education program 却把 lectures 评为最少使用的教育来源，那么“灵活且有参与感的学习形式”更受欢迎，到底是由 APP 角色差异驱动，还是由机构内的学习文化驱动？
+      failed_dimensions=['evidence_alignment']
+      ── 来源子图: seed=claim_2, nodes=6, edges=5, dims=['assumption', 'claim', 'contrast', 'evidence']
+
+  [2] q_9f1c26f5  FAIL  score=0.7927  strategy=citation_anchored
+      为什么“针对目标 provider group 的具体处方行为来定制抗菌药物管理教育”会进一步收敛到“advanced practice providers 需要灵活且有参与感的学习形式”这个判断；如果教育内容已经高度定制，但授课形式保持传统 lecture，会不会同样难以提高参与度？
+      failed_dimensions=['evidence_alignment']
+      ── 来源子图: seed=claim_2, nodes=6, edges=5, dims=['assumption', 'claim', 'contrast', 'evidence']
+
+  [3] q_c590e403  FAIL  score=0.9137  strategy=citation_anchored
+      我想知道，在只有 20 名 advanced practice providers 和 6 名 antimicrobial stewardship stakeholders 参加焦点小组的前提下，研究者应如何界定“最大化参与”的外推边界，才不会让 reviewer 质疑这个结论更像是特定机构偏好而不是更普遍的教育规律？
+      ── 来源子图: seed=claim_2, nodes=6, edges=5, dims=['assumption', 'claim', 'contrast', 'evidence']
+
+  [4] q_57d7cb2f  FAIL  score=0.8750  strategy=dimension_cover
+      我想知道，如果把“高级实践提供者的知识缺口和处方影响因素”作为课程定制的前提，那么仅凭4个高级实践提供者焦点小组和1个抗菌药物管理团队焦点小组，能不能覆盖同一机构内不同科室与不同培训背景的关键差异？ / I want to know whether using APP knowledge gaps and prescribing influences as the basis for curric
+      failed_dimensions=['boundary_alignment']
+      ── 来源子图: seed=experiment_1, nodes=6, edges=4, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment']
+
+  [5] q_b4925cd7  FAIL  score=0.8222  strategy=dimension_cover
+      为什么“让高级实践提供者领导层参与教学开发”会被视为可行前提；如果临床单元对抗菌药物管理项目的接触本来就很低，这种共建方式会不会先受到认知不足的限制？ / Why is involving APP leadership in educational development treated as a workable premise, and if exposure to the Antimicro
+      failed_dimensions=['evidence_alignment', 'boundary_alignment']
+      ── 来源子图: seed=experiment_1, nodes=6, edges=4, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment']
+
+  [6] q_9feba00c  FAIL  score=0.8750  strategy=dimension_cover
+      我想知道，焦点小组平均47分钟、范围34到56分钟的访谈深度，对于识别抗菌药物管理相关的知识缺口来说到底够不够，还是更容易停留在态度层面的表述？ / I want to know whether focus groups that averaged 47 minutes, with a range of 34 to 56 minutes, provide enough depth to ident
+      failed_dimensions=['boundary_alignment']
+      ── 来源子图: seed=experiment_1, nodes=6, edges=4, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment']
+
+  [7] q_6bd3f92e  FAIL  score=0.7734  strategy=dimension_cover
+      如果课程设计强调机构文化影响，那么这种主张和关于护士从业者抗菌药物管理态度与知识的既有研究相比，新增的信息到底来自本地文化差异，还是只是在重复已知的知识缺口？ / If curriculum design emphasizes institutional culture, then compared with prior studies on nurse practitioners’ attitu
+      failed_dimensions=['evidence_alignment', 'boundary_alignment']
+      ── 来源子图: seed=experiment_1, nodes=6, edges=4, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment']
+
+  [8] q_4ec594f6  FAIL  score=0.8222  strategy=dimension_cover
+      我想知道，如果先改善临床单元对抗菌药物管理项目角色的沟通，再让高级实践提供者领导层参与课程开发，课程定制的有效性会不会比直接启动共建更高？ / I want to know whether improving communication about the role of the Antimicrobial Stewardship Program on clinical units before 
+      failed_dimensions=['evidence_alignment', 'boundary_alignment']
+      ── 来源子图: seed=experiment_1, nodes=6, edges=4, dims=['assumption', 'boundary', 'claim', 'evidence', 'experiment']
+
+  [9] q_9759d803  FAIL  score=0.7644  strategy=bfs
+      我想知道，如果抗菌药物管理教育真的要按不同提供者的具体处方行为来定制，那么高级实践提供者内部不同培训背景之间的差异会不会已经大到需要分层设计课程，而不是把他们当成一个整体？ / I wonder whether, if antimicrobial stewardship education must be tailored to the prescribing actions of the tar
+      failed_dimensions=['evidence_alignment', 'counterfactual_robustness']
+      ── 来源子图: seed=claim_1, nodes=6, edges=5, dims=['assumption', 'claim', 'contrast', 'evidence']
+
+  [10] q_0aa2ccb7  FAIL  score=0.8478  strategy=bfs
+      为什么把高级实践提供者领导纳入课程开发，就能代表机构层面的文化差异被充分识别了？ / Why should involving APP leadership in curriculum development be enough to capture the institution-level cultural influences that shape stewardship learning 
+      failed_dimensions=['evidence_alignment']
+      ── 来源子图: seed=claim_1, nodes=6, edges=5, dims=['assumption', 'claim', 'contrast', 'evidence']
+
+  [11] q_c5e41e54  FAIL  score=0.9137  strategy=bfs
+      我想知道，在有20名高级实践提供者和6名抗菌药物管理相关利益方参加焦点小组的这个定性取样框架里，是否能用编码频次或主题饱和度来检验“知识缺口”和“兴趣点”到底来自学习者本身，还是主要来自管理方的表述？ / I wonder whether, in the qualitative sampling framework with 20 APPs and 6 antimicrobial stewards
+      ── 来源子图: seed=claim_1, nodes=6, edges=5, dims=['assumption', 'claim', 'contrast', 'evidence']
+
+  [12] q_6c8924f2  FAIL  score=0.8478  strategy=bfs
+      如果资深医师的偏好和科室规范会通过社交压力影响抗生素处方，那么面向高级实践提供者的课程定制会不会在真实临床环境中被这种层级文化抵消？ / If senior physician preferences and local social norms shape antibiotic prescribing through social pressure, could a tailored curri
+      failed_dimensions=['evidence_alignment']
+      ── 来源子图: seed=claim_1, nodes=6, edges=5, dims=['assumption', 'claim', 'contrast', 'evidence']
+
+  [13] q_4a93d21e  FAIL  score=0.8478  strategy=bfs
+      我想知道，若要验证“灵活且有吸引力的学习方式”是否真的提高高级实践提供者的参与度，最合适的对照是固定时段的传统授课，还是内容相同但互动性更低的在线模块？ / I wonder what the most appropriate control would be for testing whether flexible and engaging learning modalities truly i
+      failed_dimensions=['evidence_alignment']
+      ── 来源子图: seed=claim_1, nodes=6, edges=5, dims=['assumption', 'claim', 'contrast', 'evidence']
+
+  [14] q_1e7535e9  FAIL  score=0.7707  strategy=entropy_driven
+      我想知道，如果把抗菌药物管理教学从“按岗位定制”改成统一课程，先进实践提供者的处方行为改变会不会明显变弱？
+      failed_dimensions=['evidence_alignment', 'counterfactual_robustness']
+      ── 来源子图: seed=open_1, nodes=6, edges=4, dims=['assumption', 'claim', 'evidence', 'open']
+
+  [15] q_29f757bc  FAIL  score=0.8950  strategy=entropy_driven
+      为什么在抗菌药物管理焦点小组里纳入20名先进实践提供者和6名管理项目利益相关者，这样的样本构成足以支持“机构文化会影响学习需求”这个判断，还是更可能放大了特定角色的话语权？
+      ── 来源子图: seed=open_1, nodes=6, edges=4, dims=['assumption', 'claim', 'evidence', 'open']
+
+  [16] q_1e30e40c  FAIL  score=0.7930  strategy=entropy_driven
+      我想知道，与关于护士执业者抗菌药物管理态度和知识的两项既往研究相比，把机构文化和本地知识缺口一起纳入课程设计，到底能不能解释不同机构之间参与度差异的来源？
+      failed_dimensions=['evidence_alignment']
+      ── 来源子图: seed=open_1, nodes=6, edges=4, dims=['assumption', 'claim', 'evidence', 'open']
+
+  结果已保存: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\e2e_passed_questions_20260512_114348.json
+  所有组件验证通过 ✓

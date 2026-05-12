@@ -1,0 +1,1384 @@
+# batch run for PMC12892740
+# started: 2026-05-12T10:11:41
+# cwd:     D:\science\github\Deep-Research-Analysis-Agent\ResearchFish
+# cmd:     D:\science\github\Deep-Research-Analysis-Agent\EulerFlow\.venv\Scripts\python.exe -m QaAgent.e2e_test --input-dir D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC12892740
+# ======================================================================
+
+
+================================================================================
+  Multi-Agent LLM Config
+================================================================================
+  Orchestrator : claude-sonnet-4-6                        @ http://34.13.73.248:3888/v1
+  Generator    : gpt-5.4                                  @ http://34.13.73.248:3888/v1
+  Rewriter     : gemini-3-flash-preview-thinking          @ http://34.13.73.248:3888/v1
+
+================================================================================
+  STEP 1: GraphReader — 加载知识图谱
+================================================================================
+
+  [TOOL] GraphReader.load_from_hierarchy
+         hierarchy_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC12892740\PMC12892...
+         paper_graph_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC12892740\PMC12892...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_hierarchy
+         => nodes=13, edges=14, citation_edges=28, cited_papers=57, dims={'experiment', 'contrast', 'evidence', 'open', 'claim', 'assumption', 'mechanism'}
+
+  [TOOL] GraphReader.load_from_paper_graph
+         path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\PMC12892740\PMC12892...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_paper_graph
+         => nodes=13, edges=14, cited_papers=57
+
+  使用 hierarchy 图: PMC12892740
+  节点明细:
+    assumption     : 1
+    claim          : 2
+    contrast       : 1
+    evidence       : 4
+    experiment     : 3
+    mechanism      : 1
+    open           : 1
+  边类型明细:
+    contradicts    : 1
+    entails        : 1
+    explains       : 2
+    produces       : 6
+    refines        : 1
+    supports       : 3
+  引用对齐边: 28
+    CITED_CONTRASTING        : 1
+    CITED_DERIVATIVE         : 1
+    CITED_SUPPORTING         : 26
+  被引文献: 57
+    ref_1: Department of Microbiology, Pathology and Forensic Medicine,...
+    ref_7: Clinical, molecular, and epidemiological characterization of...
+    ref_2: Faculty of Applied Medical Sciences, The Hashemite Universit...
+    ref_8: Long COVID—mechanisms, risk factors, and management...
+    ref_3: Department of Medical Laboratory Sciences, Faculty of Allied...
+
+================================================================================
+  STEP 1.5: SkillRegistry — 加载并检测领域技能
+================================================================================
+
+  [TOOL] SkillRegistry.load_directory
+         skill_dir: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\skills
+         => 加载 1 个 skill 文件
+
+  已注册 Skills:
+    [skill-chem] 用于化学科学认知图谱的批判性问题生成。当 agent 需要基于化学知识节点 （概念、机理、实验现象、教材结论）生成具有批判性和可查阅性的高质量问题时，使用此 s
+      关键词 (77): 化学, 反应, 聚合, 催化, 分子, 热力学, 动力学, 共聚...
+      触发维度: ['claim', 'mechanism', 'assumption']
+
+  [TOOL] SkillRegistry.match_skills
+         node_count: 13
+         dims: ['assumption', 'claim', 'contrast', 'evidence', 'experiment', 'mechanism', 'open...
+         => 匹配到 1 个 skill
+
+  Skill 匹配结果（渐进式披露层级）:
+    [skill-chem] → AWARENESS (感知)
+
+================================================================================
+  STEP 2: HookManager — 注册钩子
+================================================================================
+  已注册: MetricsHook + TraceHook (全部事件)
+  Skill trace 初始化: 1 条记录
+
+================================================================================
+  STEP 3: Memory — 初始化跨会话记忆
+================================================================================
+
+  [TOOL] Memory.__init__
+         dir: C:\Users\LENOVO\AppData\Local\Temp\qa_memory_8yh2zvhk
+         => 记忆存储已创建
+
+  [TOOL] Memory.save_paper_profile
+         paper_id: PMC12892740
+         dims: {'experiment': 3, 'claim': 2, 'evidence': 4, 'assumption': 1, 'contrast': 1, 'me...
+         cited_papers: 57
+         => 论文特征已保存（引用 57 篇文献）
+
+================================================================================
+  STEP 3.5: PhaseDistributionPlanner — 科研阶段分布规划
+================================================================================
+
+  [TOOL] PhaseDistributionPlanner.plan
+         target_questions: 8
+         => 论文类型=混合型研究, 主导阶段=实验设计期
+
+  论文类型倾向: 混合型研究
+  主导科研阶段: 实验设计期
+
+  阶段分布详情 (按权重降序):
+    实验设计期    │ ████████████                             │ weight=0.315 quota=3
+             │ node_density=0.385  edge_density=0.700  prior=0.25
+             │ 偏好维度: ['evidence', 'experiment', 'mechanism']
+             │ 偏好策略: ['bfs', 'entropy_driven']
+             │ 问题特征: 操作细节型: '对照组怎么设' '用什么指标验证'
+    实验分析期    │ ████████████                             │ weight=0.309 quota=2
+             │ node_density=0.415  edge_density=0.571  prior=0.25
+             │ 偏好维度: ['evidence', 'mechanism', 'open']
+             │ 偏好策略: ['entropy_driven', 'bfs']
+             │ 问题特征: 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+    文献调研期    │ ██████                                   │ weight=0.166 quota=1
+             │ node_density=0.185  edge_density=0.243  prior=0.20
+             │ 偏好维度: ['claim', 'contrast', 'formulation']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 概念理解型: '这个方法是什么' '和XX方法的区别'
+    课题设计期    │ ████                                     │ weight=0.110 quota=1
+             │ node_density=0.138  edge_density=0.200  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'claim']
+             │ 偏好策略: ['dimension_cover', 'bfs']
+             │ 问题特征: 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+    论文写作期    │ ███                                      │ weight=0.100 quota=1
+             │ node_density=0.138  edge_density=0.100  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'contrast', 'open']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+
+  Prompt 上下文预览:
+    论文类型倾向: 混合型研究
+    主导阶段: 实验设计期
+    
+    各阶段权重与问题配额:
+      - 实验设计期 (weight=0.31, quota=3): 操作细节型: '对照组怎么设' '用什么指标验证'
+      - 实验分析期 (weight=0.31, quota=2): 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+      - 文献调研期 (weight=0.17, quota=1): 概念理解型: '这个方法是什么' '和XX方法的区别'
+      - 课题设计期 (weight=0.11, quota=1): 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+      - 论文写作期 (weight=0.10, quota=1): 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+
+================================================================================
+  STEP 3.6: DimensionProfiler — 维度分布感知 (Tool)
+================================================================================
+
+  [TOOL] profile_paper_dimensions
+         paper_id: PMC12892740
+         total_nodes: 13
+         => nodes=13, edges=14, connectivity=1.08
+
+  维度分布 (客观数据，供 LLM 自主推理论文类型):
+    evidence        │ ████████████                             │ 30.8% (4)
+    experiment      │ █████████                                │ 23.1% (3)
+    claim           │ ██████                                   │ 15.4% (2)
+    assumption      │ ███                                      │ 7.7% (1)
+    contrast        │ ███                                      │ 7.7% (1)
+    mechanism       │ ███                                      │ 7.7% (1)
+    open            │ ███                                      │ 7.7% (1)
+
+  连通性: 1.08 (edges/nodes)
+  平均置信度: 0.000
+  缺失维度: boundary, formulation
+
+  边类型分布:
+    produces            : 42.9% (6)
+    supports            : 21.4% (3)
+    explains            : 14.3% (2)
+    refines             : 7.1% (1)
+    entails             : 7.1% (1)
+    contradicts         : 7.1% (1)
+
+  维度间连接模式 (Top 5):
+    experiment → evidence: 6
+    evidence → claim: 2
+    mechanism → claim: 2
+    claim → claim: 1
+    evidence → mechanism: 1
+
+  注入 Prompt 的文本长度: 945 字符
+  (模型将基于此数据 + 科研阶段表自主判断论文类型)
+
+================================================================================
+  STEP 4: Planner — 规划执行步骤（含阶段感知）
+================================================================================
+
+  [TOOL] Planner.create_plan
+         target: 8
+         strategies: auto
+         phase_aware: True
+         => 生成 20 个步骤
+
+  完整执行计划:
+    Step  0 [sample    ] 使用 citation_anchored 策略采样子图
+              params: {'strategy': 'citation_anchored', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'max_depth': 3, 'max_nodes': 6, 'citation_aware': True}
+    Step  1 [generate  ] 从子图生成 1 个问题（阶段偏好: 文献调研期, 实验设计期）
+              params: {'max_questions': 1, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step  2 [filter    ] 规则过滤不合格问题
+    Step  3 [evaluate  ] 六维 rubric 评估
+    Step  4 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step  5 [sample    ] 使用 bfs 策略采样子图
+              params: {'strategy': 'bfs', 'phase_hints': "[{'phase': 'experiment_design', 'label':", 'max_depth': 4, 'max_nodes': 6, 'citation_aware': True}
+    Step  6 [generate  ] 从子图生成 2 个问题（阶段偏好: 实验设计期, 实验分析期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'experiment_design', 'label':"}
+    Step  7 [filter    ] 规则过滤不合格问题
+    Step  8 [evaluate  ] 六维 rubric 评估
+    Step  9 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 10 [sample    ] 使用 entropy_driven 策略采样子图
+              params: {'strategy': 'entropy_driven', 'phase_hints': "[{'phase': 'experiment_design', 'label':", 'max_nodes': 6, 'citation_aware': False}
+    Step 11 [generate  ] 从子图生成 2 个问题（阶段偏好: 实验设计期, 实验分析期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'experiment_design', 'label':"}
+    Step 12 [filter    ] 规则过滤不合格问题
+    Step 13 [evaluate  ] 六维 rubric 评估
+    Step 14 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 15 [sample    ] 使用 dimension_cover 策略采样子图
+              params: {'strategy': 'dimension_cover', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'required_dims': "['mechanism', 'evidence', 'assumption', ", 'max_nodes': 6, 'citation_aware': True}
+    Step 16 [generate  ] 从子图生成 2 个问题（阶段偏好: 文献调研期, 实验设计期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step 17 [filter    ] 规则过滤不合格问题
+    Step 18 [evaluate  ] 六维 rubric 评估
+    Step 19 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+
+  图谱分析:
+    总节点: 13
+    总边:   14
+    引用对齐边: 28
+    维度:   ['experiment', 'contrast', 'evidence', 'open', 'claim', 'assumption', 'mechanism']
+    平均置信度: 0.0
+
+  阶段分布 (元信息):
+    论文类型: 混合型研究
+    主导阶段: 实验设计期
+    文献调研期   : weight=0.166, quota=1
+    课题设计期   : weight=0.110, quota=1
+    实验设计期   : weight=0.315, quota=3
+    实验分析期   : weight=0.309, quota=2
+    论文写作期   : weight=0.100, quota=1
+
+  Memory 洞察:
+    历史最优策略: None
+    脆弱维度: 暂无（首次运行）
+    跨论文迁移: 无（被引论文尚未被 QaAgent 处理）
+
+================================================================================
+  STEP 5: ContextManager — 初始化上下文
+================================================================================
+
+  [TOOL] ContextManager.add
+         role: system
+         => tokens=8
+
+================================================================================
+  STEP 6: RubricRegistry — 初始化评估体系
+================================================================================
+  核心层 Rubrics:
+    structure_alignment: 11 项
+      - struct_01: 子图节点均存在于原图
+      - struct_02: 子图边均存在于原图
+      - struct_03: 每条边的 relation_type 符合维度约束表
+      - struct_04: 子图无环（DAG 性质保持）
+      - struct_05: 不存在悬挂节点（度为0且非seed）
+      - struct_06: 问题不含未锚定指代（这里/本文/这篇工作/该研究体系/上述方法等）
+      - struct_07: 问题不预设未给定事实（辅助检查）
+      - struct_08: 问题应自足，不依赖“上文/上述”等外部上下文
+      - struct_09: 问题不应有“命题作文”式引导表达（如 direct evidence / cited study / supports the claim that）
+      - struct_10: 问题中的假设角色与一跳推导关系应明确（避免错误前提与跳步推断）
+      - struct_11: 问题不得泄漏图谱内部 ID（ref_N / claim_N / evidence_N 等读者无法理解的标识符）
+    citation_alignment: 5 项
+      - cite_01: 引用文献与所支撑 EU 节点语义相关
+      - cite_02: citation_context / anchor_text 指向具体概念而非泛化背景
+      - cite_03: 批量引用已适当处理（过滤或降低置信度）
+      - cite_04: citation_type 与对齐目标 dimension 一致
+      - cite_05: 引用对齐边 anchor_text 与节点语义匹配
+    evidence_alignment: 8 项
+      - evid_01: evidence 节点含有可验证的观测事实
+      - evid_02: supports 边有非空 evidence_text
+      - evid_03: evidence_text 可在 evidence 节点文本中找到对应
+      - evid_04: evidence 支撑的 claim 在语义上相关
+      - evid_05: 问题不预设未给定事实（前提泄漏检查）
+      - evid_06: 问题中的证据指代必须给出可定位锚点（证据锚定完整性）
+      - evid_07: 问题要求引用子图中的具体证据（LLM/规则语义判断）
+      - evid_08: 比较类问题须给出比较对象与比较维度（比较具体化）
+    mechanism_alignment: 6 项
+      - mech_01: mechanism 节点含因果链条标志词
+      - mech_02: mechanism 非 claim 的简单复述
+      - mech_03: explains 边提供了因果解释而非关联描述
+      - mech_04: mechanism 包含实体+活动+状态变化三要素
+      - mech_05: 问题追问了因果机制（LLM/规则语义判断）
+      - mech_06: 机制对比使用文本研究中的具体专业术语与可观测量
+    boundary_alignment: 3 项
+      - bound_01: boundary 节点含有局限/失效条件描述
+      - bound_02: boundary 通过 constrains/limits 边连接相关节点
+      - bound_03: 问题涉及研究局限或适用范围约束（LLM/规则语义判断）
+    counterfactual_robustness: 5 项
+      - cf_01: 移除 seed 节点后子图断裂（seed 是关键节点）
+      - cf_02: 移除最高置信度 evidence 后 claim 仍有支撑路径
+      - cf_03: 问题蕴含反事实思维（若 X 不成立会怎样）
+      - cf_04: 回答需多步推理（非单节点摘抄）
+      - cf_05: 问题引导考虑替代解释或竞争假说
+
+  动态层: 1 个注册
+  通过阈值: 0.8
+  权重: {'structure_alignment': 1.0, 'evidence_alignment': 1.2, 'mechanism_alignment': 1.0, 'boundary_alignment': 0.8, 'counterfactual_robustness': 1.0, 'citation_alignment': 0.9}
+
+================================================================================
+  STEP 7: PromptBuilder — 构建提示（含 Skill 注入）
+================================================================================
+  System prompt (含 skill): 5999 字符
+  System prompt (baseline): 4990 字符
+  Skill 注入增量: +1009 字符
+
+  Skill 注入段落预览:
+    ## 领域专家技能
+    
+    以下技能可按需调用（当子图内容匹配时自动升级）：
+    
+    - [skill-chem] # Skill 名称
+    
+    
+    ## 历史上下文
+    
+    [Turn 0 | system]
+    论文 PMC12892740 | 节点=13 边=14
+    
+
+  前 200 字符:
+    ## 角色
+    你是一个基于认知科学图谱的科学问题生成专家。
+    你手边有论文的认知图谱（Epistemic Graph），根据子图结构反向生成问题。
+    你这些问题是在经过思考后提出的深刻有意义的科学问题，与你交流的是水平大于等于你的peer
+    **语气规则：**
+    - 中英问题都需要有，如果想提问中文，可以采用类似/"为什么..."/"如果...会不会..."/"...到底是因为X还是Y？"
+    - 不要把论文结
+    ...
+
+================================================================================
+  STEP 8-12: Agent Loop — 迭代采样→生成→过滤→评估→anti-retrieval必要改写
+================================================================================
+  自动采样策略顺序: ['citation_anchored', 'bfs', 'entropy_driven', 'dimension_cover']
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — 策略: citation_anchored
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=citation_anchored)
+
+  [TOOL] SubgraphSampler.sample_citation_anchored
+         max_depth: 3
+         max_nodes: 6
+         => nodes=6, edges=8
+
+  子图节点:
+    claim_1              [claim       ] conf=0.00 | The findings of the research highlighted that, as the severi...
+    assumption_1         [assumption  ] conf=0.00 | Multiple pathogens in one infection site can make the infect...
+    contrast_2           [contrast    ] conf=0.00 cites=['43'] | The pathogen [MRSA] is resistant to common beta-lactam antib...
+    mechanism_4          [mechanism   ] conf=0.00 cites=['8'] | Respiratory tissue damage along with dysregulated opsonizati...
+    evidence_3           [evidence    ] conf=0.00 | In the moderate to severe group, the presence of bacteria wa...
+    claim_2              [claim       ] conf=0.00 cites=['38', '39'] | We have found an evident decline in normal flora in both the...
+  子图边:
+    evidence_3           --[supports    ]--> claim_1              conf=0.94
+    evidence_3           --[supports    ]--> claim_2              conf=0.88
+    claim_2              --[refines     ]--> claim_1              conf=0.81
+    mechanism_4          --[explains    ]--> claim_1              conf=0.76
+    mechanism_4          --[explains    ]--> claim_2              conf=0.72
+    evidence_3           --[supports    ]--> mechanism_4          conf=0.62
+    assumption_1         --[entails     ]--> claim_2              conf=0.58
+    claim_2              --[contradicts ]--> contrast_2           conf=0.74
+  子图引用对齐边: 25
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_6      conf=0.78 | Translational and Clinical Research Inst
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_12     conf=0.78 | An overview of some potential immunother
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_13     conf=0.72 | Surviving the double threat: A holistic 
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_14     conf=0.86 | When successive viral mutations prevent 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_20     conf=0.64 | Characteristics and risk factors of seco
+    claim_1              --[CITED_SUPPORTING    ]--> ref_21     conf=0.64 | The role of co-infections and secondary 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_22     conf=0.64 | Bacterial coinfections in coronavirus di
+    claim_1              --[CITED_SUPPORTING    ]--> ref_23     conf=0.78 | Clinical features and short-term outcome
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_26     conf=0.64 | Airway bacterial colonization, biofilms 
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_27     conf=0.64 | Dynamics of bacterial colonization with 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_28     conf=0.79 | Microbial co-infections in COVID-19: ass
+    claim_2              --[CITED_CONTRASTING   ]--> ref_29     conf=0.91 | Assessment of upper respiratory and gut 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_30     conf=0.77 | The relationship between gut microbiota 
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_31     conf=0.78 | Dynamics of the upper respiratory tract 
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_32     conf=0.83 | Infections of the lung: a predictive, pr
+    claim_2              --[CITED_SUPPORTING    ]--> ref_44     conf=0.96 | Characterization of respiratory microbia
+    claim_2              --[CITED_SUPPORTING    ]--> ref_45     conf=0.96 | The role of dysbiosis in critically ill 
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_46     conf=0.70 | The microbiota/host immune system intera
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_47     conf=0.70 | The role of bacterial and fungal human r
+    contrast_2           --[CITED_SUPPORTING    ]--> ref_49     conf=0.97 | Incidence, prevalence, and management of
+    claim_2              --[CITED_SUPPORTING    ]--> ref_54     conf=0.79 | The lower respiratory tract Microbiome o
+    claim_1              --[CITED_SUPPORTING    ]--> ref_55     conf=0.84 | Current trends and new methods of detect
+    evidence_3           --[CITED_SUPPORTING    ]--> ref_55     conf=0.80 | Current trends and new methods of detect
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_55     conf=0.68 | Current trends and new methods of detect
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_57     conf=0.83 | Molecular pathogenesis of secondary bact
+  子图关联文献: 27
+  子图维度: {'contrast', 'evidence', 'claim', 'assumption', 'mechanism'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 1
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 1 个问题
+    [q_f370da1e] dims=['mechanism', 'evidence', 'assumption', 'claim']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，如果把“中重度 COVID-19 患者呼吸道细菌更复杂”这个现象归因于黏膜损伤和调理作用失衡，那么在实验设计上该用什么对照，才能把组织损伤驱动的定植变化和多菌共存带来的耐药谱差异区分开来？ / I wonder what cont
+
+  [PromptBuilder] System prompt 长度: 6457 字符
+  [PromptBuilder] Generation prompt 长度: 3415 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_f370da1e
+         => PASS: OK
+
+  过滤结果: 1/1 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_f370da1e: OK — 该问题要求提出能区分两种竞争性机制的对照设计并进行因果识别与替代解释排除，单纯堆砌文献检索结果无法直接给出充分答案。
+  Anti-retrieval 结果: kept=1, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_f370da1e ===
+    text: 我想知道，如果把“中重度 COVID-19 患者呼吸道细菌更复杂”这个现象归因于黏膜损伤和调理作用失衡，那么在实验设计上该用什么对照，才能把组织损伤驱动的定植变化和多菌共存带来的耐药谱差异区分开来？ 
+    overall: 0.7459 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5752
+            引用对齐评估: 3/5 通过 (cite_edges=25, papers=27)
+              [✗] cite_01: 2/29 引用-节点对语义相关
+              [✓] cite_02: 25/25 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 24/25 citation edge type 与 node dimension 一致
+              [✗] cite_05: 2/25 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.5800
+            证据对齐评估 (LLM): 5/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for an experimental control design to distinguish two causal explanations. It does not explicitly require the respondent to cite concrete data, observations, numerical results, or specific experimental evidence from the subgraph. Although it references the phenomenon of 'more complex respiratory bacterial patterns' in moderate-to-severe COVID-19, the requested answer could be purely methodological and mechanistic without invoking source evidence.
+              [✓] evid_08: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.3500
+            机制对齐评估 (LLM): 2/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✗] mech_03: 0/2 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✗] mech_05: JSON解析失败
+              [✗] mech_06: JSON解析失败
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question is explicitly counterfactual because it asks how to design controls to distinguish what happens if the observed bacterial complexity is attributed to one mechanism versus another. It directly frames the conclusion as depending on whether 'mucosal damage and dysregulated opsonization' is the driver, versus whether polymicrobial co-infection and differing resistance profiles explain the pattern. This requires considering how the interpretation would change if one causal premise were absent or controlled out.
+              [✓] cf_04: Answering the question requires integrating multiple nodes and relations: the observed increase in bacterial diversity in moderate-to-severe COVID-19, the mechanism linking severity to tissue damage and altered opsonization, and the separate assumption that polymicrobial infection changes treatment difficulty via heterogeneous resistance profiles. The requested control design must reason across these distinct causal pathways to isolate colonization changes from resistance-spectrum effects, which is clearly more than extracting a single fact.
+              [✓] cf_05: The question strongly encourages alternative explanations and confounder control. It explicitly asks how to separate a target explanation (tissue-damage-driven colonization changes) from a competing explanation (resistance-profile differences arising from polymicrobial co-infection). This is exactly a request to rule out a non-target causal account through appropriate controls.
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求提出能区分两种竞争性机制的对照设计并进行因果识别与替代解释排除，单纯堆砌文献检索结果无法直接给出充分答案。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 子图节点中的机制锚点不足，无法安全要求 rewrite 补全竞争机制']
+      [✗] experiment: qspec_experiment_observables anchors=['research', 'increased', 'treat', 'increase']
+      [✓] confounder: qspec_confounder_control anchors=['found']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_f370da1e] 保留当前题 (anti_action=keep_original, score=0.7459, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: citation_anchored
+         evaluated: 1
+         => 失败模式已保存 (最脆弱: evidence_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: citation_anchored
+         avg_score: 0.7459
+         count: 1
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 1
+         => 1 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — 策略: bfs
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=bfs)
+
+  [TOOL] SubgraphSampler.sample_bfs
+         seed: claim_1
+         depth: 4
+         max_nodes: 6
+         citation_aware: True
+         => nodes=6, edges=8
+
+  子图节点:
+    claim_1              [claim       ] conf=0.00 | The findings of the research highlighted that, as the severi...
+    experiment_1         [experiment  ] conf=0.00 | This research thus examines this relationship by conducting ...
+    experiment_2         [experiment  ] conf=0.00 | To identify specific microbes, a VITEK Compact automatic mic...
+    mechanism_4          [mechanism   ] conf=0.00 cites=['8'] | Respiratory tissue damage along with dysregulated opsonizati...
+    evidence_3           [evidence    ] conf=0.00 | In the moderate to severe group, the presence of bacteria wa...
+    claim_2              [claim       ] conf=0.00 cites=['38', '39'] | We have found an evident decline in normal flora in both the...
+  子图边:
+    experiment_1         --[produces    ]--> evidence_3           conf=0.80
+    experiment_2         --[produces    ]--> evidence_3           conf=0.89
+    evidence_3           --[supports    ]--> claim_1              conf=0.94
+    evidence_3           --[supports    ]--> claim_2              conf=0.88
+    claim_2              --[refines     ]--> claim_1              conf=0.81
+    mechanism_4          --[explains    ]--> claim_1              conf=0.76
+    mechanism_4          --[explains    ]--> claim_2              conf=0.72
+    evidence_3           --[supports    ]--> mechanism_4          conf=0.62
+  子图引用对齐边: 19
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_6      conf=0.78 | Translational and Clinical Research Inst
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_12     conf=0.78 | An overview of some potential immunother
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_13     conf=0.72 | Surviving the double threat: A holistic 
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_14     conf=0.86 | When successive viral mutations prevent 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_20     conf=0.64 | Characteristics and risk factors of seco
+    claim_1              --[CITED_SUPPORTING    ]--> ref_21     conf=0.64 | The role of co-infections and secondary 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_22     conf=0.64 | Bacterial coinfections in coronavirus di
+    claim_1              --[CITED_SUPPORTING    ]--> ref_23     conf=0.78 | Clinical features and short-term outcome
+    claim_1              --[CITED_SUPPORTING    ]--> ref_28     conf=0.79 | Microbial co-infections in COVID-19: ass
+    claim_2              --[CITED_CONTRASTING   ]--> ref_29     conf=0.91 | Assessment of upper respiratory and gut 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_30     conf=0.77 | The relationship between gut microbiota 
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_31     conf=0.78 | Dynamics of the upper respiratory tract 
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_32     conf=0.83 | Infections of the lung: a predictive, pr
+    claim_2              --[CITED_SUPPORTING    ]--> ref_44     conf=0.96 | Characterization of respiratory microbia
+    claim_2              --[CITED_SUPPORTING    ]--> ref_45     conf=0.96 | The role of dysbiosis in critically ill 
+    claim_2              --[CITED_SUPPORTING    ]--> ref_54     conf=0.79 | The lower respiratory tract Microbiome o
+    claim_1              --[CITED_SUPPORTING    ]--> ref_55     conf=0.84 | Current trends and new methods of detect
+    evidence_3           --[CITED_SUPPORTING    ]--> ref_55     conf=0.80 | Current trends and new methods of detect
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_57     conf=0.83 | Molecular pathogenesis of secondary bact
+  子图关联文献: 21
+  子图维度: {'experiment', 'mechanism', 'evidence', 'claim'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_186d152a] dims=['experiment', 'evidence', 'claim']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，在这项纳入210例 COVID-19 患者的横断面研究里，如果要更稳健地验证“病情加重伴随细菌定植模式变化”，对照组应该优先按轻症、 中症和重症分层，还是先按是否检出细菌分层？ / I want to know, in this 
+    [q_cf0abffe] dims=['evidence', 'mechanism', 'contrast']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 为什么在 COVID-19 病情更重的患者中观察到更高的细菌多样性时，更适合先用“呼吸道黏膜损伤和调理作用失衡促进细菌黏附与过度生长”来解释，而不是仅把它视为关于 COVID-19 合并细菌感染的那些研究所描述的住院相关暴露累积结果？ / 
+
+  [PromptBuilder] System prompt 长度: 6586 字符
+  [PromptBuilder] Generation prompt 长度: 3405 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_186d152a
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_cf0abffe
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_186d152a: OK — 该问题要求在横断面研究中比较不同分层/对照设计对验证“随病情加重而定植模式变化”的识别力，必须进行因果与对照设计层面的判断，而非简单堆砌文献检索结果。
+    [AntiRetrieval] q_cf0abffe: OK — 该问题要求在两种竞争性解释间做因果辨析并评估替代解释（黏膜损伤/调理失衡机制 vs 住院暴露累积），不能靠简单堆砌文献检索结果直接得出高质量回答。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_186d152a ===
+    text: 我想知道，在这项纳入210例 COVID-19 患者的横断面研究里，如果要更稳健地验证“病情加重伴随细菌定植模式变化”，对照组应该优先按轻症、 中症和重症分层，还是先按是否检出细菌分层？ / I wa
+    overall: 0.7745 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5719
+            引用对齐评估: 3/5 通过 (cite_edges=19, papers=21)
+              [✗] cite_01: 1/22 引用-节点对语义相关
+              [✓] cite_02: 19/19 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 19/19 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/19 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.5800
+            证据对齐评估 (LLM): 5/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for a preferred control-group stratification design choice (clinical severity first vs bacterial detection first). This is a methodological judgment question, not one that explicitly requires citing concrete experimental data, numerical results, or specific observations from the subgraph. Although the source context contains some evidence about bacterial diversity changes across severity groups and the total sample size of 210 patients, the question itself does not require the respondent to reference those concrete findings.
+              [✓] evid_08: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.5000
+            机制对齐评估 (LLM): 3/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✗] mech_03: 0/2 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✗] mech_05: The question asks about study design priority for stratification ('by clinical severity' vs 'by bacterial detection status') to test an association. It does not ask how or why severity leads to colonization changes, nor does it request a causal pathway or mechanism.
+              [✓] mech_06: Although the question is not mechanistic, it does use text-specific scientific terminology and observables from the source context rather than vague placeholders. It explicitly contrasts stratification by 'clinical severity' and 'bacterial detection status' and refers to 'bacterial colonization' and severity levels, all of which are anchored in the study context.
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks how the study design should be changed to more robustly test the conclusion about worsening severity and altered bacterial colonization. This requires considering an altered condition/premise: whether patients are grouped first by clinical severity versus first by bacterial detection status. That is a counterfactual-style reformulation of the evidentiary setup underlying the conclusion.
+              [✓] cf_04: Answering the question is not a single-fact lookup. It requires linking the study design node (cross-sectional study with 210 patients), the evidence about bacterial diversity in moderate/severe groups, and the claim that colonization changes with severity. One must reason about which stratification better tests the claim directionally: severity as the exposure and bacterial colonization as the outcome, rather than the reverse. This uses multiple nodes and their relations.
+              [✓] cf_05: The question asks which control design would be more informative and robust, implicitly inviting evaluation of competing ways to organize comparison groups. That encourages consideration of whether stratifying first by bacterial detection could confound or weaken inference about the target hypothesis, versus stratifying by severity to better isolate the relationship of interest. This is a form of considering alternative explanations/design choices and how to rule out non-target interpretations.
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求在横断面研究中比较不同分层/对照设计对验证“随病情加重而定植模式变化”的识别力，必须进行因果与对照设计层面的判断，而非简单堆砌文献检索结果。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['research', 'increased', 'increase']
+      [✓] confounder: qspec_confounder_control anchors=['found']
+
+    === 问题 q_cf0abffe ===
+    text: 为什么在 COVID-19 病情更重的患者中观察到更高的细菌多样性时，更适合先用“呼吸道黏膜损伤和调理作用失衡促进细菌黏附与过度生长”来解释，而不是仅把它视为关于 COVID-19 合并细菌感染的那些
+    overall: 0.8164 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5719
+            引用对齐评估: 3/5 通过 (cite_edges=19, papers=21)
+              [✗] cite_01: 1/22 引用-节点对语义相关
+              [✓] cite_02: 19/19 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 19/19 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/19 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.5800
+            证据对齐评估 (LLM): 5/8 通过
+              [✗] evid_01: 0/1 evidence 含可验证事实
+              [✓] evid_02: 3/3 supports 边有 evidence_text
+              [✓] evid_03: 3/3 evidence_text 可溯源
+              [✗] evid_04: 0/3 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for an interpretive preference between two explanations for higher bacterial diversity in severe COVID-19 patients. Although it references an observed pattern ('higher bacterial diversity') and mentions a mechanism, it does not explicitly require the respondent to cite concrete experimental data, numerical results, or specific observations from the subgraph. A respondent could answer purely by discussing the proposed mechanism versus hospital-exposure interpretation without grounding the answer in explicit evidence from the experiments.
+              [✓] evid_08: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.7200
+            机制对齐评估 (LLM): 4/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✗] mech_03: 0/2 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✓] mech_05: The question explicitly asks for a causal explanation of an observed pattern and contrasts two explanatory pathways. It uses 'Why' and asks why higher bacterial diversity in more severe COVID-19 should be interpreted through one mechanism rather than another, which squarely targets mechanism/causal steps rather than a surface fact.
+              [✓] mech_06: The question names text-specific mechanistic entities and observables drawn from the source context: respiratory mucosal/tissue damage, dysregulated opsonization, bacterial adhesion, overgrowth, and higher bacterial diversity in more severe patients. It also frames an explicit mechanistic contrast against hospital-exposure accumulation from co-infection/secondary infection studies. These are concrete, domain-specific terms rather than vague placeholders.
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks why one interpretation should be preferred over another when explaining the observed higher bacterial diversity in severe COVID-19. This requires assessing how the conclusion would shift if the hospital-exposure explanation were treated as sufficient versus if the mechanistic premise of mucosal damage and dysregulated opsonization were used. That is a counterfactual comparison between competing explanatory premises.
+              [✓] cf_04: Answering the question is not a single-hop lookup. It requires linking the observed evidence of greater diversity in moderate/severe patients to the claims about altered colonization and decline of normal flora, then using the explanatory mechanism of mucosal damage and dysregulated opsonization to justify why this interpretation is more appropriate than a simpler exposure-based reading. This involves reasoning across multiple nodes and edges: experiment -> evidence -> claims -> mechanism.
+              [✓] cf_05: The question directly contrasts the target explanation (respiratory mucosal damage and dysregulated opsonization promoting adhesion/overgrowth) with an alternative explanation (accumulated hospital-related exposure from co-infection/secondary infection studies). This explicitly invites evaluation of competing hypotheses and whether the non-target explanation is sufficient.
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求在两种竞争性解释间做因果辨析并评估替代解释（黏膜损伤/调理失衡机制 vs 住院暴露累积），不能靠简单堆砌文献检索结果直接得出高质量回答。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 子图节点中的机制锚点不足，无法安全要求 rewrite 补全竞争机制']
+      [✗] experiment: qspec_experiment_observables anchors=['research', 'increased', 'increase']
+      [✗] confounder: qspec_confounder_control anchors=['found']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_186d152a] 保留当前题 (anti_action=keep_original, score=0.7745, FAIL)
+
+    [q_cf0abffe] 保留当前题 (anti_action=keep_original, score=0.8164, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: bfs
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: evidence_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: bfs
+         avg_score: 0.7954
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — 策略: entropy_driven
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=entropy_driven)
+
+  [TOOL] SubgraphSampler.sample_entropy_driven
+         max_nodes: 6
+         citation_aware: False
+         => nodes=6, edges=5
+
+  子图节点:
+    experiment_3         [experiment  ] conf=0.00 | The COVID-19 patients included in this study (n = 210) were ...
+    experiment_1         [experiment  ] conf=0.00 | This research thus examines this relationship by conducting ...
+    evidence_4           [evidence    ] conf=0.00 | Anyone that is at or over the age of 40 has a significant co...
+    evidence_1           [evidence    ] conf=0.00 | Male patients demonstrated an increased possibility of moder...
+    evidence_2           [evidence    ] conf=0.00 | There was a significant difference (χ^2 = 270.80, p < 0.0001...
+    evidence_3           [evidence    ] conf=0.00 | In the moderate to severe group, the presence of bacteria wa...
+  子图边:
+    experiment_1         --[produces    ]--> evidence_1           conf=0.78
+    experiment_1         --[produces    ]--> evidence_2           conf=0.82
+    experiment_1         --[produces    ]--> evidence_3           conf=0.80
+    experiment_1         --[produces    ]--> evidence_4           conf=0.80
+    experiment_3         --[produces    ]--> evidence_3           conf=0.73
+  子图引用对齐边: 2
+    experiment_3         --[CITED_DERIVATIVE    ]--> ref_35     conf=0.97 | COVID-19 Treatment Guidelines Panel. Cor
+    evidence_3           --[CITED_SUPPORTING    ]--> ref_55     conf=0.80 | Current trends and new methods of detect
+  子图关联文献: 2
+  子图维度: {'experiment', 'evidence'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_caf46c3e] dims=['experiment', 'evidence']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，在这项纳入 210 例 COVID-19 患者的横断面分组研究里，如果把“轻症”和“中重症”之外再单独设一个年龄匹配的分层分析，年龄≥40 岁与病情加重的相关性还会不会稳定存在？ / I want to know whether,
+    [q_667edd8e] dims=['experiment', 'evidence', 'mechanism']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 为什么在按轻症与中重症分组的 COVID-19 患者分析中，中重症组会出现更高的细菌多样性和更低的“无细菌生长”比例，这更像是病情本身导致的微生态变化，还是住院过程中的取样与暴露差异造成的？ / Why, in the severity-s
+
+  [PromptBuilder] System prompt 长度: 6725 字符
+  [PromptBuilder] Generation prompt 长度: 3263 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_caf46c3e
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_667edd8e
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_caf46c3e: OK — 该问题要求设想并评估新增年龄匹配分层后相关性是否仍稳健，涉及对混杂控制、分层对照与反事实稳定性的判断，单靠文献检索堆砌无法直接回答。
+    [AntiRetrieval] q_667edd8e: OK — 该问题要求区分病情效应与住院取样/暴露等混杂解释，必须进行因果识别、替代解释排除和证据充分性判断，单纯堆砌文献检索结果难以高分。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_caf46c3e ===
+    text: 我想知道，在这项纳入 210 例 COVID-19 患者的横断面分组研究里，如果把“轻症”和“中重症”之外再单独设一个年龄匹配的分层分析，年龄≥40 岁与病情加重的相关性还会不会稳定存在？ / I w
+    overall: 0.8417 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [PASS ✓] citation_alignment: 1.0000
+            引用对齐评估: 5/5 通过 (cite_edges=2, papers=2)
+              [✓] cite_01: 2/2 引用-节点对语义相关
+              [✓] cite_02: 2/2 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 2/2 citation edge type 与 node dimension 一致
+              [✓] cite_05: 2/2 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.5350
+            证据对齐评估 (LLM): 5/8 通过
+              [✓] evid_01: 3/4 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for a hypothetical robustness check—whether the association between age ≥40 and severity would remain stable under an additional age-matched stratified analysis. It does not explicitly require citing concrete numerical evidence, observed data, or specific experimental results from the provided subgraph. Although it references the study size (210 patients) and the age ≥40 association, the core request is speculative about an analysis not shown in the source context rather than demanding citation of existing evidence.
+              [✗] evid_08: 比较标记 ['vs. ']，条件具化=1，比较维度=False
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question is explicitly counterfactual because it asks whether the reported association between age ≥40 and greater severity would still hold under an altered analytical condition: adding an age-matched stratified analysis beyond the original mild vs. moderate-to-severe grouping. This changes a key study condition and asks how the conclusion would change.
+              [✓] cf_04: Answering this question is not a simple lookup. It requires combining the study design node (cross-sectional study with 210 patients), the grouping structure (mild vs. moderate-to-severe), and the evidence about age ≥40 being associated with greater severity, then reasoning about how an altered stratified, age-matched analysis might affect the observed association. This is multi-step reasoning across multiple nodes and the relationship between them.
+              [✓] cf_05: The question explicitly introduces an age-matched stratified analysis, which is a way to probe whether the observed age-severity association is robust or could be influenced by confounding or analytical grouping choices. This invites consideration of alternative explanations for the association rather than accepting it at face value.
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求设想并评估新增年龄匹配分层后相关性是否仍稳健，涉及对混杂控制、分层对照与反事实稳定性的判断，单靠文献检索堆砌无法直接回答。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 问题需要机制专属 rubric，但子图节点中没有可定位的机制术语或 mechanism 节点']
+      [✓] experiment: qspec_experiment_observables anchors=['Disease', 'Health', 'research', 'increased']
+      [✗] confounder: qspec_confounder_control anchors=['control', 'found']
+
+    === 问题 q_667edd8e ===
+    text: 为什么在按轻症与中重症分组的 COVID-19 患者分析中，中重症组会出现更高的细菌多样性和更低的“无细菌生长”比例，这更像是病情本身导致的微生态变化，还是住院过程中的取样与暴露差异造成的？ / Wh
+    overall: 0.8778 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [PASS ✓] citation_alignment: 1.0000
+            引用对齐评估: 5/5 通过 (cite_edges=2, papers=2)
+              [✓] cite_01: 2/2 引用-节点对语义相关
+              [✓] cite_02: 2/2 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 2/2 citation edge type 与 node dimension 一致
+              [✓] cite_05: 2/2 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6550
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 3/4 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for an interpretation of why the moderate-to-severe group shows higher bacterial diversity and less no-growth, specifically whether this is more likely due to disease severity itself or sampling/exposure during care. It does not explicitly require the respondent to cite concrete experimental data, numerical results, or specific observations from the source subgraph. Although it references observed patterns, the task is framed as causal/interpretive judgment rather than evidence citation.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks whether the observed pattern would be better explained by one condition/mechanism versus another: intrinsic severity-driven microbiological change or sampling/exposure differences during hospitalization. This requires considering how the conclusion changes if the apparent association is due to altered care processes rather than disease severity itself.
+              [✓] cf_04: Answering the question is not a simple lookup. It requires connecting the severity-grouping setup with the observed bacterial diversity result and then reasoning about whether that association reflects a biological effect of severity or a bias introduced by care-related sampling/exposure. That is multi-step reasoning across multiple nodes and their relation.
+              [✓] cf_05: The question directly contrasts alternative explanations: true severity-related microbiological changes versus differences in sampling and exposure during care. This explicitly invites consideration of confounding and non-target explanations for the observed association.
+    --- 动态层 (1 项) ---
+    [✓] dyn_exp_evid: 1.000 — 存在 produces 边
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求区分病情效应与住院取样/暴露等混杂解释，必须进行因果识别、替代解释排除和证据充分性判断，单纯堆砌文献检索结果难以高分。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 问题需要机制专属 rubric，但子图节点中没有可定位的机制术语或 mechanism 节点']
+      [✗] experiment: qspec_experiment_observables anchors=['Health', 'Disease', 'research', 'increased']
+      [✗] confounder: qspec_confounder_control anchors=['control', 'found']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_caf46c3e] 保留当前题 (anti_action=keep_original, score=0.8417, FAIL)
+
+    [q_667edd8e] 保留当前题 (anti_action=keep_original, score=0.8778, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: entropy_driven
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: evidence_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: entropy_driven
+         avg_score: 0.8598
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — 策略: dimension_cover
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=dimension_cover)
+
+  [TOOL] SubgraphSampler.sample_dimension_cover
+         required: ['evidence', 'assumption', 'mechanism', 'claim']
+         max_nodes: 6
+         citation_aware: True
+         => nodes=6, edges=5
+
+  子图节点:
+    claim_1              [claim       ] conf=0.00 | The findings of the research highlighted that, as the severi...
+    evidence_4           [evidence    ] conf=0.00 | Anyone that is at or over the age of 40 has a significant co...
+    assumption_1         [assumption  ] conf=0.00 | Multiple pathogens in one infection site can make the infect...
+    contrast_2           [contrast    ] conf=0.00 cites=['43'] | The pathogen [MRSA] is resistant to common beta-lactam antib...
+    mechanism_4          [mechanism   ] conf=0.00 cites=['8'] | Respiratory tissue damage along with dysregulated opsonizati...
+    claim_2              [claim       ] conf=0.00 cites=['38', '39'] | We have found an evident decline in normal flora in both the...
+  子图边:
+    claim_2              --[refines     ]--> claim_1              conf=0.81
+    mechanism_4          --[explains    ]--> claim_1              conf=0.76
+    mechanism_4          --[explains    ]--> claim_2              conf=0.72
+    assumption_1         --[entails     ]--> claim_2              conf=0.58
+    claim_2              --[contradicts ]--> contrast_2           conf=0.74
+  子图引用对齐边: 24
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_6      conf=0.78 | Translational and Clinical Research Inst
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_12     conf=0.78 | An overview of some potential immunother
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_13     conf=0.72 | Surviving the double threat: A holistic 
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_14     conf=0.86 | When successive viral mutations prevent 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_20     conf=0.64 | Characteristics and risk factors of seco
+    claim_1              --[CITED_SUPPORTING    ]--> ref_21     conf=0.64 | The role of co-infections and secondary 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_22     conf=0.64 | Bacterial coinfections in coronavirus di
+    claim_1              --[CITED_SUPPORTING    ]--> ref_23     conf=0.78 | Clinical features and short-term outcome
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_26     conf=0.64 | Airway bacterial colonization, biofilms 
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_27     conf=0.64 | Dynamics of bacterial colonization with 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_28     conf=0.79 | Microbial co-infections in COVID-19: ass
+    claim_2              --[CITED_CONTRASTING   ]--> ref_29     conf=0.91 | Assessment of upper respiratory and gut 
+    claim_1              --[CITED_SUPPORTING    ]--> ref_30     conf=0.77 | The relationship between gut microbiota 
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_31     conf=0.78 | Dynamics of the upper respiratory tract 
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_32     conf=0.83 | Infections of the lung: a predictive, pr
+    claim_2              --[CITED_SUPPORTING    ]--> ref_44     conf=0.96 | Characterization of respiratory microbia
+    claim_2              --[CITED_SUPPORTING    ]--> ref_45     conf=0.96 | The role of dysbiosis in critically ill 
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_46     conf=0.70 | The microbiota/host immune system intera
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_47     conf=0.70 | The role of bacterial and fungal human r
+    contrast_2           --[CITED_SUPPORTING    ]--> ref_49     conf=0.97 | Incidence, prevalence, and management of
+    claim_2              --[CITED_SUPPORTING    ]--> ref_54     conf=0.79 | The lower respiratory tract Microbiome o
+    claim_1              --[CITED_SUPPORTING    ]--> ref_55     conf=0.84 | Current trends and new methods of detect
+    assumption_1         --[CITED_SUPPORTING    ]--> ref_55     conf=0.68 | Current trends and new methods of detect
+    mechanism_4          --[CITED_SUPPORTING    ]--> ref_57     conf=0.83 | Molecular pathogenesis of secondary bact
+  子图关联文献: 27
+  子图维度: {'contrast', 'evidence', 'claim', 'assumption', 'mechanism'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_af184a89] dims=['evidence', 'mechanism', 'claim']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 我想知道，在把“40岁及以上与中度 COVID-19 更相关”作为观察现象时，怎样设计分层对照才能判断年龄本身会不会通过呼吸道黏膜损伤和调理作用失衡，间接推动正常菌群下降与病原体多样性上升？
+    [q_845d0bf5] dims=['claim', 'contrast', 'mechanism']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 为什么关于 COVID-19 继发细菌感染风险因素的几篇研究能够支持“病情越重，细菌定植模式越变”，但对“正常菌群下降并伴随病原体多样性增加”这一更具体表述的支撑力度可能不一样？
+
+  [PromptBuilder] System prompt 长度: 6866 字符
+  [PromptBuilder] Generation prompt 长度: 3065 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_af184a89
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_845d0bf5
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_af184a89: OK — 该问题要求设计分层对照并判断年龄是否通过特定中介机制间接致效，需进行因果识别、混杂控制与替代解释排除，无法仅靠堆砌检索结果高分。
+    [AntiRetrieval] q_845d0bf5: OK — 该问题要求比较不同表述的证据支撑强弱并判断其是否涉及更具体的机制性结论，需评估证据充分性、替代解释与推断边界，不能靠简单堆砌检索结果完成。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_af184a89 ===
+    text: 我想知道，在把“40岁及以上与中度 COVID-19 更相关”作为观察现象时，怎样设计分层对照才能判断年龄本身会不会通过呼吸道黏膜损伤和调理作用失衡，间接推动正常菌群下降与病原体多样性上升？
+    overall: 0.7688 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5589
+            引用对齐评估: 3/5 通过 (cite_edges=24, papers=27)
+              [✗] cite_01: 1/28 引用-节点对语义相关
+              [✓] cite_02: 24/24 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 23/24 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/24 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: 该问题主要是在询问如何设计“分层对照”来判断年龄是否通过特定机制间接影响菌群与病原体变化，重点是研究设计与因果判断。问题虽提到“40岁及以上与中度 COVID-19 更相关”这一观察现象，但没有明确要求回答者必须引用来源子图中的具体实验数据、数值结果、样本观察或定量证据；回答完全可以停留在机制解释和研究设计层面，因此不满足‘要求具体证据’这一标准。
+              [✓] evid_08: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.3500
+            机制对齐评估 (LLM): 2/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✗] mech_03: 0/2 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✗] mech_05: JSON解析失败
+              [✗] mech_06: JSON解析失败
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question is explicitly counterfactual: it asks how to design stratified controls to determine whether age itself would still indirectly drive flora decline and pathogen diversity increase through a proposed mechanism. This requires considering whether the conclusion changes if the age-related premise/mechanism is isolated, absent, or controlled away.
+              [✓] cf_04: Answering the question requires linking multiple nodes and edges: the age-severity association, the mechanism of tissue damage/opsonization dysregulation, and the observed shift in flora/pathogen diversity. It is not solvable by retrieving a single fact; it asks for a study design that tests whether age acts indirectly via the mechanism rather than merely correlating with severity.
+              [✓] cf_05: The question directly asks how to use stratified controls to judge whether age itself is the causal driver, which inherently invites alternative explanations and confounding control. It seeks to distinguish the target explanation (age acting through mucosal damage/opsonization imbalance) from non-target explanations such as severity-related bacterial changes alone.
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求设计分层对照并判断年龄是否通过特定中介机制间接致效，需进行因果识别、混杂控制与替代解释排除，无法仅靠堆砌检索结果高分。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 子图节点中的机制锚点不足，无法安全要求 rewrite 补全竞争机制']
+      [✗] experiment: qspec_experiment_observables anchors=['research', 'increased', 'treat', 'increase']
+      [✓] confounder: qspec_confounder_control anchors=['found']
+
+    === 问题 q_845d0bf5 ===
+    text: 为什么关于 COVID-19 继发细菌感染风险因素的几篇研究能够支持“病情越重，细菌定植模式越变”，但对“正常菌群下降并伴随病原体多样性增加”这一更具体表述的支撑力度可能不一样？
+    overall: 0.8392 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5589
+            引用对齐评估: 3/5 通过 (cite_edges=24, papers=27)
+              [✗] cite_01: 1/28 引用-节点对语义相关
+              [✓] cite_02: 24/24 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 23/24 citation edge type 与 node dimension 一致
+              [✗] cite_05: 1/24 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 1/1 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for a comparative judgment about why several studies can support a broader claim more strongly than a more specific phrasing. This mainly invites discussion of relative support strength and interpretation of claims, not necessarily citation of concrete experimental data, numerical results, or specific observations from the subgraph. Although the respondent could mention source statements, the question does not require concrete evidence such as measurements, counts, or explicit study observations.
+              [✓] evid_08: OK（无比较结构）
+    [FAIL ✗] mechanism_alignment: 0.7200
+            机制对齐评估 (LLM): 4/6 通过
+              [✓] mech_01: 1/1 mechanism 含因果标志词
+              [✓] mech_02: 0/1 mechanism 疑似复述 claim
+              [✗] mech_03: 0/2 explains 边含因果解释
+              [✗] mech_04: 0/1 mechanism 含三要素
+              [✓] mech_05: The question asks for an explanation of why different studies provide different levels of support for two related claims. This is a causal/explanatory prompt about support strength and underlying reasoning, not a simple factual query.
+              [✓] mech_06: The question uses text-specific mechanistic and observational terminology drawn from the subgraph, including COVID-19, secondary bacterial infection risk factors, disease severity, bacterial colonization patterns, decline in normal flora, and increased pathogen diversity. These are concrete, source-specific terms rather than vague placeholders.
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.8200
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✗] cf_02: 移除最强 evidence 后 claim 失去支撑
+              [✓] cf_03: The question explicitly asks why support differs between a broader conclusion and a more specific formulation, which requires considering how the conclusion changes when the stronger premise/components needed for the specific claim are not equally supported. This is a counterfactual-style comparison about what happens if the evidence only supports claim_1 but not fully claim_2.
+              [✓] cf_04: Answering the question requires multi-step reasoning across multiple nodes and relations: one must distinguish the generality of claim_1 from the narrower refined claim_2, assess how mechanism_4 relates to both, and compare why evidence adequate for the broad pattern-change claim may be insufficient for the more specific normal-flora/pathogen-diversity statement. This is not solvable by extracting a single fact.
+              [✓] cf_05: The question invites comparison of differing levels of support and implicitly asks why the stronger, more specific claim may not be equally warranted. That encourages considering competing explanations such as evidence supporting only broad colonization change, not specifically normal flora decline plus pathogen diversity increase. It therefore prompts examination of alternative interpretations and insufficiency of support for the narrower claim.
+    --- 动态层 (2 项) ---
+    [✓] dyn_claim_assumption: 1.000 — claim-assumption 连接存在
+    [✓] dyn_contrast_link: 1.000 — 冲突边存在
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求比较不同表述的证据支撑强弱并判断其是否涉及更具体的机制性结论，需评估证据充分性、替代解释与推断边界，不能靠简单堆砌检索结果完成。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 子图节点中的机制锚点不足，无法安全要求 rewrite 补全竞争机制']
+      [✗] experiment: qspec_experiment_observables anchors=['research', 'increased', 'treat', 'increase']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_af184a89] 保留当前题 (anti_action=keep_original, score=0.7688, FAIL)
+
+    [q_845d0bf5] 保留当前题 (anti_action=keep_original, score=0.8392, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: dimension_cover
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: evidence_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: dimension_cover
+         avg_score: 0.804
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+================================================================================
+  STEP 13: Context — 最终上下文窗口
+================================================================================
+  总 tokens: 104
+  总 entries: 9
+    Turn 0 [system    ] prio=0.9 tokens=8 | 论文 PMC12892740 | 节点=13 边=14
+    Turn 1 [sample    ] prio=0.4 tokens=16 | iter=0 strategy=citation_anchored nodes=6 edges=8 cite_edges=25
+    Turn 1 [evaluate  ] prio=0.7 tokens=9 | iter=0: 1 评估, pass=0, best=0.746
+    Turn 2 [sample    ] prio=0.4 tokens=13 | iter=1 strategy=bfs nodes=6 edges=8 cite_edges=19
+    Turn 2 [evaluate  ] prio=0.7 tokens=9 | iter=1: 2 评估, pass=0, best=0.816
+    Turn 3 [sample    ] prio=0.4 tokens=15 | iter=2 strategy=entropy_driven nodes=6 edges=5 cite_edges=2
+    Turn 3 [evaluate  ] prio=0.7 tokens=9 | iter=2: 2 评估, pass=0, best=0.878
+    Turn 4 [sample    ] prio=0.4 tokens=16 | iter=3 strategy=dimension_cover nodes=6 edges=5 cite_edges=24
+    Turn 4 [evaluate  ] prio=0.7 tokens=9 | iter=3: 2 评估, pass=0, best=0.839
+
+================================================================================
+  STEP 14: Memory — 记忆查询
+================================================================================
+
+  [TOOL] Memory.get_best_strategy
+         paper_id: PMC12892740
+         => 最佳策略: entropy_driven
+
+  [TOOL] Memory.query
+         category: question
+         => 共 7 个问题
+
+  保存的问题 (按分数排序):
+    [0.8778] 为什么在按轻症与中重症分组的 COVID-19 患者分析中，中重症组会出现更高的细菌多样性和更低的“无细菌生长”比例，这更像是病情本身导致的微生态变化，还是住院
+    [0.8417] 我想知道，在这项纳入 210 例 COVID-19 患者的横断面分组研究里，如果把“轻症”和“中重症”之外再单独设一个年龄匹配的分层分析，年龄≥40 岁与病情加
+    [0.8392] 为什么关于 COVID-19 继发细菌感染风险因素的几篇研究能够支持“病情越重，细菌定植模式越变”，但对“正常菌群下降并伴随病原体多样性增加”这一更具体表述的支
+    [0.8164] 为什么在 COVID-19 病情更重的患者中观察到更高的细菌多样性时，更适合先用“呼吸道黏膜损伤和调理作用失衡促进细菌黏附与过度生长”来解释，而不是仅把它视为关
+    [0.7745] 我想知道，在这项纳入210例 COVID-19 患者的横断面研究里，如果要更稳健地验证“病情加重伴随细菌定植模式变化”，对照组应该优先按轻症、 中症和重症分层，
+
+  策略效果对比:
+    entropy_driven      : avg=0.8598, count=2
+    dimension_cover     : avg=0.8040, count=2
+    bfs                 : avg=0.7954, count=2
+    citation_anchored   : avg=0.7459, count=1
+
+  论文特征:
+    维度分布: {'experiment': 3, 'claim': 2, 'evidence': 4, 'assumption': 1, 'contrast': 1, 'mechanism': 1, 'open': 1}
+    边数: 14
+    全局熵: 1.0
+    被引论文: 57 篇
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: Rubric 失败模式分布
+--------------------------------------------------------------------------------
+  维度失败率排行 (降序):
+    evidence_alignment            : ████████████████████ 100.0% (fails=7/7, avg=0.6129, prone=['bfs', 'entropy_driven', 'dimension_cover'])
+    question_specific:experiment  : █████████████████    85.7% (fails=6/7, avg=0.1429, prone=['bfs', 'dimension_cover', 'citation_anchored'])
+    mechanism_alignment           : ██████████████       71.4% (fails=5/7, avg=0.6629, prone=['bfs', 'dimension_cover', 'citation_anchored'])
+    question_specific:confounder  : ██████████           50.0% (fails=3/6, avg=0.5000, prone=['entropy_driven', 'bfs'])
+    structure_alignment           :                       0.0% (fails=0/7, avg=1.0000, prone=[])
+    citation_alignment            :                       0.0% (fails=0/7, avg=0.6910, prone=[])
+    boundary_alignment            :                       0.0% (fails=0/7, avg=1.0000, prone=[])
+    counterfactual_robustness     :                       0.0% (fails=0/7, avg=0.8500, prone=[])
+
+  脆弱维度 (fail_rate ≥ 30%): ['evidence_alignment', 'question_specific:experiment', 'mechanism_alignment', 'question_specific:confounder']
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: 改写模式学习
+--------------------------------------------------------------------------------
+  暂无改写记录（所有问题首轮通过或未触发改写）
+
+--------------------------------------------------------------------------------
+  >> Memory — P2: 跨论文知识迁移
+--------------------------------------------------------------------------------
+  被引论文总数: 57
+  已处理过的被引论文: 0
+  无可迁移知识（被引论文尚未被 QaAgent 处理）
+  提示: 先对被引论文运行 QaAgent，即可在处理当前论文时获得迁移知识
+
+================================================================================
+  STEP 15: Hooks — 事件调用轨迹
+================================================================================
+  总事件数: 28
+    [ 0.078s] on_dimension_profiled          | top_dims=['evidence', 'experiment', 'claim'], connectivity=1
+    [ 2.594s] on_iteration_start             | iteration=0, strategy=citation_anchored
+    [ 2.594s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC128
+    [14.078s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_f370da1e', text=
+    [14.078s] on_question_filtered           | passed_count=1, total_count=1
+    [59.735s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_f370da1e', text='我
+    [59.750s] on_iteration_end               | iteration=0, result={'iteration': 0, 'strategy': 'citation_a
+    [59.750s] on_iteration_start             | iteration=1, strategy=bfs
+    [59.750s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC128
+    [71.375s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_186d152a', text=
+    [71.375s] on_question_filtered           | passed_count=2, total_count=2
+    [110.360s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_186d152a', text='我
+    [142.125s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_cf0abffe', text='为
+    [142.125s] on_iteration_end               | iteration=1, result={'iteration': 1, 'strategy': 'bfs', 'gen
+    [142.125s] on_iteration_start             | iteration=2, strategy=entropy_driven
+    [142.125s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC128
+    [151.032s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_caf46c3e', text=
+    [151.032s] on_question_filtered           | passed_count=2, total_count=2
+    [183.938s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_caf46c3e', text='我
+    [203.172s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_667edd8e', text='为
+    [203.188s] on_iteration_end               | iteration=2, result={'iteration': 2, 'strategy': 'entropy_dr
+    [203.188s] on_iteration_start             | iteration=3, strategy=dimension_cover
+    [203.188s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='PMC128
+    [211.797s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_af184a89', text=
+    [211.797s] on_question_filtered           | passed_count=2, total_count=2
+    [252.313s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_af184a89', text='我
+    [281.141s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_845d0bf5', text='为
+    [281.157s] on_iteration_end               | iteration=3, result={'iteration': 3, 'strategy': 'dimension_
+
+================================================================================
+  STEP 15.5: Skill Trace — 技能检测与注入轨迹
+================================================================================
+  总 skill 事件数: 2
+    [ 0.078s] skill_detected                      | skills=[('skill-chem', 1)], paper_id=PMC12892740
+    [ 0.078s] skill_injected_system_prompt        | delta_chars=1009, levels=[1]
+
+  Skill 披露层级汇总:
+    skill-chem           → AWARENESS (感知)
+      awareness摘要: [skill-chem] # Skill 名称
+
+================================================================================
+  STEP 16: MetricsHook — 最终汇总
+================================================================================
+  总迭代: 7
+  平均得分: 0.8092
+  最佳得分: 0.8778
+  平均过滤通过率: 100.0%
+
+================================================================================
+  FINAL SUMMARY
+================================================================================
+  论文: PMC12892740
+  总耗时: 281.17s
+  Rewrite: anti-retrieval gate only
+  激活 Skills: skill-chem(AWARENESS)
+  迭代汇总:
+    Iter 0 [citation_anchored   ]: gen=1, filter=1, pass=0/1, avg=0.7459, best=0.7459
+    Iter 1 [bfs                 ]: gen=2, filter=2, pass=0/2, avg=0.7954, best=0.8164
+    Iter 2 [entropy_driven      ]: gen=2, filter=2, pass=0/2, avg=0.8598, best=0.8778
+    Iter 3 [dimension_cover     ]: gen=2, filter=2, pass=0/2, avg=0.8040, best=0.8392
+
+  总计:
+    生成问题: 7
+    过滤后:   7
+    最终问题: 7
+    通过问题: 0
+
+  research_phase 分布:
+    实验设计期                    : 4
+    实验分析期                    : 2
+    文献调研期                    : 1
+
+================================================================================
+  ALL FINAL QUESTIONS + SOURCE SUBGRAPH
+================================================================================
+
+  [1] q_f370da1e  FAIL  score=0.7459  strategy=citation_anchored
+      我想知道，如果把“中重度 COVID-19 患者呼吸道细菌更复杂”这个现象归因于黏膜损伤和调理作用失衡，那么在实验设计上该用什么对照，才能把组织损伤驱动的定植变化和多菌共存带来的耐药谱差异区分开来？ / I wonder what control design would let us separate tissue-damage-driven colonization changes from 
+      failed_dimensions=['evidence_alignment', 'mechanism_alignment']
+      ── 来源子图: seed=assumption_1, nodes=6, edges=8, dims=['assumption', 'claim', 'contrast', 'evidence', 'mechanism']
+
+  [2] q_186d152a  FAIL  score=0.7745  strategy=bfs
+      我想知道，在这项纳入210例 COVID-19 患者的横断面研究里，如果要更稳健地验证“病情加重伴随细菌定植模式变化”，对照组应该优先按轻症、 中症和重症分层，还是先按是否检出细菌分层？ / I want to know, in this cross-sectional study of 210 COVID-19 patients, whether the more informative con
+      failed_dimensions=['evidence_alignment', 'mechanism_alignment']
+      ── 来源子图: seed=claim_1, nodes=6, edges=8, dims=['claim', 'evidence', 'experiment', 'mechanism']
+
+  [3] q_cf0abffe  FAIL  score=0.8164  strategy=bfs
+      为什么在 COVID-19 病情更重的患者中观察到更高的细菌多样性时，更适合先用“呼吸道黏膜损伤和调理作用失衡促进细菌黏附与过度生长”来解释，而不是仅把它视为关于 COVID-19 合并细菌感染的那些研究所描述的住院相关暴露累积结果？ / Why, when higher bacterial diversity is observed in more severe COVID-19 patient
+      failed_dimensions=['evidence_alignment', 'mechanism_alignment']
+      ── 来源子图: seed=claim_1, nodes=6, edges=8, dims=['claim', 'evidence', 'experiment', 'mechanism']
+
+  [4] q_caf46c3e  FAIL  score=0.8417  strategy=entropy_driven
+      我想知道，在这项纳入 210 例 COVID-19 患者的横断面分组研究里，如果把“轻症”和“中重症”之外再单独设一个年龄匹配的分层分析，年龄≥40 岁与病情加重的相关性还会不会稳定存在？ / I want to know whether, in this cross-sectional study of 210 COVID-19 patients, the association between
+      failed_dimensions=['evidence_alignment']
+      ── 来源子图: seed=experiment_3, nodes=6, edges=5, dims=['evidence', 'experiment']
+
+  [5] q_667edd8e  FAIL  score=0.8778  strategy=entropy_driven
+      为什么在按轻症与中重症分组的 COVID-19 患者分析中，中重症组会出现更高的细菌多样性和更低的“无细菌生长”比例，这更像是病情本身导致的微生态变化，还是住院过程中的取样与暴露差异造成的？ / Why, in the severity-stratified analysis of COVID-19 patients, does the moderate-to-severe group show 
+      failed_dimensions=['evidence_alignment']
+      ── 来源子图: seed=experiment_3, nodes=6, edges=5, dims=['evidence', 'experiment']
+
+  [6] q_af184a89  FAIL  score=0.7688  strategy=dimension_cover
+      我想知道，在把“40岁及以上与中度 COVID-19 更相关”作为观察现象时，怎样设计分层对照才能判断年龄本身会不会通过呼吸道黏膜损伤和调理作用失衡，间接推动正常菌群下降与病原体多样性上升？
+      failed_dimensions=['evidence_alignment', 'mechanism_alignment']
+      ── 来源子图: seed=evidence_4, nodes=6, edges=5, dims=['assumption', 'claim', 'contrast', 'evidence', 'mechanism']
+
+  [7] q_845d0bf5  FAIL  score=0.8392  strategy=dimension_cover
+      为什么关于 COVID-19 继发细菌感染风险因素的几篇研究能够支持“病情越重，细菌定植模式越变”，但对“正常菌群下降并伴随病原体多样性增加”这一更具体表述的支撑力度可能不一样？
+      failed_dimensions=['evidence_alignment', 'mechanism_alignment']
+      ── 来源子图: seed=evidence_4, nodes=6, edges=5, dims=['assumption', 'claim', 'contrast', 'evidence', 'mechanism']
+
+  结果已保存: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\e2e_passed_questions_20260512_101627.json
+  所有组件验证通过 ✓

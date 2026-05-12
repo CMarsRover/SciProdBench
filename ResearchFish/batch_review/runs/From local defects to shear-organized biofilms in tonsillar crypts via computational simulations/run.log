@@ -1,0 +1,1270 @@
+# batch run for From local defects to shear-organized biofilms in tonsillar crypts via computational simulations
+# started: 2026-05-12T10:11:41
+# cwd:     D:\science\github\Deep-Research-Analysis-Agent\ResearchFish
+# cmd:     D:\science\github\Deep-Research-Analysis-Agent\EulerFlow\.venv\Scripts\python.exe -m QaAgent.e2e_test --input-dir D:\science\github\Deep-Research-Analysis-Agent\output_clean\From local defects to shear-organized biofilms in tonsillar crypts via computational simulations
+# ======================================================================
+
+
+================================================================================
+  Multi-Agent LLM Config
+================================================================================
+  Orchestrator : claude-sonnet-4-6                        @ http://34.13.73.248:3888/v1
+  Generator    : gpt-5.4                                  @ http://34.13.73.248:3888/v1
+  Rewriter     : gemini-3-flash-preview-thinking          @ http://34.13.73.248:3888/v1
+
+================================================================================
+  STEP 1: GraphReader — 加载知识图谱
+================================================================================
+
+  [TOOL] GraphReader.load_from_hierarchy
+         hierarchy_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\From local defects t...
+         paper_graph_path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\From local defects t...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_hierarchy
+         => nodes=18, edges=5, citation_edges=1, cited_papers=38, dims={'boundary', 'contrast', 'formulation', 'assumption', 'evidence'}
+
+  [TOOL] GraphReader.load_from_paper_graph
+         path: D:\science\github\Deep-Research-Analysis-Agent\output_clean\From local defects t...
+         => 加载中...
+
+  [TOOL] GraphReader.load_from_paper_graph
+         => nodes=18, edges=5, cited_papers=38
+
+  使用 hierarchy 图: From local defects to shear-organized biofilms in tonsillar crypts via computational simulations
+  节点明细:
+    assumption     : 4
+    boundary       : 2
+    contrast       : 2
+    evidence       : 4
+    formulation    : 6
+  边类型明细:
+    constrains     : 1
+    replicates     : 1
+    updates        : 3
+  引用对齐边: 1
+    CITED_SUPPORTING         : 1
+  被引文献: 38
+    ref_1: Magnetocaloric Effect for a Q-Clock-Type System...
+    ref_2: Oral Streptococci: Modulators of Health and Disease...
+    ref_3: Biofilm and Cell Adhesion Strength on Dental Implant Surface...
+    ref_4: Generation of Multispecies Oral Bacteria Biofilm Models...
+    ref_5: Polymicrobial Oral Biofilm Models: Simplifying the Complex...
+
+================================================================================
+  STEP 1.5: SkillRegistry — 加载并检测领域技能
+================================================================================
+
+  [TOOL] SkillRegistry.load_directory
+         skill_dir: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\skills
+         => 加载 1 个 skill 文件
+
+  已注册 Skills:
+    [skill-chem] 用于化学科学认知图谱的批判性问题生成。当 agent 需要基于化学知识节点 （概念、机理、实验现象、教材结论）生成具有批判性和可查阅性的高质量问题时，使用此 s
+      关键词 (77): 化学, 反应, 聚合, 催化, 分子, 热力学, 动力学, 共聚...
+      触发维度: ['claim', 'mechanism', 'assumption']
+
+  [TOOL] SkillRegistry.match_skills
+         node_count: 18
+         dims: ['assumption', 'boundary', 'contrast', 'evidence', 'formulation']
+         => 匹配到 1 个 skill
+
+  Skill 匹配结果（渐进式披露层级）:
+    [skill-chem] → ACTIVATION (激活)
+      协议预览: * Step 1：识别知识类型
+    判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+    ### 可能的分类处理方式 / Dispatch Table
+
+    | 知识类型 | 典型特征 | 主要攻击角度 |
+    |------|---------|---------|
+    | 热力学判据类 | 涉及 ΔG、自发性、方向性 | 物理量定义模糊、与先修课基础矛盾 |
+   ...
+
+================================================================================
+  STEP 2: HookManager — 注册钩子
+================================================================================
+  已注册: MetricsHook + TraceHook (全部事件)
+  Skill trace 初始化: 1 条记录
+
+================================================================================
+  STEP 3: Memory — 初始化跨会话记忆
+================================================================================
+
+  [TOOL] Memory.__init__
+         dir: C:\Users\LENOVO\AppData\Local\Temp\qa_memory_gic8sfy0
+         => 记忆存储已创建
+
+  [TOOL] Memory.save_paper_profile
+         paper_id: From local defects to shear-organized biofilms in tonsillar crypts via computati...
+         dims: {'formulation': 6, 'assumption': 4, 'evidence': 4, 'boundary': 2, 'contrast': 2}
+         cited_papers: 38
+         => 论文特征已保存（引用 38 篇文献）
+
+================================================================================
+  STEP 3.5: PhaseDistributionPlanner — 科研阶段分布规划
+================================================================================
+
+  [TOOL] PhaseDistributionPlanner.plan
+         target_questions: 8
+         => 论文类型=理论/形式化研究, 主导阶段=实验分析期
+
+  论文类型倾向: 理论/形式化研究
+  主导科研阶段: 实验分析期
+
+  阶段分布详情 (按权重降序):
+    实验分析期    │ █████████                                │ weight=0.247 quota=2
+             │ node_density=0.222  edge_density=0.320  prior=0.25
+             │ 偏好维度: ['evidence', 'mechanism', 'open']
+             │ 偏好策略: ['entropy_driven', 'bfs']
+             │ 问题特征: 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+    文献调研期    │ ████████                                 │ weight=0.203 quota=2
+             │ node_density=0.378  edge_density=0.000  prior=0.20
+             │ 偏好维度: ['claim', 'contrast', 'formulation']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 概念理解型: '这个方法是什么' '和XX方法的区别'
+    实验设计期    │ ███████                                  │ weight=0.198 quota=2
+             │ node_density=0.089  edge_density=0.320  prior=0.25
+             │ 偏好维度: ['evidence', 'experiment', 'mechanism']
+             │ 偏好策略: ['bfs', 'entropy_driven']
+             │ 问题特征: 操作细节型: '对照组怎么设' '用什么指标验证'
+    课题设计期    │ ███████                                  │ weight=0.178 quota=1
+             │ node_density=0.333  edge_density=0.440  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'claim']
+             │ 偏好策略: ['dimension_cover', 'bfs']
+             │ 问题特征: 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+    论文写作期    │ ██████                                   │ weight=0.174 quota=1
+             │ node_density=0.311  edge_density=0.440  prior=0.15
+             │ 偏好维度: ['assumption', 'boundary', 'contrast', 'open']
+             │ 偏好策略: ['citation_anchored', 'dimension_cover']
+             │ 问题特征: 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+
+  Prompt 上下文预览:
+    论文类型倾向: 理论/形式化研究
+    主导阶段: 实验分析期
+    
+    各阶段权重与问题配额:
+      - 实验分析期 (weight=0.25, quota=2): 解释归因型: '这个现象怎么解释' '和预期不符的原因'
+      - 文献调研期 (weight=0.20, quota=2): 概念理解型: '这个方法是什么' '和XX方法的区别'
+      - 实验设计期 (weight=0.20, quota=2): 操作细节型: '对照组怎么设' '用什么指标验证'
+      - 课题设计期 (weight=0.18, quota=1): 可行性探索型: '这个假设成立的条件' '能否迁移到我的场景'
+      - 论文写作期 (weight=0.17, quota=1): 批判预判型: '可能的reviewer质疑' '边界条件怎么陈述'
+
+================================================================================
+  STEP 3.6: DimensionProfiler — 维度分布感知 (Tool)
+================================================================================
+
+  [TOOL] profile_paper_dimensions
+         paper_id: From local defects to shear-organized biofilms in tonsillar crypts via computati...
+         total_nodes: 18
+         => nodes=18, edges=5, connectivity=0.28
+
+  维度分布 (客观数据，供 LLM 自主推理论文类型):
+    formulation     │ █████████████                            │ 33.3% (6)
+    assumption      │ ████████                                 │ 22.2% (4)
+    evidence        │ ████████                                 │ 22.2% (4)
+    boundary        │ ████                                     │ 11.1% (2)
+    contrast        │ ████                                     │ 11.1% (2)
+
+  连通性: 0.28 (edges/nodes)
+  平均置信度: 0.000
+  缺失维度: claim, experiment, mechanism, open
+
+  边类型分布:
+    updates             : 60.0% (3)
+    constrains          : 20.0% (1)
+    replicates          : 20.0% (1)
+
+  维度间连接模式 (Top 5):
+    evidence → assumption: 3
+    boundary → assumption: 1
+    evidence → evidence: 1
+
+  注入 Prompt 的文本长度: 843 字符
+  (模型将基于此数据 + 科研阶段表自主判断论文类型)
+
+================================================================================
+  STEP 4: Planner — 规划执行步骤（含阶段感知）
+================================================================================
+
+  [TOOL] Planner.create_plan
+         target: 8
+         strategies: auto
+         phase_aware: True
+         => 生成 20 个步骤
+
+  完整执行计划:
+    Step  0 [sample    ] 使用 citation_anchored 策略采样子图
+              params: {'strategy': 'citation_anchored', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'max_depth': 3, 'max_nodes': 6, 'citation_aware': True}
+    Step  1 [generate  ] 从子图生成 2 个问题（阶段偏好: 文献调研期, 论文写作期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step  2 [filter    ] 规则过滤不合格问题
+    Step  3 [evaluate  ] 六维 rubric 评估
+    Step  4 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step  5 [sample    ] 使用 entropy_driven 策略采样子图
+              params: {'strategy': 'entropy_driven', 'phase_hints': "[{'phase': 'experiment_analysis', 'label", 'max_nodes': 6, 'citation_aware': True}
+    Step  6 [generate  ] 从子图生成 2 个问题（阶段偏好: 实验分析期, 实验设计期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'experiment_analysis', 'label"}
+    Step  7 [filter    ] 规则过滤不合格问题
+    Step  8 [evaluate  ] 六维 rubric 评估
+    Step  9 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 10 [sample    ] 使用 bfs 策略采样子图
+              params: {'strategy': 'bfs', 'phase_hints': "[{'phase': 'experiment_analysis', 'label", 'max_depth': 4, 'max_nodes': 6, 'citation_aware': False}
+    Step 11 [generate  ] 从子图生成 2 个问题（阶段偏好: 实验分析期, 实验设计期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'experiment_analysis', 'label"}
+    Step 12 [filter    ] 规则过滤不合格问题
+    Step 13 [evaluate  ] 六维 rubric 评估
+    Step 14 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+    Step 15 [sample    ] 使用 dimension_cover 策略采样子图
+              params: {'strategy': 'dimension_cover', 'phase_hints': "[{'phase': 'literature_review', 'label':", 'required_dims': ['assumption', 'evidence'], 'max_nodes': 6, 'citation_aware': True}
+    Step 16 [generate  ] 从子图生成 2 个问题（阶段偏好: 文献调研期, 课题设计期）
+              params: {'max_questions': 2, 'avoid_fragile_dims': [], 'phase_hints': "[{'phase': 'literature_review', 'label':"}
+    Step 17 [filter    ] 规则过滤不合格问题
+    Step 18 [evaluate  ] 六维 rubric 评估
+    Step 19 [rewrite   ] anti-retrieval gate 已前置；rubric 失败仅记录，不触发持续改写
+              params: {'max_rewrites': 2, 'fragile_dims': []}
+
+  图谱分析:
+    总节点: 18
+    总边:   5
+    引用对齐边: 1
+    维度:   ['boundary', 'contrast', 'formulation', 'assumption', 'evidence']
+    平均置信度: 0.0
+
+  阶段分布 (元信息):
+    论文类型: 理论/形式化研究
+    主导阶段: 实验分析期
+    文献调研期   : weight=0.203, quota=2
+    课题设计期   : weight=0.178, quota=1
+    实验设计期   : weight=0.198, quota=2
+    实验分析期   : weight=0.247, quota=2
+    论文写作期   : weight=0.174, quota=1
+
+  Memory 洞察:
+    历史最优策略: None
+    脆弱维度: 暂无（首次运行）
+    跨论文迁移: 无（被引论文尚未被 QaAgent 处理）
+
+================================================================================
+  STEP 5: ContextManager — 初始化上下文
+================================================================================
+
+  [TOOL] ContextManager.add
+         role: system
+         => tokens=29
+
+================================================================================
+  STEP 6: RubricRegistry — 初始化评估体系
+================================================================================
+  核心层 Rubrics:
+    structure_alignment: 11 项
+      - struct_01: 子图节点均存在于原图
+      - struct_02: 子图边均存在于原图
+      - struct_03: 每条边的 relation_type 符合维度约束表
+      - struct_04: 子图无环（DAG 性质保持）
+      - struct_05: 不存在悬挂节点（度为0且非seed）
+      - struct_06: 问题不含未锚定指代（这里/本文/这篇工作/该研究体系/上述方法等）
+      - struct_07: 问题不预设未给定事实（辅助检查）
+      - struct_08: 问题应自足，不依赖“上文/上述”等外部上下文
+      - struct_09: 问题不应有“命题作文”式引导表达（如 direct evidence / cited study / supports the claim that）
+      - struct_10: 问题中的假设角色与一跳推导关系应明确（避免错误前提与跳步推断）
+      - struct_11: 问题不得泄漏图谱内部 ID（ref_N / claim_N / evidence_N 等读者无法理解的标识符）
+    citation_alignment: 5 项
+      - cite_01: 引用文献与所支撑 EU 节点语义相关
+      - cite_02: citation_context / anchor_text 指向具体概念而非泛化背景
+      - cite_03: 批量引用已适当处理（过滤或降低置信度）
+      - cite_04: citation_type 与对齐目标 dimension 一致
+      - cite_05: 引用对齐边 anchor_text 与节点语义匹配
+    evidence_alignment: 8 项
+      - evid_01: evidence 节点含有可验证的观测事实
+      - evid_02: supports 边有非空 evidence_text
+      - evid_03: evidence_text 可在 evidence 节点文本中找到对应
+      - evid_04: evidence 支撑的 claim 在语义上相关
+      - evid_05: 问题不预设未给定事实（前提泄漏检查）
+      - evid_06: 问题中的证据指代必须给出可定位锚点（证据锚定完整性）
+      - evid_07: 问题要求引用子图中的具体证据（LLM/规则语义判断）
+      - evid_08: 比较类问题须给出比较对象与比较维度（比较具体化）
+    mechanism_alignment: 6 项
+      - mech_01: mechanism 节点含因果链条标志词
+      - mech_02: mechanism 非 claim 的简单复述
+      - mech_03: explains 边提供了因果解释而非关联描述
+      - mech_04: mechanism 包含实体+活动+状态变化三要素
+      - mech_05: 问题追问了因果机制（LLM/规则语义判断）
+      - mech_06: 机制对比使用文本研究中的具体专业术语与可观测量
+    boundary_alignment: 3 项
+      - bound_01: boundary 节点含有局限/失效条件描述
+      - bound_02: boundary 通过 constrains/limits 边连接相关节点
+      - bound_03: 问题涉及研究局限或适用范围约束（LLM/规则语义判断）
+    counterfactual_robustness: 5 项
+      - cf_01: 移除 seed 节点后子图断裂（seed 是关键节点）
+      - cf_02: 移除最高置信度 evidence 后 claim 仍有支撑路径
+      - cf_03: 问题蕴含反事实思维（若 X 不成立会怎样）
+      - cf_04: 回答需多步推理（非单节点摘抄）
+      - cf_05: 问题引导考虑替代解释或竞争假说
+
+  动态层: 1 个注册
+  通过阈值: 0.8
+  权重: {'structure_alignment': 1.0, 'evidence_alignment': 1.2, 'mechanism_alignment': 1.0, 'boundary_alignment': 0.8, 'counterfactual_robustness': 1.0, 'citation_alignment': 0.9}
+
+================================================================================
+  STEP 7: PromptBuilder — 构建提示（含 Skill 注入）
+================================================================================
+  System prompt (含 skill): 7238 字符
+  System prompt (baseline): 5074 字符
+  Skill 注入增量: +2164 字符
+
+  Skill 注入段落预览:
+    ## 领域专家技能
+    以下技能已被激活。生成问题时**必须主动运用**对应的提问策略和协议：
+    
+    ### skill-chem
+    用于化学科学认知图谱的批判性问题生成。当 agent 需要基于化学知识节点 （概念、机理、实验现象、教材结论）生成具有批判性和可查阅性的高质量问题时，使用此 skill。触发场景包括：输入为化学 EpistemicUnit 节点、要求对化学结论提出质疑、需要生成可转化为文献检索的问题、或用户要求"提出高质量化学问题"。即使用户没有明确说"批判性思维"，只要涉及化学概念辨析或教材结论验证，也应触发此 skill。
+    
+    **当检测到子图中包含该领域节点时，请主动遵循以下协议生成问题：**
+    
+    * Step 1：识别知识类型
+        判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+        ### 可能的分类处理方式 / Dispatch Table
+    
+        | 知识类型 | 典型特征 | 主要攻击角度 |
+        |------|---------|---------|
+        | 热力学判据类 | 涉及 ΔG、自发性、方向性 | 物理量定义模糊、与先修课基础矛
+    ... (更多内容)
+
+  前 200 字符:
+    ## 角色
+    你是一个基于认知科学图谱的科学问题生成专家。
+    你手边有论文的认知图谱（Epistemic Graph），根据子图结构反向生成问题。
+    你这些问题是在经过思考后提出的深刻有意义的科学问题，与你交流的是水平大于等于你的peer
+    **语气规则：**
+    - 中英问题都需要有，如果想提问中文，可以采用类似/"为什么..."/"如果...会不会..."/"...到底是因为X还是Y？"
+    - 不要把论文结
+    ...
+
+================================================================================
+  STEP 8-12: Agent Loop — 迭代采样→生成→过滤→评估→anti-retrieval必要改写
+================================================================================
+  自动采样策略顺序: ['citation_anchored', 'entropy_driven', 'bfs', 'dimension_cover']
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — 策略: citation_anchored
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=citation_anchored)
+
+  [TOOL] SubgraphSampler.sample_citation_anchored
+         max_depth: 3
+         max_nodes: 6
+         => nodes=3, edges=2
+
+  子图节点:
+    assumption_3         [assumption  ] conf=0.00 cites=['Kim et al. 2019', 'Martin et al. 2017'] | Kosterlitz-Thouless-type defect nucleation: localized surfac...
+    evidence_1           [evidence    ] conf=0.00 | The final interface profiles showed correspondence between t...
+    evidence_2           [evidence    ] conf=0.00 | Growth-cone analysis confirmed this behavior quantitatively:...
+  子图边:
+    evidence_1           --[updates     ]--> assumption_3         conf=0.83
+    evidence_2           --[replicates  ]--> evidence_1           conf=0.80
+  子图引用对齐边: 0
+  子图关联文献: 0
+  子图维度: {'assumption', 'evidence'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_48ceeb31] dims=['evidence', 'assumption']
+      template: llm_generated
+      research_phase: 论文写作期
+      text: 我想知道，在《From local defects to shear-organized biofilms in tonsillar crypts via computational simulations》里，界面最大形变位置与缺陷场空间
+    [q_a53f78c6] dims=['evidence', 'evidence', 'formulation']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 我想知道，对同一套生物膜模拟结果做 growth-cone 分析时，如果“到达阈值的时间随离缺陷距离近似单调增加”被视为对前述界面形变模式的重复支持，那么这种分析和直接看终态界面轮廓相比，到底多提供了什么可区分的定量信息？
+
+  [PromptBuilder] System prompt 长度: 7698 字符
+  [PromptBuilder] Generation prompt 长度: 2288 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_48ceeb31
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_a53f78c6
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_48ceeb31: OK — 问题要求判断相关性证据是否足以支持特定因果机制而非仅是同步出现，必须进行因果识别、证据充分性评估与替代解释排除，不能靠堆砌文献检索结果得高分。
+    [AntiRetrieval] q_a53f78c6: OK — 该问题要求比较两种分析在同一模拟上的可区分定量信息增益，需判断证据是否只是重复支持还是提供新的鉴别力，不能靠简单堆砌检索结果完成。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_48ceeb31 ===
+    text: 我想知道，在《From local defects to shear-organized biofilms in tonsillar crypts via computational simulati
+    overall: 0.9437 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [PASS ✓] citation_alignment: 1.0000
+            引用对齐评估: 5/5 通过 (cite_edges=0, papers=0)
+              [✓] cite_01: 0/0 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 0/0 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.8500
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question explicitly asks why a specific observed correlation is sufficient to support the assumption, rather than merely indicating co-occurrence. To answer it, the respondent would need to cite the concrete observations in the subgraph—namely the spatial correspondence between interface maxima and defect-field distribution, the lower amplitude in defect-free regions, and the quantitative growth-cone result about arrival time. This goes beyond asking only for a mechanism or conclusion and requires grounding the explanation in source evidence.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks whether the observed correlation is sufficient to support the defect-based mechanism, as opposed to merely indicating co-occurrence. This requires considering how the conclusion would change if the cited correspondence evidence were not enough to distinguish mechanism from synchrony, i.e., if the key evidentiary premise were weakened or interpreted differently.
+              [✓] cf_04: Answering this requires more than extracting a single fact. One must connect the mechanistic assumption (persistent defects from growth-induced compression) with evidence_1 (spatial correspondence between defect field and deformation maxima) and potentially evidence_2 (quantitative growth-cone confirmation) to assess whether the evidence supports causal/mechanistic interpretation rather than simple correlation. This is multi-step reasoning across multiple nodes and edges.
+              [✓] cf_05: The question explicitly contrasts the target explanation (persistent mechanical defects caused by growth-induced compression) with an alternative explanation (the two signals simply appearing simultaneously without supporting the causal mechanism). That directly invites evaluation of competing interpretations and whether the evidence rules out a non-target explanation.
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=问题要求判断相关性证据是否足以支持特定因果机制而非仅是同步出现，必须进行因果识别、证据充分性评估与替代解释排除，不能靠堆砌文献检索结果得高分。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['nucleation', 'each', 'increased']
+      [✗] confounder: qspec_confounder_control anchors=[]
+
+    === 问题 q_a53f78c6 ===
+    text: 我想知道，对同一套生物膜模拟结果做 growth-cone 分析时，如果“到达阈值的时间随离缺陷距离近似单调增加”被视为对前述界面形变模式的重复支持，那么这种分析和直接看终态界面轮廓相比，到底多提供了
+    overall: 0.8708 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [PASS ✓] citation_alignment: 1.0000
+            引用对齐评估: 5/5 通过 (cite_edges=0, papers=0)
+              [✓] cite_01: 0/0 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 0/0 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 0.8500
+            证据对齐评估 (LLM): 7/8 通过
+              [✓] evid_01: 1/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✓] evid_07: The question explicitly asks what additional distinguishable quantitative information the growth-cone analysis provides compared with directly inspecting the final interface contour. This requires the respondent to reference the concrete evidence in the subgraph, especially the numerical/observational pattern that 'arrival time to threshold' changes with distance from defects, and to compare it against the final-profile observation. So answering it necessitates citing specific observations/data from the source rather than only restating a qualitative conclusion.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [FAIL ✗] counterfactual_robustness: 0.7667
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 2 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks how the value of the growth-cone analysis changes if its main reported pattern is treated only as repeated support for the prior interface-deformation evidence. This is a counterfactual/altered-premise framing: if the monotonic arrival-time result does not add independent support beyond replicating the final-profile observation, what distinguishable quantitative information remains compared with directly inspecting the terminal interface contour?
+              [✓] cf_04: Answering requires reasoning across multiple pieces of the subgraph, not just quoting one node. One must relate evidence_2 (growth-cone quantitative monotonic arrival times) to evidence_1 (final interface profiles corresponding to defect positions and maximal deformation), and assess what additional quantitative discriminability exists given that evidence_2 is marked as replicating evidence_1. This involves comparing temporal threshold-arrival information versus terminal spatial profile information and interpreting the replicate relation.
+              [✗] cf_05: The question focuses on whether growth-cone analysis adds distinguishable quantitative information beyond direct inspection of the final interface profile. Although it compares two analysis modes, it does not explicitly invite alternative explanations, competing hypotheses, confounders, or methods to rule out non-target explanations. The emphasis is incremental informational value, not adjudicating among rival causal accounts.
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求比较两种分析在同一模拟上的可区分定量信息增益，需判断证据是否只是重复支持还是提供新的鉴别力，不能靠简单堆砌检索结果完成。
+    --- 问题专属 Rubric (evaluated) ---
+      insufficient_context: ['question_specific/mechanism: 问题需要机制专属 rubric，但子图节点中没有可定位的机制术语或 mechanism 节点']
+      [✗] experiment: qspec_experiment_observables anchors=['nucleation', 'each', 'increased']
+      [✓] confounder: qspec_confounder_control anchors=[]
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_48ceeb31] 保留当前题 (anti_action=keep_original, score=0.9437, FAIL)
+
+    [q_a53f78c6] 保留当前题 (anti_action=keep_original, score=0.8708, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: citation_anchored
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: question_specific:experiment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 0 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: citation_anchored
+         avg_score: 0.9073
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — 策略: entropy_driven
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=entropy_driven)
+
+  [TOOL] SubgraphSampler.sample_entropy_driven
+         max_nodes: 6
+         citation_aware: True
+         => nodes=2, edges=0
+
+  子图节点:
+    formulation_1        [formulation ] conf=0.00 | Rather than modeling defect unbinding dynamically, the post-...
+    contrast_1           [contrast    ] conf=0.00 cites=['Hart et al. 2019', 'Stojković et al. 2015'] | Unlike existing studies that address microbiological composi...
+  子图边:
+  子图引用对齐边: 1
+    contrast_1           --[CITED_SUPPORTING    ]--> ref_37     conf=0.62 | Perspective: The Viscoelastic Properties
+  子图关联文献: 1
+  子图维度: {'contrast', 'formulation'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_a7fdefb8] dims=['contrast', 'formulation']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 我想知道，既然关于生物膜感染黏弹性与吞噬作用机械互作的那篇综述强调了力学过程的重要性，为什么扁桃体隐窝生物膜模型里仍常把力学只当成次要修饰项？
+    [q_114c18c1] dims=['formulation', 'contrast']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 如果把成核后未结合缺陷的空间密度场设成静态场，而不显式模拟缺陷解缠过程，会不会改变对剪切组织形成原因的解释？
+
+  [PromptBuilder] System prompt 长度: 7837 字符
+  [PromptBuilder] Generation prompt 长度: 1712 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_a7fdefb8
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_114c18c1
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_a7fdefb8: OK — 该问题要求比较综述主张与特定模型实践之间的原因，需评估证据充分性、模型约束与替代解释，不能靠简单堆砌检索结果直接得出高分答案。
+    [AntiRetrieval] q_114c18c1: OK — 该问题要求比较两种建模设定对机制解释的影响，必须进行反事实与替代机制排除，单靠检索文献结论堆砌无法直接判定。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_a7fdefb8 ===
+    text: 我想知道，既然关于生物膜感染黏弹性与吞噬作用机械互作的那篇综述强调了力学过程的重要性，为什么扁桃体隐窝生物膜模型里仍常把力学只当成次要修饰项？
+    overall: 0.7167 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['formulation_1']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 0/1 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [FAIL ✗] counterfactual_robustness: 0.6917
+            反事实评估 (LLM): 3/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✗] cf_03: 该问题是在追问两类文献/模型之间的表面张力：综述强调力学重要性，而扁桃体隐窝生物膜模型仍将力学视为次要修饰项。它并未明确要求评估“如果某个关键前提缺失、改变或无效，结论会如何变化”的反事实情境，因此不满足反事实框架标准。
+              [✓] cf_04: 回答该问题不能只摘取单一事实，而需要跨两个信息点进行推理：一方面综述强调力学过程的重要性；另一方面现有生物膜模型通常更关注微生物组成和生化调控，而把力学视为次要因素。要解释“为什么仍常这样处理”，需要整合这种对比并推断可能的建模取舍或领域惯例，因此属于非平凡、多步推理。
+              [✓] cf_05: 该问题本身就在鼓励寻找“为什么会这样”的解释，不是单纯索取一个事实。由于它对比了综述结论与模型实践之间的不一致，回答时自然需要考虑替代解释，例如研究重点偏向微生物组成/生化调控、模型简化策略、静态近似等。因此它满足鼓励考虑替代解释的标准。
+    --- 动态层 (2 项) ---
+    [✗] dyn_formulation_path: 0.300 — formulation 孤立
+    [✗] dyn_contrast_link: 0.300 — contrast 孤立
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求比较综述主张与特定模型实践之间的原因，需评估证据充分性、模型约束与替代解释，不能靠简单堆砌检索结果直接得出高分答案。
+
+    === 问题 q_114c18c1 ===
+    text: 如果把成核后未结合缺陷的空间密度场设成静态场，而不显式模拟缺陷解缠过程，会不会改变对剪切组织形成原因的解释？
+    overall: 0.8100 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.9500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['formulation_1']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 0/1 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 0.9250
+            反事实评估 (LLM): 4/5 通过
+              [✗] cf_01: 移除 seed 后仍连通
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question explicitly asks a counterfactual: if the post-nucleation unbound-defect spatial density field is treated as static and defect unbinding is not explicitly simulated, would that change the explanation for the origin of shear organization? This directly alters a key modeling mechanism/condition and asks how the resulting conclusion or interpretation would change.
+              [✓] cf_04: Answering the question is not a single-fact lookup. It requires linking the modeling choice in the formulation node (static defect field versus dynamic defect unbinding) to a higher-level interpretive claim about the cause of shear organization. That involves reasoning from altered mechanism to explanatory consequences, which is multi-step rather than direct extraction.
+              [✓] cf_05: The question asks whether changing the treatment of defects would alter the explanation for shear organization formation. This invites comparison between competing explanatory accounts: one in which explicit defect unbinding dynamics are necessary for the observed organization, and another in which a static post-nucleation defect landscape suffices. That is a direct prompt to consider alternative explanations for the phenomenon.
+    --- 动态层 (2 项) ---
+    [✗] dyn_formulation_path: 0.300 — formulation 孤立
+    [✗] dyn_contrast_link: 0.300 — contrast 孤立
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求比较两种建模设定对机制解释的影响，必须进行反事实与替代机制排除，单靠检索文献结论堆砌无法直接判定。
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_a7fdefb8] 保留当前题 (anti_action=keep_original, score=0.7167, FAIL)
+
+    [q_114c18c1] 保留当前题 (anti_action=keep_original, score=0.8100, PASS)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: entropy_driven
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: counterfactual_robustness)
+
+--------------------------------------------------------------------------------
+  >> 迭代 1 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: entropy_driven
+         avg_score: 0.7633
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — 策略: bfs
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=bfs)
+
+  [TOOL] SubgraphSampler.sample_bfs
+         seed: formulation_2
+         depth: 4
+         max_nodes: 6
+         citation_aware: False
+         => nodes=1, edges=0
+
+  子图节点:
+    formulation_2        [formulation ] conf=0.00 | The resulting defect field is defined as where \sigma contro...
+  子图边:
+  子图引用对齐边: 0
+  子图关联文献: 0
+  子图维度: {'formulation'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_389c310e] dims=['formulation', 'boundary']
+      template: llm_generated
+      research_phase: 实验分析期
+      text: 我想知道，在扁桃体隐窝生物膜的计算模拟里，把缺陷场定义成由σ控制影响范围、由ρmax做归一化之后，为什么局部缺陷对远处结构的影响不会被这个归一化步骤人为放大或抹平？
+    [q_810c0482] dims=['formulation', 'assumption']
+      template: llm_generated
+      research_phase: 实验设计期
+      text: 如果在扁桃体隐窝生物膜的计算模拟里只改变缺陷场中的σ，而保持ρmax不变，会不会导致剪切组织化的出现阈值发生系统性偏移？
+
+  [PromptBuilder] System prompt 长度: 7965 字符
+  [PromptBuilder] Generation prompt 长度: 1358 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_389c310e
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_810c0482
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_389c310e: OK — 该问题要求解释归一化对局部与远处影响传播关系的机理，涉及模型定义下的因果/尺度分析，不能仅靠堆砌检索片段直接得到高质量答案。
+    [AntiRetrieval] q_810c0482: OK — 该问题要求在固定ρmax下识别仅改变σ对剪切组织化出现阈值的因果影响，需依赖模型机制、对照比较与阈值判定，不能靠简单堆砌文献检索结果作答。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_389c310e ===
+    text: 我想知道，在扁桃体隐窝生物膜的计算模拟里，把缺陷场定义成由σ控制影响范围、由ρmax做归一化之后，为什么局部缺陷对远处结构的影响不会被这个归一化步骤人为放大或抹平？
+    overall: 0.8600 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [PASS ✓] citation_alignment: 1.0000
+            引用对齐评估: 5/5 通过 (cite_edges=0, papers=0)
+              [✓] cite_01: 0/0 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 0/0 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 1.0000
+            子图节点数不足，反事实检查不适用
+    --- 动态层 (1 项) ---
+    [✗] dyn_formulation_path: 0.300 — formulation 孤立
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求解释归一化对局部与远处影响传播关系的机理，涉及模型定义下的因果/尺度分析，不能仅靠堆砌检索片段直接得到高质量答案。
+    --- 问题专属 Rubric (evaluated) ---
+      [✓] confounder: qspec_confounder_control anchors=['controls']
+
+    === 问题 q_810c0482 ===
+    text: 如果在扁桃体隐窝生物膜的计算模拟里只改变缺陷场中的σ，而保持ρmax不变，会不会导致剪切组织化的出现阈值发生系统性偏移？
+    overall: 0.8600 | PASS
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 1.0000
+            结构对齐评估: 11/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✓] struct_05: OK
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [PASS ✓] citation_alignment: 1.0000
+            引用对齐评估: 5/5 通过 (cite_edges=0, papers=0)
+              [✓] cite_01: 0/0 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✓] cite_04: 0/0 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [PASS ✓] evidence_alignment: 1.0000
+            子图中无 evidence 节点，证据对齐不适用
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [PASS ✓] boundary_alignment: 1.0000
+            子图中无 boundary 节点，边界对齐不适用
+    [PASS ✓] counterfactual_robustness: 1.0000
+            子图节点数不足，反事实检查不适用
+    --- 动态层 (1 项) ---
+    [✗] dyn_formulation_path: 0.300 — formulation 孤立
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求在固定ρmax下识别仅改变σ对剪切组织化出现阈值的因果影响，需依赖模型机制、对照比较与阈值判定，不能靠简单堆砌文献检索结果作答。
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_389c310e] 保留当前题 (anti_action=keep_original, score=0.8600, PASS)
+
+    [q_810c0482] 保留当前题 (anti_action=keep_original, score=0.8600, PASS)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: bfs
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: none)
+
+--------------------------------------------------------------------------------
+  >> 迭代 2 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: bfs
+         avg_score: 0.86
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — 策略: dimension_cover
+--------------------------------------------------------------------------------
+
+  [8a] 采样子图 (策略=dimension_cover)
+
+  [TOOL] SubgraphSampler.sample_dimension_cover
+         required: ['assumption', 'evidence']
+         max_nodes: 6
+         citation_aware: True
+         => nodes=7, edges=2
+
+  子图节点:
+    formulation_6        [formulation ] conf=0.00 | We present here the geometric abstraction, mathematical form...
+    assumption_3         [assumption  ] conf=0.00 cites=['Kim et al. 2019', 'Martin et al. 2017'] | Kosterlitz-Thouless-type defect nucleation: localized surfac...
+    assumption_4         [assumption  ] conf=0.00 cites=['Han et al. 2021', 'Soloviev et al. 2017'] | Kelvin-Helmholtz-type shear-driven instability: tangential s...
+    evidence_3           [evidence    ] conf=0.00 | In the coupled regime, the localization index increased rapi...
+    evidence_4           [evidence    ] conf=0.00 | In the uncoupled regime, the localization index remained app...
+    boundary_2           [boundary    ] conf=0.00 | The lateral extent of deformation cones was limited by nonli...
+    contrast_1           [contrast    ] conf=0.00 cites=['Hart et al. 2019', 'Stojković et al. 2015'] | Unlike existing studies that address microbiological composi...
+  子图边:
+    evidence_3           --[updates     ]--> assumption_4         conf=0.88
+    evidence_4           --[updates     ]--> assumption_4         conf=0.78
+  子图引用对齐边: 1
+    contrast_1           --[CITED_SUPPORTING    ]--> ref_37     conf=0.62 | Perspective: The Viscoelastic Properties
+  子图关联文献: 1
+  子图维度: {'boundary', 'contrast', 'formulation', 'assumption', 'evidence'}
+
+  [8b] LLM 生成问题 (prompt 由 PromptBuilder 构建, skill=ON)
+
+  [TOOL] QuestionGenerator.generate_with_llm
+         max_questions: 2
+         model: gpt-5.4
+         prompt_source: PromptBuilder
+         => 生成 2 个问题
+    [q_94b5e495] dims=['evidence', 'assumption', 'formulation']
+      template: llm_generated
+      research_phase: 文献调研期
+      text: 我想知道，在 tonsillar crypt 生物膜的计算框架里，为什么只有把“局部表面扰动”与“切向剪切放大”耦合起来，表面形变才会表现出随时间先集中后松弛的空间局域化，而在只保留剪切放大的情形下却没有这种演化？
+    [q_8caf696f] dims=['contrast', 'assumption', 'boundary']
+      template: llm_generated
+      research_phase: 课题设计期
+      text: 为什么《Perspective: The Viscoelastic Properties of Biofilm Infections and Mechanical Interactions with Phagocytes》把生物膜力学多作为
+
+  [PromptBuilder] System prompt 长度: 8105 字符
+  [PromptBuilder] Generation prompt 长度: 3415 字符
+
+  [8c] 规则过滤
+
+  [TOOL] RuleFilter.filter
+         question_id: q_94b5e495
+         => PASS: OK
+
+  [TOOL] RuleFilter.filter
+         question_id: q_8caf696f
+         => PASS: OK
+
+  过滤结果: 2/2 通过
+
+  [8c.5] Anti-retrieval gate
+    [AntiRetrieval] q_94b5e495: OK — 该问题要求比较两种模型设定下空间局域化演化差异的机制原因，必须进行因果归因、反事实对照和替代解释排除，无法仅靠堆砌文献检索结果直接得高分。
+    [AntiRetrieval] q_8caf696f: OK — 该问题要求比较两类模型的核心因果假设并评估在改变界面平滑与非线性饱和设定下力学解释是否失效，必须进行机制层面的反事实与替代解释判断，无法靠堆砌检索结果获得高分。
+  Anti-retrieval 结果: kept=2, dropped=0
+
+  [8d] Rubric 六维评估
+
+    === 问题 q_94b5e495 ===
+    text: 我想知道，在 tonsillar crypt 生物膜的计算框架里，为什么只有把“局部表面扰动”与“切向剪切放大”耦合起来，表面形变才会表现出随时间先集中后松弛的空间局域化，而在只保留剪切放大的情形下却
+    overall: 0.6025 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['formulation_6', 'boundary_2', 'contrast_1']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 0/1 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 2/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for a mechanistic explanation of why coupling local surface perturbation with tangential shear amplification produces temporally evolving spatial localization, while shear amplification alone does not. It does not explicitly require the respondent to cite concrete numerical results, observations, or data from the subgraph. Although the subgraph contains specific evidence about the localization index in coupled vs. uncoupled regimes, the question itself is framed as a 'why' explanation rather than a request to reference those concrete results.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.3500
+            边界对齐评估 (LLM): 1/3 通过
+              [✓] bound_01: 1/1 boundary 含局限性描述
+              [✗] bound_02: 0/1 boundary 有合法连边
+              [✗] bound_03: The question primarily asks for a mechanistic explanation of why coupling local surface perturbation with tangential shear amplification produces time-dependent spatial localization, and why shear amplification alone does not. This is a why/mechanism comparison question, not a question centered on boundary conditions, limitations, scope, failure cases, or applicability constraints of the conclusion. Although it contrasts coupled vs. uncoupled regimes, it does so to explain the observed effect rather than to ask under what conditions the framework breaks down or would not apply.
+    [FAIL ✗] counterfactual_robustness: 0.7667
+            反事实评估 (LLM): 4/5 通过
+              [✓] cf_01: 移除 seed 后 4 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: The question is explicitly counterfactual: it asks why localization appears only when 'local surface perturbation' is coupled with 'tangential shear amplification,' and why this evolution is absent when only shear amplification is retained. This directly requires considering how the conclusion changes when a key mechanism is removed.
+              [✓] cf_04: Answering the question requires integrating multiple nodes: the role of localized defects/perturbations, the shear-driven amplification mechanism, and the contrasting evidence between coupled and uncoupled regimes. This is not solvable by quoting a single fact; it needs multi-step reasoning about how pre-existing perturbations are amplified and why removing their coupling prevents transient spatial localization.
+              [✗] cf_05: The question contrasts two regimes and asks for the mechanism behind the difference, but it does not explicitly invite consideration of competing explanations, confounders, or methods to rule out non-target explanations. It focuses on the target causal account rather than alternative hypotheses.
+    --- 动态层 (2 项) ---
+    [✗] dyn_formulation_path: 0.300 — formulation 孤立
+    [✗] dyn_contrast_link: 0.300 — contrast 孤立
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求比较两种模型设定下空间局域化演化差异的机制原因，必须进行因果归因、反事实对照和替代解释排除，无法仅靠堆砌文献检索结果直接得高分。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['nucleation', 'shear-driven', 'shear', 'leading']
+
+    === 问题 q_8caf696f ===
+    text: 为什么《Perspective: The Viscoelastic Properties of Biofilm Infections and Mechanical Interactions with 
+    overall: 0.6972 | FAIL
+    --- 核心层六维得分 ---
+    [PASS ✓] structure_alignment: 0.8500
+            结构对齐评估: 10/11 通过
+              [✓] struct_01: OK
+              [✓] struct_02: OK
+              [✓] struct_03: OK
+              [✓] struct_04: OK
+              [✗] struct_05: 悬挂节点: ['formulation_6', 'boundary_2', 'contrast_1']
+              [✓] struct_06: OK
+              [✓] struct_07: OK
+              [✓] struct_08: OK
+              [✓] struct_09: OK
+              [✓] struct_10: OK
+              [✓] struct_11: OK
+    [FAIL ✗] citation_alignment: 0.5500
+            引用对齐评估: 3/5 通过 (cite_edges=1, papers=1)
+              [✗] cite_01: 0/1 引用-节点对语义相关
+              [✓] cite_02: 0/0 anchor/context 非泛化背景
+              [✓] cite_03: 无批量引用
+              [✗] cite_04: 0/1 citation edge type 与 node dimension 一致
+              [✓] cite_05: 0/0 anchor_text 与节点语义匹配
+    [FAIL ✗] evidence_alignment: 0.6800
+            证据对齐评估 (LLM): 6/8 通过
+              [✓] evid_01: 2/2 evidence 含可验证事实
+              [✓] evid_02: 0/0 supports 边有 evidence_text
+              [✗] evid_03: 0/1 evidence_text 可溯源
+              [✓] evid_04: 0/0 supports 边语义相关
+              [✓] evid_05: OK
+              [✓] evid_06: OK
+              [✗] evid_07: The question asks for a conceptual comparison between a Perspective article and the tonsillar crypt biofilm model, and asks whether stronger interfacial smoothing and nonlinear saturation would invalidate a mechanics-dominant explanation. Although the subgraph contains concrete evidence nodes, the question does not explicitly require the respondent to cite specific experimental observations, numerical results, or data from the source subgraph. A respondent could answer at the level of mechanisms and assumptions alone.
+              [✓] evid_08: OK（无比较结构）
+    [PASS ✓] mechanism_alignment: 1.0000
+            子图中无 mechanism 节点，机制对齐不适用
+    [FAIL ✗] boundary_alignment: 0.6500
+            边界对齐评估 (LLM): 2/3 通过
+              [✓] bound_01: 1/1 boundary 含局限性描述
+              [✗] bound_02: 0/1 boundary 有合法连边
+              [✓] bound_03: 该问题明确在询问力学主导解释的适用边界与失效条件。尤其是后半句直接追问：如果把界面平滑和非线性饱和设得更强，这种以切向剪切驱动不稳定性为核心的解释是否会失效。这属于典型的边界、限制和结论不成立条件的提问，而不只是询问机制本身。
+    [PASS ✓] counterfactual_robustness: 1.0000
+            反事实评估 (LLM): 5/5 通过
+              [✓] cf_01: 移除 seed 后 4 个连通分量
+              [✓] cf_02: 无 evidence-claim 路径可测
+              [✓] cf_03: 问题明确提出了反事实条件：如果“界面平滑和非线性饱和设得更强”，则“这种力学主导的解释会不会失效”。这直接要求评估当关键条件被改变时，结论是否仍成立，符合反事实框架。
+              [✓] cf_04: 回答该问题需要跨多个节点进行多步推理：先利用 contrast_1 理解为何该模型与一般把力学视为次级修饰项的研究不同；再结合 assumption_4 把“切向剪切驱动的不稳定性”识别为核心机制；最后结合 boundary_2 评估当“界面平滑和非线性饱和”增强时，该机制是否会被抑制。此外，evidence_3 和 evidence_4 还提供了耦合/非耦合条件下对 assumption_4 的支持与对照。因此这不是单节点事实抽取。
+              [✓] cf_05: 问题不仅询问力学主导解释，还通过与《Perspective...》形成对照，显式引入一种竞争性解释：力学是否只是生物过程的次级修饰项，而非核心驱动。进一步地，询问增强界面平滑和非线性饱和后解释是否失效，也是在测试该力学机制是否会被边界条件或其他非目标因素削弱，从而促使比较替代解释。
+    --- 动态层 (2 项) ---
+    [✗] dyn_formulation_path: 0.300 — formulation 孤立
+    [✗] dyn_contrast_link: 0.300 — contrast 孤立
+    --- Anti-retrieval Gate ---
+      [✓] retrieval_exploitable=False multiplier=1.0 reason=该问题要求比较两类模型的核心因果假设并评估在改变界面平滑与非线性饱和设定下力学解释是否失效，必须进行机制层面的反事实与替代解释判断，无法靠堆砌检索结果获得高分。
+    --- 问题专属 Rubric (evaluated) ---
+      [✗] experiment: qspec_experiment_observables anchors=['nucleation', 'shear-driven', 'shear', 'leading']
+
+  [8e] Rewrite gate 已完成：不再用 rubric 失败触发持续改写
+
+    [q_94b5e495] 保留当前题 (anti_action=keep_original, score=0.6025, FAIL)
+
+    [q_8caf696f] 保留当前题 (anti_action=keep_original, score=0.6972, FAIL)
+
+  [TOOL] Memory.save_rubric_failures
+         strategy: dimension_cover
+         evaluated: 2
+         => 失败模式已保存 (最脆弱: evidence_alignment)
+
+--------------------------------------------------------------------------------
+  >> 迭代 3 — Memory 更新
+--------------------------------------------------------------------------------
+
+  [TOOL] Memory.save_strategy_stats
+         strategy: dimension_cover
+         avg_score: 0.6499
+         count: 2
+         => 策略效果已保存
+
+  [TOOL] Memory.save_question
+         count: 2
+         => 2 个问题已持久化
+
+================================================================================
+  STEP 13: Context — 最终上下文窗口
+================================================================================
+  总 tokens: 125
+  总 entries: 9
+    Turn 0 [system    ] prio=0.9 tokens=29 | 论文 From local defects to shear-organized biofilms in tonsillar crypts via comput
+    Turn 1 [sample    ] prio=0.4 tokens=16 | iter=0 strategy=citation_anchored nodes=3 edges=2 cite_edges=0
+    Turn 1 [evaluate  ] prio=0.7 tokens=9 | iter=0: 2 评估, pass=0, best=0.944
+    Turn 2 [sample    ] prio=0.4 tokens=15 | iter=1 strategy=entropy_driven nodes=2 edges=0 cite_edges=1
+    Turn 2 [evaluate  ] prio=0.7 tokens=9 | iter=1: 2 评估, pass=1, best=0.810
+    Turn 3 [sample    ] prio=0.4 tokens=13 | iter=2 strategy=bfs nodes=1 edges=0 cite_edges=0
+    Turn 3 [evaluate  ] prio=0.7 tokens=9 | iter=2: 2 评估, pass=2, best=0.860
+    Turn 4 [sample    ] prio=0.4 tokens=16 | iter=3 strategy=dimension_cover nodes=7 edges=2 cite_edges=1
+    Turn 4 [evaluate  ] prio=0.7 tokens=9 | iter=3: 2 评估, pass=0, best=0.697
+
+================================================================================
+  STEP 14: Memory — 记忆查询
+================================================================================
+
+  [TOOL] Memory.get_best_strategy
+         paper_id: From local defects to shear-organized biofilms in tonsillar crypts via computati...
+         => 最佳策略: citation_anchored
+
+  [TOOL] Memory.query
+         category: question
+         => 共 8 个问题
+
+  保存的问题 (按分数排序):
+    [0.9437] 我想知道，在《From local defects to shear-organized biofilms in tonsillar crypts via co
+    [0.8708] 我想知道，对同一套生物膜模拟结果做 growth-cone 分析时，如果“到达阈值的时间随离缺陷距离近似单调增加”被视为对前述界面形变模式的重复支持，那么这种分
+    [0.8600] 我想知道，在扁桃体隐窝生物膜的计算模拟里，把缺陷场定义成由σ控制影响范围、由ρmax做归一化之后，为什么局部缺陷对远处结构的影响不会被这个归一化步骤人为放大或抹
+    [0.8600] 如果在扁桃体隐窝生物膜的计算模拟里只改变缺陷场中的σ，而保持ρmax不变，会不会导致剪切组织化的出现阈值发生系统性偏移？
+    [0.8100] 如果把成核后未结合缺陷的空间密度场设成静态场，而不显式模拟缺陷解缠过程，会不会改变对剪切组织形成原因的解释？
+
+  策略效果对比:
+    citation_anchored   : avg=0.9073, count=2
+    bfs                 : avg=0.8600, count=2
+    entropy_driven      : avg=0.7633, count=2
+    dimension_cover     : avg=0.6499, count=2
+
+  论文特征:
+    维度分布: {'formulation': 6, 'assumption': 4, 'evidence': 4, 'boundary': 2, 'contrast': 2}
+    边数: 5
+    全局熵: 1.0
+    被引论文: 38 篇
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: Rubric 失败模式分布
+--------------------------------------------------------------------------------
+  维度失败率排行 (降序):
+    question_specific:experiment  : ████████████████████ 100.0% (fails=4/4, avg=0.0000, prone=['citation_anchored', 'dimension_cover'])
+    counterfactual_robustness     : ███████              37.5% (fails=3/8, avg=0.8938, prone=['citation_anchored', 'entropy_driven', 'dimension_cover'])
+    question_specific:confounder  : ██████               33.3% (fails=1/3, avg=0.6667, prone=['citation_anchored'])
+    evidence_alignment            : █████                25.0% (fails=2/8, avg=0.8825, prone=['dimension_cover'])
+    boundary_alignment            : █████                25.0% (fails=2/8, avg=0.8750, prone=['dimension_cover'])
+    structure_alignment           :                       0.0% (fails=0/8, avg=0.9500, prone=[])
+    citation_alignment            :                       0.0% (fails=0/8, avg=0.7750, prone=[])
+    mechanism_alignment           :                       0.0% (fails=0/8, avg=1.0000, prone=[])
+
+  脆弱维度 (fail_rate ≥ 30%): ['question_specific:experiment', 'counterfactual_robustness', 'question_specific:confounder']
+
+--------------------------------------------------------------------------------
+  >> Memory — P1: 改写模式学习
+--------------------------------------------------------------------------------
+  暂无改写记录（所有问题首轮通过或未触发改写）
+
+--------------------------------------------------------------------------------
+  >> Memory — P2: 跨论文知识迁移
+--------------------------------------------------------------------------------
+  被引论文总数: 38
+  已处理过的被引论文: 0
+  无可迁移知识（被引论文尚未被 QaAgent 处理）
+  提示: 先对被引论文运行 QaAgent，即可在处理当前论文时获得迁移知识
+
+================================================================================
+  STEP 15: Hooks — 事件调用轨迹
+================================================================================
+  总事件数: 29
+    [ 0.062s] on_dimension_profiled          | top_dims=['formulation', 'assumption', 'evidence'], connecti
+    [ 2.578s] on_iteration_start             | iteration=0, strategy=citation_anchored
+    [ 2.578s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='From l
+    [14.672s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_48ceeb31', text=
+    [14.672s] on_question_filtered           | passed_count=2, total_count=2
+    [46.750s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_48ceeb31', text='我
+    [68.500s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_a53f78c6', text='我
+    [68.516s] on_iteration_end               | iteration=0, result={'iteration': 0, 'strategy': 'citation_a
+    [68.516s] on_iteration_start             | iteration=1, strategy=entropy_driven
+    [68.516s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='From l
+    [76.812s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_a7fdefb8', text=
+    [76.812s] on_question_filtered           | passed_count=2, total_count=2
+    [103.859s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_a7fdefb8', text='我
+    [115.625s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_114c18c1', text='如
+    [115.641s] on_iteration_end               | iteration=1, result={'iteration': 1, 'strategy': 'entropy_dr
+    [115.641s] on_iteration_start             | iteration=2, strategy=bfs
+    [115.641s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='From l
+    [124.719s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_389c310e', text=
+    [124.719s] on_question_filtered           | passed_count=2, total_count=2
+    [137.719s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_389c310e', text='我
+    [137.734s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_810c0482', text='如
+    [137.734s] on_iteration_end               | iteration=2, result={'iteration': 2, 'strategy': 'bfs', 'gen
+    [137.734s] on_iteration_start             | iteration=3, strategy=dimension_cover
+    [137.734s] on_subgraph_sampled            | subgraph=SubgraphSlice(graph=KnowledgeGraph(paper_id='From l
+    [147.234s] on_question_generated          | questions=[GeneratedQuestion(question_id='q_94b5e495', text=
+    [147.234s] on_question_filtered           | passed_count=2, total_count=2
+    [192.359s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_94b5e495', text='我
+    [224.203s] on_rubric_evaluated            | question=GeneratedQuestion(question_id='q_8caf696f', text='为
+    [224.219s] on_iteration_end               | iteration=3, result={'iteration': 3, 'strategy': 'dimension_
+
+================================================================================
+  STEP 15.5: Skill Trace — 技能检测与注入轨迹
+================================================================================
+  总 skill 事件数: 2
+    [ 0.047s] skill_detected                      | skills=[('skill-chem', 2)], paper_id=From local defects to shear-organized biofi
+    [ 0.062s] skill_injected_system_prompt        | delta_chars=2164, levels=[2]
+
+  Skill 披露层级汇总:
+    skill-chem           → ACTIVATION (激活)
+      awareness摘要: [skill-chem] # Skill 名称
+      activation协议: * Step 1：识别知识类型
+    判断输入节点属于哪种类型，下面给出几个起到抛砖引玉的作用
+    ### 可能的分类处理方式 / Dispatch Table
+
+    | 知识类型 | 典型特征 | 主要攻击角度 |
+    |-...
+
+================================================================================
+  STEP 16: MetricsHook — 最终汇总
+================================================================================
+  总迭代: 8
+  平均得分: 0.7951
+  最佳得分: 0.9437
+  平均过滤通过率: 100.0%
+
+================================================================================
+  FINAL SUMMARY
+================================================================================
+  论文: From local defects to shear-organized biofilms in tonsillar crypts via computational simulations
+  总耗时: 224.22s
+  Rewrite: anti-retrieval gate only
+  激活 Skills: skill-chem(ACTIVATION)
+  迭代汇总:
+    Iter 0 [citation_anchored   ]: gen=2, filter=2, pass=0/2, avg=0.9073, best=0.9437
+    Iter 1 [entropy_driven      ]: gen=2, filter=2, pass=1/2, avg=0.7633, best=0.8100
+    Iter 2 [bfs                 ]: gen=2, filter=2, pass=2/2, avg=0.8600, best=0.8600
+    Iter 3 [dimension_cover     ]: gen=2, filter=2, pass=0/2, avg=0.6499, best=0.6972
+
+  总计:
+    生成问题: 8
+    过滤后:   8
+    最终问题: 8
+    通过问题: 3
+
+  research_phase 分布:
+    文献调研期                    : 3
+    实验分析期                    : 2
+    论文写作期                    : 1
+    实验设计期                    : 1
+    课题设计期                    : 1
+
+================================================================================
+  ALL FINAL QUESTIONS + SOURCE SUBGRAPH
+================================================================================
+
+  [1] q_48ceeb31  FAIL  score=0.9437  strategy=citation_anchored
+      我想知道，在《From local defects to shear-organized biofilms in tonsillar crypts via computational simulations》里，界面最大形变位置与缺陷场空间分布相对应、而无缺陷区振幅更低，这种相关性为什么足以支持“局部表面不规则是由生长压缩诱发的持久机械缺陷”这个设想，而不是仅仅说明两者同步出现？
+      ── 来源子图: seed=evidence_1, nodes=3, edges=2, dims=['assumption', 'evidence']
+
+  [2] q_a53f78c6  FAIL  score=0.8708  strategy=citation_anchored
+      我想知道，对同一套生物膜模拟结果做 growth-cone 分析时，如果“到达阈值的时间随离缺陷距离近似单调增加”被视为对前述界面形变模式的重复支持，那么这种分析和直接看终态界面轮廓相比，到底多提供了什么可区分的定量信息？
+      failed_dimensions=['counterfactual_robustness']
+      ── 来源子图: seed=evidence_1, nodes=3, edges=2, dims=['assumption', 'evidence']
+
+  [3] q_a7fdefb8  FAIL  score=0.7167  strategy=entropy_driven
+      我想知道，既然关于生物膜感染黏弹性与吞噬作用机械互作的那篇综述强调了力学过程的重要性，为什么扁桃体隐窝生物膜模型里仍常把力学只当成次要修饰项？
+      failed_dimensions=['counterfactual_robustness']
+      ── 来源子图: seed=contrast_1, nodes=2, edges=0, dims=['contrast', 'formulation']
+
+  [4] q_114c18c1  PASS  score=0.8100  strategy=entropy_driven
+      如果把成核后未结合缺陷的空间密度场设成静态场，而不显式模拟缺陷解缠过程，会不会改变对剪切组织形成原因的解释？
+      ── 来源子图: seed=contrast_1, nodes=2, edges=0, dims=['contrast', 'formulation']
+
+  [5] q_389c310e  PASS  score=0.8600  strategy=bfs
+      我想知道，在扁桃体隐窝生物膜的计算模拟里，把缺陷场定义成由σ控制影响范围、由ρmax做归一化之后，为什么局部缺陷对远处结构的影响不会被这个归一化步骤人为放大或抹平？
+      ── 来源子图: seed=formulation_2, nodes=1, edges=0, dims=['formulation']
+
+  [6] q_810c0482  PASS  score=0.8600  strategy=bfs
+      如果在扁桃体隐窝生物膜的计算模拟里只改变缺陷场中的σ，而保持ρmax不变，会不会导致剪切组织化的出现阈值发生系统性偏移？
+      ── 来源子图: seed=formulation_2, nodes=1, edges=0, dims=['formulation']
+
+  [7] q_94b5e495  FAIL  score=0.6025  strategy=dimension_cover
+      我想知道，在 tonsillar crypt 生物膜的计算框架里，为什么只有把“局部表面扰动”与“切向剪切放大”耦合起来，表面形变才会表现出随时间先集中后松弛的空间局域化，而在只保留剪切放大的情形下却没有这种演化？
+      failed_dimensions=['evidence_alignment', 'boundary_alignment', 'counterfactual_robustness']
+      ── 来源子图: seed=assumption_3, nodes=7, edges=2, dims=['assumption', 'boundary', 'contrast', 'evidence', 'formulation']
+
+  [8] q_8caf696f  FAIL  score=0.6972  strategy=dimension_cover
+      为什么《Perspective: The Viscoelastic Properties of Biofilm Infections and Mechanical Interactions with Phagocytes》把生物膜力学多作为生物过程的次级修饰项，而 tonsillar crypt 生物膜的这个模型却把切向剪切驱动的不稳定性当作核心假设；如果把界面平滑和非线性饱和设得更强，这种力学主
+      failed_dimensions=['evidence_alignment', 'boundary_alignment']
+      ── 来源子图: seed=assumption_3, nodes=7, edges=2, dims=['assumption', 'boundary', 'contrast', 'evidence', 'formulation']
+
+  结果已保存: D:\science\github\Deep-Research-Analysis-Agent\ResearchFish\QaAgent\e2e_passed_questions_20260512_101530.json
+  所有组件验证通过 ✓
