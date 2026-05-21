@@ -20,6 +20,7 @@ from miroflow.utils.prompt_utils import PromptManager
 from miroflow.utils.tool_utils import expose_sub_agents_as_tools
 from miroflow.skill.manager import SkillManager
 from miroflow.agents.context import AgentContext
+from miroflow.middleware import build_middleware_chain, BaseMiddleware
 
 
 class BaseAgent(ABC):
@@ -78,6 +79,17 @@ class BaseAgent(ABC):
             cfg=self.cfg.get("tools"), tool_blacklist=tool_blacklist
         )
         self.skill_manager = SkillManager(skill_dirs=self.cfg.get("skills"))
+
+        # Middleware chain — ordered list of interceptors configured per agent
+        self.middleware: list[BaseMiddleware] = build_middleware_chain(
+            self.cfg.get("middleware", [])
+        )
+
+        # Routing sets — derived from config, no string-pattern matching
+        self._sub_agent_names: frozenset[str] = frozenset(
+            (self.cfg.get("sub_agents") or {}).keys()
+        )
+        self._skill_server_names: frozenset[str] = self.skill_manager.server_names
 
     def _parse_tool_blacklist(self, blacklist_cfg) -> set:
         """

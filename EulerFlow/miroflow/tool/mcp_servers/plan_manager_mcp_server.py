@@ -2,45 +2,14 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-import json
 import os
 
 from fastmcp import FastMCP
 
+from miroflow.plan.schema import load_plan, save_plan, format_plan
+
 mcp = FastMCP("plan-manager-mcp-server")
 PLAN_FILE = os.environ.get("PLAN_FILE_PATH", "./plan.json")
-
-
-def _load() -> dict:
-    if os.path.exists(PLAN_FILE):
-        with open(PLAN_FILE, encoding="utf-8") as f:
-            return json.load(f)
-    return {"items": []}
-
-
-def _save(data: dict) -> None:
-    with open(PLAN_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-
-
-def _format(data: dict) -> str:
-    if not data["items"]:
-        return "(empty plan)"
-    marks = {"done": "✓", "cancelled": "✗", "in_progress": "→", "pending": "○"}
-    lines = []
-    top_items = [item for item in data["items"] if not item.get("parent_id")]
-    for item in top_items:
-        line = f"[{marks.get(item['status'], '?')}] {item['id']}. {item['description']}"
-        if item.get("notes"):
-            line += f"  — {item['notes']}"
-        lines.append(line)
-        sub_items = [i for i in data["items"] if i.get("parent_id") == item["id"]]
-        for sub in sub_items:
-            sub_line = f"  [{marks.get(sub['status'], '?')}] {sub['id']}. {sub['description']}"
-            if sub.get("notes"):
-                sub_line += f"  — {sub['notes']}"
-            lines.append(sub_line)
-    return "\n".join(lines)
 
 
 @mcp.tool()
@@ -63,7 +32,7 @@ async def init_plan(items: list[str]) -> str:
             for i, desc in enumerate(items)
         ]
     }
-    _save(data)
+    save_plan(PLAN_FILE, data)
     return f"Plan initialized ({len(items)} items)."
 
 
@@ -77,7 +46,7 @@ async def get_plan() -> str:
     Returns:
         Formatted plan showing all items and their statuses.
     """
-    return _format(_load())
+    return format_plan(load_plan(PLAN_FILE))
 
 
 @mcp.tool()
@@ -95,13 +64,13 @@ async def update_item(item_id: str, status: str, notes: str = "") -> str:
     Returns:
         Terse confirmation.
     """
-    data = _load()
+    data = load_plan(PLAN_FILE)
     for item in data["items"]:
         if item["id"] == item_id:
             item["status"] = status
             if notes:
                 item["notes"] = notes
-            _save(data)
+            save_plan(PLAN_FILE, data)
             return "Plan updated."
     return f"[ERROR] Item '{item_id}' not found in plan."
 
@@ -121,7 +90,7 @@ async def add_items(items: list[str], reason: str = "", parent_id: str = "") -> 
     Returns:
         Terse confirmation.
     """
-    data = _load()
+    data = load_plan(PLAN_FILE)
     if parent_id:
         existing_sub = [i for i in data["items"] if i.get("parent_id") == parent_id]
         next_sub_idx = len(existing_sub)
@@ -148,7 +117,7 @@ async def add_items(items: list[str], reason: str = "", parent_id: str = "") -> 
             for i, desc in enumerate(items)
         ]
     data["items"].extend(new_items)
-    _save(data)
+    save_plan(PLAN_FILE, data)
     return "Plan updated."
 
 
@@ -178,7 +147,7 @@ async def edit_plan(operations: list[dict]) -> str:
     Returns:
         Terse summary of applied operations.
     """
-    data = _load()
+    data = load_plan(PLAN_FILE)
     applied = []
 
     for op_dict in operations:
@@ -251,7 +220,7 @@ async def edit_plan(operations: list[dict]) -> str:
             deleted = before - len(data["items"])
             applied.append(f"delete({item_id}: {deleted} removed)")
 
-    _save(data)
+    save_plan(PLAN_FILE, data)
     return f"Plan updated: {', '.join(applied)}." if applied else "No operations applied."
 
 
