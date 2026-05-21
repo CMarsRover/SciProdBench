@@ -1,4 +1,4 @@
-# MiroFlow Deep Research — 上下文摘要
+# MiroFlow Deep Research — 上下文摘要（最新设计，含 v4）
 
 ## 1. MiroFlow 总体架构速查
 
@@ -85,7 +85,8 @@ main_agent (外循环, max_turns=30)     ← 编排 + 质量评审 + plan 管理
 └── agent-worker (内循环, max_turns=35)  ← 多轮搜索综合 + 子任务 plan
        tools: serper + jina + reading + plan-manager
        plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
-       prompt: prompt_worker_deep_research.yaml（专用，见第4节）
+       output_processor: WorkerLastMessageExtractor   ← v4 新增
+       prompt: prompt_worker_deep_research.yaml
 ```
 
 主要配置演变：
@@ -95,14 +96,15 @@ main_agent (外循环, max_turns=30)     ← 编排 + 质量评审 + plan 管理
 | main_agent `tools` | null | plan-manager | 外循环新增 plan 管理工具 |
 | main_agent `max_turns` | 10 | 30 | 每轮 worker call 额外消耗 2-4 个 plan 操作轮次 |
 | agent-worker `max_turns` | 100 | 35 | 补偿 plan 工具调用开销（子任务 add + update） |
-| 两个 agent `plan_file` | 无 | env var 插值路径 | 动态注入 plan 快照所需（见第6节） |
+| 两个 agent `plan_file` | 无 | env var 插值路径 | 动态注入 plan 快照所需 |
+| worker `output_processor` | `LastMessageExtractor` | `WorkerLastMessageExtractor` | v4：截断时强制生成结构化报告 |
 
 ### Prompt 分工
 
 | 角色 | Prompt 文件 | 职责 |
 |------|------------|------|
-| main_agent | `prompt_outer_deep_research.yaml` | 策略规划、worker 调用、主动覆盖率检查、plan 管理、最终综合 |
-| agent-worker | `prompt_worker_deep_research.yaml` | 执行具体研究子任务、子任务 plan 透明化、输出结构化发现报告 |
+| main_agent | `prompt_outer_deep_research.yaml` | 策略规划、worker 调用、主动覆盖率检查、plan 管理（**仅顶层 item**）、最终综合 |
+| agent-worker | `prompt_worker_deep_research.yaml` | 执行具体研究子任务、管理自己的子 item、scope-driven 停止、输出结构化发现报告 |
 
 ---
 
@@ -145,8 +147,33 @@ main_agent (外循环, max_turns=30)     ← 编排 + 质量评审 + plan 管理
 ## References
 ```
 
-- Research Gaps 要求从**原始问题的维度**来描述，而非仅从 worker 自身搜索视角。
+- Research Gaps 要求从**原始问题的维度**来描述，而非仅从 worker 自身搜索视角
 - 明确禁止写 Conclusion：综合判断是 orchestrator 的工作
+
+### v4：设计哲学变更 — Plan = 研究日志，而非执行合同
+
+**根本问题**：v3 中 worker 的停止条件是"plan 中无 pending 条目"，导致模型不断新增 plan 条目来维持活跃，最终触发 `max_turns=35` 被强制截断。
+
+**v4 改动：scope-driven 停止条件**
+
+| 维度 | v3 (plan-driven) | v4 (scope-driven) |
+|------|------|------|
+| 停止判据 | plan 中无 pending 条目 | 自主判断 assigned scope 覆盖充分 |
+| plan 语义 | 必须完成的任务清单 | 记录已调查内容的研究日志 |
+| 初始 add 限制 | 无限制 | 至多 4 个子条目 |
+| 写报告前 | 无清理 | 先 cancel/delete 未调查子条目（cleanup 独立为步骤 5） |
+| 修改父条目 | 未明确限制 | **明确禁止**，父条目归主 agent 管理 |
+
+**`plan_guidance`（initial_user_text）v4 重写要点**
+- 开头明确：plan 是研究日志，不是必须完成的清单，停止由自主判断 scope 覆盖度决定
+- 操作权限限定：只管理自己的子条目（如 `0.0`, `0.1`），**禁止修改父条目**（如 `0`）
+- Workflow 步骤 5（新增）：写报告前先做一次 `edit_plan` cleanup，cancel 或 delete 不会调查的子条目，最终 plan 只呈现 `done` 条目
+
+**`system_prompt` v4 Task Strategy 调整**
+- 步骤 2：初始 `add` 限定为"at most 4 items"
+- 步骤 5（新增，独立）：scope 覆盖后，写报告前做 cleanup，明确"不修改父条目"
+- Tool-Use Communication Rules 步骤 2：`"all planned research is complete"` → `"you judge the assigned scope is adequately covered"`（消除 plan-driven 语义残留）
+- `task_guidance`：`"Exhaust the assigned scope"` → `"Cover the assigned scope thoroughly"`
 
 ### Worker 子任务 plan 透明化
 
@@ -215,6 +242,15 @@ Part B（`edit_plan` 工具调用）：
 - "more research"时：同时将下一个 item 设为 `in_progress`，如有新缺口则 `add`
 - "sufficient coverage"时：只标 `done`，无其他操作
 
+### v4：主 agent plan 权责边界（防止主 agent 模仿 worker 行为）
+
+**问题**：v3 中 worker cleanup 后 plan 快照呈现干净的子条目（全 done），主 agent 开始模仿此模式，直接创建子条目并将顶层条目标 done，跳过了调用 worker 的步骤。
+
+**v4 `plan_guidance` 新增权责边界**：
+- 开头加：`"You manage top-level items only. Sub-items (e.g., 0.0, 0.1) are created and managed by the worker — do not add, update, or delete them."`
+- `add` 操作注释补充：`always parent_id: ""`，防止主 agent 误用非空 parent_id 创建子条目
+- 步骤 3："add new dimensions" → "add new **top-level** items"，消除歧义
+
 **`system_prompt` 更新**
 - "Understanding the worker's output"段：明确说明 worker 各输出章节的用途，以及评估是否需要 follow-up call 时要以原始问题维度主动检查，而非只依赖 worker 自报 gaps
 - 硬限使用 `{{ max_worker_calls }}`，与 `task_guidance` 一致
@@ -275,7 +311,7 @@ prompt_outer_deep_research.yaml
 
 ### 工具调用开销对比
 
-| 指标 | v2 | v3（当前） |
+| 指标 | v2 | v3/v4（当前） |
 |------|----|----|
 | 每轮 worker call 的主 agent plan 操作次数 | 3–5 次 | 1–2 次 |
 | 每次搜索后 worker 的 plan 操作次数 | 2–4 次（含 get_plan） | 1 次（edit_plan 批量） |
@@ -327,28 +363,52 @@ logs/
 
 ---
 
-## 7. 设计决策汇总
+## 7. Worker 超时机制：WorkerLastMessageExtractor
 
-| 决策 | 原因 |
-|------|------|
-| main_agent `tools: plan-manager`（非 null） | 外循环需要管理研究进度，plan 可见性对策略决策至关重要 |
-| 新建 `prompt_worker_deep_research.yaml` | 单 agent prompt 与 sub-agent 角色存在根本错位，需要独立文件 |
-| worker `summarize_prompt` 输出 Research Gaps | orchestrator 的 gap 评估需要明确的输入，不能靠推断 |
-| gaps 从问题维度描述（非搜索视角） | 以搜索视角描述的 gaps 会低估缺口，导致主 agent 过早停止 |
-| 主动覆盖率检查（非被动读 worker gaps） | worker 倾向于将剩余内容描述为"细节优化"，被动读取会导致 1 次 call 后停止 |
-| 策略由模型自主决定（非硬编码流程） | 实际问题动态变化，固定流程无法适配所有场景 |
-| 预算 N 为上限而非目标 | 防止模型把预算花完；够用就停 |
-| max_worker_calls 参数化 | 不同场景可在 YAML 灵活调整，无需修改 prompt |
-| plan 状态动态注入 system_prompt | 避免 get_plan 工具调用占用轮次，同时消除 message_history 中 plan 文本的重复堆积 |
-| edit_plan 批量工具 | 将多次串行 plan 操作合并为单次调用，降低轮次消耗 |
-| worker 子任务 plan 透明化 | 主 agent 可追踪 worker 内部搜索进度，同时主 agent 控制顶层 plan 不被 worker 污染 |
-| max_turns 外30 内35 | 外循环：4次 worker call + plan 操作 + gap 分析 + 综合需约 25 轮；内循环：100 轮搜索缩减至 35（plan 工具开销补偿后） |
-| worker 每次独立实例化（无状态） | MiroFlow 框架设计；每次 call 需携带完整上下文 |
-| summary 作为 worker 返回值 | 压缩信息量，父 Agent 不需要子 Agent 的完整 message_history |
-| eval_utils 识别 `summary` 为有效输出 | 研究配置使用 SummaryGenerator，结果写入 `summary` 而非 `final_boxed_answer`，旧逻辑误判为失败 |
+### 触发链（v4）
 
-| Response 3 合并评估 + edit_plan（不可拆分） | `IterativeAgentWithToolAndRollback` 在无工具调用时立即退出循环触发 SummaryGenerator，导致评估结论被忽视；强制 Part B 使循环保持运行 |
-| worker 超时视为 partial delivery（非完成信号） | worker 被截断后其 Research Gaps 记录的缺口是直接 follow-up 目标，不能误判为"已完成，进入综合" |
+```
+worker turn_count >= max_turns(35)
+  → reached_limit = True
+  → output_processor: WorkerLastMessageExtractor
+      ├─ reached_limit=False（正常完成）
+      │    → 直接取最后一条 assistant 消息（同原 LastMessageExtractor，零额外 LLM 调用）
+      └─ reached_limit=True（max_turns 截断）
+           → _cancel_unfinished_plan_items(plan_file)   ← 清理 plan
+           → 强制调用 summarize_prompt（task_failed=True）← 生成结构化研究报告
+           → 返回 findings report 给主 agent
+```
+
+### 关键代码（`miroflow/io_processor/summary_generator.py`）
+
+```python
+def _cancel_unfinished_plan_items(plan_file: str) -> None:
+    for item in data.get("items", []):
+        if item.get("status") in ("pending", "in_progress") and item.get("parent_id"):
+            item["status"] = "cancelled"
+```
+
+**关键约束**：只 cancel 有 `parent_id` 的 item（worker 创建的子任务，如 `0.0`, `0.1`）。顶层 item（如 `0`）没有 `parent_id`，**不会被 cancel，保持 `in_progress`**。
+
+v4 同步在 `iterative_agent_with_rollback.py` 中，调 `output_processor.run()` 时在 `AgentContext` 中新增 `plan_file=plan_file`，使 `WorkerLastMessageExtractor` 能在 `reached_limit` 路径中获取 plan 文件路径做清理。
+
+### 设计含义
+
+- Worker 超时后，其子任务（`0.x`）被清理为 `cancelled`，plan 状态整洁
+- 顶层 item `0` 仍为 `in_progress`：刻意保留让主 agent 处理（Response 3 Part B 负责将其标为 `done`）
+- Worker 的 summarize_prompt 在 `task_failed=True` 时会在 Research Gaps 中注明"被截断"，主 agent 据此判断是否需要 follow-up
+
+### v4 前后对比
+
+| 场景 | v3 | v4 |
+|------|----|----|
+| Worker 正常完成 | `LastMessageExtractor` 取最后消息 | 同上，无变化 |
+| Worker 触发 max_turns | 取最后一条 assistant 消息（中间过程，可能是垃圾输入） | 程序清理 plan → LLM 强制生成结构化报告 |
+| Worker plan 停止条件 | "无 pending 条目"（plan-driven） | 自主判断 scope 覆盖（scope-driven） |
+| Worker 写报告前 | 无 cleanup | 先 cancel/delete 未调查的子条目 |
+| Worker 修改父条目 | 未明确限制 | 明确禁止，父条目归主 agent 管理 |
+| 主 agent 添加条目 | 未明确限定层级 | 明确只允许添加顶层条目（`parent_id: ""`） |
+| `_cancel_unfinished_plan_items` | 无 | 只 cancel 有 `parent_id` 的子条目，不动顶层 |
 
 ---
 
@@ -395,35 +455,34 @@ prompt 中显式注明：
 
 ---
 
-## 9. Worker 超时机制：_cancel_unfinished_plan_items
+## 9. 设计决策汇总
 
-### 触发链
-
-```
-worker turn_count >= max_turns(35)
-  → reached_limit = True
-  → output_processor: WorkerLastMessageExtractor
-      → _cancel_unfinished_plan_items(plan_file)
-      → 强制调用 summarize_prompt（task_failed=True）
-      → 返回 findings report 给主 agent
-```
-
-### 关键代码（`miroflow/io_processor/summary_generator.py`）
-
-```python
-def _cancel_unfinished_plan_items(plan_file: str) -> None:
-    for item in data.get("items", []):
-        if item.get("status") in ("pending", "in_progress") and item.get("parent_id"):
-            item["status"] = "cancelled"
-```
-
-**关键约束**：只 cancel 有 `parent_id` 的 item（worker 创建的子任务，如 `0.0`, `0.1`）。顶层 item（如 `0`）没有 `parent_id`，**不会被 cancel，保持 `in_progress`**。
-
-### 设计含义
-
-- Worker 超时后，其子任务（`0.x`）被清理为 `cancelled`，plan 状态整洁
-- 顶层 item `0` 仍为 `in_progress`：这是设计行为，框架刻意保留让主 agent 处理（Response 3 Part B 负责将其标为 `done`）
-- Worker 的 summarize_prompt 在 `task_failed=True` 时会在 Research Gaps 中注明"被截断"，主 agent 应据此判断是否需要 follow-up
+| 决策 | 原因 |
+|------|------|
+| main_agent `tools: plan-manager`（非 null） | 外循环需要管理研究进度，plan 可见性对策略决策至关重要 |
+| 新建 `prompt_worker_deep_research.yaml` | 单 agent prompt 与 sub-agent 角色存在根本错位，需要独立文件 |
+| worker `summarize_prompt` 输出 Research Gaps | orchestrator 的 gap 评估需要明确的输入，不能靠推断 |
+| gaps 从问题维度描述（非搜索视角） | 以搜索视角描述的 gaps 会低估缺口，导致主 agent 过早停止 |
+| 主动覆盖率检查（非被动读 worker gaps） | worker 倾向于将剩余内容描述为"细节优化"，被动读取会导致 1 次 call 后停止 |
+| 策略由模型自主决定（非硬编码流程） | 实际问题动态变化，固定流程无法适配所有场景 |
+| 预算 N 为上限而非目标 | 防止模型把预算花完；够用就停 |
+| max_worker_calls 参数化 | 不同场景可在 YAML 灵活调整，无需修改 prompt |
+| plan 状态动态注入 system_prompt | 避免 get_plan 工具调用占用轮次，同时消除 message_history 中 plan 文本的重复堆积 |
+| edit_plan 批量工具 | 将多次串行 plan 操作合并为单次调用，降低轮次消耗 |
+| worker 子任务 plan 透明化 | 主 agent 可追踪 worker 内部搜索进度，同时主 agent 控制顶层 plan 不被 worker 污染 |
+| max_turns 外30 内35 | 外循环：4次 worker call + plan 操作 + gap 分析 + 综合需约 25 轮；内循环：100 轮搜索缩减至 35（plan 工具开销补偿后） |
+| worker 每次独立实例化（无状态） | MiroFlow 框架设计；每次 call 需携带完整上下文 |
+| summary 作为 worker 返回值 | 压缩信息量，父 Agent 不需要子 Agent 的完整 message_history |
+| eval_utils 识别 `summary` 为有效输出 | 研究配置使用 SummaryGenerator，结果写入 `summary` 而非 `final_boxed_answer`，旧逻辑误判为失败 |
+| Response 3 合并评估 + edit_plan（不可拆分） | `IterativeAgentWithToolAndRollback` 在无工具调用时立即退出循环触发 SummaryGenerator，导致评估结论被忽视；强制 Part B 使循环保持运行 |
+| worker 超时视为 partial delivery（非完成信号） | worker 被截断后其 Research Gaps 记录的缺口是直接 follow-up 目标，不能误判为"已完成，进入综合" |
+| **[v4] Plan = 研究日志，非执行合同** | plan-driven 停止导致 worker 不断新增条目维持活跃，必然触发 max_turns 截断 |
+| **[v4] scope-driven 停止条件** | 去除 plan-driven 语义后，worker 自主判断 scope 覆盖充分时停止，不依赖 plan 状态 |
+| **[v4] 初始 add 限定 ≤4 个子条目** | 防止 worker 过早枚举过多搜索角度，保留灵活性 |
+| **[v4] 写报告前 cleanup（cancel 未调查子条目）** | plan 快照只呈现已完成调查内容，避免主 agent 看到大量 pending 子条目后误判覆盖不足 |
+| **[v4] WorkerLastMessageExtractor 替代 LastMessageExtractor** | max_turns 截断时最后一条 assistant 消息是中间过程，直接取会给主 agent 垃圾输入；强制 LLM 生成结构化报告保证输出质量 |
+| **[v4] 主 agent 只管顶层 item** | worker cleanup 后 plan 呈现干净子条目（全 done），主 agent 模仿创建子条目会跳过调用 worker 的步骤 |
+| **[v4] worker 禁止修改父条目** | 权责分离：主 agent 拥有顶层 item 的生命周期控制权，worker 只管自己的子任务 |
 
 ---
 
@@ -441,7 +500,7 @@ python scripts/run_single_task.py \
   --config-path config/agent_multi_deep_research.yaml \
   --output-dir logs/single_task_tests \
   --task-question "你的研究问题"
-python scripts/run_single_task.py --config-path config/agent_multi_deep_research.yaml --output-dir logs/single_task_tests --task-question "你的研究问题"
+
 # 网页轨迹展示
 python scripts/trajectory_viewer.py
 ```

@@ -5,9 +5,12 @@
 > 校准评判标准后，再决定下一阶段规模。
 >
 > **更新历史**：
-> - 上午：§1-§8 搭建初版 pipeline，跑 9 篇 pilot
-> - 中午：§9 回填 pilot 诊断结果；§10 完成 v2 演进
+> - 2026-05-12 上午：§1-§8 搭建初版 pipeline，跑 9 篇 pilot
+> - 2026-05-12 中午：§9 回填 pilot 诊断结果；§10 完成 v2 演进
 >   （论文分级 / generation 倍数 / group 分组 / HTML 分页）
+> - 2026-05-14：§11 v3 演进
+>   （runs 目录按 group 分层 / sjl 标注分组 / abandoned 条目显示 / 外部 e2e 导入 /
+>    AI 辅助标注 / High Quality 导出 / 独立 toggle 按钮）
 
 ---
 
@@ -16,6 +19,7 @@
 - §1-§8 ─ v1 pipeline 基建（随机 9 篇 pilot）
 - §9 ─ Pilot 结果与诊断（已回填）
 - §10 ─ **v2 演进**：分级 + 分组 + 容量提升 + 分页
+- §11 ─ **v3 演进**：runs 目录分层 / 外部导入 / AI 辅助标注 / HQ 导出
 - 附录 A ─ Review 判据快速参考
 - 附录 B ─ 文件清单
 - 附录 C ─ **关键参数集中索引**（便于微调）
@@ -100,32 +104,63 @@ ResearchFish/batch_review/
 ├── auto_checks.py                ← 5 个表层 check 的实现
 ├── batch_generate_questions.py   ← 批量驱动（9 篇 / 3 并发 / seed=42）
 ├── build_review_html.py          ← 单页 HTML 渲染器
+├── import_e2e.py                 ← 外部 e2e 文件批量导入工具（§11.2）
+├── migrate_group_dirs.py         ← 一次性目录迁移脚本（runs 扁平→分层）
 ├── generation_record.json        ← 持久化记录（断电重跑依据）
 ├── runs/
-│   └── <paper_id>/
-│       ├── all_questions.json    ← 复制自 QaAgent/e2e_passed_questions_*.json
-│       ├── run.log               ← 完整 stdout+stderr
-│       └── run_metadata.json     ← 状态、起止时间、统计
+│   └── <group>/                  ← 每个 group 一个子目录（§11.1）
+│       └── <paper_id>/
+│           ├── all_questions.json               ← 复制自 QaAgent/e2e_passed_questions_*.json
+│           ├── e2e_passed_questions_<ts>.json   ← 原始 e2e 输出文件（保留原名）
+│           ├── run.log                          ← 完整 stdout+stderr（batch 生成时有）
+│           └── run_metadata.json                ← 状态、起止时间、统计、group
 └── review/
     ├── index.html                ← 单页 review 界面（数据内嵌）
     └── data/stats_dump.json      ← 统计指标 JSON
 ```
 
+**当前 group 分布（2026-05-14）**：
+
+| group | 篇数 | 来源 |
+|-------|------|------|
+| `sjl` | 14 | 从 run1/run2 中挑出交给 sjl 标注 |
+| `run2_tier_S` | 12 | S 级论文批量生成 |
+| `run1_random_seed42` | 1 | 原始随机 pilot（其余已移入 sjl） |
+| `unfiltered_query` | 35 | 外部导入的化学方向论文 |
+
 ### 3.2 数据流
 
+**路径 A：batch 生成**
 ```
 output_clean/<paper_id>/
   ├── <paper_id>_hierarchy.json
   └── <paper_id>_paper_graph.json
                 │
                 ▼
-   python -m QaAgent.e2e_test --input-dir <paper_id_dir>
+   python -m batch_review.e2e_bounded_rewrite --input-dir <paper_id_dir>
                 │  (子进程，完整 stdout 被 tee 到 run.log)
                 ▼
    ResearchFish/QaAgent/e2e_passed_questions_<ts>.json
                 │  (batch_generate_questions.py 按 paper_id 匹配并复制)
                 ▼
-   runs/<paper_id>/all_questions.json
+   runs/<group>/<paper_id>/all_questions.json
+   runs/<group>/<paper_id>/e2e_passed_questions_<ts>.json  ← 原始文件同时复制
+```
+
+**路径 B：外部 e2e 直接导入**
+```
+外部 e2e JSON 文件（目录或单文件）
+                │
+                ▼
+   python import_e2e.py --src <目录> --group <group名> --apply
+                │  (创建子目录、写 run_metadata.json、更新 generation_record.json)
+                ▼
+   runs/<group>/<paper_id>/all_questions.json
+```
+
+**渲染**
+```
+runs/<group>/<paper_id>/all_questions.json  (所有 completed + abandoned)
                 │
                 ▼
    python build_review_html.py
@@ -205,7 +240,7 @@ python batch_generate_questions.py --dry-run
       "total_final": 12,
       "total_passed": 3,
       "total_failed": 9,
-      "output_path": "runs/<paper_id>/all_questions.json",
+      "output_path": "runs/<group>/<paper_id>/all_questions.json",
       "error": "..."
     }
   }
@@ -231,7 +266,7 @@ subprocess.Popen(
 )
 ```
 
-stdout 实时按行 tee 到 `runs/<paper_id>/run.log`，保留 banner、tool call、Rubric detail 等所有信息。
+stdout 实时按行 tee 到 `runs/<group>/<paper_id>/run.log`，保留 banner、tool call、Rubric detail 等所有信息。
 
 ### 5.4 输出文件定位
 
@@ -255,28 +290,33 @@ for p in sorted(QA_OUTPUT_DIR.glob("e2e_passed_questions_*.json"),
 ### 6.1 布局
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│ TopBar: 标题 / Reviewed: x/y / Export / Import / Toggle Stats │
-├──────────────┬───────────────────────────────────────────────┤
-│              │ 📊 Global stats (this batch)                  │
-│ Sidebar      │   [Totals] [By strategy] [By dimension]      │
-│ - paper_1    │   [By iteration] [Auto checks] [Anti-Retr.]  │
-│   (3/12)     ├───────────────────────────────────────────────┤
-│ - paper_2    │ Paper: <paper_id>                             │
-│   (0/15)     │   paper-stats-summary                         │
-│ ...          │   ┌─────────────────────────┐                 │
-│              │   │ Question Card           │                 │
-│              │   │  [header + 📋 Copy btn] │                 │
-│              │   │  [Q text]               │                 │
-│              │   │  [Scores] [Anti-Retr.]  │                 │
-│              │   │  [Auto checks] [Meta]   │                 │
-│              │   │  [Subgraph]             │                 │
-│              │   │  [Review form S1/S2/V1] │                 │
-│              │   └─────────────────────────┘                 │
-└──────────────┴───────────────────────────────────────────────┘
-                                     ┌───────────────────────┐
-                                     │ J/K next/prev · C copy│
-                                     └───────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ TopBar: 标题 / Reviewed: x/y / Export→JSON / [group▼] Export HQ→JSON /      │
+│         Import / Hide Review / Hide AI / Toggle Stats / Show all papers      │
+├──────────────┬───────────────────────────────────────────────────────────────┤
+│              │ 📊 Global stats (all groups)                                  │
+│ Sidebar      │   [Totals] [By group] [By strategy] [By dimension] …         │
+│ ▼ sjl        │ 📂 sjl  /  📂 run2_tier_S  /  📂 unfiltered_query  …        │
+│   - paper_1  ├───────────────────────────────────────────────────────────────┤
+│   - paper_2  │ Paper: <paper_id>  [group badge]  [abandoned badge?]          │
+│ ▼ run2_…     │   paper-stats-summary                                         │
+│   - paper_3  │   ┌──────────────────────────────────────────┐                │
+│   …          │   │ Question Card                            │                │
+│              │   │  [header + 📋 Copy btn]                  │                │
+│              │   │  [Q text]                                │                │
+│              │   │  [Scores] [Anti-Retr.] [Auto checks]     │                │
+│              │   │  [Meta] [Subgraph]                       │                │
+│              │   │  ── Your review (可 Hide) ──             │                │
+│              │   │  [整体判断] [S1] [S2] [V1]               │                │
+│              │   │  ── AI 辅助 (可 Hide) ──                 │                │
+│              │   │  [📋 Step1] [📋 Step2]  ⭐选入HQ        │                │
+│              │   │  [rewrite_text_cn textarea]              │                │
+│              │   │  [GPT reason textarea]                   │                │
+│              │   └──────────────────────────────────────────┘                │
+└──────────────┴───────────────────────────────────────────────────────────────┘
+                                         ┌───────────────────────┐
+                                         │ J/K next/prev · C copy│
+                                         └───────────────────────┘
 ```
 
 ### 6.2 卡片信息密度
@@ -290,7 +330,8 @@ for p in sorted(QA_OUTPUT_DIR.glob("e2e_passed_questions_*.json"),
 5. **Auto checks**：5 个 check 的结果 + 内部引用/上下文指代命中的具体串
 6. **Metadata**：research_phase / target_dims / requires_computation / data_source / dominant_dims
 7. **Subgraph**：种子节点 / 策略 / 深度 / 全部节点（dim+conf+text）+ 全部边 + 引用概要
-8. **Review form**：S1（3 项）/ S2（4 档 + 3 标签 + 其他 + 理由）/ V1（4 档 + 理由）
+8. **Review form**（可 Hide）：S1（3 项）/ S2（4 档 + 3 标签 + 其他 + 理由）/ V1（4 档 + 理由）
+9. **AI 辅助区**（可 Hide）：📋 Step 1 评估 / 📋 Step 2 视角 / ⭐ 选入高质量 / `rewrite_text_cn` 粘贴区 / GPT reason 粘贴区
 
 ### 6.3 review 状态管理
 
@@ -298,19 +339,26 @@ for p in sorted(QA_OUTPUT_DIR.glob("e2e_passed_questions_*.json"),
 // 每次输入/勾选立即写 localStorage
 localStorage["qa_review_state_v1"] = JSON.stringify({
   "q_xxx": {
+    "verdict": "pass" | "fail" | "pending" | null,
     "s1": "single" | "progressive" | "parallel",
     "s2": "ok" | "edge" | "bad" | "unknown",
     "s2_tags": ["ambiguous", "missing_entity_context", ...],
     "s2_other": "自由输入",
     "s2_note": "理由",
     "v1": "research" | "mixed" | "textbook" | "unknown",
-    "v1_note": "理由"
+    "v1_note": "理由",
+    "rewrite_text_cn": "粘贴自 Step 1 的增强版问题文本",
+    "gpt_reason": "粘贴自 Step 2 的教授视角/机理分析",
+    "hq_selected": true | false
   }
 })
 ```
 
-**Export**：下载完整 reviews JSON 到本地（用于备份 / 跨机器同步 / 分析）
+**Export → JSON**：下载完整 reviews JSON 到本地（备份 / 跨机器同步）
 **Import**：上传之前导出的 JSON，合并到当前 state
+**[group▼] Export HQ → JSON**：仅导出已勾选 `hq_selected` 的问题，可按 group 过滤，
+输出格式兼容 `showcases/chemistry_filter_high_quality.json`（含 `source_question`、`rewrite_text_cn`、`anti_retrieval.GPT_reason`）
+**Hide Review / Hide AI**：独立控制 "Your review" 和 "AI 辅助" 区块的显示
 
 ### 6.4 📋 Copy context 按钮
 
@@ -354,12 +402,17 @@ exploitable + 理由
 <script type="application/json" id="questions-data">
 {"q_xxx": {全量字段, "_paper_id": "..."}, ...}
 </script>
+<script type="application/json" id="paper-groups-data">
+{"<paper_id>": "<group>", ...}
+</script>
 <script>
-  const QUESTIONS = JSON.parse(document.getElementById("questions-data").textContent);
+  const QUESTIONS    = JSON.parse(document.getElementById("questions-data").textContent);
+  const PAPER_GROUPS = JSON.parse(document.getElementById("paper-groups-data").textContent);
 </script>
 ```
 
 JSON 内的 `</` 被替换为 `<\/` 防止意外终止 script 标签。
+`PAPER_GROUPS` 用于 Export HQ 时按 group 过滤。
 
 ### 6.6 统计计算
 
@@ -408,14 +461,69 @@ python build_review_html.py                  # 重新渲染（自动包含所有
 python batch_generate_questions.py --retry-failed
 ```
 
-### 7.4 review 操作
+### 7.4 外部 e2e 文件导入
+
+```powershell
+cd ResearchFish\batch_review
+
+# 预览（不写入）
+python import_e2e.py --src <目录或单个json> --group <group名>
+
+# 实际导入
+python import_e2e.py --src runs\unfiltered_query --group unfiltered_query --apply
+
+# 导完重新生成网页
+python build_review_html.py
+```
+
+导入后自动创建 `runs/<group>/<paper_id>/` 子目录结构并更新 `generation_record.json`。
+
+### 7.5 review 操作
 
 1. 浏览器打开 `review/index.html`
-2. 用 `J/K` 切换问题
-3. 看完上下文不确定，按 `C` 复制 → 贴到外部 AI 询问
-4. 勾选 S1/S2/V1，写理由
-5. 顶部 `Export → JSON` 备份 review 结果
-6. 关闭浏览器，状态在 localStorage 保留；下次打开继续
+2. 用 `J/K` 切换问题；`C` 复制上下文到剪贴板
+3. 勾选 S1/S2/V1，写理由
+4. 顶部 `Export → JSON` 备份 review 结果
+5. 关闭浏览器，状态在 localStorage 保留；下次打开继续
+
+### 7.6 AI 辅助标注 + High Quality 导出
+
+**标注流程**（每张卡片底部 AI 辅助区）：
+
+1. 点 **📋 Step 1 评估** → 自动填入问题文本的评估 prompt → 复制到剪贴板 → 贴给 GPT/Claude
+2. 点 **📋 Step 2 视角** → 复制跟进 prompt（在同一会话中继续）
+3. 把 Step 1 返回的**增强版问题**粘贴进 `rewrite_text_cn` 输入框
+4. 把 Step 2 返回的**教授视角/机理分析**粘贴进 GPT reason 输入框
+5. 勾选 **⭐ 选入高质量**（卡片变绿框标记）
+
+**导出高质量问题**：
+
+```
+顶栏 [group 下拉选择] → [Export HQ → JSON]
+```
+
+- 下拉可选 `全部 group` 或某个具体 group（如 `sjl`、`unfiltered_query`）
+- 只导出已勾选 `hq_selected` 的问题
+- 输出文件名：`high_quality_<group>_<date>.json`
+- 输出格式兼容 `showcases/chemistry_filter_high_quality.json`：
+
+```json
+[{
+  "source_question": "@<paper_id>.json (<qid>)",
+  "source_original":  "@<paper_id>.json (<qid>-original)",
+  "question": {
+    "question_id": "...",
+    "text": "...",
+    "rewrite_text_cn": "...",   ← 紧跟 text 之后
+    "original_text": "...",
+    ...
+    "anti_retrieval": {
+      ...,
+      "GPT_reason": "..."
+    }
+  }
+}]
+```
 
 ---
 
@@ -631,7 +739,7 @@ python batch_generate_questions.py --n 9 --seed 42           # group 默认 run1
 }
 ```
 
-每篇的 `runs/<paper_id>/run_metadata.json` 也同步带 group。
+每篇的 `runs/<group>/<paper_id>/run_metadata.json` 也同步带 group。
 
 ### 10.4 HTML 升级（`build_review_html.py` 改造）
 
@@ -723,6 +831,76 @@ run2_tier_S 待重跑：6 篇 Ctrl+C 失败（exit code 3221225786 = `STATUS_CON
 
 ---
 
+## 11. 演进 v3：runs 分层 / 外部导入 / AI 辅助标注 / HQ 导出（2026-05-14）
+
+### 11.1 runs 目录按 group 分层
+
+**变更前**：`runs/<paper_id>/`（扁平）
+**变更后**：`runs/<group>/<paper_id>/`（按 group 分子目录）
+
+影响的代码：
+- `batch_generate_questions.py`：`paper_run_dir = RUNS_DIR / group / paper_id`
+- `build_review_html.py`：`path = RUNS_DIR / group / paper_id / "all_questions.json"`
+- `generation_record.json` 的 `output_path` 字段同步更新
+
+迁移工具：`python migrate_group_dirs.py --apply`（幂等，可重复运行）
+
+**sjl 分组**：从 run1/run2 中挑出 14 篇交给 sjl 标注，`SJL_PAPERS` 集合硬编码在 `migrate_group_dirs.py` 中。
+
+### 11.2 外部 e2e 文件导入（`import_e2e.py`）
+
+针对他人生成并交付的 e2e JSON 文件，无需重跑 QaAgent，直接导入到 runs 结构：
+
+```powershell
+python import_e2e.py --src <目录或文件> --group <group名> --apply
+python build_review_html.py
+```
+
+脚本行为：
+- 扫描源目录的直接子 JSON 文件（不递归，避免重复导入已转换目录）
+- 从文件内读取 `paper_id`（不依赖文件名）
+- 创建 `runs/<group>/<paper_id>/` 目录，写入 `all_questions.json`、原始文件名副本、`run_metadata.json`
+- 原子更新 `generation_record.json`
+- 已有条目显示 `↺ overwrite`，新条目显示 `✚ new`
+
+### 11.3 abandoned 条目显示
+
+`build_review_html.py` 原来只加载 `status == "completed"` 的论文。
+现改为同时加载 `abandoned`，并在 sidebar 条目和 paper section 标题上显示黄色 **abandoned** badge。
+
+`PaperBatch` 新增 `status: str` 字段；`load_paper_batch` 接受 `status` 参数。
+
+### 11.4 AI 辅助标注区（每张问题卡片）
+
+每张卡片底部新增绿色区块，包含：
+
+| 元素 | 功能 |
+|------|------|
+| 📋 Step 1 评估 | 把问题文本填入长程任务筛选 prompt，复制到剪贴板 |
+| 📋 Step 2 视角 | 复制"教授视角"跟进 prompt |
+| ⭐ 选入高质量 | 勾选后卡片加绿框，写入 localStorage `hq_selected` |
+| rewrite_text_cn | 粘贴 Step 1 增强版文本 |
+| GPT reason | 粘贴 Step 2 机理/视角文本 |
+
+状态实时写入 localStorage，Export → JSON 一并备份。
+
+### 11.5 Hide Review / Hide AI 独立 toggle
+
+顶栏两个独立按钮：
+- **Hide Review** ↔ **Show Review**：控制所有卡片的 `.review-form` 显示
+- **Hide AI** ↔ **Show AI**：控制所有卡片的 `.ai-assist` 显示
+
+### 11.6 Export HQ → JSON（带 group 过滤）
+
+顶栏新增 group 下拉 + Export HQ 按钮：
+
+- 下拉选项：`全部 group` + 所有已加载 group（从 `PAPER_GROUPS` 数据生成）
+- 只导出 `hq_selected = true` 的问题，可按 group 过滤
+- 输出文件名带 group 标记：`high_quality_<group>_<date>.json`
+- 导出的 question 对象中 `rewrite_text_cn` 紧跟 `text` 字段之后（保持字段顺序）
+
+---
+
 ## 附录 A：评判判据快速参考
 
 **你 review 的判据来自一个化学博士的视角**：
@@ -758,14 +936,18 @@ run2_tier_S 待重跑：6 篇 Ctrl+C 失败（exit code 3221225786 = `STATUS_CON
 | `batch_review/auto_checks.py` | 5 个表层 check + 派生指标 |
 | `batch_review/grade_papers.py` | **EU 图驱动的论文分级** (§10.1)，无 LLM，输出 `paper_tiers.json` |
 | `batch_review/batch_generate_questions.py` | 批量驱动 + 持久化记录 + tier/group 支持 (§10.3) |
-| `batch_review/build_review_html.py` | HTML 渲染（含 CSS + JS，含分组/分页/逐 group 统计） (§10.4) |
+| `batch_review/build_review_html.py` | HTML 渲染（含 CSS + JS，分组/分页/统计/AI辅助/HQ导出） |
+| `batch_review/import_e2e.py` | **外部 e2e 文件批量导入** (§11.2)，支持目录或单文件，--apply 执行 |
+| `batch_review/migrate_group_dirs.py` | **一次性迁移**：runs 扁平结构 → `runs/<group>/` 分层结构 |
 | `batch_review/paper_tiers.json` | **156 篇论文 S/A/B/C 分级 + score 排名** |
-| `batch_review/generation_record.json` | 全局持久化记录（每条含 `group` 字段） |
-| `batch_review/runs/<paper_id>/all_questions.json` | 复制自 e2e 输出 |
-| `batch_review/runs/<paper_id>/run.log` | 完整 stdout/stderr |
-| `batch_review/runs/<paper_id>/run_metadata.json` | 单篇元数据（含 group） |
-| `batch_review/review/index.html` | 单页 review 界面（按 group + 分页） |
+| `batch_review/generation_record.json` | 全局持久化记录（每条含 `group`、`output_path` 字段） |
+| `batch_review/runs/<group>/<paper_id>/all_questions.json` | 复制自 e2e 输出（标准化文件名） |
+| `batch_review/runs/<group>/<paper_id>/e2e_passed_questions_<ts>.json` | 原始 e2e 输出（保留时间戳文件名） |
+| `batch_review/runs/<group>/<paper_id>/run.log` | 完整 stdout/stderr（batch 生成时产生） |
+| `batch_review/runs/<group>/<paper_id>/run_metadata.json` | 单篇元数据（status / group / elapsed / 统计） |
+| `batch_review/review/index.html` | 单页 review 界面（按 group + 分页 + AI辅助 + HQ导出） |
 | `batch_review/review/data/stats_dump.json` | 统计 JSON dump（含 by_group） |
+| `batch_review/showcases/chemistry_filter_high_quality.json` | **HQ 导出目标格式示例** |
 | `QaAgent/e2e_test.py` | E2E 主流程（target_questions=16, per-step=5）|
 | `QaAgent/planner.py` | 步骤规划（quota cap=5）|
 
