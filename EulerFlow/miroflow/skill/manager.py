@@ -86,6 +86,9 @@ def _parse_frontmatter(md_text: str) -> Tuple[Dict[str, Any], str]:
     return meta, body
 
 
+SKILL_SERVER_NAME = "skills-worker"
+
+
 class SkillManager:
     def __init__(
         self,
@@ -102,6 +105,13 @@ class SkillManager:
         self.allowed_skill_ids = set(allowed_skill_ids) if allowed_skill_ids else None
 
         self._index: Dict[str, SkillMeta] = {}  # skill_id -> meta
+
+    @property
+    def server_names(self) -> frozenset[str]:
+        """Server names this manager exposes. Used for config-driven routing."""
+        if self.skill_dirs:
+            return frozenset([SKILL_SERVER_NAME])
+        return frozenset()
 
     def get_all_skills_definitions(self) -> List[SkillMeta]:
         skills_server_params = []

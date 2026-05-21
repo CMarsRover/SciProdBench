@@ -203,6 +203,7 @@ class ToolManager:
                             await session.initialize()
                             tools_response = await session.list_tools()
                             # black list some tools
+                            desc_override = config.get("description_override", {})
                             for tool in tools_response.tools:
                                 if (server_name, tool.name) in self.tool_blacklist:
                                     logger.info(
@@ -212,7 +213,9 @@ class ToolManager:
                                 one_server_for_prompt["tools"].append(
                                     {
                                         "name": tool.name,
-                                        "description": tool.description,
+                                        "description": desc_override.get(
+                                            tool.name, tool.description
+                                        ),
                                         "schema": tool.inputSchema,
                                     }
                                 )

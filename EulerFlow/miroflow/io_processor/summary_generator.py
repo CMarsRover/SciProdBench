@@ -6,32 +6,11 @@
 Summary generator - generates summaries from conversation history
 """
 
-import json
-import os
-
 from miroflow.io_processor.base import BaseIOProcessor
 from miroflow.agents.context import AgentContext
 from miroflow.registry import register, ComponentType
 from miroflow.llm.base import ContextLimitError
-
-
-def _cancel_unfinished_plan_items(plan_file: str) -> None:
-    """Cancel all pending/in_progress items in the plan file."""
-    if not plan_file or not os.path.exists(plan_file):
-        return
-    try:
-        with open(plan_file, encoding="utf-8") as f:
-            data = json.load(f)
-        changed = False
-        for item in data.get("items", []):
-            if item.get("status") in ("pending", "in_progress") and item.get("parent_id"):
-                item["status"] = "cancelled"
-                changed = True
-        if changed:
-            with open(plan_file, "w", encoding="utf-8") as f:
-                json.dump(data, f, ensure_ascii=False, indent=2)
-    except Exception:
-        pass
+from miroflow.plan.schema import cancel_child_items_in_file
 
 
 @register(ComponentType.IO_PROCESSOR, "SummaryGenerator")
@@ -123,7 +102,7 @@ class WorkerLastMessageExtractor(BaseIOProcessor):
             return AgentContext(summary="")
 
         # reached_limit: clean up plan, then generate a forced summary
-        _cancel_unfinished_plan_items(ctx.get("plan_file", ""))
+        cancel_child_items_in_file(ctx.get("plan_file", ""))
 
         prompt = self.prompt_manager.render_prompt(
             "summarize_prompt",

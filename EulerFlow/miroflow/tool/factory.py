@@ -74,6 +74,7 @@ def get_mcp_server_configs_from_tool_cfg_paths(
         try:
             tool_cfg = OmegaConf.load(config_path)
             env = _env_to_plain_mapping(tool_cfg.get("env", {}), config_path)
+            description_override = tool_cfg.get("description_override", {})
             configs.append(
                 {
                     "name": tool_cfg.get("name"),
@@ -83,6 +84,9 @@ def get_mcp_server_configs_from_tool_cfg_paths(
                         else tool_cfg["tool_command"],
                         args=tool_cfg.get("args", []),
                         env=env,
+                    ),
+                    "description_override": (
+                        dict(description_override) if description_override else {}
                     ),
                 }
             )
