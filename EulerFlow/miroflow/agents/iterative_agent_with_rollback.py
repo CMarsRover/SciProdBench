@@ -61,7 +61,7 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                     "max_consecutive": int(cfg.get("max_consecutive_rollbacks", 5)),
                 })),
                 DuplicateDetectionMiddleware(OmegaConf.create({
-                    "max_duplicate_retries": int(cfg.get("max_duplicate_rollbacks", 3)),
+                    "max_duplicate_rollbacks": int(cfg.get("max_duplicate_rollbacks", 3)),
                 })),
             ]
 
@@ -253,6 +253,12 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                 for mw in self.middleware:
                     result = await mw.after_tool_call(call, result, middleware_session)
                 processed_tool_results.append((call_id, result))
+
+            # ── after_tool_calls_batch hook (record executed queries etc.) ─────
+            for mw in self.middleware:
+                await mw.after_tool_calls_batch(
+                    tool_calls, processed_tool_results, middleware_session
+                )
 
             skill_results, _skill_calls_exceeded = (
                 await self.skill_manager.execute_skill_calls_batch(skill_calls)
