@@ -50,6 +50,9 @@ class BaseMiddleware(ABC):
 
     def _state(self, session: dict) -> dict:
         """Return this middleware's private state bucket for the current run."""
+        # id(self) rather than type name: allows two instances of the same middleware
+        # class in one chain (e.g. different RollbackMiddleware configs per agent)
+        # to maintain independent state without collision.
         key = id(self)
         if key not in session:
             session[key] = self._init_state()
