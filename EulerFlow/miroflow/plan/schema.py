@@ -90,6 +90,10 @@ def cancel_child_items(data: dict) -> tuple[dict, bool]:
     Cancel all pending/in_progress items that have a parent_id (worker sub-items).
     Top-level items (no parent_id) are intentionally left unchanged.
 
+    Top-level items belong to the orchestrator: it will mark them done in
+    Response 3 Part B after reading the worker's findings report. Cancelling
+    them here would break that handoff.
+
     Returns (updated_data, changed) where changed=True if any item was modified.
     """
     changed = False

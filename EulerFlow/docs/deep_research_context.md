@@ -512,6 +512,90 @@ python scripts/trajectory_viewer.py
 ## 11. 可优化方向
 
 - **外循环 LLM 选型**：外循环做策略规划和综合报告，对推理能力要求高，可考虑用更强模型（如 claude-opus）；内循环继续用当前模型
-- **并行 worker**：目前多次 worker 调用是串行的；若子维度互相独立，可改为并行（需框架支持）
+- **并行 worker**：目前多次 worker 调用是串行的；若子维度互相独立，可改为并行（需框架支持，且须先解决 plan.json 并发写问题，见第 12 节）
 - **keep_tool_result 配置**：内循环搜索会积累大量 token，建议在 `base_custom.yaml` 或 agent-worker 中设置 `keep_tool_result: 10`
 - **max_turns 外循环**：当前 max_turns=30，若调高 max_worker_calls 需同步调整
+
+---
+
+## 12. Harness 架构重构（optimize/harness-v5）
+
+### 新增 Middleware 层
+
+`miroflow/middleware/` 是可插拔的执行管道拦截层，对应 AHE 框架的 Middleware 概念。
+
+**Hook 执行顺序（每轮）**：
+```
+on_run_start
+└─ loop:
+    before_llm_call → [LLM call] → after_model
+    → before_tool_calls → [tool exec] → after_tool_call (per tool)
+    → after_tool_calls_batch → after_turn
+on_run_end
+```
+
+**已实现的 Middleware**：
+
+| 类 | Hook | 替代的硬编码逻辑 |
+|---|---|---|
+| `PlanContextMiddleware` | `before_llm_call` | agent runner 里的 plan snapshot 注入 |
+| `RollbackMiddleware` | `after_model` | `_should_rollback()` + 连续回滚计数 |
+| `DuplicateDetectionMiddleware` | `after_model` + `after_tool_calls_batch` | `_check_duplicate_tool_calls()` + `used_queries` |
+
+**配置方式（yaml）**：
+```yaml
+main_agent:
+  middleware:
+    - type: PlanContextMiddleware
+      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+    - type: RollbackMiddleware
+      max_consecutive: 3
+    - type: DuplicateDetectionMiddleware
+      max_duplicate_rollbacks: 3
+```
+
+**向后兼容**：若 yaml 无 `middleware:` 字段，自动从旧参数（`max_consecutive_rollbacks` / `max_duplicate_rollbacks`）注入等价的默认 middleware，旧配置无需修改。
+
+**添加新 Middleware**：
+1. 在 `miroflow/middleware/` 新建 `.py` 文件
+2. 继承 `BaseMiddleware`，用 `@register_middleware("MyMiddleware")` 装饰类
+3. 覆盖需要的 hook 方法（其余保持 no-op 默认）
+4. 在 yaml 的 `middleware:` 列表里声明
+
+### Plan Schema 统一（`miroflow/plan/schema.py`）
+
+原来三个组件各自直接读写 `plan.json`，现在统一通过 `miroflow/plan/schema.py`：
+
+| 函数 | 用途 |
+|---|---|
+| `load_plan / save_plan` | 文件 I/O |
+| `format_plan` | 渲染为 system prompt 文本（唯一实现） |
+| `read_plan_snapshot` | load + format + 异常兜底，供 middleware 调用 |
+| `cancel_child_items` | 只 cancel 有 `parent_id` 的子任务（顶层归 orchestrator 管） |
+| `cancel_child_items_in_file` | 文件级封装，供 `WorkerLastMessageExtractor` 调用 |
+
+### `plan_file` 的双重身份
+
+`plan_file` 在 agent config 里**必须保留**，原因：
+
+1. `WorkerLastMessageExtractor`（output_processor）在 worker 超时时需要通过 `AgentContext.plan_file` 路径调用 `cancel_child_items_in_file`
+2. `PlanContextMiddleware` 的 `plan_file` 是 middleware 自己的 config，两处引用的是同一个环境变量 `PLAN_FILE_PATH`，但配置路径不同
+
+**正确配置**（两处都要填）：
+```yaml
+main_agent:
+  plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"   # 给 output_processor 用
+  middleware:
+    - type: PlanContextMiddleware
+      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}" # 给 system prompt 注入用
+```
+
+### 并行 Worker 的前提约束
+
+⚠️ **实现并行 worker 前必须先解决 plan.json 并发写问题。**
+
+当前 `plan_manager_mcp_server` 以独立子进程运行，通过文件 I/O 读写 `plan.json`，无文件锁。main_agent 和 agent-worker 目前是**串行**调用，不存在并发写，所以安全。
+
+若改为并行调用多个 worker，多个子进程会同时写 `plan.json`，导致数据损坏。解决方案：
+- 短期：加文件锁（`fcntl.flock` / `filelock` 库）
+- 长期：将 plan_manager 改为 in-process 服务（非子进程），用 asyncio 锁替代文件锁

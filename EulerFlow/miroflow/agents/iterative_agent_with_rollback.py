@@ -52,7 +52,9 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
         # Tool call counts for billing summary {server::tool: count}
         self._tool_calls: dict[str, int] = {}
 
-        # Backward compat: if no middleware declared, inject defaults from legacy params
+        # Backward compat: old yaml uses max_consecutive_rollbacks / max_duplicate_rollbacks
+        # directly on the agent. If no middleware: section exists, silently inject the
+        # equivalent middleware so existing configs keep working without modification.
         if not self.middleware:
             from miroflow.middleware.rollback import RollbackMiddleware
             from miroflow.middleware.duplicate_detection import DuplicateDetectionMiddleware
