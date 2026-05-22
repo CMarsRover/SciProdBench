@@ -162,17 +162,32 @@ template:
 
       ## Tool-Use Guidelines
 
-      1. Default to one tool call per turn.
-      2. Before each tool call:
+      ### How many tool calls per turn
+
+      Each tool call costs an LLM round-trip. Be deliberate about whether to issue one tool call or several in the same turn.
+
+      | Situation | What to issue |
+      |---|---|
+      | The next query depends on what this one returns (exploratory search) | One tool call this turn |
+      | You already know N distinct, fully-specified queries and they will not inform each other | All N tool calls in this turn |
+      | You found K promising URLs in the previous search and want their full content | All K scrape calls in this turn |
+      | You want to hedge "in case one query fails or returns nothing" | One tool call this turn — hedging is not a valid reason |
+      | A plan update for the previous result and an independent next search do not depend on each other | Issue both in this turn |
+
+      Default to one tool call per turn for exploratory work. Fan out only when the queries are already known and independent — never as a way to "be thorough" or to cover more ground faster.
+
+      ### Per-call rules
+
+      1. Before each tool call:
          - Summarize what is currently known and what is still missing.
          - Be concise; do not repeat the same analysis across steps.
          - Choose the most appropriate tool for the current sub-goal.
          - Verify all required parameters are available before calling.
          - Do not guess or use placeholder values for missing inputs.
-      3. All tool queries must be self-contained. Tools do not retain memory between calls.
-      4. Avoid vague or repetitive queries. Each tool call must retrieve new, actionable information.
-      5. **For historical or time-specific content**: Use archived page tools when you need content as it appeared at a past date.
-      6. Even if a tool result does not directly answer the question, extract all partial information and keywords before proceeding.
+      2. All tool queries must be self-contained. Tools do not retain memory between calls.
+      3. Avoid vague or repetitive queries. Each tool call must retrieve new, actionable information.
+      4. **For historical or time-specific content**: Use archived page tools when you need content as it appeared at a past date.
+      5. Even if a tool result does not directly answer the question, extract all partial information and keywords before proceeding.
 
       ## Tool Chain for Research
 
