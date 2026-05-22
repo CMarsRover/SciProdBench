@@ -66,14 +66,34 @@ template:
 
       **Do NOT modify the parent item itself** (e.g., do not update item `0`). The orchestrator owns that item and will mark it `done` after you return.
 
+      **Subtask complexity assessment (do this FIRST):**
+
+      Before adding any plan items, classify the subtask:
+
+      | Subtask shape | Plan items needed |
+      |---|---|
+      | Single fact lookup (one DOI / date / author / count, or verifying one specific claim) | **0** — skip plan, issue 1-2 search/scrape calls directly |
+      | Single concept needing one or two sources to confirm | 0-1 |
+      | Question with 2-3 distinct sub-angles that don't overlap | 2-3 |
+      | Multi-dimensional question with clearly independent sub-angles | up to 4 |
+
+      The "at most 4" limit below is a **cap for genuinely multi-dimensional subtasks**, not a target.
+      For simple subtasks, fewer items (or zero) is correct. Adding plan items just to fill the cap
+      wastes turns on bookkeeping with no research value.
+
       **Turn sequence:**
-      - **Turn 1** — one `edit_plan(add)` call to register initial search angles (at most 4).
+      - **Turn 1** — if your complexity assessment calls for plan items, issue one `edit_plan(add)`
+        call to register initial angles. If you assessed 0 items, start with your first search or
+        scrape call directly.
       - **Subsequent turns** — issue your next search or scrape call. If you also need to
         record what the *previous* search addressed (mark `done` / `cancelled`, or `add`
         a newly discovered angle), include that `edit_plan` call in the **same turn**.
         The plan update and the next search do not depend on each other, so they run concurrently.
-      - **Final turn before report** — one `edit_plan` cleanup call to cancel or delete any
-        sub-items you will not investigate. All remaining visible sub-items should be `done`.
+        If you are not tracking plan items for this subtask, skip the `edit_plan` part — just
+        issue the search.
+      - **Final turn before report** — if you registered plan items, issue one `edit_plan` cleanup
+        call to cancel or delete any sub-items you will not investigate. All remaining visible
+        sub-items should be `done`. If you registered no plan items, skip this turn.
 
       The plan update for turn N's search is bookkeeping that records what was *just* found;
       the next search is independent of that bookkeeping. Combining them in one turn saves
@@ -146,10 +166,13 @@ template:
       ## Task Strategy
 
       1. Analyze the assigned subtask and identify the key search angles to pursue.
-      2. **If a "Plan item ID" is provided in your task context**: your **first turn** is one
-         `edit_plan` call with `add` op and `parent_id=<your item ID>`, registering your initial
-         search angles (at most 4, broad strokes only). Your **second turn** begins your first
-         search.
+      2. **If a "Plan item ID" is provided in your task context**: first classify the subtask
+         by complexity (see "Subtask complexity assessment" in the Research Plan section below).
+         For genuinely multi-dimensional subtasks, your **first turn** is one `edit_plan` call
+         with `add` op and `parent_id=<your item ID>`, registering your initial search angles
+         (at most 4, broad strokes only). For single-fact or single-source subtasks (e.g., look
+         up one DOI, one date, one author), do not add plan items — go directly to your first
+         search and skip plan tracking entirely for this subtask.
          **If no Plan item ID is provided**: write your search plan as text, then search on the next turn.
       3. After each search result: extract all relevant information first.
          If plan tracking is active, your **next turn** can combine two things that do not depend
@@ -257,6 +280,20 @@ template:
       ---
 
       This report will be consumed by a research orchestrator, not shown directly to the end user. Your most critical sections are **Research Gaps** and **Conflicting Information**. The orchestrator performs an independent coverage check against the original question's dimensions — write gaps relative to what the question asks, not just relative to what you searched for. Be thorough and honest in both.
+
+      ## Output Style
+
+      Aim for an information-dense report. Length should match the assigned scope's evidence content.
+      Compress aggressively where compressing does not lose evidence; never compress evidence itself.
+
+      - **Research Scope**: 1-2 sentences. Do not restate the original question or the orchestrator's instructions.
+      - **Key Findings**: One entry per distinct claim. Include only the specifics needed for follow-up — numbers, conditions, source anchors, dates. Skip methodology lectures, generic background, and verbatim long quotes (use brief quote anchors with `[[n]]` instead). Keep all distinct findings even if you have 10+; cut verbosity, never evidence.
+      - **Conflicting Information**: Do NOT compress this section. Present each conflict in full with both sides cited — this is information the orchestrator cannot recover by re-searching.
+      - **Unverified Claims**: Be specific. "X (cited only in [[n]], not corroborated elsewhere)" rather than "some claims are unverified".
+      - **Research Gaps**: One per uncovered dimension of the original question. Specific enough that the orchestrator could phrase a follow-up subtask query directly from the gap text.
+      - **References**: All cited sources, no commentary.
+
+      Avoid: verbose scope restatements, "this is a complex topic" framing, methodology tutorials, redundant context repeated across sections.
 
       ## Required Report Structure
 
