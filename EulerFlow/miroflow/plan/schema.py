@@ -14,6 +14,13 @@ from __future__ import annotations
 
 import json
 import os
+from contextlib import contextmanager
+
+try:
+    from filelock import FileLock
+    _FILELOCK_AVAILABLE = True
+except ImportError:
+    _FILELOCK_AVAILABLE = False
 
 STATUS_MARKS: dict[str, str] = {
     "done": "✓",
@@ -27,6 +34,21 @@ EMPTY_PLAN: dict = {"items": []}
 
 # ── I/O ───────────────────────────────────────────────────────────────────────
 
+@contextmanager
+def _plan_lock(plan_file: str):
+    """Acquire a file-level lock for the duration of a read-modify-write cycle.
+
+    Required when multiple processes (e.g. parallel workers) may write to the
+    same plan.json concurrently. Falls back to a no-op if filelock is unavailable.
+    """
+    if _FILELOCK_AVAILABLE and plan_file:
+        lock_path = plan_file + ".lock"
+        with FileLock(lock_path, timeout=30):
+            yield
+    else:
+        yield
+
+
 def load_plan(plan_file: str) -> dict:
     """Load plan from file. Returns empty plan dict if file missing or unreadable."""
     if not plan_file or not os.path.exists(plan_file):
@@ -39,7 +61,7 @@ def load_plan(plan_file: str) -> dict:
 
 
 def save_plan(plan_file: str, data: dict) -> None:
-    """Persist plan data to file."""
+    """Persist plan data to file. Use within _plan_lock() for concurrent writes."""
     with open(plan_file, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
@@ -109,9 +131,10 @@ def cancel_child_items_in_file(plan_file: str) -> None:
     if not plan_file or not os.path.exists(plan_file):
         return
     try:
-        data = load_plan(plan_file)
-        data, changed = cancel_child_items(data)
-        if changed:
-            save_plan(plan_file, data)
+        with _plan_lock(plan_file):
+            data = load_plan(plan_file)
+            data, changed = cancel_child_items(data)
+            if changed:
+                save_plan(plan_file, data)
     except Exception:
         pass

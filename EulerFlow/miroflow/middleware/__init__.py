@@ -31,9 +31,12 @@ def build_middleware_chain(cfg_list: list | None) -> list[BaseMiddleware]:
             max_consecutive: 3
     """
     # Lazy-import to trigger registration decorators
-    import miroflow.middleware.plan_context       # noqa: F401
-    import miroflow.middleware.rollback           # noqa: F401
-    import miroflow.middleware.duplicate_detection  # noqa: F401
+    import miroflow.middleware.plan_context          # noqa: F401
+    import miroflow.middleware.rollback              # noqa: F401
+    import miroflow.middleware.duplicate_detection   # noqa: F401
+    import miroflow.middleware.result_truncation     # noqa: F401
+    import miroflow.middleware.metrics               # noqa: F401
+    import miroflow.middleware.parallel_worker       # noqa: F401
 
     if not cfg_list:
         return []

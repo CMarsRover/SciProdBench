@@ -6,7 +6,7 @@ import os
 
 from fastmcp import FastMCP
 
-from miroflow.plan.schema import load_plan, save_plan, format_plan
+from miroflow.plan.schema import load_plan, save_plan, format_plan, _plan_lock
 
 mcp = FastMCP("plan-manager-mcp-server")
 PLAN_FILE = os.environ.get("PLAN_FILE_PATH", "./plan.json")
@@ -32,7 +32,8 @@ async def init_plan(items: list[str]) -> str:
             for i, desc in enumerate(items)
         ]
     }
-    save_plan(PLAN_FILE, data)
+    with _plan_lock(PLAN_FILE):
+        save_plan(PLAN_FILE, data)
     return f"Plan initialized ({len(items)} items)."
 
 
@@ -64,14 +65,15 @@ async def update_item(item_id: str, status: str, notes: str = "") -> str:
     Returns:
         Terse confirmation.
     """
-    data = load_plan(PLAN_FILE)
-    for item in data["items"]:
-        if item["id"] == item_id:
-            item["status"] = status
-            if notes:
-                item["notes"] = notes
-            save_plan(PLAN_FILE, data)
-            return "Plan updated."
+    with _plan_lock(PLAN_FILE):
+        data = load_plan(PLAN_FILE)
+        for item in data["items"]:
+            if item["id"] == item_id:
+                item["status"] = status
+                if notes:
+                    item["notes"] = notes
+                save_plan(PLAN_FILE, data)
+                return "Plan updated."
     return f"[ERROR] Item '{item_id}' not found in plan."
 
 
@@ -90,34 +92,35 @@ async def add_items(items: list[str], reason: str = "", parent_id: str = "") -> 
     Returns:
         Terse confirmation.
     """
-    data = load_plan(PLAN_FILE)
-    if parent_id:
-        existing_sub = [i for i in data["items"] if i.get("parent_id") == parent_id]
-        next_sub_idx = len(existing_sub)
-        new_items = [
-            {
-                "id": f"{parent_id}.{next_sub_idx + i}",
-                "parent_id": parent_id,
-                "description": desc,
-                "status": "pending",
-                "notes": f"Added: {reason}" if reason else "",
-            }
-            for i, desc in enumerate(items)
-        ]
-    else:
-        top_ids = [int(item["id"]) for item in data["items"] if "." not in item["id"]]
-        next_id = max(top_ids, default=-1) + 1
-        new_items = [
-            {
-                "id": str(next_id + i),
-                "description": desc,
-                "status": "pending",
-                "notes": f"Added: {reason}" if reason else "",
-            }
-            for i, desc in enumerate(items)
-        ]
-    data["items"].extend(new_items)
-    save_plan(PLAN_FILE, data)
+    with _plan_lock(PLAN_FILE):
+        data = load_plan(PLAN_FILE)
+        if parent_id:
+            existing_sub = [i for i in data["items"] if i.get("parent_id") == parent_id]
+            next_sub_idx = len(existing_sub)
+            new_items = [
+                {
+                    "id": f"{parent_id}.{next_sub_idx + i}",
+                    "parent_id": parent_id,
+                    "description": desc,
+                    "status": "pending",
+                    "notes": f"Added: {reason}" if reason else "",
+                }
+                for i, desc in enumerate(items)
+            ]
+        else:
+            top_ids = [int(item["id"]) for item in data["items"] if "." not in item["id"]]
+            next_id = max(top_ids, default=-1) + 1
+            new_items = [
+                {
+                    "id": str(next_id + i),
+                    "description": desc,
+                    "status": "pending",
+                    "notes": f"Added: {reason}" if reason else "",
+                }
+                for i, desc in enumerate(items)
+            ]
+        data["items"].extend(new_items)
+        save_plan(PLAN_FILE, data)
     return "Plan updated."
 
 
@@ -147,8 +150,9 @@ async def edit_plan(operations: list[dict]) -> str:
     Returns:
         Terse summary of applied operations.
     """
-    data = load_plan(PLAN_FILE)
-    applied = []
+    with _plan_lock(PLAN_FILE):
+        data = load_plan(PLAN_FILE)
+        applied = []
 
     for op_dict in operations:
         op = op_dict.get("op", "")
@@ -220,7 +224,7 @@ async def edit_plan(operations: list[dict]) -> str:
             deleted = before - len(data["items"])
             applied.append(f"delete({item_id}: {deleted} removed)")
 
-    save_plan(PLAN_FILE, data)
+        save_plan(PLAN_FILE, data)
     return f"Plan updated: {', '.join(applied)}." if applied else "No operations applied."
 
 
