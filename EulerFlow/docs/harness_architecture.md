@@ -367,6 +367,6 @@ main_agent:
 
 **根本原因**：plan 是有状态的共享资源，不适合 subprocess 模式，应为 in-process 服务。
 
-**影响**：目前串行安全，并发 worker 下锁竞争会带来延迟；schema 变更仍需改多处。
+**影响**：自 v5+ 启用同 turn 多 tool_call 并发（§六）后，worker 内部若同时发出 `edit_plan` + 其他 tool_call，会触发 plan_manager 子进程的 filelock 争用（毫秒级）；可接受但非最优。当未来开启多 sub-agent 并行 worker（§七 #4 改造完成后），多个 worker 子进程同时写 `plan.json`，filelock 争用会进一步放大。schema 变更仍需改多处。
 
 **长期修复**：plan_manager 改为 in-process FastMCP 服务，主进程直接调用，消除文件 IPC。

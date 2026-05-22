@@ -32,6 +32,8 @@ main_agent:
       max_consecutive: 3
     - type: DuplicateDetectionMiddleware
       max_duplicate_rollbacks: 3
+    - type: ParallelWorkerMiddleware
+      max_concurrency: 4
     - type: MetricsMiddleware
       billing_log_path: ""
 

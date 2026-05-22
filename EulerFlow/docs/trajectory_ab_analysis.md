@@ -347,25 +347,32 @@ if __name__ == '__main__':
 
 ## 六、已完成的验证归档
 
-| 实验 | 任务 | 日志目录后缀 | 关键产出 |
-|---|---|---|---|
-| Baseline (commit `fc2a126`) | CLSI/MDR 折点误差累积 | `single_task_3f4d99e6...135049` | 30 worker turns / mean=1.00 / `{1:28}` 一字型 |
-| 4-commit After (`4a7e568`) | 同上 | `single_task_3b6d3aa4...140238` | 10 worker turns / mean=2.30 / `{4:3, 2:5}` 多模态，**-50% cost / -67% turns** |
-| 反例验证 (`4a7e568`) | Magiorakos 2012 论文通信作者 + DOI | `single_task_af9fa84d...145104` | 8 worker turns / mean=1.38；多工具 turn 4 个中 3 个是 `edit_plan + X`，**fan-out 未被滥用，决策表行 1 大体生效** |
+| 实验 | 任务 | N | 日志目录后缀 / 详细文档 | 关键产出 |
+|---|---|---|---|---|
+| Baseline (commit `fc2a126`) | CLSI/MDR 折点误差累积 | 1 | `single_task_3f4d99e6...135049` | 30 worker turns / mean=1.00 / `{1:28}` 一字型 |
+| 4-commit After (`4a7e568`) | 同上 | 1 | `clsi_comit1-4 ... 3b6d3aa4...140238` | 10 worker turns / mean=2.30 / `{4:3, 2:5}` 多模态，**-50% cost / -67% turns** |
+| 反例验证 (`4a7e568`) | Magiorakos 2012 论文通信作者 + DOI | 1 | `doiSearch_comit1-4 ... af9fa84d...145104` | 8 worker turns / mean=1.38；多工具 turn 4 个中 3 个是 `edit_plan + X`，**fan-out 未被滥用，决策表行 1 大体生效** |
+| Edit 1-4 反例题复测 | 同上 DOI 题 | 1 | `doi_new ... ff403e51...152559` | plan 树塌成 1 项 / edit_plan 6→2；6 次 scrape 主要是 Wiley 403 失败重试，与 prompt 无关 |
+| **Edit 1-4 CLSI N=5 复测** | CLSI/MDR 折点误差累积 | **5** | [experiment_n5_clsi_edit1to4.md](experiment_n5_clsi_edit1to4.md) | **墙钟 -67% (5/5)** 是唯一通过 robust 验证的效益；其余指标中位数 ±11% 内持平；Prior_#2 单 run "回归"判断被推翻 |
 
 详细分析与结论见 memory：
 - `project_fanout_validation.md` —— 4-commit 主验证
 - 反例验证：决策表通过，但暴露 plan 过度分解的潜在问题（不属本批改动责任）
+- Edit 1-4 N=5：详见上表所链文档
 
 ---
 
 ## 七、流程局限
 
-1. **N=1 信号**：单任务对照只能证伪明显回归，无法证明跨任务普适。要做强结论需 5+ 任务且形态分散（单事实 / 多维独立 / 多维依赖 / 已知部分截断）。
-2. **质量评估弱**：报告比较只看结构与引用数，不评估正确性。重大改动前需人工抽检答案。
-3. **不区分模型噪声**：同一改动跑两次也会有差异。差异 < 20% 时不应下"改动有效"结论。
-4. **wall clock 受外部 API 影响**：serper / jina 网络抖动可掩盖真实墙钟改善。优先信任 turn 数与 tokens。
-5. **L4 工具组合解码依赖 log 字符串**：日志格式变化会让 `Connecting to server` 正则失效。回归测试时同时加 schema 检查。
+1. **N=1 不可下方向性结论**（**经 N=5 复测验证的硬规则**）：在 Edit 1-4 CLSI 实验中，单 run 给出 "cost +55% / output +73% / Plan 失控"，N=5 复测后中位数变为 "-5% / -3% / 4-of-5 干净"。**任何 prompt/harness 改动的方向性效应判定必须 N≥3**；N=1 只能用来发现"出现了什么新现象"，不能下"是否变好"结论。详见 [experiment_n5_clsi_edit1to4.md](experiment_n5_clsi_edit1to4.md) §6.1。
+2. **中位数 + 极差 > 均值 + 标准差**：小样本且有 outlier 时，均值会被 outlier 拉偏。报告时用 `min / median / max` 比 `mean ± stdev` 更稳健。
+3. **Baseline 也需 N≥3**：所有"X% 改善"结论的分母都是 baseline 的真实分布，不是 baseline 的一个点。否则改善幅度可能是 baseline 那次偏 +1σ 高造成的假象。
+4. **质量评估弱**：报告比较只看结构与引用数，不评估正确性。字数 +18%、引用 +14%、URL +43% 不等于真质量提升。重大改动前需建 5-10 项 rubric 盲评。
+5. **跨任务普适性未证**：单任务的 N=5 也只能下"该任务上的效应"结论。Edit 1-4 在 CLSI 上的"墙钟 -67%"不能直接外推到其他任务形态。要做跨任务结论需 task fixture × N≥3 矩阵。
+6. **不区分模型噪声**：同一改动跑两次也会有差异。**差异 ≤ 20% 不应下"改动有效"结论**；差异在 N=5 中位数 ±10% 内应判为"持平"。
+7. **wall clock 受外部 API 影响**：serper / jina 网络抖动可掩盖真实墙钟改善。优先信任 turn 数与 tokens；若 wall 是关键结论指标（如 Edit 1-4 N=5 实验），需 5/5 单调击败 baseline 才能拒绝零假设。
+8. **L4 工具组合解码依赖 log 字符串**：日志格式变化会让 `Connecting to server` 正则失效。回归测试时同时加 schema 检查。
+9. **区分"低频合法路径"与"高频失控行为"**：N=5 中 1/5 出现的"id '1' 补查支"是 prompt 设计内允许的合法路径；同一 run 上叠加的 plan dups 才是真 bug。一次 outlier run 可能混合 1 个合法决策 + 1 个真 bug，必须拆开分析，不能整体打成"失败 run"。
 
 ---
 
