@@ -47,6 +47,11 @@ class MetricsMiddleware(BaseMiddleware):
         return {
             "start_time": None,
             "tool_calls": defaultdict(int),  # "server::tool" -> count
+            # Per-turn distribution of tool-call counts. Used to detect whether
+            # the model fans out (multiple tool_calls in one response) once the
+            # prompt restrictions are relaxed.
+            "tool_calls_per_turn": [],
+            "turn_count": 0,
         }
 
     async def on_run_start(self, ctx, session: dict) -> None:
@@ -59,6 +64,14 @@ class MetricsMiddleware(BaseMiddleware):
         for call in tool_calls:
             key = f"{call['server_name']}::{call['tool_name']}"
             state["tool_calls"][key] += 1
+        # Record fan-out width for this turn (0 turns are skipped — handled in after_turn).
+        if tool_calls:
+            state["tool_calls_per_turn"].append(len(tool_calls))
+
+    async def after_turn(
+        self, turn_count: int, message_history: list, session: dict
+    ) -> None:
+        self._state(session)["turn_count"] = turn_count
 
     async def on_run_end(
         self, reached_limit: bool, task_failed: bool, session: dict
@@ -67,9 +80,21 @@ class MetricsMiddleware(BaseMiddleware):
         start = state["start_time"]
         elapsed = time.monotonic() - start if start else 0.0
 
+        dist = state["tool_calls_per_turn"]
+        if dist:
+            mean_width = sum(dist) / len(dist)
+            max_width = max(dist)
+            fanout_turns = sum(1 for n in dist if n > 1)
+            logger.info(
+                f"tool_calls_per_turn: turns_with_calls={len(dist)} "
+                f"mean_width={mean_width:.2f} max_width={max_width} "
+                f"fanout_turns={fanout_turns}"
+            )
+
         logger.info(
             f"Run ended in {elapsed:.1f}s | "
-            f"reached_limit={reached_limit} task_failed={task_failed}"
+            f"reached_limit={reached_limit} task_failed={task_failed} | "
+            f"total_turns={state['turn_count']}"
         )
 
         llm_client = session.get(LLM_CLIENT_SESSION_KEY)

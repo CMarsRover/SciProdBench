@@ -64,13 +64,20 @@ def with_timeout(timeout_s: float = 300.0):
 
 class ToolManager:
     def __init__(
-        self, cfg: Optional[List[str]] = None, server_configs=None, tool_blacklist=None
+        self,
+        cfg: Optional[List[str]] = None,
+        server_configs=None,
+        tool_blacklist=None,
+        parallel_execution: Optional[bool] = None,
     ):
         """
         Initialize ToolManager.
         :param cfg: List of tool configuration file paths. If provided, will be used to generate server_configs.
         :param server_configs: List returned by create_server_parameters(). Used only if cfg is not provided (for backward compatibility).
         :param tool_blacklist: Optional set of (server_name, tool_name) tuples to blacklist.
+        :param parallel_execution: Default for `execute_tool_calls_batch(parallel=...)` when caller passes None.
+            If this argument is None, falls back to env var PARALLEL_TOOL_EXECUTION (default true).
+            Set False to force sequential execution across all batches.
         """
         # If cfg is provided, use it to generate server_configs
         if cfg is not None:
@@ -85,8 +92,15 @@ class ToolManager:
         self.browser_session = None
         self.tool_blacklist = tool_blacklist if tool_blacklist else set()
 
+        if parallel_execution is None:
+            import os
+            env_val = os.environ.get("PARALLEL_TOOL_EXECUTION", "true").strip().lower()
+            parallel_execution = env_val not in ("false", "0", "no", "off")
+        self.parallel_execution: bool = bool(parallel_execution)
+
         logger.info(
-            f"ToolManager initialized, loaded servers: {list(self.server_dict.keys())}"
+            f"ToolManager initialized, loaded servers: {list(self.server_dict.keys())} "
+            f"(parallel_execution={self.parallel_execution})"
         )
         if self.tool_blacklist:
             logger.info(f"Tool blacklist configured: {self.tool_blacklist}")
@@ -527,13 +541,40 @@ class ToolManager:
                     "error": f"Tool call failed: {error_message}",
                 }
 
+    async def _execute_one_safe(self, tool_call: dict) -> dict:
+        """Execute a single tool call, converting any exception (incl. TimeoutError) to an error result dict."""
+        server_name = tool_call["server_name"]
+        tool_name = tool_call["tool_name"]
+        arguments = tool_call["arguments"]
+        try:
+            return await self.execute_tool_call(
+                server_name=server_name, tool_name=tool_name, arguments=arguments
+            )
+        except Exception as e:
+            logger.error(
+                f"Tool '{tool_name}' (server: '{server_name}') "
+                f"execution failed: {e}"
+            )
+            return {
+                "server_name": server_name,
+                "tool_name": tool_name,
+                "error": f"Tool call failed: {str(e)}",
+            }
+
     async def execute_tool_calls_batch(
-        self, tool_calls: tuple, max_tool_calls: int = 10
+        self,
+        tool_calls: tuple,
+        max_tool_calls: int = 10,
+        parallel: bool | None = None,
     ) -> tuple[list[tuple[str, dict]], bool]:
         """
         Execute a batch of tool calls.
+
         :param tool_calls: Tuple of tool calls
         :param max_tool_calls: Maximum number of tool calls to execute
+        :param parallel: If True and len(tool_calls)>1, run concurrently via asyncio.gather.
+            If None, fall back to the instance default `self.parallel_execution` (default True).
+            Set False (or env PARALLEL_TOOL_EXECUTION=false) to force sequential execution.
         :return: Tuple of tool call results and whether the tool calls exceeded the limit
         """
         if len(tool_calls) > max_tool_calls:
@@ -542,29 +583,17 @@ class ToolManager:
         else:
             exceeded = False
 
-        results = []
-        for tool_call in tool_calls:
-            call_id = tool_call["id"]
-            server_name = tool_call["server_name"]
-            tool_name = tool_call["tool_name"]
-            arguments = tool_call["arguments"]
-            try:
-                result = await self.execute_tool_call(
-                    server_name=server_name, tool_name=tool_name, arguments=arguments
-                )
-            except Exception as e:
-                # Catch all exceptions (including TimeoutError) and convert to error result
-                # This allows the agent to continue processing instead of failing the task
-                logger.error(
-                    f"Tool '{tool_name}' (server: '{server_name}') "
-                    f"execution failed: {e}"
-                )
-                result = {
-                    "server_name": server_name,
-                    "tool_name": tool_name,
-                    "error": f"Tool call failed: {str(e)}",
-                }
-            results.append((call_id, result))
+        use_parallel = self.parallel_execution if parallel is None else parallel
+
+        if use_parallel and len(tool_calls) > 1:
+            results_unordered = await asyncio.gather(
+                *[self._execute_one_safe(tc) for tc in tool_calls]
+            )
+            results = list(zip([tc["id"] for tc in tool_calls], results_unordered))
+        else:
+            results = []
+            for tc in tool_calls:
+                results.append((tc["id"], await self._execute_one_safe(tc)))
 
         return results, exceeded
 
