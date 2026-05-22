@@ -49,7 +49,10 @@ agent-worker:
 
   llm:
     _base_: config/llm/base_custom.yaml
-    keep_tool_result: 10  # retain only the 10 most recent tool results; older ones are compressed
+    # keep_tool_result: -1 (default, no limit)
+    # Set to a positive integer to compress older tool results and save context.
+    # Must be tuned alongside ResultTruncationMiddleware.max_chars — reduce result
+    # size first, then reduce keep count. See docs/harness_architecture.md.
 
   prompt: config/prompts/prompt_worker_deep_research.yaml
 
