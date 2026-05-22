@@ -68,13 +68,16 @@ template:
 
       **Turn sequence:**
       - **Turn 1** — one `edit_plan(add)` call to register initial search angles (at most 4).
-      - **Turn 2+** — alternate between search turns and update turns:
-        - *Search turn*: one search or scrape call.
-        - *Update turn*: one `edit_plan` call — batch all updates for what the previous search addressed.
+      - **Subsequent turns** — issue your next search or scrape call. If you also need to
+        record what the *previous* search addressed (mark `done` / `cancelled`, or `add`
+        a newly discovered angle), include that `edit_plan` call in the **same turn**.
+        The plan update and the next search do not depend on each other, so they run concurrently.
       - **Final turn before report** — one `edit_plan` cleanup call to cancel or delete any
         sub-items you will not investigate. All remaining visible sub-items should be `done`.
 
-      Each search and each plan update occupies its own turn. Never combine them in one turn.
+      The plan update for turn N's search is bookkeeping that records what was *just* found;
+      the next search is independent of that bookkeeping. Combining them in one turn saves
+      a round-trip without changing semantics.
 
       Do not call `init_plan`.
 
@@ -146,13 +149,16 @@ template:
       2. **If a "Plan item ID" is provided in your task context**: your **first turn** is one
          `edit_plan` call with `add` op and `parent_id=<your item ID>`, registering your initial
          search angles (at most 4, broad strokes only). Your **second turn** begins your first
-         search. Do not combine plan registration and searching in one turn.
+         search.
          **If no Plan item ID is provided**: write your search plan as text, then search on the next turn.
       3. After each search result: extract all relevant information first.
-         If plan tracking is active, your **next turn** is one `edit_plan` call — batch all
-         updates: mark `done` every angle this search addressed (can be multiple), cancel
-         redundant ones, add new angles only if genuinely necessary. Then your **following turn**
-         continues with the next search.
+         If plan tracking is active, your **next turn** can combine two things that do not depend
+         on each other:
+         (a) one `edit_plan` call to record what the previous search addressed (mark `done`,
+             cancel redundant angles, `add` newly discovered angles), and
+         (b) your next search or scrape call.
+         Issuing them in the same turn is preferred when both are ready — they run concurrently
+         and you save a round-trip. If you have nothing new to record, just issue the next search.
          The **[Current Research Plan]** section in your system prompt is always current — no need
          to call `get_plan`.
       4. After each tool call, extract all relevant information before proceeding — do not skip or skim results.
