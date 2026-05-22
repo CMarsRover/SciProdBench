@@ -117,8 +117,10 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
         # plan_file is still needed by the output_processor (WorkerLastMessageExtractor)
         plan_file = str(self.cfg.get("plan_file") or "")
 
-        # Per-run middleware state — isolated between tasks
-        middleware_session: dict = {}
+        # Per-run middleware state — isolated between tasks.
+        # Inject llm_client so MetricsMiddleware can read token counts and pricing.
+        from miroflow.middleware.metrics import LLM_CLIENT_SESSION_KEY
+        middleware_session: dict = {LLM_CLIENT_SESSION_KEY: self.llm_client}
         for mw in self.middleware:
             await mw.on_run_start(ctx, middleware_session)
 

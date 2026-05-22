@@ -214,18 +214,10 @@ class BaseAgent(ABC):
             self.tool_definitions = []
             self.mcp_server_definitions = []
 
-    async def run_sub_agents_as_mcp_tools(
-        self, sub_agent_calls: list[dict]
-    ) -> list[tuple[str, dict]]:
-        # check if sub-agents are valid
-        for call in sub_agent_calls:
-            if call["server_name"] not in self.sub_agents:
-                raise ValueError(
-                    f"Sub-agent {call['server_name']} not found in sub-agents"
-                )
-        sub_agent_results = []
-        for agent_call in sub_agent_calls:
-            arguments = agent_call.get("arguments", {})
+    def _make_sub_agent_dispatch(self, agent_call: dict):
+        """Return an async callable that runs one sub-agent call and returns (id, result)."""
+        async def _dispatch(call: dict):
+            arguments = call.get("arguments", {})
             if isinstance(arguments, dict):
                 subtask = (
                     arguments.get("subtask")
@@ -235,17 +227,52 @@ class BaseAgent(ABC):
             else:
                 subtask = str(arguments)
 
-            # dynamic initialization of sub-agent
-            sub_agent = self.create_sub_module(
-                self.sub_agents[agent_call["server_name"]], name="sub_agent"
+            sub_agent_cfg = self.sub_agents[call["server_name"]]
+            return_ctx_key = str(
+                sub_agent_cfg.get("return_ctx_key", "summary")
+                if hasattr(sub_agent_cfg, "get") else "summary"
             )
-            sub_agent_result = await sub_agent.run_as_mcp_tool(
+            sub_agent = self.create_sub_module(sub_agent_cfg, name="sub_agent")
+            result = await sub_agent.run_as_mcp_tool(
                 AgentContext(task_description=subtask),
-                return_ctx_key="summary",
+                return_ctx_key=return_ctx_key,
             )
-            sub_agent_results.append((agent_call["id"], sub_agent_result))
             self._aggregate_sub_agent_stats(sub_agent)
-        return sub_agent_results
+            return call["id"], result
+
+        return _dispatch
+
+    async def run_sub_agents_as_mcp_tools(
+        self, sub_agent_calls: list[dict]
+    ) -> list[tuple[str, dict]]:
+        for call in sub_agent_calls:
+            if call["server_name"] not in self.sub_agents:
+                raise ValueError(
+                    f"Sub-agent {call['server_name']} not found in sub-agents"
+                )
+
+        # Check if any middleware enables parallel dispatch
+        from miroflow.middleware.parallel_worker import (
+            ParallelWorkerMiddleware,
+            run_sub_agents_parallel,
+        )
+        parallel_mw = next(
+            (mw for mw in self.middleware if isinstance(mw, ParallelWorkerMiddleware)),
+            None,
+        )
+
+        if parallel_mw and len(sub_agent_calls) > 1:
+            dispatch = self._make_sub_agent_dispatch(None)
+            return await run_sub_agents_parallel(
+                sub_agent_calls, dispatch, parallel_mw.max_concurrency
+            )
+
+        # Serial fallback (default)
+        results = []
+        for call in sub_agent_calls:
+            call_id, result = await self._make_sub_agent_dispatch(call)(call)
+            results.append((call_id, result))
+        return results
 
     def _aggregate_sub_agent_stats(self, sub_agent) -> None:
         """Hook to roll up sub-agent billing stats into this agent. Override in subclasses."""
