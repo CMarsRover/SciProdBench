@@ -1,8 +1,22 @@
 # 设计方案：解除"虚构成本"导致的工具串行化
 
 > 分支：`optimize/harness-v5`
+> 状态：**4 个 commit 全部落地**（见下方"实施记录"）
 > 目标：让模型在"已知独立"的情形下能并发发起多个工具调用，不破坏"按需而非贪婪"的策略判断
 > 哲学：先修事实（framework）→ 再除虚构（prompt 错误声明）→ 再立判据（fan-out 规则）→ 再放约束（plan/search 同 turn）
+
+## 实施记录
+
+| Commit SHA | 描述 | 与计划的差异 |
+|---|---|---|
+| `2b1416d` | feat(harness): enable parallel tool execution via asyncio.gather | 严格按计划 |
+| `8ccf6e2` | prompt: remove fabricated "discarded/ignored" warnings | 额外协调：worker `Tool-Use Guidelines` item 1 的悬空引用 `"see ... above"` 改为 `"Default to one tool call per turn"`，避免指向已被删除的段落 |
+| `728fa25` | prompt: replace one-sided cost framing with decision tables | 额外协调：main `plan_guidance §Execution Sequence` 从单数描述（"Call the worker"）扩展为支持 N-fan-out 表述，否则与新 Budget 表格冲突 |
+| `4a7e568` | prompt(worker): allow edit_plan + next search to share one turn | 额外同步改：worker `Task Strategy` item 3 也写了相同的分轮约束，一并放开 |
+
+**关键差异共性**：每个 prompt commit 都发现了"配套段落"也有相同硬约束的情况——只改主段不改配套会让 prompt 自相矛盾。所以最小变更原则在 prompt 层往往意味着"一组语义相关的段落一起改"，不是"只改最显眼的一处"。
+
+---
 
 ---
 
@@ -267,15 +281,18 @@ print(f"[metrics] total_turns={turn_count}")
 
 ## 四、落地节奏
 
-| Week | 动作 | 留档 |
+| Stage | Commit | 状态 |
 |---|---|---|
-| 1 | Commit 1（framework + flag + metrics）| baseline |
-| 1 | Commit 2（删虚构声明）| 观测 A |
-| 2 | Commit 3（表格判据）| 观测 B |
-| 2 | Commit 4（plan/search 同 turn）| 观测 C |
-| 2 末 | 整理 baseline + A/B/C 对照数据 | 决定保留/回滚 |
+| Stage 1 | `2b1416d` framework + flag + metrics | ✅ 已落地（表面行为无变化，仅打开通道） |
+| Stage 2 | `8ccf6e2` 删虚构声明 | ✅ 已落地（观测点 A） |
+| Stage 3 | `728fa25` 表格判据 | ✅ 已落地（观测点 B） |
+| Stage 4 | `4a7e568` plan/search 同 turn | ✅ 已落地（观测点 C） |
+| Stage 5 | baseline 对照 | ⬜ 待跑 |
 
-每个 commit 单独 revert 都安全（`PARALLEL_TOOL_EXECUTION=false` 还能进一步软回退 Commit 1）。
+回滚路径：
+- 软回退 Stage 1：环境变量 `PARALLEL_TOOL_EXECUTION=false` 强制串行
+- 硬回退任意 stage：`git revert <SHA>` 单独可逆
+- baseline 锚点：Stage 1 之前最后一个 commit `fc2a126`
 
 ---
 
@@ -285,3 +302,18 @@ print(f"[metrics] total_turns={turn_count}")
 2. **最小变更** — 4 个 commit 互不耦合，可单独 revert
 3. **修事实 → 除虚构 → 立判据 → 放约束** — 不混合多种意图于单 commit
 4. **保留模型判断空间** — 用判据表替代硬规则，让模型仍能自主决策
+5. **prompt 改动需扫配套段落** — 一处硬约束在 prompt 中往往出现 2-3 处（如 task_guidance 摘要、Tool-Use Guidelines、plan_guidance Execution Sequence），改单处会引入自相矛盾
+
+---
+
+## 六、验证手段总览
+
+| 信号 | 来源 | 用途 |
+|---|---|---|
+| `tool_calls_per_turn` 分布 | `MetricsMiddleware.on_run_end` 日志 | 检测 worker 内是否出现 fan-out（width>1） |
+| `total_turns` | 同上 | 衡量 Commit 4 的 turn 节省幅度 |
+| `worker_calls_per_task` | 同上（`agent-worker::execute_subtask` 计数） | 衡量主 agent 是否在多维独立场景 fan-out |
+| 单测 `tests/tool/test_parallel_tool_execution.py` | `pytest` | 守护 framework 的并发/串行/错误隔离/顺序保持 |
+| Plan 一致性 | 任务后 `plan.json` | Commit 4 后 plan 状态应与改前一致 |
+
+完整 baseline 对照建议覆盖 5 个任务：① 单事实查找 ② 多维独立 ③ 多维依赖 ④ 已知会触发截断 ⑤ 含冲突信息源。

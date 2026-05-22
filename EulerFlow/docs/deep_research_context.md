@@ -483,6 +483,10 @@ prompt 中显式注明：
 | **[v4] WorkerLastMessageExtractor 替代 LastMessageExtractor** | max_turns 截断时最后一条 assistant 消息是中间过程，直接取会给主 agent 垃圾输入；强制 LLM 生成结构化报告保证输出质量 |
 | **[v4] 主 agent 只管顶层 item** | worker cleanup 后 plan 呈现干净子条目（全 done），主 agent 模仿创建子条目会跳过调用 worker 的步骤 |
 | **[v4] worker 禁止修改父条目** | 权责分离：主 agent 拥有顶层 item 的生命周期控制权，worker 只管自己的子任务 |
+| **[v5+] 删除"second tool_call 被丢弃"虚构声明** | 与 framework 实际行为不符；模型被错误信息抑制 fan-out 即便场景合理 |
+| **[v5+] 单方面"成本"修辞 → 决策表判据** | 缺判据的成本先验只能让模型默认保守，无法判断"何时多花"；表格给出"独立维度并发 / 探索串行 / 不要 hedging fan-out"等明确规则 |
+| **[v5+] worker plan_update + next_search 同 turn 允许** | 两者无语义依赖；framework 已 gather 并发执行；每任务节省 4-6 个 update-only turn |
+| **[v5+] main Execution Sequence 支持 N-worker fan-out** | Response 1 init 时声明 N 项、Response 2 同 turn 发 N 个 worker call、Response 3 一次性 close N 项；与 Budget 表格的"独立维度并行"行对齐 |
 
 ---
 
@@ -512,9 +516,10 @@ python scripts/trajectory_viewer.py
 ## 11. 可优化方向
 
 - **外循环 LLM 选型**：外循环做策略规划和综合报告，对推理能力要求高，可考虑用更强模型（如 claude-opus）；内循环继续用当前模型
-- **并行 worker**：目前多次 worker 调用是串行的；若子维度互相独立，可改为并行（需框架支持，且须先解决 plan.json 并发写问题，见第 12 节）
+- **并行多 sub-agent worker**：framework 与 prompt 引导已就绪（见 §12 v5+ 段落），但 `BaseAgent.run_sub_agents_as_mcp_tools` 仍走串行路径；需挂入 `ParallelWorkerMiddleware` 并改造 dispatch 函数才能让 fan-out 真正并行
 - **keep_tool_result 配置**：内循环搜索会积累大量 token，建议在 `base_custom.yaml` 或 agent-worker 中设置 `keep_tool_result: 10`
 - **max_turns 外循环**：当前 max_turns=30，若调高 max_worker_calls 需同步调整
+- **Evidence Buffer**：将工具结果先压缩为结构化 evidence pieces，进一步降低 worker 内 context 增长（计划态，未启动）
 
 ---
 
@@ -592,10 +597,59 @@ main_agent:
 
 ### 并行 Worker 的前提约束
 
-⚠️ **实现并行 worker 前必须先解决 plan.json 并发写问题。**
+⚠️ **实现并行 sub-agent worker 前必须先解决 plan.json 并发写问题。**
 
-当前 `plan_manager_mcp_server` 以独立子进程运行，通过文件 I/O 读写 `plan.json`，无文件锁。main_agent 和 agent-worker 目前是**串行**调用，不存在并发写，所以安全。
+`plan_manager_mcp_server` 以独立子进程运行，通过文件 I/O 读写 `plan.json`。短期方案已落地：`filelock` 文件锁；长期方案：将 plan_manager 改为 in-process 服务（非子进程），用 asyncio 锁替代文件锁（设计债务 D3）。
 
-若改为并行调用多个 worker，多个子进程会同时写 `plan.json`，导致数据损坏。解决方案：
-- 短期：加文件锁（`fcntl.flock` / `filelock` 库）
-- 长期：将 plan_manager 改为 in-process 服务（非子进程），用 asyncio 锁替代文件锁
+> 注意：v5+ 已经解锁的是**同 LLM response 内多 tool_call 并发**（asyncio.gather），与"多 sub-agent worker 并发"是不同粒度 —— 后者仍依赖 `BaseAgent.run_sub_agents_as_mcp_tools` 改造。详见 `harness_architecture.md §六（工具调用并发）` 与 `§七（并行 Worker）` 的区分。
+
+---
+
+## 13. Harness 进一步演进（v5+：解除虚构成本导致的工具串行化）
+
+完整设计与落地详情见 `docs/design_concurrent_tool_calls.md`。本节给出与 deep research 配置直接相关的摘要。
+
+### 起因
+
+调研发现 prompt 中"second tool_call is discarded/ignored"是**虚构声明**——framework 实际会执行所有 tool_call，只是 `execute_tool_calls_batch` 内部是 `for ... await ...` 串行。这个虚构声明 + 单方面的"成本"修辞共同把模型推向"永远只发 1 个 tool_call"的保守路径，即便面对"3 个明显独立的 search"也无法 fan-out。
+
+### 4-commit 路线（已全部落地）
+
+| Commit | 范围 | 核心改动 |
+|---|---|---|
+| `2b1416d` framework | `manager.py` / `base.py` / yaml / `metrics.py` / 单测 | `asyncio.gather` 并发执行；`tool_execution.parallel` 三层 fallback；`MetricsMiddleware` 增加 `tool_calls_per_turn` 分布 |
+| `8ccf6e2` prompt-虚构 | outer + worker | 删除"discarded/ignored"段落；worker §Tool-Use Guidelines item 1 改 "Default to one tool call per turn" |
+| `728fa25` prompt-判据 | outer + worker | worker §Tool-Use 加 5 行 fan-out 决策表；main §Budget 加 5 行 worker_call 决策表（含"N parallel calls in one turn"）；main §plan_guidance Execution Sequence 协调 N-fan-out |
+| `4a7e568` prompt-轮数 | worker | plan_guidance Turn sequence + Task Strategy item 3 允许 plan_update + next_search 同 turn |
+
+### 对 deep research 配置的影响
+
+`config/agent_multi_deep_research.yaml`：
+- `main_agent` 与 `agent-worker` 各加 `tool_execution.parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}`
+- 其余配置不变（max_turns、middleware 链、tools 列表）
+
+`config/prompts/prompt_outer_deep_research.yaml`：
+- §EXECUTION MODEL 摘要："at most one tool call" → "tool call(s)"
+- §Budget 重写为表格（5 行决策）
+- §Before Your First Call 加入并行评估检查项
+- §plan_guidance Execution Sequence 支持 Response 2 同 turn 发 N 个 worker call
+
+`config/prompts/prompt_worker_deep_research.yaml`：
+- §Execution Environment 删除"second tool call ignored"
+- §Tool-Use Guidelines 拆为 "How many tool calls per turn"（决策表）+ "Per-call rules"
+- §plan_guidance Turn sequence + §Task Strategy item 3 同步放开 plan/search 同 turn
+
+### 观测指标
+
+`MetricsMiddleware` 在 `on_run_end` 打印：
+- `tool_calls_per_turn: turns_with_calls=N mean_width=X.XX max_width=Y fanout_turns=Z`
+- `total_turns=N`
+
+观测要点：
+- `mean_width > 1.0` → 模型在用 fan-out（commit 3-4 生效证据）
+- worker `total_turns` 是否下降（commit 4 plan/search 同 turn 收益）
+- main 的 `worker_calls_per_task` 分布是否在多维独立场景出现 >1（commit 3 main 表格收益）
+
+⚠️ 若发现质量退化，按设计文档的回滚路径处置：
+- 软回退所有 commit 的并发部分：`PARALLEL_TOOL_EXECUTION=false`
+- 单独回滚某 commit：`git revert <SHA>`

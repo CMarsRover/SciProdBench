@@ -85,8 +85,9 @@ description_override:
 #### Tool Implementation ✅ 独立（plan 除外）
 
 - 每个工具是独立的 MCP subprocess，互不影响
-- `plan_manager_mcp_server.py` 是例外：它是有状态的共享资源（见§三）
+- `plan_manager_mcp_server.py` 是例外：它是有状态的共享资源（见§四）
 - 所有写操作已加 `filelock`，并发安全
+- **同一 LLM response 内的多个 tool_call 并发执行**（`asyncio.gather`，见§六）
 
 #### Middleware ✅ 已建立，可持续扩展
 
@@ -99,7 +100,7 @@ description_override:
 #### Sub-Agent ⚠️ 路由已修复，声明结构待改进
 
 - 路由：已从字符串匹配（`"agent-worker" in name`）改为配置集合（`_sub_agent_names: frozenset`）
-- **已知设计债务**：`return_ctx_key` 配置位置错误（见§五）
+- **已知设计债务**：`return_ctx_key` 配置位置错误（见§八）
 
 #### Long-Term Memory — 未实现
 
@@ -138,7 +139,7 @@ on_run_end(reached_limit, task_failed, session)
 | `RollbackMiddleware` | `after_model` | 检测截断/拒绝，触发重试 |
 | `DuplicateDetectionMiddleware` | `after_model` + `after_tool_calls_batch` | 检测重复工具调用，触发重试 |
 | `ResultTruncationMiddleware` | `after_tool_call` | 截断超长工具结果，防 context 膨胀 |
-| `MetricsMiddleware` | `on_run_start/end` + `after_tool_calls_batch` | 统一 latency / tool counts / billing 输出 |
+| `MetricsMiddleware` | `on_run_start/end` + `after_tool_calls_batch` + `after_turn` | latency / tool counts / billing / `tool_calls_per_turn` 分布 / `total_turns` |
 | `ParallelWorkerMiddleware` | 辅助函数 | 并发执行多个 sub-agent 调用 |
 
 ### 向后兼容
@@ -242,22 +243,73 @@ main_agent:
 
 ---
 
-## 六、并行 Worker
+## 六、工具调用并发（同 turn 多 tool_call）
+
+> 与§七 "并行 Worker"（多 sub-agent）是**不同粒度**：
+> - 本节是 **同一 worker 在同一 LLM response 内** 产出多个 tool_call 的并发执行
+> - §七 是 **多个 sub-agent（worker）实例** 的并发调度
 
 ### 现状
 
-目前多个 worker 调用是**串行**的。
+✅ 已启用。`ToolManager.execute_tool_calls_batch` 在 `len(tool_calls) > 1` 且 `parallel=True` 时通过 `asyncio.gather` 并发分发，错误隔离（一个工具失败不影响 sibling）。
 
-### 启用条件
+### 三层 fallback
 
-⚠️ **必须满足所有前提才能启用**：
+```
+方法调用 parallel=...           （最高优先级，单次显式覆盖）
+  ↓
+ToolManager.parallel_execution   （agent yaml: tool_execution.parallel）
+  ↓
+env PARALLEL_TOOL_EXECUTION      （默认 true，运行时一键回退串行）
+```
+
+### 配置示例
+
+```yaml
+main_agent:
+  tool_execution:
+    parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}
+```
+
+### 观测
+
+`MetricsMiddleware` 在 `on_run_end` 输出：
+```
+tool_calls_per_turn: turns_with_calls=12 mean_width=1.42 max_width=3 fanout_turns=4
+```
+
+- `mean_width > 1.0` 说明模型在用 fan-out
+- `fanout_turns` 是出现 width>1 的 turn 数
+
+### Prompt 层配套引导
+
+模型只有在 prompt 允许时才会真正 fan-out。当前两份 prompt 已用决策表引导：
+- `prompt_worker_deep_research.yaml §Tool-Use Guidelines → How many tool calls per turn`
+- `prompt_outer_deep_research.yaml §Budget` 表格中 "N parallel worker calls in one turn"
+- `prompt_worker_deep_research.yaml §plan_guidance Turn sequence` 允许 plan_update + next_search 同 turn
+
+### 单测保护
+
+`tests/tool/test_parallel_tool_execution.py` 共 7 个：并发耗时、串行耗时、结果顺序、单 tool 短路、错误隔离、上限截断、env 默认。
+
+---
+
+## 七、并行 Worker（多 sub-agent）
+
+### 现状
+
+✅ Framework 与 prompt 层都已就绪，主 agent 在多维独立场景会自发 fan-out 多个 worker call（commit `728fa25` 后）。
+⬜ `ParallelWorkerMiddleware` 仍未挂入 yaml；当前并发路径**走的是 §六的 tool 层 gather**，对 sub_agent_calls 暂未生效。
+
+### Sub-agent 并发的剩余前提
 
 1. ✅ `plan.json` 并发写安全（已加 `filelock`）
 2. ✅ `ParallelWorkerMiddleware` 已实现
-3. ⬜ 每个并行 worker 写各自的 plan 子条目命名空间（`0.x`, `1.x`），不共享同一个父 item
-4. ⬜ Prompt 层配合：orchestrator 需要在同一 response 里发出多个 worker call
+3. ✅ Prompt 层配合：main agent 的 §Execution Sequence 已支持 "Response 2 issue N worker calls in one turn"（commit `728fa25`）
+4. ⬜ `BaseAgent.run_sub_agents_as_mcp_tools` 改造为并发路径（在 `ParallelWorkerMiddleware` 存在时切换）
+5. ⬜ 每个并行 worker 写各自的 plan 子条目命名空间（`0.x`, `1.x`），不共享同一个父 item — 当前 prompt 里的 `Plan item ID` 设计已隐式支持
 
-### 启用方式
+### 启用方式（待实现 #4 后生效）
 
 ```yaml
 main_agent:
@@ -270,7 +322,7 @@ main_agent:
 
 ---
 
-## 七、已知设计债务
+## 八、已知设计债务
 
 ### D1：`return_ctx_key` 配置位置错误（待修）
 
@@ -299,13 +351,15 @@ main_agent:
 
 **当前激活状态**：
 
-| 位置 | Middleware | 激活 |
+| 位置 | Middleware / 配置 | 激活 |
 |---|---|---|
 | main_agent | PlanContext + Rollback + DuplicateDetection + Metrics | ✅ |
+| main_agent | `tool_execution.parallel`（同 turn 多 tool_call 并发，见§六） | ✅ |
 | agent-worker | PlanContext + Rollback + DuplicateDetection + ResultTruncation(20k) + Metrics | ✅ |
+| agent-worker | `tool_execution.parallel` | ✅ |
 | agent-worker | keep_tool_result: 15（初始保守值，可向 10 收紧） | ✅ |
 
-**注意**：`ParallelWorkerMiddleware` 尚未激活，需先满足并行 worker 的其余前提条件（见§六）。
+**注意**：`ParallelWorkerMiddleware`（多 sub-agent 并发，§七）尚未挂入 yaml，需先完成 `BaseAgent.run_sub_agents_as_mcp_tools` 改造。
 
 ### D3：`plan_manager_mcp_server` 仍是独立子进程
 
