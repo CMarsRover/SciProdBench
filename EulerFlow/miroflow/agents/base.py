@@ -75,8 +75,13 @@ class BaseAgent(ABC):
 
         # Parse tool_blacklist from config
         tool_blacklist = self._parse_tool_blacklist(self.cfg.get("tool_blacklist"))
+        # tool_execution.parallel: agent-level override; None → ToolManager falls back to env PARALLEL_TOOL_EXECUTION
+        tool_exec_cfg = self.cfg.get("tool_execution") or {}
+        parallel_execution = tool_exec_cfg.get("parallel") if tool_exec_cfg else None
         self.tool_manager = ToolManager(
-            cfg=self.cfg.get("tools"), tool_blacklist=tool_blacklist
+            cfg=self.cfg.get("tools"),
+            tool_blacklist=tool_blacklist,
+            parallel_execution=parallel_execution,
         )
         self.skill_manager = SkillManager(skill_dirs=self.cfg.get("skills"))
 

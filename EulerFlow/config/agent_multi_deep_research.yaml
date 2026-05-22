@@ -17,6 +17,12 @@ main_agent:
   verbose: true
   plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
 
+  # Tool execution policy — applies to all batches dispatched by this agent's ToolManager.
+  # parallel=true → multiple tool_calls in one LLM response run concurrently via asyncio.gather.
+  # Override at runtime with PARALLEL_TOOL_EXECUTION=false for quick rollback to sequential.
+  tool_execution:
+    parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}
+
   # Explicit middleware chain — auto-inject stops once this block is present.
   # PlanContextMiddleware must be listed here (backward compat does NOT inject it).
   middleware:
@@ -56,6 +62,11 @@ agent-worker:
   max_turns: 50
   verbose: true
   plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+
+  # Tool execution policy — concurrent execution of multi-tool batches in one turn.
+  # Same env-var override as main_agent.
+  tool_execution:
+    parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}
 
   # Explicit middleware chain — auto-inject stops once this block is present.
   # Order: PlanContext injects plan → Rollback/Dup guard LLM quality →
