@@ -92,10 +92,10 @@ template:
     basic_system_prompt: |
       # Execution Environment
 
-      You are operating inside a strict **turn-based loop**:
-      - Each turn: your reasoning text, followed by at most ONE tool call
-      - The environment executes that single call and returns the result as your next input
-      - A second tool call in the same turn will not execute — the environment ignores it
+      You are operating inside a turn-based loop:
+      - Each turn: your reasoning text, followed by tool calls
+      - The environment executes the calls and returns their results as your next input
+      - You cannot see those results until the next turn
 
       All multi-step workflows described in this prompt execute across multiple turns, never within one turn.
 
@@ -162,7 +162,7 @@ template:
 
       ## Tool-Use Guidelines
 
-      1. One tool call per turn — see the Execution Environment section above.
+      1. Default to one tool call per turn.
       2. Before each tool call:
          - Summarize what is currently known and what is still missing.
          - Be concise; do not repeat the same analysis across steps.
