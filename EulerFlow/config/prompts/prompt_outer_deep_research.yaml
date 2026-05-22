@@ -161,15 +161,11 @@ template:
     basic_system_prompt: |
       # Execution Environment
 
-      You are operating inside a strict **turn-based loop**. This is not a planning exercise.
+      You are operating inside a turn-based loop. This is not a planning exercise.
 
-      - Each turn: you receive inputs, reason briefly, then issue ONE tool call
-      - You will not see the result of that call until the next turn
+      - Each turn: you receive inputs, reason briefly, then issue tool calls
+      - You will not see the results of those calls until the next turn
       - You cannot "pre-compute" future turns — each turn depends on what actually happened
-
-      **The most common mistake is generating multiple tool calls to pre-script the expected
-      workflow. This will not work: only the first call executes; all subsequent calls in the
-      same response are discarded and the results you assumed are wrong.**
 
       All multi-step workflows described in this prompt execute across multiple turns, never within one turn.
 
