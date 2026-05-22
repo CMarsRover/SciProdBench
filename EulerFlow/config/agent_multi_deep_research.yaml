@@ -13,10 +13,21 @@ entrypoint: main_agent
 main_agent:
   name: main_agent
   type: IterativeAgentWithToolAndRollback
-  max_consecutive_rollbacks: 3
   max_turns: 30
   verbose: true
   plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+
+  # Explicit middleware chain — auto-inject stops once this block is present.
+  # PlanContextMiddleware must be listed here (backward compat does NOT inject it).
+  middleware:
+    - type: PlanContextMiddleware
+      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+    - type: RollbackMiddleware
+      max_consecutive: 3
+    - type: DuplicateDetectionMiddleware
+      max_duplicate_rollbacks: 3
+    - type: MetricsMiddleware
+      billing_log_path: ""
 
   llm:
     _base_: config/llm/base_custom.yaml
@@ -42,17 +53,31 @@ main_agent:
 agent-worker:
   name: agent-worker
   type: IterativeAgentWithToolAndRollback
-  max_consecutive_rollbacks: 3
   max_turns: 50
   verbose: true
   plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
 
+  # Explicit middleware chain — auto-inject stops once this block is present.
+  # Order: PlanContext injects plan → Rollback/Dup guard LLM quality →
+  #        ResultTruncation caps single results → Metrics tracks billing.
+  middleware:
+    - type: PlanContextMiddleware
+      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+    - type: RollbackMiddleware
+      max_consecutive: 3
+    - type: DuplicateDetectionMiddleware
+      max_duplicate_rollbacks: 3
+    - type: ResultTruncationMiddleware
+      max_chars: 20000
+    - type: MetricsMiddleware
+      billing_log_path: ""
+
   llm:
     _base_: config/llm/base_custom.yaml
-    # keep_tool_result: -1 (default, no limit)
-    # Set to a positive integer to compress older tool results and save context.
-    # Must be tuned alongside ResultTruncationMiddleware.max_chars — reduce result
-    # size first, then reduce keep count. See docs/harness_architecture.md.
+    # keep_tool_result: 15 is a conservative starting point alongside max_chars=20000.
+    # Tune downward (toward 10) if context still bloats after observing run logs.
+    # See docs/harness_architecture.md for the correct tuning order.
+    keep_tool_result: 15
 
   prompt: config/prompts/prompt_worker_deep_research.yaml
 

@@ -291,13 +291,21 @@ main_agent:
 
 **影响**：不影响当前功能（默认值正确），但限制了未来需要不同返回字段的场景。
 
-### D2：Middleware 未写入 yaml（ResultTruncation / Metrics / Parallel 未激活）
+### D2：~~Middleware 未写入 yaml~~ ✅ 已修复
 
-**现象**：`ResultTruncationMiddleware`、`MetricsMiddleware`、`ParallelWorkerMiddleware` 已实现，但 `agent_multi_deep_research.yaml` 无 `middleware:` 块，三者均未生效。
+**已修复（`agent_multi_deep_research.yaml`）**：为 `main_agent` 和 `agent-worker` 添加了完整 `middleware:` 块。
 
-**原因**：向后兼容机制只自动注入 Rollback 和 DuplicateDetection，其余需显式声明。
+**修复时发现的隐蔽 bug**：backward compat 机制只注入 `RollbackMiddleware` + `DuplicateDetectionMiddleware`，**不注入 `PlanContextMiddleware`**。这意味着在此次修复之前，`plan.json` 状态从未被注入到 system_prompt，模型只能通过显式调用 `get_plan` 工具才能看到 plan——浪费轮次且与设计意图不符。
 
-**待做**：在 yaml 里添加完整 middleware 列表（在实际部署验证 max_chars 等参数后再写入）。
+**当前激活状态**：
+
+| 位置 | Middleware | 激活 |
+|---|---|---|
+| main_agent | PlanContext + Rollback + DuplicateDetection + Metrics | ✅ |
+| agent-worker | PlanContext + Rollback + DuplicateDetection + ResultTruncation(20k) + Metrics | ✅ |
+| agent-worker | keep_tool_result: 15（初始保守值，可向 10 收紧） | ✅ |
+
+**注意**：`ParallelWorkerMiddleware` 尚未激活，需先满足并行 worker 的其余前提条件（见§六）。
 
 ### D3：`plan_manager_mcp_server` 仍是独立子进程
 
