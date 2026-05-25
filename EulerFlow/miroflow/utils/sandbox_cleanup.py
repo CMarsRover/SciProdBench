@@ -3,12 +3,18 @@
 """Post-task sandbox cleanup.
 
 Order is critical:
-1. Extract sandbox_ids from plan.json notes (written by main agent).
+1. Collect sandbox_ids from ``logs/sandboxes/registry.json`` (the Docker side of
+   truth — every live sandbox the MCP server created is listed there). Also
+   merge in any ``sandbox_id=...`` strings found in ``plan.json`` notes as a
+   belt-and-suspenders fallback for older runs.
 2. ``docker cp`` ``/home/user/task_*`` from each sandbox to ``<output_dir>/artifacts/``.
 3. Rewrite ``[artifact:/home/user/task_X/file]`` references in the report markdown
    to ``artifacts/task_X/file`` (images get ``![]()`` syntax, others get ``[]()``).
 4. ``docker rm -f`` the sandbox containers.
 5. Drop the corresponding entries from ``logs/sandboxes/registry.json``.
+
+The registry is shared across runs in single-task mode, so any orphans from
+prior crashed runs get reaped too — which is the intent.
 
 If any step raises, the rest of the pipeline still runs — best-effort cleanup.
 """
@@ -29,7 +35,20 @@ _ARTIFACT_BACKTICK_RE = re.compile(r"`\[artifact:([^\]]+)\]`")
 _ARTIFACT_BARE_RE = re.compile(r"\[artifact:([^\]]+)\]")
 
 
-def _extract_sandbox_ids(plan_file: Path) -> list[str]:
+def _extract_from_registry(registry_path: Path) -> list[str]:
+    if not registry_path.exists():
+        return []
+    try:
+        data = json.loads(registry_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.warning("Could not read registry %s: %s", registry_path, exc)
+        return []
+    if not isinstance(data, dict):
+        return []
+    return list(data.keys())
+
+
+def _extract_from_plan(plan_file: Path) -> list[str]:
     if not plan_file.exists():
         return []
     try:
@@ -38,15 +57,26 @@ def _extract_sandbox_ids(plan_file: Path) -> list[str]:
         logger.warning("Could not read plan.json for cleanup: %s", exc)
         return []
     ids: list[str] = []
-    seen: set[str] = set()
     for item in plan.get("items", []):
         notes = item.get("notes") or ""
         for match in _SANDBOX_ID_RE.finditer(notes):
             sid = match.group(1).strip(".,;")
-            if sid and sid not in seen:
-                seen.add(sid)
+            if sid:
                 ids.append(sid)
     return ids
+
+
+def _collect_sandbox_ids(
+    registry_path: Path, plan_file: Path
+) -> list[str]:
+    """Registry is the source of truth; plan.json contributes any extras."""
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for sid in _extract_from_registry(registry_path) + _extract_from_plan(plan_file):
+        if sid not in seen:
+            seen.add(sid)
+            ordered.append(sid)
+    return ordered
 
 
 def _container_alive(container: str) -> bool:
@@ -204,7 +234,10 @@ def cleanup_task_sandboxes(
 
     Returns a small summary dict so callers can log it.
     """
-    sandbox_ids = _extract_sandbox_ids(plan_file)
+    if registry_path is None:
+        registry_path = Path("logs/sandboxes/registry.json")
+
+    sandbox_ids = _collect_sandbox_ids(registry_path, plan_file)
     summary: dict[str, object] = {
         "sandbox_ids": sandbox_ids,
         "copied": [],
@@ -235,8 +268,6 @@ def cleanup_task_sandboxes(
         if _destroy_container(sid):
             summary["destroyed"].append(sid)
 
-    if registry_path is None:
-        registry_path = Path("logs/sandboxes/registry.json")
     _prune_registry(registry_path, sandbox_ids)
 
     return summary
