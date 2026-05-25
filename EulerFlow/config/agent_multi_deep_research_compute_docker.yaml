@@ -1,0 +1,185 @@
+defaults:
+  - benchmark: example_dataset
+  - override hydra/job_logging: none
+  - _self_
+
+entrypoint: main_agent
+
+# ─────────────────────────────────────────────
+# 与 agent_multi_deep_research_compute.yaml 完全平行, 唯一区别:
+# compute-worker 与 main 共享的 sandbox 后端从 E2B 切换到本地 Docker。
+#
+# 切换点只有一处: `tools:` 列表里挂的是
+#   - config/tool/tool-code-sandbox-docker.yaml   (本文件)
+# 而不是
+#   - config/tool/tool-code-sandbox.yaml          (原 E2B 版)
+#
+# MCP server 暴露的 6 个工具 (create_sandbox / run_command / run_python_code /
+# upload / download_from_internet / download_to_local) 名称与字符串契约相同,
+# 因此所有 prompt、middleware、plan notes 注入路径不变。
+# ─────────────────────────────────────────────
+main_agent:
+  name: main_agent
+  type: IterativeAgentWithToolAndRollback
+  max_turns: 40
+  verbose: true
+  plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+
+  tool_execution:
+    parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}
+
+  middleware:
+    - type: PlanContextMiddleware
+      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+    - type: RollbackMiddleware
+      max_consecutive: 3
+    - type: DuplicateDetectionMiddleware
+      max_duplicate_rollbacks: 3
+    - type: ParallelWorkerMiddleware
+      max_concurrency: 4
+    - type: MetricsMiddleware
+      billing_log_path: ""
+
+  llm:
+    _base_: config/llm/base_custom.yaml
+
+  prompt: config/prompts/prompt_outer_deep_research_compute.yaml
+
+  tools:
+    - config/tool/tool-plan-manager.yaml
+    - config/tool/tool-code-sandbox-docker.yaml
+
+  tool_blacklist:
+    - server: "tool-code-sandbox"
+      tool: "run_command"
+    - server: "tool-code-sandbox"
+      tool: "run_python_code"
+    - server: "tool-code-sandbox"
+      tool: "upload_file_from_local_to_sandbox"
+    - server: "tool-code-sandbox"
+      tool: "download_file_from_internet_to_sandbox"
+    - server: "tool-code-sandbox"
+      tool: "download_file_from_sandbox_to_local"
+
+  sub_agents:
+    agent-worker: ${agent-worker}
+    compute-worker: ${compute-worker}
+
+  input_processor:
+    - ${input-message-generator}
+  output_processor:
+    - ${output-summary}
+
+# ─────────────────────────────────────────────
+# Search worker (与 E2B 版本完全相同, 不依赖 sandbox)
+# ─────────────────────────────────────────────
+agent-worker:
+  name: agent-worker
+  type: IterativeAgentWithToolAndRollback
+  max_turns: 50
+  verbose: true
+  plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+
+  tool_execution:
+    parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}
+
+  middleware:
+    - type: PlanContextMiddleware
+      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+    - type: RollbackMiddleware
+      max_consecutive: 3
+    - type: DuplicateDetectionMiddleware
+      max_duplicate_rollbacks: 3
+    - type: ResultTruncationMiddleware
+      max_chars: 20000
+    - type: MetricsMiddleware
+      billing_log_path: ""
+
+  llm:
+    _base_: config/llm/base_custom.yaml
+    keep_tool_result: 15
+
+  prompt: config/prompts/prompt_worker_deep_research.yaml
+
+  tools:
+    - config/tool/tool-serper-search.yaml
+    - config/tool/tool-jina-scrape.yaml
+    - config/tool/tool-reading.yaml
+    - config/tool/tool-plan-manager.yaml
+
+  input_processor:
+    - ${input-message-generator}
+  output_processor:
+    - ${output-worker-summary}
+
+# ─────────────────────────────────────────────
+# Compute worker — sandbox 后端切换为 Docker
+# 工具集与 E2B 版一致, 仅 code-sandbox 引用的 yaml 改名
+# ─────────────────────────────────────────────
+compute-worker:
+  name: compute-worker
+  type: IterativeAgentWithToolAndRollback
+  max_turns: 50
+  verbose: true
+  plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+
+  tool_execution:
+    parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}
+
+  middleware:
+    - type: PlanContextMiddleware
+      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+    - type: RollbackMiddleware
+      max_consecutive: 3
+    - type: DuplicateDetectionMiddleware
+      max_duplicate_rollbacks: 3
+    - type: ResultTruncationMiddleware
+      max_chars: 20000
+    - type: MetricsMiddleware
+      billing_log_path: ""
+
+  llm:
+    _base_: config/llm/base_custom.yaml
+    keep_tool_result: 15
+
+  prompt: config/prompts/prompt_compute_worker.yaml
+
+  tools:
+    - config/tool/tool-code-sandbox-docker.yaml
+    - config/tool/tool-serper-search.yaml
+    - config/tool/tool-plan-manager.yaml
+
+  tool_blacklist:
+    - server: "tool-code-sandbox"
+      tool: "create_sandbox"
+
+  input_processor:
+    - ${input-message-generator}
+  output_processor:
+    - ${output-worker-summary}
+
+# ─────────────────────────────────────────────
+# 共享 IO 处理器
+# ─────────────────────────────────────────────
+input-message-generator:
+  type: InputMessageGenerator
+  max_worker_calls: 4
+
+output-summary:
+  type: SummaryGenerator
+
+output-worker-last-message:
+  type: LastMessageExtractor
+
+output-worker-summary:
+  type: WorkerLastMessageExtractor
+
+output_dir: logs
+data_dir: "${oc.env:DATA_DIR,data}"
+
+benchmark:
+  exceed_max_turn_summary: false
+  execution:
+    max_tasks: null
+    max_concurrent: 1
+    pass_at_k: 1
