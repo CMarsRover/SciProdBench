@@ -82,6 +82,14 @@ dev = [
     "pytest-mock>=3.12",
     "pre-commit",
 ]
+# Local Docker sandbox backend (alternative to E2B for the compute-worker).
+# Install with: uv sync --extra sandbox-docker
+# Requires a running local Docker daemon and a pre-built miroflow-sandbox image.
+sandbox-docker = [
+    "docker>=7.0",
+    "websockets>=12.0",
+    "httpx>=0.27",
+]
 
 [build-system]
 requires = ["hatchling"]

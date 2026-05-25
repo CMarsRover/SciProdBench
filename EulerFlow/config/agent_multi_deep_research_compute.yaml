@@ -1,0 +1,190 @@
+defaults:
+  - benchmark: example_dataset
+  - override hydra/job_logging: none
+  - _self_
+
+entrypoint: main_agent
+
+# ─────────────────────────────────────────────
+# 外循环：策略编排 + 双 worker 调度 + 沙盒生命周期 + 质量评审
+# 职责：分解任务 → 选择 worker 类型 (search / compute) → 必要时 create_sandbox →
+#       委托执行 → 评估覆盖度 → 按需补充 → 综合最终报告
+# ─────────────────────────────────────────────
+main_agent:
+  name: main_agent
+  type: IterativeAgentWithToolAndRollback
+  max_turns: 40
+  verbose: true
+  plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+
+  tool_execution:
+    parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}
+
+  middleware:
+    - type: PlanContextMiddleware
+      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+    - type: RollbackMiddleware
+      max_consecutive: 3
+    - type: DuplicateDetectionMiddleware
+      max_duplicate_rollbacks: 3
+    - type: ParallelWorkerMiddleware
+      max_concurrency: 4
+    - type: MetricsMiddleware
+      billing_log_path: ""
+
+  llm:
+    _base_: config/llm/base_custom.yaml
+
+  prompt: config/prompts/prompt_outer_deep_research_compute.yaml
+
+  # Main agent's own tools:
+  #   - plan-manager: top-level plan management
+  #   - code-sandbox (create_sandbox only via blacklist): owns sandbox creation, never executes code itself
+  tools:
+    - config/tool/tool-plan-manager.yaml
+    - config/tool/tool-code-sandbox.yaml
+
+  # Hard-isolate everything except create_sandbox on the main agent.
+  # Main orchestrates; it must not run code, upload, or download files itself.
+  tool_blacklist:
+    - server: "tool-code-sandbox"
+      tool: "run_command"
+    - server: "tool-code-sandbox"
+      tool: "run_python_code"
+    - server: "tool-code-sandbox"
+      tool: "upload_file_from_local_to_sandbox"
+    - server: "tool-code-sandbox"
+      tool: "download_file_from_internet_to_sandbox"
+    - server: "tool-code-sandbox"
+      tool: "download_file_from_sandbox_to_local"
+
+  sub_agents:
+    agent-worker: ${agent-worker}
+    compute-worker: ${compute-worker}
+
+  input_processor:
+    - ${input-message-generator}
+  output_processor:
+    - ${output-summary}
+
+# ─────────────────────────────────────────────
+# Search worker（与原 agent_multi_deep_research.yaml 中 agent-worker 一致）
+# 职责：多轮搜索 / 抓取 / 阅读，输出 6 段研究发现报告
+# ─────────────────────────────────────────────
+agent-worker:
+  name: agent-worker
+  type: IterativeAgentWithToolAndRollback
+  max_turns: 50
+  verbose: true
+  plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+
+  tool_execution:
+    parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}
+
+  middleware:
+    - type: PlanContextMiddleware
+      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+    - type: RollbackMiddleware
+      max_consecutive: 3
+    - type: DuplicateDetectionMiddleware
+      max_duplicate_rollbacks: 3
+    - type: ResultTruncationMiddleware
+      max_chars: 20000
+    - type: MetricsMiddleware
+      billing_log_path: ""
+
+  llm:
+    _base_: config/llm/base_custom.yaml
+    keep_tool_result: 15
+
+  prompt: config/prompts/prompt_worker_deep_research.yaml
+
+  tools:
+    - config/tool/tool-serper-search.yaml
+    - config/tool/tool-jina-scrape.yaml
+    - config/tool/tool-reading.yaml
+    - config/tool/tool-plan-manager.yaml
+
+  input_processor:
+    - ${input-message-generator}
+  output_processor:
+    - ${output-worker-summary}
+
+# ─────────────────────────────────────────────
+# Compute worker
+# 职责：在主 agent 创建的共享 sandbox 内执行计算 / 数据分析 / 数值验证,
+#       输出 7 段 Computation Report
+# 工具集 (E2 决策):
+#   - code-sandbox 全套，但禁 create_sandbox (orchestrator-owned)
+#   - google_search (轻量事实查询,不带 jina/reading,防退化为 search worker)
+#   - plan-manager (子条目管理)
+# ─────────────────────────────────────────────
+compute-worker:
+  name: compute-worker
+  type: IterativeAgentWithToolAndRollback
+  max_turns: 50
+  verbose: true
+  plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+
+  tool_execution:
+    parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}
+
+  middleware:
+    - type: PlanContextMiddleware
+      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+    - type: RollbackMiddleware
+      max_consecutive: 3
+    - type: DuplicateDetectionMiddleware
+      max_duplicate_rollbacks: 3
+    - type: ResultTruncationMiddleware
+      max_chars: 20000
+    - type: MetricsMiddleware
+      billing_log_path: ""
+
+  llm:
+    _base_: config/llm/base_custom.yaml
+    keep_tool_result: 15
+
+  prompt: config/prompts/prompt_compute_worker.yaml
+
+  tools:
+    - config/tool/tool-code-sandbox.yaml
+    - config/tool/tool-serper-search.yaml
+    - config/tool/tool-plan-manager.yaml
+
+  # Hard-prevent compute worker from creating a second sandbox.
+  # The orchestrator owns sandbox creation; compute worker reuses sandbox_id from the subtask text.
+  tool_blacklist:
+    - server: "tool-code-sandbox"
+      tool: "create_sandbox"
+
+  input_processor:
+    - ${input-message-generator}
+  output_processor:
+    - ${output-worker-summary}
+
+# ─────────────────────────────────────────────
+# 共享 IO 处理器
+# ─────────────────────────────────────────────
+input-message-generator:
+  type: InputMessageGenerator
+  max_worker_calls: 4
+
+output-summary:
+  type: SummaryGenerator
+
+output-worker-last-message:
+  type: LastMessageExtractor
+
+output-worker-summary:
+  type: WorkerLastMessageExtractor
+
+output_dir: logs
+data_dir: "${oc.env:DATA_DIR,data}"
+
+benchmark:
+  exceed_max_turn_summary: false
+  execution:
+    max_tasks: null
+    max_concurrent: 1
+    pass_at_k: 1

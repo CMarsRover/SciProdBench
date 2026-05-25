@@ -86,74 +86,101 @@ def test_single_task(cfg: DictConfig, task: Task):
     print("\nRunning task...")
     execution_cfg = cfg.benchmark.execution
 
-    result = asyncio.run(
-        _run_single_task(
-            cfg=cfg,
-            agent=agent,
-            task=task,
-            pass_at_k=1,
-            max_retry=execution_cfg.get("max_retry", 1),
-            evaluator=evaluator,
-            exceed_max_turn_summary=execution_cfg.get("exceed_max_turn_summary", False),
-            prompt_manager=agent.prompt_manager
-            if hasattr(agent, "prompt_manager")
-            else None,
+    plan_file = Path(output_dir) / "plan.json"
+    report_path: Path | None = None
+    result = None
+    try:
+        result = asyncio.run(
+            _run_single_task(
+                cfg=cfg,
+                agent=agent,
+                task=task,
+                pass_at_k=1,
+                max_retry=execution_cfg.get("max_retry", 1),
+                evaluator=evaluator,
+                exceed_max_turn_summary=execution_cfg.get("exceed_max_turn_summary", False),
+                prompt_manager=agent.prompt_manager
+                if hasattr(agent, "prompt_manager")
+                else None,
+            )
         )
-    )
 
-    # Display results
-    print("\n" + "=" * 80)
-    print("RESULTS")
-    print("=" * 80)
+        # Display results
+        print("\n" + "=" * 80)
+        print("RESULTS")
+        print("=" * 80)
 
-    print(f"Status: {result.status}")
-    summary = result.model_response.get("summary", "") if isinstance(result.model_response, dict) else ""
-    full_answer = result.model_boxed_answer or summary or "N/A"
-    TRUNCATE_LEN = 300
-    if len(full_answer) > TRUNCATE_LEN:
-        print(f"Final Answer: {full_answer[:TRUNCATE_LEN]}...\n(truncated, see report file)")
-    else:
-        print(f"Final Answer: {full_answer}")
-    if task.ground_truth:
-        print(f"Ground Truth: {task.ground_truth}")
-        print(f"Correct: {result.judge_result or 'N/A'}")
+        print(f"Status: {result.status}")
+        summary = result.model_response.get("summary", "") if isinstance(result.model_response, dict) else ""
+        full_answer = result.model_boxed_answer or summary or "N/A"
+        TRUNCATE_LEN = 300
+        if len(full_answer) > TRUNCATE_LEN:
+            print(f"Final Answer: {full_answer[:TRUNCATE_LEN]}...\n(truncated, see report file)")
+        else:
+            print(f"Final Answer: {full_answer}")
+        if task.ground_truth:
+            print(f"Ground Truth: {task.ground_truth}")
+            print(f"Correct: {result.judge_result or 'N/A'}")
 
-    if result.error_message:
-        print(f"Error: {result.error_message}")
+        if result.error_message:
+            print(f"Error: {result.error_message}")
 
-    print(f"\nOutput directory: {output_dir}")
+        print(f"\nOutput directory: {output_dir}")
 
-    # Find and display the log file
-    log_files = list(output_dir.glob("task_*.json"))
-    if log_files:
-        print(f"Task log: {log_files[0]}")
+        # Find and display the log file
+        log_files = list(output_dir.glob("task_*.json"))
+        if log_files:
+            print(f"Task log: {log_files[0]}")
 
-    # Billing summary (only when billing_enabled: true in LLM config)
-    llm_client = getattr(agent, "llm_client", None)
-    if llm_client and getattr(llm_client, "billing_enabled", False):
-        from miroflow.billing.tracker import format_billing_summary
-        tool_calls = getattr(agent, "_tool_calls", {})
-        summary = format_billing_summary(llm_client, tool_calls)
-        if summary:
-            print(summary)
-            billing_path = output_dir / f"billing_{task.task_id}.txt"
-            billing_path.write_text(summary, encoding="utf-8")
-            print(f"Billing log: {billing_path}")
+        # Billing summary (only when billing_enabled: true in LLM config)
+        llm_client = getattr(agent, "llm_client", None)
+        if llm_client and getattr(llm_client, "billing_enabled", False):
+            from miroflow.billing.tracker import format_billing_summary
+            tool_calls = getattr(agent, "_tool_calls", {})
+            summary = format_billing_summary(llm_client, tool_calls)
+            if summary:
+                print(summary)
+                billing_path = output_dir / f"billing_{task.task_id}.txt"
+                billing_path.write_text(summary, encoding="utf-8")
+                print(f"Billing log: {billing_path}")
 
-    # Save full report to markdown
-    llm_client = getattr(agent, "llm_client", None)
-    from miroflow.utils.report_utils import save_task_report
-    report_path = save_task_report(
-        output_dir=output_dir,
-        task_id=task.task_id,
-        status=result.status,
-        full_answer=full_answer,
-        model_info=llm_client.model_name if llm_client else "unknown",
-        ground_truth=task.ground_truth or None,
-        judge_result=result.judge_result or None,
-        error_message=result.error_message or None,
-    )
-    print(f"Report: {report_path}")
+        # Save full report to markdown (must run BEFORE sandbox cleanup so the
+        # cleanup pipeline can rewrite [artifact:...] references in place).
+        llm_client = getattr(agent, "llm_client", None)
+        from miroflow.utils.report_utils import save_task_report
+        report_path = save_task_report(
+            output_dir=output_dir,
+            task_id=task.task_id,
+            status=result.status,
+            full_answer=full_answer,
+            model_info=llm_client.model_name if llm_client else "unknown",
+            ground_truth=task.ground_truth or None,
+            judge_result=result.judge_result or None,
+            error_message=result.error_message or None,
+        )
+        print(f"Report: {report_path}")
+    finally:
+        # Sandbox cleanup runs even if the task crashed: copy artifacts out,
+        # rewrite the report, then docker rm. Order matters — artifacts must
+        # be extracted before container removal. See miroflow.utils.sandbox_cleanup.
+        try:
+            from miroflow.utils.sandbox_cleanup import cleanup_task_sandboxes
+
+            registry_dir = os.environ.get("SANDBOX_REGISTRY_DIR", "./logs/sandboxes")
+            cleanup_summary = cleanup_task_sandboxes(
+                plan_file=plan_file,
+                output_dir=Path(output_dir),
+                report_path=report_path,
+                registry_path=Path(registry_dir) / "registry.json",
+            )
+            if cleanup_summary["sandbox_ids"]:
+                print(
+                    f"\n[Sandbox cleanup] ids={cleanup_summary['sandbox_ids']} "
+                    f"copied={len(cleanup_summary['copied'])} dirs "
+                    f"destroyed={cleanup_summary['destroyed']}"
+                )
+        except Exception as exc:  # noqa: BLE001
+            print(f"[Sandbox cleanup] failed (non-fatal): {exc}")
 
     print("=" * 80)
 
