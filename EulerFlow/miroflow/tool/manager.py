@@ -10,6 +10,7 @@ Note: Tools are dynamically discovered through the MCP protocol, not the registr
 
 import asyncio
 import functools
+import os
 from typing import Any, Awaitable, Callable, TypeVar
 
 from mcp import ClientSession, StdioServerParameters
@@ -24,6 +25,13 @@ from .factory import get_mcp_server_configs_from_tool_cfg_paths
 from typing import Optional, List
 
 logger = get_tracer()
+
+# Wall-clock guard against stdio MCP server deadlocks.
+# Both bounds are intentionally generous — a real tool that legitimately
+# needs longer than CALL_TIMEOUT_S should be split into smaller calls.
+# Override via env: MCP_INIT_TIMEOUT (handshake) / MCP_CALL_TIMEOUT (per tool).
+INIT_TIMEOUT_S = float(os.environ.get("MCP_INIT_TIMEOUT", "30"))
+CALL_TIMEOUT_S = float(os.environ.get("MCP_CALL_TIMEOUT", "240"))
 
 R = TypeVar("R")
 
@@ -152,7 +160,7 @@ class ToolManager:
                         async with ClientSession(
                             read, write, sampling_callback=None
                         ) as session:
-                            await session.initialize()
+                            await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
                             tools_response = await session.list_tools()
                             # Follow the same blacklist logic as get_all_tool_definitions
                             for tool in tools_response.tools:
@@ -169,7 +177,7 @@ class ToolManager:
                         async with ClientSession(
                             read, write, sampling_callback=None
                         ) as session:
-                            await session.initialize()
+                            await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
                             tools_response = await session.list_tools()
                             for tool in tools_response.tools:
                                 # Consistent with get_all_tool_definitions: SSE part has no blacklist processing
@@ -214,7 +222,7 @@ class ToolManager:
                         async with ClientSession(
                             read, write, sampling_callback=None
                         ) as session:
-                            await session.initialize()
+                            await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
                             tools_response = await session.list_tools()
                             # black list some tools
                             desc_override = config.get("description_override", {})
@@ -241,7 +249,7 @@ class ToolManager:
                         async with ClientSession(
                             read, write, sampling_callback=None
                         ) as session:
-                            await session.initialize()
+                            await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
                             tools_response = await session.list_tools()
                             for tool in tools_response.tools:
                                 # Can add specific tool filtering logic here (if needed)
@@ -390,10 +398,13 @@ class ToolManager:
                         async with ClientSession(
                             read, write, sampling_callback=None
                         ) as session:
-                            await session.initialize()
+                            await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
                             try:
-                                tool_result = await session.call_tool(
-                                    tool_name, arguments=arguments
+                                tool_result = await asyncio.wait_for(
+                                    session.call_tool(
+                                        tool_name, arguments=arguments
+                                    ),
+                                    timeout=CALL_TIMEOUT_S,
                                 )
                                 # Safely extract result content without changing original format
                                 if tool_result.content and len(tool_result.content) > 0:
@@ -419,6 +430,20 @@ class ToolManager:
                                 # post hoc check for browsing agent reading answers from hf datsets
                                 if self._should_block_hf_scraping(tool_name, arguments):
                                     result_content = "You are trying to scrape a Hugging Face dataset for answers, please do not use the scrape tool for this purpose."
+                            except asyncio.TimeoutError:
+                                logger.error(
+                                    f"Tool '{tool_name}' on '{server_name}' "
+                                    f"timed out after {CALL_TIMEOUT_S}s"
+                                )
+                                return {
+                                    "server_name": server_name,
+                                    "tool_name": tool_name,
+                                    "error": (
+                                        f"Tool execution timed out after {CALL_TIMEOUT_S:.0f}s. "
+                                        "The MCP server may have stalled. You can retry, or "
+                                        "break the work into smaller calls."
+                                    ),
+                                }
                             except Exception as tool_error:
                                 logger.error(f"Tool execution error: {tool_error}")
                                 return {
@@ -433,10 +458,13 @@ class ToolManager:
                         async with ClientSession(
                             read, write, sampling_callback=None
                         ) as session:
-                            await session.initialize()
+                            await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
                             try:
-                                tool_result = await session.call_tool(
-                                    tool_name, arguments=arguments
+                                tool_result = await asyncio.wait_for(
+                                    session.call_tool(
+                                        tool_name, arguments=arguments
+                                    ),
+                                    timeout=CALL_TIMEOUT_S,
                                 )
                                 # Safely extract result content without changing original format
                                 if tool_result.content and len(tool_result.content) > 0:
@@ -462,6 +490,20 @@ class ToolManager:
                                 # post hoc check for browsing agent reading answers from hf datsets
                                 if self._should_block_hf_scraping(tool_name, arguments):
                                     result_content = "You are trying to scrape a Hugging Face dataset for answers, please do not use the scrape tool for this purpose."
+                            except asyncio.TimeoutError:
+                                logger.error(
+                                    f"Tool '{tool_name}' on '{server_name}' "
+                                    f"timed out after {CALL_TIMEOUT_S}s"
+                                )
+                                return {
+                                    "server_name": server_name,
+                                    "tool_name": tool_name,
+                                    "error": (
+                                        f"Tool execution timed out after {CALL_TIMEOUT_S:.0f}s. "
+                                        "The MCP server may have stalled. You can retry, or "
+                                        "break the work into smaller calls."
+                                    ),
+                                }
                             except Exception as tool_error:
                                 logger.error(f"Tool execution error: {tool_error}")
                                 return {
