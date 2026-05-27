@@ -1,6 +1,6 @@
 # MCP Session Pool — 长连接改造设计
 
-> 状态：**方案 A（超时兜底）已完成**，**方案 C（长连接，根治）代码已落地，待灰度验证**
+> 状态：**方案 A（超时兜底）已完成**，**方案 C（长连接，根治）已完成集成，默认关闭（`MCP_USE_SESSION_POOL=0`）**
 > 分支：`optimize/harness-v5`
 > 关联文档：[../architecture/compute_sandbox_docker.md](../architecture/compute_sandbox_docker.md)
 
@@ -104,11 +104,28 @@ class MCPSessionPool:
         self._sessions: dict[str, ClientSession] = {}
         self._server_locks: dict[str, asyncio.Lock] = {}
         self._spawn_lock = asyncio.Lock()
+        self._entered = False
         self._closed = False
 
-    async def get_session(self, server_name: str, server_params: Any) -> ClientSession:
+    async def __aenter__(self) -> "MCPSessionPool":
+        if not self._entered:
+            await self._exit_stack.__aenter__()
+            self._entered = True
+        return self
+
+    async def __aexit__(self, exc_type, exc, tb) -> None:
+        await self.close()
+
+    async def _ensure_entered(self) -> None:
+        """Lazily enter the exit stack so the pool can be used without ``async with``."""
         if self._closed:
             raise RuntimeError("MCPSessionPool is closed")
+        if not self._entered:
+            await self._exit_stack.__aenter__()
+            self._entered = True
+
+    async def get_session(self, server_name: str, server_params: Any) -> ClientSession:
+        await self._ensure_entered()
         if server_name in self._sessions:
             return self._sessions[server_name]
         async with self._spawn_lock:
@@ -127,11 +144,29 @@ class MCPSessionPool:
                 timeout=CALL_TIMEOUT_S,
             )
 
+    async def list_tools(self, server_name: str, server_params: Any) -> Any:
+        """List tools on a server using the long-lived session."""
+        session = await self.get_session(server_name, server_params)
+        async with self._server_locks[server_name]:
+            return await asyncio.wait_for(
+                session.list_tools(),
+                timeout=INIT_TIMEOUT_S,
+            )
+
     async def close(self) -> None:
         if self._closed:
             return
         self._closed = True
-        await self._exit_stack.aclose()
+        self._sessions.clear()
+        self._server_locks.clear()
+        if not self._entered:
+            return
+        try:
+            await self._exit_stack.aclose()
+        except Exception as exc:
+            logger.warning("MCPSessionPool: error while closing sessions: %s", exc)
+        finally:
+            self._entered = False
 ```
 
 ### 集成到 ToolManager
@@ -241,7 +276,7 @@ EulerFlow/
 │   ├── utils/
 │   │   └── sandbox_cleanup.py      # P0 cleanup，已完成
 │   └── agents/
-│       └── base.py                 # 方案 C 需加 aclose
+│       └── base.py                 # 方案 C aclose 已完成
 ├── config/prompts/
 │   ├── prompt_compute_worker.yaml          # P2-1 已改
 │   └── prompt_outer_deep_research_compute.yaml  # P2-2 已改

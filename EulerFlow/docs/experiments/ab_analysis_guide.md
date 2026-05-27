@@ -91,9 +91,10 @@ diff -y \
 - `输入 tokens` —— turn 数 × 平均 prefix 长度的代理量
 - `输出 tokens` —— synthesis 长度的代理量（与 turn 数解耦）
 - `edit_plan` 次数 —— 计划稳定性指标，频繁编辑 = plan 不稳定
-- `serper_search` / `jina_scrape` 次数 —— 实际外部检索量
+- `serper-search::google_search` / `jina-scrape::scrape_and_extract_info` 次数 —— 实际外部检索量（billing 日志格式为 `server::tool`）
 
 ### 脚本 2：L2 结构 + L3 宽度分布
+> **注**：以下脚本（2/3/4）以内联形式定义在本文档中，未作为独立文件落地到 `scripts/` 目录。使用前需手动将代码保存为对应文件。路径匹配模式中的 `GPT5OpenAIClient` 为实验期间使用的客户端类名，换用其他 LLM client 时需相应修改。
 
 按 span path 分类 LLM turn 与 tool exec，按 seq 顺序穿成时间轴，归约出 "每个 LLM turn 后跟了几个工具调用"。
 

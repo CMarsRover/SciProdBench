@@ -51,6 +51,8 @@ llm_output = await self.llm_client.create_message(
 - `_summary_prompt_for_context_check` 的 token 估算逻辑不受影响
 - `plan_file` 为空字符串时完全跳过，对其他 agent 零侵入
 
+> **当前实现注**：此直接注入方式已重构为 `PlanContextMiddleware`（`miroflow/middleware/plan_context.py`），通过 `before_llm_call` 钩子调用 `miroflow/plan/schema.read_plan_snapshot`。`iterative_agent_with_rollback.py` 中不再有 `_read_plan_snapshot` 函数；agent 层 `plan_file` 字段现仅供 `WorkerLastMessageExtractor` 使用。
+
 ---
 
 ## 2. Plan file 配置字段（opt-in）
@@ -66,6 +68,8 @@ plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
 - Hydra 在加载时解析 env var 插值，runner 拿到的是实际路径字符串
 - 未配置此字段的 agent（如 quickstart 等）完全不受影响
 - 两个 agent 共享同一个 `plan.json`，注入内容一致
+
+> **当前实现注**：plan 注入由 `middleware: PlanContextMiddleware`（yaml 中 `main_agent.middleware` / `agent-worker.middleware`）完成，而非 agent loop 直接读取 `plan_file`。agent 层的 `plan_file` 字段现仅供 `WorkerLastMessageExtractor` 使用（截断时生成结构化报告前的 plan 清理）。
 
 ---
 

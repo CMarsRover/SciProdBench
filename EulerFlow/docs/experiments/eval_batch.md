@@ -113,6 +113,6 @@ yaml 内 _base_ 默认值
 ## 设计说明
 
 - **无 judge**：使用自定义 `_eval_worker`，传 `evaluator=None`，不调用 GAIA LLM judge，适用于无 ground_truth 的开放式研究任务。
-- **并发模型**：ProcessPoolExecutor，每个 worker 进程独立构建 agent，避免 tracer 单例冲突。
-- **多模型顺序执行**：模型间串行，每个模型内部并发，避免 `ACTIVE_LLM_CONFIG` 竞争写。
+- **query 级并发**：ProcessPoolExecutor，每个 worker 进程独立构建 agent，避免 tracer 单例冲突；并发作用于单个模型内的 queries，不是多模型并发。
+- **多模型顺序执行**：模型间串行，每个模型内部 queries 并发，避免 `ACTIVE_LLM_CONFIG` 竞争写。
 - **summary 提取**：优先取 `model_response["summary"]`（SummaryGenerator 路径），fallback 到 `model_boxed_answer`。

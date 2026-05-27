@@ -165,6 +165,8 @@ Prior_#2 走的 id "1" 补查支是 prompt 设计内允许的路径。它的出�
 
 ```bash
 # 一次性跑 N=5 全表（脚本嵌在 ab_analysis_guide.md 中）
+# 注意：以下三个脚本不在 scripts/ 目录中，需将 ab_analysis_guide.md 中的内联代码
+# 手动保存为对应文件后才能运行
 python scripts/analyze_turns.py logs/single_task_tests/*/task_*.json
 python scripts/decode_turn_composition.py logs/single_task_tests/*/task_*.json
 python scripts/compare_reports.py logs/single_task_tests/*/report_*.md

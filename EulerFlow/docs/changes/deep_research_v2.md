@@ -123,6 +123,7 @@ Worker 可以在主 agent 为其创建的 plan item 下，创建自己的子任�
 
 - **worker tools**：新增 `config/tool/tool-plan-manager.yaml`
 - **worker `max_turns`**：`30` → `35`（补偿 plan 工具调用开销：1 次 `add_items` + N×2 次 `update_item`）
+  > 注：当前实际值已进一步升至 `50`（v5 后续调整，见 `config/agent_multi_deep_research.yaml`）
 
 ---
 

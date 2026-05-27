@@ -34,9 +34,9 @@ Worker prompt（`prompt_worker_deep_research.yaml:98`）告诉模型：
 
 但代码的真实行为是：
 
-- `parse_llm_response_for_tool_calls`（`miroflow/utils/parsing_utils.py:698`）用 `re.findall` 收集**所有** `<use_mcp_tool>` 标签
+- `parse_llm_response_for_tool_calls`（`miroflow/utils/parsing_utils.py:593`）用 `re.findall` 收集**所有** `<use_mcp_tool>` 标签
 - `iterative_agent_with_rollback.py:184` 把它当 list 处理（`len(tool_and_sub_agent_calls)`）
-- `execute_tool_calls_batch`（`miroflow/tool/manager.py:530-569`）会**全部执行**，但是 `for ... await ...` **严格串行**
+- `execute_tool_calls_batch`（`miroflow/tool/manager.py:626-660`）会**全部执行**，但是 `for ... await ...` **严格串行**
 
 从来不存在"second call 被丢弃"的事实。多 tool_call 全部会跑，只是串行。Prompt 是在用一个**虚构的失败模式**吓退模型。
 
@@ -67,8 +67,10 @@ Worker prompt（`prompt_worker_deep_research.yaml:98`）告诉模型：
 
 ```python
 async def execute_tool_calls_batch(
-    self, tool_calls: tuple, max_tool_calls: int = 10,
-    parallel: bool = True,
+    self,
+    tool_calls: tuple,
+    max_tool_calls: int = 10,
+    parallel: bool | None = None,
 ) -> tuple[list[tuple[str, dict]], bool]:
     if len(tool_calls) > max_tool_calls:
         tool_calls = tool_calls[:max_tool_calls]
@@ -76,7 +78,9 @@ async def execute_tool_calls_batch(
     else:
         exceeded = False
 
-    if parallel and len(tool_calls) > 1:
+    use_parallel = self.parallel_execution if parallel is None else parallel
+
+    if use_parallel and len(tool_calls) > 1:
         results_unordered = await asyncio.gather(
             *[self._execute_one_safe(tc) for tc in tool_calls]
         )
@@ -266,13 +270,18 @@ Plan update 和接下来的 search 大多互不依赖（update 只是记账）�
 
 ```python
 # 在 after_tool_calls_batch hook 中
-session.setdefault("tool_calls_per_turn_dist", []).append(len(tool_calls))
+state = self._state(session)
+if tool_calls:
+    state["tool_calls_per_turn"].append(len(tool_calls))
 
 # 在 on_run_end 中输出
-dist = session.get("tool_calls_per_turn_dist", [])
+dist = state["tool_calls_per_turn"]
 if dist:
-    print(f"[metrics] tool_calls_per_turn: max={max(dist)} mean={sum(dist)/len(dist):.2f}")
-print(f"[metrics] total_turns={turn_count}")
+    logger.info(
+        f"tool_calls_per_turn: turns_with_calls={len(dist)} "
+        f"mean_width={sum(dist)/len(dist):.2f} max_width={max(dist)}"
+    )
+logger.info(f"total_turns={state['turn_count']}")
 ```
 
 这是 A/B 对照的核心数据来源。

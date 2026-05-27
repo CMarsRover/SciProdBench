@@ -299,17 +299,17 @@ tool_calls_per_turn: turns_with_calls=12 mean_width=1.42 max_width=3 fanout_turn
 ### 现状
 
 ✅ Framework 与 prompt 层都已就绪，主 agent 在多维独立场景会自发 fan-out 多个 worker call（commit `728fa25` 后）。
-⬜ `ParallelWorkerMiddleware` 仍未挂入 yaml；当前并发路径**走的是 §六的 tool 层 gather**，对 sub_agent_calls 暂未生效。
+✅ `ParallelWorkerMiddleware` 已挂入 `agent_multi_deep_research.yaml`；`BaseAgent.run_sub_agents_as_mcp_tools` 已改造为并发路径（检测到链中有 `ParallelWorkerMiddleware` 时自动切换）。
 
 ### Sub-agent 并发的剩余前提
 
 1. ✅ `plan.json` 并发写安全（已加 `filelock`）
 2. ✅ `ParallelWorkerMiddleware` 已实现
 3. ✅ Prompt 层配合：main agent 的 §Execution Sequence 已支持 "Response 2 issue N worker calls in one turn"（commit `728fa25`）
-4. ⬜ `BaseAgent.run_sub_agents_as_mcp_tools` 改造为并发路径（在 `ParallelWorkerMiddleware` 存在时切换）
-5. ⬜ 每个并行 worker 写各自的 plan 子条目命名空间（`0.x`, `1.x`），不共享同一个父 item — 当前 prompt 里的 `Plan item ID` 设计已隐式支持
+4. ✅ `BaseAgent.run_sub_agents_as_mcp_tools` 已改造为并发路径（`base.py`：检测到 `ParallelWorkerMiddleware` 时通过 `run_sub_agents_parallel` / `asyncio.gather` 并发分发，否则串行）
+5. ✅ 每个并行 worker 写各自的 plan 子条目命名空间（`0.x`, `1.x`），不共享同一个父 item — prompt 层 `Plan item ID` 设计已支持
 
-### 启用方式（待实现 #4 后生效）
+### 启用方式
 
 ```yaml
 main_agent:
@@ -359,7 +359,7 @@ main_agent:
 | agent-worker | `tool_execution.parallel` | ✅ |
 | agent-worker | keep_tool_result: 15（初始保守值，可向 10 收紧） | ✅ |
 
-**注意**：`ParallelWorkerMiddleware`（多 sub-agent 并发，§七）尚未挂入 yaml，需先完成 `BaseAgent.run_sub_agents_as_mcp_tools` 改造。
+**注意**：`ParallelWorkerMiddleware`（多 sub-agent 并发，§七）已挂入 `agent_multi_deep_research.yaml`，`BaseAgent.run_sub_agents_as_mcp_tools` 改造已完成。
 
 ### D3：`plan_manager_mcp_server` 仍是独立子进程
 
@@ -367,6 +367,6 @@ main_agent:
 
 **根本原因**：plan 是有状态的共享资源，不适合 subprocess 模式，应为 in-process 服务。
 
-**影响**：自 v5+ 启用同 turn 多 tool_call 并发（§六）后，worker 内部若同时发出 `edit_plan` + 其他 tool_call，会触发 plan_manager 子进程的 filelock 争用（毫秒级）；可接受但非最优。当未来开启多 sub-agent 并行 worker（§七 #4 改造完成后），多个 worker 子进程同时写 `plan.json`，filelock 争用会进一步放大。schema 变更仍需改多处。
+**影响**：自 v5+ 启用同 turn 多 tool_call 并发（§六）后，worker 内部若同时发出 `edit_plan` + 其他 tool_call，会触发 plan_manager 子进程的 filelock 争用（毫秒级）；可接受但非最优。当多 sub-agent 并行 worker 开启后，多个 worker 子进程同时写 `plan.json`，filelock 争用会进一步放大。schema 变更仍需改多处。
 
 **长期修复**：plan_manager 改为 in-process FastMCP 服务，主进程直接调用，消除文件 IPC。

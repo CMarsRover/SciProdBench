@@ -1,6 +1,6 @@
 # Deep Research × Local Docker Sandbox 集成
 
-> 在 [deep_research_compute_sandbox.md](deep_research_compute_sandbox.md) 描述的 E2B 沙盒架构之上,
+> 在 [compute_sandbox_e2b.md](compute_sandbox_e2b.md) 描述的 E2B 沙盒架构之上,
 > 新增一条**本地 Docker** 后端,作为 E2B 的零月费、可控替代。
 > 设计原则:**与 E2B 后端完全平行,零代码改动到现有 E2B 实现**,通过指向新 yaml 启用。
 
@@ -388,7 +388,7 @@ Reaper 仍保留作运行中的安全网(长任务期间 idle sandbox 回收),�
 
 ### 8.1 标准题目
 
-复用 [deep_research_compute_sandbox.md §8](deep_research_compute_sandbox.md#8-验证计划-3-阶段) 的三阶段题目,
+复用 [compute_sandbox_e2b.md §8](compute_sandbox_e2b.md#8-验证计划-3-阶段) 的三阶段题目,
 跑 Docker 后端 yaml:
 
 ```bash

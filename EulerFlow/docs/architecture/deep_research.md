@@ -49,9 +49,9 @@ Sub-Agent 被伪装成 MCP 工具暴露给父 Agent：
          只返回 summary 字符串给父 Agent
 ```
 
-分流逻辑（`iterative_agent_with_rollback.py`）：
-- `server_name` 含 `agent-worker` → sub_agent_calls
-- `server_name` 含 `skills-worker` → skill_calls
+分流逻辑（`iterative_agent_with_rollback.py`，Config-driven call routing）：
+- `server_name` 在 `_sub_agent_names`（frozenset，由 `sub_agents` 配置 keys 派生）→ sub_agent_calls
+- `server_name` 在 `_skill_server_names`（frozenset，由 SkillManager 派生）→ skill_calls
 - 其余 → tool_calls
 
 ---
@@ -88,7 +88,7 @@ main_agent (外循环, max_turns=30)     ← 编排 + 质量评审 + plan 管理
 │  sub_agents: agent-worker
 │  prompt: prompt_outer_deep_research.yaml
 │
-└── agent-worker (内循环, max_turns=35)  ← 多轮搜索综合 + 子任务 plan
+└── agent-worker (内循环, max_turns=50)  ← 多轮搜索综合 + 子任务 plan
        tools: serper + jina + reading + plan-manager
        plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
        output_processor: WorkerLastMessageExtractor   ← v4 新增
@@ -101,7 +101,7 @@ main_agent (外循环, max_turns=30)     ← 编排 + 质量评审 + plan 管理
 |------|--------|--------|------|
 | main_agent `tools` | null | plan-manager | 外循环新增 plan 管理工具 |
 | main_agent `max_turns` | 10 | 30 | 每轮 worker call 额外消耗 2-4 个 plan 操作轮次 |
-| agent-worker `max_turns` | 100 | 35 | 补偿 plan 工具调用开销（子任务 add + update） |
+| agent-worker `max_turns` | 100 | 50 | 补偿 plan 工具调用开销（子任务 add + update），缩减至 50 |
 | 两个 agent `plan_file` | 无 | env var 插值路径 | 动态注入 plan 快照所需 |
 | worker `output_processor` | `LastMessageExtractor` | `WorkerLastMessageExtractor` | v4：截断时强制生成结构化报告 |
 
@@ -369,7 +369,7 @@ worker turn_count >= max_turns(35)
       ├─ reached_limit=False（正常完成）
       │    → 直接取最后一条 assistant 消息（同原 LastMessageExtractor，零额外 LLM 调用）
       └─ reached_limit=True（max_turns 截断）
-           → _cancel_unfinished_plan_items(plan_file)   ← 清理 plan
+           → cancel_child_items_in_file(plan_file)   ← 清理 plan
            → 强制调用 summarize_prompt（task_failed=True）← 生成结构化研究报告
            → 返回 findings report 给主 agent
 ```
@@ -399,7 +399,7 @@ worker turn_count >= max_turns(35)
 
 ### 问题现象
 
-当 worker 超过 max_turns=35 被强制截断后，主 agent 收到 worker 的 findings report，做完覆盖评估（Response 3），正确输出"需要 follow-up 研究"——然后 SummaryGenerator 直接触发，follow-up 从未执行。
+当 worker 超过 max_turns=50 被强制截断后，主 agent 收到 worker 的 findings report，做完覆盖评估（Response 3），正确输出"需要 follow-up 研究"——然后 SummaryGenerator 直接触发，follow-up 从未执行。
 
 ### 根因（框架层）
 
@@ -433,7 +433,7 @@ prompt 中显式注明：
 | plan 状态动态注入 system_prompt | 避免 get_plan 工具调用占用轮次，同时消除 message_history 中 plan 文本的重复堆积 |
 | edit_plan 批量工具 | 将多次串行 plan 操作合并为单次调用，降低轮次消耗 |
 | worker 子任务 plan 透明化 | 主 agent 可追踪 worker 内部搜索进度，同时主 agent 控制顶层 plan 不被 worker 污染 |
-| max_turns 外30 内35 | 外循环：4次 worker call + plan 操作 + gap 分析 + 综合需约 25 轮；内循环：100 轮搜索缩减至 35（plan 工具开销补偿后） |
+| max_turns 外30 内50 | 外循环：4次 worker call + plan 操作 + gap 分析 + 综合需约 25 轮；内循环：100 轮搜索缩减至 50（plan 工具开销补偿后） |
 | worker 每次独立实例化（无状态） | MiroFlow 框架设计；每次 call 需携带完整上下文 |
 | summary 作为 worker 返回值 | 压缩信息量，父 Agent 不需要子 Agent 的完整 message_history |
 | eval_utils 识别 `summary` 为有效输出 | 研究配置使用 SummaryGenerator，结果写入 `summary` 而非 `final_boxed_answer`，旧逻辑误判为失败 |
