@@ -182,6 +182,16 @@ def test_single_task(cfg: DictConfig, task: Task):
         except Exception as exc:  # noqa: BLE001
             print(f"[Sandbox cleanup] failed (non-fatal): {exc}")
 
+        # Tear down the MCP session pool held by the main agent. Sub-agents
+        # close themselves in run_as_mcp_tool; only the main agent's pool
+        # outlives the asyncio.run() above. Order is intentional — sandboxes
+        # are recycled first, then MCP server subprocesses (the latter no
+        # longer need to talk to a sandbox).
+        try:
+            asyncio.run(agent.aclose())
+        except Exception as exc:  # noqa: BLE001
+            print(f"[Agent close] failed (non-fatal): {exc}")
+
     print("=" * 80)
 
     return result

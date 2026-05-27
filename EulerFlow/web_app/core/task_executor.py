@@ -239,6 +239,18 @@ class TaskExecutor:
                     pass
 
         finally:
+            # Tear down the agent's MCP session pool (no-op when
+            # MCP_USE_SESSION_POOL is off). Sub-agents close their own pools
+            # inside ``run_as_mcp_tool``; only the main agent's pool
+            # outlives ``_run_single_task`` here.
+            agent_local = locals().get("agent")
+            if agent_local is not None:
+                close = getattr(agent_local, "aclose", None)
+                if close is not None:
+                    try:
+                        await close()
+                    except Exception:
+                        logger.debug("agent.aclose failed", exc_info=True)
             if task_id in self._running_tasks:
                 del self._running_tasks[task_id]
             if task_id in self._task_tracers:
