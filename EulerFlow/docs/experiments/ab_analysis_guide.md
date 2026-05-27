@@ -353,7 +353,7 @@ if __name__ == '__main__':
 | 4-commit After (`4a7e568`) | 同上 | 1 | `clsi_comit1-4 ... 3b6d3aa4...140238` | 10 worker turns / mean=2.30 / `{4:3, 2:5}` 多模态，**-50% cost / -67% turns** |
 | 反例验证 (`4a7e568`) | Magiorakos 2012 论文通信作者 + DOI | 1 | `doiSearch_comit1-4 ... af9fa84d...145104` | 8 worker turns / mean=1.38；多工具 turn 4 个中 3 个是 `edit_plan + X`，**fan-out 未被滥用，决策表行 1 大体生效** |
 | Edit 1-4 反例题复测 | 同上 DOI 题 | 1 | `doi_new ... ff403e51...152559` | plan 树塌成 1 项 / edit_plan 6→2；6 次 scrape 主要是 Wiley 403 失败重试，与 prompt 无关 |
-| **Edit 1-4 CLSI N=5 复测** | CLSI/MDR 折点误差累积 | **5** | [experiment_n5_clsi_edit1to4.md](experiment_n5_clsi_edit1to4.md) | **墙钟 -67% (5/5)** 是唯一通过 robust 验证的效益；其余指标中位数 ±11% 内持平；Prior_#2 单 run "回归"判断被推翻 |
+| **Edit 1-4 CLSI N=5 复测** | CLSI/MDR 折点误差累积 | **5** | [n5_clsi_edit1to4.md](n5_clsi_edit1to4.md) | **墙钟 -67% (5/5)** 是唯一通过 robust 验证的效益；其余指标中位数 ±11% 内持平；Prior_#2 单 run "回归"判断被推翻 |
 
 详细分析与结论见 memory：
 - `project_fanout_validation.md` —— 4-commit 主验证
@@ -364,7 +364,7 @@ if __name__ == '__main__':
 
 ## 七、流程局限
 
-1. **N=1 不可下方向性结论**（**经 N=5 复测验证的硬规则**）：在 Edit 1-4 CLSI 实验中，单 run 给出 "cost +55% / output +73% / Plan 失控"，N=5 复测后中位数变为 "-5% / -3% / 4-of-5 干净"。**任何 prompt/harness 改动的方向性效应判定必须 N≥3**；N=1 只能用来发现"出现了什么新现象"，不能下"是否变好"结论。详见 [experiment_n5_clsi_edit1to4.md](experiment_n5_clsi_edit1to4.md) §6.1。
+1. **N=1 不可下方向性结论**（**经 N=5 复测验证的硬规则**）：在 Edit 1-4 CLSI 实验中，单 run 给出 "cost +55% / output +73% / Plan 失控"，N=5 复测后中位数变为 "-5% / -3% / 4-of-5 干净"。**任何 prompt/harness 改动的方向性效应判定必须 N≥3**；N=1 只能用来发现"出现了什么新现象"，不能下"是否变好"结论。详见 [n5_clsi_edit1to4.md](n5_clsi_edit1to4.md) §6.1。
 2. **中位数 + 极差 > 均值 + 标准差**：小样本且有 outlier 时，均值会被 outlier 拉偏。报告时用 `min / median / max` 比 `mean ± stdev` 更稳健。
 3. **Baseline 也需 N≥3**：所有"X% 改善"结论的分母都是 baseline 的真实分布，不是 baseline 的一个点。否则改善幅度可能是 baseline 那次偏 +1σ 高造成的假象。
 4. **质量评估弱**：报告比较只看结构与引用数，不评估正确性。字数 +18%、引用 +14%、URL +43% 不等于真质量提升。重大改动前需建 5-10 项 rubric 盲评。

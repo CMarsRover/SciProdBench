@@ -182,6 +182,6 @@ Avoid: verbose scope restatements, "this is a complex topic" framing, methodolog
 
 ## 关联文档
 
-- v4 设计：[`docs/changes/changes_deep_research_v4.md`](changes_deep_research_v4.md)
-- 4-commit 并发实施：[`docs/design_concurrent_tool_calls.md`](../design_concurrent_tool_calls.md)
-- 7 层架构：[`docs/harness_architecture.md`](../harness_architecture.md)
+- v4 设计：[`docs/changes/deep_research_v4.md`](deep_research_v4.md)
+- 4-commit 并发实施：[`docs/design/concurrent_tool_calls.md`](../design/concurrent_tool_calls.md)
+- 7 层架构：[`docs/architecture/harness.md`](../architecture/harness.md)

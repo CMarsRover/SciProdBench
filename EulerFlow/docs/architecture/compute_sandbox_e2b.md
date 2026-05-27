@@ -1,6 +1,6 @@
 # Deep Research × E2B Sandbox 集成设计
 
-> 在现有两层 multi-agent 深度研究架构（见 [deep_research_context.md](deep_research_context.md)）之上,
+> 在现有两层 multi-agent 深度研究架构（见 [deep_research.md](deep_research.md)）之上,
 > 引入 sandbox 计算能力,使 agent 既能搜文献也能跑代码 / 做数据分析 / 数值验证。
 > 设计原则:与原 search-only 配置完全平行,零侵入,通过新 yaml 启用。
 
@@ -440,7 +440,7 @@ PARALLEL_TOOL_EXECUTION=false python scripts/run_single_task.py ...
 
 ## 14. 与现有文档的关系
 
-- 本文档与 [deep_research_context.md](deep_research_context.md) 平行;后者描述 search-only 双层架构,本文档描述其上的 compute 扩展层
-- 沿用 [design_concurrent_tool_calls.md](design_concurrent_tool_calls.md) 的 v5+ fan-out 哲学(决策表 vs 成本修辞)
-- 沿用 [harness_architecture.md](harness_architecture.md) 的 middleware 链(PlanContext + Rollback + DuplicateDetection + ResultTruncation + Metrics)
+- 本文档与 [deep_research.md](deep_research.md) 平行;后者描述 search-only 双层架构,本文档描述其上的 compute 扩展层
+- 沿用 [../design/concurrent_tool_calls.md](../design/concurrent_tool_calls.md) 的 v5+ fan-out 哲学(决策表 vs 成本修辞)
+- 沿用 [harness.md](harness.md) 的 middleware 链(PlanContext + Rollback + DuplicateDetection + ResultTruncation + Metrics)
 - Sandbox 工具集来自 [code_sandbox.py](../miroflow/tool/mcp_servers/code_sandbox.py)(E2B 封装),未修改

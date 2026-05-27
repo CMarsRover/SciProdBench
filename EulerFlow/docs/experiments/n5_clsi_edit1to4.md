@@ -4,7 +4,7 @@
 > 分支：`optimize/harness-v5`
 > 配置：commit `4a7e568`（4-commit fan-out 基线）+ 4 个 prompt Edit（Task Strategy 分流 / Subtask complexity 表 / Turn sequence 0-item 分支 / Output Style phase-gated 压缩）
 > 任务：CLSI 药敏判读 + MDR 定义叠加时自动化系统在断点附近误差的累积放大与生效条件
-> 关联方法论：[trajectory_ab_analysis.md](trajectory_ab_analysis.md)
+> 关联方法论：[ab_analysis_guide.md](ab_analysis_guide.md)
 
 ---
 
@@ -29,7 +29,7 @@ Edit 1-4 设计目标：
 | 配置版本 | 4-commit baseline + Edit 1-4（不变）|
 | 复测次数 | 5 次（含 Prior_#2 在内）|
 | 基线对照 | commit4 baseline 1 次（`3b6d3aa4...140238`）|
-| 评估方法 | [trajectory_ab_analysis.md](trajectory_ab_analysis.md) 中四段脚本，取中位数与极差 |
+| 评估方法 | [ab_analysis_guide.md](ab_analysis_guide.md) 中四段脚本，取中位数与极差 |
 
 5 次 run 的目录后缀（按时间序）：
 
@@ -164,7 +164,7 @@ Prior_#2 走的 id "1" 补查支是 prompt 设计内允许的路径。它的出�
 ## 附录：分析复现命令
 
 ```bash
-# 一次性跑 N=5 全表（脚本嵌在 trajectory_ab_analysis.md 中）
+# 一次性跑 N=5 全表（脚本嵌在 ab_analysis_guide.md 中）
 python scripts/analyze_turns.py logs/single_task_tests/*/task_*.json
 python scripts/decode_turn_composition.py logs/single_task_tests/*/task_*.json
 python scripts/compare_reports.py logs/single_task_tests/*/report_*.md

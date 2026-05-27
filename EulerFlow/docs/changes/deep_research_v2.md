@@ -1,6 +1,6 @@
 # 深度研究功能更新记录 — v2
 
-本文档记录在 v1（`changes_deep_research.md`）基础上的第二轮改动。
+本文档记录在 v1（`deep_research_v1.md`）基础上的第二轮改动。
 
 ## 背景与问题
 

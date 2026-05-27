@@ -1,4 +1,10 @@
-# MiroFlow Deep Research — 上下文摘要（最新设计，含 v4）
+# EulerFlow Deep Research — 架构文档
+
+> 本文档描述 Deep Research 功能的核心架构（v1–v4 设计决策 + v5 增量）。
+> Harness v5 架构（Middleware / Plan Schema / 工具并发）见 [harness.md](harness.md)。
+> 工具串行化问题与 fan-out 解锁见 [../design/concurrent_tool_calls.md](../design/concurrent_tool_calls.md)。
+
+---
 
 ## 1. MiroFlow 总体架构速查
 
@@ -230,8 +236,8 @@ Worker 的 `plan_guidance` 禁止调用 `init_plan`，只操作主 agent 传入�
 | Response 3 | **评估文本（Part A）+ `edit_plan` 工具调用（Part B，强制）** | → STOP，Part B 不可省略 |
 | Response 4 | 若需继续：调 worker（同 Response 2）；若研究完成：一句话无工具调用 → SummaryGenerator | → STOP |
 
-> **关键设计约束**：Response 3 必须以 `edit_plan` 工具调用结尾（Part B 强制执行）。  
-> 原因：`IterativeAgentWithToolAndRollback` 检测到"无工具调用响应"即退出迭代循环、触发 SummaryGenerator。  
+> **关键设计约束**：Response 3 必须以 `edit_plan` 工具调用结尾（Part B 强制执行）。
+> 原因：`IterativeAgentWithToolAndRollback` 检测到"无工具调用响应"即退出迭代循环、触发 SummaryGenerator。
 > 若 Response 3 只有评估文本而无工具调用，框架会立即结束外循环，主 agent 的文字结论被完全忽视。
 
 Response 3 Part A 包含显式的 DECISION 行，以及对 worker 被强制截断的处理：
@@ -250,10 +256,6 @@ Part B（`edit_plan` 工具调用）：
 - 开头加：`"You manage top-level items only. Sub-items (e.g., 0.0, 0.1) are created and managed by the worker — do not add, update, or delete them."`
 - `add` 操作注释补充：`always parent_id: ""`，防止主 agent 误用非空 parent_id 创建子条目
 - 步骤 3："add new dimensions" → "add new **top-level** items"，消除歧义
-
-**`system_prompt` 更新**
-- "Understanding the worker's output"段：明确说明 worker 各输出章节的用途，以及评估是否需要 follow-up call 时要以原始问题维度主动检查，而非只依赖 worker 自报 gaps
-- 硬限使用 `{{ max_worker_calls }}`，与 `task_guidance` 一致
 
 ### max_worker_calls 参数化
 
@@ -288,13 +290,6 @@ prompt_outer_deep_research.yaml
 - `get_plan` 仍返回完整文本，供显式查询
 
 这解决了 v2 中 plan 工具返回值（~200 token/次）随对话轮次不断堆积导致 context 膨胀的问题。
-
-### Agent runner 动态注入（`iterative_agent_with_rollback.py`）
-
-新增模块级辅助函数 `_read_plan_snapshot(plan_file)`：
-- 读取 `plan.json`，以与 MCP server 相同格式渲染层级 plan 文本
-- 文件不存在、plan 为空、读取异常时均返回空字符串（静默降级）
-- `plan_file` 为空字符串时完全跳过，对其他 agent 零侵入
 
 ### `edit_plan` 批量工具
 
@@ -351,7 +346,7 @@ logs/
     },
     {
       "id": "1",
-      "description": "Investigate angle A from Research Gaps",
+      "description": "Investigate follow-up angle B",
       "status": "pending",
       "notes": "Added: Worker found unexpected angle A"
     }
@@ -379,18 +374,7 @@ worker turn_count >= max_turns(35)
            → 返回 findings report 给主 agent
 ```
 
-### 关键代码（`miroflow/io_processor/summary_generator.py`）
-
-```python
-def _cancel_unfinished_plan_items(plan_file: str) -> None:
-    for item in data.get("items", []):
-        if item.get("status") in ("pending", "in_progress") and item.get("parent_id"):
-            item["status"] = "cancelled"
-```
-
 **关键约束**：只 cancel 有 `parent_id` 的 item（worker 创建的子任务，如 `0.0`, `0.1`）。顶层 item（如 `0`）没有 `parent_id`，**不会被 cancel，保持 `in_progress`**。
-
-v4 同步在 `iterative_agent_with_rollback.py` 中，调 `output_processor.run()` 时在 `AgentContext` 中新增 `plan_file=plan_file`，使 `WorkerLastMessageExtractor` 能在 `reached_limit` 路径中获取 plan 文件路径做清理。
 
 ### 设计含义
 
@@ -408,50 +392,29 @@ v4 同步在 `iterative_agent_with_rollback.py` 中，调 `output_processor.run(
 | Worker 写报告前 | 无 cleanup | 先 cancel/delete 未调查的子条目 |
 | Worker 修改父条目 | 未明确限制 | 明确禁止，父条目归主 agent 管理 |
 | 主 agent 添加条目 | 未明确限定层级 | 明确只允许添加顶层条目（`parent_id: ""`） |
-| `_cancel_unfinished_plan_items` | 无 | 只 cancel 有 `parent_id` 的子条目，不动顶层 |
 
 ---
 
-## 8. 框架层 Bug 诊断与修复（Response 3 无工具调用导致循环提前终止）
+## 8. 框架层 Bug 诊断：Response 3 无工具调用导致循环提前终止
 
 ### 问题现象
 
-当 worker 超过 max_turns=35 被强制截断后，主 agent 收到 worker 的 findings report，做完覆盖评估（Response 3），正确输出"需要 follow-up 研究，精确目标为 X"——然后 SummaryGenerator 直接触发，输出最终综合报告，follow-up 从未执行。
+当 worker 超过 max_turns=35 被强制截断后，主 agent 收到 worker 的 findings report，做完覆盖评估（Response 3），正确输出"需要 follow-up 研究"——然后 SummaryGenerator 直接触发，follow-up 从未执行。
 
-### 根因（框架层，非模型层）
-
-日志分析（`task_task_a0155eeb4716_attempt_1_retry_0.json`）：
-
-```
-seq 428  主 agent LLM Response：评估文本，无工具调用，结论"需要 follow-up"
-seq 430  框架立即触发 SequentialAgent → SummaryGenerator
-seq 438  SummaryGenerator 输出最终综合报告
-```
+### 根因（框架层）
 
 `IterativeAgentWithToolAndRollback` 的终止条件是：**LLM 响应中无工具调用**。框架不读取响应文本，只检测工具调用是否存在。Response 3 是纯文本响应 → 框架认为 agent 已完成 → 退出循环 → SummaryGenerator 强制触发。
 
-模型的文字结论（"需要 follow-up"）对框架完全透明，无法阻止循环终止。
-
-### 修复（`prompt_outer_deep_research.yaml`）
+### 修复
 
 将旧 Response 3（纯文本评估）+ Response 4（edit_plan 工具调用）合并为新 Response 3：
 
-**改动前**：
-- Response 3 = 评估文本，**无工具调用** → 框架退出循环
-- Response 4 = edit_plan（模型从未有机会执行到这步）
-- 每次 worker call = 3 个 response
-
-**改动后**：
 - Response 3 = 评估文本（Part A）+ **edit_plan 工具调用**（Part B，强制，不可省略）
 - Response 4 = 若继续研究则调 worker；若研究完成则一句话无工具调用 → SummaryGenerator 正确触发
-- 每次 worker call = 2 个 response
+- 每次 worker call 从 3 个 response 降为 2 个
 
 prompt 中显式注明：
 > "A Response 3 without a tool call will prematurely terminate the loop — do not skip Part B."
-
-### 同步修复：forced early termination 处理
-
-`task_guidance` 新增段落：若 worker Research Gaps 中注明"max turns reached / cut short"等，视为 partial delivery，不能作为停止研究的信号，DECISION 必须为"more research"（除非预算耗尽）。
 
 ---
 
@@ -483,10 +446,6 @@ prompt 中显式注明：
 | **[v4] WorkerLastMessageExtractor 替代 LastMessageExtractor** | max_turns 截断时最后一条 assistant 消息是中间过程，直接取会给主 agent 垃圾输入；强制 LLM 生成结构化报告保证输出质量 |
 | **[v4] 主 agent 只管顶层 item** | worker cleanup 后 plan 呈现干净子条目（全 done），主 agent 模仿创建子条目会跳过调用 worker 的步骤 |
 | **[v4] worker 禁止修改父条目** | 权责分离：主 agent 拥有顶层 item 的生命周期控制权，worker 只管自己的子任务 |
-| **[v5+] 删除"second tool_call 被丢弃"虚构声明** | 与 framework 实际行为不符；模型被错误信息抑制 fan-out 即便场景合理 |
-| **[v5+] 单方面"成本"修辞 → 决策表判据** | 缺判据的成本先验只能让模型默认保守，无法判断"何时多花"；表格给出"独立维度并发 / 探索串行 / 不要 hedging fan-out"等明确规则 |
-| **[v5+] worker plan_update + next_search 同 turn 允许** | 两者无语义依赖；framework 已 gather 并发执行；每任务节省 4-6 个 update-only turn |
-| **[v5+] main Execution Sequence 支持 N-worker fan-out** | Response 1 init 时声明 N 项、Response 2 同 turn 发 N 个 worker call、Response 3 一次性 close N 项；与 Budget 表格的"独立维度并行"行对齐 |
 
 ---
 
@@ -516,140 +475,19 @@ python scripts/trajectory_viewer.py
 ## 11. 可优化方向
 
 - **外循环 LLM 选型**：外循环做策略规划和综合报告，对推理能力要求高，可考虑用更强模型（如 claude-opus）；内循环继续用当前模型
-- **并行多 sub-agent worker**：framework 与 prompt 引导已就绪（见 §12 v5+ 段落），但 `BaseAgent.run_sub_agents_as_mcp_tools` 仍走串行路径；需挂入 `ParallelWorkerMiddleware` 并改造 dispatch 函数才能让 fan-out 真正并行
+- **并行多 sub-agent worker**：框架与 prompt 层已就绪，但需完成 `BaseAgent.run_sub_agents_as_mcp_tools` 并发改造，详见 [harness.md §七](harness.md#七并行-worker多-sub-agent)
 - **keep_tool_result 配置**：内循环搜索会积累大量 token，建议在 `base_custom.yaml` 或 agent-worker 中设置 `keep_tool_result: 10`
 - **max_turns 外循环**：当前 max_turns=30，若调高 max_worker_calls 需同步调整
 - **Evidence Buffer**：将工具结果先压缩为结构化 evidence pieces，进一步降低 worker 内 context 增长（计划态，未启动）
 
 ---
 
-## 12. Harness 架构重构（optimize/harness-v5）
+## 12. 延伸阅读
 
-### 新增 Middleware 层
-
-`miroflow/middleware/` 是可插拔的执行管道拦截层，对应 AHE 框架的 Middleware 概念。
-
-**Hook 执行顺序（每轮）**：
-```
-on_run_start
-└─ loop:
-    before_llm_call → [LLM call] → after_model
-    → before_tool_calls → [tool exec] → after_tool_call (per tool)
-    → after_tool_calls_batch → after_turn
-on_run_end
-```
-
-**已实现的 Middleware**：
-
-| 类 | Hook | 替代的硬编码逻辑 |
-|---|---|---|
-| `PlanContextMiddleware` | `before_llm_call` | agent runner 里的 plan snapshot 注入 |
-| `RollbackMiddleware` | `after_model` | `_should_rollback()` + 连续回滚计数 |
-| `DuplicateDetectionMiddleware` | `after_model` + `after_tool_calls_batch` | `_check_duplicate_tool_calls()` + `used_queries` |
-
-**配置方式（yaml）**：
-```yaml
-main_agent:
-  middleware:
-    - type: PlanContextMiddleware
-      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
-    - type: RollbackMiddleware
-      max_consecutive: 3
-    - type: DuplicateDetectionMiddleware
-      max_duplicate_rollbacks: 3
-```
-
-**向后兼容**：若 yaml 无 `middleware:` 字段，自动从旧参数（`max_consecutive_rollbacks` / `max_duplicate_rollbacks`）注入等价的默认 middleware，旧配置无需修改。
-
-**添加新 Middleware**：
-1. 在 `miroflow/middleware/` 新建 `.py` 文件
-2. 继承 `BaseMiddleware`，用 `@register_middleware("MyMiddleware")` 装饰类
-3. 覆盖需要的 hook 方法（其余保持 no-op 默认）
-4. 在 yaml 的 `middleware:` 列表里声明
-
-### Plan Schema 统一（`miroflow/plan/schema.py`）
-
-原来三个组件各自直接读写 `plan.json`，现在统一通过 `miroflow/plan/schema.py`：
-
-| 函数 | 用途 |
-|---|---|
-| `load_plan / save_plan` | 文件 I/O |
-| `format_plan` | 渲染为 system prompt 文本（唯一实现） |
-| `read_plan_snapshot` | load + format + 异常兜底，供 middleware 调用 |
-| `cancel_child_items` | 只 cancel 有 `parent_id` 的子任务（顶层归 orchestrator 管） |
-| `cancel_child_items_in_file` | 文件级封装，供 `WorkerLastMessageExtractor` 调用 |
-
-### `plan_file` 的双重身份
-
-`plan_file` 在 agent config 里**必须保留**，原因：
-
-1. `WorkerLastMessageExtractor`（output_processor）在 worker 超时时需要通过 `AgentContext.plan_file` 路径调用 `cancel_child_items_in_file`
-2. `PlanContextMiddleware` 的 `plan_file` 是 middleware 自己的 config，两处引用的是同一个环境变量 `PLAN_FILE_PATH`，但配置路径不同
-
-**正确配置**（两处都要填）：
-```yaml
-main_agent:
-  plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"   # 给 output_processor 用
-  middleware:
-    - type: PlanContextMiddleware
-      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}" # 给 system prompt 注入用
-```
-
-### 并行 Worker 的前提约束
-
-⚠️ **实现并行 sub-agent worker 前必须先解决 plan.json 并发写问题。**
-
-`plan_manager_mcp_server` 以独立子进程运行，通过文件 I/O 读写 `plan.json`。短期方案已落地：`filelock` 文件锁；长期方案：将 plan_manager 改为 in-process 服务（非子进程），用 asyncio 锁替代文件锁（设计债务 D3）。
-
-> 注意：v5+ 已经解锁的是**同 LLM response 内多 tool_call 并发**（asyncio.gather），与"多 sub-agent worker 并发"是不同粒度 —— 后者仍依赖 `BaseAgent.run_sub_agents_as_mcp_tools` 改造。详见 `harness_architecture.md §六（工具调用并发）` 与 `§七（并行 Worker）` 的区分。
-
----
-
-## 13. Harness 进一步演进（v5+：解除虚构成本导致的工具串行化）
-
-完整设计与落地详情见 `docs/design_concurrent_tool_calls.md`。本节给出与 deep research 配置直接相关的摘要。
-
-### 起因
-
-调研发现 prompt 中"second tool_call is discarded/ignored"是**虚构声明**——framework 实际会执行所有 tool_call，只是 `execute_tool_calls_batch` 内部是 `for ... await ...` 串行。这个虚构声明 + 单方面的"成本"修辞共同把模型推向"永远只发 1 个 tool_call"的保守路径，即便面对"3 个明显独立的 search"也无法 fan-out。
-
-### 4-commit 路线（已全部落地）
-
-| Commit | 范围 | 核心改动 |
-|---|---|---|
-| `2b1416d` framework | `manager.py` / `base.py` / yaml / `metrics.py` / 单测 | `asyncio.gather` 并发执行；`tool_execution.parallel` 三层 fallback；`MetricsMiddleware` 增加 `tool_calls_per_turn` 分布 |
-| `8ccf6e2` prompt-虚构 | outer + worker | 删除"discarded/ignored"段落；worker §Tool-Use Guidelines item 1 改 "Default to one tool call per turn" |
-| `728fa25` prompt-判据 | outer + worker | worker §Tool-Use 加 5 行 fan-out 决策表；main §Budget 加 5 行 worker_call 决策表（含"N parallel calls in one turn"）；main §plan_guidance Execution Sequence 协调 N-fan-out |
-| `4a7e568` prompt-轮数 | worker | plan_guidance Turn sequence + Task Strategy item 3 允许 plan_update + next_search 同 turn |
-
-### 对 deep research 配置的影响
-
-`config/agent_multi_deep_research.yaml`：
-- `main_agent` 与 `agent-worker` 各加 `tool_execution.parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}`
-- 其余配置不变（max_turns、middleware 链、tools 列表）
-
-`config/prompts/prompt_outer_deep_research.yaml`：
-- §EXECUTION MODEL 摘要："at most one tool call" → "tool call(s)"
-- §Budget 重写为表格（5 行决策）
-- §Before Your First Call 加入并行评估检查项
-- §plan_guidance Execution Sequence 支持 Response 2 同 turn 发 N 个 worker call
-
-`config/prompts/prompt_worker_deep_research.yaml`：
-- §Execution Environment 删除"second tool call ignored"
-- §Tool-Use Guidelines 拆为 "How many tool calls per turn"（决策表）+ "Per-call rules"
-- §plan_guidance Turn sequence + §Task Strategy item 3 同步放开 plan/search 同 turn
-
-### 观测指标
-
-`MetricsMiddleware` 在 `on_run_end` 打印：
-- `tool_calls_per_turn: turns_with_calls=N mean_width=X.XX max_width=Y fanout_turns=Z`
-- `total_turns=N`
-
-观测要点：
-- `mean_width > 1.0` → 模型在用 fan-out（commit 3-4 生效证据）
-- worker `total_turns` 是否下降（commit 4 plan/search 同 turn 收益）
-- main 的 `worker_calls_per_task` 分布是否在多维独立场景出现 >1（commit 3 main 表格收益）
-
-⚠️ 若发现质量退化，按设计文档的回滚路径处置：
-- 软回退所有 commit 的并发部分：`PARALLEL_TOOL_EXECUTION=false`
-- 单独回滚某 commit：`git revert <SHA>`
+| 主题 | 文档 |
+|------|------|
+| Harness v5 架构（Middleware / Plan Schema / 工具调用并发 / 并行 Worker） | [harness.md](harness.md) |
+| 工具串行化问题与 4-commit fan-out 解锁 | [../design/concurrent_tool_calls.md](../design/concurrent_tool_calls.md) |
+| E2B Compute Sandbox 集成 | [compute_sandbox_e2b.md](compute_sandbox_e2b.md) |
+| Docker Compute Sandbox 集成 | [compute_sandbox_docker.md](compute_sandbox_docker.md) |
+| MCP Session Pool 长连接改造 | [../design/mcp_session_pool.md](../design/mcp_session_pool.md) |

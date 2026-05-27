@@ -1,6 +1,6 @@
 # 深度研究功能更新记录 — v3
 
-本文档记录在 v2（`changes_deep_research_v2.md`）基础上的第三轮改动。
+本文档记录在 v2（`deep_research_v2.md`）基础上的第三轮改动。
 
 ## 背景与问题
 
