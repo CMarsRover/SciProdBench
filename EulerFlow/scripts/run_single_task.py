@@ -89,6 +89,27 @@ def test_single_task(cfg: DictConfig, task: Task):
     plan_file = Path(output_dir) / "plan.json"
     report_path: Path | None = None
     result = None
+
+    # --- Sandbox pre-flight (Docker backend only) ---
+    # 1. Sweep orphan registry entries whose containers are already dead.
+    # 2. Snapshot the surviving IDs so the finally-block cleanup only destroys
+    #    sandboxes created *during this run*, leaving concurrent runs' sandboxes
+    #    untouched (fixes R8).
+    registry_dir = os.environ.get("SANDBOX_REGISTRY_DIR", "./logs/sandboxes")
+    _registry_path = Path(registry_dir) / "registry.json"
+    pre_run_ids: set[str] = set()
+    try:
+        from miroflow.utils.sandbox_cleanup import (
+            sweep_orphan_registrations,
+            _extract_from_registry,
+        )
+        swept = sweep_orphan_registrations(_registry_path)
+        if swept:
+            print(f"[Sandbox sweep] removed {len(swept)} orphan(s) from previous runs: {swept}")
+        pre_run_ids = set(_extract_from_registry(_registry_path))
+    except Exception:
+        pass  # Not a Docker run or registry not yet created — ignore silently
+
     try:
         result = asyncio.run(
             _run_single_task(
@@ -163,15 +184,16 @@ def test_single_task(cfg: DictConfig, task: Task):
         # Sandbox cleanup runs even if the task crashed: copy artifacts out,
         # rewrite the report, then docker rm. Order matters — artifacts must
         # be extracted before container removal. See miroflow.utils.sandbox_cleanup.
+        # pre_run_ids prevents touching sandboxes that belong to concurrent runs.
         try:
             from miroflow.utils.sandbox_cleanup import cleanup_task_sandboxes
 
-            registry_dir = os.environ.get("SANDBOX_REGISTRY_DIR", "./logs/sandboxes")
             cleanup_summary = cleanup_task_sandboxes(
                 plan_file=plan_file,
                 output_dir=Path(output_dir),
                 report_path=report_path,
-                registry_path=Path(registry_dir) / "registry.json",
+                registry_path=_registry_path,
+                pre_run_ids=pre_run_ids if pre_run_ids else None,
             )
             if cleanup_summary["sandbox_ids"]:
                 print(
@@ -195,6 +217,63 @@ def test_single_task(cfg: DictConfig, task: Task):
     print("=" * 80)
 
     return result
+
+
+def _docker_preflight(config_path: str) -> None:
+    """Verify Docker daemon and sandbox image are available before a Docker run.
+
+    Only runs when *config_path* contains the word 'docker' (cheap heuristic).
+    Exits with a clear error message instead of letting the first tool call fail
+    deep inside the agent loop (fixes R1).
+    """
+    if "docker" not in config_path.lower():
+        return
+
+    import subprocess as _sp
+
+    # --- Check 1: daemon reachable ---
+    try:
+        r = _sp.run(
+            ["docker", "info", "--format", "{{.ServerVersion}}"],
+            capture_output=True, text=True, timeout=10,
+        )
+        if r.returncode != 0:
+            raise RuntimeError(r.stderr.strip() or "docker info failed")
+    except FileNotFoundError:
+        print(
+            "\n[Docker preflight] ERROR: 'docker' command not found.\n"
+            "  Install Docker Desktop (Windows/Mac) or Docker Engine (Linux).\n"
+            "  https://docs.docker.com/get-docker/",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    except Exception as exc:
+        print(
+            f"\n[Docker preflight] ERROR: Docker daemon is not reachable: {exc}\n"
+            "  Windows: start Docker Desktop.\n"
+            "  Linux:   sudo systemctl start docker",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    # --- Check 2: sandbox image exists ---
+    image = os.environ.get("SANDBOX_IMAGE", "miroflow-sandbox:latest")
+    try:
+        r = _sp.run(
+            ["docker", "image", "inspect", image, "--format", "{{.Id}}"],
+            capture_output=True, text=True, timeout=10,
+        )
+        if r.returncode != 0:
+            print(
+                f"\n[Docker preflight] ERROR: sandbox image '{image}' not found.\n"
+                "  Build it first:\n"
+                "    ./docker/sandbox/build.sh\n"
+                "  or set SANDBOX_IMAGE to an existing image.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+    except Exception as exc:
+        print(f"\n[Docker preflight] WARNING: could not verify image '{image}': {exc}")
 
 
 def main():
@@ -256,6 +335,9 @@ def main():
     extra_overrides = args.override or []
     cfg = load_config(args.config_path, f"output_dir={args.output_dir}", *extra_overrides)
     print(f"[DEBUG] main_agent.llm = {dict(cfg.main_agent.llm)}")
+
+    # Fast-fail if Docker daemon or image is missing (R1)
+    _docker_preflight(args.config_path)
 
     # Determine which task to run
     task = None

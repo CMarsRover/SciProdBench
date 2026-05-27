@@ -67,16 +67,73 @@ def _extract_from_plan(plan_file: Path) -> list[str]:
 
 
 def _collect_sandbox_ids(
-    registry_path: Path, plan_file: Path
+    registry_path: Path,
+    plan_file: Path,
+    pre_run_ids: set[str] | None = None,
 ) -> list[str]:
-    """Registry is the source of truth; plan.json contributes any extras."""
+    """Registry is the source of truth; plan.json contributes any extras.
+
+    When *pre_run_ids* is supplied (a snapshot of the registry taken before
+    this task started), registry-sourced IDs that were already present are
+    excluded.  This prevents a concurrent ``run_single_task`` process from
+    having its sandboxes destroyed by another process's finally block.
+    Plan-sourced IDs are always included — they were explicitly recorded by
+    this run's agent, so they are unambiguously owned by this run.
+    """
+    registry_ids = _extract_from_registry(registry_path)
+    if pre_run_ids is not None:
+        registry_ids = [sid for sid in registry_ids if sid not in pre_run_ids]
+
     seen: set[str] = set()
     ordered: list[str] = []
-    for sid in _extract_from_registry(registry_path) + _extract_from_plan(plan_file):
+    for sid in registry_ids + _extract_from_plan(plan_file):
         if sid not in seen:
             seen.add(sid)
             ordered.append(sid)
     return ordered
+
+
+def sweep_orphan_registrations(
+    registry_path: Path | None = None,
+) -> list[str]:
+    """Remove registry entries whose containers are confirmed dead.
+
+    Safe to call concurrently: it only removes entries for containers that
+    ``docker inspect`` reports as NOT running, so live sandboxes from any
+    parallel run are never touched.
+
+    Returns the list of swept sandbox_ids.
+    """
+    if registry_path is None:
+        registry_path = Path("logs/sandboxes/registry.json")
+    if not registry_path.exists():
+        return []
+    try:
+        data = json.loads(registry_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.warning("sweep_orphan_registrations: cannot read registry: %s", exc)
+        return []
+    if not isinstance(data, dict):
+        return []
+
+    dead: list[str] = []
+    for sid in list(data.keys()):
+        if not _container_alive(sid):
+            dead.append(sid)
+
+    if dead:
+        for sid in dead:
+            data.pop(sid, None)
+        try:
+            registry_path.write_text(
+                json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8"
+            )
+        except OSError as exc:
+            logger.warning("sweep_orphan_registrations: write failed: %s", exc)
+            return []
+        logger.info("Swept %d orphan sandbox(es) from registry: %s", len(dead), dead)
+
+    return dead
 
 
 def _container_alive(container: str) -> bool:
@@ -229,15 +286,21 @@ def cleanup_task_sandboxes(
     output_dir: Path,
     report_path: Path | None,
     registry_path: Path | None = None,
+    pre_run_ids: set[str] | None = None,
 ) -> dict[str, object]:
     """Run the post-task cleanup pipeline.
+
+    *pre_run_ids* — snapshot of registry sandbox IDs taken **before** this
+    task started.  When provided, registry-sourced IDs that already existed
+    are skipped so concurrent runs don't clobber each other's sandboxes.
+    If omitted (legacy / single-run mode), all registry IDs are cleaned.
 
     Returns a small summary dict so callers can log it.
     """
     if registry_path is None:
         registry_path = Path("logs/sandboxes/registry.json")
 
-    sandbox_ids = _collect_sandbox_ids(registry_path, plan_file)
+    sandbox_ids = _collect_sandbox_ids(registry_path, plan_file, pre_run_ids)
     summary: dict[str, object] = {
         "sandbox_ids": sandbox_ids,
         "copied": [],
