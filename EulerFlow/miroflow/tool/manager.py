@@ -19,6 +19,7 @@ from mcp.client.stdio import stdio_client
 
 from miroflow.logging.task_tracer import get_tracer
 from .mcp_servers.browser_session import PlaywrightSession
+from .session_pool import MCPSessionPool
 from miroflow.utils.tool_utils import format_tool_result
 from miroflow.logging.decorators import span
 from .factory import get_mcp_server_configs_from_tool_cfg_paths
@@ -32,6 +33,17 @@ logger = get_tracer()
 # Override via env: MCP_INIT_TIMEOUT (handshake) / MCP_CALL_TIMEOUT (per tool).
 INIT_TIMEOUT_S = float(os.environ.get("MCP_INIT_TIMEOUT", "30"))
 CALL_TIMEOUT_S = float(os.environ.get("MCP_CALL_TIMEOUT", "240"))
+
+# Long-lived MCP session pool. Off by default during rollout; flip on with
+# ``MCP_USE_SESSION_POOL=1`` to reuse a single MCP server subprocess per
+# ToolManager instead of respawning on every tool call. The short-conn path
+# remains the fallback so we can roll back instantly via env var.
+USE_SESSION_POOL = os.environ.get("MCP_USE_SESSION_POOL", "0").strip().lower() in (
+    "1",
+    "true",
+    "yes",
+    "on",
+)
 
 R = TypeVar("R")
 
@@ -106,9 +118,17 @@ class ToolManager:
             parallel_execution = env_val not in ("false", "0", "no", "off")
         self.parallel_execution: bool = bool(parallel_execution)
 
+        # Long-lived MCP session pool — gated on ``MCP_USE_SESSION_POOL``.
+        # Lazily entered on first use so we do not pay the cost when the env
+        # switch is off.
+        self._session_pool: MCPSessionPool | None = (
+            MCPSessionPool() if USE_SESSION_POOL else None
+        )
+
         logger.info(
             f"ToolManager initialized, loaded servers: {list(self.server_dict.keys())} "
-            f"(parallel_execution={self.parallel_execution})"
+            f"(parallel_execution={self.parallel_execution}, "
+            f"session_pool={'on' if USE_SESSION_POOL else 'off'})"
         )
         if self.tool_blacklist:
             logger.info(f"Tool blacklist configured: {self.tool_blacklist}")
@@ -140,6 +160,131 @@ class ToolManager:
         """Get parameters for specified server"""
         return self.server_dict.get(server_name)
 
+    async def _invoke_tool(
+        self,
+        server_name: str,
+        server_params: Any,
+        tool_name: str,
+        arguments: dict,
+    ) -> Any:
+        """Dispatch a single tool call. Pool path or short-conn fallback.
+
+        Raises ``asyncio.TimeoutError`` on hand-shake or call timeout — the
+        caller converts that into an LLM-friendly error. Other exceptions
+        propagate unchanged so existing error paths keep working.
+        """
+        if self._session_pool is not None and isinstance(
+            server_params, StdioServerParameters
+        ):
+            return await self._session_pool.call_tool(
+                server_name,
+                update_server_params_with_context_var(server_params),
+                tool_name,
+                arguments,
+            )
+        if self._session_pool is not None and isinstance(server_params, str) and (
+            server_params.startswith(("http://", "https://"))
+        ):
+            return await self._session_pool.call_tool(
+                server_name, server_params, tool_name, arguments
+            )
+
+        # Legacy short-conn fallback.
+        if isinstance(server_params, StdioServerParameters):
+            async with stdio_client(
+                update_server_params_with_context_var(server_params)
+            ) as (read, write):
+                async with ClientSession(
+                    read, write, sampling_callback=None
+                ) as session:
+                    await asyncio.wait_for(
+                        session.initialize(), timeout=INIT_TIMEOUT_S
+                    )
+                    return await asyncio.wait_for(
+                        session.call_tool(tool_name, arguments=arguments),
+                        timeout=CALL_TIMEOUT_S,
+                    )
+        if isinstance(server_params, str) and server_params.startswith(
+            ("http://", "https://")
+        ):
+            async with sse_client(server_params) as (read, write):
+                async with ClientSession(
+                    read, write, sampling_callback=None
+                ) as session:
+                    await asyncio.wait_for(
+                        session.initialize(), timeout=INIT_TIMEOUT_S
+                    )
+                    return await asyncio.wait_for(
+                        session.call_tool(tool_name, arguments=arguments),
+                        timeout=CALL_TIMEOUT_S,
+                    )
+        raise TypeError(
+            f"Unknown server params type for {server_name}: {type(server_params)}"
+        )
+
+    async def aclose(self) -> None:
+        """Tear down the long-lived MCP session pool, if active.
+
+        Idempotent — safe to call multiple times. Closing also tears down
+        any Playwright session held by this manager.
+        """
+        if self._session_pool is not None:
+            await self._session_pool.close()
+        if self.browser_session is not None:
+            try:
+                close = getattr(self.browser_session, "close", None)
+                if close is not None:
+                    res = close()
+                    if asyncio.iscoroutine(res):
+                        await res
+            except Exception as exc:  # noqa: BLE001
+                logger.warning(f"Failed to close browser_session: {exc}")
+            finally:
+                self.browser_session = None
+
+    async def _list_tools_for_server(
+        self, server_name: str, server_params: Any
+    ) -> Any:
+        """Return ``tools_response`` for one server, transparently choosing path.
+
+        With the pool on, reuses the long-lived session. With the pool off,
+        opens a fresh short-conn session — same behaviour as the legacy code.
+        """
+        if self._session_pool is not None and isinstance(
+            server_params, StdioServerParameters
+        ):
+            return await self._session_pool.list_tools(
+                server_name,
+                update_server_params_with_context_var(server_params),
+            )
+        if self._session_pool is not None and isinstance(server_params, str) and (
+            server_params.startswith(("http://", "https://"))
+        ):
+            return await self._session_pool.list_tools(server_name, server_params)
+
+        # Legacy short-conn fallback.
+        if isinstance(server_params, StdioServerParameters):
+            async with stdio_client(
+                update_server_params_with_context_var(server_params)
+            ) as (read, write):
+                async with ClientSession(
+                    read, write, sampling_callback=None
+                ) as session:
+                    await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
+                    return await session.list_tools()
+        elif isinstance(server_params, str) and server_params.startswith(
+            ("http://", "https://")
+        ):
+            async with sse_client(server_params) as (read, write):
+                async with ClientSession(
+                    read, write, sampling_callback=None
+                ) as session:
+                    await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
+                    return await session.list_tools()
+        raise TypeError(
+            f"Unknown server params type for {server_name}: {type(server_params)}"
+        )
+
     async def _find_servers_with_tool(self, tool_name):
         """
         Find servers containing the specified tool name among all servers
@@ -153,51 +298,23 @@ class ToolManager:
             server_params = config["params"]
 
             try:
-                if isinstance(server_params, StdioServerParameters):
-                    async with stdio_client(
-                        update_server_params_with_context_var(server_params)
-                    ) as (read, write):
-                        async with ClientSession(
-                            read, write, sampling_callback=None
-                        ) as session:
-                            await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
-                            tools_response = await session.list_tools()
-                            # Follow the same blacklist logic as get_all_tool_definitions
-                            for tool in tools_response.tools:
-                                if (server_name, tool.name) in self.tool_blacklist:
-                                    continue
-                                if tool.name == tool_name:
-                                    servers_with_tool.append(server_name)
-                                    break
-                elif isinstance(server_params, str) and server_params.startswith(
-                    ("http://", "https://")
-                ):
-                    # SSE endpoint
-                    async with sse_client(server_params) as (read, write):
-                        async with ClientSession(
-                            read, write, sampling_callback=None
-                        ) as session:
-                            await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
-                            tools_response = await session.list_tools()
-                            for tool in tools_response.tools:
-                                # Consistent with get_all_tool_definitions: SSE part has no blacklist processing
-                                # Can add specific tool filtering logic here (if needed)
-                                # if server_name == "tool-excel" and tool.name not in ["get_workbook_metadata", "read_data_from_excel"]:
-                                #     continue
-                                if tool.name == tool_name:
-                                    servers_with_tool.append(server_name)
-                                    break
-                else:
-                    logger.error(
-                        f"Error: Unknown parameter type for server '{server_name}': {type(server_params)}"
-                    )
-                    # For unknown types, we skip rather than throw an exception, because this is a search function
-                    continue
+                tools_response = await self._list_tools_for_server(
+                    server_name, server_params
+                )
             except Exception as e:
                 logger.error(
                     f"Error: Cannot connect or get tools from server '{server_name}' to find '{tool_name}': {e}"
                 )
                 continue
+
+            is_stdio = isinstance(server_params, StdioServerParameters)
+            for tool in tools_response.tools:
+                # Blacklist only applies to stdio path historically — preserve that.
+                if is_stdio and (server_name, tool.name) in self.tool_blacklist:
+                    continue
+                if tool.name == tool_name:
+                    servers_with_tool.append(server_name)
+                    break
 
         return servers_with_tool
 
@@ -207,7 +324,6 @@ class ToolManager:
         Returns a list suitable for passing to Prompt generators.
         """
         all_servers_for_prompt = []
-        # Handle remote server tools
         for config in self.server_configs:
             server_name = config["name"]
             server_params = config["params"]
@@ -215,71 +331,43 @@ class ToolManager:
             logger.info(f"Getting tool definitions for server '{server_name}'...")
 
             try:
-                if isinstance(server_params, StdioServerParameters):
-                    async with stdio_client(
-                        update_server_params_with_context_var(server_params)
-                    ) as (read, write):
-                        async with ClientSession(
-                            read, write, sampling_callback=None
-                        ) as session:
-                            await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
-                            tools_response = await session.list_tools()
-                            # black list some tools
-                            desc_override = config.get("description_override", {})
-                            for tool in tools_response.tools:
-                                if (server_name, tool.name) in self.tool_blacklist:
-                                    logger.info(
-                                        f"Tool '{tool.name}' in server '{server_name}' is blacklisted, skipping."
-                                    )
-                                    continue
-                                one_server_for_prompt["tools"].append(
-                                    {
-                                        "name": tool.name,
-                                        "description": desc_override.get(
-                                            tool.name, tool.description
-                                        ),
-                                        "schema": tool.inputSchema,
-                                    }
-                                )
-                elif isinstance(server_params, str) and server_params.startswith(
-                    ("http://", "https://")
-                ):
-                    # SSE endpoint
-                    async with sse_client(server_params) as (read, write):
-                        async with ClientSession(
-                            read, write, sampling_callback=None
-                        ) as session:
-                            await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
-                            tools_response = await session.list_tools()
-                            for tool in tools_response.tools:
-                                # Can add specific tool filtering logic here (if needed)
-                                # if server_name == "tool-excel" and tool.name not in ["get_workbook_metadata", "read_data_from_excel"]:
-                                #     continue
-                                one_server_for_prompt["tools"].append(
-                                    {
-                                        "name": tool.name,
-                                        "description": tool.description,
-                                        "schema": tool.inputSchema,
-                                    }
-                                )
-                else:
-                    logger.error(
-                        f"Error: Unknown parameter type for server '{server_name}': {type(server_params)}"
-                    )
-                    raise TypeError(
-                        f"Unknown server params type for {server_name}: {type(server_params)}"
-                    )
-
-                logger.info(
-                    f"Successfully obtained {len(one_server_for_prompt['tools'])} tool definitions for server '{server_name}'."
+                tools_response = await self._list_tools_for_server(
+                    server_name, server_params
                 )
-                all_servers_for_prompt.append(one_server_for_prompt)
-
             except Exception as e:
                 logger.error(
                     f"Error: Cannot connect or get tools from server '{server_name}': {e}"
                 )
                 all_servers_for_prompt.append(one_server_for_prompt)
+                continue
+
+            is_stdio = isinstance(server_params, StdioServerParameters)
+            desc_override = config.get("description_override", {}) if is_stdio else {}
+            for tool in tools_response.tools:
+                # Preserve historical asymmetry: blacklist + description_override
+                # are only applied to the stdio path.
+                if is_stdio and (server_name, tool.name) in self.tool_blacklist:
+                    logger.info(
+                        f"Tool '{tool.name}' in server '{server_name}' is blacklisted, skipping."
+                    )
+                    continue
+                description = (
+                    desc_override.get(tool.name, tool.description)
+                    if is_stdio
+                    else tool.description
+                )
+                one_server_for_prompt["tools"].append(
+                    {
+                        "name": tool.name,
+                        "description": description,
+                        "schema": tool.inputSchema,
+                    }
+                )
+
+            logger.info(
+                f"Successfully obtained {len(one_server_for_prompt['tools'])} tool definitions for server '{server_name}'."
+            )
+            all_servers_for_prompt.append(one_server_for_prompt)
 
         return all_servers_for_prompt
 
@@ -391,129 +479,61 @@ class ToolManager:
         else:
             try:
                 result_content = None
-                if isinstance(server_params, StdioServerParameters):
-                    async with stdio_client(
-                        update_server_params_with_context_var(server_params)
-                    ) as (read, write):
-                        async with ClientSession(
-                            read, write, sampling_callback=None
-                        ) as session:
-                            await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
-                            try:
-                                tool_result = await asyncio.wait_for(
-                                    session.call_tool(
-                                        tool_name, arguments=arguments
-                                    ),
-                                    timeout=CALL_TIMEOUT_S,
-                                )
-                                # Safely extract result content without changing original format
-                                if tool_result.content and len(tool_result.content) > 0:
-                                    text_content = tool_result.content[-1].text
-                                    if (
-                                        text_content is not None
-                                        and text_content.strip()
-                                    ):
-                                        result_content = (
-                                            text_content  # Preserve original format!
-                                        )
-                                    else:
-                                        result_content = f"Tool '{tool_name}' completed but returned empty text - this may be expected or indicate an issue"
-                                else:
-                                    result_content = f"Tool '{tool_name}' completed but returned no content - this may be expected or indicate an issue"
+                try:
+                    tool_result = await self._invoke_tool(
+                        server_name, server_params, tool_name, arguments
+                    )
+                except asyncio.TimeoutError:
+                    logger.error(
+                        f"Tool '{tool_name}' on '{server_name}' "
+                        f"timed out after {CALL_TIMEOUT_S}s"
+                    )
+                    return {
+                        "server_name": server_name,
+                        "tool_name": tool_name,
+                        "error": (
+                            f"Tool execution timed out after {CALL_TIMEOUT_S:.0f}s. "
+                            "The MCP server may have stalled. You can retry, or "
+                            "break the work into smaller calls."
+                        ),
+                    }
+                except TypeError:
+                    raise
+                except Exception as tool_error:
+                    logger.error(f"Tool execution error: {tool_error}")
+                    return {
+                        "server_name": server_name,
+                        "tool_name": tool_name,
+                        "error": f"Tool execution failed: {str(tool_error)}",
+                    }
 
-                                # If result is empty, log warning
-                                if not tool_result.content:
-                                    logger.error(
-                                        f"Tool '{tool_name}' returned empty content, tool_result.content: {tool_result.content}"
-                                    )
-
-                                # post hoc check for browsing agent reading answers from hf datsets
-                                if self._should_block_hf_scraping(tool_name, arguments):
-                                    result_content = "You are trying to scrape a Hugging Face dataset for answers, please do not use the scrape tool for this purpose."
-                            except asyncio.TimeoutError:
-                                logger.error(
-                                    f"Tool '{tool_name}' on '{server_name}' "
-                                    f"timed out after {CALL_TIMEOUT_S}s"
-                                )
-                                return {
-                                    "server_name": server_name,
-                                    "tool_name": tool_name,
-                                    "error": (
-                                        f"Tool execution timed out after {CALL_TIMEOUT_S:.0f}s. "
-                                        "The MCP server may have stalled. You can retry, or "
-                                        "break the work into smaller calls."
-                                    ),
-                                }
-                            except Exception as tool_error:
-                                logger.error(f"Tool execution error: {tool_error}")
-                                return {
-                                    "server_name": server_name,
-                                    "tool_name": tool_name,
-                                    "error": f"Tool execution failed: {str(tool_error)}",
-                                }
-                elif isinstance(server_params, str) and server_params.startswith(
-                    ("http://", "https://")
-                ):
-                    async with sse_client(server_params) as (read, write):
-                        async with ClientSession(
-                            read, write, sampling_callback=None
-                        ) as session:
-                            await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
-                            try:
-                                tool_result = await asyncio.wait_for(
-                                    session.call_tool(
-                                        tool_name, arguments=arguments
-                                    ),
-                                    timeout=CALL_TIMEOUT_S,
-                                )
-                                # Safely extract result content without changing original format
-                                if tool_result.content and len(tool_result.content) > 0:
-                                    text_content = tool_result.content[-1].text
-                                    if (
-                                        text_content is not None
-                                        and text_content.strip()
-                                    ):
-                                        result_content = (
-                                            text_content  # Preserve original format!
-                                        )
-                                    else:
-                                        result_content = f"Tool '{tool_name}' completed but returned empty text - this may be expected or indicate an issue"
-                                else:
-                                    result_content = f"Tool '{tool_name}' completed but returned no content - this may be expected or indicate an issue"
-
-                                # If result is empty, log warning
-                                if not tool_result.content:
-                                    logger.error(
-                                        f"Tool '{tool_name}' returned empty content, tool_result.content: {tool_result.content}"
-                                    )
-
-                                # post hoc check for browsing agent reading answers from hf datsets
-                                if self._should_block_hf_scraping(tool_name, arguments):
-                                    result_content = "You are trying to scrape a Hugging Face dataset for answers, please do not use the scrape tool for this purpose."
-                            except asyncio.TimeoutError:
-                                logger.error(
-                                    f"Tool '{tool_name}' on '{server_name}' "
-                                    f"timed out after {CALL_TIMEOUT_S}s"
-                                )
-                                return {
-                                    "server_name": server_name,
-                                    "tool_name": tool_name,
-                                    "error": (
-                                        f"Tool execution timed out after {CALL_TIMEOUT_S:.0f}s. "
-                                        "The MCP server may have stalled. You can retry, or "
-                                        "break the work into smaller calls."
-                                    ),
-                                }
-                            except Exception as tool_error:
-                                logger.error(f"Tool execution error: {tool_error}")
-                                return {
-                                    "server_name": server_name,
-                                    "tool_name": tool_name,
-                                    "error": f"Tool execution failed: {str(tool_error)}",
-                                }
+                # Safely extract result content without changing original format.
+                if tool_result.content and len(tool_result.content) > 0:
+                    text_content = tool_result.content[-1].text
+                    if text_content is not None and text_content.strip():
+                        result_content = text_content  # Preserve original format!
+                    else:
+                        result_content = (
+                            f"Tool '{tool_name}' completed but returned empty text "
+                            "- this may be expected or indicate an issue"
+                        )
                 else:
-                    raise TypeError(
-                        f"Unknown server params type for {server_name}: {type(server_params)}"
+                    result_content = (
+                        f"Tool '{tool_name}' completed but returned no content "
+                        "- this may be expected or indicate an issue"
+                    )
+
+                if not tool_result.content:
+                    logger.error(
+                        f"Tool '{tool_name}' returned empty content, "
+                        f"tool_result.content: {tool_result.content}"
+                    )
+
+                # Post hoc check for browsing agent reading answers from HF datasets.
+                if self._should_block_hf_scraping(tool_name, arguments):
+                    result_content = (
+                        "You are trying to scrape a Hugging Face dataset for "
+                        "answers, please do not use the scrape tool for this purpose."
                     )
 
                 logger.info(

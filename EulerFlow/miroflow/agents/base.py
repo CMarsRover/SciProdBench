@@ -133,7 +133,13 @@ class BaseAgent(ABC):
     async def run_as_mcp_tool(
         self, ctx: AgentContext, return_ctx_key: str
     ) -> AgentContext:
-        ret = await self.run(ctx)
+        try:
+            ret = await self.run(ctx)
+        finally:
+            # Sub-agents are spawned on every parent tool call and own their
+            # own ToolManager (with its own MCP session pool). Close it here
+            # so the per-sub-agent MCP server subprocesses do not pile up.
+            await self.aclose()
         if return_ctx_key in ret:
             return {
                 "server_name": "AgentWorker",
@@ -144,6 +150,27 @@ class BaseAgent(ABC):
             raise ValueError(
                 f"Return context key '{return_ctx_key}' not found in result"
             )
+
+    async def aclose(self) -> None:
+        """Cascade close to tool manager (and any other long-lived resources).
+
+        Idempotent. Safe to call multiple times. Sub-agents call this in their
+        own ``run_as_mcp_tool`` finally block; the top-level task runner calls
+        it in ``scripts/run_single_task.py``'s finally block after the report
+        is saved.
+        """
+        if self.tool_manager is not None:
+            try:
+                await self.tool_manager.aclose()
+            except Exception as exc:  # noqa: BLE001
+                # Closing should never break a task — log via tracer-aware
+                # logger if available, otherwise swallow.
+                try:
+                    from miroflow.logging.task_tracer import get_tracer
+
+                    get_tracer().log(f"ToolManager.aclose error: {exc}")
+                except Exception:
+                    pass
 
     async def post_initialize(self):
         await self.init_tool_definitions()

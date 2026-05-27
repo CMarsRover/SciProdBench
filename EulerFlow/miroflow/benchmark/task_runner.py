@@ -205,6 +205,16 @@ def _task_worker(task_dict, cfg_dict, pass_at_k, max_retry, exceed_max_turn_summ
         )
         return result.to_dict()
     finally:
+        # Tear down the agent's long-lived MCP session pool (if any) before
+        # the event loop closes. Otherwise the pool's stdio_client
+        # subprocesses leak into the worker process and accumulate across
+        # tasks. Sub-agents close themselves in run_as_mcp_tool's finally.
+        try:
+            close = getattr(agent, "aclose", None)
+            if close is not None:
+                loop.run_until_complete(close())
+        except Exception:
+            pass
         loop.close()
         gc.collect()
 
