@@ -126,6 +126,41 @@ class MultiDimensionScorer:
             result.question_specific.status != "evaluated"
             or result.question_specific.passed
         )
+        pass_blockers: list[dict[str, Any]] = []
+        if result.overall_score < self.config.pass_threshold:
+            pass_blockers.append({
+                "type": "pass_threshold",
+                "score": round(result.overall_score, 4),
+                "threshold": self.config.pass_threshold,
+            })
+        if not hard_passed:
+            failed_hard_dims = [
+                d.value
+                for d in hard_dims
+                if (
+                    d in result.scores
+                    and getattr(result.scores[d], "applicable", True)
+                    and not result.scores[d].passed
+                )
+            ]
+            pass_blockers.append({
+                "type": "core_hard_dimensions",
+                "failed_dimensions": failed_hard_dims,
+            })
+        if not qspec_blocks_pass:
+            pass_blockers.append({
+                "type": "question_specific",
+                "status": result.question_specific.status,
+                "score": result.question_specific.score,
+                "failure_tags": result.question_specific.failure_tags(),
+            })
+        if result.anti_retrieval.get("retrieval_exploitable", False):
+            pass_blockers.append({
+                "type": "anti_retrieval",
+                "reason": result.anti_retrieval.get("reason", ""),
+                "judged_by": result.anti_retrieval.get("judged_by", ""),
+            })
+        result.pass_blockers = pass_blockers
         result.passed = (
             result.overall_score >= self.config.pass_threshold
             and hard_passed
@@ -186,6 +221,10 @@ class MultiDimensionScorer:
             "",
             "--- Core Dimensions ---",
         ]
+        if result.pass_blockers:
+            lines.insert(2, "Blockers: " + "; ".join(
+                b.get("type", "unknown") for b in result.pass_blockers
+            ))
         for dim, score in result.scores.items():
             is_warning = dim.value in result.warning_dimensions
             if not getattr(score, "applicable", True):

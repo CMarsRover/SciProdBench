@@ -330,6 +330,7 @@ class RubricResult:
     hard_dimensions: list[str] = field(default_factory=list)
     warning_dimensions: list[str] = field(default_factory=list)
     anti_retrieval: dict[str, Any] = field(default_factory=dict)
+    pass_blockers: list[dict[str, Any]] = field(default_factory=list)
     question_specific: QuestionSpecificRubricResult = field(
         default_factory=QuestionSpecificRubricResult
     )
