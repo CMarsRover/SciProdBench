@@ -64,20 +64,36 @@ JSONL，每行一个 JSON 对象：
 
 ```
 logs/eval_batch/batch_{timestamp}/
-├── kimi/                                         ← 模型文件夹（从配置文件名派生）
-│   ├── summary.md                                ← 元数据表 + Query 索引
-│   ├── eval_0000_report.md                       ← 单 query 完整研究报告
-│   ├── eval_0001_report.md
-│   └── task_eval_0000_attempt_1_retry_0.json     ← JSON 轨迹日志
+├── kimi/                                             ← 模型文件夹（从配置文件名派生）
+│   ├── summary.md                                    ← 元数据表 + Query 索引
+│   ├── reports/                                      ← 每个 query 的完整研究报告
+│   │   ├── eval_0000_report.md
+│   │   └── eval_0001_report.md
+│   ├── console/                                      ← 每个 task 独立的 stdout/stderr
+│   │   ├── eval_0000.log
+│   │   └── eval_0001.log
+│   └── traces/                                       ← JSON 轨迹与 plan 文件
+│       ├── task_eval_0000_attempt_1_retry_0.json
+│       └── plan_eval_0000.json
 └── custom/
     ├── summary.md
     └── ...
 ```
 
+**子目录含义**：
+
+| 子目录 | 内容 |
+|--------|------|
+| `reports/` | 每个 query 的 markdown 研究报告 |
+| `console/` | 每个 task 独立的 stdout/stderr（worker 子进程输出，避免并发时终端混杂） |
+| `traces/` | tracer 写入的 JSON 轨迹 + `plan_{task_id}.json` |
+
 **文件夹命名规则**：从 LLM 配置文件名派生，去掉 `base_` 前缀。
 - `config/llm/base_kimi.yaml` → `kimi/`
 - `config/llm/base_custom.yaml` → `custom/`
 - 未指定 `--model` 时 → `default/`
+
+**并发时的输出隔离**：worker 子进程启动后会把自身 `sys.stdout` / `sys.stderr` 重定向到 `console/{task_id}.log`，所以多个 task 并发跑时父终端不再交叉显示各 task 的 `[Turn N]`、`[DEBUG]` 等信息。父进程只打印调度级别的简短状态（`[1/2] eval_0000 done`）。如需排查某个 task，直接看对应的 `console/{task_id}.log`。
 
 ---
 
