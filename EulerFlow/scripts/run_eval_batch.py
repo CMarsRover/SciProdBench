@@ -22,10 +22,16 @@ Usage:
 Output structure:
     logs/eval_batch/batch_{timestamp}/
     ├── kimi/
-    │   ├── summary.md                     ← metadata table + query index
-    │   ├── eval_0000_report.md            ← full report per query
-    │   ├── eval_0001_report.md
-    │   └── task_eval_0000_attempt_1_retry_0.json
+    │   ├── summary.md                          ← metadata table + query index
+    │   ├── reports/
+    │   │   ├── eval_0000_report.md             ← full report per query
+    │   │   └── eval_0001_report.md
+    │   ├── console/
+    │   │   ├── eval_0000.log                   ← captured stdout/stderr per task
+    │   │   └── eval_0001.log
+    │   └── traces/
+    │       ├── task_eval_0000_attempt_1_retry_0.json
+    │       └── plan_eval_0000.json
     └── custom/
         ├── summary.md
         └── ...
@@ -66,11 +72,14 @@ CST = timezone(timedelta(hours=8))
 
 # ── Worker (module-level for pickling) ────────────────────────────────────────
 
-def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry):
-    """ProcessPoolExecutor worker: runs one task, skips judge entirely."""
+def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path):
+    """ProcessPoolExecutor worker: runs one task, skips judge entirely.
+
+    Redirects this subprocess's stdout/stderr to ``console_log_path`` so the
+    parent terminal does not interleave output from concurrent workers.
+    """
     import asyncio as _asyncio
     import gc as _gc
-    import json as _json
     from pathlib import Path as _Path
     from omegaconf import OmegaConf as _OC
     from miroflow.agents import build_agent_from_config as _build
@@ -81,6 +90,12 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry):
     _set_pdeathsig()
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
     signal.signal(signal.SIGINT, signal.SIG_DFL)
+
+    # Redirect this worker's stdout/stderr to a per-task file (line-buffered).
+    _Path(console_log_path).parent.mkdir(parents=True, exist_ok=True)
+    _console_fp = open(console_log_path, "w", encoding="utf-8", buffering=1)
+    sys.stdout = _console_fp
+    sys.stderr = _console_fp
 
     cfg = _OC.create(cfg_dict)
     task = _Task.from_dict(task_dict)
@@ -115,6 +130,11 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry):
             pass
         loop.close()
         _gc.collect()
+        try:
+            _console_fp.flush()
+            _console_fp.close()
+        except Exception:
+            pass
 
 
 # ── Execution ─────────────────────────────────────────────────────────────────
@@ -123,12 +143,21 @@ def run_eval_tasks(
     cfg,
     tasks: List[Task],
     max_concurrent: int,
+    console_dir: Path,
 ) -> List[TaskResult]:
-    """Run tasks concurrently with ProcessPoolExecutor, no judge."""
+    """Run tasks concurrently with ProcessPoolExecutor, no judge.
+
+    Each worker's stdout/stderr is captured into ``console_dir/{task_id}.log``
+    to keep the parent terminal readable when running many tasks in parallel.
+    """
+    console_dir.mkdir(parents=True, exist_ok=True)
     cfg_dict = OmegaConf.to_container(cfg, resolve=True)
     shuffled = tasks.copy()
     random.shuffle(shuffled)
-    worker_args = [(t.to_dict(), cfg_dict, 1, 1) for t in shuffled]
+    worker_args = [
+        (t.to_dict(), cfg_dict, 1, 1, str(console_dir / f"{t.task_id}.log"))
+        for t in shuffled
+    ]
     task_id_to_idx = {t.task_id: i for i, t in enumerate(tasks)}
     results_dict: dict = {}
 
@@ -210,7 +239,7 @@ def _model_folder_name(model_path: Optional[str]) -> str:
 
 # ── Report generation ─────────────────────────────────────────────────────────
 
-def write_individual_report(result: TaskResult, model_dir: Path, model_name: str) -> Path:
+def write_individual_report(result: TaskResult, reports_dir: Path, model_name: str) -> Path:
     status_icon = "✓" if result.status == "completed" else "✗"
     summary = _extract_summary(result)
     lines = [
@@ -224,7 +253,7 @@ def write_individual_report(result: TaskResult, model_dir: Path, model_name: str
         "",
         summary if summary else "_（无输出）_",
     ]
-    path = model_dir / f"{result.task.task_id}_report.md"
+    path = reports_dir / f"{result.task.task_id}_report.md"
     path.write_text("\n".join(lines), encoding="utf-8")
     return path
 
@@ -330,9 +359,14 @@ def main() -> int:
             os.environ["ACTIVE_LLM_CONFIG"] = model_path
 
         model_dir = base_output / folder_name
-        model_dir.mkdir(parents=True, exist_ok=True)
+        reports_dir = model_dir / "reports"
+        traces_dir = model_dir / "traces"
+        console_dir = model_dir / "console"
+        for d in (reports_dir, traces_dir, console_dir):
+            d.mkdir(parents=True, exist_ok=True)
 
-        overrides = [f"output_dir={model_dir}"]
+        # JSON traces and plan files inherit output_dir → go to traces/
+        overrides = [f"output_dir={traces_dir}"]
         if model_path:
             overrides.append(f"main_agent.llm._base_={model_path}")
         cfg = load_config(args.config, *overrides)
@@ -341,13 +375,16 @@ def main() -> int:
         print(f"  model_name : {model_name}")
         print(f"  workers    : {args.max_concurrent}")
         print(f"  output     : {model_dir}")
+        print(f"  reports    : {reports_dir}")
+        print(f"  traces     : {traces_dir}")
+        print(f"  console    : {console_dir}")
 
         start = time.time()
-        results = run_eval_tasks(cfg, tasks, args.max_concurrent)
+        results = run_eval_tasks(cfg, tasks, args.max_concurrent, console_dir)
         elapsed = time.time() - start
 
         for result in results:
-            write_individual_report(result, model_dir, model_name)
+            write_individual_report(result, reports_dir, model_name)
 
         summary_path = write_summary(
             results=results,
