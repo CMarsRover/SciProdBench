@@ -2953,19 +2953,67 @@ def _deterministic_quota_trim(payload: JsonDict) -> Tuple[JsonDict, List[str]]:
         items = [r for i, r in enumerate(items) if i not in to_remove]
         actions.append(f"dim_trim_{dim_code}_removed_{excess}")
 
-    # ── Step 2: must-level trim (downgrade must→nice) ──────────────────────
+    # ── Step 2: level balance — fix both must > max AND nice > max ──────────
     must_max: int = policy["level_counts"]["must"]
+    nice_max: int = policy["level_counts"]["nice"]
+
+    # 2a. must exceeds max → downgrade must→nice (only if nice has room)
     must_items = [(i, r) for i, r in enumerate(items) if r.get("level") == "must"]
+    nice_count = sum(1 for r in items if r.get("level") == "nice")
     if len(must_items) > must_max:
         excess = len(must_items) - must_max
-        # Downgrade the must items that are positive (keep negative-must)
-        positive_musts = [(i, r) for i, r in must_items if r.get("polarity") == "positive"]
-        to_downgrade = positive_musts[-excess:]  # take from the end
-        downgrade_indices = {i for i, _ in to_downgrade}
-        for i, rubric in enumerate(items):
-            if i in downgrade_indices:
-                items[i] = {**rubric, "level": "nice"}
-        actions.append(f"level_trim_downgraded_{len(to_downgrade)}_must_to_nice")
+        # How many can we actually downgrade without also exceeding nice_max?
+        nice_room = max(0, nice_max - nice_count)
+        can_downgrade = min(excess, nice_room)
+        if can_downgrade > 0:
+            positive_musts = [(i, r) for i, r in must_items if r.get("polarity") == "positive"]
+            to_downgrade = positive_musts[-can_downgrade:]
+            downgrade_indices = {i for i, _ in to_downgrade}
+            for i, rubric in enumerate(items):
+                if i in downgrade_indices:
+                    items[i] = {**rubric, "level": "nice"}
+            actions.append(f"level_trim_downgraded_{can_downgrade}_must_to_nice")
+        # If no room in nice, remove the excess must items instead
+        still_excess = len([r for r in items if r.get("level") == "must"]) - must_max
+        if still_excess > 0:
+            must_now = [(i, r) for i, r in enumerate(items) if r.get("level") == "must"]
+            positive_musts = [(i, r) for i, r in must_now if r.get("polarity") == "positive"]
+            to_remove = {i for i, _ in positive_musts[-still_excess:]}
+            items = [r for i, r in enumerate(items) if i not in to_remove]
+            actions.append(f"level_trim_removed_{still_excess}_excess_must")
+
+    # 2b. nice exceeds max → upgrade nice→must (only if must has room), else remove
+    nice_items = [(i, r) for i, r in enumerate(items) if r.get("level") == "nice"]
+    must_count = sum(1 for r in items if r.get("level") == "must")
+    if len(nice_items) > nice_max:
+        excess = len(nice_items) - nice_max
+        must_room = max(0, must_max - must_count)
+        can_upgrade = min(excess, must_room)
+        if can_upgrade > 0:
+            # Upgrade nice-negative first (they're more important as must), then nice-positive
+            nice_neg = [(i, r) for i, r in nice_items if r.get("polarity") == "negative"]
+            nice_pos = [(i, r) for i, r in nice_items if r.get("polarity") == "positive"]
+            upgrade_pool = nice_neg[:can_upgrade] + nice_pos[:max(0, can_upgrade - len(nice_neg))]
+            to_upgrade = upgrade_pool[:can_upgrade]
+            upgrade_indices = {i for i, _ in to_upgrade}
+            for i, rubric in enumerate(items):
+                if i in upgrade_indices:
+                    items[i] = {**rubric, "level": "must"}
+            actions.append(f"level_trim_upgraded_{can_upgrade}_nice_to_must")
+        # Remove any remaining excess nice items (no room in must)
+        still_excess = len([r for r in items if r.get("level") == "nice"]) - nice_max
+        if still_excess > 0:
+            nice_now = [(i, r) for i, r in enumerate(items) if r.get("level") == "nice"]
+            # Remove nice-positive from the end (least important)
+            nice_pos_now = [(i, r) for i, r in nice_now if r.get("polarity") == "positive"]
+            to_remove = {i for i, _ in nice_pos_now[-still_excess:]}
+            if len(to_remove) < still_excess:
+                # Fill up from all nice if not enough nice-positive
+                remaining = still_excess - len(to_remove)
+                nice_neg_now = [(i, r) for i, r in nice_now if i not in to_remove]
+                to_remove |= {i for i, _ in nice_neg_now[-remaining:]}
+            items = [r for i, r in enumerate(items) if i not in to_remove]
+            actions.append(f"level_trim_removed_{still_excess}_excess_nice")
 
     # ── Step 3: positive count trim (convert nice-positive → negative) ───────
     pos_max: int = policy["positive_count"]

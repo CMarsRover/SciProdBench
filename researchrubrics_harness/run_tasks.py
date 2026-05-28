@@ -2,23 +2,29 @@
 """
 Batch runner for the research-rubrics agent flow.
 
-# ── 单任务 ───────────────────────────────────────────────────────────────
+# ── 单任务，单 query ─────────────────────────────────────────────────────
 python researchrubrics_harness/run_tasks.py 025
 python researchrubrics_harness/run_tasks.py 025 --record-index 1
 
-# ── 多任务（空格分隔前缀）────────────────────────────────────────────────
-python researchrubrics_harness/run_tasks.py 000 025 110
+# ── 单任务，遍历全部 query ───────────────────────────────────────────────
+python researchrubrics_harness/run_tasks.py 025 --all-records
+# trace 目录：real_025_q0_full_chain / real_025_q1_full_chain / …
+
+# ── 多任务（空格分隔前缀），各跑全部 query ────────────────────────────────
+python researchrubrics_harness/run_tasks.py 000 025 110 --all-records
 
 # ── 全量跑 ───────────────────────────────────────────────────────────────
-python researchrubrics_harness/run_tasks.py --all
+python researchrubrics_harness/run_tasks.py --all --all-records
 
 # ── 任务级并发（谨慎：每任务内部已有 2 个维度 worker 并发）──────────────
 python researchrubrics_harness/run_tasks.py --all --parallel 2
 
-# ── 自定义 run-id 前缀 / 摘要输出 ────────────────────────────────────────
-python researchrubrics_harness/run_tasks.py --all \\
-    --run-id-prefix exp_v2 \\
+# ── 自定义 run-id 前缀 / 后缀 / 摘要输出 ─────────────────────────────────
+python researchrubrics_harness/run_tasks.py 025 --all-records \\
+    --run-id-prefix real \\
+    --run-id-suffix full_chain_quality_gate \\
     --summary-file results/batch_summary.json
+# → trace: real_025_q0_full_chain_quality_gate / real_025_q1_… / …
 """
 
 from __future__ import annotations
@@ -30,7 +36,7 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 # ── resolve project root (DRA/) regardless of cwd ────────────────────────────
 SCRIPT_DIR   = Path(__file__).resolve().parent          # …/researchrubrics_harness
@@ -84,9 +90,50 @@ def _find_tasks(prefixes: Optional[List[str]], all_tasks: bool) -> List[Path]:
     return unique
 
 
-def _make_run_id(prefix: str, task_file: Path, record_index: int) -> str:
-    task_slug = task_file.stem[:40].replace(" ", "_")
-    return f"{prefix}__{task_slug}__r{record_index}__{_utc_now()}"
+def _task_num(task_file: Path) -> str:
+    """Extract the leading numeric prefix from a task filename (e.g. '025')."""
+    stem = task_file.stem
+    num = ""
+    for ch in stem:
+        if ch.isdigit():
+            num += ch
+        else:
+            break
+    return num or stem[:6]
+
+
+def _make_run_id(prefix: str, task_file: Path, record_index: int, suffix: str = "") -> str:
+    """Build a deterministic, human-readable run ID.
+
+    Format:  {prefix}_{task_num}_q{record_index}[_{suffix}]
+
+    Examples
+    --------
+    prefix="real", task_file="025_...", record_index=0, suffix="full_chain_quality_gate"
+      → "real_025_q0_full_chain_quality_gate"
+
+    prefix="run", task_file="025_...", record_index=2, suffix=""
+      → "run_025_q2"
+    """
+    num = _task_num(task_file)
+    parts = [p for p in [prefix, num, f"q{record_index}", suffix] if p]
+    return "_".join(parts)
+
+
+def _get_record_count(task_file: Path) -> int:
+    """Return the number of records in a task-bundle JSON (default 1)."""
+    try:
+        raw = json.loads(task_file.read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            count = raw.get("record_count")
+            if isinstance(count, int) and count > 0:
+                return count
+            records = raw.get("records")
+            if isinstance(records, list):
+                return len(records)
+    except Exception:
+        pass
+    return 1
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -133,6 +180,7 @@ def _run_one(
             warning_count=er["metrics"].get("warning_count", 0),
             final_rubrics=len(result.get("final_rubrics", {}).get("rubrics", [])),
             repair_skipped=result.get("repair_skipped_due_to_error", False),
+            self_evolve_ran=result.get("self_evolve_ran", False),
             run_dir=result.get("run_dir"),
             full_result=result,
         )
@@ -167,6 +215,7 @@ def _print_summary(summary: Dict[str, Any]) -> None:
         print(f"  WARNINGS     = {summary['warning_count']}", flush=True)
         print(f"  RUBRICS      = {summary['final_rubrics']}", flush=True)
         print(f"  REPAIR_SKIP  = {summary['repair_skipped']}", flush=True)
+        print(f"  SELF_EVOLVE  = {summary.get('self_evolve_ran', False)}", flush=True)
         print(f"  RUN_DIR      = {summary.get('run_dir')}", flush=True)
     else:
         print(f"  ERROR        = {summary.get('error', '')}", flush=True)
@@ -177,17 +226,18 @@ def _print_batch_table(summaries: List[Dict[str, Any]]) -> None:
     print("=" * 78, flush=True)
     print("BATCH SUMMARY", flush=True)
     print("=" * 78, flush=True)
-    header = f"{'#':>3}  {'FILE':<46} {'STATUS':<8} {'P':<5} {'E':<4} {'W':<4} {'DEG'}"
+    header = f"{'#':>3}  {'RUN_ID':<52} {'STATUS':<8} {'P':<5} {'E':<4} {'W':<4} {'EVL':<5} {'DEG'}"
     print(header, flush=True)
-    print("-" * 78, flush=True)
+    print("-" * 85, flush=True)
     for i, s in enumerate(summaries, 1):
-        name  = s["task_file"][:45]
-        st    = s["status"]
+        run_id = s.get("run_id", s["task_file"])[:51]
+        st     = s["status"]
         passed = str(s.get("passed", ""))
         errs   = str(s.get("error_count", ""))
         warns  = str(s.get("warning_count", ""))
+        evl    = "Y" if s.get("self_evolve_ran") else ""
         deg    = "YES" if s.get("degraded") else ""
-        print(f"{i:>3}  {name:<46} {st:<8} {passed:<5} {errs:<4} {warns:<4} {deg}", flush=True)
+        print(f"{i:>3}  {run_id:<52} {st:<8} {passed:<5} {errs:<4} {warns:<4} {evl:<5} {deg}", flush=True)
     print("=" * 78, flush=True)
     done  = sum(1 for s in summaries if s["status"] == "done")
     passed = sum(1 for s in summaries if s.get("passed"))
@@ -221,11 +271,22 @@ def main() -> None:
     )
     parser.add_argument(
         "--record-index", type=int, default=0, metavar="N",
-        help="Record index inside each task-bundle JSON (default: 0)",
+        help="Record (query) index inside each task-bundle JSON (default: 0). "
+             "Ignored when --all-records is set.",
+    )
+    parser.add_argument(
+        "--all-records", action="store_true",
+        help="Run every query record in each task bundle instead of a single index. "
+             "Trace dirs: {prefix}_{task_num}_q0_{suffix}, _q1_, …",
     )
     parser.add_argument(
         "--run-id-prefix", default="run",
-        help="Prefix for auto-generated run IDs (default: 'run')",
+        help="Prefix for auto-generated run IDs (default: 'run'). "
+             "Format: {prefix}_{task_num}_q{record_index}[_{suffix}]",
+    )
+    parser.add_argument(
+        "--run-id-suffix", default="",
+        help="Optional suffix appended to each run ID (e.g. 'full_chain_quality_gate').",
     )
     parser.add_argument(
         "--summary-file", type=Path, default=None,
@@ -242,38 +303,52 @@ def main() -> None:
         print("[ERROR] No matching task files found.", flush=True)
         sys.exit(1)
 
-    total = len(task_files)
-    print(f"[run_tasks] Tasks found : {total}", flush=True)
+    total_files = len(task_files)
+    print(f"[run_tasks] Task files  : {total_files}", flush=True)
+    print(f"[run_tasks] All records : {args.all_records}", flush=True)
     print(f"[run_tasks] Parallel    : {args.parallel}  "
           f"(dimension workers inside each task: max 2)", flush=True)
-    print(f"[run_tasks] record_index: {args.record_index}", flush=True)
+    print(f"[run_tasks] Run-id fmt  : {args.run_id_prefix}_{{task_num}}_q{{idx}}"
+          f"{'_' + args.run_id_suffix if args.run_id_suffix else ''}", flush=True)
 
-    # ── assign run IDs up front ───────────────────────────────────────────
-    task_run_pairs = [
-        (tf, _make_run_id(args.run_id_prefix, tf, args.record_index))
-        for tf in task_files
-    ]
+    # ── expand (task_file, record_index) pairs ────────────────────────────
+    # When --all-records: each task file contributes record_count pairs.
+    # Otherwise: each task file contributes exactly one pair at --record-index.
+    task_run_pairs: List[Tuple[Path, int, str]] = []
+    for tf in task_files:
+        if args.all_records:
+            n_records = _get_record_count(tf)
+            print(f"  {tf.name[:50]} → {n_records} record(s)", flush=True)
+            for idx in range(n_records):
+                run_id = _make_run_id(args.run_id_prefix, tf, idx, args.run_id_suffix)
+                task_run_pairs.append((tf, idx, run_id))
+        else:
+            run_id = _make_run_id(args.run_id_prefix, tf, args.record_index, args.run_id_suffix)
+            task_run_pairs.append((tf, args.record_index, run_id))
+
+    total = len(task_run_pairs)
+    print(f"[run_tasks] Total runs  : {total}", flush=True)
 
     # ── sequential (parallel=1) or concurrent ─────────────────────────────
     summaries: List[Dict[str, Any]] = [{}] * total
 
     if args.parallel == 1:
-        for i, (tf, run_id) in enumerate(task_run_pairs, 1):
+        for i, (tf, rec_idx, run_id) in enumerate(task_run_pairs, 1):
             _print_task_banner(i, total, tf, run_id)
-            summary = _run_one(tf, args.record_index, run_id)
+            summary = _run_one(tf, rec_idx, run_id)
             summaries[i - 1] = summary
             _print_summary(summary)
     else:
         # concurrent: submit all, collect in completion order, store in slot order
         with ThreadPoolExecutor(max_workers=args.parallel) as executor:
             future_to_slot = {
-                executor.submit(_run_one, tf, args.record_index, run_id): slot
-                for slot, (tf, run_id) in enumerate(task_run_pairs)
+                executor.submit(_run_one, tf, rec_idx, run_id): slot
+                for slot, (tf, rec_idx, run_id) in enumerate(task_run_pairs)
             }
             completed = 0
             for future in as_completed(future_to_slot):
                 slot = future_to_slot[future]
-                tf, run_id = task_run_pairs[slot]
+                tf, rec_idx, run_id = task_run_pairs[slot]
                 completed += 1
                 summary = future.result()   # _run_one never raises
                 summaries[slot] = summary
