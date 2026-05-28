@@ -1,0 +1,48 @@
+"""Evaluation gate that aggregates all harness validators."""
+
+from __future__ import annotations
+
+from typing import Any, Mapping
+
+from ..harnessruntime.contracts import EvalReport, TaskBundle, VisibleContext
+from .hidden_info_validator import validate_hidden_info
+from .level_language_validator import validate_level_language
+from .openness_validator import validate_openness
+from .provenance_validator import validate_provenance
+from .quota_validator import validate_quota
+from .redundancy_checker import check_redundancy
+from .schema_validator import validate_schema
+
+
+def run_evaluation_gate(
+    rubrics: Any,
+    context: TaskBundle | VisibleContext,
+    policy: Mapping[str, Any] | None = None,
+    *,
+    enabled: Mapping[str, bool] | None = None,
+) -> EvalReport:
+    enabled = dict(enabled or {})
+    issues = []
+
+    if enabled.get("schema_validator", True):
+        issues.extend(validate_schema(rubrics, policy))
+    if enabled.get("quota_validator", True):
+        issues.extend(validate_quota(rubrics, policy))
+    if enabled.get("provenance_validator", True):
+        issues.extend(validate_provenance(rubrics))
+    if enabled.get("hidden_info_validator", True):
+        issues.extend(validate_hidden_info(rubrics, context))
+    if enabled.get("openness_validator", True):
+        issues.extend(validate_openness(rubrics))
+    if enabled.get("level_language_validator", True):
+        issues.extend(validate_level_language(rubrics))
+    if enabled.get("redundancy_checker", True):
+        issues.extend(check_redundancy(rubrics))
+
+    error_count = sum(1 for item in issues if item.severity == "error")
+    warning_count = sum(1 for item in issues if item.severity == "warning")
+    return EvalReport(
+        passed=error_count == 0,
+        issues=issues,
+        metrics={"error_count": error_count, "warning_count": warning_count},
+    )
