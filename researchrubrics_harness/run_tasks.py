@@ -48,6 +48,7 @@ from researchrubrics_harness.harnessruntime.llm_runtime import run_real_agent_fl
 
 # ── fixed paths ───────────────────────────────────────────────────────────────
 HARNESS_ROOT  = SCRIPT_DIR
+TRACES_DIR    = HARNESS_ROOT / "traces" / "runs"
 CONFIG_PATH   = PROJECT_ROOT / "ResearchFish" / "config" / "Claude.yaml"
 QUERY_DIR     = HARNESS_ROOT / "taskbundle" / "query_rubrics"
 CITATION_DIR  = HARNESS_ROOT / "taskbundle" / "citation"
@@ -102,26 +103,62 @@ def _task_num(task_file: Path) -> str:
     return num or stem[:6]
 
 
-def _make_run_id(prefix: str, task_file: Path, record_index: int, suffix: str = "") -> str:
-    """Build a deterministic, human-readable run ID.
+def _make_run_id(prefix: str, task_file: Path, question_id: str, suffix: str = "") -> str:
+    """Build a deterministic, human-readable run ID using the record's question_id.
 
-    Format:  {prefix}_{task_num}_q{record_index}[_{suffix}]
+    Format:  {prefix}_{task_num}_{question_id}[_{suffix}]
 
     Examples
     --------
-    prefix="real", task_file="025_...", record_index=0, suffix="full_chain_quality_gate"
-      → "real_025_q0_full_chain_quality_gate"
-
-    prefix="run", task_file="025_...", record_index=2, suffix=""
-      → "run_025_q2"
+    prefix="real", task_file="025_...", question_id="q_cecb7e8f", suffix="full_chain_quality_gate"
+      → "real_025_q_cecb7e8f_full_chain_quality_gate"
     """
     num = _task_num(task_file)
-    parts = [p for p in [prefix, num, f"q{record_index}", suffix] if p]
+    parts = [p for p in [prefix, num, question_id, suffix] if p]
     return "_".join(parts)
+
+
+def _get_record_ids(task_file: Path) -> List[Tuple[int, str]]:
+    """Return list of (record_index, question_id) for every record in a bundle.
+
+    Falls back to positional 'q{i}' if a record has no question_id field.
+    """
+    try:
+        raw = json.loads(task_file.read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            records = raw.get("records")
+            if isinstance(records, list) and records:
+                result = []
+                for i, rec in enumerate(records):
+                    qid = (rec.get("question_id") if isinstance(rec, dict) else None) or f"q{i}"
+                    result.append((i, str(qid)))
+                return result
+    except Exception:
+        pass
+    return [(0, "q0")]
 
 
 def _get_record_count(task_file: Path) -> int:
     """Return the number of records in a task-bundle JSON (default 1)."""
+    return len(_get_record_ids(task_file))
+
+
+def _run_is_complete(run_id: str, also_check: Optional[List[str]] = None) -> bool:
+    """Return True if a prior run already produced an eval_report for this run_id.
+
+    The eval_report.json is always written at the end of run_real_agent_flow,
+    so its presence is the canonical completion marker.
+
+    ``also_check`` lets callers pass legacy / alternative run_id variants so
+    that old positional-named runs (e.g. 'run_025_q0') are recognised as
+    complete even after the naming scheme changed to question_id-based IDs.
+    """
+    candidates = [run_id] + (also_check or [])
+    return any((TRACES_DIR / rid / "eval_report.json").exists() for rid in candidates)
+
+
+def _DEPRECATED_get_record_count_raw(task_file: Path) -> int:
+    """Kept for reference — use _get_record_count instead."""
     try:
         raw = json.loads(task_file.read_text(encoding="utf-8"))
         if isinstance(raw, dict):
@@ -289,6 +326,11 @@ def main() -> None:
         help="Optional suffix appended to each run ID (e.g. 'full_chain_quality_gate').",
     )
     parser.add_argument(
+        "--skip-existing", action="store_true",
+        help="Skip any run whose trace directory already contains eval_report.json. "
+             "Use this to resume a batch that was interrupted.",
+    )
+    parser.add_argument(
         "--summary-file", type=Path, default=None,
         help="Write batch summary JSON to this file (optional)",
     )
@@ -308,26 +350,49 @@ def main() -> None:
     print(f"[run_tasks] All records : {args.all_records}", flush=True)
     print(f"[run_tasks] Parallel    : {args.parallel}  "
           f"(dimension workers inside each task: max 2)", flush=True)
-    print(f"[run_tasks] Run-id fmt  : {args.run_id_prefix}_{{task_num}}_q{{idx}}"
+    print(f"[run_tasks] Run-id fmt  : {args.run_id_prefix}_{{task_num}}_{{question_id}}"
           f"{'_' + args.run_id_suffix if args.run_id_suffix else ''}", flush=True)
 
-    # ── expand (task_file, record_index) pairs ────────────────────────────
-    # When --all-records: each task file contributes record_count pairs.
+    # ── expand (task_file, record_index, run_id) pairs ───────────────────────
+    # When --all-records: each task file contributes one pair per record.
     # Otherwise: each task file contributes exactly one pair at --record-index.
+    # run_id uses the actual question_id field from each record (e.g. q_cecb7e8f),
+    # falling back to positional q{i} when the field is absent.
     task_run_pairs: List[Tuple[Path, int, str]] = []
+    skipped_existing: List[str] = []
     for tf in task_files:
+        record_ids = _get_record_ids(tf)           # [(idx, question_id), …]
         if args.all_records:
-            n_records = _get_record_count(tf)
-            print(f"  {tf.name[:50]} → {n_records} record(s)", flush=True)
-            for idx in range(n_records):
-                run_id = _make_run_id(args.run_id_prefix, tf, idx, args.run_id_suffix)
-                task_run_pairs.append((tf, idx, run_id))
+            print(f"  {tf.name[:50]} → {len(record_ids)} record(s)", flush=True)
+            for idx, qid in record_ids:
+                run_id = _make_run_id(args.run_id_prefix, tf, qid, args.run_id_suffix)
+                # Also check legacy positional format: {prefix}_{num}_q{idx}[_{suffix}]
+                legacy_id = _make_run_id(args.run_id_prefix, tf, f"q{idx}", args.run_id_suffix)
+                if args.skip_existing and _run_is_complete(run_id, also_check=[legacy_id]):
+                    matched = run_id if (TRACES_DIR / run_id / "eval_report.json").exists() else legacy_id
+                    print(f"    [SKIP] {run_id}  (matched: {matched})", flush=True)
+                    skipped_existing.append(run_id)
+                else:
+                    task_run_pairs.append((tf, idx, run_id))
         else:
-            run_id = _make_run_id(args.run_id_prefix, tf, args.record_index, args.run_id_suffix)
-            task_run_pairs.append((tf, args.record_index, run_id))
+            rec_idx = args.record_index
+            qid = record_ids[rec_idx][1] if rec_idx < len(record_ids) else f"q{rec_idx}"
+            run_id = _make_run_id(args.run_id_prefix, tf, qid, args.run_id_suffix)
+            legacy_id = _make_run_id(args.run_id_prefix, tf, f"q{rec_idx}", args.run_id_suffix)
+            if args.skip_existing and _run_is_complete(run_id, also_check=[legacy_id]):
+                matched = run_id if (TRACES_DIR / run_id / "eval_report.json").exists() else legacy_id
+                print(f"  [SKIP] {run_id}  (matched: {matched})", flush=True)
+                skipped_existing.append(run_id)
+            else:
+                task_run_pairs.append((tf, rec_idx, run_id))
+
+    if skipped_existing:
+        print(f"\n[run_tasks] Skipped {len(skipped_existing)} already-complete run(s).", flush=True)
 
     total = len(task_run_pairs)
-    print(f"[run_tasks] Total runs  : {total}", flush=True)
+    print(f"[run_tasks] Total runs  : {total}"
+          + (f"  ({len(skipped_existing)} skipped)" if skipped_existing else ""),
+          flush=True)
 
     # ── sequential (parallel=1) or concurrent ─────────────────────────────
     summaries: List[Dict[str, Any]] = [{}] * total

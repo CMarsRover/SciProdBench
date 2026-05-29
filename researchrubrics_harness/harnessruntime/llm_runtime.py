@@ -2927,6 +2927,7 @@ def _deterministic_quota_trim(payload: JsonDict) -> Tuple[JsonDict, List[str]]:
     1. Dimension trim: remove excess rubrics per-dimension (drop the last one).
     2. Level trim: downgrade excess must→nice (content kept).
     3. Positive trim: if positive still > 21, convert nice-positive items to negative.
+    3b. Negative trim: if negative still > 4, convert excess negatives to positive.
     4. Total trim: if total still > 25, remove nice items from the end.
 
     Returns (trimmed_payload, list_of_actions).
@@ -3029,6 +3030,26 @@ def _deterministic_quota_trim(payload: JsonDict) -> Tuple[JsonDict, List[str]]:
                 items[i] = {**rubric, "polarity": "negative"}
         if to_flip:
             actions.append(f"polarity_trim_flipped_{len(to_flip)}_positive_to_negative")
+
+    # ── Step 3b: negative count trim (convert excess negatives → positive) ────
+    # Fires when polarity="negative" count > policy["negative_count"] (4).
+    # Convert nice-level negatives first (lower scoring impact), then must-level.
+    # This is the mirror of Step 3 and prevents the hard "Negative rubric count
+    # exceeds policy target" error that the LLM self-evolve loop cannot reliably fix.
+    neg_max: int = policy["negative_count"]
+    neg_items = [(i, r) for i, r in enumerate(items) if r.get("polarity") == "negative"]
+    if len(neg_items) > neg_max:
+        excess = len(neg_items) - neg_max
+        nice_negs = [(i, r) for i, r in neg_items if r.get("level") == "nice"]
+        must_negs = [(i, r) for i, r in neg_items if r.get("level") == "must"]
+        # Prefer converting nice-level negatives (less disruptive to scoring)
+        to_flip = (nice_negs + must_negs)[:excess]
+        flip_indices = {i for i, _ in to_flip}
+        for i, rubric in enumerate(items):
+            if i in flip_indices:
+                items[i] = {**rubric, "polarity": "positive"}
+        if to_flip:
+            actions.append(f"polarity_trim_flipped_{len(to_flip)}_negative_to_positive")
 
     # ── Step 4: total count trim ─────────────────────────────────────────────
     total_max: int = policy["total_count"]
@@ -3146,21 +3167,46 @@ def build_self_evolve_prompt(
             missing_source_ids.append(e.rubric_id)
     if missing_source_ids:
         prov_lines.append(
-            "  ⚠ 以下 must 级 rubric 缺少 source_rubrics 字段（必须至少包含一个来源标识，如 R1、R2 等）："
+            "  ⚠ 以下 must 级 rubric 缺少 source_rubrics 字段。"
+            "【只修改这些 rubric 的 source_rubrics 字段，其他所有字段原样保留，其他 rubric 完整复制不得改动】："
         )
+        all_rubrics_list = current_rubrics.get("rubrics", [])
         for rid in missing_source_ids:
-            # Find the actual rubric content for context
-            rubric_obj = next(
-                (r for r in current_rubrics.get("rubrics", []) if r.get("id") == rid),
-                None,
-            )
+            rubric_obj = next((r for r in all_rubrics_list if r.get("id") == rid), None)
+            dim = rubric_obj.get("dimension_code", "") if rubric_obj else rid[:2]
+            # Extract real source_rubrics values from same-dimension must rubrics
+            sibling_src: List[str] = []
+            for r in all_rubrics_list:
+                if (r.get("dimension_code") == dim
+                        and r.get("level") == "must"
+                        and r.get("id") != rid
+                        and r.get("source_rubrics")):
+                    for sv in r["source_rubrics"]:
+                        if sv not in sibling_src:
+                            sibling_src.append(sv)
+            # Build the suggestion string
+            if sibling_src:
+                suggestion = f"请将 source_rubrics 设为 {json.dumps(sibling_src[:2], ensure_ascii=False)}"
+            else:
+                suggestion = "请在 visible context 中找到最相关的 reference id 并设置 source_rubrics"
             if rubric_obj:
+                criterion_preview = str(rubric_obj.get("criterion", ""))[:80]
                 prov_lines.append(
-                    f"    - {rid}（criterion 片段: {str(rubric_obj.get('criterion', ''))[:80]}）"
-                    f" → 请添加 source_rubrics: [\"R1\"] 或参照该维度中其他 must 级 rubric 已使用的来源标识。"
+                    f"    - {rid}（dim={dim}, criterion: {criterion_preview}…）\n"
+                    f"      → {suggestion}（同维度其他 must rubric 使用: {sibling_src or '无'}）"
                 )
             else:
-                prov_lines.append(f"    - {rid} → 请添加 source_rubrics 字段。")
+                prov_lines.append(f"    - {rid} → {suggestion}")
+
+    # --- Surgical-change flag: only provenance errors, no quota/other ---
+    # When the only remaining errors are source_rubrics fields, tell the LLM
+    # not to touch anything else — this prevents it from accidentally breaking
+    # level_language or other constraints while trying to "help".
+    only_provenance_errors = (
+        bool(missing_source_ids)
+        and not quota_lines
+        and not [e for e in errors if e.validator not in ("quota_validator", "provenance_validator")]
+    )
 
     # --- Build error section ---
     error_sections: List[str] = []
@@ -3182,28 +3228,48 @@ def build_self_evolve_prompt(
         w_lines = [f"  [{w.validator}] {w.message} {json.dumps(w.details or {}, ensure_ascii=False)}" for w in warnings[:8]]
         warning_summary = "\n【警告（尽量修复）】\n" + "\n".join(w_lines)
 
+    # --- Surgical constraint block (only when errors are provenance-only) ---
+    surgical_constraint = ""
+    if only_provenance_errors:
+        surgical_constraint = (
+            "\n⚡ 本轮为外科手术式修复：错误仅涉及上述 rubric 的 source_rubrics 字段。\n"
+            f"   只修改 {missing_source_ids} 的 source_rubrics 字段；\n"
+            "   其他所有 rubric 的全部字段（criterion、scoring_note、failure_mode、level、polarity 等）\n"
+            "   必须与输入完全一致，不得做任何修改。\n"
+        )
+
     current_count = len(current_rubrics.get("rubrics", []))
+
+    # Use compact JSON to avoid truncation (indent=2 can be 35K+ chars for 25 rubrics).
+    # Character limit raised to 50000 to ensure all rubrics are always fully visible.
+    rubrics_json_str = json.dumps(current_rubrics, ensure_ascii=False)
+    if len(rubrics_json_str) > 50000:
+        rubrics_json_str = rubrics_json_str[:50000] + "  /* …truncated */"
+
     return (
         f"你是 rubric 自进化修复器（第 {round_num} 轮）。\n"
         f"当前 rubric 集合共有 {len(errors)} 个 error，{len(warnings)} 个 warning，eval 未通过。\n\n"
         "⚠ 输出规则（严格遵守）：\n"
         "  1. 只输出一个合法 JSON object，格式为 {\"rubrics\": [...]}，不得包含任何分析文字、注释或 markdown。\n"
         f"  2. 绝对不得新增 rubric：输出必须恰好包含 {current_count} 条或更少的 rubric（通过删除/合并减少到目标数量）。\n"
-        "  3. 输出必须是完整的 JSON，不得被截断。\n\n"
+        "  3. 输出必须是完整的 JSON，不得被截断。\n"
+        "  4. 未被诊断为错误来源的 rubric，所有字段必须与输入完全一致（逐字复制，不做任何改写）。\n\n"
+        f"{surgical_constraint}"
         "━━━━ 诊断报告 ━━━━\n"
         f"{errors_block}"
         f"{warning_summary}\n\n"
         "━━━━ 修复约束（硬性规则） ━━━━\n"
         f"  • 输出总数 ≤ 25（当前 {current_count}，如已超限需删除）\n"
-        "  • positive ≤ 21，negative ≥ 4（通过将 nice-positive 改为 negative 或删除来实现）\n"
+        "  • positive ≤ 21，negative ≤ 4（超限时将多余的 nice-negative 改为 positive）\n"
         f"  • 维度分布: EC≤9 / SI≤6 / CQ≤4 / IF≤3 / RC≤3\n"
         f"  • level_budget: must ≤ {GLOBAL_LEVEL_BUDGET['must']}（超限的 must 降级为 nice，保留内容）\n"
         f"  • 至少 {OPEN_RESEARCH_BONUS_MIN} 条 SI/CQ nice 且 openness_level∈{{open,semi_open}} 的加分项\n"
-        "  • must 级 rubric 必须有非空 source_rubrics 列表（如缺失，填入同维度其他 must rubric 使用的值）\n"
+        "  • must 级 rubric 必须有非空 source_rubrics 列表\n"
+        "  • nice 级 positive rubric 不得含 must/penalty 语言（如 必须、不得、required）\n"
         "  • 不得新增 rubric；只允许修改字段值、删除或合并已有 rubric\n"
         "  • 保留 query_anchors、evidence_nodes、evidence_refs、openness_level 的现有值（除非它们是错误来源）\n\n"
         "━━━━ 当前 Rubrics（待修复，完整输出全部 rubric） ━━━━\n"
-        f"{json.dumps(current_rubrics, ensure_ascii=False, indent=2)[:14000]}\n\n"
+        f"{rubrics_json_str}\n\n"
         "━━━━ 可参考的 Visible Context ━━━━\n"
         f"{json.dumps(context, ensure_ascii=False, indent=2)[:4000]}"
     )
@@ -3651,8 +3717,10 @@ def run_real_agent_flow(
                     bundle,
                     stage="deterministic_repair_after_llm_error",
                 )
+                repaired, _trim_actions = _deterministic_quota_trim(repaired)
                 repair_report = run_evaluation_gate(repaired, bundle)
                 repair_status["deterministic_fallback_applied"] = True
+                repair_status["quota_trim_actions"] = _trim_actions
                 repair_status["fallback_eval"] = repair_report.to_dict()
                 trace.write_event(
                     "on_repair_applied",
@@ -3678,8 +3746,12 @@ def run_real_agent_flow(
                 }
                 trace.write_event("on_repair_skipped", repair_skipped, actor="harness", artifact_name="repair_skipped.json")
         else:
+            # Apply deterministic quota trim after LLM repair to enforce hard
+            # polarity/count limits before evaluation (catches positive>21,
+            # negative>4, etc. that the LLM might leave slightly off).
+            repaired, quota_trim_actions = _deterministic_quota_trim(repaired)
             repair_report = run_evaluation_gate(repaired, bundle)
-            trace.write_event("on_repair_applied", {"rubrics": repaired.get("rubrics", []), "eval_report": repair_report.to_dict()}, actor="llm+harness", artifact_name="repairs.json")
+            trace.write_event("on_repair_applied", {"rubrics": repaired.get("rubrics", []), "eval_report": repair_report.to_dict(), "quota_trim_actions": quota_trim_actions}, actor="llm+harness", artifact_name="repairs.json")
 
     # ── Self-evolution loop ──────────────────────────────────────────────────
     # If repair still failed (and wasn't skipped due to an unrecoverable error),
