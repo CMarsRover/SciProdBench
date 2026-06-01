@@ -16,6 +16,10 @@ python researchrubrics_harness/run_tasks.py 000 025 110 --all-records
 # ── 全量跑 ───────────────────────────────────────────────────────────────
 python researchrubrics_harness/run_tasks.py --all --all-records
 
+# ── 指定任务目录（如转换出的 taskbundle_bio51）────────────────────────────
+python researchrubrics_harness/run_tasks.py --all --all-records \\
+    --task-root taskbundle_bio51
+
 # ── 任务级并发（谨慎：每任务内部已有 2 个维度 worker 并发）──────────────
 python researchrubrics_harness/run_tasks.py --all --parallel 2
 
@@ -50,11 +54,29 @@ from researchrubrics_harness.harnessruntime.llm_runtime import run_real_agent_fl
 HARNESS_ROOT  = SCRIPT_DIR
 TRACES_DIR    = HARNESS_ROOT / "traces" / "runs"
 CONFIG_PATH   = PROJECT_ROOT / "ResearchFish" / "config" / "Claude.yaml"
-QUERY_DIR     = HARNESS_ROOT / "taskbundle" / "query_rubrics"
-CITATION_DIR  = HARNESS_ROOT / "taskbundle" / "citation"
+DEFAULT_TASK_ROOT = "taskbundle"
+# QUERY_DIR / CITATION_DIR default to the bundled taskbundle but can be
+# repointed at runtime via --task-root (see _resolve_task_root / main).
+QUERY_DIR     = HARNESS_ROOT / DEFAULT_TASK_ROOT / "query_rubrics"
+CITATION_DIR  = HARNESS_ROOT / DEFAULT_TASK_ROOT / "citation"
 SYSTEM_PROMPT = HARNESS_ROOT / "prompts"  / "system_prompt.md"
 RECIPE_PATH   = HARNESS_ROOT / "agentmake" / "agent_recipe.yaml"
 TOOL_CALL     = HARNESS_ROOT / "tools"    / "tool_call.json"
+
+
+def _resolve_task_root(task_root: str) -> Path:
+    """Resolve a --task-root value to an absolute taskbundle directory.
+
+    Relative paths are resolved against HARNESS_ROOT first (so 'taskbundle_bio51'
+    works from any cwd), then against the current working directory as a fallback.
+    """
+    candidate = Path(task_root)
+    if candidate.is_absolute():
+        return candidate
+    harness_relative = HARNESS_ROOT / candidate
+    if harness_relative.exists():
+        return harness_relative
+    return candidate.resolve()
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -207,12 +229,18 @@ def _run_one(
             run_id=run_id,
             record_index=record_index,
             harness_root=HARNESS_ROOT,
+            traces_root=TRACES_DIR,
         )
         er = result["eval_report"]
         summary.update(
-            status="done",
+            # content_filtered is a distinct terminal state: the LLM endpoint blocked
+            # the query deterministically, so it is neither a code "error" nor a real
+            # quality "done". Label it so batch readers don't mistake it for either.
+            status="content_filtered" if result.get("content_filtered") else "done",
             passed=er["passed"],
             degraded=er.get("degraded", False),
+            content_filtered=bool(result.get("content_filtered")),
+            content_filter_stage=result.get("content_filter_stage"),
             error_count=er["metrics"].get("error_count", 0),
             warning_count=er["metrics"].get("warning_count", 0),
             final_rubrics=len(result.get("final_rubrics", {}).get("rubrics", [])),
@@ -243,10 +271,13 @@ def _print_task_banner(index: int, total: int, task_file: Path, run_id: str) -> 
 
 def _print_summary(summary: Dict[str, Any]) -> None:
     status  = summary["status"]
-    icon    = "✓" if status == "done" and summary.get("passed") else "✗"
+    icon    = "✓" if status == "done" and summary.get("passed") else ("⊘" if status == "content_filtered" else "✗")
     degraded = "⚠ DEGRADED" if summary.get("degraded") else ""
     print(f"  STATUS       = {status}  {icon} {degraded}", flush=True)
-    if status == "done":
+    if status == "content_filtered":
+        print(f"  CONTENT_FILTER = endpoint blocked at stage '{summary.get('content_filter_stage')}' (not a code/data bug; rerun won't help)", flush=True)
+        print(f"  RUN_DIR      = {summary.get('run_dir')}", flush=True)
+    elif status == "done":
         print(f"  PASSED       = {summary['passed']}", flush=True)
         print(f"  ERRORS       = {summary['error_count']}", flush=True)
         print(f"  WARNINGS     = {summary['warning_count']}", flush=True)
@@ -279,8 +310,10 @@ def _print_batch_table(summaries: List[Dict[str, Any]]) -> None:
     done  = sum(1 for s in summaries if s["status"] == "done")
     passed = sum(1 for s in summaries if s.get("passed"))
     errors = sum(1 for s in summaries if s["status"] == "error")
+    filtered = sum(1 for s in summaries if s["status"] == "content_filtered")
     print(f"Total: {len(summaries)}  Done: {done}  Passed: {passed}  "
-          f"Error: {errors}  Degraded: {sum(1 for s in summaries if s.get('degraded'))}", flush=True)
+          f"Error: {errors}  ContentFiltered: {filtered}  "
+          f"Degraded: {sum(1 for s in summaries if s.get('degraded'))}", flush=True)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -299,7 +332,19 @@ def main() -> None:
     )
     parser.add_argument(
         "--all", dest="all_tasks", action="store_true",
-        help="Run every task in taskbundle/query_rubrics/",
+        help="Run every task in the task root's query_rubrics/",
+    )
+    parser.add_argument(
+        "--task-root", default=DEFAULT_TASK_ROOT, metavar="DIR",
+        help="Taskbundle directory containing query_rubrics/ and citation/ "
+             f"(default: '{DEFAULT_TASK_ROOT}'). Relative paths resolve against the "
+             "harness root, e.g. --task-root taskbundle_bio51.",
+    )
+    parser.add_argument(
+        "--traces-dir", default=None, metavar="DIR",
+        help="Directory to write per-run trace folders into and to check for "
+             "--skip-existing (default: 'traces/runs'). Relative paths resolve "
+             "against the harness root, e.g. --traces-dir traces/runs_bio51.",
     )
     parser.add_argument(
         "--parallel", type=int, default=1, metavar="N",
@@ -335,6 +380,25 @@ def main() -> None:
         help="Write batch summary JSON to this file (optional)",
     )
     args = parser.parse_args()
+
+    # ── repoint task directories from --task-root ─────────────────────────
+    global QUERY_DIR, CITATION_DIR, TRACES_DIR
+    task_root = _resolve_task_root(args.task_root)
+    QUERY_DIR = task_root / "query_rubrics"
+    CITATION_DIR = task_root / "citation"
+    if not QUERY_DIR.is_dir():
+        print(f"[ERROR] query_rubrics/ not found under task root: {QUERY_DIR}", flush=True)
+        sys.exit(1)
+    print(f"[run_tasks] Task root   : {task_root}", flush=True)
+
+    # ── repoint trace output from --traces-dir ────────────────────────────
+    if args.traces_dir:
+        traces_path = Path(args.traces_dir)
+        if not traces_path.is_absolute():
+            traces_path = HARNESS_ROOT / traces_path
+        TRACES_DIR = traces_path
+        TRACES_DIR.mkdir(parents=True, exist_ok=True)
+    print(f"[run_tasks] Traces dir  : {TRACES_DIR}", flush=True)
 
     # ── discover tasks ────────────────────────────────────────────────────
     task_files = _find_tasks(

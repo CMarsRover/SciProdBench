@@ -63,6 +63,7 @@ NEGATIVE_CRITERION_TEMPLATE_RE = re.compile(
     r"^The response (?:(?:incorrectly|systematically|explicitly|directly)\s+)?(?:fails to|lacks|omits|conflates|confuses|misrepresents|ignores|overlooks|neglects)\b",
     re.IGNORECASE,
 )
+CJK_RE = re.compile(r"[一-鿿]")
 NEGATIVE_POLARITY_TEXT_RE = re.compile(
     r"负向|惩罚项|扣分|不得分|失败|failure|fail(?:s|ed)?\s+if|penalize|penalty|"
     r"答案不应|答案不得|若[^。；;]*应扣分|直接[^。；;]*(?:推出|等同)",
@@ -218,6 +219,21 @@ class WorkerFailure(RuntimeError):
         return {"failure_type": self.failure_type, "message": str(self), "details": self.details}
 
 
+class ContentFilterError(RuntimeError):
+    """LLM endpoint blocked the response via a content filter (deterministic).
+
+    Distinct from WorkerFailure so it is NOT degraded into the safe-mode fallback:
+    a content-filtered query yields no usable output no matter how many times we
+    retry, so the run must be labelled ``content_filtered`` rather than masquerading
+    as a low-quality generation.
+    """
+
+    def __init__(self, stage: str = "", finish_reason: str = "content_filter"):
+        super().__init__(f"LLM response blocked by content filter (finish_reason={finish_reason})")
+        self.stage = stage
+        self.finish_reason = finish_reason
+
+
 def _parse_scalar(value: str) -> str:
     text = value.strip()
     if (text.startswith('"') and text.endswith('"')) or (text.startswith("'") and text.endswith("'")):
@@ -353,7 +369,15 @@ def call_chat_completion(
                 response.raise_for_status()
             response.raise_for_status()
             data = response.json()
-            return data["choices"][0]["message"].get("content") or ""
+            choice = data["choices"][0]
+            content = choice["message"].get("content") or ""
+            # A content-filter block is deterministic — never retry it, and raise a
+            # typed error so callers can label the run instead of degrading silently.
+            if choice.get("finish_reason") == "content_filter" and not content.strip():
+                raise ContentFilterError(finish_reason="content_filter")
+            return content
+        except ContentFilterError:
+            raise
         except httpx.HTTPStatusError as exc:
             last_error = exc
             if exc.response.status_code not in _RETRYABLE_HTTP_CODES:
@@ -1316,9 +1340,29 @@ def _claim_preserving_criterion(item: Mapping[str, Any], original_text: str, lim
     return None
 
 
+def _criterion_template_ok(criterion: str, polarity: str) -> bool:
+    """Accept a criterion if it is Chinese or follows the English template.
+
+    Chinese rubrics are allowed: any criterion containing CJK characters passes.
+    English criteria must still match the "The response ..." template so existing
+    tasks keep their structure.
+    """
+    text = str(criterion or "").strip()
+    if not text:
+        return False
+    if CJK_RE.search(text):
+        return True
+    if polarity == "negative":
+        return bool(NEGATIVE_CRITERION_TEMPLATE_RE.search(text))
+    return bool(POSITIVE_CRITERION_TEMPLATE_RE.search(text))
+
+
 def _ensure_criterion_template(text: str, item: Mapping[str, Any]) -> str:
     value = re.sub(r"\s+", " ", str(text or "")).strip()
     if re.match(r"^The response\b", value):
+        return value
+    if CJK_RE.search(value):
+        # Chinese criteria are allowed as-is; never wrap them in the English template.
         return value
     value = value.strip(" ：:，,。.")
     polarity = str(item.get("polarity", "positive"))
@@ -1587,16 +1631,13 @@ def final_quality_invariant_gate(payload: JsonDict) -> JsonDict:
         polarity = str(item.get("polarity", ""))
         polarity_signal = _polarity_signal(item)
         criterion_text = str(item.get("criterion", "")).strip()
-        if polarity == "negative":
-            criterion_template_ok = bool(NEGATIVE_CRITERION_TEMPLATE_RE.search(criterion_text))
-        else:
-            criterion_template_ok = bool(POSITIVE_CRITERION_TEMPLATE_RE.search(criterion_text))
+        criterion_template_ok = _criterion_template_ok(criterion_text, polarity or "positive")
         if not criterion_template_ok:
             issue_item = {
                 "id": item.get("id"),
                 "field": "criterion",
                 "issue": "criterion_template_violation",
-                "action": "regenerate_or_rewrite_to_the_response_template",
+                "action": "write_a_chinese_criterion_or_use_the_english_the_response_template",
             }
             hard_findings.append(issue_item)
             failed_checks.append(issue_item)
@@ -1905,14 +1946,10 @@ def _validate_worker_payload(
         if any(len(value) < 12 for value in quality_fields):
             raise WorkerFailure("empty_or_low_quality", "Candidate contains empty or low-information scoring fields", {"index": index})
         criterion = str(rubric.get("criterion", "")).strip()
-        if rubric.get("polarity") == "negative":
-            criterion_ok = bool(NEGATIVE_CRITERION_TEMPLATE_RE.search(criterion))
-        else:
-            criterion_ok = bool(POSITIVE_CRITERION_TEMPLATE_RE.search(criterion))
-        if not criterion_ok:
+        if not _criterion_template_ok(criterion, str(rubric.get("polarity", "positive"))):
             raise WorkerFailure(
                 "criterion_template_failed",
-                "Candidate criterion does not follow the required The response template",
+                "Candidate criterion is empty or, when English, does not follow the required The response template",
                 {"index": index, "polarity": rubric.get("polarity"), "criterion": criterion[:180]},
             )
         if safe_schema_repairs:
@@ -2052,9 +2089,29 @@ def build_task_analysis_blueprint(context: JsonDict, tool_decision: JsonDict, to
             "allowed_use": "soft_background_or_provenance",
         }
 
+    # expert_coverage is the list of expert rubrics (R1..Rn) the dimension workers
+    # tag in source_rubrics. The bundle-analysis LLM sometimes returns this empty,
+    # which leaves workers blind to the expert anchors and makes every expert claim
+    # fail the salience-coverage gate. Always derive it from the ground-truth
+    # expert_rubrics in the bundle; the LLM copy is only a fallback when the bundle
+    # genuinely has no expert rubrics.
+    expert_rubrics = context.get("expert_rubrics", [])
+    ground_truth_expert_coverage: List[str] = []
+    if isinstance(expert_rubrics, list):
+        for item in expert_rubrics:
+            if isinstance(item, Mapping):
+                rid = str(item.get("id") or "").strip()
+                text = str(item.get("criterion") or item.get("text") or "").strip()
+                entry = f"{rid}: {text}" if rid else text
+            else:
+                entry = str(item).strip()
+            if entry:
+                ground_truth_expert_coverage.append(entry[:220])
+    expert_coverage = ground_truth_expert_coverage or list(coverage.get("expert_coverage", []))
+
     visible_facts = list(llm_analysis.get("visible_facts") or coverage.get("query_core") or [])
     soft_evidence = list(llm_analysis.get("soft_evidence") or coverage.get("graph_soft_evidence") or [])
-    hypotheses_to_test = list(llm_analysis.get("hypotheses_to_test") or coverage.get("expert_coverage") or [])
+    hypotheses_to_test = list(llm_analysis.get("hypotheses_to_test") or expert_coverage or [])
     forbidden_claims = list(llm_analysis.get("forbidden_claims") or [])
     forbidden_claims.extend(
         [
@@ -2091,7 +2148,7 @@ def build_task_analysis_blueprint(context: JsonDict, tool_decision: JsonDict, to
         "forbidden_claims": list(dict.fromkeys(str(item) for item in forbidden_claims if str(item))),
         "reference_visibility_map": reference_visibility_map,
         "normalized_external_context": normalized_external_context,
-        "expert_coverage": coverage.get("expert_coverage", []),
+        "expert_coverage": expert_coverage,
         "graph_node_ids_visible_as_soft_evidence": list(graph_nodes.keys()),
         "tool_decision_reason": tool_decision.get("reason", ""),
         "policy": {
@@ -2327,10 +2384,10 @@ def build_dimension_generation_prompt(
         "id 必须形如 \"EC-1\"、\"SI-1\"；dimension 和 dimension_code 必须匹配当前维度。\n"
         "level 只是 worker 局部建议；中央聚合器最终决定 must/nice。\n"
         "criterion/scoring_note/failure_mode 要精炼、atomic、可评分，避免跨维度泛化重复。\n"
-        "Criterion 写作硬约束：\n"
-        "- 所有 criterion 必须以 \"The response\" 开头。\n"
-        "- positive criterion 模板: \"The response [presents/provides/describes/explains/analyzes/evaluates/integrates/synthesizes/compares/designs/proposes/recommends] [quantifiable standard] (e.g., [specific example]).\"\n"
-        "- negative criterion 模板: \"The response [fails to/lacks/omits/conflates/confuses/misrepresents/ignores/overlooks/neglects] [specific error].\"\n"
+        "Criterion 写作约束：\n"
+        "- criterion 用中文书写，描述一个具体、可观察、可评分的行为（不要写空泛标准）。\n"
+        "- positive criterion：描述答案应做对的行为（如\"区分/比较/整合/提出可检验设计…\"），尽量带可量化标准或具体示例（如 e.g., …）。\n"
+        "- negative criterion：用\"未能/缺少/遗漏/混淆/误将…等同…\"等措辞描述一个具体错误。\n"
         "- positive nice rubric 只能写成 optional bonus/depth language，不得使用 must/required/penalty language。\n"
         "必须遵守 forbidden_claims；evidence_nodes/evidence_refs 只能做 provenance。\n"
         "SI/CQ worker 应主动提出 open 或 semi_open 的研究设计/综合表达加分候选，供聚合器保留。\n\n"
@@ -2360,8 +2417,7 @@ def build_dimension_regeneration_prompt(
         "}\n"
         f"candidates 必须恰好 {candidate_count} 条，每条包含完整 rubric required fields 和 claim_key/rubric_intent/primary_scoring_behavior。\n"
         "同一维度内 claim_key 必须全部不同，避免围绕同一事实重复改写。\n"
-        "criterion 必须以 \"The response\" 开头；positive 用 presents/provides/describes/explains/analyzes/evaluates/integrates/synthesizes/compares/designs/proposes/recommends + 可量化标准 + (e.g., ...)。\n"
-        "negative 用 fails to/lacks/omits/conflates/confuses/misrepresents/ignores/overlooks/neglects + 具体错误描述。\n"
+        "criterion 用中文书写、atomic 可评分：positive 描述答案应做对的可观察行为并尽量给可量化标准或示例(e.g., ...)，negative 用\"未能/缺少/遗漏/混淆/误将…等同…\"描述一个具体错误。\n"
         "只基于 TASK_ANALYSIS_BLUEPRINT，不要重新解释 query。\n\n"
         f"TASK_ANALYSIS_BLUEPRINT:\n{json.dumps(task_analysis, ensure_ascii=False, indent=2)}"
     )
@@ -2392,6 +2448,8 @@ def _generate_dimension_candidate_once(
             [{"role": "system", "content": system_prompt}, {"role": "user", "content": prompt}],
             max_tokens=max_tokens,
         )
+    except ContentFilterError:
+        raise
     except Exception as exc:
         raise WorkerFailure("timeout_or_truncation", str(exc), {"dimension_code": dimension_code}) from exc
 
@@ -2419,6 +2477,8 @@ def _generate_dimension_candidate_once(
                 messages=[{"role": "system", "content": system_prompt}, {"role": "user", "content": retry_prompt}],
                 max_tokens=max_tokens,
             )
+        except ContentFilterError:
+            raise
         except Exception as exc:
             raise WorkerFailure("timeout_or_truncation", str(exc), {"dimension_code": dimension_code, "previous_failure": first_exc.to_dict()}) from exc
         try:
@@ -2606,6 +2666,13 @@ def generate_candidate_rubrics_by_dimension(
             dimension_code = futures[future]
             try:
                 worker_payload = future.result()
+            except ContentFilterError as exc:
+                trace.write_event(
+                    "on_error",
+                    {"stage": "candidate_generation", "dimension_code": dimension_code, "content_filter": True, "finish_reason": exc.finish_reason},
+                    artifact_name=f"error_candidate_generation_{dimension_code}.json",
+                )
+                raise
             except WorkerFailure as exc:
                 trace.write_event(
                     "on_error",
@@ -3638,6 +3705,55 @@ def targeted_repair_after_eval(
     return repaired
 
 
+def _finalize_content_filtered(trace, bundle: TaskBundle, run_id: str, stage: str, exc: ContentFilterError) -> JsonDict:
+    """Persist a clearly-labelled content-filtered run and return its result dict.
+
+    Writes eval_report.json (the completion marker, so --skip-existing will not
+    keep retrying a deterministically blocked query) flagged content_filtered +
+    degraded, instead of letting the empty LLM output collapse into a misleading
+    safe-mode "low quality" failure.
+    """
+    report: JsonDict = {
+        "passed": False,
+        "degraded": True,
+        "content_filtered": True,
+        "issues": [
+            {
+                "validator": "llm_runtime",
+                "severity": "error",
+                "message": f"LLM response blocked by content filter at stage '{stage}' (finish_reason={exc.finish_reason})",
+                "rubric_id": None,
+                "field": None,
+            }
+        ],
+        "metrics": {"error_count": 1, "warning_count": 0},
+    }
+    trace.write_event(
+        "on_error",
+        {"stage": stage, "content_filter": True, "finish_reason": exc.finish_reason},
+        artifact_name="error_content_filter.json",
+    )
+    final_payload = {"rubrics": [], "eval_report": report, "content_filtered": True}
+    trace.write_event("on_finalized", final_payload, actor="harness", artifact_name="final_rubrics.json")
+    trace.write_event("on_eval_completed", report, actor="harness", artifact_name="eval_report.json")
+    return {
+        "run_id": run_id,
+        "run_dir": str(trace.run_dir),
+        "task_id": bundle.task_id,
+        "content_filtered": True,
+        "content_filter_stage": stage,
+        "tool_call_count": 0,
+        "tool_success_count": 0,
+        "candidate_eval": report,
+        "final_eval": report,
+        "eval_report": report,
+        "final_rubrics": final_payload,
+        "repair_skipped_due_to_error": False,
+        "self_evolve_ran": False,
+        "memory_write": False,
+    }
+
+
 def run_real_agent_flow(
     *,
     config_path: str | Path,
@@ -3649,6 +3765,7 @@ def run_real_agent_flow(
     run_id: str,
     record_index: int = 0,
     harness_root: str | Path | None = None,
+    traces_root: str | Path | None = None,
 ) -> JsonDict:
     """Run the real prompt/API/tool/eval/repair flow and persist every step."""
 
@@ -3660,7 +3777,7 @@ def run_real_agent_flow(
     bundle = load_task_bundle_pair(query_path, citation_path, record_index=record_index)
     context = build_visible_context(bundle)
     compact_context = compact_context_for_prompt(context.to_dict())
-    trace = TraceWriter.for_run(run_id, harness_root=harness_root)
+    trace = TraceWriter.for_run(run_id, harness_root=harness_root, traces_root=traces_root)
     tool_executor = WebToolExecutor(config, tool_call_path)
 
     trace.write_event("on_task_loaded", {"task_id": bundle.task_id, "recipe": recipe}, artifact_name="task_loaded.json")
@@ -3706,6 +3823,8 @@ def run_real_agent_flow(
     ]
     try:
         decision_text = call_chat_completion(config, decision_messages, max_tokens=4096)
+    except ContentFilterError as exc:
+        return _finalize_content_filtered(trace, bundle, run_id, "task_bundle_analysis", exc)
     except Exception as exc:
         trace.write_event("on_error", {"stage": "task_bundle_analysis", "error": str(exc)}, artifact_name="error_task_bundle_analysis.json")
         raise
@@ -3772,6 +3891,8 @@ def run_real_agent_flow(
 
     try:
         dimension_candidate = generate_candidate_rubrics_by_dimension(config, system_prompt, task_analysis, trace)
+    except ContentFilterError as exc:
+        return _finalize_content_filtered(trace, bundle, run_id, "candidate_generation", exc)
     except WorkerFailure as exc:
         trace.write_event("on_error", {"stage": "candidate_generation", **exc.to_dict()}, artifact_name="error_candidate_generation.json")
         raise
@@ -3818,12 +3939,33 @@ def run_real_agent_flow(
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": build_critique_prompt(candidate, candidate_report)},
     ]
+    # Critique is advisory: downstream repair is driven by the harness eval report,
+    # not strictly by the critique text. So (a) try format-repair on the model JSON
+    # (trailing commas / smart quotes / missing delimiters), and (b) if it is still
+    # unparseable, degrade to an empty critique and continue rather than killing an
+    # otherwise-complete record.
     try:
         critique_text = call_chat_completion(config, critique_messages, max_tokens=8192)
-        critique = extract_json_object(critique_text)
     except Exception as exc:
         trace.write_event("on_error", {"stage": "critique", "error": str(exc), "candidate_eval": candidate_report.to_dict()}, artifact_name="error_critique.json")
         raise
+    try:
+        critique, critique_repairs = parse_json_object_with_format_repair(critique_text)
+        if critique_repairs:
+            critique["parser_repairs"] = critique_repairs
+    except Exception as exc:
+        trace.write_event(
+            "on_error",
+            {
+                "stage": "critique",
+                "error": str(exc),
+                "fallback_action": "empty_critique_continue",
+                "raw_preview": critique_text[:1200],
+                "candidate_eval": candidate_report.to_dict(),
+            },
+            artifact_name="error_critique.json",
+        )
+        critique = {"critique_unavailable": True, "parse_error": str(exc)}
     critique["harness_eval_report"] = candidate_report.to_dict()
     trace.write_event("on_critique_created", critique, actor="llm+harness", artifact_name="critiques.json")
 
