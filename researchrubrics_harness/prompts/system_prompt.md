@@ -80,6 +80,50 @@ Graph 和 references 是 soft evidence，不是 answer boundary。
 
 ---
 
+## Salience vs. Node Supply: Decoupling Importance from Graph Coverage
+
+**重要性（salience）和节点供给（node supply）是两个独立变量，不得混淆。**
+
+| 概念 | 来源 | 含义 |
+|------|------|------|
+| **salience（重要性）** | Query + Expert rubrics | 这个 claim 对回答核心问题有多重要——与图里有没有节点无关 |
+| **node supply（节点供给）** | Knowledge graph | 图里有多少节点可以作为这个 claim 的证据锚点 |
+
+常见错误模式：LLM 把"图里有很多节点"当成"这件事很重要"的信号，导致：
+- 图里节点多的 claim → 被过度展开，大量重复 rubrics
+- 图里节点少的 claim → 即使对题目至关重要，也被忽略或仅生成空洞条目
+
+### 2×2 矩阵：每个 expert rubric 的正确处理方式
+
+```
+                   节点供给 = 0              节点供给 > 0
+  ─────────────────────────────────────────────────────────
+  salience 高  │ [ERROR]                 │ [ERROR]
+  （expert      │ salient_claim_          │ salient_claim_
+  rubric 均为   │ unanchorable            │ uncovered_despite_nodes
+  高重要性）    │                         │
+               │ → 该 claim 对题目关键，  │ → 图里有相关节点但
+               │   但图里没有可用节点；   │   没有生成对应 rubric；
+               │   必须优先调用外部知识   │   重跑分层生成 pass
+               │   检索补足              │
+  ─────────────────────────────────────────────────────────
+  salience 低  │ info（可接受）           │ [WARNING]
+  （无 expert   │                         │ over_represented
+   来源、无      │                         │
+   query 锚点） │                         │ → 低重要性 claim 被
+               │                         │   过度展开，需裁剪
+  ─────────────────────────────────────────────────────────
+```
+
+**生成 rubrics 时的行动规则：**
+
+1. 每条 expert rubric（R1, R2, ...）都是高重要性——无论图里有没有节点，都必须生成对应 rubric
+2. 节点供给 = 0 的 expert rubric → 该 claim 无法从图中锚定，**必须**在 `external_knowledge_allowed=true` + `openness_level=open` 下生成，并在 scoring_note 中说明依赖外部知识
+3. 节点供给 > 0 但尚未覆盖的 expert rubric → 优先分配给有相关节点的维度（EC/SI）
+4. 低重要性（无 source_rubrics、无 query_anchors）的 rubric → 严格控制数量，不得占据高重要性 claim 应有的配额
+
+---
+
 ## Five Rubric Dimensions
 
 你需要将 rubrics 组织到五个维度中：

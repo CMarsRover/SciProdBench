@@ -3016,40 +3016,36 @@ def _deterministic_quota_trim(payload: JsonDict) -> Tuple[JsonDict, List[str]]:
             items = [r for i, r in enumerate(items) if i not in to_remove]
             actions.append(f"level_trim_removed_{still_excess}_excess_nice")
 
-    # ── Step 3: positive count trim (convert nice-positive → negative) ───────
+    # ── Step 3: positive count trim (DELETE excess nice-positive rubrics) ────
+    # NOTE: We intentionally DELETE rather than flip polarity.
+    # Flipping polarity while leaving criterion/scoring_note/failure_mode unchanged
+    # creates semantically poisoned rubrics (e.g. a rubric that says "Penalise if…"
+    # but carries polarity="positive").  Deletion is always semantically safe.
     pos_max: int = policy["positive_count"]
     pos_items = [(i, r) for i, r in enumerate(items) if r.get("polarity") == "positive"]
     if len(pos_items) > pos_max:
         excess = len(pos_items) - pos_max
-        # Convert nice-positive items from the end
+        # Delete nice-positive items first (lowest scoring impact), then must-positive
         nice_positives = [(i, r) for i, r in pos_items if r.get("level") == "nice"]
-        to_flip = nice_positives[-excess:]
-        flip_indices = {i for i, _ in to_flip}
-        for i, rubric in enumerate(items):
-            if i in flip_indices:
-                items[i] = {**rubric, "polarity": "negative"}
-        if to_flip:
-            actions.append(f"polarity_trim_flipped_{len(to_flip)}_positive_to_negative")
+        must_positives = [(i, r) for i, r in pos_items if r.get("level") == "must"]
+        to_remove = {i for i, _ in (nice_positives + must_positives)[:excess]}
+        items = [r for i, r in enumerate(items) if i not in to_remove]
+        actions.append(f"polarity_trim_deleted_{len(to_remove)}_excess_positive")
 
-    # ── Step 3b: negative count trim (convert excess negatives → positive) ────
+    # ── Step 3b: negative count trim (DELETE excess negative rubrics) ─────────
     # Fires when polarity="negative" count > policy["negative_count"] (4).
-    # Convert nice-level negatives first (lower scoring impact), then must-level.
-    # This is the mirror of Step 3 and prevents the hard "Negative rubric count
-    # exceeds policy target" error that the LLM self-evolve loop cannot reliably fix.
+    # DELETE excess negatives rather than flip their polarity label — flipping would
+    # leave "Penalise if…" / "directly transfers CMB…" semantics under polarity="positive",
+    # which misleads every downstream scorer.  Prefer deleting nice-level negatives first.
     neg_max: int = policy["negative_count"]
     neg_items = [(i, r) for i, r in enumerate(items) if r.get("polarity") == "negative"]
     if len(neg_items) > neg_max:
         excess = len(neg_items) - neg_max
         nice_negs = [(i, r) for i, r in neg_items if r.get("level") == "nice"]
         must_negs = [(i, r) for i, r in neg_items if r.get("level") == "must"]
-        # Prefer converting nice-level negatives (less disruptive to scoring)
-        to_flip = (nice_negs + must_negs)[:excess]
-        flip_indices = {i for i, _ in to_flip}
-        for i, rubric in enumerate(items):
-            if i in flip_indices:
-                items[i] = {**rubric, "polarity": "positive"}
-        if to_flip:
-            actions.append(f"polarity_trim_flipped_{len(to_flip)}_negative_to_positive")
+        to_remove = {i for i, _ in (nice_negs + must_negs)[:excess]}
+        items = [r for i, r in enumerate(items) if i not in to_remove]
+        actions.append(f"polarity_trim_deleted_{len(to_remove)}_excess_negative")
 
     # ── Step 4: total count trim ─────────────────────────────────────────────
     total_max: int = policy["total_count"]
@@ -3198,14 +3194,78 @@ def build_self_evolve_prompt(
             else:
                 prov_lines.append(f"    - {rid} → {suggestion}")
 
-    # --- Surgical-change flag: only provenance errors, no quota/other ---
-    # When the only remaining errors are source_rubrics fields, tell the LLM
-    # not to touch anything else — this prevents it from accidentally breaking
-    # level_language or other constraints while trying to "help".
+    # --- Salience-coverage analysis ---
+    # Three issue_codes: salient_claim_unanchorable / salient_claim_uncovered_despite_nodes
+    # / over_represented (warning only).
+    sc_errors = [e for e in errors if e.validator == "salience_coverage_validator"]
+    sc_lines: List[str] = []
+
+    unanchorable_eids: List[str] = []
+    uncovered_node_eids: List[str] = []
+
+    for e in sc_errors:
+        code = (e.details or {}).get("issue_code", "")
+        eid  = (e.details or {}).get("expert_rubric_id", "")
+        ns   = (e.details or {}).get("node_supply", 0)
+        prev = (e.details or {}).get("expert_criterion_preview", "")
+        related_nodes = (e.details or {}).get("related_node_ids", [])
+
+        if code == "salient_claim_unanchorable":
+            unanchorable_eids.append(eid)
+            note_text = "需依赖外部领域知识评分，不要求模型引用图节点"
+            sc_lines.append(
+                f"  ⚠ 专家点 {eid}（{prev[:60]}）：图中无可用节点，rubric 无法从图中锚定。\n"
+                f"    -> 找到 source_rubrics 含 {eid!r} 的 rubric，"
+                f'将其 external_knowledge_allowed 设为 true、openness_level 设为 "open"，'
+                f"在 scoring_note 中注明「{note_text}」。\n"
+                f"    -> 若当前无任何 rubric 的 source_rubrics 含 {eid!r}，"
+                f"则将某条低价值（source_rubrics=[]、query_anchors=[]）rubric 改写为覆盖此专家点，"
+                f'并设置 source_rubrics: [{eid!r}]、external_knowledge_allowed: true、openness_level: "open"。'
+            )
+        elif code == "salient_claim_uncovered_despite_nodes":
+            uncovered_node_eids.append(eid)
+            node_hint = (
+                f"可用相关节点: {related_nodes[:4]}" if related_nodes
+                else "图中存在与此维度相关的节点"
+            )
+            sc_lines.append(
+                f"  ⚠ 专家点 {eid}（{prev[:60]}）：图中有 {ns} 个相关节点但没有生成对应 rubric。\n"
+                f"    -> 将某条低价值（source_rubrics=[]、query_anchors=[]）rubric 改写为覆盖此专家点：\n"
+                f"       source_rubrics: [{eid!r}]、evidence_nodes: {json.dumps(related_nodes[:3], ensure_ascii=False)}、\n"
+                f'       openness_level: "semi_open"、level: "must"（若该专家点属核心要求）。\n'
+                f"    节点供给提示：{node_hint}。"
+            )
+
+    sc_warn_errors = [e for e in warnings if e.validator == "salience_coverage_validator"]
+    over_rep_lines: List[str] = []
+    for e in sc_warn_errors:
+        code = (e.details or {}).get("issue_code", "")
+        if code == "over_represented":
+            dim       = (e.details or {}).get("dimension_code", "?")
+            unsourced = (e.details or {}).get("unsourced_count", 0)
+            total     = (e.details or {}).get("total_count", 0)
+            ratio     = (e.details or {}).get("unsourced_ratio", 0)
+            over_rep_lines.append(
+                f"  ⚠ 维度 {dim}：{unsourced}/{total} 条 rubric（{ratio:.0%}）无专家来源（低重要性过度展开）。\n"
+                f"    → 删除或合并其中 source_rubrics=[] 且 query_anchors=[] 的 rubric，"
+                f"为高重要性专家点留出配额。"
+            )
+
+    # --- Surgical-change flag: only provenance errors, no quota/salience/other ---
+    _handled_validators = {"quota_validator", "provenance_validator", "salience_coverage_validator"}
     only_provenance_errors = (
         bool(missing_source_ids)
         and not quota_lines
-        and not [e for e in errors if e.validator not in ("quota_validator", "provenance_validator")]
+        and not sc_errors
+        and not [e for e in errors if e.validator not in _handled_validators]
+    )
+
+    # Surgical flag for salience-only errors (unanchorable + uncovered, no quota/prov/other)
+    only_salience_errors = (
+        bool(sc_errors)
+        and not quota_lines
+        and not missing_source_ids
+        and not [e for e in errors if e.validator not in _handled_validators]
     )
 
     # --- Build error section ---
@@ -3214,8 +3274,13 @@ def build_self_evolve_prompt(
         error_sections.append("【配额错误（quota_validator）】\n" + "\n".join(quota_lines))
     if prov_lines:
         error_sections.append("【来源缺失错误（provenance_validator）】\n" + "\n".join(prov_lines))
-    # Other validators
-    other_errors = [e for e in errors if e.validator not in ("quota_validator", "provenance_validator")]
+    if sc_lines:
+        error_sections.append("【重要性-节点供给背离错误（salience_coverage_validator）】\n" + "\n".join(sc_lines))
+    if over_rep_lines:
+        # treat as part of warning block
+        error_sections.append("【过度展开警告（salience_coverage_validator）】\n" + "\n".join(over_rep_lines))
+    # Other validators (excluding all handled above)
+    other_errors = [e for e in errors if e.validator not in _handled_validators]
     if other_errors:
         other_lines = [f"  ⚠ [{e.validator}] rubric={e.rubric_id or '-'}: {e.message}" for e in other_errors]
         error_sections.append("【其他错误】\n" + "\n".join(other_lines))
@@ -3223,12 +3288,18 @@ def build_self_evolve_prompt(
     errors_block = "\n\n".join(error_sections) if error_sections else "（无新增错误分析）"
 
     # --- Warning summary (informational only) ---
+    # Exclude salience_coverage_validator warnings — they already appear in the
+    # dedicated "过度展开警告" block above to avoid duplication.
     warning_summary = ""
-    if warnings:
-        w_lines = [f"  [{w.validator}] {w.message} {json.dumps(w.details or {}, ensure_ascii=False)}" for w in warnings[:8]]
+    remaining_warnings = [w for w in warnings if w.validator != "salience_coverage_validator"]
+    if remaining_warnings:
+        w_lines = [
+            f"  [{w.validator}] {w.message} {json.dumps(w.details or {}, ensure_ascii=False)}"
+            for w in remaining_warnings[:8]
+        ]
         warning_summary = "\n【警告（尽量修复）】\n" + "\n".join(w_lines)
 
-    # --- Surgical constraint block (only when errors are provenance-only) ---
+    # --- Surgical constraint block ---
     surgical_constraint = ""
     if only_provenance_errors:
         surgical_constraint = (
@@ -3236,6 +3307,15 @@ def build_self_evolve_prompt(
             f"   只修改 {missing_source_ids} 的 source_rubrics 字段；\n"
             "   其他所有 rubric 的全部字段（criterion、scoring_note、failure_mode、level、polarity 等）\n"
             "   必须与输入完全一致，不得做任何修改。\n"
+        )
+    elif only_salience_errors:
+        affected = unanchorable_eids + uncovered_node_eids
+        surgical_constraint = (
+            "\n⚡ 本轮为重要性-节点供给修复：错误仅涉及专家点的覆盖缺口。\n"
+            f"   需要处理的专家点：{affected}。\n"
+            "   修复方式：将低价值（source_rubrics=[]、query_anchors=[]）rubric 改写为覆盖上述专家点，\n"
+            "   或为已有的对应 rubric 补充 external_knowledge_allowed/openness_level/evidence_nodes 字段。\n"
+            "   未涉及的 rubric 的 criterion、scoring_note、failure_mode、level、polarity 等字段必须原样保留。\n"
         )
 
     current_count = len(current_rubrics.get("rubrics", []))

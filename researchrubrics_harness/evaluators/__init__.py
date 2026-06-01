@@ -7,6 +7,7 @@ from .openness_validator import validate_openness
 from .provenance_validator import validate_provenance
 from .quota_validator import validate_quota
 from .redundancy_checker import check_redundancy
+from .salience_coverage_validator import validate_salience_coverage
 from .schema_validator import validate_schema
 
 __all__ = [
@@ -17,5 +18,6 @@ __all__ = [
     "validate_openness",
     "validate_provenance",
     "validate_quota",
+    "validate_salience_coverage",
     "validate_schema",
 ]

@@ -11,6 +11,7 @@ from .openness_validator import validate_openness
 from .provenance_validator import validate_provenance
 from .quota_validator import validate_quota
 from .redundancy_checker import check_redundancy
+from .salience_coverage_validator import validate_salience_coverage
 from .schema_validator import validate_schema
 
 
@@ -38,6 +39,8 @@ def run_evaluation_gate(
         issues.extend(validate_level_language(rubrics))
     if enabled.get("redundancy_checker", True):
         issues.extend(check_redundancy(rubrics))
+    if enabled.get("salience_coverage_validator", True):
+        issues.extend(validate_salience_coverage(rubrics, context))
 
     error_count = sum(1 for item in issues if item.severity == "error")
     warning_count = sum(1 for item in issues if item.severity == "warning")
