@@ -57,12 +57,21 @@ class TraceWriter:
         run_id: str,
         *,
         harness_root: str | Path | None = None,
+        traces_root: str | Path | None = None,
         require_artifact_hashes: bool = True,
     ) -> "TraceWriter":
-        """Create a writer at traces/runs/{run_id}, matching the manifest."""
+        """Create a writer at {traces_root}/{run_id}.
 
-        root = Path(harness_root) if harness_root is not None else Path(__file__).resolve().parents[1]
-        return cls(root / "traces" / "runs" / run_id, require_artifact_hashes=require_artifact_hashes)
+        When ``traces_root`` is given the run is written directly under it;
+        otherwise it defaults to ``{harness_root}/traces/runs`` per the manifest.
+        """
+
+        if traces_root is not None:
+            base = Path(traces_root)
+        else:
+            root = Path(harness_root) if harness_root is not None else Path(__file__).resolve().parents[1]
+            base = root / "traces" / "runs"
+        return cls(base / run_id, require_artifact_hashes=require_artifact_hashes)
 
     def write_event(
         self,

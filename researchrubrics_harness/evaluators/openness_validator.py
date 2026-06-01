@@ -23,7 +23,13 @@ HYPOTHESIS_AS_CONCLUSION_PATTERNS = [
 
 EXTERNAL_PENALTY_PATTERNS = [
     r"(?<!do not )(?<!don't )(?<!not )(?:penalize|deduct|fail).{0,60}(?:external|outside|graph-external|not in graph)",
-    r"(?:图外|外部知识|未在图中)(?![^。；;]*(?:不|无需|不应|不该|不宜)扣分).{0,60}(?:扣分|不得分|失败|错误)",
+    # Only flag when external knowledge USE itself is penalized. Suppress two
+    # legitimate phrasings within the same clause:
+    #   - reward intent:        "图外合理知识应加分而非扣分"  (加分/奖励)
+    #   - misrepresentation:    "将图外推断伪装为事实则扣分"  (伪装/混同/谎称/误述/当作)
+    r"(?:图外|外部知识|未在图中)"
+    r"(?![^。；;]*(?:(?:不|无需|不应|不该|不宜)扣分|加分|奖励|伪装|混同|谎称|误述|当作))"
+    r".{0,60}(?:扣分|不得分|失败|错误)",
 ]
 
 NICE_AS_MUST_PATTERNS = [
