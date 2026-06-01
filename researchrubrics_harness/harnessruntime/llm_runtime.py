@@ -17,7 +17,7 @@ import httpx
 
 from ..evaluators import run_evaluation_gate
 from ..evaluators.base import NODE_RE, REF_RE, field_list
-from ..hook import TraceWriter, stable_json_hash
+from ..hook import QC_HOOKS, TraceWriter, stable_json_hash
 from ..memory import SkillMemoryStore
 from ..tools import load_tool_call_config
 from .contracts import DEFAULT_RUBRIC_POLICY, DIMENSION_NAMES, EvalReport, TaskBundle, VisibleContext
@@ -294,20 +294,39 @@ def load_llm_config(path: str | Path) -> LLMConfig:
     )
 
 
+_RETRYABLE_HTTP_CODES = {429, 500, 502, 503, 504}
+_NON_RETRYABLE_HTTP_CODES = {400, 401, 403, 404}
+
+
+def _auto_timeout(max_tokens: int, base: float) -> float:
+    """Scale read timeout with max_tokens so large generations don't hard-timeout."""
+    if max_tokens <= 4096:
+        return max(base, 90.0)
+    if max_tokens <= 8192:
+        return max(base, 150.0)
+    if max_tokens <= 12000:
+        return max(base, 240.0)
+    return max(base, 300.0)
+
+
 def call_chat_completion(
     config: LLMConfig,
     messages: List[JsonDict],
     *,
     max_tokens: int = 8192,
-    retries: int = 1,
+    retries: int = 3,
     timeout_seconds: float = 120.0,
 ) -> str:
-    """Call the configured OpenAI-compatible endpoint.
+    """Call the configured OpenAI-compatible endpoint with exponential backoff retry.
 
-    ``timeout_seconds`` controls the HTTP read timeout; increase it for calls
-    with large ``max_tokens`` (e.g. self-evolve rounds that request 12 000 tokens).
+    Retries only on transient errors (timeouts, 429, 5xx).
+    Non-retryable errors (400, 401, 403) surface immediately.
+    ``timeout_seconds`` is auto-scaled up based on ``max_tokens`` when the
+    explicit value would be too low for the requested generation length.
     """
+    import random
 
+    effective_timeout = _auto_timeout(max_tokens, timeout_seconds)
     base_url = (config.api_base_url or "https://api.openai.com/v1").rstrip("/")
     url = f"{base_url}/chat/completions"
     payload = {
@@ -325,18 +344,31 @@ def call_chat_completion(
                 json=payload,
                 headers=headers,
                 timeout=httpx.Timeout(
-                    timeout_seconds, connect=10, read=timeout_seconds, write=30, pool=10
+                    effective_timeout, connect=10, read=effective_timeout, write=30, pool=10
                 ),
                 trust_env=False,
             )
+            # Surface non-retryable HTTP errors immediately
+            if response.status_code in _NON_RETRYABLE_HTTP_CODES:
+                response.raise_for_status()
             response.raise_for_status()
             data = response.json()
             return data["choices"][0]["message"].get("content") or ""
+        except httpx.HTTPStatusError as exc:
+            last_error = exc
+            if exc.response.status_code not in _RETRYABLE_HTTP_CODES:
+                raise
+        except (httpx.TimeoutException, httpx.ConnectError, httpx.RemoteProtocolError) as exc:
+            last_error = exc
         except Exception as exc:
             last_error = exc
-            if attempt >= retries:
-                break
-            time.sleep(2 * (attempt + 1))
+
+        if attempt >= retries:
+            break
+        # Exponential backoff with jitter: 2s, 4s, 8s … capped at 30s
+        wait = min(2 ** (attempt + 1) + random.uniform(0, 1), 30.0)
+        time.sleep(wait)
+
     raise last_error or RuntimeError("chat completion failed")
 
 
@@ -2437,12 +2469,15 @@ def _safe_mode_worker_candidates(
         "IF": "The response directly addresses the query requirement for {aspect} (e.g., the named comparison objects and requested metrics).",
         "RC": "The response describes the source boundary for {aspect} (e.g., visible facts, citation background, and inference).",
     }
+    # Generic, domain-agnostic fallback aspects — must NOT contain content from
+    # any specific paper.  Task-specific context is injected via `anchor` (from
+    # task_analysis.visible_facts / hypotheses_to_test), not hardcoded here.
     fallback_aspects = {
-        "EC": ["候选列表规模", "文献标志物召回", "top-k命中", "phase I/II分层", "假阳性负担", "工具间比较", "双化合物基准", "不确定性边界", "方法限制"],
-        "SI": ["多证据链整合", "替代解释比较", "因果与相关区分", "候选质量判断", "实验阶段证据", "适应症或终点证据"],
-        "CQ": ["结构化呈现", "术语清晰", "限制说明", "比较维度标注"],
-        "IF": ["回应主问题", "覆盖比较指标", "回应双化合物基准"],
-        "RC": ["可见引用边界", "来源类型区分", "避免过度外推"],
+        "EC": ["核心科学主张", "定量证据标准", "机制区分", "实验对照设计", "不确定性边界", "替代解释", "方法局限", "可验证预测", "参数假设范围"],
+        "SI": ["多证据整合", "替代解释比较", "因果与相关区分", "证据充分性判断", "机制解释完整性", "跨维度综合推断"],
+        "CQ": ["结构化呈现", "术语精确性", "局限性说明", "比较维度标注"],
+        "IF": ["回应核心问题", "覆盖关键子问题", "满足格式与范围要求"],
+        "RC": ["可见引用边界", "来源类型区分", "避免无依据外推"],
     }
     candidates: List[JsonDict] = []
     for offset in range(candidate_count):
@@ -2590,6 +2625,22 @@ def generate_candidate_rubrics_by_dimension(
             worker_payload["normalization_report"] = list(worker_payload["normalization_report"]) + [
                 {"stage": f"local_validate_repair_{dimension_code}", "items": []}
             ]
+
+            # ── QC phase hook (per dimension) ────────────────────────────────
+            _qc_dim_rubrics = {"rubrics": worker_payload.get("candidates", [])}
+            _qc_dim_issues = QC_HOOKS.run(dimension_code, _qc_dim_rubrics)
+            worker_payload["qc_phase_issues"] = [i.to_dict() for i in _qc_dim_issues]
+            trace.write_event(
+                "on_qc_dimension_checked",
+                {
+                    "dimension_code": dimension_code,
+                    "issue_count": len(_qc_dim_issues),
+                    "issues": [i.to_dict() for i in _qc_dim_issues],
+                },
+                actor="harness",
+                artifact_name=f"qc_{dimension_code}.json",
+            )
+
             trace.write_event(
                 "on_candidate_generated",
                 worker_payload,
@@ -2602,6 +2653,20 @@ def generate_candidate_rubrics_by_dimension(
         all_rubrics.extend(parts.get(dimension_code, {}).get("candidates", []))
 
     candidate = {"rubrics": all_rubrics, "generation_strategy": "dimension_parallel_workers", "worker_outputs": parts}
+
+    # ── QC post_gen hook (orthogonality across all dimensions) ───────────────
+    _qc_post_issues = QC_HOOKS.run("post_gen", candidate)
+    candidate["qc_post_gen_issues"] = [i.to_dict() for i in _qc_post_issues]
+    trace.write_event(
+        "on_qc_post_gen_checked",
+        {
+            "issue_count": len(_qc_post_issues),
+            "issues": [i.to_dict() for i in _qc_post_issues],
+        },
+        actor="harness",
+        artifact_name="qc_post_gen.json",
+    )
+
     return candidate
 
 
@@ -3856,11 +3921,25 @@ def run_real_agent_flow(
     # Use dc_replace to avoid mutating candidate_report (repair_report may alias it).
     final_report = dc_replace(repair_report, degraded=True) if repair_skipped else repair_report
 
+    # ── QC final hook (schema / openness consistency) ────────────────────────
+    _qc_final_issues = QC_HOOKS.run("final", repaired)
+    trace.write_event(
+        "on_qc_final_checked",
+        {
+            "issue_count": len(_qc_final_issues),
+            "issues": [i.to_dict() for i in _qc_final_issues],
+        },
+        actor="harness",
+        artifact_name="qc_final.json",
+    )
+
     final_payload = {"rubrics": repaired.get("rubrics", []), "eval_report": final_report.to_dict()}
     if repair_skipped:
         final_payload["repair_status"] = repair_skipped
     elif repair_status:
         final_payload["repair_status"] = repair_status
+    if _qc_final_issues:
+        final_payload["qc_final_issues"] = [i.to_dict() for i in _qc_final_issues]
     trace.write_event("on_finalized", final_payload, actor="harness", artifact_name="final_rubrics.json")
     trace.write_event("on_eval_completed", final_report.to_dict(), actor="harness", artifact_name="eval_report.json")
 

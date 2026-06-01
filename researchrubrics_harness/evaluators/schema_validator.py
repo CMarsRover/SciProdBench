@@ -2,16 +2,26 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any, List, Mapping
 
 from ..harnessruntime.contracts import DIMENSION_NAMES, EvalIssue
-from .base import as_rubric_list, issue, policy_value
+from .base import as_rubric_list, issue, policy_value, text_blob
 
 
 VALID_POLARITIES = {"positive", "negative"}
 VALID_LEVELS = {"must", "nice"}
 VALID_OPENNESS = {"closed", "semi_open", "open"}
 VALID_STRENGTHS = {"hard", "medium", "soft"}
+
+# Patterns that indicate the rubric is judging depth/quality/sufficiency —
+# such rubrics should not be marked 'closed'.
+_DEPTH_QUALITY_RE = re.compile(
+    r"\b(?:depth|sufficiency|completeness|thoroughness|adequacy|calibration"
+    r"|how\s+well|how\s+thoroughly|reasoning\s+quality|epistemic)\b"
+    r"|深度|充分性|完整性|解释质量|证据质量|分析深度|归因|推理质量|校准",
+    re.IGNORECASE,
+)
 
 
 def validate_schema(rubrics: Any, policy: Mapping[str, Any] | None = None) -> List[EvalIssue]:
@@ -46,5 +56,21 @@ def validate_schema(rubrics: Any, policy: Mapping[str, Any] | None = None) -> Li
             issues.append(issue("schema_validator", "error", "Invalid openness_level", rubric, index, "openness_level"))
         if rubric.get("constraint_strength") and rubric["constraint_strength"] not in VALID_STRENGTHS:
             issues.append(issue("schema_validator", "error", "Invalid constraint_strength", rubric, index, "constraint_strength"))
+
+        # Schema consistency: rubrics judging depth/quality/sufficiency must not be 'closed'
+        if rubric.get("openness_level") == "closed":
+            blob = text_blob(rubric)
+            if _DEPTH_QUALITY_RE.search(blob):
+                issues.append(
+                    issue(
+                        "schema_validator",
+                        "warning",
+                        "Rubric evaluates depth/quality/sufficiency but openness_level is 'closed'",
+                        rubric,
+                        index,
+                        "openness_level",
+                        repair="Change openness_level to 'semi_open' or 'open' so valid external approaches can receive credit",
+                    )
+                )
 
     return issues

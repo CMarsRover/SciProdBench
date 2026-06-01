@@ -34,6 +34,10 @@ HOOK_EVENTS = {
     "on_self_evolve_no_improvement",
     "on_self_evolve_error",
     "on_self_evolve_complete",
+    # QC hook events (phase-specific validator results)
+    "on_qc_dimension_checked",
+    "on_qc_post_gen_checked",
+    "on_qc_final_checked",
 }
 
 

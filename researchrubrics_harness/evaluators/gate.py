@@ -7,12 +7,14 @@ from typing import Any, Mapping
 from ..harnessruntime.contracts import EvalReport, TaskBundle, VisibleContext
 from .hidden_info_validator import validate_hidden_info
 from .level_language_validator import validate_level_language
+from .numeric_provenance_validator import validate_numeric_provenance
 from .openness_validator import validate_openness
 from .provenance_validator import validate_provenance
 from .quota_validator import validate_quota
 from .redundancy_checker import check_redundancy
 from .salience_coverage_validator import validate_salience_coverage
 from .schema_validator import validate_schema
+from .scientific_directionality_validator import validate_scientific_directionality
 
 
 def run_evaluation_gate(
@@ -41,6 +43,10 @@ def run_evaluation_gate(
         issues.extend(check_redundancy(rubrics))
     if enabled.get("salience_coverage_validator", True):
         issues.extend(validate_salience_coverage(rubrics, context))
+    if enabled.get("scientific_directionality_validator", True):
+        issues.extend(validate_scientific_directionality(rubrics))
+    if enabled.get("numeric_provenance_validator", True):
+        issues.extend(validate_numeric_provenance(rubrics))
 
     error_count = sum(1 for item in issues if item.severity == "error")
     warning_count = sum(1 for item in issues if item.severity == "warning")
