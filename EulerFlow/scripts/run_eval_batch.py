@@ -29,9 +29,12 @@ Output structure:
     │   ├── console/
     │   │   ├── eval_0000.log                   ← captured stdout/stderr per task
     │   │   └── eval_0001.log
-    │   └── traces/
-    │       ├── task_eval_0000_attempt_1_retry_0.json
-    │       └── plan_eval_0000.json
+    │   ├── traces/
+    │   │   ├── eval_0000_attempt_1_retry_0.json
+    │   │   └── eval_0001_attempt_1_retry_0.json
+    │   └── plans/
+    │       ├── eval_0000.json                  ← plan file per query
+    │       └── eval_0001.json
     └── custom/
         ├── summary.md
         └── ...
@@ -72,7 +75,7 @@ CST = timezone(timedelta(hours=8))
 
 # ── Worker (module-level for pickling) ────────────────────────────────────────
 
-def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path):
+def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path, plan_log_path):
     """ProcessPoolExecutor worker: runs one task, skips judge entirely.
 
     Redirects this subprocess's stdout/stderr to ``console_log_path`` so the
@@ -101,7 +104,8 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path):
     task = _Task.from_dict(task_dict)
 
     set_tracer(cfg.output_dir)
-    os.environ["PLAN_FILE_PATH"] = str(_Path(cfg.output_dir) / f"plan_{task.task_id}.json")
+    _Path(plan_log_path).parent.mkdir(parents=True, exist_ok=True)
+    os.environ["PLAN_FILE_PATH"] = plan_log_path
 
     agent = _build(cfg)
 
@@ -144,18 +148,23 @@ def run_eval_tasks(
     tasks: List[Task],
     max_concurrent: int,
     console_dir: Path,
+    plans_dir: Path,
 ) -> List[TaskResult]:
     """Run tasks concurrently with ProcessPoolExecutor, no judge.
 
     Each worker's stdout/stderr is captured into ``console_dir/{task_id}.log``
     to keep the parent terminal readable when running many tasks in parallel.
+    Each worker's plan file is written to ``plans_dir/{task_id}.json``.
     """
     console_dir.mkdir(parents=True, exist_ok=True)
+    plans_dir.mkdir(parents=True, exist_ok=True)
     cfg_dict = OmegaConf.to_container(cfg, resolve=True)
     shuffled = tasks.copy()
     random.shuffle(shuffled)
     worker_args = [
-        (t.to_dict(), cfg_dict, 1, 1, str(console_dir / f"{t.task_id}.log"))
+        (t.to_dict(), cfg_dict, 1, 1,
+         str(console_dir / f"{t.task_id}.log"),
+         str(plans_dir / f"{t.task_id}.json"))
         for t in shuffled
     ]
     task_id_to_idx = {t.task_id: i for i, t in enumerate(tasks)}
@@ -328,8 +337,8 @@ def main() -> int:
         help="输出根目录（默认 logs/eval_batch）",
     )
     parser.add_argument(
-        "--config", default="config/agent_deep_research.yaml",
-        help="Agent 配置文件（默认 config/agent_deep_research.yaml）",
+        "--config", default="config/agent_deep_research_plan.yaml",
+        help="Agent 配置文件（默认 config/agent_deep_research_plan.yaml，单 agent + plan）",
     )
     args = parser.parse_args()
 
@@ -362,10 +371,11 @@ def main() -> int:
         reports_dir = model_dir / "reports"
         traces_dir = model_dir / "traces"
         console_dir = model_dir / "console"
-        for d in (reports_dir, traces_dir, console_dir):
+        plans_dir = model_dir / "plans"
+        for d in (reports_dir, traces_dir, console_dir, plans_dir):
             d.mkdir(parents=True, exist_ok=True)
 
-        # JSON traces and plan files inherit output_dir → go to traces/
+        # JSON traces inherit output_dir → go to traces/; plan files go to plans/ (set per-task).
         overrides = [f"output_dir={traces_dir}"]
         if model_path:
             overrides.append(f"main_agent.llm._base_={model_path}")
@@ -378,9 +388,10 @@ def main() -> int:
         print(f"  reports    : {reports_dir}")
         print(f"  traces     : {traces_dir}")
         print(f"  console    : {console_dir}")
+        print(f"  plans      : {plans_dir}")
 
         start = time.time()
-        results = run_eval_tasks(cfg, tasks, args.max_concurrent, console_dir)
+        results = run_eval_tasks(cfg, tasks, args.max_concurrent, console_dir, plans_dir)
         elapsed = time.time() - start
 
         for result in results:
