@@ -53,7 +53,8 @@ from researchrubrics_harness.harnessruntime.llm_runtime import run_real_agent_fl
 # ── fixed paths ───────────────────────────────────────────────────────────────
 HARNESS_ROOT  = SCRIPT_DIR
 TRACES_DIR    = HARNESS_ROOT / "traces" / "runs"
-CONFIG_PATH   = PROJECT_ROOT / "ResearchFish" / "config" / "Claude.yaml"
+CONFIG_PATH        = PROJECT_ROOT / "ResearchFish" / "config" / "Claude.yaml"
+ACTIVE_CONFIG_PATH = CONFIG_PATH  # overridden at runtime by --config
 DEFAULT_TASK_ROOT = "taskbundle"
 # QUERY_DIR / CITATION_DIR default to the bundled taskbundle but can be
 # repointed at runtime via --task-root (see _resolve_task_root / main).
@@ -220,7 +221,7 @@ def _run_one(
 
     try:
         result = run_real_agent_flow(
-            config_path=str(CONFIG_PATH),
+            config_path=str(ACTIVE_CONFIG_PATH),
             query_path=task_file,
             citation_path=citation_file,
             system_prompt_path=SYSTEM_PROMPT,
@@ -376,13 +377,19 @@ def main() -> None:
              "Use this to resume a batch that was interrupted.",
     )
     parser.add_argument(
+        "--config", default=None, metavar="YAML",
+        help="Path to LLM config YAML (default: ResearchFish/config/Claude.yaml). "
+             "Use to switch provider/model, e.g. --config /path/to/gpt.yaml",
+    )
+    parser.add_argument(
         "--summary-file", type=Path, default=None,
         help="Write batch summary JSON to this file (optional)",
     )
     args = parser.parse_args()
 
     # ── repoint task directories from --task-root ─────────────────────────
-    global QUERY_DIR, CITATION_DIR, TRACES_DIR
+    global QUERY_DIR, CITATION_DIR, TRACES_DIR, ACTIVE_CONFIG_PATH
+    ACTIVE_CONFIG_PATH = Path(args.config) if args.config else CONFIG_PATH
     task_root = _resolve_task_root(args.task_root)
     QUERY_DIR = task_root / "query_rubrics"
     CITATION_DIR = task_root / "citation"

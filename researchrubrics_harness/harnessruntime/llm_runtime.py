@@ -56,11 +56,13 @@ VERBOSITY_POLICY = {
 LEVEL_LANGUAGE_STRONG_RE = re.compile(r"\bmust\b|\brequired\b|必须|不得|不得分|扣分|失败|fail(?:s|ed)?\s+if", re.IGNORECASE)
 LEVEL_LANGUAGE_PENALTY_RE = re.compile(r"不得分|扣分|失败|fail(?:s|ed)?\s+if|failure", re.IGNORECASE)
 POSITIVE_CRITERION_TEMPLATE_RE = re.compile(
-    r"^The response (?:(?:clearly|systematically|accurately|explicitly|directly|appropriately|correctly|effectively)\s+)?(?:presents|provides|describes|explains|analyzes|evaluates|integrates|synthesizes|compares|designs|proposes|recommends)\b",
+    # Accept "The response [optional_adverb] [any_verb]" — specific verb whitelist caused
+    # false rejections for valid verbs like distinguishes/addresses/attributes/differentiates.
+    r"^The response\s+(?:[a-z]+\s+)?[a-z]",
     re.IGNORECASE,
 )
 NEGATIVE_CRITERION_TEMPLATE_RE = re.compile(
-    r"^The response (?:(?:incorrectly|systematically|explicitly|directly)\s+)?(?:fails to|lacks|omits|conflates|confuses|misrepresents|ignores|overlooks|neglects)\b",
+    r"^The response (?:(?:incorrectly|systematically|explicitly|directly)\s+)?(?:fails to|lacks|omits|conflates|confuses|misrepresents|ignores|overlooks|neglects|does not|must not|should not)\b",
     re.IGNORECASE,
 )
 CJK_RE = re.compile(r"[一-鿿]")
@@ -322,7 +324,9 @@ def _auto_timeout(max_tokens: int, base: float) -> float:
         return max(base, 150.0)
     if max_tokens <= 12000:
         return max(base, 240.0)
-    return max(base, 300.0)
+    if max_tokens <= 20000:
+        return max(base, 360.0)
+    return max(base, 480.0)
 
 
 def call_chat_completion(
@@ -352,18 +356,31 @@ def call_chat_completion(
         "temperature": 0.2,
     }
     headers = {"Authorization": f"Bearer {config.api_key}", "Content-Type": "application/json"}
+    def _do_post() -> httpx.Response:
+        return httpx.post(
+            url,
+            json=payload,
+            headers=headers,
+            timeout=httpx.Timeout(
+                effective_timeout, connect=10, read=effective_timeout, write=30, pool=10
+            ),
+            trust_env=False,
+        )
+
+    import concurrent.futures as _cf
+
     last_error: Exception | None = None
     for attempt in range(retries + 1):
         try:
-            response = httpx.post(
-                url,
-                json=payload,
-                headers=headers,
-                timeout=httpx.Timeout(
-                    effective_timeout, connect=10, read=effective_timeout, write=30, pool=10
-                ),
-                trust_env=False,
-            )
+            # httpx read-timeout is per-chunk, not total — a slow API that
+            # trickles tokens can stall for hours without triggering it.
+            # Enforce a hard wall-clock limit via ThreadPoolExecutor.
+            with _cf.ThreadPoolExecutor(max_workers=1) as _pool:
+                _fut = _pool.submit(_do_post)
+                try:
+                    response = _fut.result(timeout=effective_timeout)
+                except _cf.TimeoutError:
+                    raise httpx.TimeoutException(f"wall-clock timeout after {effective_timeout}s")
             # Surface non-retryable HTTP errors immediately
             if response.status_code in _NON_RETRYABLE_HTTP_CODES:
                 response.raise_for_status()
@@ -2026,7 +2043,14 @@ def _validate_worker_payload(
         hidden_refs = [ref for ref in rubric.get("evidence_refs", []) if str(ref) not in visible_refs]
         hidden_nodes = [node for node in rubric.get("evidence_nodes", []) if str(node) not in visible_nodes]
         if hidden_refs or hidden_nodes:
-            raise WorkerFailure("hidden_info_violation", "Candidate cites hidden refs or nodes", {"index": index, "refs": hidden_refs, "nodes": hidden_nodes})
+            # Strip hidden items in-place rather than failing the whole dimension.
+            rubric["evidence_refs"] = [r for r in rubric.get("evidence_refs", []) if str(r) not in hidden_refs]
+            rubric["evidence_nodes"] = [n for n in rubric.get("evidence_nodes", []) if str(n) not in hidden_nodes]
+            rubric.setdefault("parser_repairs", [])
+            rubric["parser_repairs"] = list(rubric["parser_repairs"]) + [
+                f"stripped_hidden_refs:{hidden_refs}",
+                f"stripped_hidden_nodes:{hidden_nodes}",
+            ]
         quality_fields = [str(rubric.get(field, "")).strip() for field in ("criterion", "scoring_note", "failure_mode")]
         if any(len(value) < 12 for value in quality_fields):
             raise WorkerFailure("empty_or_low_quality", "Candidate contains empty or low-information scoring fields", {"index": index})
@@ -2700,6 +2724,18 @@ def _generate_dimension_candidate(
             max_tokens=max_tokens,
         )
     except WorkerFailure as exc:
+        # Emit a visible error event so fallbacks are traceable in events.jsonl
+        trace.write_event(
+            "on_error",
+            {
+                "stage": "candidate_generation",
+                "dimension_code": dimension_code,
+                "fallback": "safe_mode",
+                **exc.to_dict(),
+            },
+            actor="harness",
+            artifact_name=f"error_candidate_generation_{dimension_code}.json",
+        )
         payload = _safe_mode_worker_candidates(
             task_analysis,
             dimension_code=dimension_code,
@@ -3101,7 +3137,7 @@ def central_aggregate_candidates(
         text = call_chat_completion(
             config,
             [{"role": "system", "content": system_prompt}, {"role": "user", "content": prompt}],
-            max_tokens=12000,
+            max_tokens=20000,
             retries=1,
         )
         try:
@@ -3618,7 +3654,7 @@ def run_self_evolve_loop(
         evolve_text: str = ""
         try:
             evolve_text = call_chat_completion(
-                config, evolve_messages, max_tokens=12000, timeout_seconds=240.0
+                config, evolve_messages, max_tokens=20000, timeout_seconds=240.0
             )
         except Exception as exc:
             round_record = {
