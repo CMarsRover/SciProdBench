@@ -542,6 +542,25 @@ def _repair_json_text_format_only(raw_text: str) -> Tuple[str, List[str]]:
     return repaired, repairs
 
 
+def _json_error_context(text: str, exc: Exception, radius: int = 400) -> str:
+    """Return a window of ``text`` centred on a JSONDecodeError's offset.
+
+    Long LLM outputs (e.g. a 25-rubric object) fail JSON parsing far past the
+    head of the string — char 11633, char 14105 — so a head-only preview
+    (``text[:N]``) never shows the actual offending byte and the malformed
+    pattern stays undiagnosable. When ``exc`` carries a ``.pos``, slice
+    ``±radius`` around it so the bad fragment is visible in the trace; otherwise
+    fall back to the head. The offset may be a few chars off when format-repair
+    has already mutated the text, but the window still surfaces the bad region.
+    """
+    pos = getattr(exc, "pos", None)
+    if not isinstance(pos, int):
+        return text[:4000]
+    lo = max(0, pos - radius)
+    hi = min(len(text), pos + radius)
+    return f"[len={len(text)} err@char={pos}; window {lo}:{hi}]\n" + text[lo:hi]
+
+
 def _parse_worker_json_with_format_repair(raw_text: str, dimension_code: str, target_final_count: int, candidate_count: int) -> Tuple[JsonDict, List[str]]:
     repairs: List[str] = []
     try:
@@ -553,7 +572,7 @@ def _parse_worker_json_with_format_repair(raw_text: str, dimension_code: str, ta
         except WorkerFailure:
             raise
         except Exception as exc:
-            raise WorkerFailure("output_json_parse_failed", str(exc), {"raw_preview": raw_text[:4000]}) from exc
+            raise WorkerFailure("output_json_parse_failed", str(exc), {"raw_preview": _json_error_context(raw_text, exc)}) from exc
 
     if isinstance(parsed, list):
         repairs.append("wrapped_array_in_worker_envelope")
@@ -2056,7 +2075,7 @@ def _validate_worker_payload(
     }
 
 
-def repair_json_object_with_llm(config: LLMConfig, raw_text: str, *, schema_hint: str, max_tokens: int = 5000) -> JsonDict:
+def repair_json_object_with_llm(config: LLMConfig, raw_text: str, *, schema_hint: str, max_tokens: int = 16000) -> JsonDict:
     repair_prompt = (
         "下面文本本应是一个 JSON object，但可能有截断、缺逗号、markdown 或转义问题。\n"
         "请只输出修复后的合法 JSON object，不要解释，不要 markdown。\n"
@@ -3133,7 +3152,7 @@ def central_aggregate_candidates(
                 config,
                 text,
                 schema_hint='{"rubrics": [exactly 25 rubric objects], "aggregation_report": {...}}',
-                max_tokens=10000,
+                max_tokens=16000,
             )
     except Exception as exc:
         trace.write_event("on_error", {"stage": "central_aggregation", "error": str(exc)}, artifact_name="error_central_aggregation.json")
@@ -3666,7 +3685,7 @@ def run_self_evolve_loop(
                     config,
                     evolve_text,
                     schema_hint='{"rubrics": [...25 items...]}',
-                    max_tokens=5000,
+                    max_tokens=16000,
                 )
                 json_repairs = ["llm_json_repair_after_format_repair_failure"]
             except Exception as llm_repair_exc:
@@ -3676,7 +3695,7 @@ def run_self_evolve_loop(
                     "error_type": type(parse_exc).__name__,
                     "error": str(parse_exc),
                     "llm_repair_error": str(llm_repair_exc),
-                    "raw_preview": evolve_text[:500],
+                    "raw_preview": _json_error_context(evolve_text, parse_exc),
                     "prev_error_count": prev_error_count,
                     "prev_warning_count": prev_warning_count,
                 }
@@ -4081,6 +4100,7 @@ def run_real_agent_flow(
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": build_repair_prompt(compact_context, candidate, critique)},
         ]
+        repair_text = ""
         try:
             repair_text = call_chat_completion(config, repair_messages, max_tokens=20000)
             repaired, _repair_json_repairs = parse_json_object_with_format_repair(repair_text)
@@ -4091,6 +4111,7 @@ def run_real_agent_flow(
                 "llm_repair_failed": True,
                 "error_type": type(exc).__name__,
                 "error": str(exc),
+                "raw_preview": _json_error_context(repair_text, exc),
                 "fallback_action": "deterministic_policy_repair",
                 "candidate_eval_passed": candidate_report.passed,
                 "candidate_eval_metrics": dict(candidate_report.metrics),
