@@ -429,9 +429,65 @@ def _slice_json_candidate(text: str) -> str:
     return cleaned[start : end + 1]
 
 
+# A double-quote is a *content* quote (needs escaping) iff a "word" character
+# sits on both sides. Structural JSON quotes always touch ASCII JSON punctuation
+# (:,{}[]") or whitespace on at least one side, so they never match this. The
+# word class deliberately includes CJK punctuation (。，、！？） …) because models
+# emit emphasis quotes flanked by them, e.g. …断言"不支持"。每类… — every range
+# here is >= U+2014, so no ASCII JSON delimiter can ever fall inside the class.
+_WORD_CHAR_CLASS = (
+    r"一-鿿㐀-䶿"   # CJK ideographs (Unified + Ext-A)
+    r"0-9A-Za-z"   # Latin letters / digits
+    r"、-〿"         # CJK punctuation: 、。〈〉《》「」『』【】 …
+    r"！-･"         # full/half-width forms: ，！？（）：；＂ …
+    r"—…"          # em dash / ellipsis
+)
+_ESCAPE_INNER_QUOTE_RE = re.compile(
+    r"(?<=[" + _WORD_CHAR_CLASS + r'])(?<!\\)"(?=[' + _WORD_CHAR_CLASS + r"])"
+)
+
+# Valid characters that may follow a backslash in a JSON string escape.
+_VALID_JSON_ESCAPE_NEXT = set('"\\/bfnrtu')
+
+
+def _escape_invalid_json_backslashes(text: str) -> Tuple[str, bool]:
+    r"""Double any backslash that does not begin a valid JSON escape.
+
+    Models routinely emit raw LaTeX / paths inside string values — e.g.
+    "阈值 \mu g/mL" or "C:\Users\x" — where \m / \U are illegal JSON escapes and
+    json.loads aborts with "Invalid \escape". This is *pair-aware*: a valid escape
+    (\" \\ \/ \b \f \n \r \t \uXXXX) is consumed intact, so already-correct
+    sequences such as \\ or \n are never corrupted into \\\\ / \\n.
+    """
+    out: List[str] = []
+    changed = False
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "\\":
+            nxt = text[i + 1] if i + 1 < n else ""
+            if nxt and nxt in _VALID_JSON_ESCAPE_NEXT:
+                out.append(ch)
+                out.append(nxt)
+                i += 2
+                continue
+            out.append("\\\\")
+            changed = True
+            i += 1
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out), changed
+
+
 def _repair_json_text_format_only(raw_text: str) -> Tuple[str, List[str]]:
     repaired = _slice_json_candidate(raw_text)
     repairs: List[str] = []
+    fixed_backslashes, backslash_changed = _escape_invalid_json_backslashes(repaired)
+    if backslash_changed:
+        repairs.append("escaped_invalid_backslash_escapes")
+        repaired = fixed_backslashes
     no_trailing_commas = re.sub(r",\s*([}\]])", r"\1", repaired)
     if no_trailing_commas != repaired:
         repairs.append("removed_trailing_commas")
@@ -456,21 +512,50 @@ def _repair_json_text_format_only(raw_text: str) -> Tuple[str, List[str]]:
     if missing_commas != repaired:
         repairs.append("inserted_missing_commas_between_json_members")
         repaired = missing_commas
+    # Models often emit ASCII double-quotes for emphasis *inside* a string value
+    # (e.g. Chinese text like 对"食用微生物组"设想). These are not structural JSON
+    # delimiters, so json.loads aborts with "Expecting ',' delimiter". A quote is a
+    # content quote (and must be escaped) iff it is flanked by word characters
+    # (CJK / Latin / digit) on both sides — structural quotes always touch JSON
+    # punctuation or whitespace on at least one side, so they are never matched.
+    escaped_inner_quotes = _ESCAPE_INNER_QUOTE_RE.sub(r'\\"', repaired)
+    if escaped_inner_quotes != repaired:
+        repairs.append("escaped_inner_string_quotes")
+        repaired = escaped_inner_quotes
     return repaired, repairs
+
+
+def _json_error_context(text: str, exc: Exception, radius: int = 400) -> str:
+    """Return a window of ``text`` centred on a JSONDecodeError's offset.
+
+    Long LLM outputs (e.g. a 25-rubric object) fail JSON parsing far past the
+    head of the string — char 11633, char 14105 — so a head-only preview
+    (``text[:N]``) never shows the actual offending byte and the malformed
+    pattern stays undiagnosable. When ``exc`` carries a ``.pos``, slice
+    ``±radius`` around it so the bad fragment is visible in the trace; otherwise
+    fall back to the head. The offset may be a few chars off when format-repair
+    has already mutated the text, but the window still surfaces the bad region.
+    """
+    pos = getattr(exc, "pos", None)
+    if not isinstance(pos, int):
+        return text[:4000]
+    lo = max(0, pos - radius)
+    hi = min(len(text), pos + radius)
+    return f"[len={len(text)} err@char={pos}; window {lo}:{hi}]\n" + text[lo:hi]
 
 
 def _parse_worker_json_with_format_repair(raw_text: str, dimension_code: str, target_final_count: int, candidate_count: int) -> Tuple[JsonDict, List[str]]:
     repairs: List[str] = []
     try:
-        parsed = json.loads(_slice_json_candidate(raw_text))
+        parsed = json.loads(_slice_json_candidate(raw_text), strict=False)
     except Exception:
         try:
             repaired_text, repairs = _repair_json_text_format_only(raw_text)
-            parsed = json.loads(repaired_text)
+            parsed = json.loads(repaired_text, strict=False)
         except WorkerFailure:
             raise
         except Exception as exc:
-            raise WorkerFailure("output_json_parse_failed", str(exc), {"raw_preview": raw_text[:1200]}) from exc
+            raise WorkerFailure("output_json_parse_failed", str(exc), {"raw_preview": _json_error_context(raw_text, exc)}) from exc
 
     if isinstance(parsed, list):
         repairs.append("wrapped_array_in_worker_envelope")
@@ -508,7 +593,7 @@ def parse_json_object_with_format_repair(raw_text: str) -> Tuple[JsonDict, List[
         return extract_json_object(raw_text), repairs
     except Exception:
         repaired_text, repairs = _repair_json_text_format_only(raw_text)
-        parsed = json.loads(repaired_text)
+        parsed = json.loads(repaired_text, strict=False)
         if not isinstance(parsed, Mapping):
             raise ValueError("Repaired JSON is not an object")
         return dict(parsed), repairs
@@ -1966,7 +2051,7 @@ def _validate_worker_payload(
     }
 
 
-def repair_json_object_with_llm(config: LLMConfig, raw_text: str, *, schema_hint: str, max_tokens: int = 5000) -> JsonDict:
+def repair_json_object_with_llm(config: LLMConfig, raw_text: str, *, schema_hint: str, max_tokens: int = 16000) -> JsonDict:
     repair_prompt = (
         "下面文本本应是一个 JSON object，但可能有截断、缺逗号、markdown 或转义问题。\n"
         "请只输出修复后的合法 JSON object，不要解释，不要 markdown。\n"
@@ -1981,7 +2066,8 @@ def repair_json_object_with_llm(config: LLMConfig, raw_text: str, *, schema_hint
         ],
         max_tokens=max_tokens,
     )
-    return extract_json_object(repaired)
+    parsed, _ = parse_json_object_with_format_repair(repaired)
+    return parsed
 
 
 def parse_mcp_tool_calls(text: str) -> Tuple[List[JsonDict], List[JsonDict]]:
@@ -2498,8 +2584,8 @@ def _generate_dimension_candidate_once(
                 {
                     **second_exc.details,
                     "previous_failure": first_exc.to_dict(),
-                    "raw_preview": text[:1200],
-                    "retry_raw_preview": retry_text[:1200],
+                    "raw_preview": text[:4000],
+                    "retry_raw_preview": retry_text[:4000],
                 },
             ) from second_exc
 
@@ -3030,7 +3116,7 @@ def central_aggregate_candidates(
                 config,
                 text,
                 schema_hint='{"rubrics": [exactly 25 rubric objects], "aggregation_report": {...}}',
-                max_tokens=10000,
+                max_tokens=16000,
             )
     except Exception as exc:
         trace.write_event("on_error", {"stage": "central_aggregation", "error": str(exc)}, artifact_name="error_central_aggregation.json")
@@ -3563,7 +3649,7 @@ def run_self_evolve_loop(
                     config,
                     evolve_text,
                     schema_hint='{"rubrics": [...25 items...]}',
-                    max_tokens=5000,
+                    max_tokens=16000,
                 )
                 json_repairs = ["llm_json_repair_after_format_repair_failure"]
             except Exception as llm_repair_exc:
@@ -3573,7 +3659,7 @@ def run_self_evolve_loop(
                     "error_type": type(parse_exc).__name__,
                     "error": str(parse_exc),
                     "llm_repair_error": str(llm_repair_exc),
-                    "raw_preview": evolve_text[:500],
+                    "raw_preview": _json_error_context(evolve_text, parse_exc),
                     "prev_error_count": prev_error_count,
                     "prev_warning_count": prev_warning_count,
                 }
@@ -3978,9 +4064,10 @@ def run_real_agent_flow(
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": build_repair_prompt(compact_context, candidate, critique)},
         ]
+        repair_text = ""
         try:
-            repair_text = call_chat_completion(config, repair_messages, max_tokens=12000)
-            repaired = extract_json_object(repair_text)
+            repair_text = call_chat_completion(config, repair_messages, max_tokens=20000)
+            repaired, _repair_json_repairs = parse_json_object_with_format_repair(repair_text)
             repaired = deterministic_policy_repair(repaired, bundle, stage="post_llm_repair_policy_guard")
         except Exception as exc:
             repair_status = {
@@ -3988,6 +4075,7 @@ def run_real_agent_flow(
                 "llm_repair_failed": True,
                 "error_type": type(exc).__name__,
                 "error": str(exc),
+                "raw_preview": _json_error_context(repair_text, exc),
                 "fallback_action": "deterministic_policy_repair",
                 "candidate_eval_passed": candidate_report.passed,
                 "candidate_eval_metrics": dict(candidate_report.metrics),
