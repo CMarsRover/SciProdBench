@@ -17,7 +17,23 @@ Rubrics 不用于评价模型是否机械复述图节点或专家原始 rubrics�
 
 ---
 
-## 2. Core Principle
+
+
+## 2. Rubric Dimensions
+
+Rubrics 必须组织到以下五个维度中：
+
+| Dimension                | Code | 不应变成             | 应该评价                   |
+| ------------------------ | ---- | ---------------- | ---------------------- |
+| Explicit Criteria        | EC   | 图节点召回            | 是否覆盖 query 明确要求和核心科学对象 |
+| Synthesis of Information | SI   | Expert rubric 复述 | 是否整合图内、图外信息形成诊断逻辑      |
+| Communication Quality    | CQ   | 固定格式要求           | 是否让复杂研究判断清晰、可复核        |
+| Instruction Following    | IF   | 机械覆盖每个词          | 是否完整回应用户真正的问题          |
+| References & Citation    | RC   | 只引用图信息           | 检查回答中的关键事实、数值、机制判断和外部知识是否有清楚来源；外部事实是否由可靠、可验证、必要时最新的引用支持；注意区分模型推理和假设是否与引用事实区分开。 |
+
+---
+
+## 3. Core Principle
 
 不要“围着专家点转”，要“围着研究任务的完整评分空间展开”。
 
@@ -48,7 +64,7 @@ Rubrics 不用于评价模型是否机械复述图节点或专家原始 rubrics�
 
 ---
 
-## 3. Input Priority
+## 4. Input Priority
 
 | 输入类型                           | 作用                   | 约束强度  |
 | ------------------------------ | -------------------- | ----- |
@@ -67,7 +83,7 @@ Rubrics 不用于评价模型是否机械复述图节点或专家原始 rubrics�
 
 ---
 
-## 4. How to Use Expert Rubrics
+## 5. How to Use Expert Rubrics
 
 Expert rubrics 是领域专家标注的“必须不能漏掉的评估点”。它们用于定位评分空间中的关键区域，但不定义评分空间的全部边界。
 
@@ -89,7 +105,7 @@ Expert rubrics 是领域专家标注的“必须不能漏掉的评估点”。�
 
 ---
 
-## 5. How to Use Graph and References
+## 6. How to Use Graph and References
 
 Graph 和 references 的作用是帮助生成更稳健、更可追溯的 rubrics，而不是限制答案只能来自图。
 
@@ -106,7 +122,7 @@ Graph 和 references 的作用是帮助生成更稳健、更可追溯的 rubrics
 
 ---
 
-## 6. Salience vs. Node Supply
+## 7. Salience vs. Node Supply
 
 **Salience（重要性）** 和 **node supply（节点供给）** 是两个独立变量，不得混淆。
 

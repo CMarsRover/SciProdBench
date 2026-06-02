@@ -56,6 +56,7 @@ def _build_default_registry() -> QCHookRegistry:
     from ..evaluators.numeric_provenance_validator import validate_numeric_provenance
     from ..evaluators.redundancy_checker import check_redundancy
     from ..evaluators.schema_validator import validate_schema
+    from ..evaluators.rc_rubric_validator import validate_rc_rubric
 
     reg = QCHookRegistry()
 
@@ -63,8 +64,9 @@ def _build_default_registry() -> QCHookRegistry:
     reg.register("EC", validate_scientific_directionality)
     reg.register("SI", validate_scientific_directionality)
 
-    # RC dimension worker: check numeric threshold provenance
+    # RC dimension worker: numeric provenance + citation/boundary/node-ID checks
     reg.register("RC", validate_numeric_provenance)
+    reg.register("RC", validate_rc_rubric)
 
     # After all dimension candidates collected: orthogonality / redundancy
     reg.register("post_gen", check_redundancy)
