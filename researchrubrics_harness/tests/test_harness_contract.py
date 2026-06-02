@@ -172,6 +172,74 @@ class HarnessContractTest(unittest.TestCase):
         self.assertFalse(parsed["tool_needed"])
         self.assertIn("inserted_missing_commas_between_json_members", repairs)
 
+    def test_json_repair_escapes_unescaped_inner_string_quotes(self):
+        # Models emit ASCII quotes for emphasis inside Chinese text without escaping
+        # them, e.g. 对"食用微生物组"设想 — json.loads aborts with "Expecting ','".
+        raw = (
+            '{"criterion": "能够评估对"食用微生物组"设想的支持力度",'
+            ' "id": "SI-1", "refs": ["R1", "R2"]}'
+        )
+
+        parsed, repairs = parse_json_object_with_format_repair(raw)
+
+        self.assertEqual(parsed["criterion"], '能够评估对"食用微生物组"设想的支持力度')
+        self.assertEqual(parsed["refs"], ["R1", "R2"])
+        self.assertIn("escaped_inner_string_quotes", repairs)
+
+    def test_json_repair_escapes_inner_quotes_flanked_by_cjk_punctuation(self):
+        # Emphasis quote followed by a CJK period/comma rather than an ideograph,
+        # e.g. …断言"支持"或"不支持"。每类… — the closing 不支持" touches 。(U+3002),
+        # which must also count as a word boundary or the quote stays unescaped.
+        raw = (
+            '{"scoring_note": "而非笼统断言"支持"或"不支持"。每类须区分",'
+            ' "id": "RC-1"}'
+        )
+
+        parsed, repairs = parse_json_object_with_format_repair(raw)
+
+        self.assertEqual(parsed["scoring_note"], '而非笼统断言"支持"或"不支持"。每类须区分')
+        self.assertIn("escaped_inner_string_quotes", repairs)
+
+    def test_json_repair_leaves_structural_quotes_untouched(self):
+        raw = '{"id":"SI-1","refs":["R1","R2"],"n":5,"zh":"纯中文值无内嵌"}'
+
+        parsed, repairs = parse_json_object_with_format_repair(raw)
+
+        self.assertEqual(
+            parsed,
+            {"id": "SI-1", "refs": ["R1", "R2"], "n": 5, "zh": "纯中文值无内嵌"},
+        )
+        self.assertNotIn("escaped_inner_string_quotes", repairs)
+
+    def test_json_repair_allows_raw_control_chars_in_strings(self):
+        # Multi-line criterion: model emits a literal newline / tab inside a string
+        # value (json.loads default rejects with "Invalid control character").
+        raw = '{"criterion": "第一行' + chr(10) + "第二行" + chr(9) + '缩进", "id": "X"}'
+
+        parsed, _ = parse_json_object_with_format_repair(raw)
+
+        self.assertEqual(parsed["criterion"], "第一行\n第二行\t缩进")
+
+    def test_json_repair_escapes_invalid_backslash_escapes(self):
+        # Scientific/LaTeX content: raw \mu \Delta are illegal JSON escapes.
+        raw = '{"criterion": "阈值 ' + chr(92) + "mu g/mL 与 " + chr(92) + 'Delta G", "id": "X"}'
+
+        parsed, repairs = parse_json_object_with_format_repair(raw)
+
+        self.assertEqual(parsed["criterion"], "阈值 \\mu g/mL 与 \\Delta G")
+        self.assertIn("escaped_invalid_backslash_escapes", repairs)
+
+    def test_json_repair_preserves_valid_backslash_escapes(self):
+        # Already-correct \n / \\ / \uXXXX must survive the invalid-escape repair.
+        raw = (
+            '{"nl": "a' + chr(92) + 'nb", "bs": "p' + chr(92) + chr(92) + "q\","
+            ' "uni": "' + chr(92) + 'u03b1"}'
+        )
+
+        parsed, _ = parse_json_object_with_format_repair(raw)
+
+        self.assertEqual(parsed, {"nl": "a\nb", "bs": "p\\q", "uni": "α"})
+
     def test_task_analysis_parse_fallback_is_bundle_first_no_tool(self):
         decision = fallback_tool_decision_from_context(
             {
