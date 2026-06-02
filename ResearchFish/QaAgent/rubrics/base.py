@@ -38,20 +38,52 @@ Return strict JSON only."""
 
 
 ANTI_RETRIEVAL_PROMPT = """\
-给定以下问题，判断：
-一个只执行文献检索、不做任何推断的 agent，
-能否通过堆砌检索结果获得高分？
+你是一名极度挑剔的科学问题质量审查员，专门识别「伪深度」问题——表面上看似要求推理，
+但本质上一个不会推理、只会检索文献并堆砌引文的 agent 也能拿到 ≥60% 的高分回答。
 
-如果能 → retrieval_exploitable = true  （质量低）
-如果不能 → retrieval_exploitable = false （质量高）
+# 任务
+判断给定问题是否 retrieval_exploitable（可被纯检索堆料获得高分）。
 
-判断时不要奖励术语密度、长因果链或看起来专业的表述；重点看问题是否迫使回答者
-进行因果识别、对照设计、反事实比较、证据充分性判断或替代解释排除。
+# 操作化判据（按顺序执行，任一命中即判 true）
 
+## 步骤 1：构造「纯检索回答骨架」
+假设你只会：(a) 用问题里的关键词去搜文献；(b) 抄相关 paper 的 abstract / intro /
+results / conclusion / figure caption / table 的句子；(c) 不做任何因果推断、
+对照设计、反事实推演、替代解释排除。
+
+请在脑内构造一个 5–8 句的回答骨架，每句标注其来源类型（abstract 抄句 /
+results 抄句 / 综述综合 / 直接报告数值 等）。
+
+## 步骤 2：判定红线（命中任一 → true）
+- R1. 骨架已经覆盖问题的核心断言 ≥ 60%
+- R2. 问题答案的主要锚点（数值/术语/机制名/方法名）可在一篇 paper 内直接 grep 到
+- R3. 问题等价于「请综述/介绍/讨论 X 的研究进展」（即便措辞含因果词）
+- R4. 问题询问「是否 / 为什么 / 如何」但所要的「证据」已是文献的一手结论
+- R5. 问题包含「试讨论 / 评估 / 分析其局限 / 解释机制」这类元描述但
+       没有指定具体对照、反事实条件或竞争假设
+
+## 步骤 3：豁免条件（**全部满足**才判 false）
+- E1. 问题强制要求在 ≥2 个具体竞争解释/假设/机制 间做权衡，并指明决断准则
+- E2. 问题指定一个具体的反事实/对照/边界条件，要求评估在此条件下结论是否仍成立
+- E3. 仅靠从一两篇文献复制段落无法拼出完整答案，需要重新整合或推断新关系
+- E4. 即使知道作者结论，回答者仍需独立设计判别实验或论证步骤
+
+# 红线反模式（**不算反检索**）
+以下表面"深度"模式实际上仍然 retrieval_exploitable：
+- "请基于 X 论文，讨论 Y 机制" → R3
+- "为何 A 优于 B？请结合证据分析" → R1（直接抄结论 + 抄证据段）
+- "评估这条因果链的严密性" → R5（元描述，无具体对照点）
+- "试讨论假设 A 与机制 B 的关系，并分析其外推性" → R3+R5
+- "如何在 X 任务上达到 Y 性能？" → R2（直接抄 Methods 段）
+
+# 默认偏向
+有疑问时默认判 **true**（即偏严）。仅当 E1–E4 **同时满足且证据充分**才判 false。
+
+# 输出
 问题：{query}
 
-只输出JSON：
-{{"retrieval_exploitable": bool, "reason": "一句话理由"}}
+只输出 JSON：
+{{"retrieval_exploitable": bool, "reason": "<25 字以内，引用具体红线编号(R1-R5)或豁免编号(E1-E4)>"}}
 """
 
 
@@ -197,9 +229,23 @@ class LLMJudgeMixin:
         except Exception as e:
             return {k: {"passed": False, "reason": f"LLM调用失败: {e}"} for k in keys}
 
-    def _judge_retrieval_exploitability(self, query: str) -> dict[str, Any]:
-        """判断问题是否可被纯检索堆料拿高分，作为复杂度偏差的对抗信号。"""
-        if not self.use_llm:
+    def _judge_retrieval_exploitability(
+        self,
+        query: str,
+        *,
+        client: Any = None,
+        llm_config: Any = None,
+    ) -> dict[str, Any]:
+        """判断问题是否可被纯检索堆料拿高分，作为复杂度偏差的对抗信号。
+
+        若调用方传入 client/llm_config 则使用之，否则回落到 mixin 默认值。
+        """
+        active_client = client if client is not None else self.client
+        active_cfg = llm_config if llm_config is not None else self._llm_config
+
+        if active_client is None or active_cfg is None or not getattr(
+            active_cfg, "api_key", None
+        ):
             return {
                 "retrieval_exploitable": False,
                 "reason": "anti-retrieval judge unavailable",
@@ -208,8 +254,8 @@ class LLMJudgeMixin:
             }
         try:
             resp = _call_with_retries(
-                lambda: self.client.chat.completions.create(
-                    model=self._llm_config.model_name,
+                lambda: active_client.chat.completions.create(
+                    model=active_cfg.model_name,
                     temperature=0.0,
                     max_tokens=256,
                     messages=[
@@ -309,14 +355,77 @@ class LLMJudgeMixin:
 
 
 class AntiRetrievalJudge(LLMJudgeMixin):
-    """对抗纯检索堆料的轻量 judge，用于控制 rewrite gate。"""
+    """对抗纯检索堆料的轻量 judge，用于控制 rewrite gate。
 
-    def __init__(self, llm_config: Any = None):
+    支持双层 judge：primary 失败（如 502 / 内容审查 / JSON 解析失败）时
+    退回 fallback judge 再判一次；两者都失败才默认放行。
+    """
+
+    def __init__(
+        self,
+        llm_config: Any = None,
+        fallback_llm_config: Any = None,
+    ):
         self._init_llm(llm_config)
+        self._fallback_llm_config = fallback_llm_config
+        self._fallback_client: Any = None
+
+    @property
+    def fallback_client(self) -> Any:
+        if (
+            self._fallback_client is None
+            and self._fallback_llm_config is not None
+            and getattr(self._fallback_llm_config, "api_key", None)
+        ):
+            from openai import OpenAI
+            kwargs: dict[str, Any] = {"api_key": self._fallback_llm_config.api_key}
+            if getattr(self._fallback_llm_config, "api_base_url", None):
+                kwargs["base_url"] = self._fallback_llm_config.api_base_url
+            self._fallback_client = OpenAI(**kwargs)
+        return self._fallback_client
 
     def evaluate(self, question: GeneratedQuestion | str) -> dict[str, Any]:
         query = question.text if isinstance(question, GeneratedQuestion) else str(question)
-        return self._judge_retrieval_exploitability(query)
+        primary_model = getattr(self._llm_config, "model_name", "primary")
+
+        primary = self._judge_retrieval_exploitability(query)
+        if primary.get("applicable", False):
+            primary["judged_by"] = f"primary:{primary_model}"
+            return primary
+
+        primary_reason = primary.get("reason", "")
+
+        if self.fallback_client is None:
+            primary["judged_by"] = "primary_failed_no_fallback"
+            return primary
+
+        fallback_model = getattr(self._fallback_llm_config, "model_name", "fallback")
+        fallback = self._judge_retrieval_exploitability(
+            query,
+            client=self.fallback_client,
+            llm_config=self._fallback_llm_config,
+        )
+
+        if fallback.get("applicable", False):
+            fallback["judged_by"] = f"fallback:{fallback_model}"
+            fallback["primary_failure_reason"] = primary_reason
+            fallback["reason"] = (
+                f"[fallback:{fallback_model}] {fallback.get('reason', '')} "
+                f"(primary {primary_model} failed: {primary_reason[:80]})"
+            )
+            return fallback
+
+        return {
+            "retrieval_exploitable": False,
+            "reason": (
+                f"both judges failed — "
+                f"primary({primary_model}): {primary_reason[:80]} | "
+                f"fallback({fallback_model}): {fallback.get('reason', '')[:80]}"
+            ),
+            "score_multiplier": 1.0,
+            "applicable": False,
+            "judged_by": "both_failed",
+        }
 
 
 # ── 评估项 ────────────────────────────────────────────────────
