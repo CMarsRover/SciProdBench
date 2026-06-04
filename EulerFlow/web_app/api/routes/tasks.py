@@ -4,17 +4,19 @@
 
 """Task management endpoints."""
 
+import asyncio
 import json
 import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import StreamingResponse
 
 from ...core.session_manager import SessionManager
 from ...core.task_executor import TaskExecutor
+from ...core.trajectory import build_trajectory, synthesize_events_from_legacy
 from ...models.task import (
     FileInfo,
-    Message,
     PlanItem,
     PlanResponse,
     TaskCreate,
@@ -22,7 +24,11 @@ from ...models.task import (
     TaskResponse,
     TaskStatusUpdate,
 )
+from ...models.trajectory import Trajectory
 from ..dependencies import get_session_manager, get_task_executor
+
+# Terminal statuses — no more events will be produced once a task reaches one.
+_TERMINAL = ("completed", "failed", "cancelled", "paused")
 
 router = APIRouter(prefix="/api/tasks", tags=["tasks"])
 
@@ -124,37 +130,27 @@ async def get_task_status(
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
 
+    # Slim status: counters + result only. Trajectory content now flows through
+    # GET /trajectory and the /events SSE (single source of truth) — we no
+    # longer flatten messages here or persist them onto the session.
     progress: dict = {}
-    stored_messages: list = []
-
     if task.status == "running":
         progress = task_executor.get_task_progress(task_id)
-        # Update session with progress including messages for history persistence
         session_manager.update_task(
             task_id,
             {
                 "current_turn": progress.get("current_turn", 0),
                 "step_count": progress.get("step_count", 0),
-                "messages": progress.get("messages", []),
             },
         )
-    else:
-        # For completed/failed/cancelled tasks, get stored messages from session
-        session_data = session_manager._read_session(task_id)
-        if session_data:
-            stored_messages = session_data.get("messages", [])
-
-    # Convert messages to Message objects - use progress messages for running, stored for completed
-    raw_messages = progress.get("messages", []) if progress else stored_messages
-    messages = [Message(**m) for m in raw_messages]
 
     return TaskStatusUpdate(
         id=task.id,
         status=task.status,
         current_turn=progress.get("current_turn", task.current_turn),
         step_count=progress.get("step_count", task.step_count),
-        recent_logs=progress.get("recent_logs", []),
-        messages=messages,
+        recent_logs=[],
+        messages=[],
         final_answer=task.final_answer,
         summary=task.summary,
         error_message=task.error_message,
@@ -269,6 +265,30 @@ async def get_task_plan(
         return PlanResponse(items=[])
 
 
+@router.get("/{task_id}/billing")
+async def get_task_billing(
+    task_id: str,
+    session_manager: SessionManager = Depends(get_session_manager),
+) -> dict:
+    """Return the saved billing summary text for a task (MetricsPanel).
+
+    Reads ``billing_{task_id}.txt`` from the task's log dir (written on
+    completion when billing is enabled). ``{"available": false}`` when absent.
+    """
+    task = session_manager.get_task(task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    if not task.log_path:
+        return {"available": False, "summary": ""}
+    billing_file = Path(task.log_path) / f"billing_{task_id}.txt"
+    if not billing_file.exists():
+        return {"available": False, "summary": ""}
+    try:
+        return {"available": True, "summary": billing_file.read_text(encoding="utf-8")}
+    except Exception:
+        return {"available": False, "summary": ""}
+
+
 @router.get("/{task_id}/logs")
 async def get_task_logs(
     task_id: str,
@@ -328,3 +348,162 @@ async def get_task_logs(
         return load_task_log(chosen)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Failed to read log: {exc}") from exc
+
+
+# --------------------------------------------------------------------------
+# Trajectory — the single authoritative render model (live + persisted)
+# --------------------------------------------------------------------------
+
+
+def _read_plan_items(task) -> list[dict]:
+    """Read plan.json items for a task (empty list when absent)."""
+    if not task.log_path:
+        return []
+    plan_file = Path(task.log_path) / "plan.json"
+    if not plan_file.exists():
+        return []
+    try:
+        with open(plan_file, encoding="utf-8") as f:
+            return json.load(f).get("items", []) or []
+    except Exception:
+        return []
+
+
+def _load_disk_events(task) -> list[dict]:
+    """Load the canonical event stream for a finished task from disk.
+
+    Selects the log file that actually has content and, for legacy logs (no
+    ``events``), synthesizes a stream from ``agent_states`` so old tasks still
+    render through the same builder."""
+    if not task.log_path:
+        return []
+    log_dir = Path(task.log_path)
+    log_files = sorted(
+        [f for f in log_dir.glob("task_*.json") if not f.name.endswith(".tmp")],
+        key=lambda f: f.stat().st_mtime,
+        reverse=True,
+    )
+    if not log_files:
+        return []
+
+    from miroflow.logging.task_tracer import load_task_log
+
+    chosen = log_files[0]
+    for lf in log_files:
+        try:
+            with open(lf, encoding="utf-8") as f:
+                data = json.load(f)
+            if data.get("events") or data.get("agent_states"):
+                chosen = lf
+                break
+        except Exception:
+            continue
+
+    try:
+        data = load_task_log(chosen)
+    except Exception:
+        return []
+    events = data.get("events") or []
+    if events:
+        return events
+    # Legacy fallback: no events on disk → synthesize from agent_states.
+    return synthesize_events_from_legacy(data.get("agent_states") or {})
+
+
+def _build_task_trajectory(task, events: list[dict]) -> Trajectory:
+    return build_trajectory(
+        events,
+        _read_plan_items(task),
+        task_id=task.id,
+        status=task.status,
+        final_answer=task.final_answer,
+        summary=task.summary,
+        error=task.error_message,
+        step_count=task.step_count,
+    )
+
+
+@router.get("/{task_id}/trajectory", response_model=Trajectory)
+async def get_task_trajectory(
+    task_id: str,
+    session_manager: SessionManager = Depends(get_session_manager),
+    task_executor: TaskExecutor = Depends(get_task_executor),
+) -> Trajectory:
+    """The authoritative trajectory tree for a task.
+
+    Running tasks read in-memory events; finished tasks read disk events. Both
+    go through the same ``build_trajectory`` so live, refresh and export are
+    identical.
+    """
+    task = session_manager.get_task(task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    events: list[dict] | None = None
+    if task.status in ("running", "pending"):
+        events = task_executor.get_task_events(task_id)
+    if events is None:
+        events = _load_disk_events(task)
+    return _build_task_trajectory(task, events)
+
+
+@router.get("/{task_id}/events")
+async def stream_task_events(
+    task_id: str,
+    since: int = Query(default=0, ge=0),
+    session_manager: SessionManager = Depends(get_session_manager),
+    task_executor: TaskExecutor = Depends(get_task_executor),
+) -> StreamingResponse:
+    """Server-Sent Events: push canonical events with ``seq > since`` as they
+    are appended (true incremental, thanks to the append-only stream), plus a
+    ``status`` line and a terminal ``done``.
+
+    A finished task replays its remaining disk events once then closes (so a
+    reconnect with ``since`` catches up). Event types: ``event``/``status``/
+    ``done``.
+    """
+    task = session_manager.get_task(task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    def _sse(event: str, data: dict) -> str:
+        return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False, default=str)}\n\n"
+
+    async def _gen():
+        cursor = since
+        # Finished task: replay remaining disk events once, then done.
+        current = session_manager.get_task(task_id)
+        if not current or current.status in _TERMINAL:
+            for ev in _load_disk_events(current) if current else []:
+                if (ev.get("seq") or 0) > cursor:
+                    yield _sse("event", ev)
+                    cursor = max(cursor, ev.get("seq") or 0)
+            yield _sse("status", {"status": current.status if current else "failed"})
+            yield _sse("done", {"last_seq": cursor})
+            return
+
+        last_status = None
+        while True:
+            current = session_manager.get_task(task_id)
+            status = current.status if current else "failed"
+            new_events = task_executor.get_task_events(task_id, since=cursor)
+            for ev in new_events or []:
+                yield _sse("event", ev)
+                cursor = max(cursor, ev.get("seq") or 0)
+            if status != last_status:
+                yield _sse("status", {"status": status})
+                last_status = status
+            if status in _TERMINAL or current is None:
+                yield _sse("done", {"last_seq": cursor})
+                return
+            await asyncio.sleep(0.5)
+
+    return StreamingResponse(
+        _gen(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )

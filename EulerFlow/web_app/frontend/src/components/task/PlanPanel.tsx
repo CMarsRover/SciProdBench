@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, Circle, Loader2, MinusCircle, ChevronDown, ChevronUp, ClipboardList } from 'lucide-react';
+import { CheckCircle2, Circle, Loader2, MinusCircle, ChevronDown, ChevronUp } from 'lucide-react';
 import type { PlanItem } from '../../types/task';
 
 interface PlanPanelProps {
@@ -22,12 +22,6 @@ export default function PlanPanel({ items }: PlanPanelProps) {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Sidebar header */}
-      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-[#ded4c6] bg-[#fbf7ef]/95 px-4 py-3">
-        <ClipboardList className="h-4 w-4 flex-shrink-0 text-[var(--euler-sage)]" />
-        <span className="text-sm font-semibold text-[var(--euler-graphite)]">研究计划</span>
-      </div>
-
       {/* Progress counters — only when there are items */}
       {items.length > 0 && (
         <div className="flex items-center gap-1.5 border-b border-[#eee3d5] px-4 py-2">

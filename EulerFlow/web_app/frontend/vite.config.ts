@@ -8,9 +8,16 @@ export default defineConfig({
     proxy: {
       '/api': {
         target: 'http://localhost:8000',
-
-        
         changeOrigin: true,
+        // SSE (/api/tasks/{id}/events) must stream unbuffered.
+        configure: (proxy) => {
+          proxy.on('proxyRes', (proxyRes) => {
+            if (String(proxyRes.headers['content-type']).includes('text/event-stream')) {
+              proxyRes.headers['cache-control'] = 'no-cache';
+              delete proxyRes.headers['content-length'];
+            }
+          });
+        },
       },
     },
   },

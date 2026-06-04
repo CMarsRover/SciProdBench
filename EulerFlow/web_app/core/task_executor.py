@@ -163,7 +163,6 @@ class TaskExecutor:
             # Guard: don't overwrite cancelled/paused status set from outside
             current = self.session_manager.get_task(task_id)
             if current and current.status not in ("cancelled", "paused"):
-                final_messages = self._get_all_messages_from_tracer(tracer)
                 model_response = (
                     task_result.model_response
                     if isinstance(task_result.model_response, dict)
@@ -208,7 +207,6 @@ class TaskExecutor:
                         "status": "completed",
                         "final_answer": full_answer,
                         "summary": summary_text,
-                        "messages": final_messages,
                     },
                 )
 
@@ -278,21 +276,6 @@ class TaskExecutor:
             ev = [e.model_dump() if hasattr(e, "model_dump") else e for e in events]
             derived = project_events(ev, None)
             return [(name, entry["state"]) for name, entry in derived["agent_states"].items()]
-        return []
-
-    def _get_all_messages_from_tracer(self, tracer: Any) -> list[dict]:
-        """Extract all messages from tracer for persistence."""
-        try:
-            with tracer._data_lock:
-                for key, log_file in tracer._active_tasks.items():
-                    agent_state_pairs = self._iter_agent_states(log_file)
-                    if not agent_state_pairs:
-                        continue
-                    for agent_name, state_data in agent_state_pairs:
-                        message_history = state_data.get("message_history", [])
-                        return self._format_messages(message_history)
-        except Exception:
-            logger.debug("Failed to retrieve task messages", exc_info=True)
         return []
 
     def get_task_progress(self, task_id: str) -> dict[str, Any]:
@@ -445,6 +428,40 @@ class TaskExecutor:
             return output[:1000] + "... (truncated)"
         return output
 
+    def get_task_events(self, task_id: str, since: int = 0) -> list[dict] | None:
+        """Return canonical events (seq > ``since``) from the in-memory tracer.
+
+        Picks the active-task entry that actually has content (the real task
+        entry, not the empty root-context one), mirroring ``get_task_logs_data``.
+        Returns ``None`` when the tracer is not in memory (caller falls back to
+        disk). Used by ``GET /trajectory`` (since=0) and the ``/events`` SSE.
+        """
+        tracer = self._task_tracers.get(task_id)
+        if tracer is None:
+            return None
+        try:
+            with tracer._data_lock:
+                chosen = None
+                fallback = None
+                for log_file in tracer._active_tasks.values():
+                    if log_file.events or log_file.agent_states:
+                        chosen = log_file
+                        break
+                    if log_file.step_logs and fallback is None:
+                        fallback = log_file
+                target = chosen or fallback
+                if target is None:
+                    return []
+                out: list[dict] = []
+                for e in target.events:
+                    ev = e.model_dump() if hasattr(e, "model_dump") else dict(e)
+                    if (ev.get("seq") or 0) > since:
+                        out.append(ev)
+                return out
+        except Exception:
+            logger.debug("Failed to get in-memory events for task %s", task_id, exc_info=True)
+        return None
+
     def get_task_logs_data(self, task_id: str) -> dict | None:
         """Return live tracer data from memory for the debug view.
 
@@ -498,13 +515,13 @@ class TaskExecutor:
         if task_id not in self._task_loops:
             return False
 
-        # Save current progress before cancelling
+        # Save current progress before cancelling (counters only; trajectory
+        # content is derived from the on-disk event stream, not the session).
         progress = self.get_task_progress(task_id)
         self.session_manager.update_task(
             task_id,
             {
                 "status": "paused",
-                "messages": progress.get("messages", []),
                 "current_turn": progress.get("current_turn", 0),
                 "step_count": progress.get("step_count", 0),
             },
