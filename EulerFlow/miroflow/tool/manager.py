@@ -271,7 +271,9 @@ class ToolManager:
                     read, write, sampling_callback=None
                 ) as session:
                     await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
-                    return await session.list_tools()
+                    return await asyncio.wait_for(
+                        session.list_tools(), timeout=INIT_TIMEOUT_S
+                    )
         elif isinstance(server_params, str) and server_params.startswith(
             ("http://", "https://")
         ):
@@ -280,7 +282,9 @@ class ToolManager:
                     read, write, sampling_callback=None
                 ) as session:
                     await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
-                    return await session.list_tools()
+                    return await asyncio.wait_for(
+                        session.list_tools(), timeout=INIT_TIMEOUT_S
+                    )
         raise TypeError(
             f"Unknown server params type for {server_name}: {type(server_params)}"
         )

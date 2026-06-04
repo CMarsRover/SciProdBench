@@ -11,8 +11,23 @@ from mcp import (
     stdio_client,
 )  # (already imported in config.py)
 import urllib.parse
-from markitdown import MarkItDown
 import io
+
+_markitdown_cls = None
+
+
+def _get_markitdown():
+    """Lazy import markitdown (pulls in magika, which may fetch models over HTTP on import).
+
+    Module-level import blocks MCP server startup when HTTP_PROXY points at a stuck
+    local proxy (e.g. 127.0.0.1:7890). Only call when HTML→Markdown conversion runs.
+    """
+    global _markitdown_cls
+    if _markitdown_cls is None:
+        from markitdown import MarkItDown
+
+        _markitdown_cls = MarkItDown
+    return _markitdown_cls
 
 
 def request_to_json(content: str) -> dict:
@@ -198,7 +213,7 @@ def scrape_request(url: str) -> tuple[str, str]:
 
         try:
             stream = io.BytesIO(response.content)
-            md = MarkItDown()
+            md = _get_markitdown()()
             content = md.convert_stream(stream).text_content
             return content, None
         except Exception:

@@ -9,6 +9,7 @@ LLM client base class module
 import asyncio
 import dataclasses
 import json
+import os
 import re
 from abc import ABC, abstractmethod
 from typing import (
@@ -31,6 +32,14 @@ class ContextLimitError(Exception):
     """Context limit exceeded - non-retriable."""
 
     pass
+
+
+def _as_bool(value: Any, default: bool) -> bool:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return value
+    return str(value).strip().lower() not in {"0", "false", "no", "off"}
 
 
 @dataclasses.dataclass
@@ -61,6 +70,14 @@ class LLMClientBase(ABC):
         self.max_tokens: int = self.cfg.max_tokens
         self.max_context_length: int = self.cfg.max_context_length
         self.async_client: bool = self.cfg.async_client
+        request_timeout = self.cfg.get("request_timeout", None)
+        if request_timeout is None:
+            request_timeout = os.environ.get("LLM_REQUEST_TIMEOUT", "300")
+        self.request_timeout: float = float(request_timeout)
+        trust_env = self.cfg.get("trust_env", None)
+        if trust_env is None:
+            trust_env = os.environ.get("LLM_TRUST_ENV", "true")
+        self.trust_env: bool = _as_bool(trust_env, True)
 
         # Token usage tracking for proactive context limit management
         self.last_call_tokens: dict = {}

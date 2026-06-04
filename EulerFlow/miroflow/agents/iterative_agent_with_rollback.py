@@ -11,7 +11,9 @@ the configurable middleware chain rather than being hardcoded in this loop.
 
 from __future__ import annotations
 
+import asyncio
 import json
+import os
 from typing import Callable, Awaitable
 
 from omegaconf import DictConfig, OmegaConf
@@ -135,17 +137,44 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
             # ── before_llm_call middleware chain ──────────────────────────────
             effective_system_prompt = system_prompt
             for mw in self.middleware:
+                if self.verbose:
+                    print(
+                        f"[Turn {turn_count}] before_llm_call: "
+                        f"{mw.__class__.__name__}"
+                    )
                 effective_system_prompt = await mw.before_llm_call(
                     effective_system_prompt, message_history, middleware_session
                 )
 
             # ── LLM call ──────────────────────────────────────────────────────
             try:
-                llm_output = await self.llm_client.create_message(
+                timeout_s = float(
+                    os.environ.get(
+                        "LLM_CALL_TIMEOUT",
+                        self.cfg.get("llm_call_timeout", "0"),
+                    )
+                )
+                if self.verbose:
+                    print(
+                        f"[Turn {turn_count}] Calling LLM: "
+                        f"{self.llm_client.model_name} "
+                        f"(request_timeout={self.llm_client.request_timeout:g}s, "
+                        f"total_timeout={timeout_s:g}s)"
+                    )
+                tracer.log(
+                    f"Turn {turn_count}: calling LLM "
+                    f"{self.llm_client.__class__.__name__}({self.llm_client.model_name})"
+                )
+                tracer.flush()
+                llm_coro = self.llm_client.create_message(
                     system_prompt=effective_system_prompt,
                     message_history=message_history,
                     tool_definitions=self.tool_definitions,
                 )
+                if timeout_s > 0:
+                    llm_output = await asyncio.wait_for(llm_coro, timeout=timeout_s)
+                else:
+                    llm_output = await llm_coro
             except ContextLimitError:
                 tracer.log(
                     f"ContextLimitError caught at turn {turn_count}, "
@@ -153,6 +182,14 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                 )
                 reached_limit = True
                 break
+            except asyncio.TimeoutError:
+                tracer.log(
+                    f"LLM call timed out at turn {turn_count}",
+                    level="ERROR",
+                    data={"timeout_s": timeout_s},
+                )
+                tracer.flush()
+                raise
 
             if self.verbose:
                 usage = getattr(llm_output, "usage", None)

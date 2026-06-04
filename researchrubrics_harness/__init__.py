@@ -1,1 +1,0 @@
-"""Research rubrics harness package."""
