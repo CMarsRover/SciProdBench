@@ -149,13 +149,18 @@ def run_eval_tasks(
     max_concurrent: int,
     console_dir: Path,
     plans_dir: Path,
+    reports_dir: Path,
+    model_name: str,
 ) -> List[TaskResult]:
     """Run tasks concurrently with ProcessPoolExecutor, no judge.
 
     Each worker's stdout/stderr is captured into ``console_dir/{task_id}.log``
     to keep the parent terminal readable when running many tasks in parallel.
     Each worker's plan file is written to ``plans_dir/{task_id}.json``.
+    Each task's report is written to ``reports_dir/{task_id}_report.md`` the
+    moment that task completes (streaming), not after the whole batch finishes.
     """
+    reports_dir.mkdir(parents=True, exist_ok=True)
     console_dir.mkdir(parents=True, exist_ok=True)
     plans_dir.mkdir(parents=True, exist_ok=True)
     cfg_dict = OmegaConf.to_container(cfg, resolve=True)
@@ -198,6 +203,12 @@ def run_eval_tasks(
                 r.status = STATUS_FAILED
                 r.error_message = str(e)
                 results_dict[task_id] = r
+            # Stream report to disk the instant this task finishes, so partial
+            # results are inspectable mid-batch instead of only at the end.
+            try:
+                write_individual_report(results_dict[task_id], reports_dir, model_name)
+            except Exception as e:
+                print(f"  [WARN] failed to write report for {task_id}: {e}")
     except KeyboardInterrupt:
         executor.shutdown(wait=False, cancel_futures=True)
         raise
@@ -391,11 +402,14 @@ def main() -> int:
         print(f"  plans      : {plans_dir}")
 
         start = time.time()
-        results = run_eval_tasks(cfg, tasks, args.max_concurrent, console_dir, plans_dir)
+        results = run_eval_tasks(
+            cfg, tasks, args.max_concurrent,
+            console_dir, plans_dir, reports_dir, model_name,
+        )
         elapsed = time.time() - start
 
-        for result in results:
-            write_individual_report(result, reports_dir, model_name)
+        # Reports are already written incrementally inside run_eval_tasks as each
+        # task completes; no batch write loop needed here.
 
         summary_path = write_summary(
             results=results,

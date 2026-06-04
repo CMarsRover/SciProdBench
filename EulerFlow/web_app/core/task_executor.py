@@ -256,20 +256,39 @@ class TaskExecutor:
             if task_id in self._task_tracers:
                 del self._task_tracers[task_id]
 
+    @staticmethod
+    def _iter_agent_states(log_file: Any) -> list[tuple[str, dict]]:
+        """Return [(agent_name, state_dict)] for a log file.
+
+        Uses the in-memory ``agent_states`` when present (P0/P1 dual-write —
+        zero overhead). Under event-sourced mode (P2) where ``agent_states`` is
+        no longer materialised, derives it from the event stream so the live
+        web view keeps working unchanged.
+        """
+        agent_states = getattr(log_file, "agent_states", None)
+        if agent_states:
+            out = []
+            for name, entry in agent_states.items():
+                state = entry.state if hasattr(entry, "state") else entry.get("state", {})
+                out.append((name, state))
+            return out
+        events = getattr(log_file, "events", None)
+        if events:
+            from miroflow.logging.task_tracer import project_events
+            ev = [e.model_dump() if hasattr(e, "model_dump") else e for e in events]
+            derived = project_events(ev, None)
+            return [(name, entry["state"]) for name, entry in derived["agent_states"].items()]
+        return []
+
     def _get_all_messages_from_tracer(self, tracer: Any) -> list[dict]:
         """Extract all messages from tracer for persistence."""
         try:
             with tracer._data_lock:
                 for key, log_file in tracer._active_tasks.items():
-                    agent_states = log_file.agent_states
-                    if not agent_states:
+                    agent_state_pairs = self._iter_agent_states(log_file)
+                    if not agent_state_pairs:
                         continue
-                    for agent_name, state in agent_states.items():
-                        state_data = (
-                            state.state
-                            if hasattr(state, "state")
-                            else state.get("state", {})
-                        )
+                    for agent_name, state_data in agent_state_pairs:
                         message_history = state_data.get("message_history", [])
                         return self._format_messages(message_history)
         except Exception:
@@ -290,21 +309,16 @@ class TaskExecutor:
         try:
             with tracer._data_lock:
                 for key, log_file in tracer._active_tasks.items():
-                    agent_states = log_file.agent_states
                     step_logs = log_file.step_logs
+                    agent_state_pairs = self._iter_agent_states(log_file)
 
                     # Skip root context entry which has step_logs but no agent_states
-                    if not agent_states:
+                    if not agent_state_pairs:
                         continue
 
                     current_turn = 0
                     messages = []
-                    for agent_name, state in agent_states.items():
-                        state_data = (
-                            state.state
-                            if hasattr(state, "state")
-                            else state.get("state", {})
-                        )
+                    for agent_name, state_data in agent_state_pairs:
                         message_history = state_data.get("message_history", [])
                         current_turn = max(
                             current_turn, (len(message_history) + 1) // 2
@@ -441,16 +455,19 @@ class TaskExecutor:
         if tracer is None:
             return None
         try:
+            from miroflow.logging.task_tracer import ensure_legacy_shape
+
             with tracer._data_lock:
-                # Prefer the entry that has agent_states (the real task entry).
+                # Prefer the entry that has content (the real task entry), whether
+                # stored as legacy agent_states or as the canonical event stream.
                 # Fall back to the first entry with any step_logs.
                 fallback: dict | None = None
                 for log_file in tracer._active_tasks.values():
-                    if log_file.agent_states:
-                        return log_file.model_dump()
+                    if log_file.agent_states or log_file.events:
+                        return ensure_legacy_shape(log_file.model_dump())
                     if log_file.step_logs and fallback is None:
                         fallback = log_file.model_dump()
-                return fallback
+                return ensure_legacy_shape(fallback) if fallback else None
         except Exception:
             logger.debug("Failed to get in-memory logs for task %s", task_id, exc_info=True)
         return None

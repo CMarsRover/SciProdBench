@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import threading
@@ -26,6 +27,19 @@ def utc_iso(ts: Optional[float] = None) -> str:
         ts = time.time()
     dt = datetime.fromtimestamp(ts, tz=timezone.utc)
     return dt.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def event_sourced_mode() -> bool:
+    """Whether the tracer stores ONLY the canonical event stream on disk (P2).
+
+    Default OFF: the legacy ``agent_states`` / ``worker_runs`` projections are
+    materialised alongside ``events`` (dual-write safety net). Toggle with the
+    ``TRACE_EVENT_SOURCED`` env var (``1``/``true``/``yes``/``on``). Read per
+    call so it can be flipped at runtime (e.g. in tests).
+    """
+    return os.getenv("TRACE_EVENT_SOURCED", "").strip().lower() in (
+        "1", "true", "yes", "on",
+    )
 
 
 def _ensure_jsonable(x: Any) -> Any:
@@ -121,11 +135,43 @@ class WorkerRunEntry(BaseModel):
     state: Dict[str, Any] = Field(default_factory=dict)
 
 
+class Event(BaseModel):
+    """A single entry in the canonical append-only event stream.
+
+    Structure is encoded by ``parent_span_id`` (call tree, incl. parallel
+    worker siblings), timeline by ``seq``, and all content by ``payload``.
+    ``agent_states`` / ``worker_runs`` are derived projections of these events
+    (see ``project_events``). Event kinds:
+
+    - ``agent_run`` (phase=start/end): one agent invocation boundary.
+      start payload ``{subtask}``; end payload ``{status, summary}``.
+    - ``message`` (phase=append/pop): one mutation of an agent run's
+      ``message_history``. append payload ``{role, content}``; pop payload ``{}``.
+      Tool I/O is carried natively: ``tool_use`` blocks live in the assistant
+      message, ``tool_result`` blocks in the following user message.
+    - ``plan``: a plan snapshot ``{items}``.
+    """
+
+    seq: int = 0
+    ts: str = Field(default_factory=utc_iso)
+    span_id: Optional[str] = None
+    parent_span_id: Optional[str] = None
+    agent: Optional[str] = None
+    run_index: Optional[int] = None
+    kind: str = "message"  # agent_run | message | plan
+    phase: Optional[str] = None  # start | end | append | pop
+    payload: Dict[str, Any] = Field(default_factory=dict)
+
+
 class TaskLogFile(BaseModel):
     """Represents the structure of the JSON log file."""
 
     task_meta: TaskMeta = Field(default_factory=TaskMeta)
     current_span: Optional[Span] = None
+    # Canonical append-only event stream (authoritative source of truth).
+    events: List[Event] = Field(default_factory=list)
+    # Legacy projections. Kept written during P0/P1 for backward compatibility;
+    # under event-sourced mode (P2) they are derived from ``events`` on read.
     agent_states: Dict[str, AgentStateEntry] = Field(default_factory=dict)
     worker_runs: Dict[str, List[WorkerRunEntry]] = Field(default_factory=dict)
     step_logs: list[Dict[str, Any]] = Field(default_factory=list)
@@ -148,8 +194,17 @@ class TaskTracer:
 
         self._active_tasks: Dict[str, TaskLogFile] = {}
 
-        # Sequence number tracking: Key -> int
+        # Sequence number tracking: Key -> int (shared by step_logs and events
+        # so the two interleave in a single global order).
         self._seq_map: Dict[str, int] = {}
+
+        # Event-sourcing bookkeeping (per context key):
+        #   _run_tracker[key][run_span_id] = {"run_index", "fps": [msg fingerprints]}
+        #   _run_counters[key][agent_name]  = next run_index for that agent
+        #   _span_parent[key][span_id]      = parent_span_id (for event tree edges)
+        self._run_tracker: Dict[str, Dict[str, Dict[str, Any]]] = {}
+        self._run_counters: Dict[str, Dict[str, int]] = {}
+        self._span_parent: Dict[str, Dict[str, Optional[str]]] = {}
 
         # Lock: protects concurrent modification of _active_tasks and _seq_map
         self._data_lock = threading.Lock()
@@ -267,6 +322,9 @@ class TaskTracer:
                 del self._active_tasks[key]
             if key in self._seq_map:
                 del self._seq_map[key]
+            self._run_tracker.pop(key, None)
+            self._run_counters.pop(key, None)
+            self._span_parent.pop(key, None)
 
     # ---------- Meta & State ----------
 
@@ -286,27 +344,157 @@ class TaskTracer:
         with self._data_lock:
             log_file = self._get_or_create_log(key)
 
-            # Archive completed worker runs (when state contains "summary")
-            if node_name != "main_agent" and "summary" in states and states["summary"]:
-                if node_name not in log_file.worker_runs:
-                    log_file.worker_runs[node_name] = []
-                run_index = len(log_file.worker_runs[node_name])
-                prev_entry = log_file.agent_states.get(node_name)
-                started_at = prev_entry.updated_at if prev_entry else now
-                log_file.worker_runs[node_name].append(
-                    WorkerRunEntry(
-                        run_index=run_index,
-                        started_at=started_at,
-                        completed_at=now,
-                        state=_ensure_jsonable(states),
+            # Legacy projections (agent_states / worker_runs). Skipped under
+            # event-sourced mode (P2) — they are derived from `events` on read,
+            # so storing them too would duplicate the message content on disk.
+            if not event_sourced_mode():
+                # Archive completed worker runs (when state contains "summary")
+                if node_name != "main_agent" and "summary" in states and states["summary"]:
+                    if node_name not in log_file.worker_runs:
+                        log_file.worker_runs[node_name] = []
+                    run_index = len(log_file.worker_runs[node_name])
+                    prev_entry = log_file.agent_states.get(node_name)
+                    started_at = prev_entry.updated_at if prev_entry else now
+                    log_file.worker_runs[node_name].append(
+                        WorkerRunEntry(
+                            run_index=run_index,
+                            started_at=started_at,
+                            completed_at=now,
+                            state=_ensure_jsonable(states),
+                        )
                     )
+
+                log_file.agent_states[node_name] = AgentStateEntry(
+                    updated_at=now,
+                    state=_ensure_jsonable(states),
                 )
 
-            log_file.agent_states[node_name] = AgentStateEntry(
-                updated_at=now,
-                state=_ensure_jsonable(states),
-            )
+            # Canonical event stream: emit agent_run / message-delta events from
+            # this same chokepoint so `events` stays the single source of truth
+            # in BOTH modes.
+            self._emit_state_events(log_file, key, node_name, states)
         self.flush()
+
+    # ---------- Event stream (canonical source of truth) ----------
+
+    @staticmethod
+    def _msg_fingerprint(msg: Any) -> str:
+        """Stable hash of one message, for append/pop delta detection."""
+        try:
+            blob = json.dumps(msg, sort_keys=True, ensure_ascii=False, default=str)
+        except Exception:
+            blob = str(msg)
+        return hashlib.md5(blob.encode("utf-8", "replace")).hexdigest()
+
+    def _append_event(self, log_file: TaskLogFile, key: str, **fields: Any) -> None:
+        """Append one Event with the next shared sequence number.
+
+        Caller must hold ``self._data_lock``.
+        """
+        self._seq_map[key] = self._seq_map.get(key, 0) + 1
+        payload = fields.pop("payload", None) or {}
+        log_file.events.append(
+            Event(seq=self._seq_map[key], payload=_ensure_jsonable(payload), **fields)
+        )
+
+    def _emit_state_events(
+        self, log_file: TaskLogFile, key: str, node_name: str, states: Dict[str, Any]
+    ) -> None:
+        """Translate one ``save_agent_states`` snapshot into stream events.
+
+        Emits ``agent_run`` boundaries and ``message`` append/pop deltas.
+        Caller must hold ``self._data_lock``.
+        """
+        try:
+            from .decorators import CURRENT_SPAN_ID
+
+            run_span_id = CURRENT_SPAN_ID.get()
+        except Exception:
+            run_span_id = None
+
+        # Run identity: the agent's run span disambiguates parallel same-named
+        # workers (each concurrent run owns a distinct span). Fall back to node
+        # name when no span context is active.
+        run_key = run_span_id or node_name
+        parent_span_id = self._span_parent.get(key, {}).get(run_span_id)
+
+        tracker = self._run_tracker.setdefault(key, {})
+        counters = self._run_counters.setdefault(key, {})
+
+        rt = tracker.get(run_key)
+        if rt is None:
+            run_index = counters.get(node_name, 0)
+            counters[node_name] = run_index + 1
+            rt = {"run_index": run_index, "fps": []}
+            tracker[run_key] = rt
+            subtask = ""
+            ic = states.get("input_ctx")
+            if isinstance(ic, dict):
+                subtask = ic.get("task_description", "") or ""
+            self._append_event(
+                log_file, key,
+                kind="agent_run", phase="start",
+                span_id=run_span_id, parent_span_id=parent_span_id,
+                agent=node_name, run_index=run_index,
+                payload={"subtask": subtask},
+            )
+        run_index = rt["run_index"]
+
+        if "message_history" in states:
+            mh = states.get("message_history") or []
+            new_fps = [self._msg_fingerprint(m) for m in mh]
+            old_fps = rt["fps"]
+            prefix = 0
+            while (
+                prefix < len(old_fps)
+                and prefix < len(new_fps)
+                and old_fps[prefix] == new_fps[prefix]
+            ):
+                prefix += 1
+            # Pops: messages present last time but gone now (e.g. rollback).
+            for _ in range(len(old_fps) - prefix):
+                self._append_event(
+                    log_file, key,
+                    kind="message", phase="pop",
+                    span_id=run_span_id, parent_span_id=parent_span_id,
+                    agent=node_name, run_index=run_index,
+                )
+            # Appends: new messages since last snapshot.
+            for m in mh[prefix:]:
+                self._append_event(
+                    log_file, key,
+                    kind="message", phase="append",
+                    span_id=run_span_id, parent_span_id=parent_span_id,
+                    agent=node_name, run_index=run_index,
+                    payload={
+                        "role": m.get("role") if isinstance(m, dict) else None,
+                        "content": m.get("content") if isinstance(m, dict) else m,
+                    },
+                )
+            rt["fps"] = new_fps
+
+        if states.get("summary"):
+            self._append_event(
+                log_file, key,
+                kind="agent_run", phase="end",
+                span_id=run_span_id, parent_span_id=parent_span_id,
+                agent=node_name, run_index=run_index,
+                payload={
+                    "status": "done",
+                    "summary": states.get("summary"),
+                    "summary_prompt": states.get("summary_prompt"),
+                },
+            )
+
+    def emit_plan(self, items: Any) -> None:
+        """Record a plan snapshot as a stream event (optional, used for the
+        plan timeline). Safe no-op if called outside a task context."""
+        key = self._get_context_key()
+        with self._data_lock:
+            log_file = self._get_or_create_log(key)
+            self._append_event(
+                log_file, key, kind="plan", phase=None, payload={"items": items}
+            )
 
     def set_current_span(self, current_span: Span) -> None:
         key = self._get_context_key()
@@ -333,6 +521,13 @@ class TaskTracer:
             ev["seq"] = self._seq_map[key]
 
             log_file.step_logs.append(_ensure_jsonable(ev))
+
+            # Record span tree edges so emitted content events can carry a
+            # parent_span_id (links message/agent_run events to the call tree).
+            if ev.get("type") == "span_start" and ev.get("span_id"):
+                self._span_parent.setdefault(key, {})[ev["span_id"]] = ev.get(
+                    "parent_span_id"
+                )
 
         # Flushing on every log is poor performance in high-frequency scenarios
         # For extreme performance, set threshold or only flush on finish
@@ -376,6 +571,124 @@ class TaskTracer:
 
     def error(self, msg: str, **kwargs) -> None:
         self.log(msg, level="ERROR", **kwargs)
+
+
+# -------------------------------------------------------------------------
+# Projections — derive legacy shapes from the canonical event stream
+# -------------------------------------------------------------------------
+
+
+def _ev_get(ev: Any, field: str, default: Any = None) -> Any:
+    """Read a field from an Event model or a plain dict (disk JSON)."""
+    if isinstance(ev, dict):
+        return ev.get(field, default)
+    return getattr(ev, field, default)
+
+
+def project_events(
+    events: List[Any], step_logs: Optional[List[Any]] = None
+) -> Dict[str, Any]:
+    """Rebuild ``{agent_states, worker_runs, step_logs}`` by replaying the
+    canonical event stream. Pure function; ``events`` may be ``Event`` models
+    or plain dicts. Mirrors the legacy ``save_agent_states`` semantics:
+    ``agent_states`` is each agent's latest run; ``worker_runs`` archives every
+    completed (summary-bearing) non-main run.
+    """
+    runs: Dict[tuple, Dict[str, Any]] = {}
+    order: List[tuple] = []
+
+    def _run(agent: Any, ri: Any, ts: Any) -> Dict[str, Any]:
+        rk = (agent, ri)
+        if rk not in runs:
+            runs[rk] = {
+                "mh": [],
+                "summary": None,
+                "summary_prompt": None,
+                "started_at": ts,
+                "completed_at": None,
+            }
+            order.append(rk)
+        return runs[rk]
+
+    for ev in events or []:
+        kind = _ev_get(ev, "kind")
+        agent = _ev_get(ev, "agent")
+        ri = _ev_get(ev, "run_index")
+        phase = _ev_get(ev, "phase")
+        ts = _ev_get(ev, "ts")
+        payload = _ev_get(ev, "payload") or {}
+        if kind == "agent_run" and phase == "start":
+            _run(agent, ri, ts)
+        elif kind == "message":
+            r = _run(agent, ri, ts)
+            if phase == "append":
+                r["mh"].append(
+                    {"role": payload.get("role"), "content": payload.get("content")}
+                )
+            elif phase == "pop" and r["mh"]:
+                r["mh"].pop()
+        elif kind == "agent_run" and phase == "end":
+            r = _run(agent, ri, ts)
+            r["summary"] = payload.get("summary")
+            r["summary_prompt"] = payload.get("summary_prompt")
+            r["completed_at"] = ts
+
+    agent_states: Dict[str, Any] = {}
+    worker_runs: Dict[str, List[Any]] = {}
+    last_ri: Dict[str, int] = {}
+
+    for (agent, ri) in order:
+        r = runs[(agent, ri)]
+        state: Dict[str, Any] = {"message_history": r["mh"]}
+        if r["summary"]:
+            state["summary"] = r["summary"]
+        if r["summary_prompt"]:
+            state["summary_prompt"] = r["summary_prompt"]
+        updated_at = r["completed_at"] or r["started_at"] or utc_iso()
+        ri_val = ri if isinstance(ri, int) else 0
+        if agent is not None and (agent not in last_ri or ri_val >= last_ri[agent]):
+            last_ri[agent] = ri_val
+            agent_states[agent] = {"updated_at": updated_at, "state": state}
+        if agent and agent != "main_agent" and r["summary"]:
+            worker_runs.setdefault(agent, []).append(
+                {
+                    "run_index": ri_val,
+                    "started_at": r["started_at"] or updated_at,
+                    "completed_at": r["completed_at"] or updated_at,
+                    "state": state,
+                }
+            )
+
+    return {
+        "agent_states": agent_states,
+        "worker_runs": worker_runs,
+        "step_logs": list(step_logs or []),
+    }
+
+
+def ensure_legacy_shape(data: Dict[str, Any]) -> Dict[str, Any]:
+    """Fill ``agent_states``/``worker_runs`` from ``events`` when they are absent
+    (event-sourced / P2 logs). Mutates and returns ``data``. No-op for legacy
+    logs that already carry ``agent_states``. Works on a dict from disk JSON or
+    an in-memory ``TaskLogFile.model_dump()``.
+    """
+    events = data.get("events") or []
+    if events and not data.get("agent_states"):
+        derived = project_events(events, data.get("step_logs"))
+        data["agent_states"] = derived["agent_states"]
+        data["worker_runs"] = derived["worker_runs"]
+    return data
+
+
+def load_task_log(path: "Path | str") -> Dict[str, Any]:
+    """Load a task-log JSON guaranteeing the legacy shape regardless of how it
+    was written. Event-sourced files (events present, agent_states absent/empty)
+    get ``agent_states``/``worker_runs`` filled via ``project_events``; legacy
+    files (no events) are returned unchanged.
+    """
+    with open(Path(path), encoding="utf-8") as f:
+        data = json.load(f)
+    return ensure_legacy_shape(data)
 
 
 # -------------------------------------------------------------------------

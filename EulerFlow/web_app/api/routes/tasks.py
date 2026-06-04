@@ -307,20 +307,24 @@ async def get_task_logs(
     if not log_files:
         raise HTTPException(status_code=404, detail="Log file not found")
 
-    # Prefer the file that contains agent_states (the real task entry, not root)
+    # Prefer the file that has content — legacy agent_states or the canonical
+    # event stream (the real task entry, not the empty root-context file).
+    from miroflow.logging.task_tracer import load_task_log
+
     chosen = log_files[0]
     for lf in log_files:
         try:
             with open(lf, encoding="utf-8") as f:
                 data = json.load(f)
-            if data.get("agent_states"):
+            if data.get("agent_states") or data.get("events"):
                 chosen = lf
                 break
         except Exception:
             continue
 
     try:
-        with open(chosen, encoding="utf-8") as f:
-            return json.load(f)
+        # load_task_log derives agent_states/worker_runs from events when the
+        # file was written in event-sourced (P2) form.
+        return load_task_log(chosen)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Failed to read log: {exc}") from exc
