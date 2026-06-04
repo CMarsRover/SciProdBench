@@ -3,9 +3,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import asyncio
+import os
 import re
 from typing import Any, Dict, List
 
+import httpx
 import tiktoken
 from omegaconf import DictConfig
 from openai import AsyncOpenAI, OpenAI
@@ -22,6 +24,8 @@ from miroflow.logging.task_tracer import get_tracer
 
 logger = get_tracer()
 
+_LLM_MAX_RETRIES = int(os.environ.get("LLM_MAX_RETRIES", "3"))
+
 
 class GPT5OpenAIClient(LLMClientBase):
     def _create_client(self, config: DictConfig):
@@ -30,19 +34,30 @@ class GPT5OpenAIClient(LLMClientBase):
             return AsyncOpenAI(
                 api_key=self.cfg.api_key,
                 base_url=self.cfg.base_url,
-                timeout=1800,
+                timeout=self.request_timeout,
+                http_client=httpx.AsyncClient(
+                    proxy=None,
+                    trust_env=self.trust_env,
+                    timeout=self.request_timeout,
+                ),
             )
         else:
             return OpenAI(
                 api_key=self.cfg.api_key,
                 base_url=self.cfg.base_url,
-                timeout=1800,
+                timeout=self.request_timeout,
+                http_client=httpx.Client(
+                    proxy=None,
+                    trust_env=self.trust_env,
+                    timeout=self.request_timeout,
+                ),
             )
 
     @retry(
-        wait=wait_exponential(multiplier=5),
-        stop=stop_after_attempt(10),
+        wait=wait_exponential(multiplier=5, max=30),
+        stop=stop_after_attempt(_LLM_MAX_RETRIES),
         retry=retry_if_not_exception_type(ContextLimitError),
+        reraise=True,
     )
     async def _create_message(
         self,

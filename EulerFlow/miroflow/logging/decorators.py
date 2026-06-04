@@ -120,6 +120,7 @@ def span(
                         "start_ts": sp.start_ts,
                     }
                 )
+                tracer.flush()
 
             span_token = CURRENT_SPAN_ID.set(span_id)
 

@@ -9,6 +9,8 @@ import threading
 import time
 import uuid
 import contextvars
+import sys
+import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional
@@ -342,14 +344,22 @@ class TaskTracer:
     def log(
         self,
         msg: str,
-        *,
+        *args: Any,
         level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO",
         span_id: Optional[str] = None,
         node_id: Optional[str] = None,
         step_id: Optional[int] = None,
         data: Optional[Dict[str, Any]] = None,
         where: Optional[Dict[str, Any]] = None,
+        exc_info: Any = None,
+        **extra: Any,
     ) -> None:
+        if args:
+            try:
+                msg = msg % args
+            except Exception:
+                msg = " ".join([msg, *(str(arg) for arg in args)])
+
         payload = {"type": f"log_{level.lower()}", "msg": msg}
         # Only add non-empty fields to keep logs clean
         if span_id:
@@ -362,20 +372,29 @@ class TaskTracer:
             payload["data"] = data
         if where:
             payload["where"] = where
+        if exc_info:
+            if exc_info is True:
+                exc_info = sys.exc_info()
+            if isinstance(exc_info, tuple):
+                payload["traceback"] = "".join(traceback.format_exception(*exc_info))
+            else:
+                payload["traceback"] = str(exc_info)
+        if extra:
+            payload["extra"] = _ensure_jsonable(extra)
 
         self.append_step_event(payload)
 
-    def debug(self, msg: str, **kwargs) -> None:
-        self.log(msg, level="DEBUG", **kwargs)
+    def debug(self, msg: str, *args: Any, **kwargs) -> None:
+        self.log(msg, *args, level="DEBUG", **kwargs)
 
-    def info(self, msg: str, **kwargs) -> None:
-        self.log(msg, level="INFO", **kwargs)
+    def info(self, msg: str, *args: Any, **kwargs) -> None:
+        self.log(msg, *args, level="INFO", **kwargs)
 
-    def warning(self, msg: str, **kwargs) -> None:
-        self.log(msg, level="WARNING", **kwargs)
+    def warning(self, msg: str, *args: Any, **kwargs) -> None:
+        self.log(msg, *args, level="WARNING", **kwargs)
 
-    def error(self, msg: str, **kwargs) -> None:
-        self.log(msg, level="ERROR", **kwargs)
+    def error(self, msg: str, *args: Any, **kwargs) -> None:
+        self.log(msg, *args, level="ERROR", **kwargs)
 
 
 # -------------------------------------------------------------------------

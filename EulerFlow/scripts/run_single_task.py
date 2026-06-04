@@ -28,6 +28,7 @@ from config import load_config
 from miroflow.benchmark.eval_utils import Task, Evaluator
 from miroflow.benchmark.task_runner import run_single_task as _run_single_task
 from miroflow.agents import build_agent_from_config
+from miroflow.llm.preflight import check_llm_endpoint
 from miroflow.logging.task_tracer import get_tracer
 
 
@@ -80,7 +81,23 @@ def test_single_task(cfg: DictConfig, task: Task):
     print(f"Agent initialized: {agent.__class__.__name__}")
     llm_client = getattr(agent, "llm_client", None)
     if llm_client:
-        print(f"Model: {llm_client.model_name}  (provider: {llm_client.__class__.__name__})")
+        print(
+            f"Model: {llm_client.model_name}  "
+            f"(provider: {llm_client.__class__.__name__})"
+        )
+        try:
+            endpoint = check_llm_endpoint(llm_client)
+        except RuntimeError as exc:
+            try:
+                asyncio.run(agent.aclose())
+            except Exception:
+                pass
+            raise SystemExit(str(exc)) from exc
+        if endpoint is not None:
+            print(
+                "LLM endpoint reachable: "
+                f"{endpoint.host}:{endpoint.port} ({endpoint.base_url})"
+            )
 
     # Run the single task
     print("\nRunning task...")

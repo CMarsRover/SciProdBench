@@ -89,6 +89,7 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path, pl
     from miroflow.logging.task_tracer import set_tracer
     from miroflow.benchmark.eval_utils import Task as _Task
     from miroflow.benchmark.task_runner import run_single_task as _run
+    from miroflow.llm.preflight import check_llm_endpoint
 
     _set_pdeathsig()
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
@@ -114,6 +115,14 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path, pl
     loop.set_exception_handler(lambda _l, _c: None)
 
     try:
+        llm_client = getattr(agent, "llm_client", None)
+        if llm_client is not None:
+            endpoint = check_llm_endpoint(llm_client)
+            if endpoint is not None:
+                print(
+                    "[LLM preflight] reachable "
+                    f"{endpoint.host}:{endpoint.port} ({endpoint.base_url})"
+                )
         result = loop.run_until_complete(
             _run(
                 cfg=cfg,
@@ -246,6 +255,28 @@ def _model_folder_name(model_path: Optional[str]) -> str:
     return stem.replace("base_", "", 1)  # "kimi_k25"
 
 
+def _normalize_extra_overrides(overrides: Optional[List[str]]) -> List[str]:
+    """Make common LLM overrides work with Hydra struct mode.
+
+    Agent configs usually contain only ``main_agent.llm._base_`` at compose
+    time; fields from that base file are merged later by the LLM factory.
+    Therefore Hydra needs ``+`` for ad-hoc fields such as
+    ``main_agent.llm.model_name=...``.
+    """
+    normalized: List[str] = []
+    for item in overrides or []:
+        key = item.split("=", 1)[0]
+        if (
+            key.startswith("main_agent.llm.")
+            and key != "main_agent.llm._base_"
+            and not key.startswith(("+", "~"))
+        ):
+            normalized.append("+" + item)
+        else:
+            normalized.append(item)
+    return normalized
+
+
 # ── Report generation ─────────────────────────────────────────────────────────
 
 def write_individual_report(result: TaskResult, reports_dir: Path, model_name: str) -> Path:
@@ -340,6 +371,12 @@ def main() -> int:
         "--config", default="config/agent_deep_research_plan.yaml",
         help="Agent 配置文件（默认 config/agent_deep_research_plan.yaml，单 agent + plan）",
     )
+    parser.add_argument(
+        "--override",
+        nargs="+",
+        metavar="KEY=VALUE",
+        help="Hydra config overrides, e.g. --override main_agent.llm.model_name=gpt-5.4",
+    )
     args = parser.parse_args()
 
     dotenv.load_dotenv(dotenv_path=Path(__file__).parent.parent / ".env")
@@ -379,6 +416,7 @@ def main() -> int:
         overrides = [f"output_dir={traces_dir}"]
         if model_path:
             overrides.append(f"main_agent.llm._base_={model_path}")
+        overrides.extend(_normalize_extra_overrides(args.override))
         cfg = load_config(args.config, *overrides)
 
         model_name = cfg.main_agent.llm.get("model_name", folder_name)
