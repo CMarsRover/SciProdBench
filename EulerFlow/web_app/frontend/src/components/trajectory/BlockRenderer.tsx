@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { Brain, ChevronDown, ChevronRight } from 'lucide-react';
 import type { Block, ToolResultBlock, ToolUseBlock } from '../../types/trajectory';
-import { detectSearchResults, toolResultText } from '../../utils/blocks';
+import { parseScrape, parseSearch, toolResultText } from '../../utils/blocks';
 import MarkdownRenderer from '../common/MarkdownRenderer';
 import ToolCallBlock from './ToolCallBlock';
-import SearchResultChips from './SearchResultChips';
+import SearchResults from './SearchResults';
+import ReadResultCard from './ReadResultCard';
 
 /** Foldable reasoning block with a 2-line preview. */
 export function ThinkingSection({ content, defaultExpanded = false }: { content: string; defaultExpanded?: boolean }) {
@@ -48,8 +49,10 @@ export function TextContent({ content }: { content: string }) {
 
 /** A standalone tool_result (no preceding tool_use) — e.g. an injected result. */
 function ToolResultCard({ block }: { block: ToolResultBlock }) {
-  const search = !block.is_error ? detectSearchResults(block.content) : null;
-  if (search) return <SearchResultChips results={search} />;
+  const scrape = parseScrape(block.content);
+  if (scrape) return <ReadResultCard scrape={scrape} />;
+  const search = !block.is_error ? parseSearch(block.content) : null;
+  if (search) return <SearchResults data={search} />;
   const text = toolResultText(block);
   if (!text) return null;
   return (

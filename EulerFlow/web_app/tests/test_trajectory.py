@@ -43,6 +43,35 @@ def _tool_result(text: str) -> dict:
     return {"role": "user", "content": [{"type": "tool_result", "content": text}]}
 
 
+# --- text-protocol helpers (OpenRouter / MiroThinker shape) ----------------
+# assistant tool calls live as <use_mcp_tool> XML inside a *string* content;
+# tool results are flattened into one user text message.
+
+
+def _mcp(server: str, tool: str, args: dict) -> str:
+    return (
+        "<use_mcp_tool>\n"
+        f"<server_name>{server}</server_name>\n"
+        f"<tool_name>{tool}</tool_name>\n"
+        f"<arguments>\n{json.dumps(args, ensure_ascii=False)}\n</arguments>\n"
+        "</use_mcp_tool>"
+    )
+
+
+def _asst_text(prose: str, *calls: str) -> dict:
+    return {"role": "assistant", "content": "\n".join([prose, *calls]) if calls else prose}
+
+
+def _result_single(text: str) -> dict:
+    return {"role": "user", "content": [{"type": "text", "text": text}]}
+
+
+def _result_multi(*bodies: str) -> dict:
+    parts = [f"I have processed {len(bodies)} valid tool calls in this turn."]
+    parts += [f"Valid tool call {i} result:\n{b}" for i, b in enumerate(bodies, 1)]
+    return {"role": "user", "content": [{"type": "text", "text": "\n\n".join(parts)}]}
+
+
 def _save(tracer: TaskTracer, node: str, span_id: str, states: dict) -> None:
     token = CURRENT_SPAN_ID.set(span_id)
     try:
@@ -340,3 +369,133 @@ def test_legacy_no_events_still_renders(tmp_path):
     traj = build_trajectory(events, task_id="t", status="completed")
     assert len(traj.turns) >= 1
     assert traj.contexts  # main context present
+
+
+# --------------------------------------------------------------------------
+# Text-protocol normalisation (OpenAI-compatible clients): <use_mcp_tool> +
+# flattened "Valid tool call N result" → structured tool_use / tool_result.
+# --------------------------------------------------------------------------
+
+
+def test_text_protocol_single_tool_call_becomes_structured(tracer):
+    search_json = json.dumps({"organic": [{"title": "T", "link": "https://x.com", "snippet": "s"}]})
+    _simulate_run(
+        tracer, "main_agent", "sp_m",
+        [(_asst_text("let me search", _mcp("tool-search", "google_search", {"query": "ppo"})),
+          _result_single(search_json))],
+        summary="ans",
+    )
+    traj = build_trajectory(_events(tracer), status="completed")
+    blocks = traj.turns[0].blocks
+    tu = next(b for b in blocks if b.type == "tool_use")
+    tr = next(b for b in blocks if b.type == "tool_result")
+    assert tu.name == "google_search"
+    assert tu.input.get("query") == "ppo"
+    assert tr.tool_use_id == tu.id  # paired by synthetic id
+    assert "organic" in (tr.content if isinstance(tr.content, str) else json.dumps(tr.content))
+
+
+def test_text_protocol_multi_tool_calls_pair_in_order(tracer):
+    """One assistant turn calling several tools → ordered tool_use/result pairs."""
+    _save(tracer, "main_agent", "sp_main", {"input_ctx": {"task_description": "t"}})
+    search_json = json.dumps({"organic": [{"title": "S", "link": "https://s.com"}]})
+    scrape_json = json.dumps({"success": True, "url": "https://r.com", "extracted_info": "info"})
+    asst = _asst_text(
+        "doing two things",
+        _mcp("tool-search", "google_search", {"query": "q1"}),
+        _mcp("tool-reading", "scrape_and_extract_info", {"url": "https://r.com", "info_to_extract": "x"}),
+    )
+    _simulate_run(
+        tracer, "agent-worker", "sp_w",
+        [(asst, _result_multi(search_json, scrape_json))], summary="wf",
+    )
+    traj = build_trajectory(_events(tracer), status="completed")
+    w = _all_workers(traj)[0]
+    tus = [b for b in w.blocks if b.type == "tool_use"]
+    trs = [b for b in w.blocks if b.type == "tool_result"]
+    assert [t.name for t in tus] == ["google_search", "scrape_and_extract_info"]
+    assert len(trs) == 2
+    assert trs[0].tool_use_id == tus[0].id and trs[1].tool_use_id == tus[1].id
+    assert "organic" in trs[0].content and "extracted_info" in trs[1].content
+
+
+def test_text_protocol_failed_result_marked_error(tracer):
+    _save(tracer, "main_agent", "sp_main", {"input_ctx": {"task_description": "t"}})
+    asst = _asst_text(
+        "try two",
+        _mcp("s", "google_search", {"query": "ok"}),
+        _mcp("s", "bad_tool", {"x": 1}),
+    )
+    text = (
+        "I have processed 1 valid tool calls in this turn.\n\n"
+        "Valid tool call 1 result:\n" + json.dumps({"organic": []}) + "\n\n"
+        "Failed tool call 1 result:\nTool call to bad_tool on s failed. Error: boom"
+    )
+    _simulate_run(
+        tracer, "agent-worker", "sp_w",
+        [(asst, {"role": "user", "content": [{"type": "text", "text": text}]})], summary="wf",
+    )
+    traj = build_trajectory(_events(tracer), status="completed")
+    w = _all_workers(traj)[0]
+    errs = [b for b in w.blocks if b.type == "tool_result" and b.is_error]
+    assert any("boom" in b.content for b in errs)
+
+
+def test_plain_text_assistant_stays_text(tracer):
+    """An assistant string with no tool calls (final answer) stays Markdown text."""
+    _simulate_run(
+        tracer, "main_agent", "sp_m",
+        [(_asst_text("just reasoning, no tools here"), None)], summary="final",
+    )
+    traj = build_trajectory(_events(tracer), status="completed")
+    blocks = traj.turns[0].blocks
+    assert blocks and all(b.type == "text" for b in blocks)
+    assert "just reasoning" in blocks[0].text
+
+
+def test_text_protocol_context_window_stays_raw(tracer):
+    """Context panel shows the literal LLM messages, not the normalised blocks."""
+    search_json = json.dumps({"organic": [{"title": "T", "link": "https://x.com"}]})
+    _simulate_run(
+        tracer, "main_agent", "sp_m",
+        [(_asst_text("s", _mcp("srv", "google_search", {"query": "q"})), _result_single(search_json))],
+        summary="ans",
+    )
+    traj = build_trajectory(_events(tracer), status="completed")
+    main_ctx = next(c for c in traj.contexts if c.agent == "main_agent")
+    cdump = json.dumps(main_ctx.model_dump(), ensure_ascii=False)
+    # raw assistant string (with the XML) is preserved verbatim in the context
+    assert "use_mcp_tool" in cdump
+
+
+def test_real_log_text_protocol_smoke(tmp_path):
+    """End-to-end on a real text-protocol event stream (skipped if absent)."""
+    from pathlib import Path
+
+    from miroflow.logging.task_tracer import load_task_log
+
+    p = (
+        Path(__file__).resolve().parents[2]
+        / "logs" / "web_runs" / "20260604_232052_f0a44821"
+        / "task_task_60965a8d37d8_attempt_1_retry_0.json"
+    )
+    if not p.exists():
+        pytest.skip("real log not present")
+
+    events = load_task_log(p).get("events")
+    traj = build_trajectory(events, status="completed")
+
+    all_blocks = []
+    for t in traj.turns:
+        all_blocks += t.blocks
+        for w in t.worker_runs:
+            all_blocks += w.blocks
+    tus = [b for b in all_blocks if b.type == "tool_use"]
+    trs = [b for b in all_blocks if b.type == "tool_result"]
+    assert len(tus) >= 10 and len(trs) >= 10
+    names = {b.name for b in tus}
+    assert "google_search" in names and "scrape_and_extract_info" in names
+    assert any(isinstance(b.content, str) and "organic" in b.content for b in trs)
+    # the flattened framework markers never survive as narrative text
+    text_blocks = " ".join(b.text for b in all_blocks if b.type == "text")
+    assert "Valid tool call" not in text_blocks

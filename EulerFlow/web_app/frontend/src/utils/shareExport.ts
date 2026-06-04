@@ -1,15 +1,21 @@
 import { marked } from 'marked';
+// KaTeX stylesheet inlined into the exported HTML so the file is self-contained offline.
+import katexCss from 'katex/dist/katex.min.css?inline';
 import type { Task } from '../types/task';
 import type { Block, LiveContext, ToolResultBlock, ToolUseBlock, Trajectory, WorkerRun } from '../types/trajectory';
+import { prepareReportMarkdown } from './markdown';
 import {
-  detectSearchResults,
-  faviconFor,
+  domainOf,
+  faviconForUrl,
+  parseScrape,
+  parseSearch,
   safeJson,
   stripThink,
   tokenLabel,
   toolDisplay,
   toolResultText,
-  type SearchResult,
+  type ScrapeParsed,
+  type SearchParsed,
 } from './blocks';
 
 // Markdown links open in a new tab.
@@ -19,7 +25,8 @@ renderer.link = ({ href, title, text }: { href: string; title?: string | null; t
 marked.setOptions({ renderer, gfm: true, breaks: true });
 
 function md(text: string): string {
-  return text ? String(marked.parse(text)) : '';
+  // Same preprocessing as the live MarkdownRenderer: KaTeX math + citations.
+  return text ? String(marked.parse(prepareReportMarkdown(text))) : '';
 }
 
 function esc(s: string): string {
@@ -28,36 +35,67 @@ function esc(s: string): string {
 
 // --- block rendering (mirrors components/trajectory/BlockRenderer) ---
 
-function renderSearchChips(results: SearchResult[]): string {
-  const items = results
-    .map((r) => {
-      const url = r.link || r.url || '';
-      const favicon = faviconFor(r);
-      const icon = favicon ? `<img src="${esc(favicon)}" class="favicon" onerror="this.style.display='none'"/>` : '🌐';
-      return `<a class="chip" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(r.snippet || r.title || '')}">${icon}<span>${esc(r.title || url)}</span></a>`;
+function renderSearch(data: SearchParsed): string {
+  const answer = data.answerBox?.answer || data.answerBox?.snippet;
+  const ab = answer
+    ? `<div class="answerbox"><div class="muted">直接答案</div><div class="prose">${md(answer)}</div>${data.answerBox?.link ? `<a href="${esc(data.answerBox.link)}" target="_blank" rel="noopener noreferrer">${esc(domainOf(data.answerBox.link))}</a>` : ''}</div>`
+    : '';
+  const kg = data.knowledgeGraph?.title
+    ? `<div class="kg"><strong>${esc(data.knowledgeGraph.title)}</strong>${data.knowledgeGraph.type ? `<div class="muted">${esc(data.knowledgeGraph.type)}</div>` : ''}${data.knowledgeGraph.description ? `<p>${esc(data.knowledgeGraph.description)}</p>` : ''}</div>`
+    : '';
+  const hits = data.organic
+    .map((h) => {
+      const url = h.link || h.url || '';
+      const domain = domainOf(url);
+      const favicon = faviconForUrl(url);
+      const icon = favicon ? `<img src="${esc(favicon)}" class="favicon" onerror="this.style.visibility='hidden'"/>` : '🌐';
+      return `<a class="hit" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><div class="hit-meta">${icon}<span>${esc(domain)}</span>${h.date ? ` · ${esc(h.date)}` : ''}</div><div class="hit-title">${esc(h.title || url)}</div>${h.snippet ? `<div class="hit-snippet">${esc(h.snippet)}</div>` : ''}</a>`;
     })
     .join('');
-  return `<div class="chips"><div class="muted">找到 ${results.length} 条结果</div>${items}</div>`;
+  const list = data.organic.length ? `<div class="muted">找到 ${data.organic.length} 条结果</div><div class="hits">${hits}</div>` : '';
+  return `<div class="search">${ab}${kg}${list}</div>`;
+}
+
+function renderScrape(scrape: ScrapeParsed, question?: string): string {
+  const domain = domainOf(scrape.url);
+  const favicon = faviconForUrl(scrape.url);
+  const icon = favicon ? `<img src="${esc(favicon)}" class="favicon" onerror="this.style.visibility='hidden'"/>` : '🌐';
+  const header = `<div class="read-head">${icon}<a href="${esc(scrape.url)}" target="_blank" rel="noopener noreferrer">${esc(domain || scrape.url)}</a></div>`;
+  const q = question ? `<div class="muted">提取：${esc(question)}</div>` : '';
+  const body = scrape.success
+    ? `<div class="prose">${md(scrape.extracted || '（无提取内容）')}</div>`
+    : `<pre class="err">${esc(scrape.error || '抓取失败')}</pre>`;
+  const stats = scrape.chars || scrape.tokens
+    ? `<div class="muted">${scrape.chars ? `${scrape.chars.toLocaleString()} 字` : ''}${scrape.chars && scrape.tokens ? ' · ' : ''}${scrape.tokens ? `${scrape.tokens.toLocaleString()} tokens` : ''}</div>`
+    : '';
+  return `<div class="read">${header}<div class="read-body">${q}${body}${stats}</div></div>`;
 }
 
 function renderToolCall(use: ToolUseBlock, result?: ToolResultBlock): string {
   const d = toolDisplay(use);
-  const search = result && !result.is_error ? detectSearchResults(result.content) : null;
-  let detail = '';
-  if (d.detail) {
-    detail =
-      d.kind === 'read'
-        ? ` <a href="${esc(d.detail)}" target="_blank" rel="noopener noreferrer" style="color:#405b68">${esc(d.detail)}</a>`
-        : ` <strong>${esc(d.detail)}</strong>`;
-  }
+  const scrape = result ? parseScrape(result.content) : null;
+  const search = !scrape && result && !result.is_error ? parseSearch(result.content) : null;
+  // Action line keeps the URL/query so the collapsed row is meaningful.
+  const detail = d.detail
+    ? d.kind === 'read'
+      ? ` <a href="${esc(d.detail)}" target="_blank" rel="noopener noreferrer" style="color:#405b68">${esc(d.detail)}</a>`
+      : ` <strong>${esc(d.detail)}</strong>`
+    : '';
   const head = `<div class="tool"><span class="tool-action">🛠 ${esc(d.action)}</span>${detail}</div>`;
-  if (search) return head + renderSearchChips(search);
-  const args = Object.keys(use.input || {}).length ? safeJson(use.input) : '';
-  const resText = result ? toolResultText(result) : '';
-  if (!args && !resText) return head;
-  const body =
-    (args ? `<div class="muted">参数</div><pre>${esc(args)}</pre>` : '') +
-    (resText ? `<div class="muted">${result?.is_error ? '错误' : '结果'}</div><pre class="${result?.is_error ? 'err' : ''}">${esc(resText.slice(0, 6000))}</pre>` : '');
+
+  let body: string;
+  if (scrape) {
+    body = renderScrape(scrape, String(use.input?.info_to_extract || '') || undefined);
+  } else if (search) {
+    body = renderSearch(search);
+  } else {
+    const args = Object.keys(use.input || {}).length ? safeJson(use.input) : '';
+    const resText = result ? toolResultText(result) : '';
+    if (!args && !resText) return head;
+    body =
+      (args ? `<div class="muted">参数</div><pre>${esc(args)}</pre>` : '') +
+      (resText ? `<div class="muted">${result?.is_error ? '错误' : '结果'}</div><pre class="${result?.is_error ? 'err' : ''}">${esc(resText.slice(0, 6000))}</pre>` : '');
+  }
   return `${head}<details class="tool-details"><summary>查看详情</summary>${body}</details>`;
 }
 
@@ -87,8 +125,10 @@ function renderBlocks(blocks: Block[]): string {
       if (ri >= 0) consumed.add(ri);
       parts.push(renderToolCall(block, result));
     } else if (block.type === 'tool_result') {
-      const search = !block.is_error ? detectSearchResults(block.content) : null;
-      if (search) parts.push(renderSearchChips(search));
+      const scrape = parseScrape(block.content);
+      const search = !scrape && !block.is_error ? parseSearch(block.content) : null;
+      if (scrape) parts.push(renderScrape(scrape));
+      else if (search) parts.push(renderSearch(search));
       else parts.push(`<pre class="${block.is_error ? 'err' : ''}">${esc(toolResultText(block).slice(0, 6000))}</pre>`);
     } else if (block.type === 'thinking') {
       parts.push(`<details class="think"><summary>推理</summary><pre>${esc(block.thinking)}</pre></details>`);
@@ -170,6 +210,9 @@ export function generateShareHTML({ task, trajectory }: { task: Task; trajectory
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>EulerFlow · ${esc(task.task_description.slice(0, 60))}</title>
 <style>
+${katexCss}
+</style>
+<style>
   :root { --ink:#27231f; --blue:#405b68; --sage:#6f8b6f; --copper:#c66a42; --paper:#f7f1e6; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--paper); color:var(--ink); font-family: ui-sans-serif, system-ui, "Segoe UI", sans-serif; line-height:1.6; }
@@ -192,13 +235,29 @@ export function generateShareHTML({ task, trajectory }: { task: Task; trajectory
   .section { border-top:1px solid #e7ddcf; margin-top:18px; padding-top:8px; }
   .plan { list-style:none; padding-left:0; } .plan li { padding:3px 0; font-size:14px; }
   .mark { color:var(--sage); margin-right:4px; }
-  .chips { display:flex; flex-direction:column; gap:6px; margin:6px 0; }
-  .chip { display:flex; align-items:center; gap:8px; background:#fff; border:1px solid #e0d6c8; border-radius:8px; padding:4px 8px; text-decoration:none; color:#6f665d; font-size:14px; }
-  .favicon { width:16px; height:16px; border-radius:50%; }
+  .search { display:flex; flex-direction:column; gap:8px; margin:6px 0; }
+  .answerbox { background:#eef4ef; border:1px solid #c7d4cb; border-radius:8px; padding:8px 12px; }
+  .kg { background:#fff; border:1px solid #e0d6c8; border-radius:8px; padding:8px 12px; }
+  .kg p { margin:4px 0 0; font-size:13px; color:#6f665d; }
+  .hits { display:flex; flex-direction:column; gap:6px; }
+  .hit { display:block; background:#fff; border:1px solid #e7ddcf; border-radius:8px; padding:6px 10px; text-decoration:none; }
+  .hit:hover { border-color:var(--sage); }
+  .hit-meta { display:flex; align-items:center; gap:6px; font-size:11px; color:#9a948c; }
+  .hit-title { color:var(--blue); font-weight:500; font-size:14px; margin-top:2px; }
+  .hit-snippet { color:#6f665d; font-size:12px; margin-top:2px; }
+  .read { border:1px solid #e0d6c8; border-radius:8px; background:#fff; overflow:hidden; margin:6px 0; }
+  .read-head { display:flex; align-items:center; gap:8px; padding:6px 10px; background:#fbf7ef; border-bottom:1px solid #eee3d5; font-size:12px; }
+  .read-body { padding:8px 12px; }
+  .favicon { width:16px; height:16px; border-radius:3px; }
   .muted { color:#8a8176; font-size:12px; }
   .ctx-msg { padding:8px 0; border-top:1px dashed #e7ddcf; display:flex; flex-direction:column; gap:6px; }
   .role { display:inline-block; font-size:10px; text-transform:uppercase; background:#eee8dc; color:#7d746a; border-radius:4px; padding:1px 6px; width:fit-content; }
   a { color: var(--blue); }
+  sup.cite { font-size:0.75em; line-height:0; }
+  sup.cite a { color:var(--blue); text-decoration:none; padding:0 1px; }
+  sup.cite a:hover { text-decoration:underline; }
+  [id^="ref-"] { scroll-margin-top:16px; }
+  .katex-display { overflow-x:auto; overflow-y:hidden; padding:2px 0; }
 </style>
 </head>
 <body>

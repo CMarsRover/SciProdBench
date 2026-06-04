@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from ..models.task import PlanItem
@@ -103,6 +104,172 @@ def _content_to_blocks(content: Any) -> List[Block]:
                 blocks.append(TextBlock(text=json.dumps(item, ensure_ascii=False)))
         return blocks
     return [TextBlock(text=str(content))]
+
+
+# --------------------------------------------------------------------------
+# Text-protocol normalisation
+#
+# OpenAI-compatible clients (OpenRouter / GPT5 / MiroThinker) do not use
+# Anthropic-native content blocks. A tool *call* is ``<use_mcp_tool>`` XML inside
+# the assistant's string content, and the tool *results* are flattened into one
+# user text message ("I have processed N valid tool calls... Valid tool call i
+# result:\n{...}"). The builder/frontend expect structured ``tool_use`` /
+# ``tool_result`` blocks, so we reconstruct them here as a projection (turn/tool
+# is a build_trajectory concept, not a storage one). Native block lists, plain
+# final answers and framework prompts all pass through untouched.
+# --------------------------------------------------------------------------
+
+# Same complete pattern the harness parser uses (parsing_utils.py) — here only to
+# strip the tool blocks back out of the assistant text to recover the prose.
+_FULL_MCP_RE = re.compile(
+    r"<use_mcp_tool[^>]*?>\s*<server_name[^>]*?>(.*?)</server_name>\s*"
+    r"<tool_name[^>]*?>(.*?)</tool_name>\s*<arguments[^>]*?>\s*([\s\S]*?)\s*"
+    r"</arguments>\s*</use_mcp_tool>",
+    re.DOTALL | re.IGNORECASE,
+)
+
+# Per-result markers in a multi-call result message.
+_RESULT_MARKER_RE = re.compile(r"(?m)^(Valid|Failed) tool call (\d+) result:[ \t]*\n?")
+
+
+def _looks_error(text: str) -> bool:
+    """Heuristic for a tool-level failure string (tool_utils.format_tool_result)."""
+    return text.startswith("Tool call to ") and "failed. Error:" in text
+
+
+def _parse_assistant_tool_calls(text: str, seq: int) -> Optional[Tuple[List[dict], List[str]]]:
+    """Split a text-protocol assistant message into prose + ``tool_use`` blocks.
+
+    Reuses the harness' own ``parse_llm_response_for_tool_calls`` so the number
+    and order of extracted calls is byte-identical to what the harness actually
+    executed (and therefore to the result segments). Returns ``None`` when there
+    are no tool calls, so plain answers stay as text. Never raises."""
+    if "<use_mcp_tool" not in text.lower():
+        return None
+
+    tool_calls: List[dict] = []
+    try:
+        from miroflow.utils.parsing_utils import parse_llm_response_for_tool_calls
+
+        tool_calls, _bad = parse_llm_response_for_tool_calls(text)
+    except Exception:
+        # Fall back to a plain structural scan so the builder never crashes.
+        for m in _FULL_MCP_RE.finditer(text):
+            args_raw = m.group(3).strip()
+            try:
+                args: Any = json.loads(args_raw)
+            except Exception:
+                args = {"_raw": args_raw} if args_raw else {}
+            tool_calls.append({"tool_name": m.group(2).strip(), "arguments": args})
+
+    if not tool_calls:
+        return None
+
+    blocks: List[dict] = []
+    prose = _FULL_MCP_RE.sub("", text).strip()
+    if prose:
+        blocks.append({"type": "text", "text": prose})
+
+    ids: List[str] = []
+    for i, tc in enumerate(tool_calls):
+        cid = f"c{seq}_{i}"
+        ids.append(cid)
+        args = tc.get("arguments")
+        blocks.append(
+            {
+                "type": "tool_use",
+                "id": cid,
+                "name": tc.get("tool_name", "") or "",
+                "input": args if isinstance(args, dict) else {"_raw": args},
+            }
+        )
+    return blocks, ids
+
+
+def _unwrap_result_text(content: Any) -> Optional[str]:
+    """Flatten a tool-result message's content to text. ``None`` when the content
+    is already a structured block list (native path) — left untouched."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        if all(isinstance(b, dict) and b.get("type") == "text" for b in content):
+            return "".join(b.get("text", "") or "" for b in content)
+        return None
+    return None
+
+
+def _split_tool_results(text: str, tool_ids: List[str]) -> List[dict]:
+    """Split a flattened tool-result message into ``tool_result`` blocks, paired
+    to the assistant's tool calls by order."""
+    k = len(tool_ids)
+    if k <= 1:
+        return [
+            {
+                "type": "tool_result",
+                "tool_use_id": tool_ids[0] if tool_ids else None,
+                "content": text,
+                "is_error": _looks_error(text),
+            }
+        ]
+
+    marks = list(_RESULT_MARKER_RE.finditer(text))
+    if not marks:
+        # Unexpected for k > 1, but degrade gracefully: whole text → first call.
+        return [
+            {"type": "tool_result", "tool_use_id": tool_ids[0], "content": text, "is_error": _looks_error(text)}
+        ]
+
+    out: List[dict] = []
+    for idx, m in enumerate(marks):
+        start = m.end()
+        end = marks[idx + 1].start() if idx + 1 < len(marks) else len(text)
+        body = text[start:end].strip()
+        if m.group(1) == "Failed":
+            out.append({"type": "tool_result", "tool_use_id": None, "content": body, "is_error": True})
+            continue
+        n = int(m.group(2))
+        tid = tool_ids[n - 1] if 1 <= n <= k else None
+        out.append({"type": "tool_result", "tool_use_id": tid, "content": body, "is_error": _looks_error(body)})
+    return out
+
+
+def _normalize_text_protocol_messages(
+    msgs: List[Tuple[int, str, Any]]
+) -> List[Tuple[int, str, Any]]:
+    """Rewrite text-protocol assistant/result message pairs into structured
+    block lists so the narrative renders rich tool cards. Returns a new list;
+    native block lists, final-answer text and framework prompts pass through."""
+    out: List[Tuple[int, str, Any]] = []
+    i = 0
+    n = len(msgs)
+    while i < n:
+        seq, role, content = msgs[i]
+        if role == "assistant" and isinstance(content, str):
+            parsed = _parse_assistant_tool_calls(content, seq)
+            if parsed is not None:
+                blocks, ids = parsed
+                out.append((seq, role, blocks))
+                # Try to consume the next message as this call's results.
+                if i + 1 < n:
+                    nseq, nrole, ncontent = msgs[i + 1]
+                    if nrole in ("user", "tool"):
+                        res_text = _unwrap_result_text(ncontent)
+                        if res_text is not None:
+                            multi = len(ids) > 1
+                            ok = (
+                                ("Valid tool call 1 result:" in res_text)
+                                if multi
+                                else not _is_internal_text(res_text)
+                            )
+                            if ok:
+                                out.append((nseq, nrole, _split_tool_results(res_text, ids)))
+                                i += 2
+                                continue
+                i += 1
+                continue
+        out.append((seq, role, content))
+        i += 1
+    return out
 
 
 def _blocks_text(blocks: List[Block]) -> str:
@@ -266,12 +433,12 @@ def _build_turns(main_msgs: List[Tuple[int, str, Any]]) -> Tuple[List[TurnNode],
     return turns, turn_seqs
 
 
-def _worker_blocks(run: _Run) -> List[Block]:
+def _worker_blocks(msgs: List[Tuple[int, str, Any]]) -> List[Block]:
     """Flatten a worker run's message_history into a readable transcript
     (assistant blocks + tool results), skipping its system + subtask prompt."""
     blocks: List[Block] = []
     first_user_skipped = False
-    for _seq, role, content in run.msgs:
+    for _seq, role, content in msgs:
         if role == "system":
             continue
         bs = _content_to_blocks(content)
@@ -332,7 +499,7 @@ def build_trajectory(
     main_key = max(main_keys, key=lambda rk: len(runs[rk].msgs), default=None)
     main_msgs = runs[main_key].msgs if main_key else []
 
-    turns, turn_seqs = _build_turns(main_msgs)
+    turns, turn_seqs = _build_turns(_normalize_text_protocol_messages(main_msgs))
 
     # --- nest worker runs into the turn that spawned them (by seq) ---
     truncated = False
@@ -351,7 +518,7 @@ def build_trajectory(
             started_at=run.started_at,
             completed_at=run.completed_at,
             subtask=run.subtask or None,
-            blocks=_worker_blocks(run),
+            blocks=_worker_blocks(_normalize_text_protocol_messages(run.msgs)),
         )
         idx = _assign_turn_index(run.start_seq, turn_seqs)
         if idx is None:

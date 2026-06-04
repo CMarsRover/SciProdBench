@@ -193,6 +193,33 @@ select:focus-visible {
   padding: 0.5rem 0.75rem;
 }
 
+/* Citations (inline superscript) + reference anchors */
+.markdown-content sup.cite {
+  font-size: 0.75em;
+  line-height: 0;
+}
+
+.markdown-content sup.cite a {
+  color: var(--euler-blue);
+  text-decoration: none;
+  padding: 0 1px;
+}
+
+.markdown-content sup.cite a:hover {
+  text-decoration: underline;
+}
+
+.markdown-content [id^='ref-'] {
+  scroll-margin-top: 16px;
+}
+
+/* KaTeX block formulas scroll horizontally instead of overflowing */
+.markdown-content .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 10px;
