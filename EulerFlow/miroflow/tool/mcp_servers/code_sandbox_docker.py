@@ -75,6 +75,12 @@ DEFAULT_TIMEOUT = int(os.environ.get("DEFAULT_TIMEOUT", "600"))
 SANDBOX_BOOT_TIMEOUT = int(os.environ.get("SANDBOX_BOOT_TIMEOUT", "30"))
 REAPER_INTERVAL = int(os.environ.get("SANDBOX_REAPER_INTERVAL", "30"))
 
+# Debug mode: when on, every run_python_code / run_command is recorded to a
+# per-sandbox jsonl under <registry_dir>/ops/ so the post-task cleanup pipeline
+# can build a replayable .ipynb. Default off → zero overhead on normal/eval runs.
+SANDBOX_DEBUG = os.environ.get("SANDBOX_DEBUG", "").lower() in {"1", "true", "yes"}
+SANDBOX_OPS_DIR = SANDBOX_REGISTRY_DIR / "ops"
+
 MAX_RESULT_LEN = 20_000
 MAX_ERROR_LEN = 4_000
 
@@ -381,6 +387,46 @@ def _touch_handle(handle: SandboxHandle) -> None:
 
 
 # ─────────────────────────────────────────────
+# Debug op recording (side-channel; gated by SANDBOX_DEBUG)
+# ─────────────────────────────────────────────
+# Per-sandbox monotonically increasing cell number, used as the notebook
+# execution_count when the replay .ipynb is built at cleanup time.
+_exec_counts: dict[str, int] = {}
+
+
+def _record_op(
+    sandbox_id: str,
+    kind: str,
+    source: str,
+    outputs: list[dict[str, Any]],
+    exit_code: int,
+) -> None:
+    """Append one operation record to ``<ops_dir>/<sandbox_id>.jsonl``.
+
+    Best-effort: any failure is swallowed so debug recording can never break
+    the tool-call path. No-op unless ``SANDBOX_DEBUG`` is set.
+    """
+    if not SANDBOX_DEBUG:
+        return
+    try:
+        _exec_counts[sandbox_id] = _exec_counts.get(sandbox_id, 0) + 1
+        record = {
+            "execution_count": _exec_counts[sandbox_id],
+            "kind": kind,  # "python" | "command"
+            "source": source,
+            "outputs": outputs,
+            "exit_code": exit_code,
+            "ts": datetime.now(timezone.utc).isoformat(),
+        }
+        SANDBOX_OPS_DIR.mkdir(parents=True, exist_ok=True)
+        path = SANDBOX_OPS_DIR / f"{sandbox_id}.jsonl"
+        with path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Failed to record sandbox op for %s: %s", sandbox_id, exc)
+
+
+# ─────────────────────────────────────────────
 # Kernel execution over WebSocket
 # ─────────────────────────────────────────────
 def _build_execute_message(code: str, session_id: str) -> dict[str, Any]:
@@ -411,11 +457,15 @@ def _build_execute_message(code: str, session_id: str) -> dict[str, Any]:
 
 async def _execute_in_kernel(
     handle: SandboxHandle, code: str, exec_timeout: int
-) -> tuple[str, str, int, str | None]:
+) -> tuple[str, str, int, str | None, list[dict[str, Any]]]:
     """Run ``code`` in the sandbox's persistent kernel.
 
-    Returns ``(stdout, stderr, exit_code, error)`` mirroring the E2B contract:
-    ``exit_code`` is 0 on success, 1 on Python exception inside the kernel.
+    Returns ``(stdout, stderr, exit_code, error, raw_outputs)``. The first four
+    mirror the E2B contract (``exit_code`` is 0 on success, 1 on Python
+    exception inside the kernel). ``raw_outputs`` is a debug side-channel: an
+    ordered list of jupyter-style output dicts (stream / execute_result /
+    display_data with full data bundle incl. image/png / error) used only to
+    build the replay .ipynb — it does not affect the returned CommandResult.
 
     Wire format: jupyter_server 2.x WebSocket. We do NOT request the v1 binary
     subprotocol; without explicit subprotocol selection, the server speaks the
@@ -433,6 +483,7 @@ async def _execute_in_kernel(
     stdout_parts: list[str] = []
     stderr_parts: list[str] = []
     result_parts: list[str] = []
+    raw_outputs: list[dict[str, Any]] = []
     error_payload: str | None = None
     exit_code = 0
 
@@ -504,22 +555,36 @@ async def _execute_in_kernel(
                 content = msg.get("content") or {}
                 if msg_type == "stream":
                     text = content.get("text", "")
-                    if content.get("name") == "stderr":
+                    name = content.get("name") or "stdout"
+                    if name == "stderr":
                         stderr_parts.append(text)
                     else:
                         stdout_parts.append(text)
+                    raw_outputs.append(
+                        {"type": "stream", "name": name, "text": text}
+                    )
                 elif msg_type in {"execute_result", "display_data"}:
                     data = content.get("data") or {}
                     text = data.get("text/plain")
                     if text:
                         result_parts.append(text)
+                    raw_outputs.append({"type": msg_type, "data": data})
                 elif msg_type == "error":
                     ename = content.get("ename", "")
                     evalue = content.get("evalue", "")
-                    traceback = "\n".join(content.get("traceback") or [])
+                    tb_list = content.get("traceback") or []
+                    traceback = "\n".join(tb_list)
                     error_payload = f"{ename}: {evalue}"[:MAX_ERROR_LEN]
                     stderr_parts.append(traceback + "\n")
                     exit_code = 1
+                    raw_outputs.append(
+                        {
+                            "type": "error",
+                            "ename": ename,
+                            "evalue": evalue,
+                            "traceback": tb_list,
+                        }
+                    )
                 elif msg_type == "execute_reply":
                     saw_reply = True
                     if content.get("status") == "error" and exit_code == 0:
@@ -534,6 +599,7 @@ async def _execute_in_kernel(
             "".join(stderr_parts),
             1,
             f"Timeout: {exc}",
+            raw_outputs,
         )
     except Exception as exc:  # noqa: BLE001
         return (
@@ -541,11 +607,12 @@ async def _execute_in_kernel(
             "".join(stderr_parts),
             1,
             f"{type(exc).__name__}: {exc}"[:MAX_ERROR_LEN],
+            raw_outputs,
         )
 
     stdout = "".join(stdout_parts) + ("\n".join(result_parts) if result_parts else "")
     stderr = "".join(stderr_parts)
-    return stdout, stderr, exit_code, error_payload
+    return stdout, stderr, exit_code, error_payload, raw_outputs
 
 
 # ─────────────────────────────────────────────
@@ -695,6 +762,14 @@ async def run_command(command: str, sandbox_id: str) -> str:
             stdout_b, stderr_b = exec_result.output if exec_result.output else (b"", b"")
             stdout = (stdout_b or b"").decode("utf-8", errors="replace")
             stderr = (stderr_b or b"").decode("utf-8", errors="replace")
+            cmd_outputs: list[dict[str, Any]] = []
+            if stdout:
+                cmd_outputs.append({"type": "stream", "name": "stdout", "text": stdout})
+            if stderr:
+                cmd_outputs.append({"type": "stream", "name": "stderr", "text": stderr})
+            _record_op(
+                sandbox_id, "command", command, cmd_outputs, exec_result.exit_code
+            )
             return _truncate_result(
                 _format_command_result(stdout, stderr, exec_result.exit_code, None)
             )
@@ -743,9 +818,10 @@ async def run_python_code(code_block: str, sandbox_id: str) -> str:
     max_retries = 3
     for attempt in range(1, max_retries + 1):
         try:
-            stdout, stderr, exit_code, error = await _execute_in_kernel(
+            stdout, stderr, exit_code, error, raw_outputs = await _execute_in_kernel(
                 handle, code_block, exec_timeout=DEFAULT_TIMEOUT
             )
+            _record_op(sandbox_id, "python", code_block, raw_outputs, exit_code)
             return _truncate_result(
                 _format_command_result(stdout, stderr, exit_code, error)
             )

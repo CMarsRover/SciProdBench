@@ -202,6 +202,15 @@ def test_single_task(cfg: DictConfig, task: Task):
         # rewrite the report, then docker rm. Order matters — artifacts must
         # be extracted before container removal. See miroflow.utils.sandbox_cleanup.
         # pre_run_ids prevents touching sandboxes that belong to concurrent runs.
+        #
+        # Debug mode (SANDBOX_DEBUG=1): build a replayable .ipynb per sandbox and
+        # keep the containers alive for manual inspection. SANDBOX_KEEP_ALIVE=1 is
+        # a lighter opt-in that keeps containers without building replays.
+        def _truthy(name: str) -> bool:
+            return os.environ.get(name, "").lower() in {"1", "true", "yes"}
+
+        debug = _truthy("SANDBOX_DEBUG")
+        keep_alive = debug or _truthy("SANDBOX_KEEP_ALIVE")
         try:
             from miroflow.utils.sandbox_cleanup import cleanup_task_sandboxes
 
@@ -211,12 +220,37 @@ def test_single_task(cfg: DictConfig, task: Task):
                 report_path=report_path,
                 registry_path=_registry_path,
                 pre_run_ids=pre_run_ids if pre_run_ids else None,
+                keep_alive=keep_alive,
+                debug=debug,
             )
             if cleanup_summary["sandbox_ids"]:
                 print(
                     f"\n[Sandbox cleanup] ids={cleanup_summary['sandbox_ids']} "
                     f"copied={len(cleanup_summary['copied'])} dirs "
                     f"destroyed={cleanup_summary['destroyed']}"
+                )
+            for path in cleanup_summary.get("replays") or []:
+                print(f"[Sandbox replay] {path}")
+            kept = cleanup_summary.get("kept_alive") or []
+            if kept:
+                print(
+                    "\n[Sandbox keep-alive] containers left running for inspection "
+                    "(remove manually when done):"
+                )
+                for k in kept:
+                    sid = k["sandbox_id"]
+                    port = k.get("host_port")
+                    print(f"  • {sid}")
+                    print(f"      docker exec -it {sid} bash")
+                    if port:
+                        print(
+                            f"      jupyter lab --gateway-url=http://localhost:{port} "
+                            "--GatewayClient.auth_token=''   "
+                            "(pip install jupyterlab; connects to the live kernel)"
+                        )
+                print(
+                    "  Cleanup all kept sandboxes: "
+                    "python -m miroflow.tool.mcp_servers.code_sandbox_docker --cleanup"
                 )
         except Exception as exc:  # noqa: BLE001
             print(f"[Sandbox cleanup] failed (non-fatal): {exc}")

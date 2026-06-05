@@ -8,6 +8,9 @@ ResultTruncationMiddleware — after_tool_call hook.
 Caps oversized tool results before they enter message_history.
 Prevents context bloat from large scrape/search responses without
 requiring changes to individual tool implementations.
+
+Set `max_chars <= 0` (e.g. -1) to disable truncation entirely, matching
+the keep_tool_result=-1 "no processing" convention.
 """
 
 from __future__ import annotations
@@ -37,7 +40,11 @@ class ResultTruncationMiddleware(BaseMiddleware):
         session: dict,
     ) -> dict:
         text = result.get("result")
-        if not isinstance(text, str) or len(text) <= self.max_chars:
+        # max_chars <= 0 disables truncation entirely (consistent with the
+        # keep_tool_result=-1 "no processing" convention). Without this guard,
+        # a negative max_chars makes `len(text) <= max_chars` always False and
+        # truncates every result to text[:max_chars] + note — a silent bug.
+        if not isinstance(text, str) or self.max_chars <= 0 or len(text) <= self.max_chars:
             return result
         return {
             **result,

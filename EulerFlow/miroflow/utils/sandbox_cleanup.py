@@ -48,6 +48,22 @@ def _extract_from_registry(registry_path: Path) -> list[str]:
     return list(data.keys())
 
 
+def _read_registry_handles(registry_path: Path) -> dict[str, dict]:
+    """Return the full ``{sandbox_id: handle_dict}`` registry mapping.
+
+    Handle dicts carry ``host_port`` / ``container_name`` used to print
+    keep-alive inspection hints. Returns ``{}`` on any read error.
+    """
+    if not registry_path.exists():
+        return {}
+    try:
+        data = json.loads(registry_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.warning("Could not read registry %s: %s", registry_path, exc)
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
 def _extract_from_plan(plan_file: Path) -> list[str]:
     if not plan_file.exists():
         return []
@@ -280,6 +296,22 @@ def _prune_registry(registry_path: Path, sandbox_ids: list[str]) -> None:
         )
 
 
+def _delete_ops_files(ops_dir: Path, sandbox_ids: list[str]) -> None:
+    """Remove consumed ``<sid>.jsonl`` debug op files (best-effort).
+
+    Called only on the destroy path; the replay notebooks have already been
+    built by this point, so keeping the raw jsonl would only grow unbounded.
+    """
+    if not ops_dir.exists():
+        return
+    for sid in sandbox_ids:
+        f = ops_dir / f"{sid}.jsonl"
+        try:
+            f.unlink(missing_ok=True)
+        except OSError as exc:
+            logger.warning("Could not delete ops file %s: %s", f, exc)
+
+
 def cleanup_task_sandboxes(
     *,
     plan_file: Path,
@@ -287,6 +319,8 @@ def cleanup_task_sandboxes(
     report_path: Path | None,
     registry_path: Path | None = None,
     pre_run_ids: set[str] | None = None,
+    keep_alive: bool = False,
+    debug: bool = False,
 ) -> dict[str, object]:
     """Run the post-task cleanup pipeline.
 
@@ -295,10 +329,21 @@ def cleanup_task_sandboxes(
     are skipped so concurrent runs don't clobber each other's sandboxes.
     If omitted (legacy / single-run mode), all registry IDs are cleaned.
 
+    *debug* — when True, build a replayable ``.ipynb`` per sandbox from the
+    recorded ops jsonl (``<registry_dir>/ops/<sid>.jsonl``) into
+    ``<output_dir>/artifacts/``.
+
+    *keep_alive* — when True, the artifact copy + report rewrite still run, but
+    containers are **not** removed and the registry is **not** pruned, leaving
+    the live ``/home/user`` + kernel for manual inspection. The kept sandboxes'
+    ``host_port`` is returned under ``kept_alive`` so the caller can print
+    inspection hints. Ops files are preserved.
+
     Returns a small summary dict so callers can log it.
     """
     if registry_path is None:
         registry_path = Path("logs/sandboxes/registry.json")
+    ops_dir = registry_path.parent / "ops"
 
     sandbox_ids = _collect_sandbox_ids(registry_path, plan_file, pre_run_ids)
     summary: dict[str, object] = {
@@ -306,6 +351,8 @@ def cleanup_task_sandboxes(
         "copied": [],
         "rewritten_refs": 0,
         "destroyed": [],
+        "replays": [],
+        "kept_alive": [],
     }
     if not sandbox_ids:
         return summary
@@ -327,10 +374,35 @@ def cleanup_task_sandboxes(
         except OSError as exc:
             logger.warning("Report rewrite failed: %s", exc)
 
+    if debug:
+        try:
+            from miroflow.utils.sandbox_replay import build_replay_notebooks
+
+            replays = build_replay_notebooks(ops_dir, sandbox_ids, artifacts_root)
+            summary["replays"] = [str(p) for p in replays]
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Replay notebook build failed: %s", exc)
+
+    if keep_alive:
+        # Leave containers + registry untouched for manual inspection. Surface
+        # the live host ports so the caller can print connect hints.
+        handles = _read_registry_handles(registry_path)
+        for sid in sandbox_ids:
+            h = handles.get(sid) or {}
+            summary["kept_alive"].append(
+                {
+                    "sandbox_id": sid,
+                    "host_port": h.get("host_port"),
+                    "container_name": h.get("container_name", sid),
+                }
+            )
+        return summary
+
     for sid in sandbox_ids:
         if _destroy_container(sid):
             summary["destroyed"].append(sid)
 
     _prune_registry(registry_path, sandbox_ids)
+    _delete_ops_files(ops_dir, sandbox_ids)
 
     return summary
