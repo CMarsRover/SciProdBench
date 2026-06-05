@@ -37,6 +37,7 @@ def build_middleware_chain(cfg_list: list | None) -> list[BaseMiddleware]:
     import miroflow.middleware.result_truncation     # noqa: F401
     import miroflow.middleware.metrics               # noqa: F401
     import miroflow.middleware.parallel_worker       # noqa: F401
+    import miroflow.middleware.stall_guard           # noqa: F401
 
     if not cfg_list:
         return []

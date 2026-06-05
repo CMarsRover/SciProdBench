@@ -32,6 +32,11 @@ main_agent:
       max_consecutive: 3
     - type: DuplicateDetectionMiddleware
       max_duplicate_rollbacks: 3
+    # No-tool-call + zero progress => stall (not completion); nudge & retry.
+    # Must come after Rollback/Duplicate (runner breaks after_model chain on
+    # the first should_retry).
+    - type: StallGuardMiddleware
+      max_stall_retries: 2
     - type: ParallelWorkerMiddleware
       max_concurrency: 4
     - type: MetricsMiddleware
@@ -80,6 +85,11 @@ agent-worker:
       max_consecutive: 3
     - type: DuplicateDetectionMiddleware
       max_duplicate_rollbacks: 3
+    # No-tool-call + zero progress => stall (not completion); nudge & retry.
+    # Must come after Rollback/Duplicate (runner breaks after_model chain on
+    # the first should_retry).
+    - type: StallGuardMiddleware
+      max_stall_retries: 2
     - type: ResultTruncationMiddleware
       # Cap on a single tool result's chars. Set <= 0 (e.g. -1) to disable.
       max_chars: -1
