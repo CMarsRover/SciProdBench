@@ -14,7 +14,7 @@ import sys
 import traceback
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional, Union
 from dataclasses import dataclass
 from pydantic import BaseModel, Field
 from .span import Span
@@ -101,7 +101,7 @@ class TaskMeta(BaseModel):
     attempt_id: int = 1
     retry_id: int = 0
     task_description: str = ""
-    task_file_name: Optional[str] = None
+    task_file_name: Optional[Union[str, List[str]]] = None
 
     status: Literal["pending", "running", "completed", "interrupted", "failed"] = (
         "pending"

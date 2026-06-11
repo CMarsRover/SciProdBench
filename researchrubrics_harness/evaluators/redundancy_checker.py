@@ -1,0 +1,51 @@
+"""Redundancy checks for repeated or double-penalized criteria."""
+
+from __future__ import annotations
+
+from itertools import combinations
+from typing import Any, List
+
+from ..harnessruntime.contracts import EvalIssue
+from .base import as_rubric_list, issue, normalized_tokens
+
+
+def _jaccard(left: set[str], right: set[str]) -> float:
+    if not left or not right:
+        return 0.0
+    return len(left & right) / len(left | right)
+
+
+def check_redundancy(rubrics: Any, duplicate_threshold: float = 0.82, negative_threshold: float = 0.72) -> List[EvalIssue]:
+    items = as_rubric_list(rubrics)
+    issues: List[EvalIssue] = []
+    tokenized = [(index, item, normalized_tokens(str(item.get("criterion", "")))) for index, item in enumerate(items)]
+
+    for (left_index, left, left_tokens), (right_index, right, right_tokens) in combinations(tokenized, 2):
+        similarity = _jaccard(left_tokens, right_tokens)
+        if similarity >= duplicate_threshold:
+            issues.append(
+                issue(
+                    "redundancy_checker",
+                    "warning",
+                    "Rubrics appear to duplicate the same criterion",
+                    left,
+                    left_index,
+                    duplicate_rubric_id=right.get("id") or right.get("title"),
+                    similarity=round(similarity, 3),
+                )
+            )
+
+        if left.get("polarity") == right.get("polarity") == "negative" and similarity >= negative_threshold:
+            issues.append(
+                issue(
+                    "redundancy_checker",
+                    "error",
+                    "Negative rubrics appear to double-penalize the same failure",
+                    left,
+                    left_index,
+                    duplicate_rubric_id=right.get("id") or right.get("title"),
+                    similarity=round(similarity, 3),
+                )
+            )
+
+    return issues

@@ -72,7 +72,7 @@ def _lazy_import_modules(component_type: ComponentType):
         try:
             pkg = importlib.import_module(package_name)
             for _, name, _ in pkgutil.iter_modules(pkg.__path__):
-                if name.startswith("_"):
+                if name.startswith("_") or not name.isidentifier():
                     continue
                 try:
                     importlib.import_module(f"{package_name}.{name}")

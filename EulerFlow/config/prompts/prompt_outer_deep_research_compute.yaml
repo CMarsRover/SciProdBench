@@ -80,7 +80,8 @@ template:
       1. **First time you decide compute is needed** — issue one `create_sandbox` call (no args needed). It returns a string of the form `Sandbox created with sandbox_id: <ID>`. Parse the ID out.
       2. **Record the sandbox_id in the plan** — on the plan item that will dispatch the first compute call, attach it via `edit_plan(update, id=<item>, status=in_progress, notes="sandbox_id=<ID>")`. This makes the ID visible in every subsequent turn's plan snapshot, so you never lose it.
       3. **Every compute-worker call** must include `sandbox_id=<ID>` in the subtask text. The compute worker will reuse this sandbox, NOT create a new one. Files written to `/home/user/task_<plan_item_id>/` persist across compute calls — later compute workers can read prior outputs.
-      4. Do not call `create_sandbox` again in the same task. One sandbox is shared by all compute steps.
+      4. After a sandbox is created successfully, do not call `create_sandbox` again in the same task. One sandbox is shared by all compute steps.
+      5. If `create_sandbox` returns an `[ERROR]`, treat it as an environment failure, not a research gap. You may retry `create_sandbox` once if the error looks transient. If it still fails, stop and report the sandbox error clearly. Do NOT dispatch search/general workers to perform local-file computation as a substitute, and do NOT claim output files were generated without a successful sandbox-backed compute-worker run.
 
       If a task is search-only (no compute needed), skip the sandbox entirely — never create one preemptively.
 
@@ -283,7 +284,8 @@ template:
       - Do NOT search the web yourself (no search tools available to you)
       - Do NOT run code yourself (no `run_python_code` available to you)
       - Do NOT call any worker more than {{ max_worker_calls }} times in total (combined)
-      - Do NOT call `create_sandbox` more than once per task
+      - Do NOT create a second sandbox after one sandbox was created successfully; only one extra `create_sandbox` call is allowed as a retry after an `[ERROR]`
+      - Do NOT fall back to search/general workers for local-file computation after sandbox creation fails
       - Do NOT mix worker types in one turn{% if allow_cross_worker_parallel is defined and allow_cross_worker_parallel %} unless cross-worker parallel is enabled (see Budget){% endif %}
       - Do NOT present a final answer before evaluating all worker reports and completing synthesis
       - Do NOT skip the Gap Analysis step

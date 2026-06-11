@@ -343,6 +343,7 @@ async def run_single_retry(
     except Exception as e:
         attempt_result.status = STATUS_FAILED
         attempt_result.error_message = str(e)
+        attempt_result.log_path = log_path
         print(f"    Error in attempt {attempt_id} retry {retry_id}: {e}")
         tracer.finish(status="failed", error=str(e))
     finally:
@@ -415,6 +416,10 @@ async def run_single_task(
                 )
 
                 result.update_with_attempt(retry_result)
+
+                if evaluator is None and retry_result.status != STATUS_FAILED:
+                    print(f"    Got completed output at retry {retry_id}")
+                    break
 
                 if retry_result.is_valid_box:
                     print(f"    Got valid box at retry {retry_id}")

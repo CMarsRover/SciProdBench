@@ -8,11 +8,21 @@ Input message generator - generates initial user messages and system prompts
 
 import os
 import datetime
+from typing import Any
 
 from miroflow.io_processor.base import BaseIOProcessor
 from miroflow.agents.context import AgentContext
 from miroflow.registry import register, ComponentType
 from miroflow.utils.io_utils import get_file_type
+
+
+def _normalize_file_paths(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, (list, tuple)):
+        return [str(item).strip() for item in value if str(item).strip()]
+    text = str(value).strip()
+    return [text] if text else []
 
 
 @register(ComponentType.IO_PROCESSOR, "InputMessageGenerator")
@@ -23,12 +33,23 @@ class InputMessageGenerator(BaseIOProcessor):
 
     async def run_internal(self, ctx: AgentContext) -> AgentContext:
         task_file_name = ctx.get("task_file_name")
-        if task_file_name is not None and task_file_name.strip():
-            task_file_type = get_file_type(task_file_name)
+        task_file_names = _normalize_file_paths(task_file_name)
+        if len(task_file_names) == 1:
+            task_file_type = get_file_type(task_file_names[0])
             file_input = dict(
                 file_type=task_file_type,
-                file_name=task_file_name,
-                absolute_file_path=os.path.abspath(task_file_name),
+                file_name=task_file_names[0],
+                absolute_file_path=os.path.abspath(task_file_names[0]),
+            )
+        elif len(task_file_names) > 1:
+            file_types = sorted({get_file_type(path) for path in task_file_names})
+            file_input = dict(
+                file_type=f"{len(task_file_names)} input files"
+                + (f" ({', '.join(file_types)})" if file_types else ""),
+                file_name=", ".join(os.path.basename(path) for path in task_file_names),
+                absolute_file_path="\n".join(
+                    f"- {os.path.abspath(path)}" for path in task_file_names
+                ),
             )
         else:
             file_input = None

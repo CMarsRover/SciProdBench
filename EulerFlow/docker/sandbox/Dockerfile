@@ -13,6 +13,9 @@
 
 FROM python:3.11-slim
 
+ARG APT_MIRROR=https://deb.debian.org/debian
+ARG APT_SECURITY_MIRROR=https://deb.debian.org/debian-security
+
 # ─────────────────────────────────────────────
 # System layer
 #   - build-essential / libgomp1: scientific wheels and OpenMP runtime
@@ -20,7 +23,11 @@ FROM python:3.11-slim
 #   - bedtools: pybedtools shells out to this binary
 #   - fonts-dejavu-core: matplotlib glyph coverage in PNG artifacts
 # ─────────────────────────────────────────────
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN sed -i \
+        -e "s|http://deb.debian.org/debian-security|${APT_SECURITY_MIRROR}|g" \
+        -e "s|http://deb.debian.org/debian|${APT_MIRROR}|g" \
+        /etc/apt/sources.list.d/debian.sources \
+    && apt-get update && apt-get install -y --no-install-recommends \
         wget curl ca-certificates git \
         build-essential \
         libgomp1 \

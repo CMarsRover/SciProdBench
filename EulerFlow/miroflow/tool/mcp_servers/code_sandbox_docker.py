@@ -44,6 +44,7 @@ import os
 import shlex
 import sys
 import tarfile
+import threading
 import time
 import uuid
 from dataclasses import asdict, dataclass, field
@@ -135,9 +136,15 @@ def _registry_path() -> Path:
 def _persist_registry_sync() -> None:
     SANDBOX_REGISTRY_DIR.mkdir(parents=True, exist_ok=True)
     payload = {sid: h.to_dict() for sid, h in _G.registry.items()}
-    tmp = _registry_path().with_suffix(".tmp")
-    tmp.write_text(json.dumps(payload, indent=2))
-    tmp.replace(_registry_path())
+    tmp = SANDBOX_REGISTRY_DIR / (
+        f".registry.{os.getpid()}.{threading.get_ident()}.{uuid.uuid4().hex}.tmp"
+    )
+    try:
+        tmp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        tmp.replace(_registry_path())
+    finally:
+        with contextlib.suppress(FileNotFoundError):
+            tmp.unlink()
 
 
 async def _persist_registry() -> None:
@@ -158,6 +165,10 @@ def _load_registry_sync() -> dict[str, SandboxHandle]:
 
 def _docker() -> docker.DockerClient:
     if _G.docker_client is None:
+        if not os.environ.get("DOCKER_HOST"):
+            desktop_sock = Path.home() / ".docker" / "run" / "docker.sock"
+            if desktop_sock.exists():
+                os.environ["DOCKER_HOST"] = f"unix://{desktop_sock}"
         _G.docker_client = docker.from_env()
     return _G.docker_client
 
@@ -486,6 +497,8 @@ async def _execute_in_kernel(
     raw_outputs: list[dict[str, Any]] = []
     error_payload: str | None = None
     exit_code = 0
+    saw_reply = False
+    msg_count = 0
 
     try:
         async with websockets.connect(
@@ -510,8 +523,6 @@ async def _execute_in_kernel(
                 )
 
             deadline = time.time() + exec_timeout
-            saw_reply = False
-            msg_count = 0
             while True:
                 remaining = deadline - time.time()
                 if remaining <= 0:
@@ -600,6 +611,20 @@ async def _execute_in_kernel(
             1,
             f"Timeout: {exc}",
             raw_outputs,
+        )
+    except websockets.exceptions.ConnectionClosed as exc:
+        if error_payload is None and (
+            saw_reply or stdout_parts or stderr_parts or result_parts
+        ):
+            stdout = "".join(stdout_parts) + (
+                "\n".join(result_parts) if result_parts else ""
+            )
+            return stdout, "".join(stderr_parts), exit_code, None
+        return (
+            "".join(stdout_parts),
+            "".join(stderr_parts),
+            1,
+            f"{type(exc).__name__}: {exc}"[:MAX_ERROR_LEN],
         )
     except Exception as exc:  # noqa: BLE001
         return (

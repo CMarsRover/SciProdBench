@@ -6,6 +6,9 @@
 Summary generator - generates summaries from conversation history
 """
 
+import asyncio
+import os
+
 from miroflow.io_processor.base import BaseIOProcessor
 from miroflow.agents.context import AgentContext
 from miroflow.registry import register, ComponentType
@@ -41,15 +44,45 @@ class SummaryGenerator(BaseIOProcessor):
             )
 
         message_history = ctx.get("message_history", [])
+        if not reached_limit and not ctx.get("task_failed", False):
+            for message in reversed(message_history):
+                if message.get("role") != "assistant":
+                    continue
+                last_text = _extract_text_from_message(message).strip()
+                if len(last_text) >= 500 and "<use_mcp_tool>" not in last_text:
+                    return AgentContext(summary_prompt=prompt, summary=last_text)
+                break
+
         try:
-            llm_response = await self.llm_client.create_message(
-                message_history=message_history
-                + [{"role": "user", "content": [{"type": "text", "text": prompt}]}]
+            summary_timeout = int(
+                os.environ.get(
+                    "SUMMARY_REQUEST_TIMEOUT",
+                    os.environ.get("LLM_CALL_TIMEOUT", "180"),
+                )
+            )
+            llm_response = await asyncio.wait_for(
+                self.llm_client.create_message(
+                    message_history=message_history
+                    + [{"role": "user", "content": [{"type": "text", "text": prompt}]}]
+                ),
+                timeout=summary_timeout,
             )
         except ContextLimitError:
             return AgentContext(
                 summary_prompt=prompt,
                 summary="Task interrupted due to context limit.",
+            )
+        except (asyncio.TimeoutError, TimeoutError):
+            for message in reversed(message_history):
+                if message.get("role") != "assistant":
+                    continue
+                last_text = _extract_text_from_message(message).strip()
+                if last_text and "<use_mcp_tool>" not in last_text:
+                    return AgentContext(summary_prompt=prompt, summary=last_text)
+                break
+            return AgentContext(
+                summary_prompt=prompt,
+                summary="Task interrupted due to summary timeout.",
             )
 
         # Return both summary_prompt and summary in agent state

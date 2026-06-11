@@ -9,6 +9,7 @@ Note: Tools are dynamically discovered through the MCP protocol, not the registr
 """
 
 import re
+import os
 import sys
 from typing import List, Dict, Any, Optional
 
@@ -52,6 +53,18 @@ def _env_to_plain_mapping(env_cfg: Any, config_path: str) -> dict[str, str]:
     }
 
 
+def _build_child_env(env_cfg: Any, config_path: str) -> dict[str, str]:
+    """Build the environment for an MCP server subprocess.
+
+    Tool YAML entries are overrides, not the whole environment. Inheriting the
+    parent process keeps Docker socket settings, proxy variables, PATH, HOME,
+    and user-exported API settings visible to stdio MCP servers.
+    """
+    env = {str(key): str(value) for key, value in os.environ.items()}
+    env.update(_env_to_plain_mapping(env_cfg, config_path))
+    return env
+
+
 def get_mcp_server_configs_from_tool_cfg_paths(
     cfg_paths: Optional[List[str]] = None,
 ) -> List[Dict[str, Any]]:
@@ -73,7 +86,7 @@ def get_mcp_server_configs_from_tool_cfg_paths(
     for config_path in cfg_paths:
         try:
             tool_cfg = OmegaConf.load(config_path)
-            env = _env_to_plain_mapping(tool_cfg.get("env", {}), config_path)
+            env = _build_child_env(tool_cfg.get("env", {}), config_path)
             description_override = tool_cfg.get("description_override", {})
             configs.append(
                 {

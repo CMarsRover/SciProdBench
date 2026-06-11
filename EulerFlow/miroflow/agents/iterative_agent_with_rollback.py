@@ -326,10 +326,16 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                     )
                     print(f"  -> {result_preview}")
 
-            user_msg = self.llm_client.get_user_msg_from_tool_call(
-                all_call_results, tool_calls_exceeded
+            get_user_msg = getattr(
+                self.llm_client, "get_user_msg_from_tool_call", None
             )
-            message_history.append(user_msg)
+            if callable(get_user_msg):
+                user_msg = get_user_msg(all_call_results, tool_calls_exceeded)
+                message_history.append(user_msg)
+            else:
+                message_history = self.llm_client.update_message_history(
+                    message_history, all_call_results, tool_calls_exceeded
+                )
             tracer.save_agent_states(
                 self.name, states={"input_ctx": ctx, "message_history": message_history}
             )
