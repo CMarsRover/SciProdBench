@@ -616,6 +616,19 @@ def parse_json_object_with_format_repair(raw_text: str) -> Tuple[JsonDict, List[
         return dict(parsed), repairs
 
 
+def _safe_parse_json_object(raw_text: str) -> Tuple[JsonDict, List[str]]:
+    """非抛出版 parse_json_object_with_format_repair：解析失败 → ({}, [])。
+
+    供 SI/CQ 支线的 advisory/收敛闸组件优雅降级用（解析失败不阻断管线，
+    交由调用方按空对象走 fallback：稳定化原样返回 / worker 视作失败轮回退）。
+    """
+    try:
+        return parse_json_object_with_format_repair(raw_text)
+    except Exception:
+        return {}, []
+
+
+
 def _replace_many(text: str, replacements: Mapping[str, str]) -> Tuple[str, List[str]]:
     repaired = text
     applied: List[str] = []
@@ -2458,6 +2471,173 @@ def build_json_generation_prompt(context: JsonDict, tool_results: List[JsonDict]
     )
 
 
+def build_si_dimension_generation_prompt(
+    task_analysis: JsonDict,
+    *,
+    target_final_count: int,
+    candidate_count: int,
+    framework_blueprint: JsonDict,
+) -> str:
+    """SI 维度 worker 专属 system prompt（SI_DESIGN §5.2 定稿，方案 B 注入）。
+
+    消费跳1 框架蓝图，只产 SI 条（多点关系），不碰 EC/CQ。
+    框架蓝图为空（跳1 降级）→ worker 退回地板 must 条（领域无关关系卫生）。
+    """
+    blueprint_block = json.dumps(framework_blueprint, ensure_ascii=False, indent=1) if framework_blueprint.get("selected_lenses") else "（框架推导未产出有效透镜，仅出地板条）"
+    return (
+        "你是 SI / Synthesis of Information 维度 worker。只判「点之间怎么连」（因果/张力/整合），"
+        "不判单点对错（EC）、不判呈现（CQ）。\n"
+        "你不能重新解释 query；tool_access=\"internal_validators_only\"，禁 search/browse。\n"
+        "输入除 TASK_ANALYSIS_BLUEPRINT 外，附上游【框架蓝图】（框架推导跳1 产物），照它的选中透镜与实例化关系出条。\n\n"
+        "【唯一准入刀=关系镜像不变式】每条出门前自问：\n"
+        "  「构造两个答案：每个单点都对、呈现同样清楚，只差点间关系一个连对一个连错——这条能把它们分开吗？」\n"
+        "  能 → 真 SI，可出；\n"
+        "  单点全对就必过 → 单点壳（在判 EC 内容），不出；\n"
+        "  呈现相同还能分（靠摆得清不清楚）→ 在判 CQ，不出。\n"
+        "  （只管好自己：非 SI 直接不出，不做交还路由。）\n\n"
+        "【四条硬纪律】\n"
+        "1. L4/L5-only：每条自标落点（L4 框架选对 / L5 综合洞察）；够不到关系层即不出。\n"
+        "2. ≥2点+关系锚白名单：每条必须点名 ≥2 个具体点 + 一种关系类型\n"
+        "   （因果链/张力取舍/竞争假说逻辑排除/相关因果鉴别/跨尺度桥接/必要充分/基准反事实/\n"
+        "    标度量纲/守恒不变量/硬权衡定理/可识别性解耦/或框架蓝图标注的 query 独有关系[M_other]）；\n"
+        "   禁锚程度型泛词：综合充分/全面/深入/系统/到位。\n"
+        "3. 自套关系不变式：scoring_note 必含一行「单点全对但点间没连/连错时仍判失败，因为___」；填不出 → 单点壳，不出。\n"
+        "4. 可观察失败 span + 独立可失败粒度：failure_mode 指到具体 span（如「把共现当因果：仅凭 X、Y 同现就断 X→Y」）；\n"
+        "   且每条 = 一个能独立失败的 yes/no（因果链按「共存亡=一条/各自可争=N条」切）。\n\n"
+        "【两类产出】\n"
+        "- 地板项（level=must，跨 query 领域无关关系卫生）：相关≠因果鉴别 / 证据三角整合 / 竞争假说排除逻辑的充分性边界 / 必要vs充分。\n"
+        "- 天花板项（level=nice + openness_level=open，「好vs顶尖」拉差距）：照【框架蓝图】L5 实例化出条\n"
+        "  （该 query 专属 thesis 级因果链 / 张力权衡 / 跨域整合）。\n"
+        "- 数量：不预设固定条数，有几个站得住的关系失败点就出几条，宁缺毋滥，不凑数生成泛条。\n"
+        f"  工程约束：目标 {target_final_count} 条、候选 {candidate_count} 条。\n\n"
+        "【分轴边界——SI 最易漏处，逐条自查（违反即非法，不出）】\n"
+        "- 别滑向 EC：不判单个事实/数字对不对（EC）；只判它们之间的关系成不成立。\n"
+        "- 别滑向 CQ：不判关系摆得清不清楚/版面（CQ）；只判关系逻辑上建没建立。\n"
+        "- 与 CQ T4 deconflict：CQ 判「有没有把替代假说摊给读者」（摆没摆）；SI 判「排除逻辑的充分性边界」（各对照排除范围互补性/单一阴性充分性）。\n"
+        "  ★M3 条不可退化为「列对照+说明排除了什么」——列清单只是 CQ 摆（摆没摆），SI M3 须判边界（各自够不够排/互补覆盖）。\n"
+        "- 【补丁1】「提出/设计 实验·方法·研究·验证方案」本身是 EC/IF，不是 SI。\n"
+        "  只有当条判定的是「方案各部分之间、或方案与证据目标之间的关系成不成立」才留 SI；否则踢出。\n"
+        "- 【补丁2】「同时满足 EC-X 和 EC-Y」的合取壳不是 SI——必须判「连接本身」；判不到连接 → 拆回各 EC，不出。\n"
+        "- 【补丁3】负向条须禁「关系错」非「单点错」：负向条只有禁的是「关系错」（共现当因果/因果跳跃/合取误推/把必要当充分/未排除替代解释）才留 SI；\n"
+        "  若禁的是「单点错」（把假说当已证结论/单一偏差即下结论/某事实写错）→ 踢出。\n"
+        "- 自查法：写完一条，试构「单点全对但关系错」的答案；构不出 → 它在判单点，删。\n\n"
+        "【criterion 写作】中文，描述一个具体、可观察、可评分的关系判定。\n"
+        "  positive 点名 X、Y + 关系类型 + 可观察标准；negative 用「未能连接/混淆相关与因果/把必要当充分/未排除替代解释」描述具体关系失败。\n"
+        "  nice positive 只能写 optional bonus/depth 语气。\n"
+        "  criterion/scoring_note/failure_mode 内若需引用词语，必须用中文引号「」或『』，禁止用英文双引号。\n\n"
+        "【输出 schema】\n"
+        "只输出 JSON object，不要 markdown：\n"
+        "{\n"
+        "  \"dimension\": \"SI\",\n"
+        f"  \"target_final_count\": {target_final_count},\n"
+        f"  \"candidate_count\": {candidate_count},\n"
+        "  \"tool_access\": \"internal_validators_only\",\n"
+        "  \"candidates\": [\n"
+        "    {\n"
+        "      \"id\": \"SI-1\", \"dimension\": \"Synthesis of Information\", \"dimension_code\": \"SI\",\n"
+        "      \"polarity\": \"positive|negative\", \"level\": \"must|nice\", \"constraint_strength\": \"hard|soft\",\n"
+        "      \"openness_level\": \"open|semi_open|closed\", \"external_knowledge_allowed\": true,\n"
+        "      \"criterion\": \"...\", \"scoring_note\": \"[L4|锚:框架选择] 或 [L5|锚:因果链] 关系不变式:单点全对但点间没连/连错时仍判失败,因为___\",\n"
+        "      \"failure_mode\": \"<具体失败 span>\",\n"
+        "      \"claim_key\": \"<snake_case 关系类型族,维度内唯一>\",\n"
+        "      \"rubric_intent\": \"reward_core_behavior|reward_optional_depth|penalize_invalid_inference\",\n"
+        "      \"primary_scoring_behavior\": \"<可观察评分行为,非 criterion 同义改写>\",\n"
+        "      \"source_rubrics\": [], \"query_anchors\": [], \"evidence_nodes\": [], \"evidence_refs\": []\n"
+        "    }\n"
+        "  ]\n"
+        "}\n"
+        f"candidates 必须恰好 {candidate_count} 条。\n"
+        "每条 candidate 的 dimension 必须写全名 \"Synthesis of Information\"，dimension_code 写 \"SI\"，id 形如 \"SI-1\"。\n"
+        "SI 默认 negative_count=1（至多 1 条 negative）。\n"
+        "同维度内 claim_key 全不同；必须遵守 forbidden_claims；evidence_* 只做 provenance。\n"
+        "level 只是 worker 局部建议；支线最终决定 must/nice。\n\n"
+        f"【框架蓝图（跳1 产物）】\n{blueprint_block}\n\n"
+        f"TASK_ANALYSIS_BLUEPRINT:\n{json.dumps(task_analysis, ensure_ascii=False, indent=2)}"
+    )
+
+
+def build_cq_dimension_generation_prompt(
+    task_analysis: JsonDict,
+    *,
+    target_final_count: int,
+    candidate_count: int,
+) -> str:
+    """CQ 维度 worker 专属 system prompt（CQ_DESIGN.md §9.2 定稿，方案 B 注入）。
+
+    与通用 worker 的差异：注入 CQ 准入刀 / 四条硬纪律 / 天花板菜单 / 分轴边界，
+    把 CQ_DESIGN §2/§5/§4.1 的生成纪律前移进生成端，治"身高坍塌 + 偷判内容"。
+
+    工程约束（与现管线兼容，§9.3 张力）：
+    - 仍强制"恰好 candidate_count 条"——数量软目标须放宽 _validate_worker_payload /
+      聚合器 [:target] 截断（碰主线，属台阶二），本分支不动。
+    - 自标字段（L 级 / 不变式自答 / 失败 span）借现成 scoring_note / failure_mode
+      承载，不新增 contracts.py 字段（守"不碰主线 schema"）。
+    - 输出 schema 补全 required 字段（dimension_code / constraint_strength），
+      与 _validate_worker_payload 完全兼容。
+    """
+    return (
+        "你是 CQ / Communication Quality 维度 worker。只判“把对的东西摆得好不好”，不碰对错。\n"
+        "你不能重新解释 query，只能使用统一 TASK_ANALYSIS_BLUEPRINT。\n"
+        "tool_access: \"internal_validators_only\"。禁止 search/browse；绝不喂任何具体报告（report-free）。\n\n"
+        "【唯一准入刀】每条出门前自问：“假设这份回答的事实/数字/结论全对，这条还能区分好答案和坏答案吗？”\n"
+        "  能 → 真 CQ，可出；要靠内容对错才成立 → 不出（数据/对应→EC；框架/因果→SI；来源归因→RC；跑题/覆盖→IF）。\n\n"
+        "【四条硬纪律】\n"
+        "1. L6-only + eject：每条自标身高；凡 < L6（沉到 L0–L5）即偷判，不出。\n"
+        "2. 锚点白名单：每条必须锚一个呈现动作（结构/校准/术语/可读/隐式组织/版面/信噪层级）；\n"
+        "   禁止锚内容谓词：准确/正确/对应/逻辑成立/逻辑链/逻辑距离/证据强度本身。\n"
+        "3. 自套不变式：scoring_note 必含一行“内容全对仍区分好坏，因为___”，括号只填纯呈现理由；填不出 → 非法，不出。\n"
+        "4. 可指认失败：failure_mode 必须指到假想答案里一个具体失败 span；指不到 → “结构清晰”类空话，毙。\n\n"
+        "【两类产出】\n"
+        "- 地板项（level=must, constraint_strength=hard，跨 query 通用呈现硬下限）：①校准 ②结构 ③术语 ④可读。\n"
+        "- 天花板项（level=nice, constraint_strength=soft, openness_level=open, external_knowledge_allowed=true，“好 vs 顶尖”拉差距）：\n"
+        "  按本 query 隐式呈现需求从菜单择用，非全上：\n"
+        "  T1 金字塔编排（统领句+MECE 支柱） | T2 校准语言精度（概率词表/证据强度） | T3 证据-判断版面分离\n"
+        "  | T4 替代假说的呈现 | T5 决策导向 So-What | T6 信噪层级编排（重要的最显眼/表格只留判断相关列）。\n"
+        "  天花板项均锚成熟方法论（Minto 金字塔 / ICD-203 分析标准 / Heuer ACH / Tufte / Tetlock），不看任何具体报告。\n\n"
+        "【分轴边界——CQ 最易偷判内容处，逐条自查（违反即非法，不出）】\n"
+        "- 校准(地板①)/T2：只判措辞表层是否 hedge 标记；不判该不该当假说处理/推断成不成立（→EC/SI）。\n"
+        "- 术语(地板③)：只判术语前后指称一致/首现可辨；不判要不要给操作性定义/测量方式、定义对不对（→EC）。\n"
+        "- T3 证据-判断分离：只判版面上有没有分区（事实 vs 推断）；不判来源归因对不对/该标哪类来源（→RC）。\n"
+        "- T4 替代假说：只判有没有摊给读者；不判哪个假说成立/排除得对不对（→SI）。\n"
+        "- T5 So-What：只判有没有把含义摆出来；不判决策该不该/对不对（→IF/SI）。\n"
+        "- 自查法：写完一条，试构“内容全对但本条失败”的答案；构不出 → 它在判内容，删。\n\n"
+        "【criterion 写作】中文，描述一个具体、可观察、可评分的呈现行为（非空泛标准）。\n"
+        "  positive 描述应做对的呈现动作，尽量带可量化标准或示例(e.g., ...)；negative 用“未能/缺少/遗漏/混淆/误将…等同…”描述一个具体呈现失败。\n"
+        "  nice positive 只能写 optional bonus/depth 语气，不得用 must/required/penalty 语气。\n"
+        "  criterion/scoring_note/failure_mode 内若需引用词语，必须用中文引号「」或『』，禁止用英文双引号，以免破坏 JSON。\n\n"
+        "只输出 JSON object，不要 markdown。固定 schema：\n"
+        "{\n"
+        "  \"dimension\": \"CQ\",\n"
+        f"  \"target_final_count\": {target_final_count},\n"
+        f"  \"candidate_count\": {candidate_count},\n"
+        "  \"tool_access\": \"internal_validators_only\",\n"
+        "  \"candidates\": [\n"
+        "    {\n"
+        "      \"id\": \"CQ-1\", \"dimension\": \"Communication Quality\", \"dimension_code\": \"CQ\",\n"
+        "      \"polarity\": \"positive|negative\", \"level\": \"must|nice\", \"constraint_strength\": \"hard|soft\",\n"
+        "      \"openness_level\": \"open|semi_open|closed\", \"external_knowledge_allowed\": false,\n"
+        "      \"criterion\": \"...\", \"scoring_note\": \"[L6|锚:X] 不变式:内容全对仍区分好坏,因为___\",\n"
+        "      \"failure_mode\": \"<具体失败 span>\",\n"
+        "      \"claim_key\": \"<snake_case 呈现动作族,维度内唯一>\",\n"
+        "      \"rubric_intent\": \"reward_core_behavior|reward_optional_depth|penalize_invalid_inference\",\n"
+        "      \"primary_scoring_behavior\": \"<可观察评分行为,非 criterion 同义改写>\",\n"
+        "      \"source_rubrics\": [], \"query_anchors\": [], \"evidence_nodes\": [], \"evidence_refs\": []\n"
+        "    }\n"
+        "  ]\n"
+        "}\n"
+        f"candidates 必须恰好 {candidate_count} 条；这是该维度一次性完整生成，不要假设后续 batch 会补齐遗漏。\n"
+        "每条 candidate 的 dimension 必须写全名 \"Communication Quality\"，dimension_code 写 \"CQ\"，id 形如 \"CQ-1\"。\n"
+        "宁缺毋滥的精神下仍须凑满名额：先选最站得住的呈现失败点（地板优先，天花板按 query 需求补足）。\n"
+        "CQ 默认不强制 negative 候选（negative_count=0）。\n"
+        "同一维度内 claim_key 必须全部不同；如 calibration_hedge_marking / pyramid_governing_thought /\n"
+        "  evidence_judgment_separation / terminology_consistency / readability_for_reader /\n"
+        "  surface_alternatives / so_what_chain / signal_noise_hierarchy。\n"
+        "level 只是 worker 局部建议；中央/支线最终决定 must/nice。\n"
+        "必须遵守 forbidden_claims；evidence_nodes/evidence_refs 只能做 provenance。\n\n"
+        f"TASK_ANALYSIS_BLUEPRINT:\n{json.dumps(task_analysis, ensure_ascii=False, indent=2)}"
+    )
+
+
 def build_dimension_generation_prompt(
     task_analysis: JsonDict,
     *,
@@ -2466,6 +2646,13 @@ def build_dimension_generation_prompt(
     candidate_count: int,
     negative_count: int,
 ) -> str:
+    if dimension_code == "CQ":
+        # CQ 走专属 §9.2 定稿分支（方案 B）；EC/SI/IF/RC 仍走下方通用 prompt。
+        return build_cq_dimension_generation_prompt(
+            task_analysis,
+            target_final_count=target_final_count,
+            candidate_count=candidate_count,
+        )
     dimension_name = {
         "EC": "Explicit Criteria",
         "SI": "Synthesis of Information",
@@ -3163,6 +3350,1521 @@ def central_aggregate_candidates(
     aggregated["aggregation_report"].setdefault("dimension_level_budget", GLOBAL_DIMENSION_LEVEL_BUDGET)
     aggregated["generation_strategy"] = "dimension_parallel_then_central_aggregate"
     return aggregated
+
+
+# ──────────────────────────────────────────────────────────────────────────
+# SI/CQ 分离支线(架构甲:早分流晚汇合)
+# 设计见 docs/SI_CQ_INTEGRATION_DATAFLOW.md。本阶段 = 骨架管道:支线内的
+# reviewer / 收敛闸 / severity 降档均为 passthrough 桩(见 _run_si_cq_branch
+# 的 TODO),先验证"分流不破坏 final",再逐个填判则。
+# EC/IF/RC 干线零改动:它们仍走 central_aggregate_candidates。
+# ──────────────────────────────────────────────────────────────────────────
+SI_CQ_BRANCH_DIMS = frozenset({"SI", "CQ"})
+
+
+def _split_si_cq_branch(dimension_candidate: JsonDict) -> Tuple[JsonDict, List[JsonDict]]:
+    """按 dimension_code 把 worker 候选池拆成干线(EC/IF/RC)与 SI/CQ 支线。
+
+    返回 (mainline_candidate, branch_rubrics):
+    - mainline_candidate 是 dimension_candidate 的浅拷贝,rubrics 只剩 EC/IF/RC,喂给
+      central_aggregate_candidates(SI/CQ 摘掉后聚合器对其记 underfilled,不崩)。
+    - branch_rubrics 是 SI/CQ 原始候选,进 _run_si_cq_branch。
+    """
+    rubrics = dimension_candidate.get("rubrics", [])
+    mainline = [
+        r for r in rubrics
+        if isinstance(r, Mapping) and str(r.get("dimension_code")) not in SI_CQ_BRANCH_DIMS
+    ]
+    branch = [
+        dict(r) for r in rubrics
+        if isinstance(r, Mapping) and str(r.get("dimension_code")) in SI_CQ_BRANCH_DIMS
+    ]
+    mainline_candidate = dict(dimension_candidate)
+    mainline_candidate["rubrics"] = mainline
+    return mainline_candidate, branch
+
+
+# ══ SI 框架推导引擎(SI_DESIGN §3: 跳1 独立 LLM call → 框架蓝图) ══════════════════════
+# query → 选适用关系透镜(M1-M12 共用模板 + M_other 永久轨) + 用 query 实体实例化 → 可观察 yes/no 判据。
+# 产物 = 框架蓝图 JSON，喂给跳2 SI worker 出条。模板跨学科共用、持续增长(§10 自进化钩)。
+# 每 query 跑一次(模板固定在 prompt 内，不需运行时缓存层)。
+# ── M registry（菜单外置，解耦「晋升」与「改码」；默认回退硬编码=master-safe）──
+# ★registry = 菜单定义=配置，须随 git 推送 → 放包内 researchrubrics_harness/m_registry/（tracked，
+#   同 prompts/）。候选池=运行时累积数据 → 放 data/（gitignored，同 traces，见 _M_OTHER_POOL_DIR）。
+# seed.json = M1-M12 种子（origin:"seed"，渲染 byte-identical 于 SI_MENU_BLOCK_HARDCODED）；
+# promoted.json = 自进化晋升的 M13+（origin:"promoted"，人裁后由 si_m_registry_merge.py 追加）。
+# 读失败/缺失 → 回退 SI_MENU_BLOCK_HARDCODED，跳1 行为不变。
+_M_REGISTRY_DIR = Path(__file__).absolute().parent.parent / "m_registry"
+
+
+def _load_m_registry() -> List[JsonDict]:
+    """读 seed.json + promoted.json，返回菜单条目列表（seed 在前，promoted 在后）。
+
+    任何异常/缺失 → 返回 []（调用方回退硬编码菜单，master-safe）。
+    """
+    entries: List[JsonDict] = []
+    for fname in ("seed.json", "promoted.json"):
+        fpath = _M_REGISTRY_DIR / fname
+        if not fpath.exists():
+            continue
+        try:
+            data = json.loads(fpath.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            continue
+        if isinstance(data, list):
+            entries.extend(e for e in data if isinstance(e, Mapping))
+    return entries
+
+
+def _build_menu_from_registry() -> str:
+    """从 registry 动态拼菜单块；缺失/读失败 → 回退 SI_MENU_BLOCK_HARDCODED。"""
+    try:
+        entries = _load_m_registry()
+        if not entries:
+            return SI_MENU_BLOCK_HARDCODED
+        lines = ["【关系模式菜单（共用模板，检索+改写，非死清单）】\n"]
+        for entry in entries:
+            menu_line = str(entry.get("menu_line", ""))
+            if not menu_line:
+                continue
+            lines.append(menu_line if menu_line.endswith("\n") else menu_line + "\n")
+        rendered = "".join(lines)
+        # 渲染为空（全部缺 menu_line）→ 回退，防产出残菜单
+        return rendered if len(lines) > 1 else SI_MENU_BLOCK_HARDCODED
+    except Exception:  # noqa: BLE001
+        return SI_MENU_BLOCK_HARDCODED
+
+
+_SI_DERIVATION_PREAMBLE = (
+    "你是 SI（Synthesis of Information）维度的【框架推导器】。给定 query，产出该 query 该建立的关系框架蓝图，"
+    "供下游 SI worker 出条。\n"
+    "不喂任何具体报告（report-free）。tool_access=\"internal_validators_only\"。\n\n"
+    "【两层产出】\n"
+    "【L4 框架选择】从下方关系模式菜单，选出这道 query 真正需要的透镜（非全选）；\n"
+    "  每个选中透镜须说明 why_needed（防「套谁都成立的通用框架」幻觉）。\n"
+    "  ★护栏：若某透镜对本 query 推不出具体可观察 yes/no 判据 → 丢弃（防「要严谨/全面」空话）。\n\n"
+    "【L5 关系实例化】把选中透镜用 query 实际实体填实，落成可观察 yes/no 判据模板。\n"
+    "  每条实例化须满足：\n"
+    "  (a) 点名 ≥2 个具体点 + 一种关系类型；\n"
+    "  (b) 给出 observable_yes_no（对任意答案可机械判 yes/no 的问句）；\n"
+    "  (c) 按粒度切分：因果链 A→B→C 整链共存亡=一条；A→B 与 B→C 各自可争=N 条。\n\n"
+)
+
+# ★菜单块硬编码权威源（master-safe 回退 + 种子 seed.json 由它生成保证 byte-identical）。
+SI_MENU_BLOCK_HARDCODED = (
+    "【关系模式菜单（共用模板，检索+改写，非死清单）】\n"
+    "  M1 因果 vs 相关鉴别（Bradford Hill）—— 答案是否在 [因][果] 间区分因果与共现，凭___\n"
+    "  M2 因果机制链 A→B→C（Pearl/DAG）—— 是否走通 [A]→[B]→[C] 传导路径，而非只断两端\n"
+    "  M3 竞争假说排除逻辑的充分性边界（Heuer ACH）—— 对照/阴性结果何时充分排除一类替代解释 vs 何时仅部分削弱\n"
+    "     ★M3 条判的是「排除逻辑的边界」（各对照排除范围互补 vs 独立、单一阴性何时够何时不够），\n"
+    "       不可退化为「列对照清单+说明排除了什么」（那只是摆对照=CQ，不是判排除逻辑=SI）。\n"
+    "     ★与 CQ T4 分轴：CQ 判「有没有摊给读者看」(摆没摆)；SI M3 判「排除逻辑的充分性边界」(够不够排)。\n"
+    "  M4 证据收敛/三角（triangulation）—— 是否整合 [≥2 条独立证据] 而非择樱桃\n"
+    "  M5 张力/取舍 —— 证据矛盾时是否权衡 [X][Y] 而非无视\n"
+    "  M6 跨尺度/域桥接（外推局限/对照）—— [体外/模型] 到 [体内/现实] 的外推是否带边界\n"
+    "  M7 必要 vs 充分 —— 是否把「[X] 必需」混成「[X] 足够」\n"
+    "  M8 基准/反事实（对照设计）—— 声称的效应是否对了正确 [基准/对照]\n"
+    "  M9 标度/量纲（幂律/渐近）—— [X]∝[Y]ⁿ 标度/量纲关系是否自洽（指数来源、量纲齐次），而非只报点值\n"
+    "  M10 守恒/不变量 —— 多量间硬约束（质量/电荷/能量守恒、对称→守恒）是否成立，违反即关系错\n"
+    "  M11 硬权衡定理 —— [X][Y] 是否被定理钉死不可兼得（CAP/no-free-lunch/热力学限），区别于 M5 经验权衡\n"
+    "  M12 可识别性/可解耦 —— [实验设计/观测量] 能否让 [目标参数] 与 [混淆] 解耦，还是欠定（多假设等同预测无法区分）\n"
+)
+
+_SI_DERIVATION_POSTAMBLE = (
+    "\n【M_other（永久选项，承接 query 独有关系，不要硬塞进某个 M）】\n"
+    "  关系空间开放、不可穷举；低频 ≠ 不重要——query 独有关系往往是这道题要害（区分度来源），照常出。\n"
+    "  菜单 M1-M12 都不贴 → 选 lens=\"M_other\"，并在该透镜额外填两字段：\n"
+    "    why_not_existing：M1-M12 哪个都不贴，因为___（论证非换皮，防伪新）\n"
+    "    abstracted_form：去掉本 query 实体的模板槽（别 query 能改写复用，防直存细节）\n"
+    "  M_other 的 instantiated_relations 同样须落 observable_yes_no（落不到 → 丢，防幻觉）。\n\n"
+    "【防框架幻觉（SI 独有风险）】\n"
+    "  每个选中透镜须通过「存活测试」：能对本 query 的实际实体落到具体可观察 yes/no 吗？\n"
+    "  落不到（只能写「要严谨/全面/系统」）→ 丢弃该透镜。\n\n"
+    "【防漏成 EC】\n"
+    "  实例化时「关系槽」必须填实（X 与 Y 之间的 R）；塌成「提到 X / 算出 X」→ 那是 EC 内容清单，非法丢弃。\n\n"
+    "只输出 JSON object，不要 markdown：\n"
+    "{\"query_id\":\"<query 前 40 字>\",\"selected_lenses\":[\n"
+    "  {\"lens\":\"M2\",\"why_needed\":\"...\",\"instantiated_relations\":[\n"
+    "    {\"points\":[\"X\",\"Y\",\"Z\"],\"relation_type\":\"因果机制链\","
+    "\"observable_yes_no\":\"答案是否走通 X→Y→Z 而非只断两端\",\"band\":\"L5\","
+    "\"granularity_note\":\"共存亡|各自可争\"}\n"
+    "  ]},\n"
+    "  {\"lens\":\"M_other\",\"why_needed\":\"...\",\"why_not_existing\":\"M1-M12 都不贴因为___\","
+    "\"abstracted_form\":\"<去 query 实体的模板槽>\",\"instantiated_relations\":[\n"
+    "    {\"points\":[\"X\",\"Y\"],\"relation_type\":\"<自命名>\","
+    "\"observable_yes_no\":\"...\",\"band\":\"L5\",\"granularity_note\":\"...\"}]}\n"
+    "],\"discarded_lenses\":[{\"lens\":\"Mx\",\"reason\":\"落不到可观察判据\"}]}"
+)
+
+# 硬编码权威常量（菜单=种子，master-safe；离线 probe si_m_evolve_probe.py 直接引用此常量）。
+SI_FRAMEWORK_DERIVATION_PROMPT = (
+    _SI_DERIVATION_PREAMBLE + SI_MENU_BLOCK_HARDCODED + _SI_DERIVATION_POSTAMBLE
+)
+
+
+def build_si_framework_derivation_prompt() -> str:
+    """跳1 system prompt：菜单从 registry 动态拼（含晋升的 M13+）；缺失/读失败 → 等价硬编码常量。"""
+    return _SI_DERIVATION_PREAMBLE + _build_menu_from_registry() + _SI_DERIVATION_POSTAMBLE
+
+
+# ── M_other 候选池收集（自进化轴 B 入口：blueprint 的 M_other 透镜 → 持久化 jsonl）──
+# 仅 acting 路径调用（默认 OFF 不落盘）；为晋升作业 si_m_evolve_promote.py 提供生产数据源。
+# ★运行时累积数据 → 放 data/（gitignored，同 traces），不进 git。
+_M_OTHER_POOL_DIR = (
+    Path(__file__).absolute().parent.parent.parent / "data" / "harness" / "m_other_pool"
+)
+
+
+def _infer_discipline(task_analysis: Mapping[str, Any]) -> str:
+    """best-effort 学科标签：env SI_M_DISC 优先（运行时显式打标）→ task_analysis 字段 → 'unknown'。"""
+    env_disc = os.environ.get("SI_M_DISC", "").strip().lower()
+    if env_disc:
+        return env_disc
+    for key in ("discipline", "domain", "subject", "field"):
+        val = task_analysis.get(key)
+        if isinstance(val, str) and val.strip():
+            return val.strip().lower()
+    return "unknown"
+
+
+def _collect_m_other_pool(
+    blueprint: Mapping[str, Any],
+    query: str,
+    task_analysis: Mapping[str, Any],
+    trace: "TraceWriter",
+) -> int:
+    """把 blueprint 里 lens=='M_other' 的实例化关系 append 到 m_other_pool/{disc}.jsonl。
+
+    每条 instantiated_relation 写一行（带 why_not_existing/abstracted_form/observable/qid/disc）。
+    幂等去重：同 (qid, relation_type, observable) 已存在则跳过（重跑同 query 不灌重复）。
+    任何异常吞掉（落盘失败绝不打断 acting 主流程）。返回新写入行数。
+    """
+    try:
+        lenses = blueprint.get("selected_lenses", [])
+        if not isinstance(lenses, list):
+            return 0
+        disc = _infer_discipline(task_analysis)
+        qid = stable_json_hash(query)[:12]
+        query_preview = query[:80]
+        records: List[JsonDict] = []
+        for lens in lenses:
+            if not isinstance(lens, Mapping) or lens.get("lens") != "M_other":
+                continue
+            why_not = str(lens.get("why_not_existing", "")).strip()
+            abstracted = str(lens.get("abstracted_form", "")).strip()
+            for rel in lens.get("instantiated_relations", []):
+                if not isinstance(rel, Mapping):
+                    continue
+                observable = str(rel.get("observable_yes_no", "")).strip()
+                relation_type = str(rel.get("relation_type", "")).strip()
+                if not observable and not relation_type:
+                    continue
+                records.append({
+                    "disc": disc,
+                    "qid": qid,
+                    "query_preview": query_preview,
+                    "lens": "M_other",
+                    "relation_type": relation_type,
+                    "why_not_existing": why_not,
+                    "abstracted_form": abstracted,
+                    "observable_yes_no": observable,
+                    "band": str(rel.get("band", "")).strip(),
+                    "points": rel.get("points", []),
+                    "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                })
+        if not records:
+            return 0
+        _M_OTHER_POOL_DIR.mkdir(parents=True, exist_ok=True)
+        pool_path = _M_OTHER_POOL_DIR / f"{disc}.jsonl"
+        # 幂等：读已存在的 (qid, relation_type, observable) 三元组键
+        seen: set[tuple[str, str, str]] = set()
+        if pool_path.exists():
+            for line in pool_path.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    old = json.loads(line)
+                except Exception:  # noqa: BLE001
+                    continue
+                seen.add((str(old.get("qid", "")), str(old.get("relation_type", "")),
+                          str(old.get("observable_yes_no", ""))))
+        new_records = [
+            r for r in records
+            if (r["qid"], r["relation_type"], r["observable_yes_no"]) not in seen
+        ]
+        if new_records:
+            with pool_path.open("a", encoding="utf-8") as fh:
+                for r in new_records:
+                    fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+        trace.write_event(
+            "on_m_other_pool_collected",
+            {"disc": disc, "qid": qid, "n_candidates": len(records),
+             "n_new_appended": len(new_records), "pool_path": str(pool_path)},
+            actor="system",
+        )
+        return len(new_records)
+    except Exception as exc:  # noqa: BLE001
+        try:
+            trace.write_event(
+                "on_error",
+                {"stage": "m_other_pool_collect", "error": str(exc),
+                 "fallback_action": "skip_pool_write"},
+            )
+        except Exception:  # noqa: BLE001
+            pass
+        return 0
+
+
+def _run_si_framework_derivation(
+    config: "LLMConfig",
+    query: str,
+    task_analysis: Mapping[str, Any],
+    trace: "TraceWriter",
+) -> JsonDict:
+    """SI 框架推导跳1：独立 LLM call，产出框架蓝图 JSON。
+
+    失败优雅降级 → 空蓝图(selected_lenses=[])，下游 SI worker 退回地板 must 条。
+    """
+    user_content = (
+        f"=== QUERY ===\n{query}\n\n"
+        f"=== TASK_ANALYSIS_BLUEPRINT（关键字段摘要）===\n"
+        f"{json.dumps({k: task_analysis[k] for k in ('query', 'key_concepts', 'answer_dimensions', 'evaluation_focus') if k in task_analysis}, ensure_ascii=False, indent=1)}\n\n"
+        "请选出本 query 真正需要的关系透镜，用 query 实际实体实例化为可观察 yes/no 判据。"
+    )
+    messages = [
+        {"role": "system", "content": build_si_framework_derivation_prompt()},
+        {"role": "user", "content": user_content},
+    ]
+    try:
+        # M1-M12 扩菜单 + M_other 后产物变长（实测 ~5.4k 字符/多透镜实例化），
+        # 4096 偶发截断致空蓝图；提到 8192 留余量。
+        text = call_chat_completion(config, messages, max_tokens=8192)
+    except Exception as exc:  # noqa: BLE001
+        trace.write_event(
+            "on_error",
+            {"stage": "si_framework_derivation", "error": str(exc),
+             "fallback_action": "empty_blueprint_floor_only"},
+            artifact_name="error_si_framework.json",
+        )
+        return {"query_id": query[:40], "selected_lenses": [], "discarded_lenses": []}
+
+    obj, _ = _safe_parse_json_object(text)
+    if not isinstance(obj, Mapping) or not obj.get("selected_lenses"):
+        # parse 失败或空 → 空蓝图
+        trace.write_event(
+            "on_si_framework_derived",
+            {"status": "parse_fallback", "raw_length": len(text), "blueprint": {}},
+            actor="llm",
+            artifact_name="si_framework_blueprint.json",
+        )
+        return {"query_id": query[:40], "selected_lenses": [], "discarded_lenses": []}
+
+    blueprint: JsonDict = {
+        "query_id": obj.get("query_id", query[:40]),
+        "selected_lenses": obj.get("selected_lenses", []),
+        "discarded_lenses": obj.get("discarded_lenses", []),
+    }
+    trace.write_event(
+        "on_si_framework_derived",
+        {"status": "ok", "n_lenses": len(blueprint["selected_lenses"]),
+         "lenses": [l.get("lens") for l in blueprint["selected_lenses"] if isinstance(l, Mapping)],
+         "blueprint": blueprint},
+        actor="llm",
+        artifact_name="si_framework_blueprint.json",
+    )
+    return blueprint
+
+
+# ── SI worker 跳2(在 acting 路径内调用,消费框架蓝图) ────────────────────────────
+def _run_si_worker(
+    config: "LLMConfig",
+    query: str,
+    task_analysis: Mapping[str, Any],
+    framework_blueprint: JsonDict,
+    trace: "TraceWriter",
+) -> List[JsonDict]:
+    """SI worker 跳2：消费框架蓝图出 SI 候选条。
+
+    在 acting 路径内替代 5 维并行的通用 SI 产物（通用产物被丢弃）。
+    失败优雅降级 → 空列表，SI 条降 0（仍可 gate 软目标）。
+    """
+    plan_entry = next(
+        (p for p in DIMENSION_GENERATION_PLAN if p[0] == "SI"), None
+    )
+    if not plan_entry:
+        return []
+    _, target_final, candidate_count, _neg, max_tokens = plan_entry
+
+    prompt = build_si_dimension_generation_prompt(
+        dict(task_analysis),
+        target_final_count=target_final,
+        candidate_count=candidate_count,
+        framework_blueprint=framework_blueprint,
+    )
+    system_prompt_path = Path(__file__).parent.parent / "prompts" / "system_prompt.md"
+    system_prompt = system_prompt_path.read_text(encoding="utf-8") if system_prompt_path.exists() else ""
+
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": prompt},
+    ]
+    try:
+        text = call_chat_completion(config, messages, max_tokens=max_tokens)
+    except Exception as exc:  # noqa: BLE001
+        trace.write_event(
+            "on_error",
+            {"stage": "si_worker_jump2", "error": str(exc), "fallback_action": "empty_si_candidates"},
+            artifact_name="error_si_worker.json",
+        )
+        return []
+
+    try:
+        payload, _ = _parse_worker_json_with_format_repair(text, "SI", target_final, candidate_count)
+        validated = _validate_worker_payload(
+            payload, dimension_code="SI",
+            target_final_count=target_final, candidate_count=candidate_count,
+            task_analysis=dict(task_analysis),
+        )
+        candidates = validated.get("candidates", [])
+    except (WorkerFailure, Exception):  # noqa: BLE001
+        # 尝试宽松 parse（允许条数不满）
+        obj, _ = _safe_parse_json_object(text)
+        candidates = obj.get("candidates", []) if isinstance(obj, Mapping) else []
+
+    trace.write_event(
+        "on_si_worker_generated",
+        {"count": len(candidates), "blueprint_lenses": len(framework_blueprint.get("selected_lenses", []))},
+        actor="llm",
+        artifact_name="si_worker_candidates.json",
+    )
+    return candidates
+
+
+# ── SI 专属稳定化(拆复合,切刀=共存亡 vs 各自可争) ─────────────────────────────
+SI_STABILIZE_SYSTEM_PROMPT = (
+    "你是 SI（Synthesis of Information）维度的【复合条拆分器】。单一职责：只把复合条拆成原子单判定，"
+    "不做任何其它判断（不判偷判/不降档/不收紧/不删——那是 reviewer 的事）。\n\n"
+    "【原子性判据=独立可失败的 yes/no 关系判定】\n"
+    "  一条 SI rubric = 一个能独立失败的关系 yes/no 判定。\n"
+    "  ★SI 专属粒度切刀（因果链/多步推理）：\n"
+    "  · B 是命门、整链共存亡（A→B→C 拆开无意义）→ 一条（不拆）；\n"
+    "  · A→B 和 B→C 各自独立可争（可以一断不断另一段）→ N 条（拆）。\n"
+    "  注意：「点名 X 与 Y 的关系」本身就是一个判定，不因 X/Y 是复合实体而算复合——关键看【失败模式能否拆成互相独立的多个】。\n\n"
+    "【拆分规则】\n"
+    "- 若复合（含 N 个独立 yes/no 关系判定）→ 拆成 N 条，每条只含一个关系判定。\n"
+    "  每条继承原条的 polarity/level；scoring_note 保留 [L4|/[L5| 前缀 + 关系不变式自答；\n"
+    "  failure_mode 指到该原子判定专属的一个具体关系失败 span；criterion 只描述这一个关系行为。\n"
+    "- 若已原子（仅 1 个 yes/no）→ 原样返回该条（n_atoms=1，atoms 只含它自己）。\n"
+    "- 引用词语必须用中文引号「」/『』，禁英文双引号（防破 JSON）。\n\n"
+    "只输出 JSON object，不要 markdown：\n"
+    "{\"results\":[{\"original_id\":\"SI-x\",\"n_atoms\":N,\"atoms\":[{\"polarity\":\"positive|negative\","
+    "\"level\":\"must|nice\",\"criterion\":\"<只一个关系判定>\",\"scoring_note\":\"[L5|锚:X] 关系不变式:单点全对但关系错仍判失败,因为___\","
+    "\"failure_mode\":\"<该原子专属关系失败 span>\",\"claim_key\":\"<snake_case>\"}]}]}\n"
+    "results 与输入条数等长且 original_id 一一对应；每个 atom 只含单一 yes/no 关系判定。"
+)
+
+
+def _stabilize_si_candidates(
+    config: "LLMConfig",
+    query: str,
+    si_rubrics: List[JsonDict],
+    trace: "TraceWriter",
+) -> List[JsonDict]:
+    """SI 拆复合稳定化（同 CQ 同构，切刀换 SI 专属粒度）。失败优雅降级 → 原样返回。"""
+    if not si_rubrics:
+        return []
+    compact = _compact_cq_for_reviewer(si_rubrics)  # 复用 compact 逻辑（维度无关）
+    user = (
+        f"=== QUERY ===\n{query}\n\n"
+        f"=== 待拆分的 SI 候选（{len(compact)} 条）===\n"
+        f"{json.dumps(compact, ensure_ascii=False, indent=1)}\n\n"
+        f"逐条判原子性：复合则拆、已原子则原样返回。输出 {len(compact)} 个 results。"
+    )
+    messages = [
+        {"role": "system", "content": SI_STABILIZE_SYSTEM_PROMPT},
+        {"role": "user", "content": user},
+    ]
+    try:
+        text = call_chat_completion(config, messages, max_tokens=6144)
+    except Exception as exc:  # noqa: BLE001
+        trace.write_event(
+            "on_error",
+            {"stage": "si_stabilize", "error": str(exc), "fallback_action": "return_input_unchanged"},
+            artifact_name="error_si_stabilize.json",
+        )
+        return [dict(r) for r in si_rubrics]
+
+    obj, _ = _safe_parse_json_object(text)
+    results = obj.get("results") if isinstance(obj, Mapping) else None
+    if not isinstance(results, list) or not results:
+        return [dict(r) for r in si_rubrics]
+
+    template = {r.get("id"): r for r in si_rubrics}
+    flat: List[JsonDict] = []
+    for res in results:
+        if not isinstance(res, Mapping):
+            continue
+        base = dict(template.get(res.get("original_id"), {}))
+        for atom in res.get("atoms", []) or []:
+            if not isinstance(atom, Mapping):
+                continue
+            merged = dict(base)
+            merged.update({k: v for k, v in atom.items() if v is not None})
+            flat.append(merged)
+    out = flat or [dict(r) for r in si_rubrics]
+    trace.write_event(
+        "on_si_stabilized",
+        {"before": len(si_rubrics), "after": len(out),
+         "density_before": round(len(out) / max(len(si_rubrics), 1), 2)},
+        actor="harness",
+        artifact_name="si_stabilized.json",
+    )
+    return out
+
+
+# ── SI reviewer(SI_DESIGN §6: 五道红队 T1-T5,含 T5 框架存活 SI 独有) ────────────
+SI_REVIEWER_SYSTEM_PROMPT = (
+    "你是 SI（Synthesis of Information）reviewer。拿到一组标称 SI 的候选 rubric + 上游框架蓝图。\n"
+    "不查字段齐不齐——独立判「是不是真 SI、关系判得清不清、框架活不活」。\n\n"
+    "【四向边界】IF=该不该答/覆盖；EC=单个点对不对；SI=多点之间关系（因果链/张力/整合）；RC=来源归因；CQ=呈现形式。\n"
+    "SI 只活在「单点全对但关系可以连对/连错」这一层。\n\n"
+    "对每条按序跑五道测试，任一不过即打回：\n\n"
+    "T0-跨维参照（先看：下方给了 EC/IF/RC 终条作只读参照；仅供 T1 判定交还地址用，EC/RC 覆盖同话题不构成否决）：\n"
+    "  若本条失败模式像某 EC/IF/RC 已覆盖的 → 进入 T1 重点验证。\n\n"
+    "T1-单点壳（核心）：试构「每个单点都对、但点间没连/连错」的答案。本条能判失败 → 真 SI；\n"
+    "  单点全对就必过 → 单点壳（在判 EC），verdict=reject_single_point_shell，return_to=EC。\n"
+    "  ★负向条专项：禁的是「关系错」（共现当因果/因果跳跃/未排除替代）→ 真 SI；\n"
+    "  禁的是「单点错」（把假说当已证结论/某事实写错）→ EC 的负向条，reject。\n\n"
+    "T2-泛条：试构「单点全错但本条仍通过」的答案。太易通过 → verdict=tighten。\n\n"
+    "T3-复合：数这条含几个独立 yes/no 关系判定。\n"
+    "  ★独立性自检（防过度拆）：试构「子判定 A 失败但 B 通过」——\n"
+    "  · 构得出（各自能独立失败）→ 真复合，verdict=split；\n"
+    "  · 构不出（共存亡/复述/后果）→ 单判定，不拆。\n"
+    "  T3b-同维冗余（通用 subsumption）：「另一条过⟹本条必过」→ verdict=reject_redundant，reason 注明被哪条 SI-x 包含。\n\n"
+    "T4-轴滑移（高危，SI 三大系统病）：\n"
+    "  (a) 塌成单点（评单个事实对错）→ EC；\n"
+    "  (b) 「提实验/方法/研究方案」的 EC/IF 单点壳（提了方案单点全对就必过）→ EC/IF；\n"
+    "  (c) 「同时做 EC-X+EC-Y」的合取壳（没判连接本身）→ 拆回各 EC；\n"
+    "  (d) 滑向呈现（评摆得清不清楚）→ CQ。\n"
+    "  命中任一 → verdict=reject_axis_slip，return_to=对应维。\n\n"
+    "T5-框架存活（SI 独有，防框架幻觉）：本条锚的框架对这道 query 真适用，还是套谁都成立/幻觉框架？\n"
+    "  落不到可观察 yes/no → verdict=reject_dead_framework。\n\n"
+    "T6-severity 降档（只对 level=must 且过 T1-T5 的条）：这条 must 是否其实是 query 专属的 thesis 级洞察\n"
+    "  （天花板：跨域桥接/多步因果链 thesis），改写也无法变成跨 query 通用的关系卫生硬下限？\n"
+    "  是（query 专属洞察）→ verdict=downgrade_nice（留条不丢，从 must 降到 nice）；\n"
+    "  否（因果vs相关鉴别/证据三角/竞争假说排除/必要vs充分 这类跨 query 通用关系卫生）→ keep。\n"
+    "  铁律：地板项（相关≠因果/三角/排除替代/必要充分）永不降。nice 条不跑本测试。\n\n"
+    "persona 镜头：「因果推断方法学家」查 M1/M2/M8；「反事实质疑者」查 M3/M5；\n"
+    "  「定量/标度分析者」查 M9/M10/M11；「实验设计/可识别性专家」查 M12；M_other 条重点跑 T5 框架存活。\n\n"
+    "verdict 取值：keep | reject_single_point_shell | reject_axis_slip | reject_dead_framework | split | tighten | kill_filler | downgrade_nice | reject_redundant。\n"
+    "只输出 JSON object，不要输出分析过程/markdown/解释文字——直接以 { 开头：\n"
+    "{\"reviews\":[{\"id\":\"SI-x\",\"verdict\":\"...\",\"return_to\":\"EC|CQ|IF|RC|null\",\"reason\":\"<=40字\"}]}\n"
+    "reason 字段简明概括判定理由（<=40字）；reviews 数组与输入条数等长，每条必须给 verdict。"
+)
+
+
+def _compact_si_for_reviewer(si_rubrics: Sequence[Mapping[str, Any]]) -> List[JsonDict]:
+    """SI 候选 → reviewer compact 形态（同 CQ，维度无关逻辑）。"""
+    return _compact_cq_for_reviewer(si_rubrics)
+
+
+def build_si_reviewer_prompt(
+    query: str,
+    si_compact: List[JsonDict],
+    mainline_reference: List[JsonDict],
+    framework_blueprint: JsonDict,
+) -> str:
+    """拼 SI reviewer user prompt（候选 + EC/IF/RC 终条只读 + 框架蓝图）。"""
+    mainline_compact = _compact_mainline_for_reviewer(mainline_reference)
+    blueprint_summary = json.dumps(framework_blueprint.get("selected_lenses", []), ensure_ascii=False, indent=1)
+    return (
+        f"=== QUERY ===\n{query}\n\n"
+        f"=== 框架蓝图（跳1 产物，供 T5 框架存活测试参照）===\n{blueprint_summary}\n\n"
+        f"=== 待审查的 SI 候选（{len(si_compact)} 条）===\n"
+        f"{json.dumps(si_compact, ensure_ascii=False, indent=1)}\n\n"
+        f"=== EC/IF/RC 终条（只读参照，供 T0/T1 判交还地址）===\n"
+        f"{json.dumps(mainline_compact, ensure_ascii=False, indent=1)}\n\n"
+        "逐条跑 T0→T1→T2→T3/T3b→T4→T5→T6，给出 verdict。只输出 JSON，不要分析过程。"
+    )
+
+
+def _parse_si_reviews(raw_text: str) -> List[JsonDict]:
+    """解析 SI reviewer JSON 输出（鲁棒，同 CQ parse 逻辑）。"""
+    obj, _ = _safe_parse_json_object(raw_text)
+    reviews_raw = obj.get("reviews") if isinstance(obj, Mapping) else None
+    if not isinstance(reviews_raw, list):
+        # 字段级正则兜底（绕 reason 坏引号直抠 id/verdict/return_to）
+        reviews_raw = []
+        for m in re.finditer(r'"id"\s*:\s*"(SI-\d+)"[^}]*"verdict"\s*:\s*"([^"]+)"', raw_text):
+            entry: JsonDict = {"id": m.group(1), "verdict": m.group(2), "return_to": None, "reason": ""}
+            rt_m = re.search(r'"return_to"\s*:\s*"([^"]*)"', m.group(0) if m.group(0) else "")
+            if rt_m:
+                entry["return_to"] = rt_m.group(1) or None
+            reviews_raw.append(entry)
+    reviews: List[JsonDict] = []
+    for item in reviews_raw:
+        if not isinstance(item, Mapping):
+            continue
+        rid = str(item.get("id", ""))
+        verdict = str(item.get("verdict", "keep"))
+        if not rid:
+            continue
+        reviews.append({
+            "id": rid,
+            "verdict": verdict,
+            "return_to": item.get("return_to") or None,
+            "reason": str(item.get("reason", ""))[:100],
+        })
+    return reviews
+
+
+def _run_si_reviewer(
+    config: "LLMConfig",
+    query: str,
+    si_rubrics: List[JsonDict],
+    mainline_reference: List[JsonDict],
+    framework_blueprint: JsonDict,
+    trace: "TraceWriter",
+) -> List[JsonDict]:
+    """SI reviewer LLM 红队。失败优雅降级 → 返回 []。"""
+    si_compact = _compact_si_for_reviewer(si_rubrics)
+    messages = [
+        {"role": "system", "content": SI_REVIEWER_SYSTEM_PROMPT},
+        {"role": "user", "content": build_si_reviewer_prompt(query, si_compact, mainline_reference, framework_blueprint)},
+    ]
+    try:
+        text = call_chat_completion(config, messages, max_tokens=8192)
+    except Exception as exc:  # noqa: BLE001
+        trace.write_event(
+            "on_error",
+            {"stage": "si_reviewer", "error": str(exc), "fallback_action": "skip_reviews_continue"},
+            artifact_name="error_si_reviewer.json",
+        )
+        return []
+    reviews = _parse_si_reviews(text)
+    trace.write_event(
+        "on_si_reviewed",
+        {"count": len(reviews), "reviews": reviews},
+        actor="llm",
+        artifact_name="si_reviews.json",
+    )
+    return reviews
+
+
+# ── SI 收敛闸 address-mode worker(同构 CQ,填 SI 四纪律+分轴边界) ──────────────
+SI_ADDRESS_SYSTEM_PROMPT = (
+    "你是 SI（Synthesis of Information）维度 worker 的【终稿修订模式】。reviewer 已对你上一稿逐条标记 verdict。\n"
+    "你的任务：对每条 verdict 逐条 address(改) 或显式驳回(附理由)，不得静默忽略任何一条。\n\n"
+    "【收敛闸协议】\n"
+    "- 上一稿每条非 keep verdict 都必须在 address_log 留一条记录，action ∈ {addressed, rejected}。\n"
+    "- 按 verdict 类型 address：\n"
+    "  · keep                       → 原样保留该条。\n"
+    "  · reject_single_point_shell  → 删除（它靠单点对错才成立，非关系判定）；若确信有独立关系增量，"
+    "可改写到纯关系轴(action=addressed)，否则删(action=rejected)。\n"
+    "  · reject_axis_slip           → 删除（滑向 EC/CQ/IF）；可尝试改写到纯关系轴。\n"
+    "  · reject_dead_framework      → 删除（框架幻觉/套谁都成立）。\n"
+    "  · split                      → 拆成多条，每条只含单一 yes/no 关系判定。\n"
+    "  · tighten                    → 收紧 criterion，使「单点全错」无法再蒙混通过。\n"
+    "  · kill_filler                → 删除（空话，指不到具体关系失败 span）。\n"
+    "  · downgrade_nice             → level 改 nice（query 专属 thesis，非通用关系卫生）。\n"
+    "  · reject_redundant           → 删除（被同批另一条严格包含）。\n\n"
+    "【修订后每条仍守 SI 生成纪律】\n"
+    "1. 唯一准入刀=关系镜像不变式：构造两个答案(单点全对、呈现相同)只差关系——这条能分开吗？不能→删。\n"
+    "2. L4/L5-only：scoring_note 自标 [L4|锚:X] 或 [L5|锚:X]。\n"
+    "3. ≥2点+关系锚白名单(因果链/张力取舍/竞争假说排除/相关因果鉴别/跨尺度桥接/必要充分/基准反事实)；\n"
+    "   禁程度型泛词。\n"
+    "4. 自套关系不变式：scoring_note 含「单点全对但点间没连/连错时仍判失败，因为___」。\n"
+    "5. 可观察失败 span：failure_mode 指到具体关系失败。\n"
+    "- 分轴边界：不判单点对错(EC)、不判呈现(CQ)、不判方案本身够不够好(EC/IF)——只判关系。\n"
+    "- criterion/scoring_note/failure_mode 内引用词语必须用中文引号「」/『』，禁英文双引号。\n\n"
+    "只输出 JSON object，不要 markdown：\n"
+    "{\"address_log\":[{\"id\":\"SI-x\",\"verdict\":\"...\",\"action\":\"addressed|rejected\",\"note\":\"<=50字\"}],"
+    "\"candidates\":[{\"id\":\"SI-1\",\"dimension\":\"Synthesis of Information\",\"dimension_code\":\"SI\","
+    "\"polarity\":\"positive|negative\",\"level\":\"must|nice\",\"openness_level\":\"open|closed\","
+    "\"external_knowledge_allowed\":true,\"criterion\":\"...\",\"scoring_note\":\"[L5|锚:X] 关系不变式:...\","
+    "\"failure_mode\":\"<具体关系失败 span>\",\"claim_key\":\"<snake_case,维度内唯一>\","
+    "\"rubric_intent\":\"reward_core_behavior|reward_optional_depth|penalize_invalid_inference\","
+    "\"primary_scoring_behavior\":\"<可观察评分行为>\"}]}\n"
+    "candidates 数量不固定（按 address 结果定）；同维度内 claim_key 全不同。"
+)
+
+
+def _run_si_address_worker(
+    config: "LLMConfig",
+    query: str,
+    current_compact: List[JsonDict],
+    reviews: List[JsonDict],
+    trace: "TraceWriter",
+) -> Tuple[List[JsonDict], List[JsonDict]]:
+    """SI address-mode worker：对 reviewer verdict 逐条 address。返回 (revised_full_list, address_log)。"""
+    clean = [{k: v for k, v in c.items() if not k.startswith("_")} for c in current_compact]
+    user = (
+        f"=== QUERY ===\n{query}\n\n"
+        f"=== 上一稿 SI 候选 ===\n{json.dumps(clean, ensure_ascii=False, indent=1)}\n\n"
+        f"=== reviewer verdict ===\n{json.dumps(reviews, ensure_ascii=False, indent=1)}\n\n"
+        "逐条 address：每条非 keep verdict 必须在 address_log 留记录。输出修订后 candidates。"
+    )
+    messages = [
+        {"role": "system", "content": SI_ADDRESS_SYSTEM_PROMPT},
+        {"role": "user", "content": user},
+    ]
+    try:
+        text = call_chat_completion(config, messages, max_tokens=6144)
+    except Exception as exc:  # noqa: BLE001
+        trace.write_event(
+            "on_error",
+            {"stage": "si_address_worker", "error": str(exc), "fallback_action": "keep_current"},
+            artifact_name="error_si_address.json",
+        )
+        return [], []
+
+    obj, _ = _safe_parse_json_object(text)
+    if not isinstance(obj, Mapping):
+        return [], []
+    address_log = obj.get("address_log", [])
+    if not isinstance(address_log, list):
+        address_log = []
+    candidates = obj.get("candidates", [])
+    if not isinstance(candidates, list):
+        candidates = []
+    return candidates, address_log
+
+
+def _si_count_open(reviews: List[JsonDict]) -> int:
+    """未结（非 keep 且非 downgrade_nice）verdict 数。
+    downgrade_nice 由 settle 阶段直接 honor（改 level），不需 address-worker 重写。
+    """
+    return sum(1 for r in reviews if isinstance(r, Mapping)
+               and r.get("verdict", "keep") not in ("keep", "downgrade_nice"))
+
+
+def _si_check_address_coverage(reviews: List[JsonDict], address_log: List[JsonDict]) -> List[str]:
+    """检查每条需 address 的 verdict（非 keep 且非 downgrade_nice）是否都被 address_log 覆盖。"""
+    open_ids = {r["id"] for r in reviews if isinstance(r, Mapping)
+                and r.get("verdict", "keep") not in ("keep", "downgrade_nice")}
+    addressed_ids = {a["id"] for a in address_log if isinstance(a, Mapping) and a.get("id")}
+    return sorted(open_ids - addressed_ids)
+
+
+def _si_renumber_compact(revised_full: List[JsonDict]) -> List[JsonDict]:
+    """对修订后 candidates 重编号 + 包装 compact 结构（同 CQ _cq_renumber_compact 逻辑）。"""
+    out: List[JsonDict] = []
+    for idx, item in enumerate(revised_full, start=1):
+        if not isinstance(item, Mapping):
+            continue
+        compact: JsonDict = {
+            "id": f"SI-{idx}",
+            "level": item.get("level", "must"),
+            "polarity": item.get("polarity", "positive"),
+            "criterion": item.get("criterion", ""),
+            "scoring_note": item.get("scoring_note", ""),
+            "failure_mode": item.get("failure_mode", ""),
+            "_full": dict(item),
+        }
+        compact["_full"]["id"] = f"SI-{idx}"
+        out.append(compact)
+    return out
+
+
+def _run_si_convergence_gate(
+    config: "LLMConfig",
+    query: str,
+    initial_compact: List[JsonDict],
+    mainline_reference: List[JsonDict],
+    framework_blueprint: JsonDict,
+    trace: "TraceWriter",
+    *,
+    max_rounds: int = MAX_SELF_EVOLVE_ROUNDS,
+) -> List[JsonDict]:
+    """SI 收敛闸主循环（同 CQ 同构，裁判=SI reviewer）。"""
+    def _review(compact: List[JsonDict]) -> List[JsonDict]:
+        clean = [{k: v for k, v in c.items() if not k.startswith("_")} for c in compact]
+        return _run_si_reviewer(config, query, clean, mainline_reference, framework_blueprint, trace)
+
+    reviews = _review(initial_compact)
+    open_cnt = _si_count_open(reviews)
+    current = initial_compact
+    current_reviews = reviews
+    converged = open_cnt == 0
+    history: List[JsonDict] = [{"round": 0, "n": len(current), "open": open_cnt, "accepted": True}]
+
+    for rnd in range(1, max_rounds + 1):
+        if converged or not current_reviews:
+            break
+        revised_full, address_log = _run_si_address_worker(config, query, current, current_reviews, trace)
+        coverage_missing = _si_check_address_coverage(current_reviews, address_log)
+        if not revised_full:
+            history.append({"round": rnd, "note": "worker_no_candidates", "accepted": False})
+            break
+        new_compact = _si_renumber_compact(revised_full)
+        new_reviews = _review(new_compact)
+        new_open = _si_count_open(new_reviews)
+        accepted = (new_open < open_cnt) or (new_open == 0)
+        history.append(
+            {"round": rnd, "n": len(new_compact), "open": new_open, "prev_open": open_cnt,
+             "accepted": accepted, "coverage_missing": coverage_missing, "address_log": address_log}
+        )
+        if accepted:
+            current, current_reviews, open_cnt = new_compact, new_reviews, new_open
+            converged = new_open == 0
+        else:
+            break  # 防回退
+
+    trace.write_event(
+        "on_si_converged",
+        {"converged": converged, "final_open": open_cnt, "final_n": len(current), "history": history},
+        actor="harness",
+        artifact_name="si_convergence.json",
+    )
+    return current
+
+
+def _si_anchor_is_ceiling(scoring_note: str) -> bool:
+    """SI 锚 based level 判定：天花板锚 → nice，地板锚 → must。
+
+    地板 = 领域无关关系卫生（相关因果鉴别/证据三角/竞争假说排除/必要充分/基准反事实）。
+    天花板 = query 专属 thesis 级（因果机制链/张力权衡/跨尺度桥接/跨域整合）。
+    """
+    note_lower = scoring_note.lower()
+    # 天花板锚（query 专属）
+    ceiling_anchors = ("因果机制链", "因果链", "张力", "取舍", "权衡", "跨尺度", "桥接", "跨域", "整合洞察", "thesis")
+    for anchor in ceiling_anchors:
+        if anchor in note_lower:
+            return True
+    return False
+
+
+def _settle_si_acting_final(
+    converged_compact: List[JsonDict],
+    target: int,
+    level_budget: JsonDict,
+    query: str,
+    *,
+    relax: bool = False,
+) -> List[JsonDict]:
+    """SI acting 终条结算（同 CQ 同构：anchor-based level + cap）。"""
+    settled: List[JsonDict] = []
+    for idx, item in enumerate(converged_compact, start=1):
+        full = item.get("_full", item)
+        rubric = dict(full)
+        scoring_note = str(rubric.get("scoring_note", ""))
+        # honor reviewer 显式 downgrade_nice
+        if item.get("level") == "nice":
+            rubric["level"] = "nice"
+        elif _si_anchor_is_ceiling(scoring_note):
+            rubric["level"] = "nice"
+        else:
+            rubric["level"] = "must"
+        settled.append(rubric)
+
+    if not relax:
+        # must cap：超出 must_budget 的 must 条降 nice（从尾部降）
+        must_cap = level_budget.get("must", 2)
+        must_items = [(i, r) for i, r in enumerate(settled) if r.get("level") == "must"]
+        if len(must_items) > must_cap:
+            for i, _ in must_items[must_cap:]:
+                settled[i]["level"] = "nice"
+        # cap 到 target
+        settled = settled[:target]
+
+    # 规范化
+    final: List[JsonDict] = []
+    for idx, rubric in enumerate(settled, start=1):
+        level = rubric.get("level", "must")
+        final.append(_normalize_branch_rubric(rubric, "SI", idx, level, query))
+    return final
+
+
+# ── CQ reviewer(填判则③:CQ_DESIGN §10.1 定稿 + 集成文档 §4 T0,已删 defer_to_other_dim)──
+# 对抗式独立红队(generator-discriminator):不查 worker 照没照填字段,从反方向判
+# "是不是真 CQ、判得清不清"。喂 EC/IF/RC 终条做 T0 只读参照(仅供 T1 判交还地址,
+# EC/RC 覆盖同话题不构成否决——正交:CQ 与内容轴同话题不同轴)。
+# SI reviewer(SI_DESIGN §6)待 SI 支线展开,本步只跑 CQ。
+CQ_REVIEWER_SYSTEM_PROMPT = (
+    "你是 CQ（Communication Quality）reviewer。拿到一组标称 CQ 的候选 rubric。\n"
+    "不要检查它字段/格式是否齐全——从反方向独立红队，判它“是不是真 CQ、判得清不清、是否和别维重复”。\n\n"
+    "【四向边界】IF=该不该答/覆盖；EC=单个点对不对；SI=多点之间关系（因果链/张力/整合）；RC=来源归因；CQ=呈现形式（结构/校准/术语/可读/版面）。\n"
+    "CQ 只活在“假设内容全对，摆得好不好”这一层。\n\n"
+    "对每条按序跑五道测试，任一不过即打回并给交还地址：\n\n"
+    "T0-跨维参照（先看：下方给了 EC/IF/RC 终条作只读参照；仅供 T1 判定交还地址用，EC/RC 覆盖同话题本身不构成否决——CQ 与内容轴本就同话题不同轴，措辞/版面 vs 内容对错，允许共存）：\n"
+    "  若本条失败模式像某 EC/IF/RC 已覆盖的 → 进入 T1 重点验证它是不是偷判内容（不是因为重叠就打回）。\n\n"
+    "T1-偷判内容（核心，已并入 T0 的跨维判断）：试构“内容(事实/数字/结论)全对、但本条仍判失败”的答案。\n"
+    "  构得出 → 真 CQ（呈现失败独立于内容对错）；即便话题与某 EC 重叠，只要呈现失败独立成立即有增量，keep。\n"
+    "  构不出（内容对则本条自然成立）→ 它在判内容 → verdict=reject_steal_content，return_to=（数据/对应→EC；判据/关系/整合→SI；来源归因→RC；覆盖/跑题→IF）；若与某 EC/RC 终条同失败模式，reason 注明 vs 哪条。\n\n"
+    "T2-泛条：试构“内容全错、但本条仍判通过”的答案。太易通过 → verdict=tighten。\n\n"
+    "T3-复合：数这条含几个 yes/no 判定。\n"
+    "  ★拆分前必过独立性自检（防过度拆分）：对每个待拆子判定，试构「子判定 A 失败但 B 通过」的答案——\n"
+    "  · 构得出（各自能独立失败）→ 真复合，verdict=split；\n"
+    "  · 构不出（一个是另一个的复述/读者侧后果，或共存亡：摆好则都成立、摆乱则都失败）→ 单判定，不拆。\n"
+    "  例：「并排摆出 X 与 Y」与「读者无需跨段检索」是同一动作的因果两面，共存亡，不拆。\n\n"
+    "T3b-同维冗余/包含（看整批 CQ，两两比，通用 subsumption）：本条通过集是否被同批另一条严格包含——\n"
+    "  即「另一条过 ⟹ 本条必过」（本条是另一条的弱化版/子条件，二者非正交、只有一个独立失败方向）？\n"
+    "  · 是（真包含：强条失败模式涵盖本条）→ 删弱留强，verdict=reject_redundant，return_to=null，"
+    "reason 注明被哪条 CQ-x 包含。\n"
+    "  · 否（正交互补，如分别管两条不同主线/不同呈现轴，能各自独立失败）→ 不算冗余，keep。\n\n"
+    "T4-分轴滑移（高危）：\n"
+    "  校准条→是否在判“该不该当假说处理/推断成不成立”（→EC/SI，而非措辞表层 hedge）；\n"
+    "  术语条→是否在判“要不要给操作性定义/定义对不对”（→EC，而非术语指称一致）；\n"
+    "  证据-判断分离条→是否在判“来源标得对不对/该标哪类”（→RC，而非版面有没有分区）；\n"
+    "  替代假说/So-What 条→是否在判“哪个假说成立/决策对不对”（→SI/IF）；\n"
+    "  设计/方案/方法条→是否在判“该设计/方案/方法是否有效、充分、能排除替代解释、能达成目标”（→SI：方案与证据目标的关系；方法本身对错→EC）——CQ 只能判“有没有把设计摆给读者看”，不能判“设计够不够好”。\n"
+    "  命中 → verdict=reject_steal_content + return_to。\n\n"
+    "T5-可指认失败：本条能否在假想答案里指到一个具体失败 span？指不到（“结构清晰”类空话）→ verdict=kill_filler。\n\n"
+    "T6-severity 降档（只对 level=must 的条，且已过 T1-T5=真 CQ 才跑）：这条 must 是否其实是“好 vs 顶尖”的主观品味项"
+    "（天花板：金字塔编排/校准语言精度/替代假说呈现/So-What/信噪层级等），改写也无法变成跨 query 通用的呈现硬下限？\n"
+    "  是（taste 不可约、改写不动）→ verdict=downgrade_nice（留条不丢，从 must 降到 nice 承载区分度）；\n"
+    "  否（校准标记/结构分层/术语一致/可读这类跨 query 通用硬下限）→ keep 在 must。\n"
+    "  铁律：地板项①校准②结构③术语④可读 永不降；只有天花板项误占 must 才降。nice 条不跑本测试。\n\n"
+    "persona 镜头（多视角逼出单次生成抹平的失败）：「挑剔的科学编辑」查可读/金字塔/信噪层级；「怀疑论审稿人」查校准 hedge/证据-判断分离。\n\n"
+    "verdict 取值：keep | reject_steal_content | split | tighten | kill_filler | downgrade_nice | reject_redundant。\n"
+    "（不设 defer_to_other_dim：真偷判→reject_steal_content；过不变式→keep；跨维重叠只作 reason 注释，不单独否决。"
+    "reject_redundant 仅用于同维 CQ 真包含，return_to=null。）\n"
+    "只输出 JSON object：{\"reviews\":[{\"id\":\"CQ-x\",\"verdict\":\"...\",\"return_to\":\"EC|SI|RC|IF|null\",\"reason\":\"<=40字\"}]}"
+)
+
+
+def _compact_mainline_for_reviewer(rubrics: Sequence[Mapping[str, Any]]) -> List[JsonDict]:
+    """EC/IF/RC 终条 → reviewer 只读 compact（§6 节点契约，控 token）。"""
+    out: List[JsonDict] = []
+    for rubric in rubrics:
+        if not isinstance(rubric, Mapping):
+            continue
+        dim = str(rubric.get("dimension_code", ""))
+        if dim in ("EC", "IF", "RC"):
+            out.append(
+                {
+                    "id": rubric.get("id"),
+                    "dimension_code": dim,
+                    "claim_key": rubric.get("claim_key", ""),
+                    "criterion": rubric.get("criterion", ""),
+                    "failure_mode": rubric.get("failure_mode", ""),
+                    "primary_scoring_behavior": rubric.get("primary_scoring_behavior", ""),
+                }
+            )
+    return out
+
+
+def _compact_cq_for_reviewer(cq_rubrics: Sequence[Mapping[str, Any]]) -> List[JsonDict]:
+    return [
+        {
+            "id": r.get("id"),
+            "level": r.get("level"),
+            "polarity": r.get("polarity"),
+            "criterion": r.get("criterion", ""),
+            "scoring_note": r.get("scoring_note", ""),
+            "failure_mode": r.get("failure_mode", ""),
+        }
+        for r in cq_rubrics
+    ]
+
+
+def build_cq_reviewer_prompt(query: str, cq_compact: List[JsonDict], mainline_ref: List[JsonDict]) -> str:
+    return (
+        f"=== QUERY ===\n{query}\n\n"
+        "=== EC/IF/RC 终条（T0 只读参照，判跨维重复用，不要评它们）===\n"
+        f"{json.dumps(mainline_ref, ensure_ascii=False, indent=1)[:6000]}\n\n"
+        f"=== 待红队的 CQ 候选（{len(cq_compact)} 条）===\n{json.dumps(cq_compact, ensure_ascii=False, indent=1)}\n\n"
+        f"逐条跑五道测试，输出 {len(cq_compact)} 条 reviews。"
+    )
+
+
+def _parse_cq_reviews(raw_text: str) -> List[JsonDict]:
+    """robust 解析 reviewer JSON；LLM reason 内坏引号崩 JSON → 字段级正则兜底
+    （绕过坏 reason 直抠 id/verdict/return_to，沿用 memory 记录的坏引号解法）。"""
+    text = raw_text.strip()
+    if text.startswith("```"):
+        text = "\n".join(text.splitlines()[1:])
+        if text.rstrip().endswith("```"):
+            text = text.rstrip()[:-3]
+    slices = [text]
+    match = re.search(r"\{.*\}", text, re.S)
+    if match:
+        slices.append(match.group(0))
+    for candidate in slices:
+        try:
+            obj = json.loads(candidate)
+        except Exception:
+            continue
+        if isinstance(obj, Mapping) and isinstance(obj.get("reviews"), list):
+            return list(obj["reviews"])
+    reviews: List[JsonDict] = []
+    for mt in re.finditer(r'"id"\s*:\s*"([^"]+)"', text):
+        seg = text[mt.start(): mt.start() + 600]
+        vm = re.search(r'"verdict"\s*:\s*"([^"]+)"', seg)
+        rm = re.search(r'"return_to"\s*:\s*"?([A-Za-z|]+)"?', seg)
+        reviews.append(
+            {
+                "id": mt.group(1),
+                "verdict": vm.group(1) if vm else None,
+                "return_to": (rm.group(1) if rm and rm.group(1) != "null" else None),
+                "reason": "",
+            }
+        )
+    return reviews
+
+
+def _run_cq_reviewer(
+    config: LLMConfig,
+    query: str,
+    cq_rubrics: List[JsonDict],
+    mainline_reference: List[JsonDict],
+    trace: TraceWriter,
+) -> List[JsonDict]:
+    """CQ reviewer LLM 红队（advisory，填判则③）。
+
+    失败优雅降级：LLM 调用或解析失败 → 记 on_error、返回 []，不打断管线
+    （仿主编排 critique 的 advisory 降级策略）。
+    """
+    cq_compact = _compact_cq_for_reviewer(cq_rubrics)
+    messages = [
+        {"role": "system", "content": CQ_REVIEWER_SYSTEM_PROMPT},
+        {"role": "user", "content": build_cq_reviewer_prompt(query, cq_compact, mainline_reference)},
+    ]
+    try:
+        text = call_chat_completion(config, messages, max_tokens=4096)
+    except Exception as exc:
+        trace.write_event(
+            "on_error",
+            {"stage": "cq_reviewer", "error": str(exc), "fallback_action": "skip_reviews_continue"},
+            artifact_name="error_cq_reviewer.json",
+        )
+        return []
+    reviews = _parse_cq_reviews(text)
+    trace.write_event(
+        "on_cq_reviewed",
+        {"count": len(reviews), "reviews": reviews},
+        actor="llm",
+        artifact_name="cq_reviews.json",
+    )
+    return reviews
+
+
+# ── CQ 专属稳定化(填判则⑥:拆复合算子,单一职责只拆)────────────────────────
+# 替代共用 candidate_pool_stabilized(只减不拆):对 CQ 支线【只拆不减】——把含 >1 个
+# 独立 yes/no 判定的复合条拆成多条单判定。置于 reviewer 之前,让 reviewer/收敛闸拿到
+# 干净的原子单元(P0:复合密度 atoms/rubric 是 mad 元凶 +0.81)。离线验证 = scripts/
+# cq_stabilize.py(3 锚点复合密度 2.0/2.75/2.0 → 全 1.0)。
+CQ_STABILIZE_SYSTEM_PROMPT = (
+    "你是 CQ（Communication Quality）维度的【复合条拆分器】。单一职责：只把复合条拆成原子单判定，"
+    "不做任何其它判断（不判偷判/不降档/不收紧/不删——那是 reviewer 的事）。\n\n"
+    "【原子性判据】一条 CQ rubric = 一个能独立失败的 yes/no 呈现判定。\n"
+    "  复合信号：含连词“且/并/以及/同时/，并”把 >1 个相互独立的呈现失败点串起来；\n"
+    "           或“区分 X + 标注 Y”、“结构清晰且术语一致”这类合取（每半边能各自独立失败/通过）。\n"
+    "  注意：单一判定里的并列对象（如“区分 a、b、c 三类陈述”本身是一个“有没有分区呈现”的判定）不算复合——\n"
+    "       关键看【失败模式能否拆成互相独立的多个】。拆不开的并列，保持 1 条。\n\n"
+    "【拆分规则】\n"
+    "- 若复合（含 N 个独立 yes/no）→ 拆成 N 条，每条只含一个 yes/no 判定。\n"
+    "  每条继承原条的 polarity/level；scoring_note 保留并改写为该原子判定专属的 [L6|锚:X] + 不变式自答；\n"
+    "  failure_mode 指到该原子判定专属的一个具体失败 span；criterion 只描述这一个呈现行为。\n"
+    "- 若已原子（仅 1 个 yes/no）→ 原样返回该条（n_atoms=1，atoms 只含它自己）。\n"
+    "- 引用词语必须用中文引号「」/『』，禁英文双引号（防破 JSON）。\n\n"
+    "只输出 JSON object，不要 markdown：\n"
+    "{\"results\":[{\"original_id\":\"CQ-x\",\"n_atoms\":N,\"atoms\":[{\"polarity\":\"positive|negative\","
+    "\"level\":\"must|nice\",\"criterion\":\"<只一个呈现行为>\",\"scoring_note\":\"[L6|锚:X] 不变式:内容全对仍区分好坏,因为___\","
+    "\"failure_mode\":\"<该原子专属失败 span>\",\"claim_key\":\"<snake_case>\"}]}]}\n"
+    "results 与输入条数等长且 original_id 一一对应；每个 atom 只含单一 yes/no。"
+)
+
+
+def _stabilize_cq_candidates(
+    config: LLMConfig,
+    query: str,
+    cq_rubrics: List[JsonDict],
+    trace: TraceWriter,
+) -> List[JsonDict]:
+    """CQ 拆复合稳定化(LLM 单跳,只拆)。失败优雅降级 → 原样返回输入(不阻断管线)。"""
+    if not cq_rubrics:
+        return []
+    compact = _compact_cq_for_reviewer(cq_rubrics)
+    user = (
+        f"=== QUERY ===\n{query}\n\n"
+        f"=== 待拆分的 CQ 候选（{len(compact)} 条）===\n"
+        f"{json.dumps(compact, ensure_ascii=False, indent=1)}\n\n"
+        f"逐条判原子性：复合则拆、已原子则原样返回。输出 {len(compact)} 个 results。"
+    )
+    messages = [
+        {"role": "system", "content": CQ_STABILIZE_SYSTEM_PROMPT},
+        {"role": "user", "content": user},
+    ]
+    try:
+        text = call_chat_completion(config, messages, max_tokens=6144)
+    except Exception as exc:  # noqa: BLE001
+        trace.write_event(
+            "on_error",
+            {"stage": "cq_stabilize", "error": str(exc), "fallback_action": "return_input_unchanged"},
+            artifact_name="error_cq_stabilize.json",
+        )
+        return [dict(r) for r in cq_rubrics]
+
+    obj, _ = _safe_parse_json_object(text)
+    results = obj.get("results") if isinstance(obj, Mapping) else None
+    if not isinstance(results, list) or not results:
+        return [dict(r) for r in cq_rubrics]
+
+    template = {r.get("id"): r for r in cq_rubrics}
+    flat: List[JsonDict] = []
+    for res in results:
+        if not isinstance(res, Mapping):
+            continue
+        base = dict(template.get(res.get("original_id"), {}))
+        for atom in res.get("atoms", []) or []:
+            if not isinstance(atom, Mapping):
+                continue
+            merged = dict(base)
+            merged.update({k: v for k, v in atom.items() if v is not None})
+            flat.append(merged)
+    out = flat or [dict(r) for r in cq_rubrics]
+    trace.write_event(
+        "on_cq_stabilized",
+        {"before": len(cq_rubrics), "after": len(out),
+         "density_before": round(len(out) / max(len(cq_rubrics), 1), 2)},
+        actor="harness",
+        artifact_name="cq_stabilized.json",
+    )
+    return out
+
+
+# ── CQ 收敛闸 address-mode worker + 纯函数控制流(填判则④)──────────────────
+# 让 reviewer verdict 真正 acting:worker 对每条 verdict 逐条 address/驳回,不静默忽略,
+# ≤MAX_SELF_EVOLVE_ROUNDS 轮(复用 self_evolve 的轮数/防回退/早停骨架,裁判换 reviewer verdict)。
+# 离线验证 = scripts/cq_convergence_gate.py(零-LLM 单测 23/23 + 真实 3 锚点防回退实战触发)。
+CQ_ADDRESS_SYSTEM_PROMPT = (
+    "你是 CQ（Communication Quality）维度 worker 的【终稿修订模式】。reviewer 已对你上一稿逐条标记 verdict。"
+    "你的任务：对每条 verdict 逐条 address(改) 或显式驳回(附理由)，不得静默忽略任何一条。\n\n"
+    "【收敛闸协议】\n"
+    "- 上一稿每条非 keep verdict 都必须在 address_log 留一条记录，action ∈ {addressed, rejected}。"
+    "  address_log 的 id 引用【上一稿的 id】。\n"
+    "- 按 verdict 类型 address：\n"
+    "  · keep                 → 原样保留该条。\n"
+    "  · reject_steal_content → 删除（它靠 return_to 维内容对错才成立，非纯呈现）；若确信有独立呈现增量，"
+    "可改写到纯呈现轴(action=addressed)，否则 action=rejected 附「内容全对仍失败」的具体反例理由。\n"
+    "  · split                → 拆成多条，每条只含单一 yes/no 判定。\n"
+    "  · tighten              → 收紧 criterion，使「内容全错」无法再蒙混通过。\n"
+    "  · kill_filler          → 删除（空话，指不到具体失败 span）。\n"
+    "  · downgrade_nice       → level 改 nice（真主观、改写不动；天花板品味项）。\n"
+    "  · reject_redundant     → 删除（被同批另一条严格包含=弱化子条件，删弱留强；reason 标的强条保留）。\n\n"
+    "【修订后每条仍守 CQ 生成纪律】\n"
+    "1. 唯一准入刀：假设内容(事实/数字/结论)全对，这条仍能区分好坏吗？不能 → 偷判，删。\n"
+    "2. L6-only：scoring_note 自标 [L6|锚:X]；锚一个呈现动作(结构/校准/术语/可读/版面/信噪层级)，"
+    "禁锚内容谓词(准确/正确/对应/逻辑成立/逻辑链/证据强度本身)。\n"
+    "3. 自套不变式：scoring_note 含一行「内容全对仍区分好坏，因为___」，括号只填纯呈现理由。\n"
+    "4. 可指认失败：failure_mode 指到假想答案里一个具体失败 span；指不到 → 删。\n"
+    "- 分轴边界：校准/T2 只判措辞表层 hedge；术语只判指称一致；证据-判断分离只判版面分区；"
+    "替代假说/So-What 只判有没有摊给读者；设计/方案条只判有没有摆给读者看，不判设计够不够好(→SI)。\n"
+    "- criterion/scoring_note/failure_mode 内引用词语必须用中文引号「」/『』，禁英文双引号(防破 JSON)。\n\n"
+    "只输出 JSON object，不要 markdown：\n"
+    "{\"address_log\":[{\"id\":\"CQ-x\",\"verdict\":\"...\",\"action\":\"addressed|rejected\",\"note\":\"<=50字\"}],"
+    "\"candidates\":[{\"id\":\"CQ-1\",\"dimension\":\"Communication Quality\",\"dimension_code\":\"CQ\","
+    "\"polarity\":\"positive|negative\",\"level\":\"must|nice\",\"openness_level\":\"open|closed\","
+    "\"external_knowledge_allowed\":false,\"criterion\":\"...\",\"scoring_note\":\"[L6|锚:X] 不变式:...\","
+    "\"failure_mode\":\"<具体失败 span>\",\"claim_key\":\"<snake_case,维度内唯一>\","
+    "\"rubric_intent\":\"reward_core_behavior|reward_optional_depth|penalize_invalid_inference\","
+    "\"primary_scoring_behavior\":\"<可观察评分行为>\"}]}\n"
+    "candidates 数量不固定（按 address 结果定，无需凑满恰好 N 条）；同维度内 claim_key 全不同。"
+)
+
+
+def _cq_count_open(reviews: Sequence[Mapping[str, Any]]) -> int:
+    """未结 verdict 数 = 非 keep 且非 downgrade_nice（后者由 settle 直接 honor）。"""
+    return sum(1 for r in reviews if (r.get("verdict") or "keep") not in ("keep", "downgrade_nice"))
+
+
+def _cq_check_address_coverage(
+    prev_reviews: Sequence[Mapping[str, Any]], address_log: Sequence[Mapping[str, Any]]
+) -> List[str]:
+    """每条需 address 的 verdict 必须在 address_log 有 action 记录;返回缺失 id(空=完整)。
+    downgrade_nice 由 settle 直接 honor，不需 address-worker 介入。
+    """
+    logged = {str(a.get("id")): a for a in address_log if isinstance(a, Mapping)}
+    missing: List[str] = []
+    for r in prev_reviews:
+        if (r.get("verdict") or "keep") in ("keep", "downgrade_nice"):
+            continue
+        a = logged.get(str(r.get("id")))
+        if not a or a.get("action") not in ("addressed", "rejected"):
+            missing.append(str(r.get("id")))
+    return missing
+
+
+def _cq_renumber_compact(full_cands: Sequence[Mapping[str, Any]]) -> List[JsonDict]:
+    """worker 直出 full 候选 → 重编号 CQ-1.. + 转 reviewer compact(保 _full 供汇合还原)。"""
+    out: List[JsonDict] = []
+    for i, c in enumerate(full_cands, start=1):
+        if not isinstance(c, Mapping):
+            continue
+        cid = f"CQ-{i}"
+        full = dict(c)
+        full["id"] = cid
+        out.append(
+            {
+                "id": cid,
+                "level": c.get("level"),
+                "polarity": c.get("polarity"),
+                "criterion": c.get("criterion", ""),
+                "scoring_note": c.get("scoring_note", ""),
+                "failure_mode": c.get("failure_mode", ""),
+                "_full": full,
+            }
+        )
+    return out
+
+
+def _run_cq_address_worker(
+    config: LLMConfig,
+    query: str,
+    cq_compact: List[JsonDict],
+    reviews: List[JsonDict],
+    trace: TraceWriter,
+) -> Tuple[List[JsonDict], List[JsonDict]]:
+    """收敛闸 worker:对每条 verdict 逐条 address。失败 → ([], []) (loop 视作失败轮,回退)。"""
+    clean = [{k: v for k, v in c.items() if not k.startswith("_")} for c in cq_compact]
+    user = (
+        f"=== QUERY ===\n{query}\n\n"
+        f"=== 你的上一稿 CQ 候选（{len(clean)} 条）===\n{json.dumps(clean, ensure_ascii=False, indent=1)}\n\n"
+        f"=== reviewer 对每条的 verdict ===\n{json.dumps(reviews, ensure_ascii=False, indent=1)}\n\n"
+        "逐条 address 或显式驳回，输出 address_log + 修订后 candidates（JSON object）。"
+    )
+    messages = [
+        {"role": "system", "content": CQ_ADDRESS_SYSTEM_PROMPT},
+        {"role": "user", "content": user},
+    ]
+    try:
+        text = call_chat_completion(config, messages, max_tokens=8192)
+    except Exception as exc:  # noqa: BLE001
+        trace.write_event(
+            "on_error",
+            {"stage": "cq_address_worker", "error": str(exc), "fallback_action": "treat_as_failed_round"},
+            artifact_name="error_cq_address_worker.json",
+        )
+        return [], []
+    obj, _ = _safe_parse_json_object(text)
+    if not isinstance(obj, Mapping):
+        return [], []
+    return list(obj.get("candidates", []) or []), list(obj.get("address_log", []) or [])
+
+
+def _run_cq_convergence_gate(
+    config: LLMConfig,
+    query: str,
+    initial_compact: List[JsonDict],
+    mainline_reference: List[JsonDict],
+    trace: TraceWriter,
+    *,
+    max_rounds: int = MAX_SELF_EVOLVE_ROUNDS,
+) -> List[JsonDict]:
+    """收敛闸主循环(裁判=reviewer verdict)。返回收敛后的 compact 终条(含 _full)。
+
+    复用 self_evolve_loop(L3963)的【轮数/防回退/早停】骨架,裁判换装:
+      error_count↓ → 未结 verdict 数↓;gate.passed → 全 keep;accept/revert/early-stop 照搬。
+    离线纯函数版 + 零-LLM 单测见 scripts/cq_convergence_gate.py + test_cq_convergence_logic.py。
+    """
+    def _review(compact: List[JsonDict]) -> List[JsonDict]:
+        clean = [{k: v for k, v in c.items() if not k.startswith("_")} for c in compact]
+        return _run_cq_reviewer(config, query, clean, mainline_reference, trace)
+
+    reviews = _review(initial_compact)
+    open_cnt = _cq_count_open(reviews)
+    current = initial_compact
+    current_reviews = reviews
+    converged = open_cnt == 0
+    history: List[JsonDict] = [{"round": 0, "n": len(current), "open": open_cnt, "accepted": True}]
+
+    for rnd in range(1, max_rounds + 1):
+        if converged or not current_reviews:
+            break
+        revised_full, address_log = _run_cq_address_worker(config, query, current, current_reviews, trace)
+        coverage_missing = _cq_check_address_coverage(current_reviews, address_log)
+        if not revised_full:
+            history.append({"round": rnd, "note": "worker_no_candidates", "accepted": False})
+            break
+        new_compact = _cq_renumber_compact(revised_full)
+        new_reviews = _review(new_compact)
+        new_open = _cq_count_open(new_reviews)
+        accepted = (new_open < open_cnt) or (new_open == 0)
+        history.append(
+            {"round": rnd, "n": len(new_compact), "open": new_open, "prev_open": open_cnt,
+             "accepted": accepted, "coverage_missing": coverage_missing, "address_log": address_log}
+        )
+        if accepted:
+            current, current_reviews, open_cnt = new_compact, new_reviews, new_open
+            converged = new_open == 0
+        else:
+            break  # 防回退:保留上一稿(self_evolve 逐字)
+
+    trace.write_event(
+        "on_cq_converged",
+        {"converged": converged, "final_open": open_cnt, "final_n": len(current), "history": history},
+        actor="harness",
+        artifact_name="cq_convergence.json",
+    )
+    return current
+
+
+# ── 台阶二 acting 开关 ─────────────────────────────────────────────────────
+# False(默认) = passthrough 选条 + CQ reviewer advisory(骨架,与师姐 master 行为一致,
+#               quota_validator 永远恰好满额,不碰共用码)。
+# True         = CQ 全 acting(稳定化拆复合 → 收敛闸逐条 acting → severity 降档),
+#               drop/split 使条数浮动。本分支用「cap 到 target」自洽保 gate 绿(零碰 gate.py);
+#               真·数量软目标(放宽 quota_validator overfill error→warning for SI/CQ)= 共用码改动,
+#               ★待对齐师姐 master 后才开 = 见 docs/SI_CQ_INTEGRATION_DATAFLOW.md §5 C-points。
+# env 驱动(默认 OFF,master 行为不变):端到端验证时设 SI_CQ_ACTING=1 即开,无需改码/还原。
+SI_CQ_BRANCH_ACTING_MODE = os.environ.get("SI_CQ_ACTING", "") == "1"
+
+
+def _ensure_branch_schema_fields(rubric: JsonDict, query: str) -> None:
+    """补齐分支条的 required schema / provenance 字段（in-place），防真实 gate 因缺字段硬栽。
+
+    acting 收敛闸 address-worker 输出（及新 CQ worker schema）不带 `query_anchors` /
+    `source_rubrics` / `evidence_*` —— 而 `provenance_validator` 对**空 `query_anchors` 判 error**
+    （硬失败 gate），故必须兜底。已有非空保留；缺则安全默认（query_anchors 用 query 派生锚防硬
+    error；source_rubrics/evidence_* 空 list 仅 warning，符合“agent-derived from query”的合法形态）。
+    """
+    def _nonempty_list(value: Any) -> bool:
+        return isinstance(value, list) and len(value) > 0
+
+    if not _nonempty_list(rubric.get("query_anchors")):
+        anchor = (query or str(rubric.get("criterion", ""))).strip()[:160]
+        rubric["query_anchors"] = [anchor] if anchor else ["derived from query answer-space presentation requirements"]
+    for field in ("source_rubrics", "evidence_nodes", "evidence_refs"):
+        if not isinstance(rubric.get(field), list):
+            rubric[field] = []
+    # openness ↔ external_knowledge 强制一致(openness_validator:open 条须 external_knowledge≠False)。
+    if not rubric.get("openness_level"):
+        rubric["openness_level"] = "open" if rubric.get("level") == "nice" else "closed"
+    rubric["external_knowledge_allowed"] = rubric["openness_level"] in ("open", "semi_open")
+    rubric.setdefault("rubric_intent",
+                      "reward_optional_depth" if rubric.get("level") == "nice" else "reward_core_behavior")
+    if not rubric.get("primary_scoring_behavior"):
+        rubric["primary_scoring_behavior"] = str(rubric.get("criterion", ""))[:120]
+    rubric.setdefault("claim_key", "")
+    # nice positive 条软化强制/惩罚语气(level_language_validator:nice 不得用 must/penalty 词)。
+    if rubric.get("level") == "nice" and rubric.get("polarity") == "positive":
+        for field in ("criterion", "scoring_note", "failure_mode", "primary_scoring_behavior"):
+            text = rubric.get(field)
+            if isinstance(text, str) and text and LEVEL_LANGUAGE_STRONG_RE.search(text):
+                text = re.sub(r"必须|\bmust\b|\brequired\b", "若能", text, flags=re.IGNORECASE)
+                text = re.sub(r"不得分|扣分", "酌情加分体现", text)
+                text = re.sub(r"不得", "避免", text)
+                text = re.sub(r"失败|failure|fail(?:s|ed)?\s+if", "不足", text, flags=re.IGNORECASE)
+                rubric[field] = text
+
+
+def _normalize_branch_rubric(item: JsonDict, dimension_code: str, index: int, level: str, query: str = "") -> JsonDict:
+    """支线终条规范化:id/dimension/level/constraint + nice 强制 open + 补齐 required schema 字段。"""
+    normalized = dict(item)
+    normalized["id"] = f"{dimension_code}-{index}"
+    normalized["dimension"] = DIMENSION_NAMES[dimension_code]
+    normalized["dimension_code"] = dimension_code
+    normalized["level"] = level
+    normalized["constraint_strength"] = "hard" if level == "must" else "soft"
+    if level == "nice":
+        normalized["openness_level"] = "open"
+        normalized["external_knowledge_allowed"] = True
+    _ensure_branch_schema_fields(normalized, query)
+    return normalized
+
+
+_CQ_CEILING_ANCHOR_RE = re.compile(r"版面|配对|信噪|金字塔|so-?what|替代假说|层级|分离", re.IGNORECASE)
+
+
+def _cq_anchor_is_ceiling(scoring_note: str) -> bool:
+    """从 scoring_note 的 [L6|锚:X] 判 floor/ceiling(比 worker 噪声 openness 字段可靠)。
+
+    天花板(品味区分度→nice):版面/配对/信噪/金字塔/So-What/替代假说呈现/层级/证据-判断分离。
+    地板(通用呈现卫生→must):结构/校准(hedge marking)/术语/可读 + 未知锚(保守留 must)。
+    注:「校准语言精度」(ceiling)与「校准标记」(floor)同锚「校准」无法机械区分 → 默认 floor,
+       罕见的 precision-ceiling 由 reviewer T6 显式 downgrade_nice 兜(本函数 honor 之)。
+    """
+    m = re.search(r"锚:([^\]]*)", scoring_note or "")
+    return bool(_CQ_CEILING_ANCHOR_RE.search(m.group(1))) if m else False
+
+
+def _settle_cq_acting_final(
+    converged_compact: List[JsonDict], target: int, level_budget: Mapping[str, int], query: str = "",
+    *, relax: bool = False,
+) -> List[JsonDict]:
+    """收敛后 CQ compact → 终条:honor worker 降档 + 强制 must 上限 + cap 到 target。
+
+    - 信任 worker 的 level(honor downgrade_nice);但 must 数超 budget → 多出的(靠后)降 nice。
+    - cap 到 target(splits 撑过 target 时保 gate 绿,零碰 gate.py);underfill 只触发 quota warning(软)。
+    - relax=True(实验):**不** must_cap 强制降档、**不** [:target] 截断;条数=reviewer 收敛后全集,
+      level 直接 honor reviewer T6 降档结果(由 review 定数定级)。quota over/under 软目标兜底
+      (须 SI_CQ_ACTING=1)。见 docs/SI_CQ_INTEGRATION_DATAFLOW.md。
+    """
+    musts: List[JsonDict] = []
+    nices: List[JsonDict] = []
+    for c in converged_compact:
+        full = dict(c.get("_full") or {k: v for k, v in c.items() if not k.startswith("_")})
+        (musts if full.get("level") == "must" else nices).append(full)
+    must_cap = int(level_budget.get("must", 0))
+    if relax:
+        # 全放宽:不截断、不强制降档;reviewer/worker 定的 level 原样保留。
+        ordered = musts + nices
+        final: List[JsonDict] = []
+        for index, full in enumerate(ordered, start=1):
+            # bug1 修:level 按 scoring_note 锚类型定 floor/ceiling(worker 的 openness 字段
+            # 是噪声信号,会把地板条误标 open → 不可用)。honor reviewer 显式 downgrade_nice;
+            # 天花板锚 → nice(兜底 reviewer T6 漏降,保证有 SI/CQ nice+open bonus 条,
+            # 修 quota "open bonus below minimum");地板锚/未知 → must。
+            reviewer_level = full.get("level") if full.get("level") in ("must", "nice") else "must"
+            level = "nice" if (reviewer_level == "nice" or _cq_anchor_is_ceiling(full.get("scoring_note", ""))) else "must"
+            final.append(_normalize_branch_rubric(full, "CQ", index, level, query))
+        return final
+    # must 上限:超出的按序降 nice(尾部优先降)
+    if len(musts) > must_cap:
+        nices = musts[must_cap:] + nices
+        musts = musts[:must_cap]
+    ordered = (musts + nices)[:max(target, 0)] if target else (musts + nices)
+    final = []
+    for index, full in enumerate(ordered, start=1):
+        level = "must" if index <= must_cap and full.get("level") == "must" else "nice"
+        final.append(_normalize_branch_rubric(full, "CQ", index, level, query))
+    return final
+
+
+def _run_si_cq_branch(
+    branch_rubrics: List[JsonDict],
+    trace: TraceWriter,
+    *,
+    config: "LLMConfig | None" = None,
+    task_analysis: Mapping[str, Any] | None = None,
+    mainline_reference: List[JsonDict] | None = None,
+    acting_mode: bool = SI_CQ_BRANCH_ACTING_MODE,
+    relax: bool = False,
+) -> List[JsonDict]:
+    """SI/CQ 专属支线(架构甲:早分流晚汇合)。
+
+    两种模式(SI_CQ_BRANCH_ACTING_MODE / acting_mode 控制):
+    - acting_mode=False(默认骨架):passthrough 选条([:target] + level-by-position) +
+      CQ reviewer(advisory,产 verdict 记 trace,不改选条)。与师姐 master 行为一致。
+    - acting_mode=True(台阶二):
+      CQ 全 acting(稳定化→收敛闸→降档→settle)。
+      SI 全 acting(框架推导跳1→跳2 worker→稳定化→收敛闸→降档→settle)。
+    config/mainline_reference 为 None(离线骨架测试) → 强制走 passthrough。
+    """
+    by_dim: Dict[str, List[JsonDict]] = {}
+    for rubric in branch_rubrics:
+        if isinstance(rubric, Mapping):
+            by_dim.setdefault(str(rubric.get("dimension_code", "")), []).append(dict(rubric))
+
+    query = str((task_analysis or {}).get("query", ""))
+    can_act = acting_mode and config is not None and mainline_reference is not None
+    final: List[JsonDict] = []
+    cq_reviews: List[JsonDict] = []
+    cq_acted = False
+    si_acted = False
+
+    for dimension_code in ("SI", "CQ"):
+        target = DEFAULT_RUBRIC_POLICY["dimension_counts"].get(dimension_code, 0)
+        level_budget = GLOBAL_DIMENSION_LEVEL_BUDGET.get(dimension_code, {"must": 0, "nice": 0})
+        raw = by_dim.get(dimension_code, [])
+
+        if dimension_code == "SI" and can_act:
+            # ── SI acting 支线(SI_DESIGN §3-§6:框架推导→worker→稳定化→收敛闸→settle)──
+            # 跳1:框架推导(独立 LLM call)
+            blueprint = _run_si_framework_derivation(config, query, task_analysis or {}, trace)
+            # 自进化轴 B:把 blueprint 的 M_other 透镜落候选池(仅 acting 路径落盘)
+            _collect_m_other_pool(blueprint, query, task_analysis or {}, trace)
+            # 跳2:SI worker(消费蓝图出条,替代 5 维并行的通用 SI 产物)
+            si_candidates = _run_si_worker(config, query, task_analysis or {}, blueprint, trace)
+            if not si_candidates:
+                # worker 降级 → 用 5 维并行的通用产物做 passthrough
+                for index, item in enumerate(raw[:target], start=1):
+                    level = "must" if index <= level_budget["must"] else "nice"
+                    final.append(_normalize_branch_rubric(item, "SI", index, level, query))
+                continue
+            # ① 稳定化(拆复合)
+            stabilized = _stabilize_si_candidates(config, query, si_candidates, trace)
+            # 包装 compact 结构
+            si_initial: List[JsonDict] = []
+            for index, item in enumerate(stabilized, start=1):
+                lvl = "must" if (relax or index <= level_budget["must"]) else "nice"
+                si_initial.append({
+                    "id": f"SI-{index}", "level": lvl, "polarity": item.get("polarity", "positive"),
+                    "criterion": item.get("criterion", ""), "scoring_note": item.get("scoring_note", ""),
+                    "failure_mode": item.get("failure_mode", ""),
+                    "_full": _normalize_branch_rubric(item, "SI", index, lvl, query),
+                })
+            # ②④⑤⑥ 收敛闸(reviewer + address + 降档)
+            converged = _run_si_convergence_gate(
+                config, query, si_initial, mainline_reference, blueprint, trace,
+            )
+            final.extend(_settle_si_acting_final(converged, target, level_budget, query, relax=relax))
+            si_acted = True
+            continue
+
+    for dimension_code in ("SI", "CQ"):
+        target = DEFAULT_RUBRIC_POLICY["dimension_counts"].get(dimension_code, 0)
+        level_budget = GLOBAL_DIMENSION_LEVEL_BUDGET.get(dimension_code, {"must": 0, "nice": 0})
+        raw = by_dim.get(dimension_code, [])
+
+        if dimension_code == "CQ" and can_act and raw:
+            # ── CQ acting 支线(台阶二)──────────────────────────────────
+            stabilized = _stabilize_cq_candidates(config, query, raw, trace)  # ① 拆复合
+            initial: List[JsonDict] = []
+            for index, item in enumerate(stabilized, start=1):  # level-by-position(供 reviewer T6 看 must)
+                # relax(实验):全 seed must,让 reviewer T6 看到全部 must 候选自主降档(由 review 定级)。
+                lvl = "must" if (relax or index <= level_budget["must"]) else "nice"
+                initial.append({
+                    "id": f"CQ-{index}", "level": lvl, "polarity": item.get("polarity", "positive"),
+                    "criterion": item.get("criterion", ""), "scoring_note": item.get("scoring_note", ""),
+                    "failure_mode": item.get("failure_mode", ""),
+                    "_full": _normalize_branch_rubric(item, "CQ", index, lvl, query),
+                })
+            converged = _run_cq_convergence_gate(  # ②④⑤ 收敛闸(含降档)
+                config, query, initial, mainline_reference, trace,
+            )
+            final.extend(_settle_cq_acting_final(converged, target, level_budget, query, relax=relax))
+            cq_acted = True
+            continue
+
+        # ── passthrough 选条(骨架默认;acting 未启用时走此)──────────────────────
+        if (dimension_code == "SI" and si_acted) or (dimension_code == "CQ" and cq_acted):
+            continue
+        for index, item in enumerate(raw[:target], start=1):
+            level = "must" if index <= level_budget["must"] else "nice"
+            final.append(_normalize_branch_rubric(item, dimension_code, index, level, query))
+
+    # ── CQ reviewer(advisory;仅骨架模式,acting 模式已在收敛闸内消费 verdict)──
+    if not cq_acted and config is not None and mainline_reference is not None:
+        cq_final = [r for r in final if r.get("dimension_code") == "CQ"]
+        if cq_final:
+            cq_reviews = _run_cq_reviewer(config, query, cq_final, mainline_reference, trace)
+
+    trace.write_event(
+        "on_si_cq_branch",
+        {
+            "mode": ("si_cq_acting_pipeline" if (si_acted and cq_acted)
+                    else "si_acting_pipeline" if si_acted
+                    else "cq_acting_pipeline" if cq_acted
+                    else "passthrough_select_plus_cq_reviewer_advisory"),
+            "acting_mode": bool(can_act),
+            "count": len(final),
+            "rubrics": final,
+            "cq_reviews": cq_reviews,
+        },
+        actor="harness",
+        artifact_name="si_cq_branch.json",
+    )
+    return final
+
+
+def _merge_branch_into_aggregate(aggregated: JsonDict, branch_final: List[JsonDict]) -> JsonDict:
+    """汇合:把 SI/CQ 支线终条拼回干线聚合结果(保持维度配额)。"""
+    merged = dict(aggregated)
+    mainline_rubrics = [
+        r for r in merged.get("rubrics", [])
+        if str(r.get("dimension_code")) not in SI_CQ_BRANCH_DIMS
+    ]
+    merged["rubrics"] = mainline_rubrics + list(branch_final)
+    merged.setdefault("aggregation_report", {})
+    merged["aggregation_report"] = dict(merged["aggregation_report"])
+    merged["aggregation_report"]["si_cq_branch"] = {
+        "mode": "early_split_late_merge",
+        "merged_count": len(branch_final),
+    }
+    return merged
 
 
 def build_critique_prompt(candidate: JsonDict, eval_report: EvalReport) -> str:
@@ -3888,8 +5590,16 @@ def run_real_agent_flow(
     record_index: int = 0,
     harness_root: str | Path | None = None,
     traces_root: str | Path | None = None,
+    only_branch_dim: str | None = None,
+    relax_branch_cap: bool = False,
 ) -> JsonDict:
-    """Run the real prompt/API/tool/eval/repair flow and persist every step."""
+    """Run the real prompt/API/tool/eval/repair flow and persist every step.
+
+    only_branch_dim(实验,默认 None=现状不变):仅 "CQ"/"SI" —— 跑到 SI/CQ 分流支线后**短路**,
+      把该维支线终条作为 final 写出,跳过 merge/régime(targeted_repair/critique/repair/self_evolve)。
+      该维强制 acting_mode=True;relax_branch_cap 透传给支线(全放宽 cap,reviewer 定数定级)。
+      用于离线单支线真实评估(走真实编排,非 probe 脚本)。见 docs/SI_CQ_INTEGRATION_DATAFLOW.md。
+    """
 
     _bootstrap_tool_env_from_eulerflow()
     config = load_llm_config(config_path)
@@ -4023,19 +5733,76 @@ def run_real_agent_flow(
         raise
     trace.write_event("on_candidate_generated", dimension_candidate, actor="llm+harness", artifact_name="dimension_candidates.json")
 
+    # ── SI/CQ 分离支线(架构甲:早分流晚汇合;docs/SI_CQ_INTEGRATION_DATAFLOW.md) ──
+    # SI/CQ 从共用后续摘出走独立支线;EC/IF/RC 干线照常走 central_aggregate。
+    mainline_candidate, _si_cq_branch_rubrics = _split_si_cq_branch(dimension_candidate)
+
     dimension_candidate_report = run_evaluation_gate(dimension_candidate, bundle)
     try:
         candidate = central_aggregate_candidates(
             config,
             system_prompt,
             compact_context,
-            dimension_candidate,
+            mainline_candidate,
             dimension_candidate_report,
             trace,
         )
     except Exception as exc:
         trace.write_event("on_error", {"stage": "candidate_aggregation", "error": str(exc)}, artifact_name="error_candidate_aggregation.json")
         raise
+    # ── 支线 reviewer 须读 EC/IF/RC 终条(§7 时序:仅 reviewer 阶段等聚合后终条),
+    #    故支线在 central_aggregate 之后跑;EC/IF/RC 干线逻辑不受影响(只读其终条)。──
+    _mainline_reference = _compact_mainline_for_reviewer(candidate.get("rubrics", []))
+    # only_branch_dim 时强制该维 acting(否则 passthrough)。
+    _branch_acting = True if only_branch_dim else SI_CQ_BRANCH_ACTING_MODE
+    _si_cq_branch_final = _run_si_cq_branch(
+        _si_cq_branch_rubrics,
+        trace,
+        config=config,
+        task_analysis=task_analysis,
+        mainline_reference=_mainline_reference,
+        acting_mode=_branch_acting,
+        # acting ⇒ 全放宽 cap(用户定向 2026-06-12:完整跑也不降 must、不 [:target] 硬切)。
+        # 安全前提:① 末尾冻结还原(5954) _merge_branch_into_aggregate 重贴支线终条,
+        # _deterministic_quota_trim 对 SI/CQ 的裁剪一律被覆盖;② SI_CQ_ACTING=1 下
+        # quota_validator over-target 已降 warning(软目标),gate 不因超额硬栽。
+        # 故 acting 支线保留 reviewer 收敛全集即终条。relax_branch_cap 仍接受(已被包含)。
+        relax=relax_branch_cap or _branch_acting,
+    )
+
+    # ── 单支线短路(实验):只输出该维支线终条,跳过 merge/régime/冻结 ──────────
+    # 走真实编排(worker→稳定化→reviewer→收敛闸→settle)到此为止,不跑 critique/repair/
+    # self_evolve(其对 SI/CQ 的改写最后都被冻结作废),省 LLM + 去 régime 重建噪声。
+    # eval_report 仅作诊断(quota 必 underfill warning,须 SI_CQ_ACTING=1 软目标兜底,不 fatal)。
+    if only_branch_dim:
+        dim_final = [r for r in _si_cq_branch_final if r.get("dimension_code") == only_branch_dim]
+        branch_payload = {"rubrics": dim_final, "branch_only": only_branch_dim, "relaxed": bool(relax_branch_cap)}
+        try:
+            branch_report = run_evaluation_gate(branch_payload, bundle)
+            branch_eval = branch_report.to_dict()
+        except Exception as exc:  # 诊断 gate 不致命:短路评估容忍 quota/schema 报错
+            branch_eval = {"passed": False, "error": str(exc), "metrics": {"error_count": 0, "warning_count": 0}}
+        branch_payload["eval_report"] = branch_eval
+        trace.write_event("on_finalized", branch_payload, actor="harness", artifact_name="final_rubrics.json")
+        trace.write_event("on_eval_completed", branch_eval, actor="harness", artifact_name="eval_report.json")
+        return {
+            "run_id": run_id,
+            "run_dir": str(trace.run_dir),
+            "task_id": bundle.task_id,
+            "tool_call_count": len(tool_calls),
+            "tool_success_count": sum(1 for result in tool_results if result.get("success")),
+            "eval_report": branch_eval,
+            "final_eval": branch_eval,
+            "final_rubrics": branch_payload,
+            "branch_only": only_branch_dim,
+            "repair_skipped_due_to_error": False,
+            "self_evolve_ran": False,
+            "content_filtered": False,
+            "memory_write": False,
+        }
+
+    # ── 汇合:SI/CQ 支线终条拼回干线聚合结果 ──
+    candidate = _merge_branch_into_aggregate(candidate, _si_cq_branch_final)
     candidate["pre_aggregation_eval"] = dimension_candidate_report.to_dict()
     trace.write_event("on_candidate_aggregated", candidate, actor="llm+harness", artifact_name="aggregated_candidates.json")
     trace.write_event(
@@ -4186,6 +5953,12 @@ def run_real_agent_flow(
     # so downstream consumers can gate on a single key without drilling into repair_status.
     # Use dc_replace to avoid mutating candidate_report (repair_report may alias it).
     final_report = dc_replace(repair_report, degraded=True) if repair_skipped else repair_report
+
+    # ── SI/CQ 冻结(架构甲选项 i):支线已收敛,汇回后 targeted_repair/repair/
+    # self_evolve 对 SI/CQ 的改写一律作废,还原为支线终条(EC/IF/RC 保留修复结果);
+    # gate 仅对 SI/CQ 兜底不改写。见 docs/SI_CQ_INTEGRATION_DATAFLOW.md §1 D4。
+    repaired = _merge_branch_into_aggregate(repaired, _si_cq_branch_final)
+    final_report = run_evaluation_gate(repaired, bundle)
 
     # ── QC final hook (schema / openness consistency) ────────────────────────
     _qc_final_issues = QC_HOOKS.run("final", repaired)

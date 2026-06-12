@@ -56,6 +56,9 @@ TRACES_DIR    = HARNESS_ROOT / "traces" / "runs"
 CONFIG_PATH        = PROJECT_ROOT / "ResearchFish" / "config" / "Claude.yaml"
 ACTIVE_CONFIG_PATH = CONFIG_PATH  # overridden at runtime by --config
 DEFAULT_TASK_ROOT = "taskbundle"
+# 实验:单支线 + 全放宽 cap(默认 OFF=主线行为不变);main() 由 --only-branch/--relax-branch-cap 覆写。
+ONLY_BRANCH_DIM: Optional[str] = None
+RELAX_BRANCH_CAP: bool = False
 # QUERY_DIR / CITATION_DIR default to the bundled taskbundle but can be
 # repointed at runtime via --task-root (see _resolve_task_root / main).
 QUERY_DIR     = HARNESS_ROOT / DEFAULT_TASK_ROOT / "query_rubrics"
@@ -231,6 +234,8 @@ def _run_one(
             record_index=record_index,
             harness_root=HARNESS_ROOT,
             traces_root=TRACES_DIR,
+            only_branch_dim=ONLY_BRANCH_DIM,
+            relax_branch_cap=RELAX_BRANCH_CAP,
         )
         er = result["eval_report"]
         summary.update(
@@ -385,11 +390,26 @@ def main() -> None:
         "--summary-file", type=Path, default=None,
         help="Write batch summary JSON to this file (optional)",
     )
+    parser.add_argument(
+        "--only-branch", choices=["CQ", "SI"], default=None, metavar="DIM",
+        help="实验:只跑该维 SI/CQ 支线(走真实编排到分流后短路,跳过 merge/régime),"
+             "final_rubrics 只含该维支线终条。需配合 SI_CQ_ACTING=1。",
+    )
+    parser.add_argument(
+        "--relax-branch-cap", action="store_true",
+        help="实验:支线全放宽 cap(不卡 must/nice 预算、不 [:target] 截断),由 reviewer 收敛定数定级。"
+             "配合 --only-branch 使用。",
+    )
     args = parser.parse_args()
 
     # ── repoint task directories from --task-root ─────────────────────────
-    global QUERY_DIR, CITATION_DIR, TRACES_DIR, ACTIVE_CONFIG_PATH
+    global QUERY_DIR, CITATION_DIR, TRACES_DIR, ACTIVE_CONFIG_PATH, ONLY_BRANCH_DIM, RELAX_BRANCH_CAP
     ACTIVE_CONFIG_PATH = Path(args.config) if args.config else CONFIG_PATH
+    ONLY_BRANCH_DIM = args.only_branch
+    RELAX_BRANCH_CAP = bool(args.relax_branch_cap)
+    if ONLY_BRANCH_DIM:
+        print(f"[run_tasks] Only-branch : {ONLY_BRANCH_DIM}  (relax_cap={RELAX_BRANCH_CAP}) "
+              f"[实验:单支线短路,需 SI_CQ_ACTING=1]", flush=True)
     task_root = _resolve_task_root(args.task_root)
     QUERY_DIR = task_root / "query_rubrics"
     CITATION_DIR = task_root / "citation"

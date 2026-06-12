@@ -38,6 +38,18 @@ HOOK_EVENTS = {
     "on_qc_dimension_checked",
     "on_qc_post_gen_checked",
     "on_qc_final_checked",
+    # SI/CQ 分离支线事件（架构甲早分流晚汇合；docs/SI_CQ_INTEGRATION_DATAFLOW.md）
+    "on_si_cq_branch",   # 支线终条 + 模式（passthrough / cq_acting_pipeline）
+    "on_cq_reviewed",    # CQ reviewer 红队 verdict（填判则③）
+    "on_cq_stabilized",  # CQ 拆复合稳定化 before/after（填判则⑥）
+    "on_cq_converged",   # CQ 收敛闸结果 converged/history（填判则④）
+    # SI 支线事件（SI_DESIGN §3-§6）
+    "on_si_framework_derived",  # SI 框架推导跳1 蓝图产出
+    "on_si_worker_generated",   # SI worker 跳2 候选产出
+    "on_si_stabilized",         # SI 拆复合稳定化
+    "on_si_reviewed",           # SI reviewer 红队 verdict
+    "on_si_converged",          # SI 收敛闸结果
+    "on_m_other_pool_collected",  # SI 自进化轴 B：M_other 候选池落盘（仅 acting 路径）
 }
 
 
