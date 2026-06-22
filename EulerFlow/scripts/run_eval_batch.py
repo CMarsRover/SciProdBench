@@ -339,6 +339,11 @@ def _result_trace_paths(result: TaskResult, reports_dir: Path) -> List[Path]:
     paths.extend(
         sorted(traces_dir.glob(f"task_{result.task.task_id}_attempt_*_retry_*.json"))
     )
+    # Path B (transparent .jsonl, D5): per-task traces/<key>/ dirs carrying
+    # meta.json. load_task_log accepts the dir directly.
+    paths.extend(
+        sorted(p.parent for p in traces_dir.glob(f"*{result.task.task_id}*/meta.json"))
+    )
 
     seen = set()
     deduped: List[Path] = []
@@ -351,8 +356,12 @@ def _result_trace_paths(result: TaskResult, reports_dir: Path) -> List[Path]:
 
 
 def _last_assistant_reply_from_trace(trace_path: Path, min_chars: int = 500) -> str:
+    # Read through the normalising loader so a flat {key}.json monolith and a
+    # Path B traces/ dir are both consumed transparently (§4.3 / D5).
     try:
-        data = json.loads(trace_path.read_text(encoding="utf-8"))
+        from miroflow.logging.task_tracer import load_task_log
+
+        data = load_task_log(trace_path)
     except Exception:
         return ""
 

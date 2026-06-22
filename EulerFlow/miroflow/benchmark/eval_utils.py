@@ -197,25 +197,46 @@ class AttemptResult:
     async def update_log_with_evaluation(
         self, evaluation_result: str, verifier_name: Optional[str] = None
     ):
-        """Update log file with evaluation result and verifier name."""
+        """Update the task log's ``task_meta`` with the judge result.
+
+        Two layouts (§4.3 hole #2): in Path B the mutable ``task_meta`` lives in
+        ``traces/meta.json`` (the trajectory file is append-only and must not be
+        rewritten), so writes route through ``update_meta``. The legacy
+        ``{key}.json`` monolith keeps the read-modify-write-whole-file path.
+        """
         if not self.log_path:
             return
 
+        log_file = Path(self.log_path)
+        patch: Dict[str, Any] = {"judge_result": evaluation_result}
+        if verifier_name:
+            patch["verifier_name"] = verifier_name
+
         try:
-            log_file = Path(self.log_path)
+            is_path_b = (
+                log_file.is_dir()
+                or log_file.name == "meta.json"
+                or (log_file.parent / "trajectory.jsonl").exists()
+                or (log_file.parent / "traces" / "meta.json").exists()
+            )
+            if is_path_b:
+                from miroflow.logging.task_tracer import update_meta
+
+                target = log_file if log_file.is_dir() else log_file.parent
+                update_meta(target, patch)
+                print(f"    Updated meta.json under {target} with evaluation result.")
+                return
+
+            # Legacy monolith: read-modify-write whole file.
             with open(log_file, "r", encoding="utf-8") as f:
                 log_data = json.load(f)
-
             if "task_meta" not in log_data:
                 log_data["task_meta"] = {}
-            log_data["task_meta"]["judge_result"] = evaluation_result
-            if verifier_name:
-                log_data["task_meta"]["verifier_name"] = verifier_name
+            log_data["task_meta"].update(patch)
 
             temp_log_file = log_file.with_suffix(f"{log_file.suffix}.tmp")
             with open(temp_log_file, "w", encoding="utf-8") as f:
                 json.dump(log_data, f, indent=2, ensure_ascii=False)
-
             os.replace(temp_log_file, log_file)
             print(f"    Updated log file {log_file.name} with evaluation result.")
         except Exception as e:

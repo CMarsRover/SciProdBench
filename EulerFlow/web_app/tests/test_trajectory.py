@@ -325,6 +325,41 @@ def test_route_disk_path_matches_inmemory(tracer, tmp_path):
     assert len(_all_workers(routed)) == 1
 
 
+def test_route_path_b_disk_matches_inmemory(tmp_path, request):
+    """Path B layout: a run dir with traces/{trajectory,steps}.jsonl + meta.json
+    renders identically to the live in-memory run (history ≡ live for the new
+    on-disk format the route discovers via _resolve_task_log_target)."""
+    from types import SimpleNamespace
+    from web_app.api.routes.tasks import _build_task_trajectory, _load_disk_events
+
+    # Drive a real tracer bound to a Path B run dir so the three files are
+    # written exactly as the harness would.
+    set_current_task_context_var(
+        TaskContextVar(task_id=request.node.name, attempt_id=1, retry_id=0)
+    )
+    run_dir = tmp_path / "runs" / "t" / "run1"
+    tr = TaskTracer(tmp_path / "log_root")
+    tr.bind_run_dir(run_dir / "traces")
+    tr.start()
+    _simulate_run(tr, "main_agent", "sp_m",
+                  [(_asst("plan", tool="execute_subtask"), _tool_result("ws"))], summary="ans")
+    _simulate_run(tr, "agent-worker", "sp_w",
+                  [(_asst("y", tool="search"), _tool_result("h"))], summary="wf")
+    events = _events(tr)
+    tr.finish("completed")
+
+    task = SimpleNamespace(
+        id="t", status="completed", log_path=str(run_dir),
+        final_answer="ans", summary="", error_message=None, step_count=0,
+    )
+    disk_events = _load_disk_events(task)
+    routed = _build_task_trajectory(task, disk_events)
+    live = build_trajectory(events, task_id="t", status="completed",
+                            final_answer="ans", summary="")
+    assert routed.model_dump() == live.model_dump()
+    assert len(_all_workers(routed)) == 1
+
+
 def test_route_legacy_disk_synthesizes(tmp_path):
     """A legacy on-disk log (agent_states, no events) still yields a trajectory."""
     from types import SimpleNamespace

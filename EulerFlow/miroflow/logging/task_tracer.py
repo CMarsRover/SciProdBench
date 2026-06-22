@@ -208,6 +208,16 @@ class TaskTracer:
         self._run_counters: Dict[str, Dict[str, int]] = {}
         self._span_parent: Dict[str, Dict[str, Optional[str]]] = {}
 
+        # Path B (append-only run-dir layout) bookkeeping (per context key):
+        #   _trace_dirs[key]      = traces/ directory this key writes the three
+        #                           append-only files into. Absent => legacy
+        #                           single-file ``{key}.json`` monolith (default).
+        #   _events_flushed[key]  = count of events already appended to disk.
+        #   _steps_flushed[key]   = count of step_logs already appended to disk.
+        self._trace_dirs: Dict[str, Path] = {}
+        self._events_flushed: Dict[str, int] = {}
+        self._steps_flushed: Dict[str, int] = {}
+
         # Lock: protects concurrent modification of _active_tasks and _seq_map
         self._data_lock = threading.Lock()
 
@@ -221,6 +231,25 @@ class TaskTracer:
         self.log_path = Path(log_path)
         if not self.log_path.exists():
             self.log_path.mkdir(parents=True, exist_ok=True)
+
+    def bind_run_dir(self, traces_dir: Path | str) -> None:
+        """Switch the *current* context to the Path B append-only layout.
+
+        Once bound, ``flush``/``finish`` write three files under ``traces_dir``
+        (``trajectory.jsonl`` + ``steps.jsonl`` append-only, ``meta.json``
+        rewritten) instead of the legacy ``{key}.json`` monolith. Unbound keys
+        keep the monolith layout (D4 coexistence). Idempotent per key.
+
+        The runner (RunLayout) resolves the per-run ``traces/`` directory and
+        calls this before ``start()``.
+        """
+        key = self._get_context_key()
+        traces_dir = Path(traces_dir)
+        traces_dir.mkdir(parents=True, exist_ok=True)
+        with self._data_lock:
+            self._trace_dirs[key] = traces_dir
+            self._events_flushed.setdefault(key, 0)
+            self._steps_flushed.setdefault(key, 0)
 
     # ---------- Internal Helpers ----------
 
@@ -260,6 +289,62 @@ class TaskTracer:
         except Exception as e:
             print(f"Error writing log file {file_path}: {e}")
 
+    def _flush_path_b(self, key: str, log_obj: TaskLogFile) -> None:
+        """Append-only three-file flush for the Path B run-dir layout.
+
+        - ``trajectory.jsonl`` / ``steps.jsonl``: append only the slices added
+          since the last flush (O(1) amortised, no O(n^2) monolith rewrite).
+        - ``meta.json``: rewrite the small ``task_meta`` + ``current_span`` doc.
+
+        Cursor bookkeeping and the (tiny) appends run under ``_data_lock`` so
+        concurrent flushes for the same key never skip or duplicate a line.
+        ``agent_states`` / ``worker_runs`` are never written — they are derived
+        from ``events`` on read (Path B is inherently event-sourced on disk).
+        """
+        traces_dir = self._trace_dirs[key]
+        try:
+            ev_done = self._events_flushed.get(key, 0)
+            st_done = self._steps_flushed.get(key, 0)
+            new_events = log_obj.events[ev_done:]
+            new_steps = log_obj.step_logs[st_done:]
+
+            if new_events:
+                with open(traces_dir / "trajectory.jsonl", "a", encoding="utf-8") as f:
+                    for ev in new_events:
+                        f.write(ev.model_dump_json() + "\n")
+                self._events_flushed[key] = ev_done + len(new_events)
+
+            if new_steps:
+                with open(traces_dir / "steps.jsonl", "a", encoding="utf-8") as f:
+                    for st in new_steps:
+                        f.write(json.dumps(st, ensure_ascii=False, default=str) + "\n")
+                self._steps_flushed[key] = st_done + len(new_steps)
+
+            # meta.json: small, mutable (status running->completed, end_time) —
+            # rewritten atomically every flush.
+            meta = {
+                "task_meta": log_obj.task_meta.model_dump(mode="json"),
+                "current_span": (
+                    log_obj.current_span.model_dump(mode="json")
+                    if log_obj.current_span is not None
+                    else None
+                ),
+            }
+            meta_path = traces_dir / "meta.json"
+            tmp_path = traces_dir / "meta.json.tmp"
+            with open(tmp_path, "w", encoding="utf-8") as f:
+                json.dump(meta, f, ensure_ascii=False, indent=2, default=str)
+            os.replace(tmp_path, meta_path)
+        except Exception as e:
+            print(f"Error writing Path B trace files for {key}: {e}")
+
+    def _do_flush(self, key: str, log_obj: TaskLogFile) -> None:
+        """Dispatch to the bound layout: Path B run-dir vs legacy monolith."""
+        if key in self._trace_dirs:
+            self._flush_path_b(key, log_obj)
+        else:
+            self._flush_to_disk(key, log_obj)
+
     def flush(self):
         """
         Manually flush current task's log to disk.
@@ -267,18 +352,17 @@ class TaskTracer:
         key = self._get_context_key()
 
         with self._data_lock:
-            if key in self._active_tasks:
-                # Shallow copy model object for serialization, minimize lock hold time
-                # Note: if model is deep, may need model_copy(deep=True)
-                # But for performance, usually serialize directly since single thread won't compete
-                log_obj = self._active_tasks[key]
-                # Can't do IO inside lock, but can snapshot data.
-                # For simplicity, get reference in lock, dump outside (tiny chance of reading mid-modification, acceptable for logger)
-                pass
-            else:
+            if key not in self._active_tasks:
+                return
+            log_obj = self._active_tasks[key]
+            # Path B appends are tiny — do them under the lock so the per-key
+            # write cursor stays consistent. The legacy monolith dump is large,
+            # so for that path we only grab the reference and serialize outside.
+            if key in self._trace_dirs:
+                self._flush_path_b(key, log_obj)
                 return
 
-        # Perform IO
+        # Legacy monolith: perform (large) IO outside the lock.
         self._flush_to_disk(key, log_obj)
 
     # ---------- Lifecycle ----------
@@ -316,7 +400,7 @@ class TaskTracer:
 
         # 2. Final forced flush
         if key in self._active_tasks:
-            self._flush_to_disk(key, self._active_tasks[key])
+            self._do_flush(key, self._active_tasks[key])
 
         # 3. [Key fix] Clean up memory to prevent memory leak
         with self._data_lock:
@@ -327,6 +411,9 @@ class TaskTracer:
             self._run_tracker.pop(key, None)
             self._run_counters.pop(key, None)
             self._span_parent.pop(key, None)
+            self._trace_dirs.pop(key, None)
+            self._events_flushed.pop(key, None)
+            self._steps_flushed.pop(key, None)
 
     # ---------- Meta & State ----------
 
@@ -699,15 +786,141 @@ def ensure_legacy_shape(data: Dict[str, Any]) -> Dict[str, Any]:
     return data
 
 
-def load_task_log(path: "Path | str") -> Dict[str, Any]:
-    """Load a task-log JSON guaranteeing the legacy shape regardless of how it
-    was written. Event-sourced files (events present, agent_states absent/empty)
-    get ``agent_states``/``worker_runs`` filled via ``project_events``; legacy
-    files (no events) are returned unchanged.
+def _read_jsonl(path: Path) -> List[Dict[str, Any]]:
+    """Read a JSON-lines file into a list of dicts. Missing file => []. Blank
+    and malformed lines are skipped (a half-written trailing line during a live
+    run must not abort the whole load)."""
+    if not path.exists():
+        return []
+    out: List[Dict[str, Any]] = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                out.append(json.loads(line))
+            except Exception:
+                continue
+    return out
+
+
+def _is_traces_dir(p: Path) -> bool:
+    """A Path B ``traces/`` dir is identified by ``meta.json`` (written on every
+    flush, including ``start()``). ``trajectory.jsonl`` / ``steps.jsonl`` may be
+    empty or absent (e.g. a run with only step logs and no events yet)."""
+    return (
+        (p / "meta.json").exists()
+        or (p / "trajectory.jsonl").exists()
+        or (p / "steps.jsonl").exists()
+    )
+
+
+def _resolve_traces_dir(p: Path) -> Optional[Path]:
+    """Resolve the Path B ``traces/`` directory from a path that may be the
+    traces dir itself or a run dir containing it. ``None`` if neither is one."""
+    if _is_traces_dir(p):
+        return p
+    if (p / "traces").is_dir() and _is_traces_dir(p / "traces"):
+        return p / "traces"
+    return None
+
+
+def _load_from_traces_dir(traces_dir: Path) -> Dict[str, Any]:
+    """Reassemble the legacy ``TaskLogFile`` shape from the Path B three files.
+
+    The reconstructed ``events`` list is byte-for-byte the in-memory stream the
+    tracer appended (each line is one ``Event.model_dump_json()``); this is the
+    load-side half of the §4.2 round-trip invariant.
     """
-    with open(Path(path), encoding="utf-8") as f:
+    meta: Dict[str, Any] = {}
+    meta_path = traces_dir / "meta.json"
+    if meta_path.exists():
+        try:
+            with open(meta_path, encoding="utf-8") as f:
+                meta = json.load(f)
+        except Exception:
+            meta = {}
+    data: Dict[str, Any] = {
+        "task_meta": meta.get("task_meta", {}),
+        "current_span": meta.get("current_span"),
+        "events": _read_jsonl(traces_dir / "trajectory.jsonl"),
+        "step_logs": _read_jsonl(traces_dir / "steps.jsonl"),
+    }
+    return ensure_legacy_shape(data)
+
+
+def load_task_log(path: "Path | str") -> Dict[str, Any]:
+    """Load a task log into the legacy shape regardless of how it was written.
+
+    Accepts (discovery layer collapsed in — §4.3):
+      - a Path B ``traces/`` dir or a run dir containing it → reassembled from
+        ``trajectory.jsonl`` + ``steps.jsonl`` + ``meta.json``;
+      - a run/log dir holding a single ``task_*.json`` monolith → that file;
+      - an explicit ``{key}.json`` monolith file → as-is.
+
+    Event-sourced inputs (events present, ``agent_states`` absent/empty) get
+    ``agent_states``/``worker_runs`` filled via ``project_events``; truly legacy
+    inputs (no events) are returned unchanged.
+    """
+    p = Path(path)
+    if p.is_dir():
+        traces_dir = _resolve_traces_dir(p)
+        if traces_dir is not None:
+            return _load_from_traces_dir(traces_dir)
+        # Old layout: a run/log dir with a flat monolith. Pick the single
+        # task_*.json (consumers that need to enumerate attempts glob upstream).
+        candidates = sorted(p.glob("task_*.json"))
+        if not candidates:
+            raise FileNotFoundError(
+                f"No Path B traces/ nor task_*.json found under directory: {p}"
+            )
+        p = candidates[0]
+
+    with open(p, encoding="utf-8") as f:
         data = json.load(f)
     return ensure_legacy_shape(data)
+
+
+def update_meta(run_dir: "Path | str", patch: Dict[str, Any]) -> Dict[str, Any]:
+    """Read-modify-write the Path B ``meta.json`` ``task_meta`` (writer helper).
+
+    ``load_task_log`` is read-only, so consumers that mutate ``task_meta`` (e.g.
+    ``eval_utils.update_log_with_evaluation`` writing judge results) go through
+    this instead. Resolves ``meta.json`` from a traces dir or its parent run dir
+    (creating ``traces/meta.json`` if absent). Returns the new meta document.
+    """
+    rd = Path(run_dir)
+    if (rd / "meta.json").exists():
+        meta_path = rd / "meta.json"
+    elif (rd / "traces" / "meta.json").exists():
+        meta_path = rd / "traces" / "meta.json"
+    elif rd.name == "traces" or (rd / "trajectory.jsonl").exists():
+        meta_path = rd / "meta.json"
+    else:
+        meta_path = rd / "traces" / "meta.json"
+
+    meta_path.parent.mkdir(parents=True, exist_ok=True)
+    data: Dict[str, Any] = {}
+    if meta_path.exists():
+        try:
+            with open(meta_path, encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception:
+            data = {}
+    task_meta = data.get("task_meta")
+    if not isinstance(task_meta, dict):
+        task_meta = {}
+    for k, v in patch.items():
+        task_meta[k] = _ensure_jsonable(v)
+    task_meta["updated_at"] = utc_iso()
+    data["task_meta"] = task_meta
+
+    tmp_path = meta_path.with_name(meta_path.name + ".tmp")
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2, default=str)
+    os.replace(tmp_path, meta_path)
+    return data
 
 
 # -------------------------------------------------------------------------

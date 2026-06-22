@@ -33,6 +33,65 @@ _TERMINAL = ("completed", "failed", "cancelled", "paused")
 router = APIRouter(prefix="/api/tasks", tags=["tasks"])
 
 
+# --------------------------------------------------------------------------
+# Layout-agnostic discovery — recognise both legacy flat (task_*.json /
+# plan.json at log_path root) and Path B / RunLayout (traces/ subtree +
+# workspace/plan/plan.json). All disk reads funnel through load_task_log.
+# --------------------------------------------------------------------------
+
+
+def _resolve_task_log_target(log_dir: Path) -> Path | None:
+    """Path to hand to ``load_task_log`` for a task's log dir.
+
+    Prefers the Path B ``traces/`` subtree; falls back to the legacy
+    ``task_*.json`` monolith that actually carries content (events or
+    agent_states), not the empty root-context file or a stale attempt."""
+    # Path B: identified by traces/meta.json (always written; jsonl may be empty).
+    traces = log_dir / "traces"
+    if (traces / "meta.json").exists():
+        return traces
+    if (log_dir / "meta.json").exists():
+        return log_dir
+
+    log_files = sorted(
+        [f for f in log_dir.glob("task_*.json") if not f.name.endswith(".tmp")],
+        key=lambda f: f.stat().st_mtime,
+        reverse=True,
+    )
+    if not log_files:
+        return None
+    for lf in log_files:
+        try:
+            with open(lf, encoding="utf-8") as f:
+                data = json.load(f)
+            if data.get("events") or data.get("agent_states"):
+                return lf
+        except Exception:
+            continue
+    return log_files[0]
+
+
+def _resolve_plan_file(log_dir: Path) -> Path | None:
+    """Plan file across layouts: legacy ``plan.json`` at root, or RunLayout
+    ``workspace/plan/plan.json``."""
+    for candidate in (log_dir / "plan.json", log_dir / "workspace" / "plan" / "plan.json"):
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def _resolve_billing_file(log_dir: Path, task_id: str) -> Path | None:
+    """Billing summary across layouts: legacy root ``billing_<id>.txt`` or the
+    RunLayout ``logs/`` subdir."""
+    for candidate in (
+        log_dir / f"billing_{task_id}.txt",
+        log_dir / "logs" / f"billing_{task_id}.txt",
+    ):
+        if candidate.exists():
+            return candidate
+    return None
+
+
 @router.post("", response_model=TaskResponse)
 async def create_task(
     task: TaskCreate,
@@ -252,8 +311,8 @@ async def get_task_plan(
     if not task.log_path:
         return PlanResponse(items=[])
 
-    plan_file = Path(task.log_path) / "plan.json"
-    if not plan_file.exists():
+    plan_file = _resolve_plan_file(Path(task.log_path))
+    if plan_file is None:
         return PlanResponse(items=[])
 
     try:
@@ -280,8 +339,8 @@ async def get_task_billing(
         raise HTTPException(status_code=404, detail="Task not found")
     if not task.log_path:
         return {"available": False, "summary": ""}
-    billing_file = Path(task.log_path) / f"billing_{task_id}.txt"
-    if not billing_file.exists():
+    billing_file = _resolve_billing_file(Path(task.log_path), task_id)
+    if billing_file is None:
         return {"available": False, "summary": ""}
     try:
         return {"available": True, "summary": billing_file.read_text(encoding="utf-8")}
@@ -318,33 +377,15 @@ async def get_task_logs(
     if not task.log_path:
         raise HTTPException(status_code=404, detail="No log directory for this task")
 
-    log_dir = Path(task.log_path)
-    log_files = sorted(
-        [f for f in log_dir.glob("task_*.json") if not f.name.endswith(".tmp")],
-        key=lambda f: f.stat().st_mtime,
-        reverse=True,
-    )
-    if not log_files:
+    chosen = _resolve_task_log_target(Path(task.log_path))
+    if chosen is None:
         raise HTTPException(status_code=404, detail="Log file not found")
 
-    # Prefer the file that has content — legacy agent_states or the canonical
-    # event stream (the real task entry, not the empty root-context file).
+    # load_task_log derives agent_states/worker_runs from events for both the
+    # Path B traces/ layout and event-sourced (P2) monoliths.
     from miroflow.logging.task_tracer import load_task_log
 
-    chosen = log_files[0]
-    for lf in log_files:
-        try:
-            with open(lf, encoding="utf-8") as f:
-                data = json.load(f)
-            if data.get("agent_states") or data.get("events"):
-                chosen = lf
-                break
-        except Exception:
-            continue
-
     try:
-        # load_task_log derives agent_states/worker_runs from events when the
-        # file was written in event-sourced (P2) form.
         return load_task_log(chosen)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Failed to read log: {exc}") from exc
@@ -359,8 +400,8 @@ def _read_plan_items(task) -> list[dict]:
     """Read plan.json items for a task (empty list when absent)."""
     if not task.log_path:
         return []
-    plan_file = Path(task.log_path) / "plan.json"
-    if not plan_file.exists():
+    plan_file = _resolve_plan_file(Path(task.log_path))
+    if plan_file is None:
         return []
     try:
         with open(plan_file, encoding="utf-8") as f:
@@ -372,32 +413,16 @@ def _read_plan_items(task) -> list[dict]:
 def _load_disk_events(task) -> list[dict]:
     """Load the canonical event stream for a finished task from disk.
 
-    Selects the log file that actually has content and, for legacy logs (no
-    ``events``), synthesizes a stream from ``agent_states`` so old tasks still
-    render through the same builder."""
+    Resolves the task-log target across layouts (Path B ``traces/`` or legacy
+    monolith) and, for legacy logs without ``events``, synthesizes a stream
+    from ``agent_states`` so old tasks still render through the same builder."""
     if not task.log_path:
         return []
-    log_dir = Path(task.log_path)
-    log_files = sorted(
-        [f for f in log_dir.glob("task_*.json") if not f.name.endswith(".tmp")],
-        key=lambda f: f.stat().st_mtime,
-        reverse=True,
-    )
-    if not log_files:
+    chosen = _resolve_task_log_target(Path(task.log_path))
+    if chosen is None:
         return []
 
     from miroflow.logging.task_tracer import load_task_log
-
-    chosen = log_files[0]
-    for lf in log_files:
-        try:
-            with open(lf, encoding="utf-8") as f:
-                data = json.load(f)
-            if data.get("events") or data.get("agent_states"):
-                chosen = lf
-                break
-        except Exception:
-            continue
 
     try:
         data = load_task_log(chosen)

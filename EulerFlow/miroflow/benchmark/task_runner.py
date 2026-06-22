@@ -263,6 +263,29 @@ def _build_exceed_max_turn_summary_text(
         return f"{header}\n{''.join(items)}\n{footer}"
 
 
+def _attempt_log_target(
+    cfg: DictConfig, task_id: str, attempt_id: int, retry_id: int
+) -> tuple[Path, Optional[Path]]:
+    """Resolve where this retry's task log lives — flat vs Path B run-dir.
+
+    Path B is opt-in (D4 coexistence): when ``EULER_TRACES_DIR`` is set (single_task
+    / batch / benchmark point it at a RunLayout / BatchTraceLayout traces dir),
+    the tracer binds there and the consumer-facing ``log_path`` is that run dir
+    (``load_task_log`` / ``update_meta`` accept a dir). Otherwise the legacy flat
+    ``<output_dir>/task_<id>_attempt_N_retry_M.json`` monolith — byte-identical
+    to the prior behaviour.
+    """
+    traces_dir = os.environ.get("EULER_TRACES_DIR", "").strip()
+    if traces_dir:
+        td = Path(traces_dir)
+        return td.parent, td  # (run_dir for consumers, traces_dir to bind)
+    flat = (
+        Path(cfg.output_dir)
+        / f"task_{task_id}_attempt_{attempt_id}_retry_{retry_id}.json"
+    )
+    return flat, None
+
+
 async def run_single_retry(
     cfg: DictConfig,
     agent: BaseAgent,
@@ -278,9 +301,8 @@ async def run_single_retry(
 
     attempt_result = AttemptResult(task=task, attempt_id=attempt_id, retry_id=retry_id)
 
-    log_path = (
-        Path(cfg.output_dir)
-        / f"task_{task.task_id}_attempt_{attempt_id}_retry_{retry_id}.json"
+    log_path, traces_dir = _attempt_log_target(
+        cfg, task.task_id, attempt_id, retry_id
     )
     task_context_var = TaskContextVar(
         task_id=task.task_id,
@@ -289,6 +311,10 @@ async def run_single_retry(
     )
     token = set_current_task_context_var(task_context_var)
     tracer = get_tracer()
+    # Path B: bind the run's traces dir BEFORE start() so the three append-only
+    # files are written instead of the flat monolith.
+    if traces_dir is not None:
+        tracer.bind_run_dir(traces_dir)
 
     used_exceed_max_turn_summaries = bool(previous_summaries)
     previous_retry_ids = list(range(retry_id)) if previous_summaries else []

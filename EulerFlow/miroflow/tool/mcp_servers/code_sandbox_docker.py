@@ -420,12 +420,16 @@ def _record_op(
     if not SANDBOX_DEBUG:
         return
     try:
+        # §6.2: bound the persisted outputs (byte cap + base64 image/png dedup)
+        # so the op log can't grow unbounded from giant figures / runaway prints.
+        from miroflow.workspace.stream_guard import bound_outputs
+
         _exec_counts[sandbox_id] = _exec_counts.get(sandbox_id, 0) + 1
         record = {
             "execution_count": _exec_counts[sandbox_id],
             "kind": kind,  # "python" | "command"
             "source": source,
-            "outputs": outputs,
+            "outputs": bound_outputs(outputs),
             "exit_code": exit_code,
             "ts": datetime.now(timezone.utc).isoformat(),
         }
@@ -500,6 +504,17 @@ async def _execute_in_kernel(
     saw_reply = False
     msg_count = 0
 
+    # §6.1 kernel accumulation cap: bound stdout/stderr at the append site so a
+    # runaway print loop can't buffer the whole firehose into memory. raw_outputs
+    # (replay side-channel) keeps the untruncated text; only the LLM-facing
+    # stdout/stderr is bounded here (the returned string is further capped by
+    # MAX_RESULT_LEN downstream).
+    from miroflow.workspace.stream_guard import ByteBudget, stream_byte_budget
+
+    _budget = stream_byte_budget()
+    _stdout_budget = ByteBudget(_budget)
+    _stderr_budget = ByteBudget(_budget)
+
     try:
         async with websockets.connect(
             ws_url,
@@ -568,9 +583,9 @@ async def _execute_in_kernel(
                     text = content.get("text", "")
                     name = content.get("name") or "stdout"
                     if name == "stderr":
-                        stderr_parts.append(text)
+                        stderr_parts.append(_stderr_budget.take(text))
                     else:
-                        stdout_parts.append(text)
+                        stdout_parts.append(_stdout_budget.take(text))
                     raw_outputs.append(
                         {"type": "stream", "name": name, "text": text}
                     )

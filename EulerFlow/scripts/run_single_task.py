@@ -58,14 +58,37 @@ def test_single_task(cfg: DictConfig, task: Task):
         print(f"Ground Truth: {task.ground_truth}")
     print("=" * 80)
 
-    # Set up output directory
+    # Set up output directory.
+    #
+    # Two layouts coexist (D4):
+    #  - flat (default): <output_dir>/single_task_<id>_<ts>/{task_*.json, plan.json,
+    #    report_*.md, artifacts/} — byte-identical to prior behaviour.
+    #  - Path B / RunLayout (opt-in via EULER_RUN_LAYOUT=1): the task-major
+    #    runs/<task_id>/<run_id>/ tree with traces/ + workspace/ subtrees.
     timestamp = datetime.now(CST).strftime("%Y%m%d_%H%M%S")
-    output_dir = Path(cfg.output_dir) / f"single_task_{task.task_id}_{timestamp}"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    os.environ["PLAN_FILE_PATH"] = str(output_dir / "plan.json")
-
+    _use_run_layout = os.environ.get("EULER_RUN_LAYOUT", "").lower() in {"1", "true", "yes"}
+    layout = None
     tracer = get_tracer()
-    tracer.set_log_path(str(output_dir))
+
+    if _use_run_layout:
+        from miroflow.logging.run_layout import RunLayout
+
+        # sandbox subtree dirs are harmless when no sandbox is used; the Docker
+        # cleanup below no-ops when the registry has no entries.
+        layout = RunLayout.create(cfg.output_dir, task.task_id, timestamp).ensure(
+            sandbox=True
+        )
+        output_dir = layout.run_dir
+        os.environ["PLAN_FILE_PATH"] = str(layout.plan_json)
+        # run_single_retry binds this traces dir before tracer.start().
+        os.environ["EULER_TRACES_DIR"] = str(layout.traces_dir)
+        tracer.set_log_path(str(layout.run_dir))
+    else:
+        output_dir = Path(cfg.output_dir) / f"single_task_{task.task_id}_{timestamp}"
+        output_dir.mkdir(parents=True, exist_ok=True)
+        os.environ["PLAN_FILE_PATH"] = str(output_dir / "plan.json")
+        os.environ.pop("EULER_TRACES_DIR", None)
+        tracer.set_log_path(str(output_dir))
 
     # Only create evaluator when ground truth is provided
     evaluator = None
@@ -103,7 +126,7 @@ def test_single_task(cfg: DictConfig, task: Task):
     print("\nRunning task...")
     execution_cfg = cfg.benchmark.execution
 
-    plan_file = Path(output_dir) / "plan.json"
+    plan_file = layout.plan_json if layout is not None else Path(output_dir) / "plan.json"
     report_path: Path | None = None
     result = None
 
@@ -184,9 +207,12 @@ def test_single_task(cfg: DictConfig, task: Task):
         print(f"\nOutput directory: {output_dir}")
 
         # Find and display the log file
-        log_files = list(output_dir.glob("task_*.json"))
-        if log_files:
-            print(f"Task log: {log_files[0]}")
+        if layout is not None:
+            print(f"Task log (traces): {layout.traces_dir}")
+        else:
+            log_files = list(output_dir.glob("task_*.json"))
+            if log_files:
+                print(f"Task log: {log_files[0]}")
 
         # Billing summary (only when billing_enabled: true in LLM config)
         llm_client = getattr(agent, "llm_client", None)
@@ -196,7 +222,11 @@ def test_single_task(cfg: DictConfig, task: Task):
             summary = format_billing_summary(llm_client, tool_calls)
             if summary:
                 print(summary)
-                billing_path = output_dir / f"billing_{task.task_id}.txt"
+                # RunLayout: billing lives under logs/ (webapp /billing resolver
+                # checks there); flat: at the run dir root.
+                billing_dir = layout.logs_dir if layout is not None else output_dir
+                billing_dir.mkdir(parents=True, exist_ok=True)
+                billing_path = billing_dir / f"billing_{task.task_id}.txt"
                 billing_path.write_text(summary, encoding="utf-8")
                 print(f"Billing log: {billing_path}")
 
@@ -205,7 +235,7 @@ def test_single_task(cfg: DictConfig, task: Task):
         llm_client = getattr(agent, "llm_client", None)
         from miroflow.utils.report_utils import save_task_report
         report_path = save_task_report(
-            output_dir=output_dir,
+            output_dir=layout.report_dir if layout is not None else output_dir,
             task_id=task.task_id,
             status=result.status,
             full_answer=full_answer,
@@ -230,17 +260,37 @@ def test_single_task(cfg: DictConfig, task: Task):
         debug = _truthy("SANDBOX_DEBUG")
         keep_alive = debug or _truthy("SANDBOX_KEEP_ALIVE")
         try:
-            from miroflow.utils.sandbox_cleanup import cleanup_task_sandboxes
+            if layout is not None:
+                # RunLayout: collect artifacts into workspace/artifacts/, write
+                # file_manifests into traces/, then teardown — all via the
+                # WorkspaceBackend (Docker impl wraps the proven cleanup pipeline).
+                from miroflow.workspace.backend import DockerBackend
+                from miroflow.workspace.fs_backend import resolve_fs_backend
 
-            cleanup_summary = cleanup_task_sandboxes(
-                plan_file=plan_file,
-                output_dir=Path(output_dir),
-                report_path=report_path,
-                registry_path=_registry_path,
-                pre_run_ids=pre_run_ids if pre_run_ids else None,
-                keep_alive=keep_alive,
-                debug=debug,
-            )
+                backend = DockerBackend(
+                    artifacts_dir=layout.artifacts_dir,
+                    traces_dir=layout.traces_dir,
+                    plan_file=plan_file,
+                    registry_path=_registry_path,
+                    pre_run_ids=pre_run_ids if pre_run_ids else None,
+                    fs_backend=resolve_fs_backend(),
+                )
+                backend.snapshot_initial()
+                cleanup_summary = backend.finalize(
+                    report_path=report_path, keep_alive=keep_alive, debug=debug
+                )
+            else:
+                from miroflow.utils.sandbox_cleanup import cleanup_task_sandboxes
+
+                cleanup_summary = cleanup_task_sandboxes(
+                    plan_file=plan_file,
+                    output_dir=Path(output_dir),
+                    report_path=report_path,
+                    registry_path=_registry_path,
+                    pre_run_ids=pre_run_ids if pre_run_ids else None,
+                    keep_alive=keep_alive,
+                    debug=debug,
+                )
             if cleanup_summary["sandbox_ids"]:
                 print(
                     f"\n[Sandbox cleanup] ids={cleanup_summary['sandbox_ids']} "
