@@ -127,9 +127,20 @@ def test_single_task(cfg: DictConfig, task: Task):
     except Exception:
         pass  # Not a Docker run or registry not yet created — ignore silently
 
-    try:
-        result = asyncio.run(
-            _run_single_task(
+    async def _run_and_close():
+        # Close the main agent's MCP session pool INSIDE this event loop.
+        # anyio binds each stdio_client cancel scope to the loop+task that
+        # entered it (the main agent opens its stdio sessions during
+        # init_tool_definitions, in this loop). Closing the pool from the
+        # separate asyncio.run(agent.aclose()) in the finally below would exit
+        # those scopes from a foreign loop → per-server "cancel scope in a
+        # different task" RuntimeError + leftover stdio reader tasks cancelled at
+        # loop teardown → CancelledError that interrupts main-agent teardown
+        # (no report.md, plan top-item stuck in_progress). Sub-agents already
+        # self-close in run_as_mcp_tool; only the main agent's pool reaches here.
+        # Mirrors the web app, which aclose()s in its own loop (web_app/core/task_executor.py).
+        try:
+            return await _run_single_task(
                 cfg=cfg,
                 agent=agent,
                 task=task,
@@ -141,7 +152,14 @@ def test_single_task(cfg: DictConfig, task: Task):
                 if hasattr(agent, "prompt_manager")
                 else None,
             )
-        )
+        finally:
+            try:
+                await agent.aclose()
+            except Exception:
+                pass
+
+    try:
+        result = asyncio.run(_run_and_close())
 
         # Display results
         print("\n" + "=" * 80)
@@ -255,11 +273,13 @@ def test_single_task(cfg: DictConfig, task: Task):
         except Exception as exc:  # noqa: BLE001
             print(f"[Sandbox cleanup] failed (non-fatal): {exc}")
 
-        # Tear down the MCP session pool held by the main agent. Sub-agents
-        # close themselves in run_as_mcp_tool; only the main agent's pool
-        # outlives the asyncio.run() above. Order is intentional — sandboxes
-        # are recycled first, then MCP server subprocesses (the latter no
-        # longer need to talk to a sandbox).
+        # Idempotent safety net. The main agent's MCP pool is already closed
+        # inside _run_and_close() above (in the SAME loop that opened it — see
+        # the comment there). MCPSessionPool.close() short-circuits on the
+        # second call (`if self._closed: return`), so this never touches a
+        # cancel scope from this foreign loop. It only does real work if the
+        # pool was somehow left open (e.g. _run_and_close raised before its
+        # finally ran).
         try:
             asyncio.run(agent.aclose())
         except Exception as exc:  # noqa: BLE001

@@ -188,9 +188,15 @@ def _task_worker(task_dict, cfg_dict, pass_at_k, max_retry, exceed_max_turn_summ
     asyncio.set_event_loop(loop)
     loop.set_exception_handler(lambda _loop, _context: None)  # Suppress warnings
 
-    try:
-        result = loop.run_until_complete(
-            run_single_task(
+    async def _run_and_close():
+        # Tear down the agent's long-lived MCP session pool in the SAME loop+task
+        # that opened it. anyio binds each stdio_client cancel scope to the
+        # entering loop+task; closing it from a second run_until_complete() (a
+        # different root task on this loop) raises "cancel scope in a different
+        # task" and can leak the stdio subprocess. Sub-agents self-close in
+        # run_as_mcp_tool; only the main agent's pool reaches here.
+        try:
+            return await run_single_task(
                 cfg=cfg,
                 agent=agent,
                 task=task,
@@ -202,19 +208,18 @@ def _task_worker(task_dict, cfg_dict, pass_at_k, max_retry, exceed_max_turn_summ
                 if hasattr(agent, "prompt_manager")
                 else None,
             )
-        )
-        return result.to_dict()
-    finally:
-        # Tear down the agent's long-lived MCP session pool (if any) before
-        # the event loop closes. Otherwise the pool's stdio_client
-        # subprocesses leak into the worker process and accumulate across
-        # tasks. Sub-agents close themselves in run_as_mcp_tool's finally.
-        try:
+        finally:
             close = getattr(agent, "aclose", None)
             if close is not None:
-                loop.run_until_complete(close())
-        except Exception:
-            pass
+                try:
+                    await close()
+                except Exception:
+                    pass
+
+    try:
+        result = loop.run_until_complete(_run_and_close())
+        return result.to_dict()
+    finally:
         loop.close()
         gc.collect()
 
