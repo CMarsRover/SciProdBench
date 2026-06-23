@@ -548,6 +548,27 @@ def _is_completed_report(report_path: Path, min_report_chars: int) -> tuple[bool
     return True, "completed"
 
 
+def _run_layout_report_complete(report_path: Path) -> tuple[bool, str]:
+    """run-layout completion check: was a report *generated* with a done status.
+
+    Deliberately does NOT gate on body length — a short but legitimately completed
+    report still counts as done (avoids re-running good short answers forever). A
+    task only reruns when no report was written (crash / kill / quota abort before
+    the worker's report write) or the status is not completed.
+    """
+    if not report_path.exists() or report_path.stat().st_size == 0:
+        return False, "missing_report"
+    try:
+        text = report_path.read_text(encoding="utf-8")
+    except Exception as exc:
+        return False, f"read_error:{exc}"
+    if "**Status:** failed" in text or "**状态**: ✗" in text or "**状态**: failed" in text:
+        return False, "failed_status"
+    if "completed" not in text:
+        return False, "not_completed"
+    return True, "completed"
+
+
 def filter_tasks_for_rerun(
     tasks: List[Task],
     previous_reports_dirs: List[Path],
@@ -574,6 +595,51 @@ def filter_tasks_for_rerun(
         else:
             pending.append(task)
     return pending, skipped, reasons
+
+
+def filter_tasks_for_rerun_run_layout(
+    tasks: List[Task],
+    combo_dir: Path,
+    delete: bool = True,
+) -> tuple[List[Task], List[Task], dict[str, str], List[Path]]:
+    """run-layout resume in place: split tasks into completed (skip) vs pending.
+
+    A task counts as *completed* when its per-task tree
+    ``<combo_dir>/<task_id>/<run_id>/workspace/report/report_<task_id>.md`` exists
+    with a completed status (newest run_id wins) — see
+    :func:`_run_layout_report_complete`. Completion is judged by *whether a report
+    was generated*, not by its length. For every pending task, any leftover
+    ``<combo_dir>/<task_id>/`` subtree is deleted (unless ``delete=False``, e.g.
+    ``--dry-run``) so the rerun rebuilds a single clean tree (delete-old-rebuild).
+    Returns ``(pending, skipped, reasons, removed_dirs)``; ``removed_dirs`` lists
+    trees that were (or, in dry-run, would be) removed.
+    """
+    import shutil
+
+    pending: List[Task] = []
+    skipped: List[Task] = []
+    reasons: dict[str, str] = {}
+    removed: List[Path] = []
+    for task in tasks:
+        task_dir = combo_dir / task.task_id
+        reports = sorted(
+            task_dir.glob(f"*/workspace/report/report_{task.task_id}.md"),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+        ok, reason = (False, "missing_report")
+        if reports:
+            ok, reason = _run_layout_report_complete(reports[0])
+        reasons[task.task_id] = reason
+        if ok:
+            skipped.append(task)
+        else:
+            pending.append(task)
+            if task_dir.exists():
+                removed.append(task_dir)
+                if delete:
+                    shutil.rmtree(task_dir, ignore_errors=True)
+    return pending, skipped, reasons, removed
 
 
 def write_rerun_jsonl(tasks: List[Task], path: Path) -> Path:
@@ -733,8 +799,10 @@ def main() -> int:
         nargs="+",
         default=None,
         help=(
-            "一个或多个旧 batch/model/reports 目录；任一目录中已 completed 且有正文的 "
-            "report 会跳过，缺失、failed、无输出或太短的任务会重跑"
+            "续跑：已 completed 且有正文的 report 跳过，缺失/failed/无输出/太短的重跑。"
+            "category-major：传一个或多个旧 batch/model/reports 目录，新建 batch 写重跑结果。"
+            "run-layout：传该学科的 batch_<ts> 目录，原地续跑写回同一棵树（不新建 batch），"
+            "未完成的 <task_id>/ 子树删旧建新。"
         ),
     )
     parser.add_argument(
@@ -782,7 +850,22 @@ def main() -> int:
     print(f"Loaded {len(tasks)} queries from {args.queries}")
 
     run_ts = datetime.now(CST).strftime("%Y%m%d_%H%M%S")
-    base_output = Path(args.output_dir) / f"batch_{run_ts}"
+    # run-layout + --skip-completed-from continues *in place* under the batch dir
+    # the user points at (same tree — no new batch_<ts>): completed per-task trees
+    # are skipped, pending ones are deleted and rebuilt. category-major keeps the
+    # original "new batch, skip from old" behavior (results split across two dirs).
+    resume_in_place = bool(args.run_layout and args.skip_completed_from)
+    if resume_in_place:
+        base_output = Path(args.skip_completed_from[0])
+        if not base_output.is_dir():
+            print(
+                "Error: --skip-completed-from dir not found for run-layout resume: "
+                f"{base_output}"
+            )
+            return 1
+        print(f"[run-layout resume] continuing in place under {base_output}")
+    else:
+        base_output = Path(args.output_dir) / f"batch_{run_ts}"
     base_output.mkdir(parents=True, exist_ok=True)
 
     model_paths: List[Optional[str]] = args.model if args.model else [None]
@@ -857,8 +940,35 @@ def main() -> int:
                         + ", ".join(f"{k}={v}" for k, v in sorted(reason_counts.items()))
                     )
             elif args.skip_completed_from and args.run_layout:
-                print("  [warn] --skip-completed-from is ignored in --run-layout mode "
-                      "(per-task tree reports live under <task_id>/<run_id>/workspace/report/).")
+                # run-layout resume in place: model_dir IS the existing combo dir
+                # under the same batch. Skip tasks whose per-task tree already holds
+                # a contentful completed report; delete any stale subtree for the
+                # rest so the rerun rebuilds a single clean tree (delete-old-rebuild).
+                model_tasks, skipped_tasks, reasons, removed = (
+                    filter_tasks_for_rerun_run_layout(
+                        tasks,
+                        model_dir,
+                        delete=not args.dry_run,
+                    )
+                )
+                _rm_verb = "would delete" if args.dry_run else "deleted"
+                print(f"  resume_in  : {model_dir}")
+                print(f"  skipped    : {len(skipped_tasks)} completed/contentful")
+                print(f"  rerun      : {len(model_tasks)} pending/failed/empty")
+                print(f"  removed    : {len(removed)} stale subtree(s) {_rm_verb}")
+                if model_tasks:
+                    preview = ", ".join(t.task_id for t in model_tasks[:20])
+                    suffix = " ..." if len(model_tasks) > 20 else ""
+                    print(f"  rerun_ids  : {preview}{suffix}")
+                reason_counts: dict[str, int] = {}
+                for task in model_tasks:
+                    reason = reasons.get(task.task_id, "unknown")
+                    reason_counts[reason] = reason_counts.get(reason, 0) + 1
+                if reason_counts:
+                    print(
+                        "  rerun_reason: "
+                        + ", ".join(f"{k}={v}" for k, v in sorted(reason_counts.items()))
+                    )
 
             dry_pass_at_k = _coerce_positive_int(args.pass_at_k, 1)
             dry_max_retry = (
