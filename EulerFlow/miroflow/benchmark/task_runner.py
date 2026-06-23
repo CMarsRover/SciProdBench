@@ -22,6 +22,7 @@ from typing import List, Optional
 from omegaconf import DictConfig, OmegaConf
 
 from miroflow.agents import BaseAgent
+from miroflow.llm import QuotaExhaustedError
 from miroflow.logging.task_tracer import (
     TaskContextVar,
     get_tracer,
@@ -371,6 +372,15 @@ async def run_single_retry(
             )
 
         tracer.finish(status="completed")
+    except QuotaExhaustedError as e:
+        # Quota/balance exhausted: don't swallow as a normal failure — re-raise so
+        # run_single_task can tag the TaskResult and the batch can stop.
+        attempt_result.status = STATUS_FAILED
+        attempt_result.error_message = f"QUOTA_EXHAUSTED[{e.source}]: {e}"
+        attempt_result.log_path = log_path
+        print(f"    Quota exhausted in attempt {attempt_id} retry {retry_id}: {e}")
+        tracer.finish(status="failed", error=str(e))
+        raise
     except Exception as e:
         attempt_result.status = STATUS_FAILED
         attempt_result.error_message = str(e)
@@ -471,6 +481,13 @@ async def run_single_task(
             if found_correct:
                 print(f"  Found correct answer at attempt {attempt_id}")
                 break
+
+    except QuotaExhaustedError as e:
+        # Tag with the QUOTA_EXHAUSTED prefix so run_eval_batch can detect it and
+        # stop the whole batch (vs. burning the remaining tasks on dead quota).
+        result.status = STATUS_FAILED
+        result.error_message = f"QUOTA_EXHAUSTED[{e.source}]: {e}"
+        print(f"Quota exhausted processing task {task.task_id}: {e}")
 
     except Exception as e:
         result.status = STATUS_FAILED

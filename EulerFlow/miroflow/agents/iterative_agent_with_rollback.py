@@ -55,9 +55,11 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
         self._tool_calls: dict[str, int] = {}
 
         # Backward compat: old yaml uses max_consecutive_rollbacks / max_duplicate_rollbacks
-        # directly on the agent. If no middleware: section exists, silently inject the
-        # equivalent middleware so existing configs keep working without modification.
-        if not self.middleware:
+        # directly on the agent. If the `middleware:` key is entirely ABSENT, silently inject
+        # the equivalent middleware so existing configs keep working without modification.
+        # An EXPLICIT `middleware: []` (or any explicit list) is respected as-is — declaring an
+        # empty list is the supported way to run with zero middleware (e.g. ablation baselines).
+        if "middleware" not in cfg:
             from miroflow.middleware.rollback import RollbackMiddleware
             from miroflow.middleware.duplicate_detection import DuplicateDetectionMiddleware
             self.middleware = [

@@ -18,7 +18,12 @@ from tenacity import (
     wait_exponential,
 )
 
-from miroflow.llm.base import LLMClientBase, ContextLimitError
+from miroflow.llm.base import (
+    LLMClientBase,
+    ContextLimitError,
+    QuotaExhaustedError,
+    is_quota_error,
+)
 
 from miroflow.logging.task_tracer import get_tracer
 
@@ -56,7 +61,7 @@ class GPT5OpenAIClient(LLMClientBase):
     @retry(
         wait=wait_exponential(multiplier=5, max=30),
         stop=stop_after_attempt(_LLM_MAX_RETRIES),
-        retry=retry_if_not_exception_type(ContextLimitError),
+        retry=retry_if_not_exception_type((ContextLimitError, QuotaExhaustedError)),
         reraise=True,
     )
     async def _create_message(
@@ -217,6 +222,11 @@ class GPT5OpenAIClient(LLMClientBase):
             ):
                 logger.debug(f"OpenRouter LLM Context limit exceeded: {error_str}")
                 raise ContextLimitError(f"Context limit exceeded: {error_str}")
+
+            # Quota / balance exhausted: non-retriable, propagate to stop the batch.
+            if is_quota_error(error_str):
+                logger.error(f"GPT5 LLM quota/balance exhausted: {error_str}")
+                raise QuotaExhaustedError("model", error_str)
 
             logger.error(
                 f"GPT5 LLM call failed [{type(e).__name__}]: {str(e)}",

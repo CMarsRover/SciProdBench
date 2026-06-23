@@ -34,6 +34,58 @@ class ContextLimitError(Exception):
     pass
 
 
+class QuotaExhaustedError(Exception):
+    """Model balance / search API quota exhausted - non-retriable, stops the batch.
+
+    Unlike a transient error, an exhausted quota will not recover within the run,
+    so retrying just burns time. Raising this propagates out of agent.run and is
+    turned into a batch-level stop signal (see run_eval_batch).
+    """
+
+    def __init__(self, source: str, message: str = "") -> None:
+        # source: "model" | "jina" | "serper" | other tool name
+        self.source = source
+        super().__init__(f"[{source}] {message}" if message else f"[{source}]")
+
+
+# Default markers that indicate an exhausted quota / balance (not auth/rate-limit).
+# Lowercased substring match against the error text. 401/auth failures are NOT
+# included on purpose (bad key != no money, should fail normally not stop batch).
+_DEFAULT_QUOTA_MARKERS = (
+    "insufficient_quota",
+    "insufficient balance",
+    "insufficientbalanceerror",
+    "exceeded your current quota",
+    "not enough credits",
+    "not enough balance",
+    "payment required",
+    "arrearage",
+    "欠费",
+    "余额不足",
+    "额度不足",
+)
+
+
+def is_quota_error(text: str) -> bool:
+    """True if `text` looks like a quota/balance-exhaustion error.
+
+    Marker set can be overridden via env ``QUOTA_ERROR_MARKERS`` (comma-separated,
+    case-insensitive) so serper/jina wording changes can be hot-patched without a
+    code change.
+    """
+    if not text:
+        return False
+    override = os.environ.get("QUOTA_ERROR_MARKERS", "").strip()
+    if override:
+        markers = tuple(
+            m.strip().lower() for m in override.split(",") if m.strip()
+        )
+    else:
+        markers = _DEFAULT_QUOTA_MARKERS
+    low = text.lower()
+    return any(m in low for m in markers)
+
+
 def _as_bool(value: Any, default: bool) -> bool:
     if value is None:
         return default
