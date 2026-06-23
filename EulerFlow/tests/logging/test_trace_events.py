@@ -82,7 +82,13 @@ def _simulate_run(
 
 
 @pytest.fixture
-def tracer(tmp_path, request):
+def tracer(tmp_path, request, monkeypatch):
+    # These are equivalence tests: the tracer is its own oracle by dual-writing
+    # the legacy agent_states/worker_runs alongside events. Since event-sourced
+    # is now the global default (legacy projections skipped), force dual-write
+    # here so the oracle exists. The one test that wants event-sourced mode sets
+    # TRACE_EVENT_SOURCED=1 in its own body, overriding this.
+    monkeypatch.setenv("TRACE_EVENT_SOURCED", "0")
     set_current_task_context_var(
         TaskContextVar(task_id=request.node.name.replace("[", "_").replace("]", ""),
                        attempt_id=1, retry_id=0)

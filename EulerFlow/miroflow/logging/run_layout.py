@@ -151,13 +151,17 @@ class RunLayout:
 
     def ensure(self, *, sandbox: bool = False) -> "RunLayout":
         """Create the standard directory skeleton. ``sandbox=True`` also creates
-        the workspace input/scratch/artifacts subtree (optional sandbox layer)."""
+        the workspace input/scratch/artifacts subtree (optional sandbox layer).
+
+        ``console/`` is NOT pre-created: console.md is a sandbox-exec projection,
+        so it appears on demand (``append_console_md`` mkdirs its parent) only
+        when a sandbox actually runs — a pure-research run leaves it absent
+        (§3.2 graceful degradation), same as the sandbox subtree."""
         dirs = [
             self.traces_dir,
             self.logs_dir,
             self.plan_dir,
             self.report_dir,
-            self.console_dir,
         ]
         if sandbox:
             dirs += [self.input_dir, self.scratch_dir, self.artifacts_dir]

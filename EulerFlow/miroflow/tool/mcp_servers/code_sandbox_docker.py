@@ -412,31 +412,56 @@ def _record_op(
     outputs: list[dict[str, Any]],
     exit_code: int,
 ) -> None:
-    """Append one operation record to ``<ops_dir>/<sandbox_id>.jsonl``.
+    """Record one sandbox op to up to three sinks, best-effort (never raises):
 
-    Best-effort: any failure is swallowed so debug recording can never break
-    the tool-call path. No-op unless ``SANDBOX_DEBUG`` is set.
+    1. ``traces/sandbox_exec.jsonl`` — normalised, bounded exec log (§6.2), when
+       ``EULER_SANDBOX_EXEC_JSONL`` is set (RunLayout single_task). Always on for
+       such runs, not gated by ``SANDBOX_DEBUG``.
+    2. ``workspace/console/console.md`` — human-readable projection (§3.1),
+       appended live for ``tail -f``, when ``EULER_CONSOLE_MD`` is set.
+    3. ``<registry>/ops/<sid>.jsonl`` — legacy replay source, only when
+       ``SANDBOX_DEBUG`` is set (drives the .ipynb replay at cleanup).
+
+    Records are written append-and-close so the files flush per op.
     """
-    if not SANDBOX_DEBUG:
-        return
+    exec_jsonl = os.environ.get("EULER_SANDBOX_EXEC_JSONL")
+    console_md = os.environ.get("EULER_CONSOLE_MD")
+    if not (exec_jsonl or console_md or SANDBOX_DEBUG):
+        return  # zero overhead on plain flat / non-debug runs
     try:
         # §6.2: bound the persisted outputs (byte cap + base64 image/png dedup)
-        # so the op log can't grow unbounded from giant figures / runaway prints.
+        # so the logs can't grow unbounded from giant figures / runaway prints.
         from miroflow.workspace.stream_guard import bound_outputs
 
         _exec_counts[sandbox_id] = _exec_counts.get(sandbox_id, 0) + 1
         record = {
             "execution_count": _exec_counts[sandbox_id],
+            "sandbox_id": sandbox_id,
             "kind": kind,  # "python" | "command"
             "source": source,
             "outputs": bound_outputs(outputs),
             "exit_code": exit_code,
             "ts": datetime.now(timezone.utc).isoformat(),
         }
-        SANDBOX_OPS_DIR.mkdir(parents=True, exist_ok=True)
-        path = SANDBOX_OPS_DIR / f"{sandbox_id}.jsonl"
-        with path.open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+        # 1 + 2: normalised exec log + live human-readable console (RunLayout).
+        if exec_jsonl or console_md:
+            from miroflow.workspace.console import (
+                append_console_md,
+                append_sandbox_exec,
+            )
+
+            if exec_jsonl:
+                append_sandbox_exec(exec_jsonl, record)
+            if console_md:
+                append_console_md(console_md, record)
+
+        # 3: legacy replay source (gated).
+        if SANDBOX_DEBUG:
+            SANDBOX_OPS_DIR.mkdir(parents=True, exist_ok=True)
+            path = SANDBOX_OPS_DIR / f"{sandbox_id}.jsonl"
+            with path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(record, ensure_ascii=False) + "\n")
     except Exception as exc:  # noqa: BLE001
         logger.warning("Failed to record sandbox op for %s: %s", sandbox_id, exc)
 

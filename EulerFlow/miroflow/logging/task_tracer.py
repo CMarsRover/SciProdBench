@@ -32,16 +32,19 @@ def utc_iso(ts: Optional[float] = None) -> str:
 
 
 def event_sourced_mode() -> bool:
-    """Whether the tracer stores ONLY the canonical event stream on disk (P2).
+    """Whether the tracer stores ONLY the canonical event stream on disk.
 
-    Default OFF: the legacy ``agent_states`` / ``worker_runs`` projections are
-    materialised alongside ``events`` (dual-write safety net). Toggle with the
-    ``TRACE_EVENT_SOURCED`` env var (``1``/``true``/``yes``/``on``). Read per
-    call so it can be flipped at runtime (e.g. in tests).
+    Default **ON** (latest): only ``events`` is written; the legacy
+    ``agent_states`` / ``worker_runs`` projections are derived on read via
+    ``project_events``. Set ``TRACE_EVENT_SOURCED`` to a falsey value
+    (``0``/``false``/``no``/``off``) to restore the dual-write safety net
+    (events + legacy projections side by side). Read per call so it can be
+    flipped at runtime (e.g. in tests).
     """
-    return os.getenv("TRACE_EVENT_SOURCED", "").strip().lower() in (
-        "1", "true", "yes", "on",
-    )
+    val = os.getenv("TRACE_EVENT_SOURCED")
+    if val is None or val.strip() == "":
+        return True  # default ON
+    return val.strip().lower() not in ("0", "false", "no", "off")
 
 
 def _ensure_jsonable(x: Any) -> Any:
@@ -321,19 +324,16 @@ class TaskTracer:
                 self._steps_flushed[key] = st_done + len(new_steps)
 
             # meta.json: small, mutable (status running->completed, end_time) —
-            # rewritten atomically every flush.
-            meta = {
-                "task_meta": log_obj.task_meta.model_dump(mode="json"),
-                "current_span": (
-                    log_obj.current_span.model_dump(mode="json")
-                    if log_obj.current_span is not None
-                    else None
-                ),
-            }
+            # rewritten atomically every flush. Serialize task_meta + current_span
+            # via pydantic's own dump (TaskLogFile knows how to encode Span, which
+            # is not itself a BaseModel — a manual .model_dump() on it would fail).
+            meta_json = log_obj.model_dump_json(
+                indent=2, include={"task_meta", "current_span"}
+            )
             meta_path = traces_dir / "meta.json"
             tmp_path = traces_dir / "meta.json.tmp"
             with open(tmp_path, "w", encoding="utf-8") as f:
-                json.dump(meta, f, ensure_ascii=False, indent=2, default=str)
+                f.write(meta_json)
             os.replace(tmp_path, meta_path)
         except Exception as e:
             print(f"Error writing Path B trace files for {key}: {e}")

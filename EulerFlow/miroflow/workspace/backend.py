@@ -219,12 +219,17 @@ class DockerBackend(WorkspaceBackend):
         summary = self.teardown(
             report_path=report_path, keep_alive=keep_alive, debug=debug
         )
-        try:
-            diff = self._write_manifests_and_diff(snapshot_tree(self.artifacts_dir))
-            if isinstance(summary, dict):
+        # §3.2 graceful degradation: the sandbox subtree (incl. file_manifests)
+        # only appears when a sandbox was actually used. A pure-research run
+        # (no sandbox created → empty registry → no ids/copies) writes no
+        # manifests, so traces/ stays sandbox-free.
+        used_sandbox = bool(summary.get("sandbox_ids") or summary.get("copied"))
+        if used_sandbox:
+            try:
+                diff = self._write_manifests_and_diff(snapshot_tree(self.artifacts_dir))
                 summary["manifest_diff"] = {k: len(v) for k, v in diff.items()}
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("file_manifest write failed (non-fatal): %s", exc)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("file_manifest write failed (non-fatal): %s", exc)
         return summary
 
 

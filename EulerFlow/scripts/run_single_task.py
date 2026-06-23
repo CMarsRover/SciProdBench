@@ -61,33 +61,44 @@ def test_single_task(cfg: DictConfig, task: Task):
     # Set up output directory.
     #
     # Two layouts coexist (D4):
-    #  - flat (default): <output_dir>/single_task_<id>_<ts>/{task_*.json, plan.json,
-    #    report_*.md, artifacts/} — byte-identical to prior behaviour.
-    #  - Path B / RunLayout (opt-in via EULER_RUN_LAYOUT=1): the task-major
+    #  - Path B / RunLayout (latest, DEFAULT): the task-major
     #    runs/<task_id>/<run_id>/ tree with traces/ + workspace/ subtrees.
+    #  - flat (legacy, opt-in via EULER_RUN_LAYOUT=0): the old
+    #    <output_dir>/single_task_<id>_<ts>/{task_*.json, plan.json, report_*.md}.
     timestamp = datetime.now(CST).strftime("%Y%m%d_%H%M%S")
-    _use_run_layout = os.environ.get("EULER_RUN_LAYOUT", "").lower() in {"1", "true", "yes"}
+    _rl = os.environ.get("EULER_RUN_LAYOUT")
+    _use_run_layout = _rl is None or _rl.strip() == "" or _rl.strip().lower() not in {
+        "0", "false", "no", "off"
+    }
     layout = None
     tracer = get_tracer()
 
     if _use_run_layout:
         from miroflow.logging.run_layout import RunLayout
 
-        # sandbox subtree dirs are harmless when no sandbox is used; the Docker
-        # cleanup below no-ops when the registry has no entries.
+        # §3.2 graceful degradation: only the core dirs are pre-created. The
+        # sandbox subtree (workspace/{input,scratch,artifacts}) appears on demand
+        # when a sandbox actually runs (Docker cleanup mkdirs artifacts/ during
+        # copy); a pure-research run leaves it absent. The Docker backend below
+        # likewise skips file_manifests when no sandbox was used.
         layout = RunLayout.create(cfg.output_dir, task.task_id, timestamp).ensure(
-            sandbox=True
+            sandbox=False
         )
         output_dir = layout.run_dir
         os.environ["PLAN_FILE_PATH"] = str(layout.plan_json)
         # run_single_retry binds this traces dir before tracer.start().
         os.environ["EULER_TRACES_DIR"] = str(layout.traces_dir)
+        # The docker sandbox MCP server (subprocess, inherits this env) writes
+        # each exec to sandbox_exec.jsonl + live console.md (real-time, §3.1/§6.2).
+        os.environ["EULER_SANDBOX_EXEC_JSONL"] = str(layout.sandbox_exec_jsonl)
+        os.environ["EULER_CONSOLE_MD"] = str(layout.console_log)
         tracer.set_log_path(str(layout.run_dir))
     else:
         output_dir = Path(cfg.output_dir) / f"single_task_{task.task_id}_{timestamp}"
         output_dir.mkdir(parents=True, exist_ok=True)
         os.environ["PLAN_FILE_PATH"] = str(output_dir / "plan.json")
-        os.environ.pop("EULER_TRACES_DIR", None)
+        for _k in ("EULER_TRACES_DIR", "EULER_SANDBOX_EXEC_JSONL", "EULER_CONSOLE_MD"):
+            os.environ.pop(_k, None)
         tracer.set_log_path(str(output_dir))
 
     # Only create evaluator when ground truth is provided
