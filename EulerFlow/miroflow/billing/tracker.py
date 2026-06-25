@@ -10,12 +10,16 @@ if TYPE_CHECKING:
     from miroflow.llm.base import LLMClientBase
 
 
-def format_billing_summary(
+def billing_numbers(
     llm_client: "LLMClientBase",
-    tool_calls: dict[str, int],
-) -> str:
+    tool_calls: dict[str, int] | None = None,
+) -> dict:
     """
-    Build a human-readable billing summary from an agent run.
+    Compute structured billing numbers from an agent run (no formatting).
+
+    Single source of truth for the cost math: both ``format_billing_summary``
+    (human-readable) and the batch harness (per-task ``billing_*.json`` +
+    ``summary.md`` aggregation) read from here so the numbers never drift.
 
     llm_client.total_tokens  — accumulated by LLMClientBase.create_message()
     llm_client.billing_*     — prices read from LLM config YAML
@@ -35,6 +39,48 @@ def format_billing_summary(
     cached_cost = cached / 1_000_000 * p_cached
     output_cost = completion / 1_000_000 * p_output
     total_cost = input_cost + cached_cost + output_cost
+
+    return {
+        "model_name": getattr(llm_client, "model_name", "unknown"),
+        "prompt_tokens": prompt,
+        "completion_tokens": completion,
+        "cached_tokens": cached,
+        "non_cached_input_tokens": non_cached_input,
+        "price_input": p_input,
+        "price_cached_input": p_cached,
+        "price_output": p_output,
+        "input_cost": input_cost,
+        "cached_cost": cached_cost,
+        "output_cost": output_cost,
+        "total_cost": total_cost,
+        "tool_calls": dict(tool_calls or {}),
+    }
+
+
+def format_billing_summary(
+    llm_client: "LLMClientBase",
+    tool_calls: dict[str, int],
+) -> str:
+    """
+    Build a human-readable billing summary from an agent run.
+
+    Cost math is delegated to ``billing_numbers`` (single source of truth);
+    this function only handles presentation.
+    """
+    nums = billing_numbers(llm_client, tool_calls)
+    prompt = nums["prompt_tokens"]
+    completion = nums["completion_tokens"]
+    cached = nums["cached_tokens"]
+    non_cached_input = nums["non_cached_input_tokens"]
+
+    p_input = nums["price_input"]
+    p_cached = nums["price_cached_input"]
+    p_output = nums["price_output"]
+
+    input_cost = nums["input_cost"]
+    cached_cost = nums["cached_cost"]
+    output_cost = nums["output_cost"]
+    total_cost = nums["total_cost"]
 
     has_price = any([p_input, p_cached, p_output])
     has_llm = prompt > 0 or completion > 0

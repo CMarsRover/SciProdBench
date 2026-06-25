@@ -231,6 +231,35 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
                 )
             except Exception as _e:  # noqa: BLE001
                 print(f"[run-layout] report write failed (non-fatal): {_e}")
+
+        # ── Billing: persist per-task token cost (parity with run_single_task) ──
+        # Without this the accumulated llm_client.total_tokens dies with the
+        # worker process and the batch has zero accounting. Lands next to the
+        # console log: run-layout → <task>/<run>/logs/, category → console/.
+        # write_summary() later rglob's these billing_*.json to total each model.
+        try:
+            if llm_client is not None and getattr(llm_client, "billing_enabled", False):
+                import json as _json
+                from miroflow.billing.tracker import (
+                    billing_numbers as _bn,
+                    format_billing_summary as _fbs,
+                )
+                _tc = getattr(agent, "_tool_calls", {})
+                _bdir = _Path(console_log_path).parent
+                _bdir.mkdir(parents=True, exist_ok=True)
+                _text = _fbs(llm_client, _tc)
+                if _text:
+                    (_bdir / f"billing_{task.task_id}.txt").write_text(
+                        _text, encoding="utf-8"
+                    )
+                _nums = _bn(llm_client, _tc)
+                _nums["task_id"] = task.task_id
+                _nums["status"] = result.status
+                (_bdir / f"billing_{task.task_id}.json").write_text(
+                    _json.dumps(_nums, ensure_ascii=False, indent=2), encoding="utf-8"
+                )
+        except Exception as _e:  # noqa: BLE001
+            print(f"[billing] write failed (non-fatal): {_e}")
         return result.to_dict()
     finally:
         try:
@@ -725,6 +754,24 @@ def write_summary(
     failed = len(results) - completed
     mins, secs = divmod(int(elapsed), 60)
 
+    # Aggregate per-task billing. Workers drop a billing_<id>.json next to each
+    # console log; rglob covers both layouts (run-layout: <task>/<run>/logs/,
+    # category: console/). Silently yields zeros if billing was disabled.
+    import json as _json
+    total_cost = 0.0
+    total_prompt = total_completion = total_cached = 0
+    n_billed = 0
+    for bp in model_dir.rglob("billing_*.json"):
+        try:
+            d = _json.loads(bp.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        total_cost += float(d.get("total_cost", 0) or 0)
+        total_prompt += int(d.get("prompt_tokens", 0) or 0)
+        total_completion += int(d.get("completion_tokens", 0) or 0)
+        total_cached += int(d.get("cached_tokens", 0) or 0)
+        n_billed += 1
+
     lines = [
         "# Eval Summary",
         "",
@@ -738,6 +785,15 @@ def write_summary(
         f"| 成功 | {completed} |",
         f"| 失败 | {failed} |",
         f"| 耗时 | {mins}m {secs}s |",
+    ]
+    if n_billed:
+        lines += [
+            f"| 计费任务数 | {n_billed} |",
+            f"| 输入 tokens | {total_prompt:,}（含缓存 {total_cached:,}） |",
+            f"| 输出 tokens | {total_completion:,} |",
+            f"| **总费用** | **${total_cost:.4f}** |",
+        ]
+    lines += [
         f"| 生成时间 | {datetime.now(CST).strftime('%Y-%m-%d %H:%M:%S')} |",
         "",
         "---",

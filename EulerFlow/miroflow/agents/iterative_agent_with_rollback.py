@@ -194,7 +194,11 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                 raise
 
             if self.verbose:
-                usage = getattr(llm_output, "usage", None)
+                # usage lives on the raw SDK response, not on LLMOutput itself.
+                # (Reading llm_output.usage always returned None → misleading
+                # "no usage info" even though tokens were being accounted.)
+                _raw = getattr(llm_output, "raw_response", None)
+                usage = getattr(_raw, "usage", None)
                 if usage:
                     print(
                         f"[Turn {turn_count}] LLM returned | "
