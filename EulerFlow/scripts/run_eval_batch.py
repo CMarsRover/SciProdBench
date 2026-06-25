@@ -61,6 +61,8 @@ import gc
 import json
 import os
 import random
+import re
+import shutil
 import signal
 import sys
 import time
@@ -120,7 +122,8 @@ def _worker_initializer():
     signal.signal(signal.SIGINT, _worker_signal_handler)
 
 def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
-                 plan_log_path, run_layout=False, run_layout_root="", run_id=""):
+                 plan_log_path, run_layout=False, run_layout_root="", run_id="",
+                 sandbox_archive_dir="", sandbox_tmpfiles_dir=""):
     """ProcessPoolExecutor worker: runs one task, skips judge entirely.
 
     Two output modes:
@@ -184,6 +187,13 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
         set_tracer(cfg.output_dir)
         _Path(plan_log_path).parent.mkdir(parents=True, exist_ok=True)
         os.environ["PLAN_FILE_PATH"] = plan_log_path
+
+    # MCP subprocess inherits these envs; archives & downloads land inside the
+    # batch tree instead of global dirs (§3.2.1).
+    if sandbox_archive_dir:
+        os.environ["SANDBOX_ARCHIVE_DIR"] = sandbox_archive_dir
+    if sandbox_tmpfiles_dir:
+        os.environ["SANDBOX_TMPFILES_DIR"] = sandbox_tmpfiles_dir
 
     agent = _build(cfg)
 
@@ -302,6 +312,101 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
             pass
 
 
+# ── Artifact collection (infrastructure fallback) ─────────────────────────────
+
+def _collect_sandbox_artifacts(
+    task_id: str,
+    model_dir: Path,
+    plans_dir: Path,
+    run_layout: bool = False,
+    run_layout_root: str = "",
+    sandbox_archive_dir: str = "",
+) -> int:
+    """Move infra-archived artifacts into the task's output tree.
+
+    When ``_archive_sandbox_artifacts`` in ``code_sandbox_docker.py`` fires
+    (reaper TTL, or any ``_destroy_sandbox`` call), it saves files to
+    ``<sandbox_archive_dir>/{sandbox_id}/`` (inside the batch output tree).
+    This function reads the plan JSON to discover which sandbox_id(s) belong
+    to *task_id*, then moves those archives into the proper per-task artifacts
+    directory so they sit alongside the report and traces.
+
+    Returns the number of items moved.
+    """
+    if sandbox_archive_dir:
+        infra_artifacts = Path(sandbox_archive_dir)
+    else:
+        infra_artifacts = model_dir / "sandbox_archives"
+    if not infra_artifacts.is_dir():
+        return 0
+
+    # Discover sandbox_ids from plan JSON
+    sandbox_ids: list[str] = []
+    _SID_RE = re.compile(r"sandbox_id=(\S+)")
+
+    plan_candidates = [
+        plans_dir / f"{task_id}.json",
+    ]
+    if run_layout and run_layout_root:
+        plan_candidates.extend(
+            sorted(Path(run_layout_root).glob(f"{task_id}/*/workspace/plan/plan.json"))
+        )
+
+    for plan_path in plan_candidates:
+        if not plan_path.exists():
+            continue
+        try:
+            plan = json.loads(plan_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        for item in plan.get("items", []):
+            notes = item.get("notes") or ""
+            for m in _SID_RE.finditer(notes):
+                sid = m.group(1).strip(".,;")
+                if sid and sid not in sandbox_ids:
+                    sandbox_ids.append(sid)
+
+    if not sandbox_ids:
+        return 0
+
+    # Determine destination
+    if run_layout and run_layout_root:
+        # RunLayout: workspace/artifacts/ inside the task tree
+        task_trees = sorted(Path(run_layout_root).glob(f"{task_id}/*/workspace/artifacts"))
+        dest = task_trees[0] if task_trees else model_dir / task_id / "artifacts"
+    else:
+        dest = model_dir / "artifacts" / task_id
+
+    moved = 0
+    for sid in sandbox_ids:
+        src = infra_artifacts / sid
+        if not src.is_dir():
+            continue
+        dest.mkdir(parents=True, exist_ok=True)
+        for item in src.iterdir():
+            target = dest / item.name
+            try:
+                if item.is_dir():
+                    if target.exists():
+                        shutil.copytree(item, target, dirs_exist_ok=True)
+                    else:
+                        shutil.move(str(item), str(target))
+                else:
+                    shutil.move(str(item), str(target))
+                moved += 1
+            except Exception as exc:  # noqa: BLE001
+                print(f"  [WARN] move artifact {item} → {target} failed: {exc}")
+        # Clean up empty source dir
+        try:
+            shutil.rmtree(src, ignore_errors=True)
+        except Exception:
+            pass
+
+    if moved:
+        print(f"  [artifacts] {task_id}: moved {moved} item(s) from infra archive → {dest}")
+    return moved
+
+
 # ── Execution ─────────────────────────────────────────────────────────────────
 
 def run_eval_tasks(
@@ -343,11 +448,15 @@ def run_eval_tasks(
     cfg_dict = OmegaConf.to_container(cfg, resolve=True)
     shuffled = tasks.copy()
     random.shuffle(shuffled)
+    _model_dir = reports_dir.parent
+    _sandbox_archive_dir = str(_model_dir / "sandbox_archives")
+    _sandbox_tmpfiles_dir = str(_model_dir / "tmpfiles")
     worker_args = [
         (t.to_dict(), cfg_dict, pass_at_k, max_retry,
          "" if run_layout else str(console_dir / f"{t.task_id}.log"),
          "" if run_layout else str(plans_dir / f"{t.task_id}.json"),
-         run_layout, run_layout_root, run_id)
+         run_layout, run_layout_root, run_id,
+         _sandbox_archive_dir, _sandbox_tmpfiles_dir)
         for t in shuffled
     ]
     task_id_to_idx = {t.task_id: i for i, t in enumerate(tasks)}
@@ -391,6 +500,19 @@ def run_eval_tasks(
                     write_individual_report(results_dict[task_id], reports_dir, model_name)
                 except Exception as e:
                     print(f"  [WARN] failed to write report for {task_id}: {e}")
+            # Collect any infra-archived artifacts that _archive_sandbox_artifacts
+            # saved before container removal (safety-net for reaper/crash paths).
+            try:
+                _collect_sandbox_artifacts(
+                    task_id=task_id,
+                    model_dir=reports_dir.parent,
+                    plans_dir=plans_dir,
+                    run_layout=run_layout,
+                    run_layout_root=run_layout_root,
+                    sandbox_archive_dir=_sandbox_archive_dir,
+                )
+            except Exception as e:  # noqa: BLE001
+                print(f"  [WARN] artifact collection for {task_id}: {e}")
             # Quota/balance exhausted on this task → stop dispatching the rest.
             # Already-running workers (up to max_concurrent) finish; queued ones
             # are cancelled. Completed reports are on disk for --skip-completed-from.

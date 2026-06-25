@@ -37,6 +37,16 @@ MAX_RESULT_LEN = 20_000
 # Maximum number of characters allowed in an error message
 MAX_ERROR_LEN = 4_000
 
+# Where download_file_from_sandbox_to_local writes Agent-downloaded files.
+# Callers set SANDBOX_TMPFILES_DIR so downloads land inside their batch/run
+# output tree instead of the global logs/tmpfiles/.
+_tmpfiles_env = os.environ.get("SANDBOX_TMPFILES_DIR", "")
+SANDBOX_TMPFILES_DIR: str = (
+    str(os.path.abspath(_tmpfiles_env)) if _tmpfiles_env
+    else os.path.join(LOGS_DIR, "tmpfiles") if LOGS_DIR
+    else ""
+)
+
 # Invalid sandbox IDs that are not allowed to be used (prevent model hallucination)
 INVALID_SANDBOX_IDS = {
     "default",

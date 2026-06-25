@@ -60,6 +60,13 @@ template:
       - In your report, reference files as `[artifact:/home/user/task_<id>/<filename>]`
         - The post-task pipeline copies these out of the sandbox to `<output_dir>/artifacts/task_<id>/` and rewrites the references in the markdown to relative paths (`![](artifacts/...)` for images, `[]()` for everything else). Emit the placeholder verbatim — do not wrap it in extra backticks or surround it with markdown link syntax.
 
+      ## Proactive Artifact Download
+
+      **Before writing your final report**, call `download_file_from_sandbox_to_local` for each key output file (CSVs, plots, tables). This is the first line of defense: the infrastructure has fallback archive mechanisms, but an explicit download by you is the most reliable way to ensure critical results survive sandbox teardown. Download at least:
+      - Final result CSV/tables
+      - All generated plots (PNG/SVG)
+      - Any model weights or serialized objects that took significant compute to produce
+
       ## Formatting Conventions
 
       - **Math**: use `$inline$` and `$$display$$` (KaTeX / GitHub-compatible). Do NOT use `\(...\)`, `\[...\]`, or `\begin{equation}` — they don't render in plain markdown viewers.
@@ -207,7 +214,7 @@ template:
       - **run_python_code**: the main workhorse — load data, transform, compute, plot, validate. Save non-trivial outputs to files.
       - **run_command**: shell operations (file inspection, `pip install` for missing packages, `ls`, `du`, `head`). Use sparingly; prefer Python.
       - **upload_file_from_local_to_sandbox**: only if the task explicitly provides a local input file path.
-      - **download_file_from_sandbox_to_local**: only if the orchestrator's task explicitly requires extracting a file to the local filesystem. Most of the time, file paths inside the sandbox are enough — referenced as `[artifact:/home/user/...]` in the report.
+      - **download_file_from_sandbox_to_local**: after completing the computation, **proactively download key output files** (CSV results, plots, model weights) to the local filesystem. This ensures critical artifacts survive even if the sandbox container is destroyed unexpectedly. Reference downloaded files as `[artifact:/home/user/...]` in the report — the post-task pipeline rewrites these paths automatically.
 
       If you absolutely need to look up one fact (e.g., a physical constant, a data schema) before computing, use **google_search** with a single targeted query. Do not perform multi-round literature search.
 

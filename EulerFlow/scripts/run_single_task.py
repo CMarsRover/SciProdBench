@@ -92,11 +92,16 @@ def test_single_task(cfg: DictConfig, task: Task):
         # each exec to sandbox_exec.jsonl + live console.md (real-time, §3.1/§6.2).
         os.environ["EULER_SANDBOX_EXEC_JSONL"] = str(layout.sandbox_exec_jsonl)
         os.environ["EULER_CONSOLE_MD"] = str(layout.console_log)
+        # Infra fallback archives & Agent downloads land inside the run tree (§3.2.1).
+        os.environ["SANDBOX_ARCHIVE_DIR"] = str(layout.run_dir / "sandbox_archives")
+        os.environ["SANDBOX_TMPFILES_DIR"] = str(layout.run_dir / "tmpfiles")
         tracer.set_log_path(str(layout.run_dir))
     else:
         output_dir = Path(cfg.output_dir) / f"single_task_{task.task_id}_{timestamp}"
         output_dir.mkdir(parents=True, exist_ok=True)
         os.environ["PLAN_FILE_PATH"] = str(output_dir / "plan.json")
+        os.environ["SANDBOX_ARCHIVE_DIR"] = str(output_dir / "sandbox_archives")
+        os.environ["SANDBOX_TMPFILES_DIR"] = str(output_dir / "tmpfiles")
         for _k in ("EULER_TRACES_DIR", "EULER_SANDBOX_EXEC_JSONL", "EULER_CONSOLE_MD"):
             os.environ.pop(_k, None)
         tracer.set_log_path(str(output_dir))

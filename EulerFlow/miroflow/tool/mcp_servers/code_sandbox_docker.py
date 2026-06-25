@@ -82,6 +82,25 @@ REAPER_INTERVAL = int(os.environ.get("SANDBOX_REAPER_INTERVAL", "30"))
 SANDBOX_DEBUG = os.environ.get("SANDBOX_DEBUG", "").lower() in {"1", "true", "yes"}
 SANDBOX_OPS_DIR = SANDBOX_REGISTRY_DIR / "ops"
 
+# Where _archive_sandbox_artifacts writes its fallback archives.  Callers
+# (run_eval_batch, run_single_task) set SANDBOX_ARCHIVE_DIR so archives land
+# inside their batch/run output tree instead of the global registry dir.
+_archive_env = os.environ.get("SANDBOX_ARCHIVE_DIR", "")
+SANDBOX_ARCHIVE_DIR: Path = (
+    Path(_archive_env).resolve() if _archive_env
+    else SANDBOX_REGISTRY_DIR / "artifacts"
+)
+
+# Where download_file_from_sandbox_to_local writes Agent-downloaded files.
+# Callers set SANDBOX_TMPFILES_DIR so downloads land inside their batch/run
+# output tree instead of the global logs/tmpfiles/.
+_tmpfiles_env = os.environ.get("SANDBOX_TMPFILES_DIR", "")
+SANDBOX_TMPFILES_DIR: str = (
+    str(Path(_tmpfiles_env).resolve()) if _tmpfiles_env
+    else os.path.join(LOGS_DIR, "tmpfiles") if LOGS_DIR
+    else ""
+)
+
 MAX_RESULT_LEN = 20_000
 MAX_ERROR_LEN = 4_000
 
@@ -325,6 +344,72 @@ async def _reaper_loop() -> None:
             logger.exception("Reaper loop error: %s", exc)
 
 
+async def _archive_sandbox_artifacts(
+    sandbox_id: str, container: Container
+) -> Path | None:
+    """Best-effort copy of user-generated files from the container before removal.
+
+    This is the infrastructure safety-net: when the reaper TTL fires or any
+    code path calls ``_destroy_sandbox``, artifacts are archived to the host
+    *before* ``container.remove`` destroys the filesystem. The task-level
+    cleanup pipeline (``sandbox_cleanup.cleanup_task_sandboxes``) is the
+    primary collection path; this function acts as a fallback for cases where
+    the cleanup pipeline never ran (worker crash, SIGKILL, reaper timeout).
+
+    Archives to ``SANDBOX_ARCHIVE_DIR / sandbox_id /``.
+    Returns the archive directory on success, ``None`` on failure or if
+    there was nothing to archive.
+    """
+    archive_dir = SANDBOX_ARCHIVE_DIR / sandbox_id
+    try:
+        # List non-dotfile entries under /home/user/ (task_0/, task_1/, data files, etc.)
+        result = await asyncio.to_thread(
+            container.exec_run,
+            cmd=[
+                "find", "/home/user/", "-maxdepth", "1",
+                "-mindepth", "1", "-not", "-name", ".*",
+                "-printf", "%f\n",
+            ],
+            demux=True,
+            user="user",
+        )
+        stdout_b = result.output[0] if result.output else b""
+        entries = [
+            e.strip()
+            for e in (stdout_b or b"").decode("utf-8", errors="replace").splitlines()
+            if e.strip()
+        ]
+        if not entries:
+            return None
+
+        archive_dir.mkdir(parents=True, exist_ok=True)
+        for entry in entries:
+            src_path = f"/home/user/{entry}"
+            try:
+                stream, _ = await asyncio.to_thread(
+                    container.get_archive, src_path
+                )
+                tar_bytes = b"".join(stream)
+                buf = io.BytesIO(tar_bytes)
+                with tarfile.open(fileobj=buf, mode="r") as tar:
+                    tar.extractall(path=str(archive_dir), filter="data")
+            except Exception as exc:  # noqa: BLE001
+                logger.warning(
+                    "archive artifact %s from %s failed: %s",
+                    entry, sandbox_id, exc,
+                )
+        logger.info(
+            "Archived %d item(s) from sandbox %s to %s",
+            len(entries), sandbox_id, archive_dir,
+        )
+        return archive_dir
+    except Exception as exc:  # noqa: BLE001
+        logger.warning(
+            "Failed to archive artifacts from sandbox %s: %s", sandbox_id, exc,
+        )
+        return None
+
+
 async def _destroy_sandbox(sandbox_id: str, reason: str) -> None:
     handle = _G.registry.pop(sandbox_id, None)
     if handle is None:
@@ -334,6 +419,7 @@ async def _destroy_sandbox(sandbox_id: str, reason: str) -> None:
         container = await asyncio.to_thread(
             _docker().containers.get, handle.container_name
         )
+        await _archive_sandbox_artifacts(sandbox_id, container)
         await asyncio.to_thread(container.remove, force=True)
     except NotFound:
         pass
@@ -1087,7 +1173,7 @@ async def download_file_from_sandbox_to_local(
     handle = _G.registry[sandbox_id]
     _touch_handle(handle)
 
-    tmpfiles_dir = os.path.join(LOGS_DIR, "tmpfiles")
+    tmpfiles_dir = SANDBOX_TMPFILES_DIR or os.path.join(LOGS_DIR, "tmpfiles")
     os.makedirs(tmpfiles_dir, exist_ok=True)
 
     try:
