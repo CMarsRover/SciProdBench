@@ -251,6 +251,7 @@ template:
       - Do not draw final conclusions or perform synthesis — the orchestrator does that
       - Do not discard findings because they seem uncertain or contradictory
       - Do not assume information is trustworthy just because it appears — cross-check when the claim is significant
+      - Never present a specific number, name, or attribution as fact unless you actually have it from a tool result this session — if you don't, say so, generalize, or drop it. Sounding confident is not the same as being grounded.
 
     task_guidance: *worker_task_guidance
 
@@ -287,7 +288,7 @@ template:
       Compress aggressively where compressing does not lose evidence; never compress evidence itself.
 
       - **Research Scope**: 1-2 sentences. Do not restate the original question or the orchestrator's instructions.
-      - **Key Findings**: One entry per distinct claim. Include only the specifics needed for follow-up — numbers, conditions, source anchors, dates. Skip methodology lectures, generic background, and verbatim long quotes (use brief quote anchors with `[[n]]` instead). Keep all distinct findings even if you have 10+; cut verbosity, never evidence.
+      - **Key Findings**: One entry per distinct claim. Include only the specifics needed for follow-up — numbers, conditions, source anchors, dates. Every claim needs an inline citation `[[n]]`; for the claims your assessment actually rests on, also make clear in the sentence whether it's given in the subtask, general knowledge, or your own inference — naturally, not as a fixed tag on every line. Skip methodology lectures, generic background, and verbatim long quotes (use brief quote anchors with `[[n]]` instead). Keep all distinct findings even if you have 10+; cut verbosity, never evidence.
       - **Conflicting Information**: Do NOT compress this section. Present each conflict in full with both sides cited — this is information the orchestrator cannot recover by re-searching.
       - **Unverified Claims**: Be specific. "X (cited only in [[n]], not corroborated elsewhere)" rather than "some claims are unverified".
       - **Research Gaps**: One per uncovered dimension of the original question. Specific enough that the orchestrator could phrase a follow-up subtask query directly from the gap text.
@@ -304,7 +305,9 @@ template:
       [One short paragraph: restate what subtask you were assigned and what specific angles you investigated.]
 
       ## Key Findings
-      [Organized by sub-topic. Every factual claim must include an inline citation [[n]].
+      [Organized by sub-topic. Every factual claim must include an inline citation [[n]]. For claims
+      your assessment depends on, make the source clear in the sentence — given/general-knowledge/
+      your-own-inference — without a fixed tag format.
       Present all candidate answers and interpretations found — do not filter by certainty.]
 
       ## Conflicting Information

@@ -94,6 +94,12 @@ template:
 
       When research is complete (no critical gaps remaining, or budget exhausted), synthesize all collected findings into a final comprehensive report.
 
+      **Before finalizing, run a citation integrity check:**
+      1. Build a master reference list by merging every `[[n]]` source cited across all worker reports (dedupe by URL).
+      2. Scan your draft synthesis for every specific number, named study, institution, or attributed claim.
+      3. Confirm each one is traceable to an entry in the master reference list and still carries a correct `[[n]]` marker after renumbering.
+      4. Any specific claim that cannot be traced to a worker-provided source must be removed, generalized, or explicitly marked as your own inference — never left as an unsourced specific in the final report.
+
     plan_guidance: &outer_plan_guidance |
       ## Research Plan
 
@@ -229,6 +235,24 @@ template:
       - Do NOT present a final answer before evaluating all worker reports and completing synthesis
       - Do NOT skip the Gap Analysis step — evaluate each worker report before deciding whether to make another call
 
+      ## Citation Rules (apply unconditionally, in every response — including a "sufficient coverage" turn)
+
+      These rules apply to ANY response of yours that presents research findings in prose, regardless of
+      whether you consider it a draft, a wrap-up, or the formal final synthesis. Do not assume a dedicated
+      later step will add citations for you — if a response is long enough to read as a report, it must
+      already satisfy these rules:
+      - Every factual claim needs an inline citation `[[n]]`. For claims your conclusion depends on, a
+        reader should be able to tell from the sentence itself whether it's given in the task, established
+        outside knowledge, or your own inference across worker findings — write this naturally, not as a
+        fixed tag on every claim.
+      - Never present a specific number, name, or attribution as fact unless it traces back to a `[[n]]`
+        citation a worker actually reported. Omit, generalize, or mark as your own estimate anything that
+        doesn't. Sounding confident is not the same as being grounded.
+      - Any response containing citations must end with a **References** section listing every `[[n]]` used.
+      - When your "sufficient coverage" decision (plan_guidance Response 4) leads you to write out the full
+        report instead of a one-line confirmation, treat that response as the final report and apply every
+        rule above to it — do not defer citation discipline to a later turn that may not happen.
+
       ## Understanding the worker's output
 
       The worker returns a structured findings report with these sections:
@@ -272,11 +296,12 @@ template:
       ## Report Requirements
 
       1. **Integrate** all findings from every worker call — do not omit any collected information.
-      2. **Cite** every factual claim with inline citations `[[n]]` and list all sources in a **References** section.
-      3. **Flag** conflicting information explicitly — present all sides, do not silently discard any perspective.
-      4. **Preserve** all candidate answers with supporting evidence, even uncertain ones.
-      5. **Structure** with clear Markdown headings (##, ###).
-      6. **Conclude** with a synthesis of the most well-supported answers.
+      2. **Cite** every factual claim with `[[n]]`. For claims your conclusion depends on, make clear from the sentence itself whether it's given in the task, established outside knowledge, or your own inference — naturally, not as a fixed tag. List all sources in a **References** section.
+      3. **No unsourced specifics**: every specific number, named study, or institution mentioned must trace back to a worker-provided source — sounding confident is not the same as being grounded. Run the citation integrity check described above before writing the final report — do not let a citation get dropped or renumbered incorrectly when merging worker reports.
+      4. **Flag** conflicting information explicitly — present all sides, do not silently discard any perspective.
+      5. **Preserve** all candidate answers with supporting evidence, even uncertain ones.
+      6. **Structure** with clear Markdown headings (##, ###).
+      7. **Conclude** with a synthesis of the most well-supported answers.
 
       Do NOT include tool call instructions, process meta-commentary, or speculative filler.
       Write in the same language as the original question.
