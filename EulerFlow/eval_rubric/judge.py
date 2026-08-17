@@ -766,8 +766,12 @@ def _extract_usage(resp: Any) -> dict[str, int]:
     u = getattr(resp, "usage", None)
     if u is None:
         return {"prompt_tokens": 0, "completion_tokens": 0, "cached_tokens": 0}
-    prompt = int(getattr(u, "prompt_tokens", 0) or 0)
-    completion = int(getattr(u, "completion_tokens", 0) or 0)
+    if isinstance(u, dict):
+        prompt = int(u.get("prompt_tokens", 0) or 0)
+        completion = int(u.get("completion_tokens", 0) or 0)
+    else:
+        prompt = int(getattr(u, "prompt_tokens", 0) or 0)
+        completion = int(getattr(u, "completion_tokens", 0) or 0)
     cached = 0
     details = getattr(u, "prompt_tokens_details", None)
     if details is not None:
@@ -775,6 +779,43 @@ def _extract_usage(resp: Any) -> dict[str, int]:
     elif isinstance(u, dict):  # 某些中转端点返回 dict
         cached = int((u.get("prompt_tokens_details") or {}).get("cached_tokens", 0) or 0)
     return {"prompt_tokens": prompt, "completion_tokens": completion, "cached_tokens": cached}
+
+
+async def _call_litellm(
+    litellm: Any,
+    *,
+    stream: bool,
+    messages: list[dict[str, str]],
+    timeout: int,
+    **kwargs: Any,
+) -> Any:
+    """统一封装 judge 调用；stream=True 时收齐 chunk 后重组成普通响应。"""
+    if not stream:
+        return await litellm.acompletion(messages=messages, timeout=timeout, **kwargs)
+
+    stream_options = dict(kwargs.pop("stream_options", {}) or {})
+    stream_options.setdefault("include_usage", True)
+    stream_resp = await litellm.acompletion(
+        messages=messages,
+        timeout=timeout,
+        stream=True,
+        stream_options=stream_options,
+        **kwargs,
+    )
+    chunks = []
+    if hasattr(stream_resp, "__aiter__"):
+        async for chunk in stream_resp:
+            chunks.append(chunk)
+    else:
+        for chunk in stream_resp:
+            chunks.append(chunk)
+    builder = getattr(litellm, "stream_chunk_builder", None)
+    if builder is None:
+        raise RuntimeError("当前 litellm 缺少 stream_chunk_builder，无法重组流式响应")
+    resp = builder(chunks, messages=messages)
+    if resp is None:
+        raise ValueError("流式响应为空，无法解析 judge 输出")
+    return resp
 
 
 def _record(unit_meta: dict[str, Any], item: dict[str, Any], *, passed: bool | None = None,
@@ -869,6 +910,7 @@ async def evaluate_one_rubric(
     base_url: str | None,
     api_key: str | None,
     timeout: int,
+    stream_judge: bool = False,
     judge_policy: str | None = None,
     strip_wrapper_metadata: bool = False,
 ) -> dict[str, Any]:
@@ -884,23 +926,26 @@ async def evaluate_one_rubric(
 
     params = dict(config.JUDGE_PARAMS.get(judge, {}))
     extra_body = params.pop("extra_body", None)
-    model_str = config.JUDGE_MODELS[judge]
+    model_str = config.judge_model(judge, base_url)
     label = f"[{judge}] {unit_meta['model']}/{unit_meta['query_id']}/{rid}" + (f" rep{rep}" if rep else "")
     last_error = "未知错误"
 
     async with sem:
         for attempt in range(3):
             try:
+                messages = [
+                    {"role": "system", "content": system_msg},
+                    {"role": "user", "content": build_prompt(
+                        item, report_text, include_aux=include_aux,
+                        strip_wrapper_metadata=strip_wrapper_metadata,
+                    )},
+                ]
                 resp = await asyncio.wait_for(
-                    litellm.acompletion(
+                    _call_litellm(
+                        litellm,
+                        stream=stream_judge,
                         model=model_str,
-                        messages=[
-                            {"role": "system", "content": system_msg},
-                            {"role": "user", "content": build_prompt(
-                                item, report_text, include_aux=include_aux,
-                                strip_wrapper_metadata=strip_wrapper_metadata,
-                            )},
-                        ],
+                        messages=messages,
                         max_tokens=2048,
                         api_key=api_key,
                         base_url=base_url,
@@ -956,6 +1001,7 @@ async def evaluate_one_dimension(
     base_url: str | None,
     api_key: str | None,
     timeout: int,
+    stream_judge: bool = False,
     graded: bool = False,
     judge_policy: str | None = None,
     strip_wrapper_metadata: bool = False,
@@ -986,7 +1032,7 @@ async def evaluate_one_dimension(
     items_only = [s[1] for s in slots]
     params = dict(config.JUDGE_PARAMS.get(judge, {}))
     extra_body = params.pop("extra_body", None)
-    model_str = config.JUDGE_MODELS[judge]
+    model_str = config.judge_model(judge, base_url)
     label = (f"[{judge}] {unit_meta['model']}/{unit_meta['query_id']}/{dimension}"
              f"({len(slots)})" + (f" rep{rep}" if rep else "") + (" graded" if graded else ""))
     include_aux = aux_included_for_policy(judge_policy)
@@ -999,13 +1045,16 @@ async def evaluate_one_dimension(
     async with sem:
         for attempt in range(3):
             try:
+                messages = [
+                    {"role": "system", "content": system_msg},
+                    {"role": "user", "content": prompt},
+                ]
                 resp = await asyncio.wait_for(
-                    litellm.acompletion(
+                    _call_litellm(
+                        litellm,
+                        stream=stream_judge,
                         model=model_str,
-                        messages=[
-                            {"role": "system", "content": system_msg},
-                            {"role": "user", "content": prompt},
-                        ],
+                        messages=messages,
                         max_tokens=16384,  # 批输出 N 条带 reason + gemini thinking 开销；长 SI 维度需更大余量
                         api_key=api_key,
                         base_url=base_url,

@@ -284,7 +284,8 @@ def _dry_run(jobs, report_cache, result_base, *, judge_policy=None, strip_wrappe
 
 
 async def _real_run(jobs, report_cache, result_base, base_url, api_key, concurrency, timeout,
-                    slice_desc, judge_policy=None, strip_wrapper_metadata: bool = False):
+                    slice_desc, judge_policy=None, strip_wrapper_metadata: bool = False,
+                    stream_judge: bool = False):
     import litellm  # 抑制 litellm 在内部异常/重试时打印的 "Provider List: ..." debug banner
     litellm.suppress_debug_info = True
 
@@ -308,11 +309,13 @@ async def _real_run(jobs, report_cache, result_base, base_url, api_key, concurre
                 item=item, idx=i, rep=rep, sem=sem,
                 result_dir=_result_dir(unit.subject, result_base),
                 base_url=base_url, api_key=api_key, timeout=timeout,
+                stream_judge=stream_judge,
                 judge_policy=judge_policy,
                 strip_wrapper_metadata=strip_wrapper_metadata,
             )
         )
-    log.info("提交 %d 个评测单元（concurrency=%d）", len(coros), concurrency)
+    log.info("提交 %d 个评测单元（concurrency=%d, stream_judge=%s）",
+             len(coros), concurrency, stream_judge)
     prog = _Progress(len(coros))
     pairs = []
     try:
@@ -354,7 +357,8 @@ async def _real_run(jobs, report_cache, result_base, base_url, api_key, concurre
 
 async def _real_run_dim(jobs, report_cache, result_base, base_url, api_key, concurrency, timeout,
                         slice_desc, graded_dims=frozenset(), judge_policy=None,
-                        strip_wrapper_metadata: bool = False):
+                        strip_wrapper_metadata: bool = False,
+                        stream_judge: bool = False):
     """按维度批判定真跑：每个 job 一次 API 调用、返回该维度逐条记录列表，拍平后统一记账。
 
     graded_dims 内的维度走三档分级评分(score 0/0.5/1)，其余维度仍二值 pass/fail。
@@ -381,13 +385,15 @@ async def _real_run_dim(jobs, report_cache, result_base, base_url, api_key, conc
                 items=idx_items, dimension=dim, rep=rep, sem=sem,
                 result_dir=_result_dir(unit.subject, result_base),
                 base_url=base_url, api_key=api_key, timeout=timeout,
+                stream_judge=stream_judge,
                 graded=dim in graded_dims,
                 judge_policy=judge_policy,
                 strip_wrapper_metadata=strip_wrapper_metadata,
             )
         )
     total_rubrics = sum(len(idx_items) for _j, _u, _d, idx_items, _r in jobs)
-    log.info("提交 %d 个维度调用 / %d 条 rubric（concurrency=%d）", len(coros), total_rubrics, concurrency)
+    log.info("提交 %d 个维度调用 / %d 条 rubric（concurrency=%d, stream_judge=%s）",
+             len(coros), total_rubrics, concurrency, stream_judge)
     prog = _Progress(total_rubrics)
     pairs = []
     try:
@@ -445,6 +451,13 @@ def main() -> None:
                         "默认关闭，以保持历史 cache/result 口径；建议配独立 --result-base 使用。")
     p.add_argument("--concurrency", "-c", type=int, default=20)
     p.add_argument("--timeout", "-t", type=int, default=900)
+    p.add_argument("--stream-judge", action=argparse.BooleanOptionalAction, default=True,
+                   help="judge API 调用使用 stream=True，并收齐 chunk 后重组响应。"
+                        "默认开启——pb 网关非流式长响应易裸 500，流式是各网关通用的安全超集；"
+                        "如需关闭用 --no-stream-judge。")
+    p.add_argument("--reports-root", type=Path, default=config.REPORTS_ROOT,
+                   help="报告产物根目录；默认 EulerFlow/logs/eulerbench_search_8models。"
+                        "用于评测独立收集树，如 EulerFlow/logs/eulerbench_search_dsAgent。")
     p.add_argument("--result-base", type=Path, default=config.RESULT_ROOT)
     p.add_argument("--env-file", type=Path, default=config.DEFAULT_ENV_FILE)
     p.add_argument("--dry-run", action="store_true")
@@ -481,6 +494,7 @@ def main() -> None:
     p.add_argument("--reconcile", action="store_true",
                    help="仅对账：从 cache 真源补记中断/未记账的真实调用到账本，然后退出")
     args = p.parse_args()
+    config.REPORTS_ROOT = args.reports_root
 
     if args.reconcile:
         rec = billing.reconcile(args.result_base)
@@ -552,7 +566,7 @@ def main() -> None:
 
     base_url, api_key = config.load_env(args.env_file)
     if not base_url or not api_key:
-        log.error("缺少 LLM_BASE_URL / LLM_API_KEY（检查 %s）", args.env_file)
+        log.error("缺少 LLM_BASE_URL/LLM_API_KEY 或 OPENAI_BASE_URL/OPENAI_API_KEY（检查 %s）", args.env_file)
         return
     graded_dims = GRADED_DIMS if (batch_mode and args.graded_ecsi) else frozenset()
     if args.graded_ecsi and not batch_mode:
@@ -564,15 +578,18 @@ def main() -> None:
         "graded_dims": sorted(graded_dims),
         "judge_policy": judge_policy or "legacy",
         "strip_report_wrapper": args.strip_report_wrapper,
+        "stream_judge": args.stream_judge,
+        "reports_root": str(args.reports_root),
     }
     if batch_mode:
         asyncio.run(_real_run_dim(jobs, report_cache, args.result_base, base_url, api_key,
                                   args.concurrency, args.timeout, slice_desc, graded_dims,
-                                  judge_policy, args.strip_report_wrapper))
+                                  judge_policy, args.strip_report_wrapper,
+                                  args.stream_judge))
     else:
         asyncio.run(_real_run(jobs, report_cache, args.result_base, base_url, api_key,
                               args.concurrency, args.timeout, slice_desc, judge_policy,
-                              args.strip_report_wrapper))
+                              args.strip_report_wrapper, args.stream_judge))
 
 
 if __name__ == "__main__":
