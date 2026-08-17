@@ -17,12 +17,97 @@ logger = logging.getLogger("miroflow")
 SUMMARY_LLM_BASE_URL = os.environ.get("SUMMARY_LLM_BASE_URL")
 SUMMARY_LLM_MODEL_NAME = os.environ.get("SUMMARY_LLM_MODEL_NAME")
 SUMMARY_LLM_API_KEY = os.environ.get("SUMMARY_LLM_API_KEY")
+SUMMARY_LLM_STREAM = os.environ.get("SUMMARY_LLM_STREAM", "")
 
 JINA_API_KEY = os.environ.get("JINA_API_KEY", "")
 JINA_BASE_URL = os.environ.get("JINA_BASE_URL", "https://r.jina.ai")
 
 # Initialize FastMCP server
 mcp = FastMCP("tool-jina-scrape")
+
+
+def _env_truthy(value: str) -> bool:
+    return str(value).strip().lower() in {"1", "true", "yes", "y", "on"}
+
+
+def _should_stream_summary_llm() -> bool:
+    return _env_truthy(SUMMARY_LLM_STREAM)
+
+
+def _append_stream_content(parts: list[str], content: Any) -> None:
+    if isinstance(content, str):
+        parts.append(content)
+    elif isinstance(content, list):
+        for item in content:
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict):
+                text = item.get("text") or item.get("content")
+                if isinstance(text, str):
+                    parts.append(text)
+
+
+async def _post_chat_completion(
+    client: httpx.AsyncClient,
+    api_url: str,
+    headers: Dict[str, str],
+    payload: Dict[str, Any],
+    timeout: httpx.Timeout,
+) -> httpx.Response:
+    if not _should_stream_summary_llm():
+        return await client.post(api_url, headers=headers, json=payload, timeout=timeout)
+
+    stream_payload = dict(payload)
+    stream_payload["stream"] = True
+    stream_options = dict(stream_payload.get("stream_options") or {})
+    stream_options.setdefault("include_usage", True)
+    stream_payload["stream_options"] = stream_options
+
+    async with client.stream(
+        "POST",
+        api_url,
+        headers=headers,
+        json=stream_payload,
+        timeout=timeout,
+    ) as response:
+        if response.status_code >= 400:
+            body = await response.aread()
+            return httpx.Response(
+                response.status_code,
+                headers=response.headers,
+                content=body,
+                request=response.request,
+            )
+
+        parts: list[str] = []
+        usage: Dict[str, Any] = {}
+        async for raw_line in response.aiter_lines():
+            line = raw_line.strip()
+            if not line or line.startswith(":"):
+                continue
+            if line.startswith("data:"):
+                line = line[len("data:") :].strip()
+            if line == "[DONE]":
+                break
+            try:
+                chunk = json.loads(line)
+            except json.JSONDecodeError:
+                logger.debug("Skipping non-JSON stream line from summary LLM: %s", line)
+                continue
+
+            if isinstance(chunk.get("usage"), dict):
+                usage = chunk["usage"]
+            for choice in chunk.get("choices") or []:
+                delta = choice.get("delta") or {}
+                _append_stream_content(parts, delta.get("content"))
+                message = choice.get("message") or {}
+                _append_stream_content(parts, message.get("content"))
+
+        data = {
+            "choices": [{"message": {"content": "".join(parts)}}],
+            "usage": usage,
+        }
+        return httpx.Response(200, json=data, request=response.request)
 
 
 @mcp.tool()
@@ -680,11 +765,12 @@ async def extract_info_with_llm(
             try:
                 # Make the API request using httpx
                 async with httpx.AsyncClient() as client:
-                    response = await client.post(
+                    response = await _post_chat_completion(
+                        client,
                         api_url,
-                        headers=headers,
-                        json=payload,
-                        timeout=httpx.Timeout(None, connect=30, read=300),
+                        headers,
+                        payload,
+                        httpx.Timeout(None, connect=30, read=300),
                     )
                     if response.text and len(response.text) >= 50:
                         tail_50 = response.text[-50:]

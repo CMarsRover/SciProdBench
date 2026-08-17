@@ -32,7 +32,7 @@ Usage:
 
 Output structure (category-major, DEFAULT):
     logs/eval_batch/batch_{timestamp}/
-    ├── <model>/                       # or <config>/<model>/ when multiple configs
+    ├── <combo>/                       # combo = <config缩写>_<model>，见 CONFIG_ABBR
     │   ├── summary.md                 ← metadata table + query index
     │   ├── reports/<task_id>_report.md
     │   ├── console/<task_id>.log      ← captured stdout/stderr per task
@@ -41,7 +41,7 @@ Output structure (category-major, DEFAULT):
     └── ...
 
 Output structure (--run-layout, Path B tree per task, same as single_task):
-    logs/eval_batch/batch_{timestamp}/<config>/<model>/<task_id>/<run_id>/
+    logs/eval_batch/batch_{timestamp}/<combo>/<task_id>/<run_id>/   # combo = <config缩写>_<model>
     ├── metadata.json
     ├── traces/{trajectory.jsonl, steps.jsonl, meta.json}
     ├── workspace/{plan/plan.json, report/, artifacts/ (sandbox only)}
@@ -161,6 +161,8 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
     layout = None
     report_path = None
     plan_file = _Path(plan_log_path) if plan_log_path else None
+    resume_trace_dir = ""
+    resume_in_place = False
     if run_layout:
         from miroflow.logging.run_layout import RunLayout
 
@@ -168,11 +170,45 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
         console_log_path = str(layout.logs_dir / "console.log")
         plan_file = layout.plan_json
 
+        resume_trace_dir = str((task.metadata or {}).get("_resume_trace_dir", "") or "")
+        resume_run_id = str((task.metadata or {}).get("_resume_run_id", "") or "")
+        resume_in_place = bool(resume_trace_dir and resume_run_id and resume_run_id == run_id)
+
     # Redirect this worker's stdout/stderr to a per-task file (line-buffered).
+    # Resumed-in-place tasks append so the prior attempt's console output
+    # survives instead of being truncated by this attempt.
     _Path(console_log_path).parent.mkdir(parents=True, exist_ok=True)
-    _console_fp = open(console_log_path, "w", encoding="utf-8", buffering=1)
+    _console_fp = open(
+        console_log_path, "a" if resume_in_place else "w", encoding="utf-8", buffering=1
+    )
     sys.stdout = _console_fp
     sys.stderr = _console_fp
+
+    if run_layout and resume_trace_dir:
+        if resume_in_place:
+            # Same run_id => layout.traces_dir/plan_file ARE the old trace's
+            # files already. No copy needed — just tell the agent runner the
+            # trace already has content so it continues seq numbers / message
+            # deltas instead of re-recording (and duplicating) everything.
+            task.metadata = dict(task.metadata or {})
+            task.metadata["_resume_trace_seeded"] = True
+            print(f"[run-layout] resuming in place, run_id={run_id} (plan.json/trajectory.jsonl unchanged)")
+        else:
+            # Defensive fallback: run_id didn't match (shouldn't normally
+            # happen once the scheduler pipes _resume_run_id through) — fall
+            # back to seeding a fresh run_id dir from the old trace files.
+            src_dir = _Path(resume_trace_dir)
+            seeded = False
+            for name in ("trajectory.jsonl", "steps.jsonl"):
+                src = src_dir / name
+                dst = layout.traces_dir / name
+                if src.exists() and not dst.exists():
+                    shutil.copy2(src, dst)
+                    seeded = True
+            if seeded:
+                task.metadata = dict(task.metadata or {})
+                task.metadata["_resume_trace_seeded"] = True
+                print(f"[run-layout] seeded trace from {src_dir}")
 
     if run_layout:
         # Mirror run_single_task.py's RunLayout wiring (env consumed by the
@@ -455,7 +491,11 @@ def run_eval_tasks(
         (t.to_dict(), cfg_dict, pass_at_k, max_retry,
          "" if run_layout else str(console_dir / f"{t.task_id}.log"),
          "" if run_layout else str(plans_dir / f"{t.task_id}.json"),
-         run_layout, run_layout_root, run_id,
+         run_layout, run_layout_root,
+         # Resumed tasks reuse their own trace's run_id so plan.json /
+         # trajectory.jsonl are the SAME files, not a fresh empty pair;
+         # everything else gets the batch's shared run_id as before.
+         (t.metadata or {}).get("_resume_run_id") or run_id,
          _sandbox_archive_dir, _sandbox_tmpfiles_dir)
         for t in shuffled
     ]
@@ -720,6 +760,40 @@ def _run_layout_report_complete(report_path: Path) -> tuple[bool, str]:
     return True, "completed"
 
 
+def _run_layout_best_trace_dir(task_dir: Path) -> Path | None:
+    """Choose this task's trace with the longest recoverable main-agent history.
+
+    Scans every historical ``<task_id>/<run_id>/traces`` directly instead of
+    deriving candidates from ``workspace/report/*.md`` — a task interrupted
+    before it ever wrote a report (quota exhaustion / Ctrl-C / SIGKILL, the
+    exact scenario ``--resume-failed-from-trace`` exists for) has no report
+    file, so report-derived discovery would silently find nothing to resume.
+    """
+    best_trace: Path | None = None
+    best_len = -1
+    try:
+        from miroflow.logging.task_tracer import load_task_log
+    except Exception:
+        load_task_log = None
+
+    for trace_dir in sorted(task_dir.glob("*/traces")):
+        if not trace_dir.exists():
+            continue
+        history_len = 0
+        if load_task_log is not None:
+            try:
+                data = load_task_log(trace_dir)
+                agents = data.get("agent_states") or {}
+                state = (agents.get("main_agent") or {}).get("state") or {}
+                history_len = len(state.get("message_history") or [])
+            except Exception:
+                history_len = 0
+        if history_len > best_len:
+            best_trace = trace_dir
+            best_len = history_len
+    return best_trace
+
+
 def filter_tasks_for_rerun(
     tasks: List[Task],
     previous_reports_dirs: List[Path],
@@ -752,6 +826,7 @@ def filter_tasks_for_rerun_run_layout(
     tasks: List[Task],
     combo_dir: Path,
     delete: bool = True,
+    resume_failed_from_trace: bool = False,
 ) -> tuple[List[Task], List[Task], dict[str, str], List[Path]]:
     """run-layout resume in place: split tasks into completed (skip) vs pending.
 
@@ -760,9 +835,16 @@ def filter_tasks_for_rerun_run_layout(
     with a completed status (newest run_id wins) — see
     :func:`_run_layout_report_complete`. Completion is judged by *whether a report
     was generated*, not by its length. For every pending task, any leftover
-    ``<combo_dir>/<task_id>/`` subtree is deleted (unless ``delete=False``, e.g.
-    ``--dry-run``) so the rerun rebuilds a single clean tree (delete-old-rebuild).
-    Returns ``(pending, skipped, reasons, removed_dirs)``; ``removed_dirs`` lists
+    ``<combo_dir>/<task_id>/`` subtree is deleted unless ``delete=False``. With
+    ``resume_failed_from_trace=True``, failed/incomplete tasks keep their old
+    subtree and carry ``metadata["_resume_trace_dir"]`` (newest recoverable
+    trace, found by scanning ``<task_id>/*/traces`` directly rather than via
+    ``workspace/report/``, since an interrupted task may have no report at
+    all) plus ``metadata["_resume_run_id"]`` (that trace's own run_id) so the
+    worker can resume writing into the same ``plan.json``/``trajectory.jsonl``
+    instead of seeding a fresh run_id directory.
+
+    Returns ``(pending, skipped, reasons, stale_dirs)``; ``stale_dirs`` lists
     trees that were (or, in dry-run, would be) removed.
     """
     import shutil
@@ -785,6 +867,13 @@ def filter_tasks_for_rerun_run_layout(
         if ok:
             skipped.append(task)
         else:
+            if resume_failed_from_trace:
+                trace_dir = _run_layout_best_trace_dir(task_dir)
+                if trace_dir is not None:
+                    task.metadata = dict(task.metadata or {})
+                    task.metadata["_resume_trace_dir"] = str(trace_dir)
+                    task.metadata["_resume_run_id"] = trace_dir.parent.name
+                    reasons[task.task_id] = f"{reason}+resume_trace"
             pending.append(task)
             if task_dir.exists():
                 removed.append(task_dir)
@@ -809,6 +898,16 @@ def write_rerun_jsonl(tasks: List[Task], path: Path) -> Path:
     return path
 
 
+# config 文件 stem → 输出目录名的缩写前缀。
+# "" 表示不加前缀（保留裸 model 名，兼容主线 8 模型已跑目录）。
+# 未登记的 config 会在启动时报错退出，避免误配跑出与 judge 对不上的目录名。
+CONFIG_ABBR = {
+    "agent_baseline_search": "",          # 主线 baseline → deepseek / gpt55 ...
+    "agent_deep_research_plan": "single",  # 旧单 agent → single_deepseek
+    "agent_multi_deep_research": "multi",   # 多 agent  → multi_deepseek
+}
+
+
 def _model_folder_name(model_path: Optional[str]) -> str:
     """Derive short folder name from llm config path or env fallback."""
     path = model_path or os.environ.get("ACTIVE_LLM_CONFIG", "")
@@ -816,6 +915,17 @@ def _model_folder_name(model_path: Optional[str]) -> str:
         return "default"
     stem = Path(path).stem          # e.g. "base_kimi_k25"
     return stem.replace("base_", "", 1)  # "kimi_k25"
+
+
+def _combo_name(config_path: str, model_folder: str) -> str:
+    """输出目录名 = <config缩写>_<model>；缩写为空时退回裸 model 名。
+
+    combo 即 judge 扫描的 <model> 榜单 key 那层目录名，必须单层且稳定。
+    未登记的 config 抛 KeyError，由 main() 在启动时统一拦成报错退出。
+    """
+    stem = Path(config_path).stem
+    abbr = CONFIG_ABBR[stem]
+    return f"{abbr}_{model_folder}" if abbr else model_folder
 
 
 def _normalize_extra_overrides(overrides: Optional[List[str]]) -> List[str]:
@@ -999,16 +1109,24 @@ def main() -> int:
         "--config", nargs="+", default=["config/agent_deep_research_plan.yaml"],
         help=(
             "Agent 配置文件，可多个空格分隔（默认 config/agent_deep_research_plan.yaml）。"
-            "与 --model 做笛卡尔积：每个 config × 每个 model 各跑一遍。多 config 时输出"
-            "目录加 config 层 <config>/<model>/ 以免互相覆盖。"
+            "与 --model 做笛卡尔积：每个 config × 每个 model 各跑一遍。输出目录名 combo ="
+            " <config缩写>_<model>（缩写见 CONFIG_ABBR，未登记的 config 会报错退出）。"
         ),
     )
     parser.add_argument(
         "--run-layout", action="store_true",
         help=(
             "保留 single_task 的 Path B / RunLayout 每任务目录树，不做 category-major 重构："
-            "<out>/batch_<ts>/<config>/<model>/<task_id>/<run_id>/{traces,workspace,logs}。"
+            "<out>/batch_<ts>/<combo>/<task_id>/<run_id>/{traces,workspace,logs}，combo=<config缩写>_<model>。"
             "默认关（沿用 reports/console/traces/plans 分层）。"
+        ),
+    )
+    parser.add_argument(
+        "--resume-failed-from-trace", action="store_true",
+        help=(
+            "仅用于 --run-layout --skip-completed-from：failed/empty 任务不删旧目录，"
+            "而是从最新 failed run 的 traces 投影出 main_agent.message_history 后续跑，"
+            "新结果写入同一 task 目录下的新 run_id。"
         ),
     )
     parser.add_argument(
@@ -1048,22 +1166,22 @@ def main() -> int:
 
     model_paths: List[Optional[str]] = args.model if args.model else [None]
     config_paths: List[str] = args.config
-    multi_config = len(config_paths) > 1
+    unknown_configs = [p for p in config_paths if Path(p).stem not in CONFIG_ABBR]
+    if unknown_configs:
+        print("Error: 以下 config 未在 CONFIG_ABBR 登记缩写，拒绝运行：")
+        for p in unknown_configs:
+            print(f"  - {p}  (stem: {Path(p).stem})")
+        print("已登记: " + ", ".join(sorted(CONFIG_ABBR)))
+        print("请在 scripts/run_eval_batch.py 的 CONFIG_ABBR 补充映射后重跑。")
+        return 1
     all_ok = True
 
-    def _config_label(path: str) -> str:
-        stem = Path(path).stem
-        return stem[len("agent_"):] if stem.startswith("agent_") else stem
-
-    # Cartesian product: every config × every model. With multiple configs the
-    # output dir gains a <config>/ level so combos never overwrite each other.
+    # Cartesian product: every config × every model. combo = <config缩写>_<model>
+    # （单层目录名 = judge 榜单 key），缩写映射见 CONFIG_ABBR。
     for config_path in config_paths:
         for model_path in model_paths:
             model_folder = _model_folder_name(model_path)
-            combo = (
-                f"{_config_label(config_path)}/{model_folder}"
-                if multi_config else model_folder
-            )
+            combo = _combo_name(config_path, model_folder)
             print(f"\n{'='*60}")
             print(f"Config: {config_path}")
             print(f"Model : {model_folder}  ({model_path or 'env default'})")
@@ -1126,18 +1244,27 @@ def main() -> int:
                     filter_tasks_for_rerun_run_layout(
                         tasks,
                         model_dir,
-                        delete=not args.dry_run,
+                        delete=(not args.dry_run and not args.resume_failed_from_trace),
+                        resume_failed_from_trace=args.resume_failed_from_trace,
                     )
                 )
-                _rm_verb = "would delete" if args.dry_run else "deleted"
+                if args.resume_failed_from_trace:
+                    _rm_verb = "preserved for trace resume"
+                else:
+                    _rm_verb = "would delete" if args.dry_run else "deleted"
                 print(f"  resume_in  : {model_dir}")
+                if args.resume_failed_from_trace:
+                    print("  resume_mode: failed tasks continue from latest trace message_history")
                 print(f"  skipped    : {len(skipped_tasks)} completed/contentful")
                 print(f"  rerun      : {len(model_tasks)} pending/failed/empty")
-                print(f"  removed    : {len(removed)} stale subtree(s) {_rm_verb}")
+                print(f"  stale_dirs : {len(removed)} stale subtree(s) {_rm_verb}")
                 if model_tasks:
                     preview = ", ".join(t.task_id for t in model_tasks[:20])
                     suffix = " ..." if len(model_tasks) > 20 else ""
                     print(f"  rerun_ids  : {preview}{suffix}")
+                    if args.resume_failed_from_trace:
+                        resumable = sum(1 for t in model_tasks if (t.metadata or {}).get("_resume_trace_dir"))
+                        print(f"  trace_resume: {resumable} task(s) with recoverable trace")
                 reason_counts: dict[str, int] = {}
                 for task in model_tasks:
                     reason = reasons.get(task.task_id, "unknown")

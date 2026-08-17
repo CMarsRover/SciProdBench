@@ -287,6 +287,38 @@ def _attempt_log_target(
     return flat, None
 
 
+def _load_resume_message_history(trace_path: str) -> list[dict] | None:
+    """Load the last recoverable main-agent message_history from a Path B trace."""
+    if not trace_path:
+        return None
+    try:
+        from miroflow.logging.task_tracer import load_task_log
+
+        data = load_task_log(Path(trace_path))
+    except Exception as exc:
+        print(f"    Resume trace load failed: {trace_path}: {exc}")
+        return None
+
+    agents = data.get("agent_states") or {}
+    state = (agents.get("main_agent") or {}).get("state") or {}
+    history = state.get("message_history")
+    if not history:
+        best = max(
+            (
+                ((entry.get("state") or {}).get("message_history") or [])
+                for entry in agents.values()
+                if isinstance(entry, dict)
+            ),
+            key=len,
+            default=[],
+        )
+        history = best
+    if not history:
+        print(f"    Resume trace has no recoverable message_history: {trace_path}")
+        return None
+    return list(history)
+
+
 async def run_single_retry(
     cfg: DictConfig,
     agent: BaseAgent,
@@ -334,6 +366,22 @@ async def run_single_retry(
     )
 
     task_description = task.task_question
+    resume_trace = ""
+    resume_message_history = None
+    if attempt_id == 1 and retry_id == 0:
+        resume_trace = str((task.metadata or {}).get("_resume_trace_dir", "") or "")
+        resume_message_history = _load_resume_message_history(resume_trace)
+        if resume_message_history:
+            tracer.update_task_meta(
+                patch={
+                    "resumed_from_trace": resume_trace,
+                    "resumed_message_count": len(resume_message_history),
+                }
+            )
+            print(
+                "    Resuming from trace "
+                f"{resume_trace} ({len(resume_message_history)} messages)"
+            )
     if previous_summaries:
         summary_text = _build_exceed_max_turn_summary_text(
             previous_summaries, prompt_manager
@@ -343,13 +391,17 @@ async def run_single_retry(
 
     tracer.start()
     try:
-        response = await agent.run(
-            {
-                "task_description": task_description,
-                "task_file_name": task.file_path or "",
-                "is_final_retry": is_final_retry,
-            }
-        )
+        run_ctx = {
+            "task_description": task_description,
+            "task_file_name": task.file_path or "",
+            "is_final_retry": is_final_retry,
+        }
+        if resume_message_history:
+            run_ctx["message_history"] = resume_message_history
+            run_ctx["resume_trace_dir"] = resume_trace
+            if (task.metadata or {}).get("_resume_trace_seeded"):
+                run_ctx["trace_seeded"] = True
+        response = await agent.run(run_ctx)
 
         attempt_result.update_from_response(response, log_path)
         tracer.update_task_meta(

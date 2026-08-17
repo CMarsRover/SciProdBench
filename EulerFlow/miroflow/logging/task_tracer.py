@@ -122,6 +122,8 @@ class TaskMeta(BaseModel):
     exceed_max_turn_summary: Optional[str] = None
     used_exceed_max_turn_summaries: bool = False
     previous_retry_ids: List[int] = Field(default_factory=list)
+    resumed_from_trace: str = ""
+    resumed_message_count: int = 0
 
     updated_at: str = Field(default_factory=utc_iso)
 
@@ -253,6 +255,68 @@ class TaskTracer:
             self._trace_dirs[key] = traces_dir
             self._events_flushed.setdefault(key, 0)
             self._steps_flushed.setdefault(key, 0)
+
+    def prime_agent_message_history(self, node_name: str, message_history: list) -> None:
+        """Seed delta tracking when a Path B trace was prefilled from a prior run.
+
+        This does not write events. It tells the in-memory event projector that
+        ``message_history`` is already present on disk, so the next
+        ``save_agent_states`` appends only new messages. It also continues event
+        sequence numbers from the existing trajectory file when possible.
+        """
+        key = self._get_context_key()
+        try:
+            from .decorators import CURRENT_SPAN_ID
+
+            run_span_id = CURRENT_SPAN_ID.get()
+        except Exception:
+            run_span_id = None
+
+        run_key = run_span_id or node_name
+        run_index = 0
+        max_seq = 0
+        # Every agent name's highest run_index already on disk, not just
+        # node_name's — a fresh dispatch of any OTHER agent (e.g. a sub-agent
+        # the resumed node_name re-invokes) is a brand-new process with its own
+        # zeroed _run_counters, so without this it would reuse an old run_index
+        # and get silently merged with an unrelated prior run when read back
+        # (project_events/load_agent_runs key purely on (agent, run_index)).
+        max_run_index_by_agent: Dict[str, int] = {}
+        traces_dir = self._trace_dirs.get(key)
+        if traces_dir is not None:
+            traj = Path(traces_dir) / "trajectory.jsonl"
+            if traj.exists():
+                try:
+                    with open(traj, encoding="utf-8") as f:
+                        for line in f:
+                            line = line.strip()
+                            if not line:
+                                continue
+                            ev = json.loads(line)
+                            max_seq = max(max_seq, int(ev.get("seq") or 0))
+                            agent = ev.get("agent")
+                            ri = ev.get("run_index")
+                            if agent and isinstance(ri, int):
+                                max_run_index_by_agent[agent] = max(
+                                    max_run_index_by_agent.get(agent, -1), ri
+                                )
+                            if agent == node_name:
+                                run_index = max(run_index, int(ri or 0))
+                except Exception:
+                    pass
+
+        with self._data_lock:
+            self._get_or_create_log(key)
+            self._seq_map[key] = max(self._seq_map.get(key, 0), max_seq)
+            tracker = self._run_tracker.setdefault(key, {})
+            counters = self._run_counters.setdefault(key, {})
+            tracker[run_key] = {
+                "run_index": run_index,
+                "fps": [self._msg_fingerprint(m) for m in (message_history or [])],
+            }
+            for agent_name, max_ri in max_run_index_by_agent.items():
+                counters[agent_name] = max(counters.get(agent_name, 0), max_ri + 1)
+            counters[node_name] = max(counters.get(node_name, 0), run_index + 1)
 
     # ---------- Internal Helpers ----------
 
@@ -770,6 +834,45 @@ def project_events(
         "worker_runs": worker_runs,
         "step_logs": list(step_logs or []),
     }
+
+
+def load_agent_runs(trace_dir: "Path | str", agent_name: str) -> List[Dict[str, Any]]:
+    """Every recorded run of one agent name in a trace, oldest first.
+
+    Unlike ``project_events`` (which keeps only the *latest* run_index per
+    agent name — fine for ``main_agent``, which has exactly one run per task,
+    but wrong for parallel sub-agent calls where several ``agent-worker``
+    runs share the same name), this returns each run separately as
+    ``{run_index, task_description, message_history}``. Used to recover a
+    sub-agent's own partial progress when resuming a dangling tool_use (the
+    parent called it but the process was killed before it returned).
+    """
+    data = load_task_log(Path(trace_dir))
+    events = data.get("events") or []
+
+    runs: Dict[int, Dict[str, Any]] = {}
+    for ev in events:
+        if _ev_get(ev, "agent") != agent_name:
+            continue
+        ri = _ev_get(ev, "run_index")
+        ri = ri if isinstance(ri, int) else 0
+        r = runs.setdefault(
+            ri, {"run_index": ri, "task_description": "", "message_history": []}
+        )
+        kind = _ev_get(ev, "kind")
+        phase = _ev_get(ev, "phase")
+        payload = _ev_get(ev, "payload") or {}
+        if kind == "agent_run" and phase == "start":
+            r["task_description"] = payload.get("subtask", "")
+        elif kind == "message":
+            if phase == "append":
+                r["message_history"].append(
+                    {"role": payload.get("role"), "content": payload.get("content")}
+                )
+            elif phase == "pop" and r["message_history"]:
+                r["message_history"].pop()
+
+    return [runs[k] for k in sorted(runs)]
 
 
 def ensure_legacy_shape(data: Dict[str, Any]) -> Dict[str, Any]:

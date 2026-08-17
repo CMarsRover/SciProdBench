@@ -14,6 +14,7 @@ from miroflow.agents.context import AgentContext
 from miroflow.registry import register, ComponentType
 from miroflow.llm.base import ContextLimitError
 from miroflow.plan.schema import cancel_child_items_in_file
+from miroflow.utils.parsing_utils import looks_like_mcp_tool_call
 
 
 @register(ComponentType.IO_PROCESSOR, "SummaryGenerator")
@@ -49,7 +50,7 @@ class SummaryGenerator(BaseIOProcessor):
                 if message.get("role") != "assistant":
                     continue
                 last_text = _extract_text_from_message(message).strip()
-                if len(last_text) >= 500 and "<use_mcp_tool>" not in last_text:
+                if len(last_text) >= 500 and not looks_like_mcp_tool_call(last_text):
                     return AgentContext(summary_prompt=prompt, summary=last_text)
                 break
 
@@ -60,12 +61,8 @@ class SummaryGenerator(BaseIOProcessor):
                     os.environ.get("LLM_CALL_TIMEOUT", "180"),
                 )
             )
-            llm_response = await asyncio.wait_for(
-                self.llm_client.create_message(
-                    message_history=message_history
-                    + [{"role": "user", "content": [{"type": "text", "text": prompt}]}]
-                ),
-                timeout=summary_timeout,
+            summary_text = await _summarize_with_leak_guard(
+                self.llm_client, message_history, prompt, timeout=summary_timeout
             )
         except ContextLimitError:
             return AgentContext(
@@ -73,20 +70,16 @@ class SummaryGenerator(BaseIOProcessor):
                 summary="Task interrupted due to context limit.",
             )
         except (asyncio.TimeoutError, TimeoutError):
-            for message in reversed(message_history):
-                if message.get("role") != "assistant":
-                    continue
-                last_text = _extract_text_from_message(message).strip()
-                if last_text and "<use_mcp_tool>" not in last_text:
-                    return AgentContext(summary_prompt=prompt, summary=last_text)
-                break
+            fallback = _last_clean_assistant_text(message_history)
+            if fallback:
+                return AgentContext(summary_prompt=prompt, summary=fallback)
             return AgentContext(
                 summary_prompt=prompt,
                 summary="Task interrupted due to summary timeout.",
             )
 
         # Return both summary_prompt and summary in agent state
-        return AgentContext(summary_prompt=prompt, summary=llm_response.response_text)
+        return AgentContext(summary_prompt=prompt, summary=summary_text)
 
 
 def _extract_text_from_message(message: dict) -> str:
@@ -100,6 +93,60 @@ def _extract_text_from_message(message: dict) -> str:
             if isinstance(block, dict) and block.get("type") == "text"
         )
     return ""
+
+
+def _last_clean_assistant_text(message_history: list) -> str:
+    """Most recent assistant message text, or "" if it's missing/a leaked tool call."""
+    for message in reversed(message_history):
+        if message.get("role") != "assistant":
+            continue
+        text = _extract_text_from_message(message).strip()
+        return "" if looks_like_mcp_tool_call(text) else text
+    return ""
+
+
+_LEAK_RETRY_NUDGE = (
+    "Your previous response used tool-call syntax (<use_mcp_tool> or similar "
+    "XML tags) instead of plain prose. Do not call any tool here — write your "
+    "summary as plain text only, with no XML/tool-call tags of any kind."
+)
+
+
+async def _summarize_with_leak_guard(
+    llm_client, message_history: list, prompt: str, *, timeout: float | None = None
+) -> str:
+    """Ask the LLM for a forced summary; retry once if it leaks tool-call syntax
+    instead of prose, then fall back to the last clean assistant message.
+
+    This call sits outside the normal middleware pipeline (no RollbackMiddleware,
+    no self-healing tool-call parser), so this guard is the only thing preventing
+    a malformed tool-call attempt from becoming the final report verbatim.
+    """
+
+    async def _call(history: list):
+        coro = llm_client.create_message(message_history=history)
+        return await (asyncio.wait_for(coro, timeout=timeout) if timeout else coro)
+
+    request = message_history + [
+        {"role": "user", "content": [{"type": "text", "text": prompt}]}
+    ]
+    response = await _call(request)
+    if not looks_like_mcp_tool_call(response.response_text):
+        return response.response_text
+
+    retry_request = request + [
+        {"role": "assistant", "content": [{"type": "text", "text": response.response_text}]},
+        {"role": "user", "content": [{"type": "text", "text": _LEAK_RETRY_NUDGE}]},
+    ]
+    retry_response = await _call(retry_request)
+    if not looks_like_mcp_tool_call(retry_response.response_text):
+        return retry_response.response_text
+
+    fallback = _last_clean_assistant_text(message_history)
+    return fallback or (
+        "[framework] Model repeatedly emitted tool-call syntax instead of a "
+        "plain-text summary; see trace for the raw research findings."
+    )
 
 
 @register(ComponentType.IO_PROCESSOR, "LastMessageExtractor")
@@ -127,29 +174,32 @@ class WorkerLastMessageExtractor(BaseIOProcessor):
 
     async def run_internal(self, ctx: AgentContext) -> AgentContext:
         message_history = ctx.get("message_history", [])
+        reached_limit = ctx.get("reached_limit", False)
 
-        if not ctx.get("reached_limit", False):
-            for message in reversed(message_history):
-                if message.get("role") == "assistant":
-                    return AgentContext(summary=_extract_text_from_message(message))
-            return AgentContext(summary="")
+        if not reached_limit:
+            last_text = _last_clean_assistant_text(message_history)
+            if last_text:
+                return AgentContext(summary=last_text)
+            # Last turn was a disguised/malformed tool call, not real prose (or
+            # there was no assistant message at all) — fall through and force a
+            # clean summary instead of returning raw XML to the orchestrator.
 
-        # reached_limit: clean up plan, then generate a forced summary
+        # reached_limit (or a leaked "normal" completion, see above): clean up
+        # plan, then generate a forced summary
         cancel_child_items_in_file(ctx.get("plan_file", ""))
 
         prompt = self.prompt_manager.render_prompt(
             "summarize_prompt",
             context=dict(
                 task_description=ctx.get("task_description"),
-                task_failed=True,
+                task_failed=reached_limit,
             ),
         )
         try:
-            llm_response = await self.llm_client.create_message(
-                message_history=message_history
-                + [{"role": "user", "content": [{"type": "text", "text": prompt}]}]
+            summary_text = await _summarize_with_leak_guard(
+                self.llm_client, message_history, prompt
             )
         except ContextLimitError:
             return AgentContext(summary="Task interrupted due to context limit.")
 
-        return AgentContext(summary=llm_response.response_text)
+        return AgentContext(summary=summary_text)

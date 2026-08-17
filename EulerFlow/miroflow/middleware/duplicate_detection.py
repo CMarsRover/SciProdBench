@@ -63,13 +63,23 @@ class DuplicateDetectionMiddleware(BaseMiddleware):
             if state["used_queries"][key] > 0:
                 if state["dup_rollbacks"] < self.max_duplicate_rollbacks:
                     state["dup_rollbacks"] += 1
-                    dup_info = (
-                        f"{call['tool_name']}"
-                        f"({json.dumps(call.get('arguments', {}), ensure_ascii=False)[:80]})"
+                    args_preview = json.dumps(
+                        call.get("arguments", {}), ensure_ascii=False
+                    )[:200]
+                    dup_info = f"{call['tool_name']}({args_preview[:80]})"
+                    inject_message = (
+                        f"You already called {call['server_name']}::"
+                        f"{call['tool_name']} with these exact arguments "
+                        f"earlier: {args_preview}. "
+                        "The results are already in your context above — use "
+                        "them instead of calling it again. Do not repeat this "
+                        "exact call; use different arguments or move on to the "
+                        "next step of your plan."
                     )
                     return AfterModelResult(
                         should_retry=True,
                         retry_reason=f"duplicate_query:{dup_info}",
+                        inject_message=inject_message,
                     )
                 # exhausted retries — allow through, reset counter
                 state["dup_rollbacks"] = 0

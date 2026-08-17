@@ -84,8 +84,11 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
 
     async def run_internal(self, ctx: AgentContext) -> AgentContext:
         tracer = get_tracer()
-        tracer.save_agent_states(self.name, states={"input_ctx": ctx})
+        trace_seeded = bool(ctx.get("trace_seeded"))
+        if not trace_seeded:
+            tracer.save_agent_states(self.name, states={"input_ctx": ctx})
 
+        input_processor_output = None
         if ctx.get("message_history") is None:
             input_processor_output = await self.input_processor.run(
                 AgentContext(**ctx, mcp_server_definitions=self.mcp_server_definitions)
@@ -97,12 +100,48 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
             message_history = [{"role": "user", "content": initial_user_message}]
         else:
             message_history = ctx["message_history"]
-            system_prompt = ""
+            system_prompt = ctx.get("system_prompt")
+            if system_prompt is None:
+                input_processor_output = await self.input_processor.run(
+                    AgentContext(**ctx, mcp_server_definitions=self.mcp_server_definitions)
+                )
+                system_prompt = input_processor_output.get("system_prompt")
+            if system_prompt is None:
+                raise ValueError("system_prompt is required when resuming message_history")
 
+        if trace_seeded:
+            prime = getattr(tracer, "prime_agent_message_history", None)
+            if callable(prime):
+                prime(self.name, message_history)
+        else:
+            tracer.save_agent_states(
+                self.name, states={"input_ctx": ctx, "message_history": message_history}
+            )
+
+        # max_turns is a lifetime budget across resumes, not a per-attempt one:
+        # turn_count tracks 1:1 with retained assistant messages (the only
+        # branch that decrements it — a retry with no inject_message — also
+        # pops the matching assistant message), so restored history already
+        # encodes how many turns were spent before an earlier interruption.
         turn_count = 0
+        if ctx.get("message_history") is not None:
+            turn_count = sum(
+                1 for m in message_history if m.get("role") == "assistant"
+            )
         max_turns = self.cfg.get("max_turns", -1)
         task_failed = False
         reached_limit = False
+
+        # Resuming into a turn that was cut off mid tool-execution: the last
+        # message may be an assistant call to a sub-agent that never returned
+        # (process killed before it finished). Finish those calls now, seeded
+        # with each sub-agent's own recovered partial progress, before the
+        # main loop starts its next turn.
+        resume_trace_dir = str(ctx.get("resume_trace_dir") or "")
+        if message_history and resume_trace_dir:
+            message_history = await self._resume_dangling_sub_agent_calls(
+                message_history, resume_trace_dir
+            )
 
         # Pre-render summary prompt for proactive context limit checking
         _summary_prompt_for_context_check = ""
@@ -332,16 +371,9 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                     )
                     print(f"  -> {result_preview}")
 
-            get_user_msg = getattr(
-                self.llm_client, "get_user_msg_from_tool_call", None
+            message_history = self._append_call_results(
+                message_history, all_call_results, tool_calls_exceeded
             )
-            if callable(get_user_msg):
-                user_msg = get_user_msg(all_call_results, tool_calls_exceeded)
-                message_history.append(user_msg)
-            else:
-                message_history = self.llm_client.update_message_history(
-                    message_history, all_call_results, tool_calls_exceeded
-                )
             tracer.save_agent_states(
                 self.name, states={"input_ctx": ctx, "message_history": message_history}
             )
@@ -370,14 +402,15 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
         for mw in self.middleware:
             await mw.on_run_end(reached_limit, task_failed, middleware_session)
 
+        output_ctx = dict(ctx)
+        output_ctx.update(
+            message_history=message_history,
+            task_failed=task_failed,
+            reached_limit=reached_limit,
+            plan_file=plan_file,
+        )
         output_processor_result = await self.output_processor.run(
-            AgentContext(
-                **ctx,
-                message_history=message_history,
-                task_failed=task_failed,
-                reached_limit=reached_limit,
-                plan_file=plan_file,
-            )
+            AgentContext(**output_ctx)
         )
         tracer.save_agent_states(
             self.name,
@@ -403,3 +436,106 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
             final_boxed_answer=output_processor_result.get("final_boxed_answer"),
             exceed_max_turn_summary=output_processor_result.get("exceed_max_turn_summary"),
         )
+
+    def _append_call_results(
+        self, message_history: list, all_call_results, tool_calls_exceeded: bool = False
+    ) -> list:
+        """Append one turn's formatted tool/sub-agent/skill results as the next
+        message. Shared by the main loop and dangling-call resume repair so the
+        two never drift on how a result batch gets turned into a message."""
+        get_user_msg = getattr(self.llm_client, "get_user_msg_from_tool_call", None)
+        if callable(get_user_msg):
+            message_history.append(get_user_msg(all_call_results, tool_calls_exceeded))
+            return message_history
+        return self.llm_client.update_message_history(
+            message_history, all_call_results, tool_calls_exceeded
+        )
+
+    async def _resume_dangling_sub_agent_calls(
+        self, message_history: list, resume_trace_dir: str
+    ) -> list:
+        """Finish sub-agent calls that were dispatched but never returned before
+        an earlier interruption (last restored message is the dangling call).
+
+        Re-dispatches just those calls through the normal sub-agent path, seeded
+        with each sub-agent's own recovered partial message_history where a
+        match can be found (by exact subtask-text match against that trace's
+        recorded runs, falling back to positional pairing) so the sub-agent
+        continues its own remaining turns instead of starting over. Unmatched
+        calls are dispatched fresh rather than left dangling. No-op if the
+        last message isn't an assistant call to a sub-agent.
+        """
+        last = message_history[-1] if message_history else None
+        if not last or last.get("role") != "assistant":
+            return message_history
+
+        content = last.get("content", "")
+        if isinstance(content, list):
+            text = "".join(
+                block.get("text", "")
+                for block in content
+                if isinstance(block, dict) and block.get("type") == "text"
+            )
+        else:
+            text = content or ""
+        if not text:
+            return message_history
+
+        calls = self.llm_client.extract_tool_calls_info(None, text)[0]
+        dangling_sub_calls = [
+            c for c in calls if c.get("server_name") in self._sub_agent_names
+        ]
+        if not dangling_sub_calls:
+            return message_history
+
+        from miroflow.agents.base import _subtask_from_call
+        from miroflow.logging.task_tracer import load_agent_runs
+
+        # Keyed by id(call) (object identity), not call["id"] — the text
+        # protocol parser never assigns real per-call ids (they're always
+        # None), so that field can't disambiguate multiple dangling calls in
+        # the same turn. dangling_sub_calls's own objects get passed straight
+        # through to run_sub_agents_as_mcp_tools below, so identity holds.
+        resume_seeds: dict[int, list] = {}
+        used_by_server: dict[str, set] = {}
+        candidates_by_server: dict[str, list] = {}
+        for call in dangling_sub_calls:
+            server_name = call["server_name"]
+            if server_name not in candidates_by_server:
+                candidates_by_server[server_name] = load_agent_runs(
+                    resume_trace_dir, server_name
+                )
+            candidates = candidates_by_server[server_name]
+            used = used_by_server.setdefault(server_name, set())
+
+            subtask = _subtask_from_call(call)
+            match = next(
+                (
+                    r for r in candidates
+                    if r["run_index"] not in used and r["task_description"] == subtask
+                ),
+                None,
+            )
+            if match is None:
+                match = next(
+                    (r for r in candidates if r["run_index"] not in used), None
+                )
+            if match and match["message_history"]:
+                used.add(match["run_index"])
+                resume_seeds[id(call)] = match["message_history"]
+
+        if self.verbose:
+            print(
+                f"[resume] finishing {len(dangling_sub_calls)} dangling sub-agent "
+                f"call(s), {len(resume_seeds)} seeded from recovered progress"
+            )
+
+        sub_agent_results = await self.run_sub_agents_as_mcp_tools(
+            dangling_sub_calls, resume_seeds=resume_seeds
+        )
+        all_call_results = self.tool_manager.format_tool_results(sub_agent_results)
+        message_history = self._append_call_results(message_history, all_call_results)
+
+        tracer = get_tracer()
+        tracer.save_agent_states(self.name, states={"message_history": message_history})
+        return message_history

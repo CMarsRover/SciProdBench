@@ -23,6 +23,23 @@ from miroflow.agents.context import AgentContext
 from miroflow.middleware import build_middleware_chain, BaseMiddleware
 
 
+def _subtask_from_call(call: dict) -> str:
+    """Derive the subtask text a sub-agent dispatch was/will be given.
+
+    Shared by the live dispatch path and the resume-matching path (which
+    compares this same text against the ``task_description`` recorded for a
+    prior interrupted run) so the two never drift apart.
+    """
+    arguments = call.get("arguments", {})
+    if isinstance(arguments, dict):
+        return (
+            arguments.get("subtask")
+            or arguments.get("task_description")
+            or json.dumps(arguments, ensure_ascii=False)
+        )
+    return str(arguments)
+
+
 class BaseAgent(ABC):
     """Agent base class"""
 
@@ -246,18 +263,24 @@ class BaseAgent(ABC):
             self.tool_definitions = []
             self.mcp_server_definitions = []
 
-    def _make_sub_agent_dispatch(self, agent_call: dict):
-        """Return an async callable that runs one sub-agent call and returns (id, result)."""
+    def _make_sub_agent_dispatch(self, resume_seeds: "dict[int, list] | None" = None):
+        """Return an async callable that runs one sub-agent call and returns (id, result).
+
+        ``resume_seeds`` maps ``id(call)`` (Python object identity, NOT
+        ``call["id"]`` — the LLM-parsed calls all have ``id: None``, since the
+        text-protocol parser never assigns real per-call ids and nothing in
+        the normal dispatch path needs one) to a recovered message_history.
+        Lets a resumed run seed specific calls with a sub-agent's own
+        recovered partial progress instead of starting fresh — used when the
+        parent was killed after dispatching but before this call returned
+        (see ``_resume_dangling_sub_agent_calls`` in
+        iterative_agent_with_rollback.py). Callers must pass the *same* call
+        dict objects used to build ``resume_seeds`` — matching is by identity.
+        """
+        resume_seeds = resume_seeds or {}
+
         async def _dispatch(call: dict):
-            arguments = call.get("arguments", {})
-            if isinstance(arguments, dict):
-                subtask = (
-                    arguments.get("subtask")
-                    or arguments.get("task_description")
-                    or json.dumps(arguments, ensure_ascii=False)
-                )
-            else:
-                subtask = str(arguments)
+            subtask = _subtask_from_call(call)
 
             sub_agent_cfg = self.sub_agents[call["server_name"]]
             return_ctx_key = str(
@@ -265,8 +288,14 @@ class BaseAgent(ABC):
                 if hasattr(sub_agent_cfg, "get") else "summary"
             )
             sub_agent = self.create_sub_module(sub_agent_cfg, name="sub_agent")
+            seed_history = resume_seeds.get(id(call))
+            run_ctx = (
+                AgentContext(task_description=subtask, message_history=seed_history)
+                if seed_history
+                else AgentContext(task_description=subtask)
+            )
             result = await sub_agent.run_as_mcp_tool(
-                AgentContext(task_description=subtask),
+                run_ctx,
                 return_ctx_key=return_ctx_key,
             )
             self._aggregate_sub_agent_stats(sub_agent)
@@ -275,7 +304,7 @@ class BaseAgent(ABC):
         return _dispatch
 
     async def run_sub_agents_as_mcp_tools(
-        self, sub_agent_calls: list[dict]
+        self, sub_agent_calls: list[dict], resume_seeds: "dict[int, list] | None" = None
     ) -> list[tuple[str, dict]]:
         for call in sub_agent_calls:
             if call["server_name"] not in self.sub_agents:
@@ -294,15 +323,16 @@ class BaseAgent(ABC):
         )
 
         if parallel_mw and len(sub_agent_calls) > 1:
-            dispatch = self._make_sub_agent_dispatch(None)
+            dispatch = self._make_sub_agent_dispatch(resume_seeds)
             return await run_sub_agents_parallel(
                 sub_agent_calls, dispatch, parallel_mw.max_concurrency
             )
 
         # Serial fallback (default)
+        dispatch = self._make_sub_agent_dispatch(resume_seeds)
         results = []
         for call in sub_agent_calls:
-            call_id, result = await self._make_sub_agent_dispatch(call)(call)
+            call_id, result = await dispatch(call)
             results.append((call_id, result))
         return results
 

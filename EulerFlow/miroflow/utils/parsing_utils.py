@@ -11,6 +11,31 @@ from miroflow.logging.task_tracer import get_tracer
 
 logger = get_tracer()
 
+_MCP_LEAK_MARKERS = (
+    "<use_mcp",
+    "<server_name>",
+    "</server_name>",
+    "<tool_name>",
+    "</tool_name>",
+    "<arguments>",
+    "</arguments>",
+)
+
+
+def looks_like_mcp_tool_call(text: str) -> bool:
+    """True if text contains any fragment of the MCP-XML tool-call protocol.
+
+    Deliberately broader than the well-formed parser below: it also catches
+    wrapper-tag typos like ``<use_mcp_spreadsheet>`` that
+    ``parse_llm_response_for_tool_calls``'s strict regex would miss if only
+    checking for the literal ``<use_mcp_tool>`` tag. Used to reject text that
+    is supposed to be plain prose (e.g. a forced summary) but is actually a
+    disguised or malformed tool-call attempt.
+    """
+    if not text:
+        return False
+    return any(marker in text for marker in _MCP_LEAK_MARKERS)
+
 
 def _smart_json_truncate(json_str):
     """
@@ -693,10 +718,41 @@ def parse_llm_response_for_tool_calls(llm_response_content_text):
     # for other clients, such as qwen and anthropic, we use MCP instead of tool calls
     tool_calls = []
     bad_tool_calls = []
+
+    # Self-heal a common tag-name mistake observed on some models (e.g. glm-5.2):
+    # the model writes <server_name>X</tool_name> instead of </server_name> right
+    # before the real <tool_name> opener. Recognizable because it's immediately
+    # followed by another <tool_name> open tag, so this can't fire on well-formed
+    # XML (there the lazy match stops at the real </server_name> instead).
+    llm_response_content_text = re.sub(
+        r"(<server_name[^>]*?>(?:(?!</server_name>|</tool_name>).)*?)</tool_name>(\s*<tool_name[^>]*?>)",
+        r"\1</server_name>\2",
+        llm_response_content_text,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+
+    # Self-heal another glm-5.2-specific wrapper mistake: the model prefixes its
+    # own native "<tool_call>" tag onto the MCP wrapper opener and drops the
+    # opener's own "<", writing "<tool_call>use_mcp_tool>" instead of
+    # "<use_mcp_tool>". The rest of the call (server_name/tool_name/arguments/
+    # closing </use_mcp_tool>) is otherwise well-formed, so stripping the stray
+    # prefix recovers the call on the first attempt instead of needing a retry.
+    # Safe on well-formed XML: legitimate <use_mcp_*> openers are never preceded
+    # by a literal "<tool_call>" tag.
+    llm_response_content_text = re.sub(
+        r"<tool_call>\s*(use_mcp_\w*)>",
+        r"<\1>",
+        llm_response_content_text,
+        flags=re.IGNORECASE,
+    )
+
     # Find all <use_mcp_tool> tags, using more robust regular expressions
-    # Allow more whitespace, case insensitive, allow tag attributes
+    # Allow more whitespace, case insensitive, allow tag attributes.
+    # Wrapper tag name is intentionally loose (<use_mcp_\w*>): some models
+    # hallucinate the wrapper name (e.g. <use_mcp_spreadsheet>) while keeping
+    # the inner server_name/tool_name/arguments triplet well-formed.
     tool_call_patterns = re.findall(
-        r"<use_mcp_tool[^>]*?>\s*<server_name[^>]*?>(.*?)</server_name>\s*<tool_name[^>]*?>(.*?)</tool_name>\s*<arguments[^>]*?>\s*([\s\S]*?)\s*</arguments>\s*</use_mcp_tool>",
+        r"<use_mcp_\w*[^>]*?>\s*<server_name[^>]*?>(.*?)</server_name>\s*<tool_name[^>]*?>(.*?)</tool_name>\s*<arguments[^>]*?>\s*([\s\S]*?)\s*</arguments>\s*</use_mcp_\w*>",
         llm_response_content_text,
         re.DOTALL | re.IGNORECASE,
     )

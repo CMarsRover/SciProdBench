@@ -5,6 +5,7 @@
 import asyncio
 import os
 import re
+from types import SimpleNamespace
 from typing import Any, Dict, List
 
 import httpx
@@ -145,15 +146,20 @@ class GPT5OpenAIClient(LLMClientBase):
             if self.repetition_penalty != 1.0:
                 extra_body["repetition_penalty"] = self.repetition_penalty
 
+            stream_response = _truthy(self.cfg.get("stream", False)) or _truthy(
+                os.environ.get("LLM_STREAM", "")
+            )
             params = {
                 "model": self.model_name,
                 "temperature": temperature,
                 "max_completion_tokens": self.max_tokens,
                 "messages": processed_messages,
-                "stream": False,
+                "stream": stream_response,
                 "extra_body": extra_body,
                 "reasoning_effort": self.reasoning_effort,
             }
+            if stream_response:
+                params["stream_options"] = {"include_usage": True}
 
             # Add optional parameters only if they have non-default values
             if self.top_p != 1.0:
@@ -162,6 +168,8 @@ class GPT5OpenAIClient(LLMClientBase):
             response = await self._create_completion_with_service_tier_fallback(
                 params, self.async_client
             )
+            if stream_response:
+                response = await self._collect_stream_response(response)
 
             if (
                 response is None
@@ -233,6 +241,39 @@ class GPT5OpenAIClient(LLMClientBase):
                 exc_info=True,
             )
             raise e
+
+    async def _collect_stream_response(self, stream_response):
+        """Collect chat stream chunks into the small response shape used below."""
+        chunks = []
+        if hasattr(stream_response, "__aiter__"):
+            async for chunk in stream_response:
+                chunks.append(chunk)
+        else:
+            for chunk in stream_response:
+                chunks.append(chunk)
+
+        text_parts: list[str] = []
+        finish_reason = None
+        usage = None
+        for chunk in chunks:
+            chunk_usage = getattr(chunk, "usage", None)
+            if chunk_usage is not None:
+                usage = chunk_usage
+            choices = getattr(chunk, "choices", None) or []
+            if not choices:
+                continue
+            choice = choices[0]
+            delta = getattr(choice, "delta", None)
+            piece = getattr(delta, "content", None) if delta is not None else None
+            if piece:
+                text_parts.append(piece)
+            chunk_finish = getattr(choice, "finish_reason", None)
+            if chunk_finish:
+                finish_reason = chunk_finish
+
+        message = SimpleNamespace(content="".join(text_parts))
+        choice = SimpleNamespace(message=message, finish_reason=finish_reason or "stop")
+        return SimpleNamespace(choices=[choice], usage=usage)
 
     async def _create_completion_with_service_tier_fallback(
         self, params: Dict[str, Any], is_async: bool
@@ -522,3 +563,11 @@ class GPT5OpenAIClient(LLMClientBase):
                 # Other messages add directly
                 cached_messages.append(turn)
         return list(reversed(cached_messages))
+
+
+def _truthy(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return False
+    return str(value).strip().lower() in {"1", "true", "yes", "on"}
