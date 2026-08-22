@@ -1,18 +1,40 @@
+from pathlib import Path
+
 import yaml
 from jinja2 import Environment, StrictUndefined
 
 
 class PromptManager:
-    def __init__(self, config_path: str = None):
+    def __init__(
+        self, config_path: str = None, *, _seen_paths: set[Path] | None = None
+    ):
         """
         Load YAML containing templates and components.
 
         Args:
             config_path: Path to the YAML config file. If None, creates an empty instance.
         """
+        self.common_prompt_manager: PromptManager | None = None
+
         if config_path is not None:
-            with open(config_path, "r", encoding="utf-8") as f:
-                self.config = yaml.safe_load(f)
+            config_file = Path(config_path).resolve()
+            seen_paths = set() if _seen_paths is None else set(_seen_paths)
+            if config_file in seen_paths:
+                chain = " -> ".join(str(path) for path in (*seen_paths, config_file))
+                raise ValueError(f"Prompt composition cycle detected: {chain}")
+            seen_paths.add(config_file)
+
+            with config_file.open("r", encoding="utf-8") as f:
+                self.config = yaml.safe_load(f) or {}
+
+            common_prompt = self.config.get("common_prompt")
+            if common_prompt:
+                common_path = Path(common_prompt)
+                if not common_path.is_absolute() and not common_path.exists():
+                    common_path = config_file.parent / common_path
+                self.common_prompt_manager = PromptManager(
+                    str(common_path), _seen_paths=seen_paths
+                )
         else:
             self.config = {}
 
@@ -77,12 +99,24 @@ class PromptManager:
         """
         Render a single prompt section (e.g., initial_user_text, system_prompt).
         """
-        section_cfg = self.config["template"][prompt_name]
+        common_text = self.render_common_prompt(prompt_name, context)
+        adapter_text = self.render_adapter_prompt(prompt_name, context)
+        return "\n\n".join(text for text in (common_text, adapter_text) if text)
 
-        # 1. validate required context fields
+    def render_common_prompt(self, prompt_name: str, context: dict) -> str:
+        """Render only the canonical common layer of a composed prompt."""
+        if self.common_prompt_manager is None:
+            return ""
+        return self.common_prompt_manager.render_prompt(prompt_name, context)
+
+    def render_adapter_prompt(self, prompt_name: str, context: dict) -> str:
+        """Render only this file's local layer, excluding ``common_prompt``."""
+        template = self.config.get("template", {})
+        if prompt_name not in template:
+            return ""
+        section_cfg = template[prompt_name]
+
         self._validate_required_context(section_cfg, context, prompt_name)
-
-        # 2. render components in order
         return self._render_components(section_cfg, context, prompt_name)
 
     def render_prompt_component(
@@ -91,9 +125,18 @@ class PromptManager:
         """
         Render a single component of a prompt section (e.g., basic_system_prompt).
         """
-        section_cfg = self.config["template"][prompt_name]
-
-        return self._render_components(section_cfg, context, prompt_name, component)
+        template = self.config.get("template", {})
+        if prompt_name in template and component in template[prompt_name]:
+            section_cfg = template[prompt_name]
+            return self._render_components(section_cfg, context, prompt_name, component)
+        if self.common_prompt_manager is not None:
+            return self.common_prompt_manager.render_prompt_component(
+                prompt_name, context, component
+            )
+        raise KeyError(
+            f"[PromptRenderer] Component '{component}' not found under section "
+            f"'{prompt_name}'."
+        )
 
 
 # ============================================================

@@ -11,18 +11,25 @@ Note: Tools are dynamically discovered through the MCP protocol, not the registr
 import asyncio
 import functools
 import os
+import posixpath
 from typing import Any, Awaitable, Callable, TypeVar
+from urllib.parse import unquote, urlsplit
 
+import httpx
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.sse import sse_client
 from mcp.client.stdio import stdio_client
+from mcp.client.streamable_http import streamable_http_client
 
 from miroflow.logging.task_tracer import get_tracer
 from .mcp_servers.browser_session import PlaywrightSession
 from .session_pool import MCPSessionPool
 from miroflow.utils.tool_utils import format_tool_result
 from miroflow.logging.decorators import span
-from .factory import get_mcp_server_configs_from_tool_cfg_paths
+from .factory import (
+    HttpMcpServerParameters,
+    get_mcp_server_configs_from_tool_cfg_paths,
+)
 from typing import Optional, List
 
 logger = get_tracer()
@@ -46,6 +53,31 @@ USE_SESSION_POOL = os.environ.get("MCP_USE_SESSION_POOL", "0").strip().lower() i
 )
 
 R = TypeVar("R")
+
+
+def format_exception_details(exc: BaseException) -> str:
+    """Render nested exception groups and causal chains for actionable logs."""
+
+    details: list[str] = []
+    seen: set[int] = set()
+
+    def visit(current: BaseException) -> None:
+        if id(current) in seen:
+            return
+        seen.add(id(current))
+
+        details.append(f"{type(current).__name__}: {current}")
+        for child in getattr(current, "exceptions", ()):
+            visit(child)
+
+        cause = current.__cause__
+        if cause is None and not current.__suppress_context__:
+            cause = current.__context__
+        if cause is not None:
+            visit(cause)
+
+    visit(exc)
+    return " | ".join(details)
 
 
 def update_server_params_with_context_var(
@@ -114,6 +146,7 @@ class ToolManager:
 
         if parallel_execution is None:
             import os
+
             env_val = os.environ.get("PARALLEL_TOOL_EXECUTION", "true").strip().lower()
             parallel_execution = env_val not in ("false", "0", "no", "off")
         self.parallel_execution: bool = bool(parallel_execution)
@@ -139,9 +172,37 @@ class ToolManager:
         :param url: The URL to check
         :return: True if it's a HuggingFace dataset or space URL, False otherwise
         """
-        if not url:
+        if not isinstance(url, str) or not url:
             return False
-        return "huggingface.co/datasets" in url or "huggingface.co/spaces" in url
+        normalized = url.strip()
+        for _ in range(3):
+            decoded = unquote(normalized)
+            if decoded == normalized:
+                break
+            normalized = decoded
+        candidates = [normalized.replace("\\", "/")]
+        outer = urlsplit(candidates[0])
+        if (outer.hostname or "").rstrip(".").casefold() == "r.jina.ai":
+            nested = outer.path.lstrip("/")
+            if nested.startswith(("http://", "https://")):
+                candidates.append(nested)
+
+        for candidate in candidates:
+            parsed = urlsplit(candidate)
+            hostname = (parsed.hostname or "").rstrip(".").casefold()
+            path = "/" + posixpath.normpath(parsed.path).lstrip("/").casefold()
+            if hostname == "datasets-server.huggingface.co":
+                return True
+            if hostname in {
+                "huggingface.co",
+                "www.huggingface.co",
+                "hf.co",
+                "www.hf.co",
+            } and path.startswith(
+                ("/datasets/", "/spaces/", "/api/datasets/", "/api/spaces/")
+            ):
+                return True
+        return False
 
     def _should_block_hf_scraping(self, tool_name, arguments):
         """
@@ -151,9 +212,9 @@ class ToolManager:
         :return: True if scraping should be blocked, False otherwise
         """
         return (
-            tool_name == "scrape"
-            and arguments.get("url")
-            and self._is_huggingface_dataset_or_space_url(arguments["url"])
+            tool_name in {"scrape", "scrape_and_extract_info"}
+            and isinstance(arguments, dict)
+            and self._is_huggingface_dataset_or_space_url(arguments.get("url"))
         )
 
     def get_server_params(self, server_name):
@@ -182,12 +243,34 @@ class ToolManager:
                 tool_name,
                 arguments,
             )
-        if self._session_pool is not None and isinstance(server_params, str) and (
-            server_params.startswith(("http://", "https://"))
+        if (
+            self._session_pool is not None
+            and isinstance(server_params, str)
+            and (server_params.startswith(("http://", "https://")))
         ):
             return await self._session_pool.call_tool(
                 server_name, server_params, tool_name, arguments
             )
+
+        if isinstance(server_params, HttpMcpServerParameters):
+            async with httpx.AsyncClient(
+                trust_env=False, follow_redirects=False
+            ) as http_client:
+                async with streamable_http_client(
+                    server_params.url,
+                    http_client=http_client,
+                    terminate_on_close=True,
+                ) as (read, write, _get_session_id):
+                    async with ClientSession(
+                        read, write, sampling_callback=None
+                    ) as session:
+                        await asyncio.wait_for(
+                            session.initialize(), timeout=INIT_TIMEOUT_S
+                        )
+                        return await asyncio.wait_for(
+                            session.call_tool(tool_name, arguments=arguments),
+                            timeout=CALL_TIMEOUT_S,
+                        )
 
         # Legacy short-conn fallback.
         if isinstance(server_params, StdioServerParameters):
@@ -197,9 +280,7 @@ class ToolManager:
                 async with ClientSession(
                     read, write, sampling_callback=None
                 ) as session:
-                    await asyncio.wait_for(
-                        session.initialize(), timeout=INIT_TIMEOUT_S
-                    )
+                    await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
                     return await asyncio.wait_for(
                         session.call_tool(tool_name, arguments=arguments),
                         timeout=CALL_TIMEOUT_S,
@@ -211,9 +292,7 @@ class ToolManager:
                 async with ClientSession(
                     read, write, sampling_callback=None
                 ) as session:
-                    await asyncio.wait_for(
-                        session.initialize(), timeout=INIT_TIMEOUT_S
-                    )
+                    await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
                     return await asyncio.wait_for(
                         session.call_tool(tool_name, arguments=arguments),
                         timeout=CALL_TIMEOUT_S,
@@ -242,9 +321,7 @@ class ToolManager:
             finally:
                 self.browser_session = None
 
-    async def _list_tools_for_server(
-        self, server_name: str, server_params: Any
-    ) -> Any:
+    async def _list_tools_for_server(self, server_name: str, server_params: Any) -> Any:
         """Return ``tools_response`` for one server, transparently choosing path.
 
         With the pool on, reuses the long-lived session. With the pool off,
@@ -257,10 +334,31 @@ class ToolManager:
                 server_name,
                 update_server_params_with_context_var(server_params),
             )
-        if self._session_pool is not None and isinstance(server_params, str) and (
-            server_params.startswith(("http://", "https://"))
+        if (
+            self._session_pool is not None
+            and isinstance(server_params, str)
+            and (server_params.startswith(("http://", "https://")))
         ):
             return await self._session_pool.list_tools(server_name, server_params)
+
+        if isinstance(server_params, HttpMcpServerParameters):
+            async with httpx.AsyncClient(
+                trust_env=False, follow_redirects=False
+            ) as http_client:
+                async with streamable_http_client(
+                    server_params.url,
+                    http_client=http_client,
+                    terminate_on_close=True,
+                ) as (read, write, _get_session_id):
+                    async with ClientSession(
+                        read, write, sampling_callback=None
+                    ) as session:
+                        await asyncio.wait_for(
+                            session.initialize(), timeout=INIT_TIMEOUT_S
+                        )
+                        return await asyncio.wait_for(
+                            session.list_tools(), timeout=INIT_TIMEOUT_S
+                        )
 
         # Legacy short-conn fallback.
         if isinstance(server_params, StdioServerParameters):
@@ -307,7 +405,9 @@ class ToolManager:
                 )
             except Exception as e:
                 logger.error(
-                    f"Error: Cannot connect or get tools from server '{server_name}' to find '{tool_name}': {e}"
+                    "Error: Cannot connect or get tools from server "
+                    f"'{server_name}' to find '{tool_name}': "
+                    f"{format_exception_details(e)}"
                 )
                 continue
 
@@ -340,7 +440,8 @@ class ToolManager:
                 )
             except Exception as e:
                 logger.error(
-                    f"Error: Cannot connect or get tools from server '{server_name}': {e}"
+                    "Error: Cannot connect or get tools from server "
+                    f"'{server_name}': {format_exception_details(e)}"
                 )
                 all_servers_for_prompt.append(one_server_for_prompt)
                 continue
@@ -445,9 +546,21 @@ class ToolManager:
                 "error": error_message,
             }
 
-        logger.info(
-            f"Connecting to server '{server_name}' to call tool '{tool_name}'...call arguments: '{arguments}'..."
-        )
+        # Reject public benchmark dataset/answer assets before a reader provider
+        # or its optional summary LLM receives the URL. This extends the existing
+        # scrape guard to the project's native Jina tool without changing normal
+        # web-page behavior.
+        if self._should_block_hf_scraping(tool_name, arguments):
+            return {
+                "server_name": server_name,
+                "tool_name": tool_name,
+                "result": (
+                    "You are trying to scrape a Hugging Face dataset for answers, "
+                    "please do not use the scrape tool for this purpose."
+                ),
+            }
+
+        logger.info(f"Connecting to server '{server_name}' to call tool '{tool_name}'")
 
         if server_name == "playwright":
             try:
@@ -526,6 +639,21 @@ class ToolManager:
                         f"Tool '{tool_name}' completed but returned no content "
                         "- this may be expected or indicate an issue"
                     )
+
+                if getattr(tool_result, "isError", False):
+                    if tool_result.content:
+                        error_message = f"MCP tool reported an error: {result_content}"
+                    else:
+                        error_message = "MCP tool reported an error without details"
+                    logger.error(
+                        f"Tool '{tool_name}' (server: '{server_name}') "
+                        "reported an execution error."
+                    )
+                    return {
+                        "server_name": server_name,
+                        "tool_name": tool_name,
+                        "error": error_message,
+                    }
 
                 if not tool_result.content:
                     logger.error(

@@ -21,6 +21,17 @@ _MCP_LEAK_MARKERS = (
     "</arguments>",
 )
 
+_INVOKE_LEAK_PATTERN = re.compile(r"<\s*/?\s*invoke(?=\s|/?>|$)", re.IGNORECASE)
+_UNSUPPORTED_INVOKE_OPEN_PATTERN = re.compile(
+    r"<\s*invoke(?=\s|/?>|$)(?:[^>]*>|$)", re.IGNORECASE
+)
+_MCP_TOOL_CALL_PATTERN = re.compile(
+    r"<use_mcp_\w*[^>]*?>\s*<server_name[^>]*?>(.*?)</server_name>"
+    r"\s*<tool_name[^>]*?>(.*?)</tool_name>\s*<arguments[^>]*?>"
+    r"\s*([\s\S]*?)\s*</arguments>\s*</use_mcp_\w*>",
+    re.DOTALL | re.IGNORECASE,
+)
+
 
 def looks_like_mcp_tool_call(text: str) -> bool:
     """True if text contains any fragment of the MCP-XML tool-call protocol.
@@ -34,7 +45,10 @@ def looks_like_mcp_tool_call(text: str) -> bool:
     """
     if not text:
         return False
-    return any(marker in text for marker in _MCP_LEAK_MARKERS)
+    lowered = text.lower()
+    return any(marker in lowered for marker in _MCP_LEAK_MARKERS) or bool(
+        _INVOKE_LEAK_PATTERN.search(text)
+    )
 
 
 def _smart_json_truncate(json_str):
@@ -615,6 +629,51 @@ def _conservative_escape_fallback(raw_str):
         return raw_str
 
 
+def _redacted_bad_tool_call(
+    error_code: str,
+    server_name: str | None = None,
+    tool_name: str | None = None,
+    call_id=None,
+) -> dict:
+    """Return non-sensitive metadata for a rejected tool call."""
+    return {
+        "error_code": error_code,
+        "server_name": server_name,
+        "tool_name": tool_name,
+        "id": call_id,
+    }
+
+
+def _repair_native_arguments(arguments_str: str) -> str:
+    """Apply the legacy, conservative native-call JSON normalizations."""
+    return (
+        arguments_str.replace("'", '"')
+        .replace("None", "null")
+        .replace("True", "true")
+        .replace("False", "false")
+    )
+
+
+def _parse_tool_arguments(arguments_value, repair) -> tuple[dict | None, str | None]:
+    """Parse tool arguments twice and fail closed without retaining their value."""
+    if isinstance(arguments_value, dict):
+        return arguments_value, None
+    if not isinstance(arguments_value, str):
+        return None, "ARGUMENTS_JSON_INVALID"
+
+    try:
+        arguments = robust_json_loads(arguments_value)
+    except (json.JSONDecodeError, TypeError, ValueError):
+        try:
+            arguments = robust_json_loads(repair(arguments_value))
+        except (json.JSONDecodeError, TypeError, ValueError):
+            return None, "ARGUMENTS_JSON_INVALID"
+
+    if not isinstance(arguments, dict):
+        return None, "ARGUMENTS_NOT_OBJECT"
+    return arguments, None
+
+
 def parse_llm_response_for_tool_calls(llm_response_content_text):
     """
     Parse tool_calls or <use_mcp_tool> tags from LLM response text.
@@ -629,34 +688,19 @@ def parse_llm_response_for_tool_calls(llm_response_content_text):
             if item.get("type") == "function_call":
                 server_name, tool_name = item.get("name").rsplit("-", maxsplit=1)
                 arguments_str = item.get("arguments")
-                try:
-                    # Try to handle possible newlines and escape characters
-                    arguments = robust_json_loads(arguments_str)
-                except json.JSONDecodeError:
-                    logger.debug(
-                        f"Warning: Unable to parse tool arguments JSON: {arguments_str}"
+                arguments, error_code = _parse_tool_arguments(
+                    arguments_str, _repair_native_arguments
+                )
+                if error_code:
+                    bad_tool_calls.append(
+                        _redacted_bad_tool_call(
+                            error_code,
+                            server_name,
+                            tool_name,
+                            item.get("call_id"),
+                        )
                     )
-                    # Try more lenient parsing or log error
-                    try:
-                        # Try to replace some common error formats, e.g. Python dict strings
-                        arguments_str_fixed = (
-                            arguments_str.replace("'", '"')
-                            .replace("None", "null")
-                            .replace("True", "true")
-                            .replace("False", "false")
-                        )
-                        arguments = robust_json_loads(arguments_str_fixed)
-                        logger.debug(
-                            "Info: Attempted fix and successfully parsed arguments."
-                        )
-                    except json.JSONDecodeError:
-                        logger.debug(
-                            f"Error: Still unable to parse tool arguments JSON after fix: {arguments_str}"
-                        )
-                        arguments = {
-                            "error": "Failed to parse arguments",
-                            "raw": arguments_str,
-                        }
+                    continue
                 tool_calls.append(
                     dict(
                         server_name=server_name,
@@ -675,35 +719,19 @@ def parse_llm_response_for_tool_calls(llm_response_content_text):
             server_name, tool_name = tool_call.function.name.rsplit("-", maxsplit=1)
             arguments_str = tool_call.function.arguments
 
-            # Parse JSON string to dictionary
-            try:
-                # Try to handle possible newlines and escape characters
-                arguments = robust_json_loads(arguments_str)
-            except json.JSONDecodeError:
-                logger.debug(
-                    f"Warning: Unable to parse tool arguments JSON: {arguments_str}"
+            arguments, error_code = _parse_tool_arguments(
+                arguments_str, _repair_native_arguments
+            )
+            if error_code:
+                bad_tool_calls.append(
+                    _redacted_bad_tool_call(
+                        error_code,
+                        server_name,
+                        tool_name,
+                        tool_call.id,
+                    )
                 )
-                # Try more lenient parsing or log error
-                try:
-                    # Try to replace some common error formats, e.g. Python dict strings
-                    arguments_str_fixed = (
-                        arguments_str.replace("'", '"')
-                        .replace("None", "null")
-                        .replace("True", "true")
-                        .replace("False", "false")
-                    )
-                    arguments = robust_json_loads(arguments_str_fixed)
-                    logger.debug(
-                        "Info: Attempted fix and successfully parsed arguments."
-                    )
-                except json.JSONDecodeError:
-                    logger.debug(
-                        f"Error: Still unable to parse tool arguments JSON after fix: {arguments_str}"
-                    )
-                    arguments = {
-                        "error": "Failed to parse arguments",
-                        "raw": arguments_str,
-                    }
+                continue
 
             tool_calls.append(
                 dict(
@@ -751,10 +779,15 @@ def parse_llm_response_for_tool_calls(llm_response_content_text):
     # Wrapper tag name is intentionally loose (<use_mcp_\w*>): some models
     # hallucinate the wrapper name (e.g. <use_mcp_spreadsheet>) while keeping
     # the inner server_name/tool_name/arguments triplet well-formed.
-    tool_call_patterns = re.findall(
-        r"<use_mcp_\w*[^>]*?>\s*<server_name[^>]*?>(.*?)</server_name>\s*<tool_name[^>]*?>(.*?)</tool_name>\s*<arguments[^>]*?>\s*([\s\S]*?)\s*</arguments>\s*</use_mcp_\w*>",
-        llm_response_content_text,
-        re.DOTALL | re.IGNORECASE,
+    tool_call_patterns = _MCP_TOOL_CALL_PATTERN.findall(llm_response_content_text)
+
+    # Unsupported provider-native-looking blocks must not disappear beside valid
+    # MCP calls. Count only opening tags outside complete MCP wrappers so a literal
+    # ``<invoke>`` inside a legitimate arguments payload remains ordinary data.
+    non_mcp_text = _MCP_TOOL_CALL_PATTERN.sub("", llm_response_content_text)
+    bad_tool_calls.extend(
+        _redacted_bad_tool_call("UNSUPPORTED_TOOL_PROTOCOL")
+        for _ in _UNSUPPORTED_INVOKE_OPEN_PATTERN.finditer(non_mcp_text)
     )
 
     # Check for invalid tool calls
@@ -777,59 +810,42 @@ def parse_llm_response_for_tool_calls(llm_response_content_text):
                 r"</server_name>\s*$", match, re.IGNORECASE
             ):
                 bad_tool_calls.append(
-                    {"error": "Unclosed server_name tag", "content": match}
+                    _redacted_bad_tool_call("UNCLOSED_SERVER_NAME_TAG")
                 )
             elif pattern.endswith("</tool_name>|$)") and not re.search(
                 r"</tool_name>\s*$", match, re.IGNORECASE
             ):
-                bad_tool_calls.append(
-                    {"error": "Unclosed tool_name tag", "content": match}
-                )
+                bad_tool_calls.append(_redacted_bad_tool_call("UNCLOSED_TOOL_NAME_TAG"))
             elif pattern.endswith("</arguments>|$)") and not re.search(
                 r"</arguments>\s*$", match, re.IGNORECASE
             ):
-                bad_tool_calls.append(
-                    {"error": "Unclosed arguments tag", "content": match}
-                )
+                bad_tool_calls.append(_redacted_bad_tool_call("UNCLOSED_ARGUMENTS_TAG"))
             elif pattern.endswith("</use_mcp_tool>|$)") and not re.search(
                 r"</use_mcp_tool>\s*$", match, re.IGNORECASE
             ):
                 bad_tool_calls.append(
-                    {"error": "Unclosed use_mcp_tool tag", "content": match}
+                    _redacted_bad_tool_call("UNCLOSED_USE_MCP_TOOL_TAG")
                 )
 
     # If invalid tool calls are found, log warnings
     if bad_tool_calls:
         logger.debug(f"Warning: Found {len(bad_tool_calls)} invalid tool calls")
         for bad_call in bad_tool_calls:
-            logger.debug(
-                f"Invalid tool call: {bad_call['error']} - {bad_call['content'][:100]}..."
-            )
+            logger.debug(f"Invalid tool call: {bad_call['error_code']}")
 
     for match in tool_call_patterns:
         server_name = match[0].strip()
         tool_name = match[1].strip()
         arguments_str = match[2].strip()
 
-        # Parse JSON string to dictionary
-        try:
-            # Try to handle possible newlines and escape characters
-            arguments = robust_json_loads(arguments_str)
-        except json.JSONDecodeError:
-            logger.debug(
-                f"Warning: Unable to parse tool arguments JSON: {arguments_str}"
+        arguments, error_code = _parse_tool_arguments(
+            arguments_str, parse_escaped_json_string
+        )
+        if error_code:
+            bad_tool_calls.append(
+                _redacted_bad_tool_call(error_code, server_name, tool_name, None)
             )
-            # Try more lenient parsing or log error
-            try:
-                # Uniformly use smart JSON fixing, no longer special handling for specific tools
-                arguments_str_fixed = parse_escaped_json_string(arguments_str)
-                arguments = robust_json_loads(arguments_str_fixed)
-                logger.debug("Info: Attempted fix and successfully parsed arguments.")
-            except json.JSONDecodeError:
-                logger.debug(
-                    f"Error: Still unable to parse tool arguments JSON after fix: {arguments_str}"
-                )
-                arguments = {"error": "Failed to parse arguments", "raw": arguments_str}
+            continue
 
         tool_calls.append(
             {
@@ -841,7 +857,7 @@ def parse_llm_response_for_tool_calls(llm_response_content_text):
         )
 
     for item in bad_tool_calls:
-        if item["error"] == "Unclosed arguments tag":
+        if item["error_code"] == "UNCLOSED_ARGUMENTS_TAG":
             # Try to fix missing </arguments> case
             content = llm_response_content_text
             if content.find("<arguments>") != -1 and content.find("</arguments>") == -1:

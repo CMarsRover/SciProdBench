@@ -8,16 +8,52 @@ Tool factory module - creates MCP server parameters from configuration
 Note: Tools are dynamically discovered through the MCP protocol, not the registry
 """
 
-import re
+import ipaddress
 import os
+import re
 import sys
-from typing import List, Dict, Any, Optional
+from dataclasses import dataclass
+from typing import Any, Dict, List, Literal, Optional
+from urllib.parse import urlsplit
 
 from mcp import StdioServerParameters
 from omegaconf import DictConfig, OmegaConf
 
 
 _ENV_INTERPOLATION_RE = re.compile(r"\$\{oc\.env:([^,}]+)")
+
+
+@dataclass(frozen=True)
+class HttpMcpServerParameters:
+    """Connection parameters for an externally managed HTTP MCP server."""
+
+    url: str
+    transport: Literal["streamable-http"] = "streamable-http"
+    local_only: bool = False
+    allowed_path: str | None = None
+
+
+def _validate_http_url(url: str, *, local_only: bool, allowed_path: str | None) -> None:
+    parsed = urlsplit(url)
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        raise ValueError("streamable-http tools require an absolute http(s) URL")
+    if parsed.username is not None or parsed.password is not None:
+        raise ValueError("streamable-http URL must not contain userinfo")
+    if parsed.query or parsed.fragment:
+        raise ValueError("streamable-http URL must not contain a query or fragment")
+    if allowed_path is not None and parsed.path != allowed_path:
+        raise ValueError(f"streamable-http URL path must be {allowed_path!r}")
+    if local_only:
+        try:
+            address = ipaddress.ip_address(parsed.hostname)
+        except ValueError as exc:
+            raise ValueError(
+                "local-only streamable-http URL requires a literal loopback IP"
+            ) from exc
+        if not address.is_loopback:
+            raise ValueError(
+                "local-only streamable-http URL requires a loopback address"
+            )
 
 
 def _env_to_plain_mapping(env_cfg: Any, config_path: str) -> dict[str, str]:
@@ -82,22 +118,42 @@ def get_mcp_server_configs_from_tool_cfg_paths(
 
     configs = []
 
-    # TODO: add support for SSE endpoint
     for config_path in cfg_paths:
         try:
             tool_cfg = OmegaConf.load(config_path)
-            env = _build_child_env(tool_cfg.get("env", {}), config_path)
             description_override = tool_cfg.get("description_override", {})
+            transport = str(tool_cfg.get("transport", "stdio"))
+            if transport == "streamable-http":
+                url = str(tool_cfg.get("url", "")).strip()
+                local_only = bool(tool_cfg.get("local_only", False))
+                allowed_path_value = tool_cfg.get("allowed_path")
+                allowed_path = (
+                    str(allowed_path_value) if allowed_path_value is not None else None
+                )
+                _validate_http_url(
+                    url, local_only=local_only, allowed_path=allowed_path
+                )
+                params: Any = HttpMcpServerParameters(
+                    url=url,
+                    transport="streamable-http",
+                    local_only=local_only,
+                    allowed_path=allowed_path,
+                )
+            elif transport == "stdio":
+                env = _build_child_env(tool_cfg.get("env", {}), config_path)
+                params = StdioServerParameters(
+                    command=sys.executable
+                    if tool_cfg["tool_command"] == "python"
+                    else tool_cfg["tool_command"],
+                    args=tool_cfg.get("args", []),
+                    env=env,
+                )
+            else:
+                raise ValueError(f"Unsupported MCP transport: {transport}")
             configs.append(
                 {
                     "name": tool_cfg.get("name"),
-                    "params": StdioServerParameters(
-                        command=sys.executable
-                        if tool_cfg["tool_command"] == "python"
-                        else tool_cfg["tool_command"],
-                        args=tool_cfg.get("args", []),
-                        env=env,
-                    ),
+                    "params": params,
                     "description_override": (
                         dict(description_override) if description_override else {}
                     ),

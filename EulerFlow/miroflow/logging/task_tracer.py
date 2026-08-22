@@ -256,7 +256,9 @@ class TaskTracer:
             self._events_flushed.setdefault(key, 0)
             self._steps_flushed.setdefault(key, 0)
 
-    def prime_agent_message_history(self, node_name: str, message_history: list) -> None:
+    def prime_agent_message_history(
+        self, node_name: str, message_history: list
+    ) -> None:
         """Seed delta tracking when a Path B trace was prefilled from a prior run.
 
         This does not write events. It tells the in-memory event projector that
@@ -502,7 +504,11 @@ class TaskTracer:
             # so storing them too would duplicate the message content on disk.
             if not event_sourced_mode():
                 # Archive completed worker runs (when state contains "summary")
-                if node_name != "main_agent" and "summary" in states and states["summary"]:
+                if (
+                    node_name != "main_agent"
+                    and "summary" in states
+                    and states["summary"]
+                ):
                     if node_name not in log_file.worker_runs:
                         log_file.worker_runs[node_name] = []
                     run_index = len(log_file.worker_runs[node_name])
@@ -585,10 +591,14 @@ class TaskTracer:
             if isinstance(ic, dict):
                 subtask = ic.get("task_description", "") or ""
             self._append_event(
-                log_file, key,
-                kind="agent_run", phase="start",
-                span_id=run_span_id, parent_span_id=parent_span_id,
-                agent=node_name, run_index=run_index,
+                log_file,
+                key,
+                kind="agent_run",
+                phase="start",
+                span_id=run_span_id,
+                parent_span_id=parent_span_id,
+                agent=node_name,
+                run_index=run_index,
                 payload={"subtask": subtask},
             )
         run_index = rt["run_index"]
@@ -607,31 +617,41 @@ class TaskTracer:
             # Pops: messages present last time but gone now (e.g. rollback).
             for _ in range(len(old_fps) - prefix):
                 self._append_event(
-                    log_file, key,
-                    kind="message", phase="pop",
-                    span_id=run_span_id, parent_span_id=parent_span_id,
-                    agent=node_name, run_index=run_index,
+                    log_file,
+                    key,
+                    kind="message",
+                    phase="pop",
+                    span_id=run_span_id,
+                    parent_span_id=parent_span_id,
+                    agent=node_name,
+                    run_index=run_index,
                 )
             # Appends: new messages since last snapshot.
             for m in mh[prefix:]:
+                payload = dict(m) if isinstance(m, dict) else {"content": m}
                 self._append_event(
-                    log_file, key,
-                    kind="message", phase="append",
-                    span_id=run_span_id, parent_span_id=parent_span_id,
-                    agent=node_name, run_index=run_index,
-                    payload={
-                        "role": m.get("role") if isinstance(m, dict) else None,
-                        "content": m.get("content") if isinstance(m, dict) else m,
-                    },
+                    log_file,
+                    key,
+                    kind="message",
+                    phase="append",
+                    span_id=run_span_id,
+                    parent_span_id=parent_span_id,
+                    agent=node_name,
+                    run_index=run_index,
+                    payload=payload,
                 )
             rt["fps"] = new_fps
 
         if states.get("summary"):
             self._append_event(
-                log_file, key,
-                kind="agent_run", phase="end",
-                span_id=run_span_id, parent_span_id=parent_span_id,
-                agent=node_name, run_index=run_index,
+                log_file,
+                key,
+                kind="agent_run",
+                phase="end",
+                span_id=run_span_id,
+                parent_span_id=parent_span_id,
+                agent=node_name,
+                run_index=run_index,
                 payload={
                     "status": "done",
                     "summary": states.get("summary"),
@@ -807,7 +827,7 @@ def project_events(
     worker_runs: Dict[str, List[Any]] = {}
     last_ri: Dict[str, int] = {}
 
-    for (agent, ri) in order:
+    for agent, ri in order:
         r = runs[(agent, ri)]
         state: Dict[str, Any] = {"message_history": r["mh"]}
         if r["summary"]:

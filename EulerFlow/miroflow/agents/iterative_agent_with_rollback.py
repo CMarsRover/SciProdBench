@@ -24,9 +24,18 @@ from miroflow.llm.base import ContextLimitError
 from miroflow.registry import register, ComponentType
 from miroflow.agents.base import BaseAgent
 from miroflow.agents.context import AgentContext
+from miroflow.agents.errors import AgentRunFailure
 from miroflow.agents.sequential_agent import SequentialAgent
+from miroflow.middleware.base import ParseAction
 
 AgentCaller = Callable[[str, dict], Awaitable[str]]
+
+_TOOL_CALL_STAT_STAGES = (
+    "attempted",
+    "arguments_valid",
+    "dispatched",
+    "succeeded",
+)
 
 
 @register(ComponentType.AGENT, "IterativeAgentWithToolAndRollback")
@@ -61,15 +70,41 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
         # empty list is the supported way to run with zero middleware (e.g. ablation baselines).
         if "middleware" not in cfg:
             from miroflow.middleware.rollback import RollbackMiddleware
-            from miroflow.middleware.duplicate_detection import DuplicateDetectionMiddleware
+            from miroflow.middleware.duplicate_detection import (
+                DuplicateDetectionMiddleware,
+            )
+
             self.middleware = [
-                RollbackMiddleware(OmegaConf.create({
-                    "max_consecutive": int(cfg.get("max_consecutive_rollbacks", 5)),
-                })),
-                DuplicateDetectionMiddleware(OmegaConf.create({
-                    "max_duplicate_rollbacks": int(cfg.get("max_duplicate_rollbacks", 3)),
-                })),
+                RollbackMiddleware(
+                    OmegaConf.create(
+                        {
+                            "max_consecutive": int(
+                                cfg.get("max_consecutive_rollbacks", 5)
+                            ),
+                        }
+                    )
+                ),
+                DuplicateDetectionMiddleware(
+                    OmegaConf.create(
+                        {
+                            "max_duplicate_rollbacks": int(
+                                cfg.get("max_duplicate_rollbacks", 3)
+                            ),
+                        }
+                    )
+                ),
             ]
+
+        from miroflow.middleware.metrics import MetricsMiddleware
+
+        self._metrics_enabled = any(
+            isinstance(mw, MetricsMiddleware) for mw in self.middleware
+        )
+        self._tool_call_stats: dict[str, dict[str, int]] | None = (
+            {stage: {} for stage in _TOOL_CALL_STAT_STAGES}
+            if self._metrics_enabled
+            else None
+        )
 
     def _aggregate_sub_agent_stats(self, sub_agent) -> None:
         """Roll sub-agent LLM token counts and tool calls up into this agent."""
@@ -81,8 +116,74 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
         if hasattr(sub_agent, "_tool_calls"):
             for tool_key, count in sub_agent._tool_calls.items():
                 self._tool_calls[tool_key] = self._tool_calls.get(tool_key, 0) + count
+        child_stats = getattr(sub_agent, "_tool_call_stats", None)
+        if self._tool_call_stats is not None and child_stats:
+            for stage, stage_counts in child_stats.items():
+                target = self._tool_call_stats.setdefault(stage, {})
+                for tool_key, count in stage_counts.items():
+                    target[tool_key] = target.get(tool_key, 0) + count
+
+    def _is_external_tool_call(self, call: dict) -> bool:
+        server_name = call.get("server_name")
+        return server_name not in self._sub_agent_names | self._skill_server_names
+
+    def _accept_tool_call_stat(self, stage: str, key: str, count: int = 1) -> None:
+        """Expose MetricsMiddleware counters to legacy billing consumers."""
+        if self._tool_call_stats is None:
+            return
+        stage_counts = self._tool_call_stats.setdefault(stage, {})
+        stage_counts[key] = stage_counts.get(key, 0) + count
+        if stage == "attempted":
+            self._tool_calls[key] = self._tool_calls.get(key, 0) + count
+
+    def _record_legacy_tool_batch_without_metrics(self, tool_calls: list[dict]) -> None:
+        """Preserve legacy billing for configs that intentionally omit Metrics."""
+        if self._metrics_enabled:
+            return
+        for call in tool_calls:
+            server_name = call.get("server_name") or "<unknown>"
+            tool_name = call.get("tool_name") or "<unknown>"
+            key = f"{server_name}::{tool_name}"
+            self._tool_calls[key] = self._tool_calls.get(key, 0) + 1
 
     async def run_internal(self, ctx: AgentContext) -> AgentContext:
+        lifecycle = {"session": None, "started": [], "ended": False}
+        try:
+            return await self._run_internal_impl(ctx, lifecycle)
+        except BaseException as run_error:
+            try:
+                await self._finish_middleware_run(lifecycle, False, True)
+            except BaseException as cleanup_error:
+                # Cleanup failures must not replace the original run failure.
+                run_error.add_note(
+                    "Middleware cleanup also failed: " f"{type(cleanup_error).__name__}"
+                )
+            raise
+
+    async def _finish_middleware_run(
+        self,
+        lifecycle: dict,
+        reached_limit: bool,
+        task_failed: bool,
+    ) -> None:
+        """Finish each successfully started middleware exactly once."""
+        if lifecycle["ended"]:
+            return
+        lifecycle["ended"] = True
+        session = lifecycle["session"]
+        first_error: BaseException | None = None
+        for mw in lifecycle["started"]:
+            try:
+                await mw.on_run_end(reached_limit, task_failed, session)
+            except BaseException as exc:
+                if first_error is None:
+                    first_error = exc
+        if first_error is not None:
+            raise first_error
+
+    async def _run_internal_impl(
+        self, ctx: AgentContext, lifecycle: dict
+    ) -> AgentContext:
         tracer = get_tracer()
         trace_seeded = bool(ctx.get("trace_seeded"))
         if not trace_seeded:
@@ -103,11 +204,15 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
             system_prompt = ctx.get("system_prompt")
             if system_prompt is None:
                 input_processor_output = await self.input_processor.run(
-                    AgentContext(**ctx, mcp_server_definitions=self.mcp_server_definitions)
+                    AgentContext(
+                        **ctx, mcp_server_definitions=self.mcp_server_definitions
+                    )
                 )
                 system_prompt = input_processor_output.get("system_prompt")
             if system_prompt is None:
-                raise ValueError("system_prompt is required when resuming message_history")
+                raise ValueError(
+                    "system_prompt is required when resuming message_history"
+                )
 
         if trace_seeded:
             prime = getattr(tracer, "prime_agent_message_history", None)
@@ -125,12 +230,31 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
         # encodes how many turns were spent before an earlier interruption.
         turn_count = 0
         if ctx.get("message_history") is not None:
-            turn_count = sum(
-                1 for m in message_history if m.get("role") == "assistant"
-            )
+            turn_count = sum(1 for m in message_history if m.get("role") == "assistant")
         max_turns = self.cfg.get("max_turns", -1)
         task_failed = False
+        failure_reason = None
+        run_failure: AgentRunFailure | None = None
         reached_limit = False
+
+        # Per-run middleware state — isolated between tasks. Metrics writes the
+        # public compatibility snapshots through an injected sink; the runner
+        # owns neither counting policy nor malformed-call retry state.
+        from miroflow.middleware.metrics import (
+            EXTERNAL_TOOL_CALL_PREDICATE_SESSION_KEY,
+            LLM_CLIENT_SESSION_KEY,
+            TOOL_CALL_STATS_SINK_SESSION_KEY,
+        )
+
+        middleware_session: dict = {
+            LLM_CLIENT_SESSION_KEY: self.llm_client,
+            TOOL_CALL_STATS_SINK_SESSION_KEY: self._accept_tool_call_stat,
+            EXTERNAL_TOOL_CALL_PREDICATE_SESSION_KEY: self._is_external_tool_call,
+        }
+        lifecycle["session"] = middleware_session
+        for mw in self.middleware:
+            await mw.on_run_start(ctx, middleware_session)
+            lifecycle["started"].append(mw)
 
         # Resuming into a turn that was cut off mid tool-execution: the last
         # message may be an assistant call to a sub-agent that never returned
@@ -159,13 +283,6 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
 
         # plan_file is still needed by the output_processor (WorkerLastMessageExtractor)
         plan_file = str(self.cfg.get("plan_file") or "")
-
-        # Per-run middleware state — isolated between tasks.
-        # Inject llm_client so MetricsMiddleware can read token counts and pricing.
-        from miroflow.middleware.metrics import LLM_CLIENT_SESSION_KEY
-        middleware_session: dict = {LLM_CLIENT_SESSION_KEY: self.llm_client}
-        for mw in self.middleware:
-            await mw.on_run_start(ctx, middleware_session)
 
         while max_turns == -1 or turn_count < max_turns:
             turn_count += 1
@@ -246,11 +363,96 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                     )
                 else:
                     print(f"[Turn {turn_count}] LLM returned (no usage info)")
-                resp_preview = (llm_output.response_text or "")[:200]
-                print(f"[Turn {turn_count}] Response preview: {resp_preview}")
+                response_chars = len(llm_output.response_text or "")
+                print(f"[Turn {turn_count}] Response received: chars={response_chars}")
 
             if llm_output.is_invalid:
                 task_failed = True
+                failure_reason = "invalid_llm_output"
+                break
+
+            (
+                tool_and_sub_agent_calls,
+                bad_tool_calls,
+            ) = self.llm_client.extract_tool_calls_info(
+                llm_output.raw_response, llm_output.response_text
+            )
+
+            # Broadcast the parsed batch to every middleware. Observation hooks
+            # (notably Metrics) must still run when an earlier policy middleware
+            # asks to retry or abort. The first control decision wins.
+            parse_decision = None
+            for mw in self.middleware:
+                result = await mw.after_parse(
+                    llm_output,
+                    tool_and_sub_agent_calls,
+                    bad_tool_calls,
+                    llm_output.response_text,
+                    middleware_session,
+                )
+                if parse_decision is None and result.action is not ParseAction.CONTINUE:
+                    parse_decision = result
+
+            if parse_decision is not None:
+                reason = (
+                    parse_decision.retry_reason
+                    if parse_decision.action is ParseAction.RETRY
+                    else parse_decision.failure_reason
+                )
+                event_data = dict(parse_decision.metadata)
+                event_data["reason"] = reason
+                if parse_decision.action is ParseAction.RETRY:
+                    if max_turns != -1 and turn_count >= max_turns:
+                        task_failed = True
+                        failure_reason = "post_parse_retry_exhausted"
+                        run_failure = AgentRunFailure(failure_reason)
+                        tracer.log(
+                            "Post-parse retry exhausted the turn budget",
+                            level="ERROR",
+                            data=event_data,
+                        )
+                        tracer.save_agent_states(
+                            self.name,
+                            states={
+                                "input_ctx": ctx,
+                                "message_history": message_history,
+                                "task_failed": True,
+                                "failure_reason": failure_reason,
+                            },
+                        )
+                        break
+                    tracer.log(
+                        "Post-parse middleware requested retry",
+                        level="WARNING",
+                        data=event_data,
+                    )
+                    if parse_decision.inject_message:
+                        message_history.append(
+                            {"role": "user", "content": parse_decision.inject_message}
+                        )
+                    tracer.save_agent_states(
+                        self.name,
+                        states={"input_ctx": ctx, "message_history": message_history},
+                    )
+                    continue
+
+                task_failed = True
+                failure_reason = reason or "post_parse_aborted"
+                run_failure = AgentRunFailure(failure_reason)
+                tracer.log(
+                    "Post-parse middleware aborted the run",
+                    level="ERROR",
+                    data=event_data,
+                )
+                tracer.save_agent_states(
+                    self.name,
+                    states={
+                        "input_ctx": ctx,
+                        "message_history": message_history,
+                        "task_failed": True,
+                        "failure_reason": failure_reason,
+                    },
+                )
                 break
 
             message_history.append(llm_output.assistant_message)
@@ -258,12 +460,10 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                 self.name, states={"input_ctx": ctx, "message_history": message_history}
             )
 
-            tool_and_sub_agent_calls = self.llm_client.extract_tool_calls_info(
-                llm_output.raw_response, llm_output.response_text
-            )[0]
-
             if self.verbose and tool_and_sub_agent_calls:
-                print(f"[Turn {turn_count}] Tool calls ({len(tool_and_sub_agent_calls)}):")
+                print(
+                    f"[Turn {turn_count}] Tool calls ({len(tool_and_sub_agent_calls)}):"
+                )
                 for i, call in enumerate(tool_and_sub_agent_calls):
                     args_preview = json.dumps(
                         call.get("arguments", {}), ensure_ascii=False
@@ -277,8 +477,10 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
             retry_triggered = False
             for mw in self.middleware:
                 result = await mw.after_model(
-                    llm_output, tool_and_sub_agent_calls,
-                    llm_output.response_text, middleware_session,
+                    llm_output,
+                    tool_and_sub_agent_calls,
+                    llm_output.response_text,
+                    middleware_session,
                 )
                 if result.should_retry:
                     tracer.log(f"Middleware retry: {result.retry_reason}")
@@ -307,16 +509,15 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
             all_server_names = sub_names | skill_names
 
             tool_calls = [
-                c for c in tool_and_sub_agent_calls
+                c
+                for c in tool_and_sub_agent_calls
                 if c["server_name"] not in all_server_names
             ]
             sub_agent_calls = [
-                c for c in tool_and_sub_agent_calls
-                if c["server_name"] in sub_names
+                c for c in tool_and_sub_agent_calls if c["server_name"] in sub_names
             ]
             skill_calls = [
-                c for c in tool_and_sub_agent_calls
-                if c["server_name"] in skill_names
+                c for c in tool_and_sub_agent_calls if c["server_name"] in skill_names
             ]
 
             # ── before_tool_calls middleware chain ────────────────────────────
@@ -324,13 +525,24 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                 tool_calls = await mw.before_tool_calls(tool_calls, middleware_session)
 
             # ── Execute tools ─────────────────────────────────────────────────
-            tool_results, tool_calls_exceeded = (
-                await self.tool_manager.execute_tool_calls_batch(tool_calls)
-            )
+            (
+                tool_results,
+                tool_calls_exceeded,
+            ) = await self.tool_manager.execute_tool_calls_batch(tool_calls)
 
-            for call in tool_calls:
-                key = f"{call['server_name']}::{call['tool_name']}"
-                self._tool_calls[key] = self._tool_calls.get(key, 0) + 1
+            self._record_legacy_tool_batch_without_metrics(tool_calls)
+
+            dispatch_hook_error: BaseException | None = None
+            for mw in self.middleware:
+                try:
+                    await mw.after_tool_dispatch_batch(
+                        tool_calls, tool_results, middleware_session
+                    )
+                except BaseException as exc:
+                    if dispatch_hook_error is None:
+                        dispatch_hook_error = exc
+            if dispatch_hook_error is not None:
+                raise dispatch_hook_error
 
             # ── after_tool_call middleware chain (per tool result) ─────────────
             processed_tool_results = []
@@ -346,11 +558,25 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                     tool_calls, processed_tool_results, middleware_session
                 )
 
-            skill_results, _skill_calls_exceeded = (
-                await self.skill_manager.execute_skill_calls_batch(skill_calls)
-            )
+            (
+                skill_results,
+                _skill_calls_exceeded,
+            ) = await self.skill_manager.execute_skill_calls_batch(skill_calls)
 
-            sub_agent_results = await self.run_sub_agents_as_mcp_tools(sub_agent_calls)
+            try:
+                sub_agent_results = await self.run_sub_agents_as_mcp_tools(
+                    sub_agent_calls
+                )
+            except AgentRunFailure as exc:
+                task_failed = True
+                failure_reason = exc.reason
+                run_failure = exc
+                tracer.log(
+                    "Sub-agent run failed",
+                    level="ERROR",
+                    data={"reason": failure_reason},
+                )
+                break
 
             all_call_results = self.tool_manager.format_tool_results(
                 processed_tool_results + sub_agent_results + skill_results
@@ -399,13 +625,29 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
             reached_limit = True
 
         # ── on_run_end middleware chain ────────────────────────────────────────
-        for mw in self.middleware:
-            await mw.on_run_end(reached_limit, task_failed, middleware_session)
+        if run_failure is not None:
+            try:
+                await self._finish_middleware_run(
+                    lifecycle,
+                    reached_limit=reached_limit,
+                    task_failed=task_failed,
+                )
+            except BaseException as cleanup_error:
+                run_failure.add_note(
+                    "Middleware cleanup also failed: "
+                    f"{type(cleanup_error).__name__}"
+                )
+            raise run_failure
+
+        await self._finish_middleware_run(
+            lifecycle, reached_limit=reached_limit, task_failed=task_failed
+        )
 
         output_ctx = dict(ctx)
         output_ctx.update(
             message_history=message_history,
             task_failed=task_failed,
+            failure_reason=failure_reason,
             reached_limit=reached_limit,
             plan_file=plan_file,
         )
@@ -434,7 +676,11 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
             message_history=message_history,
             summary=output_processor_result.get("summary"),
             final_boxed_answer=output_processor_result.get("final_boxed_answer"),
-            exceed_max_turn_summary=output_processor_result.get("exceed_max_turn_summary"),
+            exceed_max_turn_summary=output_processor_result.get(
+                "exceed_max_turn_summary"
+            ),
+            task_failed=task_failed,
+            failure_reason=failure_reason,
         )
 
     def _append_call_results(
@@ -511,7 +757,8 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
             subtask = _subtask_from_call(call)
             match = next(
                 (
-                    r for r in candidates
+                    r
+                    for r in candidates
                     if r["run_index"] not in used and r["task_description"] == subtask
                 ),
                 None,

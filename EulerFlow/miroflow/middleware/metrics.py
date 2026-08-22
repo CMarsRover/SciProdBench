@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """
-MetricsMiddleware — on_run_start/end + after_tool_calls_batch hooks.
+MetricsMiddleware — parse, tool-result, lifecycle, and turn metrics hooks.
 
 Unifies billing, latency tracking, and tool-call counting that were
 previously scattered across run_single_task.py, web_app/task_executor.py,
@@ -23,16 +23,26 @@ import logging
 import time
 from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
 from omegaconf import DictConfig
 
 from miroflow.middleware import register_middleware
-from miroflow.middleware.base import BaseMiddleware
+from miroflow.middleware.base import AfterParseResult, BaseMiddleware
 
 logger = logging.getLogger(__name__)
 
 # Session key the agent runner must populate before on_run_start
 LLM_CLIENT_SESSION_KEY = "__llm_client__"
+TOOL_CALL_STATS_SINK_SESSION_KEY = "__tool_call_stats_sink__"
+EXTERNAL_TOOL_CALL_PREDICATE_SESSION_KEY = "__is_external_tool_call__"
+
+TOOL_CALL_STAT_STAGES = (
+    "attempted",
+    "arguments_valid",
+    "dispatched",
+    "succeeded",
+)
 
 
 @register_middleware("MetricsMiddleware")
@@ -46,7 +56,12 @@ class MetricsMiddleware(BaseMiddleware):
     def _init_state(self) -> dict:
         return {
             "start_time": None,
-            "tool_calls": defaultdict(int),  # "server::tool" -> count
+            # Legacy compatibility: attempts were historically exposed as
+            # ``agent._tool_calls`` and remain available under that meaning.
+            "tool_calls": defaultdict(int),
+            "tool_call_stats": {
+                stage: defaultdict(int) for stage in TOOL_CALL_STAT_STAGES
+            },
             # Per-turn distribution of tool-call counts. Used to detect whether
             # the model fans out (multiple tool_calls in one response) once the
             # prompt restrictions are relaxed.
@@ -57,16 +72,61 @@ class MetricsMiddleware(BaseMiddleware):
     async def on_run_start(self, ctx, session: dict) -> None:
         self._state(session)["start_time"] = time.monotonic()
 
-    async def after_tool_calls_batch(
+    @staticmethod
+    def _tool_key(call: dict) -> str:
+        server_name = call.get("server_name") or "<unknown>"
+        tool_name = call.get("tool_name") or "<unknown>"
+        return f"{server_name}::{tool_name}"
+
+    @staticmethod
+    def _is_external(call: dict, session: dict) -> bool:
+        predicate = session.get(EXTERNAL_TOOL_CALL_PREDICATE_SESSION_KEY)
+        return bool(predicate(call)) if callable(predicate) else True
+
+    def _record(self, stage: str, call: dict, session: dict) -> None:
+        key = self._tool_key(call)
+        state = self._state(session)
+        state["tool_call_stats"][stage][key] += 1
+        if stage == "attempted":
+            state["tool_calls"][key] += 1
+
+        sink = session.get(TOOL_CALL_STATS_SINK_SESSION_KEY)
+        if callable(sink):
+            sink(stage, key, 1)
+
+    async def after_parse(
+        self,
+        llm_output: Any,
+        valid_calls: list,
+        bad_calls: list,
+        response_text: str,
+        session: dict,
+    ) -> AfterParseResult:
+        del llm_output, response_text
+        for call in [*valid_calls, *bad_calls]:
+            if self._is_external(call, session):
+                self._record("attempted", call, session)
+        for call in valid_calls:
+            if self._is_external(call, session):
+                self._record("arguments_valid", call, session)
+
+        return AfterParseResult()
+
+    async def after_tool_dispatch_batch(
         self, tool_calls: list, results: list, session: dict
     ) -> None:
         state = self._state(session)
-        for call in tool_calls:
-            key = f"{call['server_name']}::{call['tool_name']}"
-            state["tool_calls"][key] += 1
+        dispatched = 0
+        for call, (_, result) in zip(tool_calls, results):
+            if not self._is_external(call, session):
+                continue
+            self._record("dispatched", call, session)
+            dispatched += 1
+            if isinstance(result, dict) and "error" not in result:
+                self._record("succeeded", call, session)
         # Record fan-out width for this turn (0 turns are skipped — handled in after_turn).
-        if tool_calls:
-            state["tool_calls_per_turn"].append(len(tool_calls))
+        if dispatched:
+            state["tool_calls_per_turn"].append(dispatched)
 
     async def after_turn(
         self, turn_count: int, message_history: list, session: dict
@@ -103,10 +163,17 @@ class MetricsMiddleware(BaseMiddleware):
 
         from miroflow.billing.tracker import format_billing_summary
 
-        # Merge middleware-tracked counts with any pre-existing agent._tool_calls
-        # (backward compat: agent runner may still populate its own dict).
+        # Legacy output retains attempted calls while the layered structure
+        # preserves every distinct execution stage.
         tool_calls_dict = dict(state["tool_calls"])
-        summary = format_billing_summary(llm_client, tool_calls_dict)
+        tool_call_stats = {
+            stage: dict(counts) for stage, counts in state["tool_call_stats"].items()
+        }
+        summary = format_billing_summary(
+            llm_client,
+            tool_calls_dict,
+            tool_call_stats=tool_call_stats,
+        )
         if not summary:
             return
 

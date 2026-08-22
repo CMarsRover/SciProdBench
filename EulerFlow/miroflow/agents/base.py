@@ -285,7 +285,8 @@ class BaseAgent(ABC):
             sub_agent_cfg = self.sub_agents[call["server_name"]]
             return_ctx_key = str(
                 sub_agent_cfg.get("return_ctx_key", "summary")
-                if hasattr(sub_agent_cfg, "get") else "summary"
+                if hasattr(sub_agent_cfg, "get")
+                else "summary"
             )
             sub_agent = self.create_sub_module(sub_agent_cfg, name="sub_agent")
             seed_history = resume_seeds.get(id(call))
@@ -294,11 +295,22 @@ class BaseAgent(ABC):
                 if seed_history
                 else AgentContext(task_description=subtask)
             )
-            result = await sub_agent.run_as_mcp_tool(
-                run_ctx,
-                return_ctx_key=return_ctx_key,
-            )
-            self._aggregate_sub_agent_stats(sub_agent)
+            try:
+                result = await sub_agent.run_as_mcp_tool(
+                    run_ctx,
+                    return_ctx_key=return_ctx_key,
+                )
+            except BaseException as child_error:
+                try:
+                    self._aggregate_sub_agent_stats(sub_agent)
+                except BaseException as aggregate_error:
+                    child_error.add_note(
+                        "Sub-agent stats aggregation also failed: "
+                        f"{type(aggregate_error).__name__}"
+                    )
+                raise
+            else:
+                self._aggregate_sub_agent_stats(sub_agent)
             return call["id"], result
 
         return _dispatch
@@ -317,6 +329,7 @@ class BaseAgent(ABC):
             ParallelWorkerMiddleware,
             run_sub_agents_parallel,
         )
+
         parallel_mw = next(
             (mw for mw in self.middleware if isinstance(mw, ParallelWorkerMiddleware)),
             None,

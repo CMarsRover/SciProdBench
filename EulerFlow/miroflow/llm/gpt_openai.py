@@ -209,7 +209,7 @@ class GPTOpenAIClient(LLMClientBase):
                 tool_call_descriptions = []
                 for tool_call in tool_calls:
                     tool_call_descriptions.append(
-                        f"Using tool {tool_call.function.name} with arguments: {tool_call.function.arguments}"
+                        f"Using tool {tool_call.function.name} with arguments redacted"
                     )
                 assistant_response_text = "\n".join(tool_call_descriptions)
 

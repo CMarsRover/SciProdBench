@@ -9,8 +9,9 @@ Each middleware can implement any subset of hooks. All hooks have no-op
 defaults so subclasses only override what they need.
 
 Hook execution order (per turn):
-  before_llm_call  →  [LLM call]  →  after_model
-  →  before_tool_calls  →  [tool execution]  →  after_tool_call (per tool)
+  before_llm_call  →  [LLM call]  →  [parse]  →  after_parse  →  after_model
+  →  before_tool_calls  →  [tool execution]  →  after_tool_dispatch_batch
+  →  after_tool_call (per tool)
   →  after_turn
 
 Lifecycle hooks:
@@ -21,6 +22,7 @@ from __future__ import annotations
 
 from abc import ABC
 from dataclasses import dataclass, field
+from enum import Enum
 from typing import Any
 
 from omegaconf import DictConfig
@@ -29,11 +31,31 @@ from omegaconf import DictConfig
 @dataclass
 class AfterModelResult:
     """Return value of after_model hook."""
+
     should_retry: bool = False
     retry_reason: str = ""
     # If set, appended to message_history before retry instead of popping last message.
     # Use when you want to inject corrective feedback rather than silently discard.
     inject_message: str | None = None
+
+
+class ParseAction(str, Enum):
+    """Control-flow action returned by the post-parse middleware hook."""
+
+    CONTINUE = "continue"
+    RETRY = "retry"
+    ABORT = "abort"
+
+
+@dataclass
+class AfterParseResult:
+    """Decision returned after parsing an LLM response into tool calls."""
+
+    action: ParseAction = ParseAction.CONTINUE
+    retry_reason: str = ""
+    inject_message: str | None = None
+    failure_reason: str = ""
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 class BaseMiddleware(ABC):
@@ -100,7 +122,32 @@ class BaseMiddleware(ABC):
         """
         return AfterModelResult()
 
+    async def after_parse(
+        self,
+        llm_output: Any,
+        valid_calls: list,
+        bad_calls: list,
+        response_text: str,
+        session: dict,
+    ) -> AfterParseResult:
+        """
+        Called immediately after tool-call parsing and before ``after_model``.
+
+        ``bad_calls`` contains only redacted parser metadata. Middleware may
+        atomically retry or abort the batch by returning the corresponding
+        :class:`ParseAction`. Default: proceed normally.
+        """
+        return AfterParseResult()
+
     # ── Tool calls ────────────────────────────────────────────────────────────
+
+    async def after_tool_dispatch_batch(
+        self,
+        tool_calls: list,
+        results: list,
+        session: dict,
+    ) -> None:
+        """Observe raw ToolManager results immediately after dispatch returns."""
 
     async def before_tool_calls(
         self,

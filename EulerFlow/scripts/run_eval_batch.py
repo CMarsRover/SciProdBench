@@ -291,14 +291,15 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
                     format_billing_summary as _fbs,
                 )
                 _tc = getattr(agent, "_tool_calls", {})
+                _tc_stats = getattr(agent, "_tool_call_stats", None)
                 _bdir = _Path(console_log_path).parent
                 _bdir.mkdir(parents=True, exist_ok=True)
-                _text = _fbs(llm_client, _tc)
+                _text = _fbs(llm_client, _tc, tool_call_stats=_tc_stats)
                 if _text:
                     (_bdir / f"billing_{task.task_id}.txt").write_text(
                         _text, encoding="utf-8"
                     )
-                _nums = _bn(llm_client, _tc)
+                _nums = _bn(llm_client, _tc, tool_call_stats=_tc_stats)
                 _nums["task_id"] = task.task_id
                 _nums["status"] = result.status
                 (_bdir / f"billing_{task.task_id}.json").write_text(
@@ -586,9 +587,10 @@ def load_queries(jsonl_path: str) -> List[Task]:
             if not raw:
                 continue
             obj = json.loads(raw)
+            question_key = "query" if "query" in obj else "question"
             tasks.append(Task(
                 task_id=obj.get("task_id") or f"eval_{i:04d}",
-                task_question=obj["query"],
+                task_question=obj[question_key],
                 ground_truth=obj.get("ground_truth", ""),
                 file_path=obj.get("file_path"),
                 metadata={"source": jsonl_path, "index": i},
@@ -905,6 +907,10 @@ CONFIG_ABBR = {
     "agent_baseline_search": "",          # 主线 baseline → deepseek / gpt55 ...
     "agent_deep_research_plan": "single",  # 旧单 agent → single_deepseek
     "agent_multi_deep_research": "multi",   # 多 agent  → multi_deepseek
+    "agent_multi_browsecomp_plus": "browsecomp_plus",
+    "agent_multi_browsecomp_plus_stdio": "browsecomp_plus_stdio",
+    "agent_multi_widesearch": "widesearch",
+    "agent_multi_deepwidesearch": "deepwidesearch",
 }
 
 

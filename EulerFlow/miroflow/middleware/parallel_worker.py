@@ -25,6 +25,7 @@ Configuration example:
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from omegaconf import DictConfig
@@ -56,7 +57,7 @@ class ParallelWorkerMiddleware(BaseMiddleware):
 
 async def run_sub_agents_parallel(
     sub_agent_calls: list[dict],
-    dispatch_fn,
+    dispatch_fn: Callable[[dict], Awaitable[tuple[str, Any]]],
     max_concurrency: int | None = None,
 ) -> list[tuple[str, Any]]:
     """
@@ -77,4 +78,11 @@ async def run_sub_agents_parallel(
                 return await dispatch_fn(call)
         return await dispatch_fn(call)
 
-    return list(await asyncio.gather(*(_guarded(c) for c in sub_agent_calls)))
+    outcomes = await asyncio.gather(
+        *(_guarded(call) for call in sub_agent_calls),
+        return_exceptions=True,
+    )
+    for outcome in outcomes:
+        if isinstance(outcome, BaseException):
+            raise outcome
+    return list(outcomes)
