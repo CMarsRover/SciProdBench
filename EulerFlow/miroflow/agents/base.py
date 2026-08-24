@@ -45,6 +45,10 @@ class BaseAgent(ABC):
 
     USE_PROPAGATE_MODULE_CONFIGS = ("llm", "tools", "prompt")
     _instance_counters = {}
+    _SUB_AGENT_RUN_LIMIT_EXHAUSTED = (
+        "{server_name} 的累计预算已耗尽；请基于已返回的 worker 结果进行汇总作答，"
+        "不要再派发 worker。"
+    )
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
@@ -112,6 +116,45 @@ class BaseAgent(ABC):
             (self.cfg.get("sub_agents") or {}).keys()
         )
         self._skill_server_names: frozenset[str] = self.skill_manager.server_names
+        self._sub_agent_run_limits = self._parse_sub_agent_run_limits(
+            self.cfg.get("sub_agent_run_limits")
+        )
+        self._sub_agent_run_reservations_by_attempt: dict[
+            tuple[str, int], dict[str, int]
+        ] = {}
+        self._sub_agent_run_started_by_attempt: dict[
+            tuple[str, int], dict[str, int]
+        ] = {}
+
+    @staticmethod
+    def _parse_sub_agent_run_limits(limits_cfg) -> dict[str, int]:
+        """Normalize opt-in task-scoped sub-agent run limits from config."""
+        if not limits_cfg:
+            return {}
+
+        try:
+            items = limits_cfg.items()
+        except AttributeError as exc:
+            raise TypeError("sub_agent_run_limits must be a mapping") from exc
+
+        limits: dict[str, int] = {}
+        for server_name, raw_limit in items:
+            if isinstance(raw_limit, bool) or isinstance(raw_limit, float):
+                raise ValueError(
+                    f"sub_agent_run_limits[{server_name!r}] must be an integer"
+                )
+            try:
+                limit = int(raw_limit)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(
+                    f"sub_agent_run_limits[{server_name!r}] must be an integer"
+                ) from exc
+            if limit < 0:
+                raise ValueError(
+                    f"sub_agent_run_limits[{server_name!r}] must be non-negative"
+                )
+            limits[str(server_name)] = limit
+        return limits
 
     def _parse_tool_blacklist(self, blacklist_cfg) -> set:
         """
@@ -296,6 +339,7 @@ class BaseAgent(ABC):
                 else AgentContext(task_description=subtask)
             )
             try:
+                self._record_sub_agent_run_started(call["server_name"])
                 result = await sub_agent.run_as_mcp_tool(
                     run_ctx,
                     return_ctx_key=return_ctx_key,
@@ -315,6 +359,139 @@ class BaseAgent(ABC):
 
         return _dispatch
 
+    @staticmethod
+    def _sub_agent_run_attempt_key() -> tuple[str, int]:
+        """Return the task-attempt scope shared by all retries in an attempt."""
+        try:
+            from miroflow.logging.task_tracer import get_current_task_context_var
+
+            task_context = get_current_task_context_var()
+            return str(task_context.task_id), int(task_context.attempt_id)
+        except Exception:
+            # Direct framework use outside the benchmark runner still gets a
+            # stable per-agent scope without depending on tracing setup.
+            return "root", 0
+
+    def _sub_agent_run_counts_for_attempt(
+        self, attribute_name: str, attempt_key: tuple[str, int]
+    ) -> dict[str, int]:
+        counts_by_attempt = getattr(self, attribute_name, None)
+        if counts_by_attempt is None:
+            counts_by_attempt = {}
+            setattr(self, attribute_name, counts_by_attempt)
+        return counts_by_attempt.setdefault(attempt_key, {})
+
+    def _log_sub_agent_run_budget(
+        self,
+        server_name: str,
+        attempt_key: tuple[str, int],
+        rejected_count: int,
+        event: str,
+    ) -> None:
+        limits = getattr(self, "_sub_agent_run_limits", {})
+        reservations = self._sub_agent_run_counts_for_attempt(
+            "_sub_agent_run_reservations_by_attempt", attempt_key
+        )
+        started = self._sub_agent_run_counts_for_attempt(
+            "_sub_agent_run_started_by_attempt", attempt_key
+        )
+        try:
+            from miroflow.logging.task_tracer import get_tracer
+
+            get_tracer().log(
+                event,
+                data={
+                    "server_name": server_name,
+                    "configured_limit": limits[server_name],
+                    "reserved_runs": reservations.get(server_name, 0),
+                    "started_runs": started.get(server_name, 0),
+                    "rejected_count": rejected_count,
+                },
+            )
+        except Exception:
+            # Trace failures must not turn a rejected worker request into a
+            # task failure or affect the physical run limit.
+            pass
+
+    def _reserve_sub_agent_run_budget(self, sub_agent_calls: list[dict]) -> list[bool]:
+        """Atomically reserve task-scoped sub-agent run slots in input order.
+
+        This method does not await, so a whole call batch is reserved before a
+        parallel dispatcher can create any child agent. Reservations are never
+        refunded: once a run is admitted it consumes one physical run slot even
+        if its child later fails.
+        """
+        limits = getattr(self, "_sub_agent_run_limits", {})
+        if not limits:
+            return [True] * len(sub_agent_calls)
+
+        attempt_key = self._sub_agent_run_attempt_key()
+        reservations = self._sub_agent_run_counts_for_attempt(
+            "_sub_agent_run_reservations_by_attempt", attempt_key
+        )
+
+        admitted: list[bool] = []
+        rejected_per_server: dict[str, int] = {}
+        touched_servers: list[str] = []
+        for call in sub_agent_calls:
+            server_name = call["server_name"]
+            limit = limits.get(server_name)
+            if limit is None:
+                admitted.append(True)
+                continue
+
+            if server_name not in touched_servers:
+                touched_servers.append(server_name)
+            reserved = reservations.get(server_name, 0)
+            if reserved < limit:
+                reservations[server_name] = reserved + 1
+                admitted.append(True)
+            else:
+                admitted.append(False)
+                rejected_per_server[server_name] = (
+                    rejected_per_server.get(server_name, 0) + 1
+                )
+
+        if touched_servers:
+            for server_name in touched_servers:
+                self._log_sub_agent_run_budget(
+                    server_name,
+                    attempt_key,
+                    rejected_per_server.get(server_name, 0),
+                    "Sub-agent run budget reservation",
+                )
+
+        return admitted
+
+    def _record_sub_agent_run_started(self, server_name: str) -> None:
+        """Record the physical child-run start after its slot was reserved."""
+        limits = getattr(self, "_sub_agent_run_limits", {})
+        if server_name not in limits:
+            return
+
+        attempt_key = self._sub_agent_run_attempt_key()
+        started = self._sub_agent_run_counts_for_attempt(
+            "_sub_agent_run_started_by_attempt", attempt_key
+        )
+        started[server_name] = started.get(server_name, 0) + 1
+        self._log_sub_agent_run_budget(
+            server_name,
+            attempt_key,
+            rejected_count=0,
+            event="Sub-agent run started",
+        )
+
+    @classmethod
+    def _sub_agent_run_limit_result(cls, call: dict) -> dict:
+        server_name = call["server_name"]
+        return {
+            "server_name": server_name,
+            "tool_name": call.get("tool_name", "execute_subtask"),
+            "error": cls._SUB_AGENT_RUN_LIMIT_EXHAUSTED.format(
+                server_name=server_name
+            ),
+        }
+
     async def run_sub_agents_as_mcp_tools(
         self, sub_agent_calls: list[dict], resume_seeds: "dict[int, list] | None" = None
     ) -> list[tuple[str, dict]]:
@@ -323,6 +500,11 @@ class BaseAgent(ABC):
                 raise ValueError(
                     f"Sub-agent {call['server_name']} not found in sub-agents"
                 )
+
+        admitted = self._reserve_sub_agent_run_budget(sub_agent_calls)
+        admitted_calls = [
+            call for call, is_admitted in zip(sub_agent_calls, admitted) if is_admitted
+        ]
 
         # Check if any middleware enables parallel dispatch
         from miroflow.middleware.parallel_worker import (
@@ -335,19 +517,26 @@ class BaseAgent(ABC):
             None,
         )
 
-        if parallel_mw and len(sub_agent_calls) > 1:
+        if parallel_mw and len(admitted_calls) > 1:
             dispatch = self._make_sub_agent_dispatch(resume_seeds)
-            return await run_sub_agents_parallel(
-                sub_agent_calls, dispatch, parallel_mw.max_concurrency
+            admitted_results = await run_sub_agents_parallel(
+                admitted_calls, dispatch, parallel_mw.max_concurrency
             )
+        else:
+            # Serial fallback (default)
+            dispatch = self._make_sub_agent_dispatch(resume_seeds)
+            admitted_results = []
+            for call in admitted_calls:
+                call_id, result = await dispatch(call)
+                admitted_results.append((call_id, result))
 
-        # Serial fallback (default)
-        dispatch = self._make_sub_agent_dispatch(resume_seeds)
-        results = []
-        for call in sub_agent_calls:
-            call_id, result = await dispatch(call)
-            results.append((call_id, result))
-        return results
+        admitted_result_iter = iter(admitted_results)
+        return [
+            next(admitted_result_iter)
+            if is_admitted
+            else (call["id"], self._sub_agent_run_limit_result(call))
+            for call, is_admitted in zip(sub_agent_calls, admitted)
+        ]
 
     def _aggregate_sub_agent_stats(self, sub_agent) -> None:
         """Hook to roll up sub-agent billing stats into this agent. Override in subclasses."""
