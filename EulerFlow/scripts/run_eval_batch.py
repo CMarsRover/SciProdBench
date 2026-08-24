@@ -909,6 +909,7 @@ CONFIG_ABBR = {
     "agent_multi_deep_research": "multi",   # 多 agent  → multi_deepseek
     "agent_multi_browsecomp_plus": "browsecomp_plus",
     "agent_multi_browsecomp_plus_stdio": "browsecomp_plus_stdio",
+    "agent_multi_browsecomp_plus_qwen35_worker_cap4": "browsecomp_plus_qwen35_cap4",
     "agent_multi_widesearch": "widesearch",
     "agent_multi_deepwidesearch": "deepwidesearch",
 }
