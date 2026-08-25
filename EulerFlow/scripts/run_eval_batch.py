@@ -89,6 +89,7 @@ class Task:
     ground_truth: str = ""
     metadata: Dict[str, Any] = field(default_factory=dict)
 
+
     def to_dict(self) -> Dict[str, Any]:
         return {
             "task_id": self.task_id,
@@ -100,6 +101,13 @@ class Task:
 
 
 # ── Worker (module-level for pickling) ────────────────────────────────────────
+
+def _is_batch_stopping_error(error_message: str) -> bool:
+    """Return whether a task failure makes queued batch work unsafe to start."""
+    return bool(error_message) and error_message.startswith(
+        ("QUOTA_EXHAUSTED", "RESOURCE_UNAVAILABLE")
+    )
+
 
 def _set_pdeathsig():
     """Set worker death signal on Linux; no-op elsewhere."""
@@ -554,14 +562,14 @@ def run_eval_tasks(
                 )
             except Exception as e:  # noqa: BLE001
                 print(f"  [WARN] artifact collection for {task_id}: {e}")
-            # Quota/balance exhausted on this task → stop dispatching the rest.
+            # A permanent shared-resource failure → stop dispatching the rest.
             # Already-running workers (up to max_concurrent) finish; queued ones
             # are cancelled. Completed reports are on disk for --skip-completed-from.
             err_msg = results_dict[task_id].error_message or ""
-            if err_msg.startswith("QUOTA_EXHAUSTED"):
+            if _is_batch_stopping_error(err_msg):
                 quota_stop = True
                 print(f"\n  {'!'*56}")
-                print(f"  QUOTA EXHAUSTED detected on {task_id}: {err_msg[:120]}")
+                print(f"  SHARED RESOURCE FAILURE on {task_id}: {err_msg[:120]}")
                 print("  Stopping batch dispatch (cancelling queued tasks)...")
                 print(f"  {'!'*56}")
                 executor.shutdown(wait=False, cancel_futures=True)

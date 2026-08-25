@@ -29,6 +29,7 @@ from miroflow.logging.task_tracer import (
     reset_current_task_context_var,
     set_current_task_context_var,
 )
+from miroflow.reliability import StepExecutionError
 from miroflow.benchmark.eval_utils import (
     AttemptResult,
     Evaluator,
@@ -433,6 +434,15 @@ async def run_single_retry(
         print(f"    Quota exhausted in attempt {attempt_id} retry {retry_id}: {e}")
         tracer.finish(status="failed", error=str(e))
         raise
+    except StepExecutionError as e:
+        # Reliability failures have already consumed their bounded step retries.
+        # Re-raise so task-level retry loops cannot continue on invalid state.
+        attempt_result.status = STATUS_FAILED
+        attempt_result.error_message = str(e)
+        attempt_result.log_path = log_path
+        print(f"    Reliability failure in attempt {attempt_id} retry {retry_id}: {e}")
+        tracer.finish(status="failed", error=str(e))
+        raise
     except Exception as e:
         attempt_result.status = STATUS_FAILED
         attempt_result.error_message = str(e)
@@ -540,6 +550,17 @@ async def run_single_task(
         result.status = STATUS_FAILED
         result.error_message = f"QUOTA_EXHAUSTED[{e.source}]: {e}"
         print(f"Quota exhausted processing task {task.task_id}: {e}")
+
+    except StepExecutionError as e:
+        # A failed step is terminal for this task. Permanent resource failures
+        # additionally carry a batch-stopping prefix for the parent process.
+        prefix = "RESOURCE_UNAVAILABLE" if e.classification.opens_circuit else "STEP_FAILED"
+        resource = e.resource or "unknown"
+        result.status = STATUS_FAILED
+        result.error_message = (
+            f"{prefix}[{e.classification.kind.value}][{resource}]: {e}"
+        )
+        print(f"Reliability failure processing task {task.task_id}: {e}")
 
     except Exception as e:
         result.status = STATUS_FAILED
