@@ -22,6 +22,7 @@ from typing import List, Optional
 from omegaconf import DictConfig, OmegaConf
 
 from miroflow.agents import BaseAgent
+from miroflow.agents.errors import AgentRunFailure
 from miroflow.llm import QuotaExhaustedError
 from miroflow.logging.task_tracer import (
     TaskContextVar,
@@ -29,7 +30,11 @@ from miroflow.logging.task_tracer import (
     reset_current_task_context_var,
     set_current_task_context_var,
 )
-from miroflow.reliability import StepExecutionError
+from miroflow.reliability import (
+    StepExecutionError,
+    classify_exception,
+    is_reliability_enabled,
+)
 from miroflow.benchmark.eval_utils import (
     AttemptResult,
     Evaluator,
@@ -443,6 +448,15 @@ async def run_single_retry(
         print(f"    Reliability failure in attempt {attempt_id} retry {retry_id}: {e}")
         tracer.finish(status="failed", error=str(e))
         raise
+    except AgentRunFailure as e:
+        attempt_result.status = STATUS_FAILED
+        attempt_result.error_message = str(e)
+        attempt_result.log_path = log_path
+        print(f"    Agent failure in attempt {attempt_id} retry {retry_id}: {e}")
+        tracer.finish(status="failed", error=str(e))
+        if is_reliability_enabled():
+            # The agent/middleware already consumed its local correction budget.
+            raise
     except Exception as e:
         attempt_result.status = STATUS_FAILED
         attempt_result.error_message = str(e)
@@ -561,6 +575,14 @@ async def run_single_task(
             f"{prefix}[{e.classification.kind.value}][{resource}]: {e}"
         )
         print(f"Reliability failure processing task {task.task_id}: {e}")
+
+    except AgentRunFailure as e:
+        classification = classify_exception(e)
+        result.status = STATUS_FAILED
+        result.error_message = (
+            f"STEP_FAILED[{classification.kind.value}][agent]: {e}"
+        )
+        print(f"Agent failure processing task {task.task_id}: {e}")
 
     except Exception as e:
         result.status = STATUS_FAILED

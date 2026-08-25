@@ -8,6 +8,11 @@ from miroflow.reliability.errors import (
     classify_exception,
 )
 from miroflow.reliability.executor import RetryPolicy, StepExecutor
+from miroflow.reliability.scheduler import iter_bounded_futures
+from miroflow.reliability.settings import (
+    is_reliability_enabled,
+    reliability_max_in_flight,
+)
 
 __all__ = [
     "ErrorClassification",
@@ -17,5 +22,7 @@ __all__ = [
     "StepExecutor",
     "StepValidationError",
     "classify_exception",
+    "is_reliability_enabled",
+    "iter_bounded_futures",
+    "reliability_max_in_flight",
 ]
-

@@ -471,8 +471,8 @@ def run_eval_tasks(
     """Run tasks concurrently with ProcessPoolExecutor, no judge.
 
     Returns ``(results, quota_stop)``. ``quota_stop`` is True when a task reported
-    an exhausted quota/balance (``QUOTA_EXHAUSTED`` prefix) and dispatch of the
-    remaining tasks was cancelled — the caller should stop the whole batch.
+    a permanent shared-resource failure and dispatch of the remaining tasks was
+    cancelled — the caller should stop the whole batch.
 
     category-major (default): each worker's stdout/stderr → ``console_dir/{id}.log``,
     plan → ``plans_dir/{id}.json``, and the parent streams the report into
@@ -485,6 +485,11 @@ def run_eval_tasks(
     """
     from omegaconf import OmegaConf
     from miroflow.benchmark.eval_utils import Task, TaskResult, STATUS_FAILED
+    from miroflow.reliability import (
+        is_reliability_enabled,
+        iter_bounded_futures,
+        reliability_max_in_flight,
+    )
 
     if not run_layout:
         reports_dir.mkdir(parents=True, exist_ok=True)
@@ -523,12 +528,28 @@ def run_eval_tasks(
         initializer=_worker_initializer,
     )
     try:
-        futures = {
-            executor.submit(_eval_worker, *args): args[0]["task_id"]
-            for args in worker_args
-        }
-        for future in as_completed(futures):
-            task_id = futures[future]
+        if is_reliability_enabled():
+            max_in_flight = reliability_max_in_flight(max_concurrent)
+            print(
+                f"  Reliability admission window: {max_in_flight} "
+                f"(requested workers: {max_concurrent})"
+            )
+            completed_futures = iter_bounded_futures(
+                worker_args,
+                lambda args: executor.submit(_eval_worker, *args),
+                max_in_flight=max_in_flight,
+            )
+        else:
+            futures = {
+                executor.submit(_eval_worker, *args): args
+                for args in worker_args
+            }
+            completed_futures = (
+                (future, futures[future]) for future in as_completed(futures)
+            )
+
+        for future, worker_arg in completed_futures:
+            task_id = worker_arg[0]["task_id"]
             try:
                 result = TaskResult.from_dict(future.result())
                 results_dict[task_id] = result

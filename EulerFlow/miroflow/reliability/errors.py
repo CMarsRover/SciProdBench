@@ -102,6 +102,14 @@ _TRANSIENT_TEXT_MARKERS = (
     "wouldblock",
 )
 
+_AGENT_PROTOCOL_MARKERS = (
+    "tool_arguments",
+    "tool_protocol",
+    "malformed_tool",
+    "unsupported_tool",
+    "post_parse",
+)
+
 
 def _status_code(exc: BaseException) -> int | None:
     value: Any = getattr(exc, "status_code", None)
@@ -139,6 +147,14 @@ def classify_exception(exc: BaseException) -> ErrorClassification:
     name = type(exc).__name__
     text = str(exc).lower()
     status = _status_code(exc)
+
+    if name == "AgentRunFailure":
+        kind = (
+            ErrorKind.PROTOCOL
+            if any(marker in text for marker in _AGENT_PROTOCOL_MARKERS)
+            else ErrorKind.VALIDATION
+        )
+        return ErrorClassification(kind, retryable=False)
 
     if name == "QuotaExhaustedError" or any(marker in text for marker in _QUOTA_MARKERS):
         return ErrorClassification(
