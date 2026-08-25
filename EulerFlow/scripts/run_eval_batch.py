@@ -124,7 +124,11 @@ def _worker_signal_handler(signum, frame):
     sys.exit(128 + signum)
 
 
-def _worker_initializer():
+def _worker_initializer(shared_circuit_event=None):
+    if shared_circuit_event is not None:
+        from miroflow.reliability import install_shared_circuit
+
+        install_shared_circuit(shared_circuit_event)
     _set_pdeathsig()
     signal.signal(signal.SIGTERM, _worker_signal_handler)
     signal.signal(signal.SIGINT, _worker_signal_handler)
@@ -517,18 +521,26 @@ def run_eval_tasks(
     results_dict: dict = {}
     quota_stop = False  # set True when a task reports an exhausted quota/balance
 
+    reliability_enabled = is_reliability_enabled()
     mp_context = None
     if sys.platform == "linux":
         from multiprocessing import get_context
         mp_context = get_context("forkserver")
+    elif reliability_enabled:
+        from multiprocessing import get_context
+
+        mp_context = get_context()
+
+    shared_circuit_event = mp_context.Event() if reliability_enabled else None
 
     executor = ProcessPoolExecutor(
         max_workers=max_concurrent,
         mp_context=mp_context,
         initializer=_worker_initializer,
+        initargs=(shared_circuit_event,),
     )
     try:
-        if is_reliability_enabled():
+        if reliability_enabled:
             max_in_flight = reliability_max_in_flight(max_concurrent)
             print(
                 f"  Reliability admission window: {max_in_flight} "
@@ -589,6 +601,8 @@ def run_eval_tasks(
             err_msg = results_dict[task_id].error_message or ""
             if _is_batch_stopping_error(err_msg):
                 quota_stop = True
+                if shared_circuit_event is not None:
+                    shared_circuit_event.set()
                 print(f"\n  {'!'*56}")
                 print(f"  SHARED RESOURCE FAILURE on {task_id}: {err_msg[:120]}")
                 print("  Stopping batch dispatch (cancelling queued tasks)...")

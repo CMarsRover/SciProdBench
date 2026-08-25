@@ -179,4 +179,3 @@ async def test_reliable_required_batch_fails_on_permanent_tool_error(
 
     assert attempts == 1
     assert captured.value.classification.kind is ErrorKind.QUOTA_EXHAUSTED
-

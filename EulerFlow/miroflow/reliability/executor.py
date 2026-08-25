@@ -8,7 +8,10 @@ import random
 from dataclasses import dataclass
 from typing import Awaitable, Callable, Generic, TypeVar
 
+from miroflow.reliability.circuit import is_shared_circuit_open
 from miroflow.reliability.errors import (
+    ErrorClassification,
+    ErrorKind,
     StepExecutionError,
     StepValidationError,
     classify_exception,
@@ -63,6 +66,16 @@ class StepExecutor(Generic[T]):
         """Run a step; retry only classified transient failures."""
 
         for attempt in range(1, self._policy.max_attempts + 1):
+            if is_shared_circuit_open():
+                raise StepExecutionError(
+                    step_name=step_name,
+                    resource=resource,
+                    attempts=attempt - 1,
+                    classification=ErrorClassification(
+                        kind=ErrorKind.CANCELLED,
+                        retryable=False,
+                    ),
+                )
             try:
                 result = await self._run_operation(operation)
                 if validator is not None:
