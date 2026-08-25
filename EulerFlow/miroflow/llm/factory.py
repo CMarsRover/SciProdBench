@@ -13,6 +13,10 @@ from typing import Optional
 from omegaconf import DictConfig, OmegaConf
 
 from miroflow.llm.base import LLMClientBase
+from miroflow.reliability import (
+    install_reliable_llm_boundary,
+    is_reliability_enabled,
+)
 
 # Lazy-load only the provider module that is needed. Eagerly importing every
 # provider (see llm/__init__.py history) can hang startup when optional deps
@@ -115,5 +119,8 @@ def build_llm_client(
         raise RuntimeError(
             f"Failed to instantiate {provider_class}: {e}, llm config: {config} \n"
         )
+
+    if is_reliability_enabled():
+        install_reliable_llm_boundary(client_instance)
 
     return client_instance

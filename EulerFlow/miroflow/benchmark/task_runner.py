@@ -463,6 +463,9 @@ async def run_single_retry(
         attempt_result.log_path = log_path
         print(f"    Error in attempt {attempt_id} retry {retry_id}: {e}")
         tracer.finish(status="failed", error=str(e))
+        if is_reliability_enabled():
+            # Unknown/unwrapped failures are unsafe to retry at task scope.
+            raise
     finally:
         reset_current_task_context_var(token)
 
@@ -586,7 +589,18 @@ async def run_single_task(
 
     except Exception as e:
         result.status = STATUS_FAILED
-        result.error_message = str(e)
+        if is_reliability_enabled():
+            classification = classify_exception(e)
+            prefix = (
+                "RESOURCE_UNAVAILABLE"
+                if classification.opens_circuit
+                else "STEP_FAILED"
+            )
+            result.error_message = (
+                f"{prefix}[{classification.kind.value}][task]: {e}"
+            )
+        else:
+            result.error_message = str(e)
         print(f"Error processing task {task.task_id}: {e}")
 
     finally:
