@@ -1406,8 +1406,8 @@ def main() -> int:
             # up with --skip-completed-from <batch_dir>.
             if quota_stop:
                 print(f"\n{'='*60}")
-                print("  额度耗尽，已停整批（账号级额度，后续模型不再启动）。")
-                print("  充值后用以下参数续跑（会跳过已完成的题）：")
+                print("  永久共享资源错误，已停止整批的新任务准入。")
+                print("  恢复资源后用以下参数续跑（会跳过已完成的题）：")
                 print(f"    --skip-completed-from {base_output}")
                 print(f"{'='*60}")
                 print(f"\nAll results in: {base_output}")

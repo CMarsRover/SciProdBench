@@ -76,6 +76,9 @@ class StepExecutor(Generic[T]):
                 return result
             except asyncio.CancelledError:
                 raise
+            except StepExecutionError:
+                # Preserve the original boundary, attempts, and circuit policy.
+                raise
             except Exception as exc:
                 classification = classify_exception(exc)
                 if not classification.retryable or attempt >= self._policy.max_attempts:
@@ -108,4 +111,3 @@ class StepExecutor(Generic[T]):
             self._policy.base_delay_s * (2 ** (failed_attempt - 1)),
         )
         return cap * min(max(self._random_value(), 0.0), 1.0)
-

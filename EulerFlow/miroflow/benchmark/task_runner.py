@@ -459,13 +459,20 @@ async def run_single_retry(
             raise
     except Exception as e:
         attempt_result.status = STATUS_FAILED
-        attempt_result.error_message = str(e)
         attempt_result.log_path = log_path
-        print(f"    Error in attempt {attempt_id} retry {retry_id}: {e}")
-        tracer.finish(status="failed", error=str(e))
         if is_reliability_enabled():
             # Unknown/unwrapped failures are unsafe to retry at task scope.
+            classification = classify_exception(e)
+            safe_error = f"{type(e).__name__}:{classification.kind.value}"
+            attempt_result.error_message = safe_error
+            print(
+                f"    Error in attempt {attempt_id} retry {retry_id}: {safe_error}"
+            )
+            tracer.finish(status="failed", error=safe_error)
             raise
+        attempt_result.error_message = str(e)
+        print(f"    Error in attempt {attempt_id} retry {retry_id}: {e}")
+        tracer.finish(status="failed", error=str(e))
     finally:
         reset_current_task_context_var(token)
 
@@ -597,11 +604,15 @@ async def run_single_task(
                 else "STEP_FAILED"
             )
             result.error_message = (
-                f"{prefix}[{classification.kind.value}][task]: {e}"
+                f"{prefix}[{classification.kind.value}][task]: {type(e).__name__}"
+            )
+            print(
+                f"Error processing task {task.task_id}: "
+                f"{type(e).__name__}:{classification.kind.value}"
             )
         else:
             result.error_message = str(e)
-        print(f"Error processing task {task.task_id}: {e}")
+            print(f"Error processing task {task.task_id}: {e}")
 
     finally:
         result.pass_at_k_success = found_correct
