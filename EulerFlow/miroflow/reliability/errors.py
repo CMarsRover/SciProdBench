@@ -90,6 +90,18 @@ _TRANSIENT_CLASS_NAMES = {
     "WouldBlock",
 }
 
+_TRANSIENT_TEXT_MARKERS = (
+    "timed out",
+    "timeout",
+    "connection reset",
+    "connection aborted",
+    "connection refused",
+    "temporarily unavailable",
+    "service unavailable",
+    "brokenresourceerror",
+    "wouldblock",
+)
+
 
 def _status_code(exc: BaseException) -> int | None:
     value: Any = getattr(exc, "status_code", None)
@@ -172,6 +184,7 @@ def classify_exception(exc: BaseException) -> ErrorClassification:
         return ErrorClassification(ErrorKind.TRANSIENT, retryable=True)
     if name in _TRANSIENT_CLASS_NAMES:
         return ErrorClassification(ErrorKind.TRANSIENT, retryable=True)
+    if any(marker in text for marker in _TRANSIENT_TEXT_MARKERS):
+        return ErrorClassification(ErrorKind.TRANSIENT, retryable=True)
 
     return ErrorClassification(ErrorKind.UNKNOWN, retryable=False)
-

@@ -22,6 +22,7 @@ from mcp.client.stdio import stdio_client
 from mcp.client.streamable_http import streamable_http_client
 
 from miroflow.logging.task_tracer import get_tracer
+from miroflow.reliability import RetryPolicy, StepExecutor
 from .mcp_servers.browser_session import PlaywrightSession
 from .session_pool import MCPSessionPool
 from miroflow.utils.tool_utils import format_tool_result
@@ -121,6 +122,8 @@ class ToolManager:
         server_configs=None,
         tool_blacklist=None,
         parallel_execution: Optional[bool] = None,
+        reliability_enabled: Optional[bool] = None,
+        reliability_policy: RetryPolicy | None = None,
     ):
         """
         Initialize ToolManager.
@@ -145,11 +148,30 @@ class ToolManager:
         self.tool_blacklist = tool_blacklist if tool_blacklist else set()
 
         if parallel_execution is None:
-            import os
-
             env_val = os.environ.get("PARALLEL_TOOL_EXECUTION", "true").strip().lower()
             parallel_execution = env_val not in ("false", "0", "no", "off")
         self.parallel_execution: bool = bool(parallel_execution)
+
+        if reliability_enabled is None:
+            reliability_enabled = os.environ.get(
+                "HARNESS_RELIABILITY_ENABLED", "0"
+            ).strip().lower() in ("1", "true", "yes", "on")
+        self.reliability_enabled = bool(reliability_enabled)
+        if self.reliability_enabled:
+            policy = reliability_policy or RetryPolicy(
+                max_attempts=int(
+                    os.environ.get("HARNESS_RELIABILITY_MAX_ATTEMPTS", "3")
+                ),
+                base_delay_s=float(
+                    os.environ.get("HARNESS_RELIABILITY_BASE_DELAY", "0.5")
+                ),
+                max_delay_s=float(
+                    os.environ.get("HARNESS_RELIABILITY_MAX_DELAY", "10")
+                ),
+            )
+            self._step_executor: StepExecutor[Any] | None = StepExecutor(policy=policy)
+        else:
+            self._step_executor = None
 
         # Long-lived MCP session pool — gated on ``MCP_USE_SESSION_POOL``.
         # Lazily entered on first use so we do not pay the cost when the env
@@ -161,7 +183,8 @@ class ToolManager:
         logger.info(
             f"ToolManager initialized, loaded servers: {list(self.server_dict.keys())} "
             f"(parallel_execution={self.parallel_execution}, "
-            f"session_pool={'on' if USE_SESSION_POOL else 'off'})"
+            f"session_pool={'on' if USE_SESSION_POOL else 'off'}, "
+            f"reliability={'on' if self.reliability_enabled else 'off'})"
         )
         if self.tool_blacklist:
             logger.info(f"Tool blacklist configured: {self.tool_blacklist}")
@@ -435,10 +458,24 @@ class ToolManager:
             logger.info(f"Getting tool definitions for server '{server_name}'...")
 
             try:
-                tools_response = await self._list_tools_for_server(
-                    server_name, server_params
-                )
+                if self._step_executor is None:
+                    tools_response = await self._list_tools_for_server(
+                        server_name, server_params
+                    )
+                else:
+                    tools_response = await self._step_executor.execute(
+                        "mcp.discovery",
+                        lambda: self._list_tools_for_server(
+                            server_name, server_params
+                        ),
+                        resource=server_name,
+                        validator=lambda response: bool(
+                            getattr(response, "tools", None)
+                        ),
+                    )
             except Exception as e:
+                if self.reliability_enabled:
+                    raise
                 logger.error(
                     "Error: Cannot connect or get tools from server "
                     f"'{server_name}': {format_exception_details(e)}"
@@ -755,6 +792,32 @@ class ToolManager:
                 "error": f"Tool call failed: {str(e)}",
             }
 
+    async def _execute_one_required(self, tool_call: dict) -> dict:
+        """Execute an opt-in required call; error results become step failures."""
+
+        if self._step_executor is None:
+            return await self._execute_one_safe(tool_call)
+
+        server_name = tool_call["server_name"]
+        tool_name = tool_call["tool_name"]
+        arguments = tool_call["arguments"]
+
+        async def operation() -> dict:
+            result = await self.execute_tool_call(
+                server_name=server_name,
+                tool_name=tool_name,
+                arguments=arguments,
+            )
+            if isinstance(result, dict) and result.get("error"):
+                raise RuntimeError(str(result["error"]))
+            return result
+
+        return await self._step_executor.execute(
+            "mcp.tool_call",
+            operation,
+            resource=server_name,
+        )
+
     async def execute_tool_calls_batch(
         self,
         tool_calls: tuple,
@@ -779,15 +842,26 @@ class ToolManager:
 
         use_parallel = self.parallel_execution if parallel is None else parallel
 
+        execute_one = (
+            self._execute_one_required
+            if self.reliability_enabled
+            else self._execute_one_safe
+        )
+
         if use_parallel and len(tool_calls) > 1:
             results_unordered = await asyncio.gather(
-                *[self._execute_one_safe(tc) for tc in tool_calls]
+                *[execute_one(tc) for tc in tool_calls],
+                return_exceptions=self.reliability_enabled,
             )
+            if self.reliability_enabled:
+                for result in results_unordered:
+                    if isinstance(result, BaseException):
+                        raise result
             results = list(zip([tc["id"] for tc in tool_calls], results_unordered))
         else:
             results = []
             for tc in tool_calls:
-                results.append((tc["id"], await self._execute_one_safe(tc)))
+                results.append((tc["id"], await execute_one(tc)))
 
         return results, exceeded
 
