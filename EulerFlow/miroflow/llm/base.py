@@ -107,6 +107,8 @@ class LLMOutput(ABC):
 class LLMClientBase(ABC):
     """LLM client base class"""
 
+    supports_native_tool_calls = False
+
     def __init__(self, cfg: DictConfig):
         self.cfg = cfg
 

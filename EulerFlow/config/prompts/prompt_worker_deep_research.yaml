@@ -124,6 +124,9 @@ template:
 
       Today is: {{ formatted_date }}
 
+      {% if tool_protocol_instructions is defined and tool_protocol_instructions %}
+      {{ tool_protocol_instructions }}
+      {% else %}
       # Tool-Use Formatting Instructions
 
       Tool-use is formatted using XML-style tags. The tool-use is enclosed in <use_mcp_tool></use_mcp_tool> and each parameter is similarly enclosed within its own set of tags.
@@ -155,6 +158,7 @@ template:
       - Always adhere to this format for the tool use to ensure proper parsing and execution.
 
       String and scalar parameters should be specified as is, while lists and objects should use JSON format. Note that spaces for string values are not stripped. The output is not expected to be valid XML and is parsed with regular expressions.
+      {% endif %}
       Here are the functions available in JSONSchema format:
 
       {{ mcp_server_definitions }}

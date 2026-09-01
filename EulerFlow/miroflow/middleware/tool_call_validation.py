@@ -12,17 +12,8 @@ from omegaconf import DictConfig
 
 from miroflow.middleware import register_middleware
 from miroflow.middleware.base import AfterParseResult, BaseMiddleware, ParseAction
-
-MALFORMED_ARGUMENTS_CORRECTION = (
-    "Tool call was not executed: <arguments> must contain a valid JSON object "
-    'matching the tool schema. Escape embedded double quotes as \\". '
-    "Re-emit the complete corrected tool-call batch, including valid sibling calls."
-)
-UNSUPPORTED_PROTOCOL_CORRECTION = (
-    "Tool-call batch was not executed: <invoke> is unsupported. Re-emit the "
-    "complete batch using supported native tool calls or <use_mcp_tool>, including "
-    "valid sibling calls."
-)
+from miroflow.tool_protocol import TOOL_PROTOCOL_CODEC_SESSION_KEY
+from miroflow.tool_protocol.legacy_mcp_xml import LegacyMcpXmlCodec
 
 
 @register_middleware("ToolCallValidationMiddleware")
@@ -61,38 +52,34 @@ class ToolCallValidationMiddleware(BaseMiddleware):
             "retry": state["consecutive_malformed_batches"],
             "max_retries": self.max_retries,
         }
-        has_unsupported_protocol = any(
-            isinstance(call, dict)
-            and call.get("error_code") == "UNSUPPORTED_TOOL_PROTOCOL"
-            for call in bad_calls
-        )
-        retry_reason = (
-            "unsupported_tool_protocol_retry"
-            if has_unsupported_protocol
-            else "malformed_tool_arguments_retry"
-        )
-        failure_reason = (
-            "unsupported_tool_protocol_exhausted"
-            if has_unsupported_protocol
-            else "malformed_tool_arguments_exhausted"
-        )
-        correction = (
-            UNSUPPORTED_PROTOCOL_CORRECTION
-            if has_unsupported_protocol
-            else MALFORMED_ARGUMENTS_CORRECTION
+        codec = session.get(TOOL_PROTOCOL_CODEC_SESSION_KEY)
+        if codec is None:
+            codec = LegacyMcpXmlCodec()
+        if codec.name != "legacy_mcp_xml":
+            metadata["tool_protocol"] = codec.name
+            metadata["error_codes"] = sorted(
+                {
+                    str(call.get("error_code"))
+                    for call in bad_calls
+                    if isinstance(call, dict) and call.get("error_code")
+                }
+            )
+        policy = codec.validation_policy(
+            bad_calls,
+            retry_index=state["consecutive_malformed_batches"] + 1,
         )
         if state["consecutive_malformed_batches"] < self.max_retries:
             state["consecutive_malformed_batches"] += 1
             metadata["retry"] = state["consecutive_malformed_batches"]
             return AfterParseResult(
                 action=ParseAction.RETRY,
-                retry_reason=retry_reason,
-                inject_message=correction,
+                retry_reason=policy.retry_reason,
+                inject_message=policy.correction,
                 metadata=metadata,
             )
 
         return AfterParseResult(
             action=ParseAction.ABORT,
-            failure_reason=failure_reason,
+            failure_reason=policy.failure_reason,
             metadata=metadata,
         )

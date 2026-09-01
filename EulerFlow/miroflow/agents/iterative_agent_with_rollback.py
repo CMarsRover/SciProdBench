@@ -127,6 +127,14 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
         server_name = call.get("server_name")
         return server_name not in self._sub_agent_names | self._skill_server_names
 
+    def _extract_tool_calls(self, raw_response, response_text):
+        codec = getattr(self, "tool_protocol", None)
+        if codec is None:
+            # Backward compatibility for lightweight tests and integrations
+            # that construct this agent without running BaseAgent.__init__.
+            return self.llm_client.extract_tool_calls_info(raw_response, response_text)
+        return codec.extract_tool_calls(self.llm_client, raw_response, response_text)
+
     def _accept_tool_call_stat(self, stage: str, key: str, count: int = 1) -> None:
         """Expose MetricsMiddleware counters to legacy billing consumers."""
         if self._tool_call_stats is None:
@@ -192,7 +200,17 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
         input_processor_output = None
         if ctx.get("message_history") is None:
             input_processor_output = await self.input_processor.run(
-                AgentContext(**ctx, mcp_server_definitions=self.mcp_server_definitions)
+                AgentContext(
+                    **dict(
+                        ctx,
+                        mcp_server_definitions=self.mcp_server_definitions,
+                        tool_protocol_instructions=getattr(
+                            getattr(self, "tool_protocol", None),
+                            "prompt_instructions",
+                            None,
+                        ),
+                    )
+                )
             )
             initial_user_message = input_processor_output.get("initial_user_message")
             system_prompt = input_processor_output.get("system_prompt")
@@ -205,7 +223,15 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
             if system_prompt is None:
                 input_processor_output = await self.input_processor.run(
                     AgentContext(
-                        **ctx, mcp_server_definitions=self.mcp_server_definitions
+                        **dict(
+                            ctx,
+                            mcp_server_definitions=self.mcp_server_definitions,
+                            tool_protocol_instructions=getattr(
+                                getattr(self, "tool_protocol", None),
+                                "prompt_instructions",
+                                None,
+                            ),
+                        )
                     )
                 )
                 system_prompt = input_processor_output.get("system_prompt")
@@ -245,11 +271,13 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
             LLM_CLIENT_SESSION_KEY,
             TOOL_CALL_STATS_SINK_SESSION_KEY,
         )
+        from miroflow.tool_protocol import TOOL_PROTOCOL_CODEC_SESSION_KEY
 
         middleware_session: dict = {
             LLM_CLIENT_SESSION_KEY: self.llm_client,
             TOOL_CALL_STATS_SINK_SESSION_KEY: self._accept_tool_call_stat,
             EXTERNAL_TOOL_CALL_PREDICATE_SESSION_KEY: self._is_external_tool_call,
+            TOOL_PROTOCOL_CODEC_SESSION_KEY: getattr(self, "tool_protocol", None),
         }
         lifecycle["session"] = middleware_session
         for mw in self.middleware:
@@ -374,7 +402,7 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
             (
                 tool_and_sub_agent_calls,
                 bad_tool_calls,
-            ) = self.llm_client.extract_tool_calls_info(
+            ) = self._extract_tool_calls(
                 llm_output.raw_response, llm_output.response_text
             )
 
@@ -487,9 +515,36 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                     if self.verbose:
                         print(f"[Turn {turn_count}] RETRY: {result.retry_reason}")
                     if result.inject_message:
+                        rolled_back_native_batch = False
+                        if (
+                            getattr(
+                                self.llm_client,
+                                "uses_provider_native_tools",
+                                False,
+                            )
+                            and message_history[-1].get("role") == "assistant"
+                            and message_history[-1].get("tool_calls")
+                        ):
+                            rejected_call_count = len(
+                                message_history[-1]["tool_calls"]
+                            )
+                            message_history.pop()
+                            rolled_back_native_batch = True
+                            tracer.log(
+                                "Rolled back unexecuted provider-native tool batch",
+                                data={"call_count": rejected_call_count},
+                            )
                         message_history.append(
                             {"role": "user", "content": result.inject_message}
                         )
+                        if rolled_back_native_batch:
+                            tracer.save_agent_states(
+                                self.name,
+                                states={
+                                    "input_ctx": ctx,
+                                    "message_history": message_history,
+                                },
+                            )
                     else:
                         message_history.pop()
                         turn_count -= 1
@@ -634,8 +689,7 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                 )
             except BaseException as cleanup_error:
                 run_failure.add_note(
-                    "Middleware cleanup also failed: "
-                    f"{type(cleanup_error).__name__}"
+                    "Middleware cleanup also failed: " f"{type(cleanup_error).__name__}"
                 )
             raise run_failure
 
@@ -689,6 +743,10 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
         """Append one turn's formatted tool/sub-agent/skill results as the next
         message. Shared by the main loop and dangling-call resume repair so the
         two never drift on how a result batch gets turned into a message."""
+        if getattr(self.llm_client, "uses_provider_native_tools", False):
+            return self.llm_client.update_message_history(
+                message_history, all_call_results, tool_calls_exceeded
+            )
         get_user_msg = getattr(self.llm_client, "get_user_msg_from_tool_call", None)
         if callable(get_user_msg):
             message_history.append(get_user_msg(all_call_results, tool_calls_exceeded))
@@ -727,7 +785,7 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
         if not text:
             return message_history
 
-        calls = self.llm_client.extract_tool_calls_info(None, text)[0]
+        calls = self._extract_tool_calls(None, text)[0]
         dangling_sub_calls = [
             c for c in calls if c.get("server_name") in self._sub_agent_names
         ]

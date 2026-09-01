@@ -70,6 +70,7 @@ class InputMessageGenerator(BaseIOProcessor):
                 formatted_date=datetime.datetime.now().strftime("%Y-%m-%d"),
                 mcp_server_definitions=ctx.get("mcp_server_definitions", None),
                 max_worker_calls=self.cfg.get("max_worker_calls", 4),
+                tool_protocol_instructions=ctx.get("tool_protocol_instructions", None),
             ),
         )
 

@@ -15,9 +15,11 @@ from miroflow.agents.iterative_agent_with_rollback import (
 )
 from miroflow.llm.base import LLMOutput
 from miroflow.middleware.base import AfterParseResult, BaseMiddleware
+from miroflow.middleware.duplicate_detection import DuplicateDetectionMiddleware
 from miroflow.middleware.metrics import MetricsMiddleware
 from miroflow.middleware.plan_completion_guard import PlanCompletionGuardMiddleware
 from miroflow.middleware.tool_call_validation import ToolCallValidationMiddleware
+from miroflow.tool_protocol import build_tool_protocol_codec
 from miroflow.utils.parsing_utils import parse_llm_response_for_tool_calls
 
 
@@ -128,6 +130,58 @@ class _TextParsingLLMClient(_LLMClient):
 
     def extract_tool_calls_info(self, _raw_response, assistant_response_text):
         return parse_llm_response_for_tool_calls(assistant_response_text)
+
+
+class _NativeLLMClient(_LLMClient):
+    uses_provider_native_tools = True
+
+    def __init__(self, batches: list[tuple[list[dict], list[dict]]]) -> None:
+        super().__init__(batches)
+        self.assistant_batches = [list(valid_calls) for valid_calls, _ in batches]
+
+    async def create_message(self, **kwargs):
+        self.histories.append(list(kwargs["message_history"]))
+        index = self.call_count
+        self.call_count += 1
+        calls = (
+            self.assistant_batches[index]
+            if index < len(self.assistant_batches)
+            else []
+        )
+        return LLMOutput(
+            response_text=f"response-{index}",
+            is_invalid=False,
+            assistant_message={
+                "role": "assistant",
+                "content": f"response-{index}",
+                **(
+                    {
+                        "tool_calls": [
+                            {
+                                "id": call["id"],
+                                "type": "function",
+                                "function": {
+                                    "name": f"{call['server_name']}__{call['tool_name']}",
+                                    "arguments": json.dumps(call["arguments"]),
+                                },
+                            }
+                            for call in calls
+                        ]
+                    }
+                    if calls
+                    else {}
+                ),
+            },
+            raw_response=None,
+        )
+
+    def update_message_history(self, message_history, results, exceeded=False):
+        del exceeded
+        for call_id, _result in results:
+            message_history.append(
+                {"role": "tool", "tool_call_id": call_id, "content": "ok"}
+            )
+        return message_history
 
 
 class _ToolManager:
@@ -242,6 +296,79 @@ async def test_after_parse_is_broadcast_and_retry_is_atomic(monkeypatch) -> None
 
 
 @pytest.mark.asyncio
+async def test_native_duplicate_retry_rolls_back_unexecuted_assistant_batch(
+    monkeypatch,
+) -> None:
+    first = _call("first")
+    duplicate = _call("duplicate")
+    agent, _observer = _make_agent([([first], []), ([duplicate], []), ([], [])])
+    agent.llm_client = _NativeLLMClient(
+        [([first], []), ([duplicate], []), ([], [])]
+    )
+    agent.middleware.insert(
+        1,
+        DuplicateDetectionMiddleware(
+            OmegaConf.create({"max_duplicate_rollbacks": 3})
+        ),
+    )
+    tracer = _Tracer()
+    monkeypatch.setattr(
+        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: tracer
+    )
+
+    await agent.run_internal(AgentContext())
+
+    assert [[call["id"] for call in batch] for batch in agent.tool_manager.batches] == [
+        ["first"]
+    ]
+    retry_history = agent.llm_client.histories[2]
+    assert not any(
+        message.get("role") == "assistant"
+        and any(
+            call.get("id") == "duplicate" for call in message.get("tool_calls", [])
+        )
+        for message in retry_history
+    )
+    assert retry_history[-1]["role"] == "user"
+    assert "already called" in retry_history[-1]["content"]
+
+
+@pytest.mark.asyncio
+async def test_native_retry_persists_closed_history_before_next_provider_call(
+    monkeypatch,
+) -> None:
+    first = _call("first")
+    duplicate = _call("duplicate")
+    agent, _observer = _make_agent([([first], []), ([duplicate], [])])
+    agent.llm_client = _NativeLLMClient([([first], []), ([duplicate], [])])
+    agent.middleware.insert(
+        1,
+        DuplicateDetectionMiddleware(
+            OmegaConf.create({"max_duplicate_rollbacks": 3})
+        ),
+    )
+    original_create_message = agent.llm_client.create_message
+
+    async def fail_after_retry(**kwargs):
+        if agent.llm_client.call_count == 2:
+            agent.llm_client.histories.append(list(kwargs["message_history"]))
+            raise asyncio.TimeoutError()
+        return await original_create_message(**kwargs)
+
+    agent.llm_client.create_message = fail_after_retry
+    tracer = _Tracer()
+    monkeypatch.setattr(
+        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: tracer
+    )
+
+    with pytest.raises(asyncio.TimeoutError):
+        await agent.run_internal(AgentContext())
+
+    assert "already called" in tracer.saved_states[-1]
+    assert "'id': 'duplicate'" not in tracer.saved_states[-1]
+
+
+@pytest.mark.asyncio
 async def test_mixed_protocol_text_retries_atomically_without_dispatch(monkeypatch):
     secret = "Grey Goose private subtask"
     mixed_response = (
@@ -271,6 +398,43 @@ async def test_mixed_protocol_text_retries_atomically_without_dispatch(monkeypat
     assert secret not in persisted
     assert "private-two" not in persisted
     assert "private-three" not in persisted
+
+
+@pytest.mark.asyncio
+async def test_json_v1_malformed_sibling_retries_atomically_without_dispatch(
+    monkeypatch,
+) -> None:
+    secret = "private malformed JSON payload"
+    first_response = (
+        '<tool_calls> {"calls":['
+        '{"server_name":"browse","tool_name":"search",'
+        '"arguments":{"query":"safe sibling"}},'
+        '{"server_name":"worker","tool_name":"execute_subtask",'
+        f'"arguments":["{secret}"]}}]}}'
+    )
+    corrected_response = (
+        '<tool_calls> {"calls":['
+        '{"server_name":"browse","tool_name":"search",'
+        '"arguments":{"query":"corrected"}}]}'
+    )
+    agent, observer = _make_agent([])
+    agent.tool_protocol = build_tool_protocol_codec("json_v1")
+    agent.llm_client = _TextParsingLLMClient(
+        [first_response, corrected_response, "Completed after the tool result."]
+    )
+    tracer = _Tracer()
+    monkeypatch.setattr(
+        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: tracer
+    )
+
+    await agent.run_internal(AgentContext())
+
+    assert observer.parse_events == [(1, 1), (1, 0), (0, 0)]
+    assert agent.llm_client.call_count == 3
+    assert len(agent.tool_manager.batches) == 1
+    assert agent.tool_manager.batches[0][0]["arguments"] == {"query": "corrected"}
+    persisted = repr((tracer.logs, tracer.saved_states, agent.llm_client.histories))
+    assert secret not in persisted
 
 
 @pytest.mark.asyncio
@@ -672,9 +836,7 @@ async def test_plan_guard_retry_then_valid_call_continues(
 ) -> None:
     plan_file = tmp_path / "plan.json"
     _write_plan(plan_file, ["in_progress"])
-    agent, _observer = _make_agent(
-        [([], []), ([_call("remaining")], []), ([], [])]
-    )
+    agent, _observer = _make_agent([([], []), ([_call("remaining")], []), ([], [])])
     agent.cfg.plan_file = str(plan_file)
     guard = PlanCompletionGuardMiddleware(
         OmegaConf.create({"plan_file": str(plan_file), "max_retries": 1})

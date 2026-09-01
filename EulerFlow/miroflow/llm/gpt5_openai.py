@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import asyncio
+import json
 import os
 import re
 from types import SimpleNamespace
@@ -33,7 +34,33 @@ logger = get_tracer()
 _LLM_MAX_RETRIES = int(os.environ.get("LLM_MAX_RETRIES", "3"))
 
 
+def _reject_non_json_constant(value: str):
+    raise ValueError(f"non-JSON numeric constant: {value}")
+
+
 class GPT5OpenAIClient(LLMClientBase):
+    supports_native_tool_calls = True
+
+    @property
+    def uses_provider_native_tools(self) -> bool:
+        return self.cfg.get("tool_mode") == "provider_native"
+
+    @staticmethod
+    def _native_tool_name_mapping(tools_definitions) -> dict[str, tuple[str, str]]:
+        mapping: dict[str, tuple[str, str]] = {}
+        for server in tools_definitions or []:
+            server_name = server["name"]
+            for tool in server.get("tools", []):
+                tool_name = tool["name"]
+                provider_name = f"{server_name}-{tool_name}"
+                target = (server_name, tool_name)
+                if provider_name in mapping and mapping[provider_name] != target:
+                    raise ValueError(
+                        f"native tool name collision: {provider_name!r}"
+                    )
+                mapping[provider_name] = target
+        return mapping
+
     def _create_client(self, config: DictConfig):
         """Create configured OpenAI client"""
         if self.async_client:
@@ -146,8 +173,11 @@ class GPT5OpenAIClient(LLMClientBase):
             if self.repetition_penalty != 1.0:
                 extra_body["repetition_penalty"] = self.repetition_penalty
 
-            stream_response = _truthy(self.cfg.get("stream", False)) or _truthy(
-                os.environ.get("LLM_STREAM", "")
+            stream_response = (
+                False
+                if self.uses_provider_native_tools
+                else _truthy(self.cfg.get("stream", False))
+                or _truthy(os.environ.get("LLM_STREAM", ""))
             )
             params = {
                 "model": self.model_name,
@@ -160,6 +190,15 @@ class GPT5OpenAIClient(LLMClientBase):
             }
             if stream_response:
                 params["stream_options"] = {"include_usage": True}
+            if self.uses_provider_native_tools:
+                tool_list = await self.convert_tool_definition_to_tool_call(
+                    tools_definitions
+                )
+                self._native_tool_name_map = self._native_tool_name_mapping(
+                    tools_definitions
+                )
+                if tool_list:
+                    params["tools"] = tool_list
 
             # Add optional parameters only if they have non-default values
             if self.top_p != 1.0:
@@ -329,8 +368,32 @@ class GPT5OpenAIClient(LLMClientBase):
             logger.error(f"Should never happen: {error_msg}")
             return "", True, {}  # Exit loop
 
+        choice = llm_response.choices[0]
+        native_tool_calls = (
+            getattr(choice.message, "tool_calls", None)
+            if self.uses_provider_native_tools
+            else None
+        )
+
         # Extract LLM response text
-        if llm_response.choices[0].finish_reason == "stop":
+        if native_tool_calls and choice.finish_reason != "length":
+            assistant_response_text = choice.message.content or ""
+            assistant_message = {
+                "role": "assistant",
+                "content": assistant_response_text,
+                "tool_calls": [
+                    {
+                        "id": tool_call.id,
+                        "type": "function",
+                        "function": {
+                            "name": tool_call.function.name,
+                            "arguments": tool_call.function.arguments,
+                        },
+                    }
+                    for tool_call in native_tool_calls
+                ],
+            }
+        elif choice.finish_reason == "stop":
             assistant_response_text = llm_response.choices[0].message.content or ""
             # remove user: {...} content
             assistant_response_text = self._clean_user_content_from_response(
@@ -372,7 +435,92 @@ class GPT5OpenAIClient(LLMClientBase):
         """Extract tool call information from OpenAI LLM response"""
         from miroflow.utils.parsing_utils import parse_llm_response_for_tool_calls
 
-        # For Anthropic, parse tool calls from response text
+        if self.uses_provider_native_tools:
+            if llm_response and llm_response.choices and getattr(
+                llm_response.choices[0].message, "tool_calls", None
+            ):
+                valid_calls: list[dict] = []
+                bad_calls: list[dict] = []
+                configured_mapping = getattr(self, "_native_tool_name_map", None)
+                for tool_call in llm_response.choices[0].message.tool_calls:
+                    provider_name = getattr(tool_call.function, "name", "")
+                    if configured_mapping is not None:
+                        target = configured_mapping.get(provider_name)
+                        if target is None:
+                            bad_calls.append(
+                                {
+                                    "error_code": "UNKNOWN_NATIVE_TOOL",
+                                    "server_name": None,
+                                    "tool_name": None,
+                                    "id": getattr(tool_call, "id", None),
+                                }
+                            )
+                            continue
+                    else:
+                        try:
+                            target = tuple(provider_name.rsplit("-", maxsplit=1))
+                        except (AttributeError, ValueError):
+                            target = ()
+                        if len(target) != 2:
+                            bad_calls.append(
+                                {
+                                    "error_code": "UNKNOWN_NATIVE_TOOL",
+                                    "server_name": None,
+                                    "tool_name": None,
+                                    "id": getattr(tool_call, "id", None),
+                                }
+                            )
+                            continue
+
+                    arguments_value = getattr(tool_call.function, "arguments", None)
+                    argument_error = None
+                    if isinstance(arguments_value, dict):
+                        arguments = arguments_value
+                    elif isinstance(arguments_value, str):
+                        try:
+                            arguments = json.loads(
+                                arguments_value,
+                                parse_constant=_reject_non_json_constant,
+                            )
+                        except (json.JSONDecodeError, TypeError, ValueError):
+                            arguments = None
+                            argument_error = "ARGUMENTS_JSON_INVALID"
+                    else:
+                        arguments = None
+                        argument_error = "ARGUMENTS_JSON_INVALID"
+
+                    if argument_error:
+                        bad_calls.append(
+                            {
+                                "error_code": argument_error,
+                                "server_name": target[0],
+                                "tool_name": target[1],
+                                "id": getattr(tool_call, "id", None),
+                            }
+                        )
+                        continue
+                    if not isinstance(arguments, dict):
+                        bad_calls.append(
+                            {
+                                "error_code": "ARGUMENTS_NOT_OBJECT",
+                                "server_name": target[0],
+                                "tool_name": target[1],
+                                "id": getattr(tool_call, "id", None),
+                            }
+                        )
+                        continue
+                    valid_calls.append(
+                        {
+                            "server_name": target[0],
+                            "tool_name": target[1],
+                            "arguments": arguments,
+                            "id": getattr(tool_call, "id", None),
+                        }
+                    )
+                return valid_calls, bad_calls
+            return [], []
+
+        # Preserve the legacy text parser unless native mode is explicit.
         return parse_llm_response_for_tool_calls(assistant_response_text)
 
     def get_user_msg_from_tool_call(self, tool_call_info, tool_calls_exceeded=False):
@@ -428,6 +576,38 @@ class GPT5OpenAIClient(LLMClientBase):
         self, message_history, tool_call_info, tool_calls_exceeded=False
     ):
         """Update message history with tool calls data (llm client specific)"""
+
+        if self.uses_provider_native_tools:
+            assistant_calls = (
+                message_history[-1].get("tool_calls", [])
+                if message_history and message_history[-1].get("role") == "assistant"
+                else []
+            )
+            returned_ids = set()
+            for tool_call_id, tool_result in tool_call_info:
+                if tool_call_id == "FAILED" or tool_result.get("type") != "text":
+                    continue
+                returned_ids.add(tool_call_id)
+                message_history.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": tool_call_id,
+                        "content": tool_result["text"],
+                    }
+                )
+
+            if tool_calls_exceeded:
+                for call in assistant_calls:
+                    call_id = call.get("id")
+                    if call_id and call_id not in returned_ids:
+                        message_history.append(
+                            {
+                                "role": "tool",
+                                "tool_call_id": call_id,
+                                "content": "Tool call was not executed because the per-turn tool-call limit was exceeded.",
+                            }
+                        )
+            return message_history
 
         # Filter tool call results with type "text"
         tool_call_info = [item for item in tool_call_info if item[1]["type"] == "text"]

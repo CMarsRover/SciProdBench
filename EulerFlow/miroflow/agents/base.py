@@ -21,6 +21,14 @@ from miroflow.utils.tool_utils import expose_sub_agents_as_tools
 from miroflow.skill.manager import SkillManager
 from miroflow.agents.context import AgentContext
 from miroflow.middleware import build_middleware_chain, BaseMiddleware
+from miroflow.tool_protocol import build_tool_protocol_codec
+
+
+def _llm_config_for_tool_protocol(llm_cfg, tool_protocol):
+    """Return an isolated native-mode config only for the explicit native codec."""
+    if not tool_protocol.requires_native_tools:
+        return llm_cfg
+    return OmegaConf.merge(llm_cfg, {"tool_mode": "provider_native"})
 
 
 def _subtask_from_call(call: dict) -> str:
@@ -43,7 +51,7 @@ def _subtask_from_call(call: dict) -> str:
 class BaseAgent(ABC):
     """Agent base class"""
 
-    USE_PROPAGATE_MODULE_CONFIGS = ("llm", "tools", "prompt")
+    USE_PROPAGATE_MODULE_CONFIGS = ("llm", "tools", "prompt", "tool_protocol")
     _instance_counters = {}
     _SUB_AGENT_RUN_LIMIT_EXHAUSTED = (
         "{server_name} 的累计预算已耗尽；请基于已返回的 worker 结果进行汇总作答，"
@@ -89,8 +97,22 @@ class BaseAgent(ABC):
             cfg = DictConfig(cfg)
         self.cfg = cfg
 
+        # Resolve before constructing clients or tools so an unknown explicit
+        # protocol fails fast without opening external resources.
+        self.tool_protocol = build_tool_protocol_codec(self.cfg.get("tool_protocol"))
+
         # if hasattr(self.cfg, "llm") and not hasattr(self, "llm_client"):
-        self.llm_client = build_llm_client(cfg=self.cfg.get("llm"))
+        llm_cfg = _llm_config_for_tool_protocol(
+            self.cfg.get("llm"), self.tool_protocol
+        )
+        self.llm_client = build_llm_client(cfg=llm_cfg)
+        if self.tool_protocol.requires_native_tools and not getattr(
+            self.llm_client, "supports_native_tool_calls", False
+        ):
+            raise ValueError(
+                f"tool_protocol={self.tool_protocol.name!r} is not supported by "
+                f"{type(self.llm_client).__name__}"
+            )
         self.prompt_manager = PromptManager(config_path=self.cfg.get("prompt"))
         self.sub_agents = self.cfg.get("sub_agents")
 
@@ -487,9 +509,7 @@ class BaseAgent(ABC):
         return {
             "server_name": server_name,
             "tool_name": call.get("tool_name", "execute_subtask"),
-            "error": cls._SUB_AGENT_RUN_LIMIT_EXHAUSTED.format(
-                server_name=server_name
-            ),
+            "error": cls._SUB_AGENT_RUN_LIMIT_EXHAUSTED.format(server_name=server_name),
         }
 
     async def run_sub_agents_as_mcp_tools(

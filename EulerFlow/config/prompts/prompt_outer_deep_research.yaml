@@ -189,6 +189,9 @@ template:
 
       Today is: {{ formatted_date }}
 
+      {% if tool_protocol_instructions is defined and tool_protocol_instructions %}
+      {{ tool_protocol_instructions }}
+      {% else %}
       # Tool-Use Formatting Instructions
 
       Tool-use is formatted using XML-style tags. The tool-use is enclosed in <use_mcp_tool></use_mcp_tool> and each parameter is similarly enclosed within its own set of tags.
@@ -212,6 +215,7 @@ template:
       </use_mcp_tool>
 
       Tool-use must be placed at the end of your response, top-level, not nested within other tags.
+      {% endif %}
 
       Here are the functions available in JSONSchema format:
 
