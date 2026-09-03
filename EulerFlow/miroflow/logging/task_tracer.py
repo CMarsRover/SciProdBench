@@ -194,10 +194,20 @@ class TaskTracer:
     Thread-safe, singleton-friendly tracer that manages logs per TaskContext.
     """
 
-    def __init__(self, log_path: str | Path = "./logs"):
+    DEFAULT_FLUSH_BATCH_RECORDS = 32
+
+    def __init__(
+        self,
+        log_path: str | Path = "./logs",
+        *,
+        flush_batch_records: int = DEFAULT_FLUSH_BATCH_RECORDS,
+    ):
         self.log_path = Path(log_path)
         if not self.log_path.exists():
             self.log_path.mkdir(parents=True, exist_ok=True)
+        if flush_batch_records < 1:
+            raise ValueError("flush_batch_records must be at least 1")
+        self._flush_batch_records = int(flush_batch_records)
 
         self._active_tasks: Dict[str, TaskLogFile] = {}
 
@@ -206,7 +216,9 @@ class TaskTracer:
         self._seq_map: Dict[str, int] = {}
 
         # Event-sourcing bookkeeping (per context key):
-        #   _run_tracker[key][run_span_id] = {"run_index", "fps": [msg fingerprints]}
+        #   _run_tracker[key][run_span_id] = {
+        #       "run_index", "fps": [msg fingerprints], "history_obj"
+        #   }
         #   _run_counters[key][agent_name]  = next run_index for that agent
         #   _span_parent[key][span_id]      = parent_span_id (for event tree edges)
         self._run_tracker: Dict[str, Dict[str, Dict[str, Any]]] = {}
@@ -315,6 +327,7 @@ class TaskTracer:
             tracker[run_key] = {
                 "run_index": run_index,
                 "fps": [self._msg_fingerprint(m) for m in (message_history or [])],
+                "history_obj": message_history,
             }
             for agent_name, max_ri in max_run_index_by_agent.items():
                 counters[agent_name] = max(counters.get(agent_name, 0), max_ri + 1)
@@ -431,6 +444,54 @@ class TaskTracer:
         # Legacy monolith: perform (large) IO outside the lock.
         self._flush_to_disk(key, log_obj)
 
+    def _pending_trace_records_unlocked(self, key: str) -> int:
+        """Return Path B event/step records not yet appended to disk."""
+        log_obj = self._active_tasks.get(key)
+        if log_obj is None or key not in self._trace_dirs:
+            return 0
+        return max(0, len(log_obj.events) - self._events_flushed.get(key, 0)) + max(
+            0, len(log_obj.step_logs) - self._steps_flushed.get(key, 0)
+        )
+
+    def pending_trace_records(self) -> int:
+        """Number of current-context Path B records intentionally buffered.
+
+        With the default batch size, at most 31 records remain after a public
+        recording call returns. A hard termination inside the call that adds
+        record 32 can lose that full 32-record batch. Explicit ``flush`` and
+        ``finish`` always persist the full tail.
+        """
+        key = self._get_context_key()
+        with self._data_lock:
+            return self._pending_trace_records_unlocked(key)
+
+    def _flush_path_b_if_needed_unlocked(self, key: str) -> None:
+        """Flush a full Path B batch while the caller holds ``_data_lock``."""
+        if (
+            key in self._trace_dirs
+            and self._pending_trace_records_unlocked(key)
+            >= self._flush_batch_records
+        ):
+            self._flush_path_b(key, self._active_tasks[key])
+
+    def flush_if_needed(self) -> None:
+        """Flush Path B only when its bounded record batch is full.
+
+        The legacy monolith keeps its historical immediate-flush behaviour.
+        This method deliberately uses a record bound rather than a timer: no
+        background thread is required, and the crash-loss window is explicit.
+        """
+        key = self._get_context_key()
+        with self._data_lock:
+            if key not in self._active_tasks:
+                return
+            if key in self._trace_dirs:
+                self._flush_path_b_if_needed_unlocked(key)
+                return
+            log_obj = self._active_tasks[key]
+
+        self._flush_to_disk(key, log_obj)
+
     # ---------- Lifecycle ----------
 
     def start(self) -> None:
@@ -441,6 +502,8 @@ class TaskTracer:
             log_file.task_meta.start_time = utc_iso()
             log_file.task_meta.updated_at = utc_iso()
 
+        # Lifecycle start must create meta.json immediately for discovery and
+        # crash recovery even though no JSONL records exist yet.
         self.flush()
 
     # TODO: is 'interrupted' status being used?
@@ -532,7 +595,9 @@ class TaskTracer:
             # this same chokepoint so `events` stays the single source of truth
             # in BOTH modes.
             self._emit_state_events(log_file, key, node_name, states)
-        self.flush()
+            path_b_bound = key in self._trace_dirs
+        if not path_b_bound:
+            self.flush_if_needed()
 
     # ---------- Event stream (canonical source of truth) ----------
 
@@ -555,6 +620,7 @@ class TaskTracer:
         log_file.events.append(
             Event(seq=self._seq_map[key], payload=_ensure_jsonable(payload), **fields)
         )
+        self._flush_path_b_if_needed_unlocked(key)
 
     def _emit_state_events(
         self, log_file: TaskLogFile, key: str, node_name: str, states: Dict[str, Any]
@@ -584,7 +650,7 @@ class TaskTracer:
         if rt is None:
             run_index = counters.get(node_name, 0)
             counters[node_name] = run_index + 1
-            rt = {"run_index": run_index, "fps": []}
+            rt = {"run_index": run_index, "fps": [], "history_obj": None}
             tracker[run_key] = rt
             subtask = ""
             ic = states.get("input_ctx")
@@ -605,17 +671,31 @@ class TaskTracer:
 
         if "message_history" in states:
             mh = states.get("message_history") or []
-            new_fps = [self._msg_fingerprint(m) for m in mh]
             old_fps = rt["fps"]
-            prefix = 0
-            while (
-                prefix < len(old_fps)
-                and prefix < len(new_fps)
-                and old_fps[prefix] == new_fps[prefix]
-            ):
-                prefix += 1
+            old_len = len(old_fps)
+            if rt.get("history_obj") is mh and len(mh) > len(old_fps):
+                # The production agent mutates one list in place. A strict
+                # length increase is its ordinary append-only path, so only
+                # serialize/hash the new suffix. Rollback, replacement,
+                # length-preserving in-place edits, and copied histories take
+                # the full reconciliation path below.
+                prefix = len(old_fps)
+                suffix_fps = [
+                    self._msg_fingerprint(message) for message in mh[prefix:]
+                ]
+                old_fps.extend(suffix_fps)
+                new_fps = old_fps
+            else:
+                new_fps = [self._msg_fingerprint(message) for message in mh]
+                prefix = 0
+                while (
+                    prefix < len(old_fps)
+                    and prefix < len(new_fps)
+                    and old_fps[prefix] == new_fps[prefix]
+                ):
+                    prefix += 1
             # Pops: messages present last time but gone now (e.g. rollback).
-            for _ in range(len(old_fps) - prefix):
+            for _ in range(old_len - prefix):
                 self._append_event(
                     log_file,
                     key,
@@ -641,6 +721,7 @@ class TaskTracer:
                     payload=payload,
                 )
             rt["fps"] = new_fps
+            rt["history_obj"] = mh
 
         if states.get("summary"):
             self._append_event(
@@ -701,6 +782,7 @@ class TaskTracer:
                 self._span_parent.setdefault(key, {})[ev["span_id"]] = ev.get(
                     "parent_span_id"
                 )
+            self._flush_path_b_if_needed_unlocked(key)
 
         # Flushing on every log is poor performance in high-frequency scenarios
         # For extreme performance, set threshold or only flush on finish

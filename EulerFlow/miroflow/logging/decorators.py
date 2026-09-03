@@ -120,7 +120,6 @@ def span(
                         "start_ts": sp.start_ts,
                     }
                 )
-                tracer.flush()
 
             span_token = CURRENT_SPAN_ID.set(span_id)
 
@@ -151,8 +150,8 @@ def span(
                     }
                     if sp.error:
                         event["error"] = sp.error
-                    tracer.append_step_event(event)
                     tracer.set_current_span(None)
+                    tracer.append_step_event(event)
 
                 CURRENT_SPAN_ID.reset(span_token)
                 if path_token is not None:
