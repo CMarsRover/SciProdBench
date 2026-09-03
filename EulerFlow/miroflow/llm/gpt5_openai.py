@@ -6,6 +6,7 @@ import asyncio
 import json
 import os
 import re
+from io import StringIO
 from types import SimpleNamespace
 from typing import Any, Dict, List
 
@@ -173,12 +174,14 @@ class GPT5OpenAIClient(LLMClientBase):
             if self.repetition_penalty != 1.0:
                 extra_body["repetition_penalty"] = self.repetition_penalty
 
-            stream_response = (
-                False
-                if self.uses_provider_native_tools
-                else _truthy(self.cfg.get("stream", False))
-                or _truthy(os.environ.get("LLM_STREAM", ""))
-            )
+            if self.uses_provider_native_tools:
+                stream_response = False
+            elif "stream" in self.cfg:
+                # An explicit model/benchmark setting must override the legacy
+                # environment fallback, including when configured as false.
+                stream_response = _truthy(self.cfg.get("stream"))
+            else:
+                stream_response = _truthy(os.environ.get("LLM_STREAM", ""))
             params = {
                 "model": self.model_name,
                 "temperature": temperature,
@@ -283,34 +286,35 @@ class GPT5OpenAIClient(LLMClientBase):
 
     async def _collect_stream_response(self, stream_response):
         """Collect chat stream chunks into the small response shape used below."""
-        chunks = []
-        if hasattr(stream_response, "__aiter__"):
-            async for chunk in stream_response:
-                chunks.append(chunk)
-        else:
-            for chunk in stream_response:
-                chunks.append(chunk)
-
-        text_parts: list[str] = []
+        text_buffer = StringIO()
         finish_reason = None
         usage = None
-        for chunk in chunks:
+
+        def collect_chunk(chunk) -> None:
+            nonlocal finish_reason, usage
             chunk_usage = getattr(chunk, "usage", None)
             if chunk_usage is not None:
                 usage = chunk_usage
             choices = getattr(chunk, "choices", None) or []
             if not choices:
-                continue
+                return
             choice = choices[0]
             delta = getattr(choice, "delta", None)
             piece = getattr(delta, "content", None) if delta is not None else None
             if piece:
-                text_parts.append(piece)
+                text_buffer.write(piece)
             chunk_finish = getattr(choice, "finish_reason", None)
             if chunk_finish:
                 finish_reason = chunk_finish
 
-        message = SimpleNamespace(content="".join(text_parts))
+        if hasattr(stream_response, "__aiter__"):
+            async for chunk in stream_response:
+                collect_chunk(chunk)
+        else:
+            for chunk in stream_response:
+                collect_chunk(chunk)
+
+        message = SimpleNamespace(content=text_buffer.getvalue())
         choice = SimpleNamespace(message=message, finish_reason=finish_reason or "stop")
         return SimpleNamespace(choices=[choice], usage=usage)
 
