@@ -2,25 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Per-ToolManager pool of long-lived MCP client sessions.
 
-The legacy code path in ``ToolManager.execute_tool_call`` opens a fresh
-``stdio_client`` + ``ClientSession`` for *every* tool call. Each call therefore
-re-spawns the MCP server subprocess, runs the JSON-RPC handshake, executes the
-tool, and tears the subprocess down again. Four blocking points (spawn /
-handshake / call_tool / close) each get a fresh chance to deadlock on every
-single tool invocation — which is exactly what the production runs showed
-(see ``docs/HANDOFF_mcp_session_pool.md``).
-
-This pool keeps one ``ClientSession`` per MCP server alive for the lifetime
-of its owning ``ToolManager``. The first call to ``call_tool`` for a server
-spawns the subprocess; subsequent calls reuse the same stdio pipes. The pool
-must be explicitly closed via ``close()`` (the parent ``ToolManager`` does
-this in ``aclose()``).
-
-Concurrency rules:
-- MCP stdio is a single request/reply stream — interleaved ``call_tool`` on
-  the same session would scramble responses. Each server gets its own
-  ``asyncio.Lock`` to serialize callers.
-- Pool spawn is also locked, so racing first-callers do not double-spawn.
+Each server transport is opened and closed by one owner task. Tool requests may
+overlap on the shared ``ClientSession`` because the MCP SDK routes responses by
+request ID. A per-server semaphore provides a configurable concurrency bound.
 """
 
 from __future__ import annotations
@@ -29,6 +13,7 @@ import asyncio
 import logging
 import os
 from contextlib import AsyncExitStack
+from dataclasses import dataclass
 from typing import Any
 
 from mcp import ClientSession, StdioServerParameters
@@ -37,78 +22,291 @@ from mcp.client.stdio import stdio_client
 
 logger = logging.getLogger(__name__)
 
-# Same env knobs as the legacy short-conn path in manager.py — overridable per
-# deployment without code changes.
 INIT_TIMEOUT_S = float(os.environ.get("MCP_INIT_TIMEOUT", "30"))
 CALL_TIMEOUT_S = float(os.environ.get("MCP_CALL_TIMEOUT", "240"))
+SESSION_MAX_CONCURRENCY = int(os.environ.get("MCP_SESSION_MAX_CONCURRENCY", "8"))
+
+
+class MCPSharedSessionClosedError(RuntimeError):
+    """A request was interrupted because its shared MCP session closed."""
+
+    def __init__(self, detail: str) -> None:
+        # ``connection aborted`` is a stable transient marker understood by
+        # the harness reliability classifier without coupling that module to
+        # this transport-specific exception class.
+        super().__init__(f"MCP shared-session connection aborted: {detail}")
+
+
+@dataclass
+class _OpenedSession:
+    session: ClientSession
+    exit_stack: AsyncExitStack
+
+
+@dataclass
+class _Request:
+    operation: str
+    future: asyncio.Future[Any]
+    tool_name: str | None = None
+    arguments: dict[str, Any] | None = None
+
+
+@dataclass
+class _ServerWorker:
+    queue: asyncio.Queue[_Request | None]
+    ready: asyncio.Future[None]
+    task: asyncio.Task[None]
+    closing: bool = False
 
 
 class MCPSessionPool:
-    """One ``ClientSession`` per server, reused across all tool calls.
+    """Keep at most one live MCP process/session per server and manager."""
 
-    Sessions are lazily spawned on first use and kept open in an
-    ``AsyncExitStack`` until ``close()`` is called. The stack guarantees that
-    ``ClientSession.__aexit__`` runs before ``stdio_client.__aexit__`` (LIFO),
-    which matches the order the MCP SDK expects.
-    """
-
-    def __init__(self) -> None:
-        self._exit_stack = AsyncExitStack()
-        self._sessions: dict[str, ClientSession] = {}
-        self._server_locks: dict[str, asyncio.Lock] = {}
-        self._spawn_lock = asyncio.Lock()
-        self._entered = False
+    def __init__(self, max_concurrency: int | None = None) -> None:
+        concurrency = (
+            SESSION_MAX_CONCURRENCY
+            if max_concurrency is None
+            else int(max_concurrency)
+        )
+        if concurrency < 1:
+            raise ValueError("MCP session max_concurrency must be at least 1")
+        self._max_concurrency = concurrency
+        self._workers: dict[str, _ServerWorker] = {}
+        self._state_lock = asyncio.Lock()
         self._closed = False
 
     async def __aenter__(self) -> "MCPSessionPool":
-        if not self._entered:
-            await self._exit_stack.__aenter__()
-            self._entered = True
+        if self._closed:
+            raise RuntimeError("MCPSessionPool is closed")
         return self
 
     async def __aexit__(self, exc_type, exc, tb) -> None:
         await self.close()
 
-    async def _ensure_entered(self) -> None:
-        """Lazily enter the exit stack so the pool can be used without ``async with``."""
-        if self._closed:
-            raise RuntimeError("MCPSessionPool is closed")
-        if not self._entered:
-            await self._exit_stack.__aenter__()
-            self._entered = True
+    async def _open(self, params: Any) -> _OpenedSession:
+        """Open and initialize one session in its worker/owner task."""
+        exit_stack = AsyncExitStack()
+        await exit_stack.__aenter__()
+        try:
+            if isinstance(params, StdioServerParameters):
+                transport_cm = stdio_client(params)
+            elif isinstance(params, str) and params.startswith(("http://", "https://")):
+                transport_cm = sse_client(params)
+            else:
+                raise TypeError(
+                    f"Unsupported MCP server params type: {type(params)!r}"
+                )
 
-    async def get_session(
-        self, server_name: str, server_params: Any
-    ) -> ClientSession:
-        await self._ensure_entered()
-        if server_name in self._sessions:
-            return self._sessions[server_name]
-        async with self._spawn_lock:
-            # Re-check inside the lock to avoid double-spawn races.
-            if server_name in self._sessions:
-                return self._sessions[server_name]
-            session = await self._open(server_params)
-            self._sessions[server_name] = session
-            self._server_locks[server_name] = asyncio.Lock()
-            logger.info(
-                "MCPSessionPool: opened session for server %r", server_name
+            read, write = await exit_stack.enter_async_context(transport_cm)
+            session = await exit_stack.enter_async_context(
+                ClientSession(read, write, sampling_callback=None)
             )
-            return session
+            await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
+            return _OpenedSession(session=session, exit_stack=exit_stack)
+        except BaseException:
+            try:
+                await exit_stack.aclose()
+            except BaseException as close_error:  # pragma: no cover - SDK cleanup
+                logger.warning(
+                    "MCPSessionPool: error closing failed initialization: %s",
+                    close_error,
+                )
+            raise
 
-    async def _open(self, params: Any) -> ClientSession:
-        if isinstance(params, StdioServerParameters):
-            transport_cm = stdio_client(params)
-        elif isinstance(params, str) and params.startswith(("http://", "https://")):
-            transport_cm = sse_client(params)
+    @staticmethod
+    def _unwrap_opened(opened: Any) -> tuple[Any, AsyncExitStack | None]:
+        """Accept test doubles that return a bare ClientSession-like object."""
+        if isinstance(opened, _OpenedSession):
+            return opened.session, opened.exit_stack
+        return opened, None
+
+    async def _execute_request(
+        self,
+        server_name: str,
+        session: Any,
+        semaphore: asyncio.Semaphore,
+        request: _Request,
+    ) -> None:
+        try:
+            async with semaphore:
+                if request.future.cancelled():
+                    return
+                if request.operation == "list_tools":
+                    result = await asyncio.wait_for(
+                        session.list_tools(), timeout=INIT_TIMEOUT_S
+                    )
+                else:
+                    result = await asyncio.wait_for(
+                        session.call_tool(
+                            request.tool_name,
+                            arguments=request.arguments,
+                        ),
+                        timeout=CALL_TIMEOUT_S,
+                    )
+        except asyncio.CancelledError:
+            if not request.future.done():
+                request.future.set_exception(
+                    MCPSharedSessionClosedError(
+                        f"server {server_name!r} closed while the request was in flight"
+                    )
+                )
+            raise
+        except BaseException as exc:
+            if not request.future.done():
+                request.future.set_exception(exc)
         else:
-            raise TypeError(f"Unsupported MCP server params type: {type(params)!r}")
+            if not request.future.done():
+                request.future.set_result(result)
 
-        read, write = await self._exit_stack.enter_async_context(transport_cm)
-        session = await self._exit_stack.enter_async_context(
-            ClientSession(read, write, sampling_callback=None)
-        )
-        await asyncio.wait_for(session.initialize(), timeout=INIT_TIMEOUT_S)
-        return session
+    async def _worker_main(
+        self,
+        server_name: str,
+        server_params: Any,
+        queue: asyncio.Queue[_Request | None],
+        ready: asyncio.Future[None],
+    ) -> None:
+        opened: Any = None
+        request_tasks: set[asyncio.Task[None]] = set()
+        try:
+            opened = await self._open(server_params)
+            session, _ = self._unwrap_opened(opened)
+            semaphore = asyncio.Semaphore(self._max_concurrency)
+            if not ready.done():
+                ready.set_result(None)
+            logger.info("MCPSessionPool: opened session for server %r", server_name)
+
+            while True:
+                request = await queue.get()
+                if request is None:
+                    break
+                task = asyncio.create_task(
+                    self._execute_request(
+                        server_name, session, semaphore, request
+                    ),
+                    name=f"mcp-request:{server_name}:{request.operation}",
+                )
+                request_tasks.add(task)
+                task.add_done_callback(request_tasks.discard)
+        except asyncio.CancelledError:
+            if not ready.done():
+                ready.set_exception(
+                    MCPSharedSessionClosedError(
+                        f"server {server_name!r} closed before initialization completed"
+                    )
+                )
+                # The caller that triggered shutdown may already be cancelled;
+                # retrieving does not prevent concurrent waiters from raising it.
+                ready.exception()
+            raise
+        except BaseException as exc:
+            if not ready.done():
+                ready.set_exception(exc)
+        finally:
+            active_tasks = list(request_tasks)
+            for task in active_tasks:
+                if not task.done():
+                    task.cancel()
+            if active_tasks:
+                await asyncio.gather(*active_tasks, return_exceptions=True)
+
+            close_error: BaseException | None = None
+            if opened is not None:
+                _, exit_stack = self._unwrap_opened(opened)
+                if exit_stack is not None:
+                    try:
+                        await exit_stack.aclose()
+                    except BaseException as exc:  # pragma: no cover - SDK cleanup
+                        close_error = exc
+                        logger.warning(
+                            "MCPSessionPool: error closing server %r: %s",
+                            server_name,
+                            exc,
+                        )
+
+            failure = MCPSharedSessionClosedError(
+                f"server {server_name!r} closed"
+            )
+            if close_error is not None:
+                failure.add_note(
+                    f"Session cleanup also raised {type(close_error).__name__}"
+                )
+            while not queue.empty():
+                pending = queue.get_nowait()
+                if pending is not None and not pending.future.done():
+                    pending.future.set_exception(failure)
+
+    async def _get_worker(
+        self, server_name: str, server_params: Any
+    ) -> _ServerWorker:
+        while True:
+            wait_for_task: asyncio.Task[None] | None = None
+            async with self._state_lock:
+                if self._closed:
+                    raise RuntimeError("MCPSessionPool is closed")
+                worker = self._workers.get(server_name)
+                if worker is None:
+                    queue: asyncio.Queue[_Request | None] = asyncio.Queue()
+                    ready = asyncio.get_running_loop().create_future()
+                    task = asyncio.create_task(
+                        self._worker_main(server_name, server_params, queue, ready),
+                        name=f"mcp-session:{server_name}",
+                    )
+                    worker = _ServerWorker(queue=queue, ready=ready, task=task)
+                    self._workers[server_name] = worker
+                    return worker
+                if not worker.closing and not worker.task.done():
+                    return worker
+                wait_for_task = worker.task
+
+            await asyncio.gather(wait_for_task, return_exceptions=True)
+            async with self._state_lock:
+                if self._workers.get(server_name) is worker:
+                    self._workers.pop(server_name, None)
+
+    async def _discard_worker(
+        self, server_name: str, worker: _ServerWorker
+    ) -> None:
+        async with self._state_lock:
+            if self._workers.get(server_name) is worker:
+                worker.closing = True
+        if not worker.task.done():
+            worker.task.cancel()
+        await asyncio.gather(worker.task, return_exceptions=True)
+        async with self._state_lock:
+            if self._workers.get(server_name) is worker:
+                self._workers.pop(server_name, None)
+
+    async def _request(
+        self,
+        server_name: str,
+        server_params: Any,
+        operation: str,
+        *,
+        tool_name: str | None = None,
+        arguments: dict[str, Any] | None = None,
+    ) -> Any:
+        worker = await self._get_worker(server_name, server_params)
+        future: asyncio.Future[Any] | None = None
+        try:
+            await asyncio.shield(worker.ready)
+            future = asyncio.get_running_loop().create_future()
+            request = _Request(
+                operation=operation,
+                future=future,
+                tool_name=tool_name,
+                arguments=arguments,
+            )
+            await worker.queue.put(request)
+            return await asyncio.shield(future)
+        except BaseException as exc:
+            if future is not None:
+                future.cancel()
+            current_task = asyncio.current_task()
+            if isinstance(exc, asyncio.CancelledError) and current_task is not None:
+                for _ in range(current_task.cancelling()):
+                    current_task.uncancel()
+            await self._discard_worker(server_name, worker)
+            raise
 
     async def call_tool(
         self,
@@ -117,44 +315,33 @@ class MCPSessionPool:
         tool_name: str,
         arguments: dict,
     ) -> Any:
-        """Call a tool, spawning the session on first use.
-
-        Raises ``asyncio.TimeoutError`` if ``initialize()`` or ``call_tool()``
-        exceeds the configured wall-clock budget. The caller is responsible
-        for converting that into an LLM-friendly error.
-        """
-        session = await self.get_session(server_name, server_params)
-        lock = self._server_locks[server_name]
-        async with lock:
-            return await asyncio.wait_for(
-                session.call_tool(tool_name, arguments=arguments),
-                timeout=CALL_TIMEOUT_S,
-            )
+        return await self._request(
+            server_name,
+            server_params,
+            "call_tool",
+            tool_name=tool_name,
+            arguments=arguments,
+        )
 
     async def list_tools(self, server_name: str, server_params: Any) -> Any:
-        """List tools on a server using the long-lived session."""
-        session = await self.get_session(server_name, server_params)
-        lock = self._server_locks[server_name]
-        async with lock:
-            return await asyncio.wait_for(
-                session.list_tools(),
-                timeout=INIT_TIMEOUT_S,
-            )
+        return await self._request(server_name, server_params, "list_tools")
 
     async def close(self) -> None:
-        """Tear down every open session. Safe to call multiple times."""
-        if self._closed:
-            return
-        self._closed = True
-        self._sessions.clear()
-        self._server_locks.clear()
-        if not self._entered:
-            return
-        try:
-            await self._exit_stack.aclose()
-        except Exception as exc:  # noqa: BLE001
-            # Closing a half-broken transport can raise — log and swallow,
-            # the alternative is leaking a zombie subprocess in the host.
-            logger.warning("MCPSessionPool: error while closing sessions: %s", exc)
-        finally:
-            self._entered = False
+        """Cancel and join all owner tasks. Safe to call multiple times."""
+        async with self._state_lock:
+            if self._closed:
+                return
+            self._closed = True
+            workers = list(self._workers.values())
+            for worker in workers:
+                worker.closing = True
+
+        for worker in workers:
+            if not worker.task.done():
+                worker.task.cancel()
+        if workers:
+            await asyncio.gather(
+                *(worker.task for worker in workers), return_exceptions=True
+            )
+        async with self._state_lock:
+            self._workers.clear()

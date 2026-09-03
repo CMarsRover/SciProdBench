@@ -9,16 +9,23 @@ Note: Tools are dynamically discovered through the MCP protocol, not the registr
 """
 
 import asyncio
+import copy
 import functools
+import hashlib
+import hmac
+import json
 import os
 import posixpath
+import secrets
+import threading
+from concurrent.futures import Future
 from typing import Any, Awaitable, Callable, TypeVar
 from urllib.parse import unquote, urlsplit
 
 import httpx
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.sse import sse_client
-from mcp.client.stdio import stdio_client
+from mcp.client.stdio import get_default_environment, stdio_client
 from mcp.client.streamable_http import streamable_http_client
 
 from miroflow.logging.task_tracer import get_tracer
@@ -42,10 +49,8 @@ logger = get_tracer()
 INIT_TIMEOUT_S = float(os.environ.get("MCP_INIT_TIMEOUT", "30"))
 CALL_TIMEOUT_S = float(os.environ.get("MCP_CALL_TIMEOUT", "240"))
 
-# Long-lived MCP session pool. Off by default during rollout; flip on with
-# ``MCP_USE_SESSION_POOL=1`` to reuse a single MCP server subprocess per
-# ToolManager instead of respawning on every tool call. The short-conn path
-# remains the fallback so we can roll back instantly via env var.
+# Long-lived MCP session pool. Disabled by default until same-protocol live A/B;
+# set ``MCP_USE_SESSION_POOL=1`` to opt in. Explicit ``0`` retains legacy.
 USE_SESSION_POOL = os.environ.get("MCP_USE_SESSION_POOL", "0").strip().lower() in (
     "1",
     "true",
@@ -54,6 +59,19 @@ USE_SESSION_POOL = os.environ.get("MCP_USE_SESSION_POOL", "0").strip().lower() i
 )
 
 R = TypeVar("R")
+
+_TOOL_SCHEMA_CACHE: dict[str, dict[str, Any]] = {}
+_TOOL_SCHEMA_INFLIGHT: dict[str, Future[dict[str, Any]]] = {}
+_TOOL_SCHEMA_CACHE_LOCK = threading.Lock()
+_TOOL_SCHEMA_HMAC_KEY = secrets.token_bytes(32)
+_TASK_LOCAL_SCHEMA_ENV_KEYS = frozenset({"PLAN_FILE_PATH", "TASK_ID"})
+
+
+def clear_tool_schema_cache() -> None:
+    """Clear process-local static tool schemas (primarily for isolated tests)."""
+    with _TOOL_SCHEMA_CACHE_LOCK:
+        _TOOL_SCHEMA_CACHE.clear()
+        _TOOL_SCHEMA_INFLIGHT.clear()
 
 
 def format_exception_details(exc: BaseException) -> str:
@@ -445,34 +463,147 @@ class ToolManager:
 
         return servers_with_tool
 
+    def _schema_cache_key(self, config: dict[str, Any]) -> str | None:
+        """HMAC all schema-affecting launch inputs for pooled stdio servers.
+
+        The process-random HMAC key prevents credentials from appearing in the
+        cache key, logs, or persisted data. Explicit task-local context is
+        excluded because runtime sessions are never shared between managers.
+        """
+        server_params = config["params"]
+        if self._session_pool is None or not isinstance(
+            server_params, StdioServerParameters
+        ):
+            return None
+
+        server_name = str(config["name"])
+        effective_environment = {
+            **get_default_environment(),
+            **(server_params.env or {}),
+        }
+        payload = {
+            "version": 2,
+            "server_name": server_name,
+            "launch": server_params.model_dump(mode="json", exclude={"env"}),
+            "env": {
+                name: value
+                for name, value in sorted(effective_environment.items())
+                if name not in _TASK_LOCAL_SCHEMA_ENV_KEYS
+            },
+            "description_override": dict(
+                config.get("description_override", {}) or {}
+            ),
+            "blacklist": sorted(
+                tool
+                for candidate_server, tool in self.tool_blacklist
+                if candidate_server == server_name
+            ),
+        }
+        encoded = json.dumps(
+            payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+        ).encode("utf-8")
+        return hmac.new(
+            _TOOL_SCHEMA_HMAC_KEY, encoded, digestmod=hashlib.sha256
+        ).hexdigest()
+
+    async def _discover_server_definitions(
+        self, config: dict[str, Any]
+    ) -> dict[str, Any]:
+        server_name = config["name"]
+        server_params = config["params"]
+        if self._step_executor is None:
+            tools_response = await self._list_tools_for_server(
+                server_name, server_params
+            )
+        else:
+            tools_response = await self._step_executor.execute(
+                "mcp.discovery",
+                lambda: self._list_tools_for_server(server_name, server_params),
+                resource=server_name,
+                validator=lambda response: bool(getattr(response, "tools", None)),
+            )
+
+        one_server_for_prompt: dict[str, Any] = {
+            "name": server_name,
+            "tools": [],
+        }
+        is_stdio = isinstance(server_params, StdioServerParameters)
+        desc_override = config.get("description_override", {}) if is_stdio else {}
+        for tool in tools_response.tools:
+            if is_stdio and (server_name, tool.name) in self.tool_blacklist:
+                logger.info(
+                    f"Tool '{tool.name}' in server '{server_name}' is blacklisted, skipping."
+                )
+                continue
+            description = (
+                desc_override.get(tool.name, tool.description)
+                if is_stdio
+                else tool.description
+            )
+            one_server_for_prompt["tools"].append(
+                {
+                    "name": tool.name,
+                    "description": description,
+                    "schema": tool.inputSchema,
+                }
+            )
+        return one_server_for_prompt
+
+    async def _get_or_discover_server_definitions(
+        self, config: dict[str, Any]
+    ) -> dict[str, Any]:
+        cache_key = self._schema_cache_key(config)
+        if cache_key is None:
+            return await self._discover_server_definitions(config)
+
+        owns_discovery = False
+        with _TOOL_SCHEMA_CACHE_LOCK:
+            cached = _TOOL_SCHEMA_CACHE.get(cache_key)
+            if cached is not None:
+                return copy.deepcopy(cached)
+            inflight = _TOOL_SCHEMA_INFLIGHT.get(cache_key)
+            if inflight is None:
+                inflight = Future()
+                _TOOL_SCHEMA_INFLIGHT[cache_key] = inflight
+                owns_discovery = True
+
+        if not owns_discovery:
+            return copy.deepcopy(
+                await asyncio.shield(asyncio.wrap_future(inflight))
+            )
+
+        try:
+            discovered = await self._discover_server_definitions(config)
+        except asyncio.CancelledError:
+            with _TOOL_SCHEMA_CACHE_LOCK:
+                _TOOL_SCHEMA_INFLIGHT.pop(cache_key, None)
+                inflight.cancel()
+            raise
+        except BaseException as exc:
+            with _TOOL_SCHEMA_CACHE_LOCK:
+                _TOOL_SCHEMA_INFLIGHT.pop(cache_key, None)
+                inflight.set_exception(exc)
+            raise
+
+        cached_copy = copy.deepcopy(discovered)
+        with _TOOL_SCHEMA_CACHE_LOCK:
+            _TOOL_SCHEMA_CACHE[cache_key] = cached_copy
+            _TOOL_SCHEMA_INFLIGHT.pop(cache_key, None)
+            inflight.set_result(copy.deepcopy(cached_copy))
+        return discovered
+
     async def get_all_tool_definitions(self) -> list[dict]:
-        """
-        Connect to all configured servers and get their tool definitions.
-        Returns a list suitable for passing to Prompt generators.
-        """
+        """Return prompt schemas, reusing safe static schemas in pool mode."""
         all_servers_for_prompt = []
         for config in self.server_configs:
             server_name = config["name"]
-            server_params = config["params"]
-            one_server_for_prompt = {"name": server_name, "tools": []}
+            empty_definition = {"name": server_name, "tools": []}
             logger.info(f"Getting tool definitions for server '{server_name}'...")
 
             try:
-                if self._step_executor is None:
-                    tools_response = await self._list_tools_for_server(
-                        server_name, server_params
-                    )
-                else:
-                    tools_response = await self._step_executor.execute(
-                        "mcp.discovery",
-                        lambda: self._list_tools_for_server(
-                            server_name, server_params
-                        ),
-                        resource=server_name,
-                        validator=lambda response: bool(
-                            getattr(response, "tools", None)
-                        ),
-                    )
+                one_server_for_prompt = (
+                    await self._get_or_discover_server_definitions(config)
+                )
             except Exception as e:
                 if self.reliability_enabled:
                     raise
@@ -480,34 +611,12 @@ class ToolManager:
                     "Error: Cannot connect or get tools from server "
                     f"'{server_name}': {format_exception_details(e)}"
                 )
-                all_servers_for_prompt.append(one_server_for_prompt)
+                all_servers_for_prompt.append(empty_definition)
                 continue
 
-            is_stdio = isinstance(server_params, StdioServerParameters)
-            desc_override = config.get("description_override", {}) if is_stdio else {}
-            for tool in tools_response.tools:
-                # Preserve historical asymmetry: blacklist + description_override
-                # are only applied to the stdio path.
-                if is_stdio and (server_name, tool.name) in self.tool_blacklist:
-                    logger.info(
-                        f"Tool '{tool.name}' in server '{server_name}' is blacklisted, skipping."
-                    )
-                    continue
-                description = (
-                    desc_override.get(tool.name, tool.description)
-                    if is_stdio
-                    else tool.description
-                )
-                one_server_for_prompt["tools"].append(
-                    {
-                        "name": tool.name,
-                        "description": description,
-                        "schema": tool.inputSchema,
-                    }
-                )
-
             logger.info(
-                f"Successfully obtained {len(one_server_for_prompt['tools'])} tool definitions for server '{server_name}'."
+                f"Successfully obtained {len(one_server_for_prompt['tools'])} "
+                f"tool definitions for server '{server_name}'."
             )
             all_servers_for_prompt.append(one_server_for_prompt)
 
