@@ -10,7 +10,7 @@ and shared by the live (SSE) and persisted (refresh/export) paths — so running
 display, page refresh and HTML export are byte-identical.
 
 Mirrors the event ``payload`` shapes (see
-``miroflow/logging/task_tracer.py``): an assistant ``message`` carries
+``eulerflow/logging/task_tracer.py``): an assistant ``message`` carries
 ``text`` / ``thinking`` / ``tool_use`` blocks, and the following user
 ``message`` carries ``tool_result`` blocks.
 """

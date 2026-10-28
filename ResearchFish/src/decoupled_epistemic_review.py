@@ -3,13 +3,16 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys as _sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from openai import OpenAI
+from extract_epistemic_units_gemini import Config, load_config
 
-from src.extract_epistemic_units_gemini import Config, load_config
+_sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from atomic_write import atomic_write_json  # noqa: E402
+from llm_client import call_llm  # noqa: E402
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SKILL_PROMPT_PATH = _PROJECT_ROOT / "prompts" / "Skill_gemini_fix.md"
@@ -53,43 +56,33 @@ def call_gemini_fix(
     units_json: dict[str, Any],
     max_tokens: int = 16384,
 ) -> dict[str, Any]:
-    client_kwargs: dict[str, Any] = {"api_key": cfg.api_key}
-    if cfg.api_base_url:
-        client_kwargs["base_url"] = cfg.api_base_url
-    client = OpenAI(**client_kwargs)
-
     user_content = (
         "### FILE 1: review_claude.json\n"
         f"{json.dumps(review_json, ensure_ascii=False, indent=2)}\n\n"
         "### FILE 2: epistemic_units.json\n"
         f"{json.dumps(units_json, ensure_ascii=False, indent=2)}"
     )
+    messages = [
+        {"role": "system", "content": skill_prompt},
+        {"role": "user", "content": user_content},
+    ]
 
     try:
-        resp = client.chat.completions.create(
-            model=cfg.model_name,
-            messages=[
-                {"role": "system", "content": skill_prompt},
-                {"role": "user", "content": user_content},
-            ],
-            max_tokens=max_tokens,
-            response_format={"type": "json_object"},
+        result = call_llm(
+            api_key=cfg.api_key, api_base_url=cfg.api_base_url or "", model_name=cfg.model_name,
+            messages=messages, max_tokens=max_tokens, response_format={"type": "json_object"},
         )
-        parsed = parse_json_response(resp.choices[0].message.content or "")
+        parsed = parse_json_response(result.content or "")
         if isinstance(parsed, dict):
             return parsed
     except Exception:
         pass
 
-    resp = client.chat.completions.create(
-        model=cfg.model_name,
-        messages=[
-            {"role": "system", "content": skill_prompt},
-            {"role": "user", "content": user_content},
-        ],
-        max_tokens=max_tokens,
+    result = call_llm(
+        api_key=cfg.api_key, api_base_url=cfg.api_base_url or "", model_name=cfg.model_name,
+        messages=messages, max_tokens=max_tokens,
     )
-    parsed = parse_json_response(resp.choices[0].message.content or "")
+    parsed = parse_json_response(result.content or "")
     if isinstance(parsed, dict):
         return parsed
     return {}
@@ -144,7 +137,7 @@ def fix_one(
     result = ensure_output_fields(result, paper_id, review_version, units_data)
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write_json(output_path, result)
     print(f"[OK] corrected: {output_path}")
     print(f"[INFO] units={result.get('unit_count', 0)} corrected={result.get('corrected_count', 0)} missing={len(result.get('_missing', []))}")
 

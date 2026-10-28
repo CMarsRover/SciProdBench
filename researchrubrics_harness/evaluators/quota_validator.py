@@ -13,6 +13,9 @@ def validate_quota(rubrics: Any, policy: Mapping[str, Any] | None = None) -> Lis
     items = as_rubric_list(rubrics)
     issues: List[EvalIssue] = []
 
+
+    _exceed_sev = "error"
+
     expected_total = policy_value(policy, "total_count")
     expected_positive = policy_value(policy, "positive_count")
     expected_negative = policy_value(policy, "negative_count")
@@ -22,7 +25,7 @@ def validate_quota(rubrics: Any, policy: Mapping[str, Any] | None = None) -> Lis
 
     quota_contract = policy_value(policy, "quota_contract") or "target_not_hard"
     if len(items) > expected_total:
-        issues.append(issue("quota_validator", "error", "Rubric total count exceeds policy target", count=len(items), expected_max=expected_total))
+        issues.append(issue("quota_validator", _exceed_sev, "Rubric total count exceeds policy target", count=len(items), expected_max=expected_total))
     elif len(items) < expected_total:
         severity = "warning" if quota_contract == "target_not_hard" else "error"
         issues.append(issue("quota_validator", severity, "Rubric total count below target after quality-first filtering", count=len(items), expected_target=expected_total))
@@ -31,11 +34,11 @@ def validate_quota(rubrics: Any, policy: Mapping[str, Any] | None = None) -> Lis
     positive = polarity_counts["positive"]
     negative = polarity_counts["negative"]
     if positive > expected_positive:
-        issues.append(issue("quota_validator", "error", "Positive rubric count exceeds policy target", count=positive, expected_max=expected_positive))
+        issues.append(issue("quota_validator", _exceed_sev, "Positive rubric count exceeds policy target", count=positive, expected_max=expected_positive))
     elif positive < expected_positive:
         issues.append(issue("quota_validator", "warning", "Positive rubric count below target after quality-first filtering", count=positive, expected_target=expected_positive))
     if negative > expected_negative:
-        issues.append(issue("quota_validator", "error", "Negative rubric count exceeds policy target", count=negative, expected_max=expected_negative))
+        issues.append(issue("quota_validator", _exceed_sev, "Negative rubric count exceeds policy target", count=negative, expected_max=expected_negative))
     elif negative < expected_negative:
         issues.append(issue("quota_validator", "warning", "Negative rubric count below target after quality-first filtering", count=negative, expected_target=expected_negative))
 
@@ -46,7 +49,7 @@ def validate_quota(rubrics: Any, policy: Mapping[str, Any] | None = None) -> Lis
             issues.append(
                 issue(
                     "quota_validator",
-                    "error",
+                    _exceed_sev,
                     "Dimension count exceeds policy target",
                     field="dimension_code",
                     dimension_code=dim_code,
@@ -74,7 +77,7 @@ def validate_quota(rubrics: Any, policy: Mapping[str, Any] | None = None) -> Lis
             issues.append(
                 issue(
                     "quota_validator",
-                    "error",
+                    _exceed_sev,
                     "Level count exceeds global level target",
                     field="level",
                     level=level,

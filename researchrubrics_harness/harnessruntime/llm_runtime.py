@@ -15,6 +15,14 @@ from urllib.parse import quote
 
 import httpx
 
+try:
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ResearchFish"))
+    from llm_pricing import record_usage as _record_llm_usage  # noqa: E402
+except Exception:  # noqa: BLE001 — 计费统计是可选附加项，缺失/加载失败绝不能挡住 harness 启动
+    def _record_llm_usage(model_name: str, usage: dict | None) -> float | None:  # type: ignore[no-redef]
+        return None
+
 from ..evaluators import run_evaluation_gate
 from ..evaluators.base import NODE_RE, REF_RE, field_list
 from ..hook import QC_HOOKS, TraceWriter, stable_json_hash
@@ -25,7 +33,6 @@ from .task_bundle import build_visible_context, load_task_bundle_pair
 
 
 JsonDict = Dict[str, Any]
-_ENV_BOOTSTRAPPED = False
 DIMENSION_GENERATION_PLAN = [
     ("EC", 9, 9, 2, 9000),
     ("SI", 6, 6, 1, 7000),
@@ -42,7 +49,7 @@ GLOBAL_DIMENSION_LEVEL_BUDGET = {
     "RC": {"must": 2, "nice": 1},
 }
 OPEN_RESEARCH_BONUS_MIN = 2
-MAX_SELF_EVOLVE_ROUNDS = 2  # maximum self-evolution repair rounds after eval FAILED
+MAX_SELF_EVOLVE_ROUNDS = 2
 RUBRIC_LIST_FIELDS = ("source_rubrics", "query_anchors", "evidence_nodes", "evidence_refs")
 RUBRIC_POLICY_TEXT_FIELDS = ("criterion", "scoring_note", "failure_mode", "primary_scoring_behavior", "claim_key")
 VERBOSITY_POLICY = {
@@ -56,8 +63,8 @@ VERBOSITY_POLICY = {
 LEVEL_LANGUAGE_STRONG_RE = re.compile(r"\bmust\b|\brequired\b|必须|不得|不得分|扣分|失败|fail(?:s|ed)?\s+if", re.IGNORECASE)
 LEVEL_LANGUAGE_PENALTY_RE = re.compile(r"不得分|扣分|失败|fail(?:s|ed)?\s+if|failure", re.IGNORECASE)
 POSITIVE_CRITERION_TEMPLATE_RE = re.compile(
-    # Accept "The response [optional_adverb] [any_verb]" — specific verb whitelist caused
-    # false rejections for valid verbs like distinguishes/addresses/attributes/differentiates.
+
+
     r"^The response\s+(?:[a-z]+\s+)?[a-z]",
     re.IGNORECASE,
 )
@@ -256,59 +263,17 @@ def _expand_env_value(raw_value: str, merged_env: Mapping[str, str]) -> str:
     return pattern.sub(_replace, raw_value)
 
 
-def _bootstrap_tool_env_from_eulerflow() -> None:
-    """
-    Load EulerFlow/.env into process environment once.
-
-    Existing environment variables win and are never overwritten.
-    """
-
-    global _ENV_BOOTSTRAPPED
-    if _ENV_BOOTSTRAPPED:
-        return
-
-    repo_root = Path(__file__).resolve().parents[2]
-    env_path = repo_root / "EulerFlow" / ".env"
-    if not env_path.exists():
-        _ENV_BOOTSTRAPPED = True
-        return
-
-    loaded: Dict[str, str] = {}
-    for line in env_path.read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#") or "=" not in stripped:
-            continue
-        key, value = stripped.split("=", 1)
-        key = key.strip()
-        if not key:
-            continue
-        parsed_value = _parse_scalar(value)
-        merged_env = {**os.environ, **loaded}
-        loaded[key] = _expand_env_value(parsed_value, merged_env)
-
-    for key, value in loaded.items():
-        os.environ.setdefault(key, value)
-
-    _ENV_BOOTSTRAPPED = True
-
-
 def load_llm_config(path: str | Path) -> LLMConfig:
-    """Load the small YAML config used by ResearchFish without adding deps."""
+    """Read model settings; credentials are supplied through the environment."""
+    import yaml
 
-    data: Dict[str, str] = {}
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#") or ":" not in stripped:
-            continue
-        key, value = stripped.split(":", 1)
-        data[key.strip()] = _parse_scalar(value)
-
+    data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
     return LLMConfig(
-        provider=data.get("provider", "openai"),
-        model_name=data["model_name"],
-        api_base_url=data.get("api_base_url", ""),
-        api_key=data["api_key"],
-        serper_api_key=data.get("serper_api_key", ""),
+        provider=str(data.get("provider", "openai")),
+        model_name=str(data["model_name"]),
+        api_base_url=os.getenv("RUBRIC_API_BASE_URL") or os.path.expandvars(str(data.get("api_base_url", "https://api.openai.com/v1"))),
+        api_key=os.getenv("RUBRIC_API_KEY", "") or os.path.expandvars(str(data.get("api_key", ""))),
+        serper_api_key=os.getenv("SERPER_API_KEY", ""),
     )
 
 
@@ -334,13 +299,16 @@ def call_chat_completion(
     messages: List[JsonDict],
     *,
     max_tokens: int = 8192,
-    retries: int = 3,
+    retries: int = 5,
     timeout_seconds: float = 120.0,
 ) -> str:
     """Call the configured OpenAI-compatible endpoint with exponential backoff retry.
 
     Retries only on transient errors (timeouts, 429, 5xx).
     Non-retryable errors (400, 401, 403) surface immediately.
+    Default ``retries=5`` (1 initial + 5 retries) per relay-vendor guidance for
+    high-concurrency stability; transient blips (incl. zero-byte disconnects via
+    RemoteProtocolError) are absorbed before a run is allowed to crash.
     ``timeout_seconds`` is auto-scaled up based on ``max_tokens`` when the
     explicit value would be too low for the requested generation length.
     """
@@ -372,26 +340,29 @@ def call_chat_completion(
     last_error: Exception | None = None
     for attempt in range(retries + 1):
         try:
-            # httpx read-timeout is per-chunk, not total — a slow API that
-            # trickles tokens can stall for hours without triggering it.
-            # Enforce a hard wall-clock limit via ThreadPoolExecutor.
+
+
             with _cf.ThreadPoolExecutor(max_workers=1) as _pool:
                 _fut = _pool.submit(_do_post)
                 try:
                     response = _fut.result(timeout=effective_timeout)
                 except _cf.TimeoutError:
                     raise httpx.TimeoutException(f"wall-clock timeout after {effective_timeout}s")
-            # Surface non-retryable HTTP errors immediately
+
             if response.status_code in _NON_RETRYABLE_HTTP_CODES:
                 response.raise_for_status()
             response.raise_for_status()
             data = response.json()
             choice = data["choices"][0]
             content = choice["message"].get("content") or ""
-            # A content-filter block is deterministic — never retry it, and raise a
-            # typed error so callers can label the run instead of degrading silently.
+
+
             if choice.get("finish_reason") == "content_filter" and not content.strip():
                 raise ContentFilterError(finish_reason="content_filter")
+            try:
+                _record_llm_usage(config.model_name, data.get("usage"))
+            except Exception:  # noqa: BLE001 — 计费统计绝不能打断真实调用
+                pass
             return content
         except ContentFilterError:
             raise
@@ -406,7 +377,7 @@ def call_chat_completion(
 
         if attempt >= retries:
             break
-        # Exponential backoff with jitter: 2s, 4s, 8s … capped at 30s
+
         wait = min(2 ** (attempt + 1) + random.uniform(0, 1), 30.0)
         time.sleep(wait)
 
@@ -446,9 +417,59 @@ def _slice_json_candidate(text: str) -> str:
     return cleaned[start : end + 1]
 
 
+_WORD_CHAR_CLASS = (
+    r"一-鿿㐀-䶿"
+    r"0-9A-Za-z"
+    r"、-〿"
+    r"！-･"
+    r"—…"
+)
+_ESCAPE_INNER_QUOTE_RE = re.compile(
+    r"(?<=[" + _WORD_CHAR_CLASS + r'])(?<!\\)"(?=[' + _WORD_CHAR_CLASS + r"])"
+)
+
+
+_VALID_JSON_ESCAPE_NEXT = set('"\\/bfnrtu')
+
+
+def _escape_invalid_json_backslashes(text: str) -> Tuple[str, bool]:
+    r"""Double any backslash that does not begin a valid JSON escape.
+
+    Models routinely emit raw LaTeX / paths inside string values — e.g.
+    "阈值 \mu g/mL" or "C:\Users\x" — where \m / \U are illegal JSON escapes and
+    json.loads aborts with "Invalid \escape". This is *pair-aware*: a valid escape
+    (\" \\ \/ \b \f \n \r \t \uXXXX) is consumed intact, so already-correct
+    sequences such as \\ or \n are never corrupted into \\\\ / \\n.
+    """
+    out: List[str] = []
+    changed = False
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "\\":
+            nxt = text[i + 1] if i + 1 < n else ""
+            if nxt and nxt in _VALID_JSON_ESCAPE_NEXT:
+                out.append(ch)
+                out.append(nxt)
+                i += 2
+                continue
+            out.append("\\\\")
+            changed = True
+            i += 1
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out), changed
+
+
 def _repair_json_text_format_only(raw_text: str) -> Tuple[str, List[str]]:
     repaired = _slice_json_candidate(raw_text)
     repairs: List[str] = []
+    fixed_backslashes, backslash_changed = _escape_invalid_json_backslashes(repaired)
+    if backslash_changed:
+        repairs.append("escaped_invalid_backslash_escapes")
+        repaired = fixed_backslashes
     no_trailing_commas = re.sub(r",\s*([}\]])", r"\1", repaired)
     if no_trailing_commas != repaired:
         repairs.append("removed_trailing_commas")
@@ -473,21 +494,46 @@ def _repair_json_text_format_only(raw_text: str) -> Tuple[str, List[str]]:
     if missing_commas != repaired:
         repairs.append("inserted_missing_commas_between_json_members")
         repaired = missing_commas
+
+
+    escaped_inner_quotes = _ESCAPE_INNER_QUOTE_RE.sub(r'\\"', repaired)
+    if escaped_inner_quotes != repaired:
+        repairs.append("escaped_inner_string_quotes")
+        repaired = escaped_inner_quotes
     return repaired, repairs
+
+
+def _json_error_context(text: str, exc: Exception, radius: int = 400) -> str:
+    """Return a window of ``text`` centred on a JSONDecodeError's offset.
+
+    Long LLM outputs (e.g. a 25-rubric object) fail JSON parsing far past the
+    head of the string — char 11633, char 14105 — so a head-only preview
+    (``text[:N]``) never shows the actual offending byte and the malformed
+    pattern stays undiagnosable. When ``exc`` carries a ``.pos``, slice
+    ``±radius`` around it so the bad fragment is visible in the trace; otherwise
+    fall back to the head. The offset may be a few chars off when format-repair
+    has already mutated the text, but the window still surfaces the bad region.
+    """
+    pos = getattr(exc, "pos", None)
+    if not isinstance(pos, int):
+        return text[:4000]
+    lo = max(0, pos - radius)
+    hi = min(len(text), pos + radius)
+    return f"[len={len(text)} err@char={pos}; window {lo}:{hi}]\n" + text[lo:hi]
 
 
 def _parse_worker_json_with_format_repair(raw_text: str, dimension_code: str, target_final_count: int, candidate_count: int) -> Tuple[JsonDict, List[str]]:
     repairs: List[str] = []
     try:
-        parsed = json.loads(_slice_json_candidate(raw_text))
+        parsed = json.loads(_slice_json_candidate(raw_text), strict=False)
     except Exception:
         try:
             repaired_text, repairs = _repair_json_text_format_only(raw_text)
-            parsed = json.loads(repaired_text)
+            parsed = json.loads(repaired_text, strict=False)
         except WorkerFailure:
             raise
         except Exception as exc:
-            raise WorkerFailure("output_json_parse_failed", str(exc), {"raw_preview": raw_text[:1200]}) from exc
+            raise WorkerFailure("output_json_parse_failed", str(exc), {"raw_preview": _json_error_context(raw_text, exc)}) from exc
 
     if isinstance(parsed, list):
         repairs.append("wrapped_array_in_worker_envelope")
@@ -525,10 +571,22 @@ def parse_json_object_with_format_repair(raw_text: str) -> Tuple[JsonDict, List[
         return extract_json_object(raw_text), repairs
     except Exception:
         repaired_text, repairs = _repair_json_text_format_only(raw_text)
-        parsed = json.loads(repaired_text)
+        parsed = json.loads(repaired_text, strict=False)
         if not isinstance(parsed, Mapping):
             raise ValueError("Repaired JSON is not an object")
         return dict(parsed), repairs
+
+
+def _safe_parse_json_object(raw_text: str) -> Tuple[JsonDict, List[str]]:
+    """非抛出版 parse_json_object_with_format_repair：解析失败 → ({}, [])。
+
+    供 SI/CQ 支线的 advisory/收敛闸组件优雅降级用（解析失败不阻断管线，
+    交由调用方按空对象走 fallback：稳定化原样返回 / worker 视作失败轮回退）。
+    """
+    try:
+        return parse_json_object_with_format_repair(raw_text)
+    except Exception:
+        return {}, []
 
 
 def _replace_many(text: str, replacements: Mapping[str, str]) -> Tuple[str, List[str]]:
@@ -974,8 +1032,8 @@ def semantic_repair_pre_budget(payload: JsonDict) -> JsonDict:
 
 
 def _polarity_signal(rubric: Mapping[str, Any]) -> str:
-    # failure_mode describes what can go wrong even for positive rubrics, so it
-    # must not flip polarity by itself.
+
+
     text = " ".join(str(rubric.get(field, "")) for field in ("criterion", "scoring_note", "rubric_intent"))
     intent = str(rubric.get("rubric_intent", ""))
     if intent == "penalize_invalid_inference" or NEGATIVE_POLARITY_TEXT_RE.search(text):
@@ -1053,7 +1111,7 @@ def _dedup_keep_score(rubric: Mapping[str, Any]) -> Tuple[int, int, int, int]:
     positive_evidence_chain = 1 if re.search(r"证据链|因果|替代解释|适应症|疗效|终点|试验阶段|候选质量|multi|evidence", text, re.IGNORECASE) else 0
     negative_invalid = 1 if intent == "penalize_invalid_inference" or rubric.get("polarity") == "negative" else 0
     behavior_specificity = min(20, len(_token_set(behavior)))
-    # Lower tuple is better except the last three are inverted with negatives.
+
     return (dim_rank, -negative_invalid, -positive_evidence_chain, -behavior_specificity)
 
 
@@ -1067,7 +1125,7 @@ def _can_coexist_semantically(left: Mapping[str, Any], right: Mapping[str, Any])
         "do_not_equate_phase_ii_count_with_clinical_relevance",
         "distinguish_candidate_count_from_biomarker_recall",
     }:
-        # EC negative invalid inference + SI evidence-chain reward are distinct scoring actions.
+
         return dims == {"EC", "SI"} and "penalize_invalid_inference" in intents and re.search(
             r"evidence|证据链|适应症|疗效|终点|试验阶段|候选质量|multi", behaviors, re.IGNORECASE
         )
@@ -1290,9 +1348,8 @@ def _trim_to_chars(text: str, limit: int) -> str:
     sentence_end = max(text.rfind(mark, 0, limit + 1) for mark in ("。", "！", "？", ")", "）"))
     if sentence_end >= max(18, int(limit * 0.55)):
         return text[: sentence_end + 1].strip()
-    # Soft limit only: returning the intact text is preferable to silently
-    # producing a truncated scoring artifact. The invariant gate will surface
-    # over-limit fields for LLM compact rewrite.
+
+
     return text
 
 
@@ -1379,7 +1436,7 @@ def _ensure_criterion_template(text: str, item: Mapping[str, Any]) -> str:
     if re.match(r"^The response\b", value):
         return value
     if CJK_RE.search(value):
-        # Chinese criteria are allowed as-is; never wrap them in the English template.
+
         return value
     value = value.strip(" ：:，,。.")
     polarity = str(item.get("polarity", "positive"))
@@ -1685,8 +1742,8 @@ def final_quality_invariant_gate(payload: JsonDict) -> JsonDict:
         else:
             passed_checks.append("polarity_language_consistent")
         if polarity == "positive" and NEGATIVE_POLARITY_TEXT_RE.search(scoring_text):
-            # Keep the regex-level evidence visible even when _polarity_signal
-            # resolves differently because of rubric_intent.
+
+
             issue_item = {
                 "id": item.get("id"),
                 "field": "polarity",
@@ -1958,7 +2015,7 @@ def _validate_worker_payload(
         hidden_refs = [ref for ref in rubric.get("evidence_refs", []) if str(ref) not in visible_refs]
         hidden_nodes = [node for node in rubric.get("evidence_nodes", []) if str(node) not in visible_nodes]
         if hidden_refs or hidden_nodes:
-            # Strip hidden items in-place rather than failing the whole dimension.
+
             rubric["evidence_refs"] = [r for r in rubric.get("evidence_refs", []) if str(r) not in hidden_refs]
             rubric["evidence_nodes"] = [n for n in rubric.get("evidence_nodes", []) if str(n) not in hidden_nodes]
             rubric.setdefault("parser_repairs", [])
@@ -1990,7 +2047,7 @@ def _validate_worker_payload(
     }
 
 
-def repair_json_object_with_llm(config: LLMConfig, raw_text: str, *, schema_hint: str, max_tokens: int = 5000) -> JsonDict:
+def repair_json_object_with_llm(config: LLMConfig, raw_text: str, *, schema_hint: str, max_tokens: int = 16000) -> JsonDict:
     repair_prompt = (
         "下面文本本应是一个 JSON object，但可能有截断、缺逗号、markdown 或转义问题。\n"
         "请只输出修复后的合法 JSON object，不要解释，不要 markdown。\n"
@@ -2005,7 +2062,8 @@ def repair_json_object_with_llm(config: LLMConfig, raw_text: str, *, schema_hint
         ],
         max_tokens=max_tokens,
     )
-    return extract_json_object(repaired)
+    parsed, _ = parse_json_object_with_format_repair(repaired)
+    return parsed
 
 
 def parse_mcp_tool_calls(text: str) -> Tuple[List[JsonDict], List[JsonDict]]:
@@ -2113,12 +2171,7 @@ def build_task_analysis_blueprint(context: JsonDict, tool_decision: JsonDict, to
             "allowed_use": "soft_background_or_provenance",
         }
 
-    # expert_coverage is the list of expert rubrics (R1..Rn) the dimension workers
-    # tag in source_rubrics. The bundle-analysis LLM sometimes returns this empty,
-    # which leaves workers blind to the expert anchors and makes every expert claim
-    # fail the salience-coverage gate. Always derive it from the ground-truth
-    # expert_rubrics in the bundle; the LLM copy is only a fallback when the bundle
-    # genuinely has no expert rubrics.
+
     expert_rubrics = context.get("expert_rubrics", [])
     ground_truth_expert_coverage: List[str] = []
     if isinstance(expert_rubrics, list):
@@ -2372,6 +2425,76 @@ def build_json_generation_prompt(context: JsonDict, tool_results: List[JsonDict]
     )
 
 
+def build_cq_dimension_generation_prompt(
+    task_analysis: JsonDict,
+    *,
+    target_final_count: int,
+    candidate_count: int,
+) -> str:
+    """build cq dimension generation prompt."""
+    return (
+        "你是 CQ / Communication Quality 维度 worker。只判“把对的东西摆得好不好”，不碰对错。\n"
+        "你不能重新解释 query，只能使用统一 TASK_ANALYSIS_BLUEPRINT。\n"
+        "tool_access: \"internal_validators_only\"。禁止 search/browse；绝不喂任何具体报告（report-free）。\n\n"
+        "【唯一准入刀】每条出门前自问：“假设这份回答的事实/数字/结论全对，这条还能区分好答案和坏答案吗？”\n"
+        "  能 → 真 CQ，可出；要靠内容对错才成立 → 不出（数据/对应→EC；框架/因果→SI；来源归因→RC；跑题/覆盖→IF）。\n\n"
+        "【四条硬纪律】\n"
+        "1. L6-only + eject：每条自标身高；凡 < L6（沉到 L0–L5）即偷判，不出。\n"
+        "2. 锚点白名单：每条必须锚一个呈现动作（结构/校准/术语/可读/隐式组织/版面/信噪层级）；\n"
+        "   禁止锚内容谓词：准确/正确/对应/逻辑成立/逻辑链/逻辑距离/证据强度本身。\n"
+        "3. 自套不变式：scoring_note 必含一行“内容全对仍区分好坏，因为___”，括号只填纯呈现理由；填不出 → 非法，不出。\n"
+        "4. 可指认失败：failure_mode 必须指到假想答案里一个具体失败 span；指不到 → “结构清晰”类空话，毙。\n\n"
+        "【两类产出】\n"
+        "- 地板项（level=must, constraint_strength=hard，跨 query 通用呈现硬下限）：①校准 ②结构 ③术语 ④可读。\n"
+        "- 天花板项（level=nice, constraint_strength=soft, openness_level=open, external_knowledge_allowed=true，“好 vs 顶尖”拉差距）：\n"
+        "  按本 query 隐式呈现需求从菜单择用，非全上：\n"
+        "  T1 金字塔编排（统领句+MECE 支柱） | T2 校准语言精度（概率词表/证据强度） | T3 证据-判断版面分离\n"
+        "  | T4 替代假说的呈现 | T5 决策导向 So-What | T6 信噪层级编排（重要的最显眼/表格只留判断相关列）。\n"
+        "  天花板项均锚成熟方法论（Minto 金字塔 / ICD-203 分析标准 / Heuer ACH / Tufte / Tetlock），不看任何具体报告。\n\n"
+        "【分轴边界——CQ 最易偷判内容处，逐条自查（违反即非法，不出）】\n"
+        "- 校准(地板①)/T2：只判措辞表层是否 hedge 标记；不判该不该当假说处理/推断成不成立（→EC/SI）。\n"
+        "- 术语(地板③)：只判术语前后指称一致/首现可辨；不判要不要给操作性定义/测量方式、定义对不对（→EC）。\n"
+        "- T3 证据-判断分离：只判版面上有没有分区（事实 vs 推断）；不判来源归因对不对/该标哪类来源（→RC）。\n"
+        "- T4 替代假说：只判有没有摊给读者；不判哪个假说成立/排除得对不对（→SI）。\n"
+        "- T5 So-What：只判有没有把含义摆出来；不判决策该不该/对不对（→IF/SI）。\n"
+        "- 自查法：写完一条，试构“内容全对但本条失败”的答案；构不出 → 它在判内容，删。\n\n"
+        "【criterion 写作】中文，描述一个具体、可观察、可评分的呈现行为（非空泛标准）。\n"
+        "  positive 描述应做对的呈现动作，尽量带可量化标准或示例(e.g., ...)；negative 用“未能/缺少/遗漏/混淆/误将…等同…”描述一个具体呈现失败。\n"
+        "  nice positive 只能写 optional bonus/depth 语气，不得用 must/required/penalty 语气。\n"
+        "  criterion/scoring_note/failure_mode 内若需引用词语，必须用中文引号「」或『』，禁止用英文双引号，以免破坏 JSON。\n\n"
+        "只输出 JSON object，不要 markdown。固定 schema：\n"
+        "{\n"
+        "  \"dimension\": \"CQ\",\n"
+        f"  \"target_final_count\": {target_final_count},\n"
+        f"  \"candidate_count\": {candidate_count},\n"
+        "  \"tool_access\": \"internal_validators_only\",\n"
+        "  \"candidates\": [\n"
+        "    {\n"
+        "      \"id\": \"CQ-1\", \"dimension\": \"Communication Quality\", \"dimension_code\": \"CQ\",\n"
+        "      \"polarity\": \"positive|negative\", \"level\": \"must|nice\", \"constraint_strength\": \"hard|soft\",\n"
+        "      \"openness_level\": \"open|semi_open|closed\", \"external_knowledge_allowed\": false,\n"
+        "      \"criterion\": \"...\", \"scoring_note\": \"[L6|锚:X] 不变式:内容全对仍区分好坏,因为___\",\n"
+        "      \"failure_mode\": \"<具体失败 span>\",\n"
+        "      \"claim_key\": \"<snake_case 呈现动作族,维度内唯一>\",\n"
+        "      \"rubric_intent\": \"reward_core_behavior|reward_optional_depth|penalize_invalid_inference\",\n"
+        "      \"primary_scoring_behavior\": \"<可观察评分行为,非 criterion 同义改写>\",\n"
+        "      \"source_rubrics\": [], \"query_anchors\": [], \"evidence_nodes\": [], \"evidence_refs\": []\n"
+        "    }\n"
+        "  ]\n"
+        "}\n"
+        f"candidates 必须恰好 {candidate_count} 条；这是该维度一次性完整生成，不要假设后续 batch 会补齐遗漏。\n"
+        "每条 candidate 的 dimension 必须写全名 \"Communication Quality\"，dimension_code 写 \"CQ\"，id 形如 \"CQ-1\"。\n"
+        "宁缺毋滥的精神下仍须凑满名额：先选最站得住的呈现失败点（地板优先，天花板按 query 需求补足）。\n"
+        "CQ 默认不强制 negative 候选（negative_count=0）。\n"
+        "同一维度内 claim_key 必须全部不同；如 calibration_hedge_marking / pyramid_governing_thought /\n"
+        "  evidence_judgment_separation / terminology_consistency / readability_for_reader /\n"
+        "  surface_alternatives / so_what_chain / signal_noise_hierarchy。\n"
+        "level 只是 worker 局部建议；中央/支线最终决定 must/nice。\n"
+        "必须遵守 forbidden_claims；evidence_nodes/evidence_refs 只能做 provenance。\n\n"
+        f"TASK_ANALYSIS_BLUEPRINT:\n{json.dumps(task_analysis, ensure_ascii=False, indent=2)}"
+    )
+
+
 def build_dimension_generation_prompt(
     task_analysis: JsonDict,
     *,
@@ -2380,6 +2503,13 @@ def build_dimension_generation_prompt(
     candidate_count: int,
     negative_count: int,
 ) -> str:
+    if dimension_code == "CQ":
+
+        return build_cq_dimension_generation_prompt(
+            task_analysis,
+            target_final_count=target_final_count,
+            candidate_count=candidate_count,
+        )
     dimension_name = {
         "EC": "Explicit Criteria",
         "SI": "Synthesis of Information",
@@ -2522,8 +2652,8 @@ def _generate_dimension_candidate_once(
                 {
                     **second_exc.details,
                     "previous_failure": first_exc.to_dict(),
-                    "raw_preview": text[:1200],
-                    "retry_raw_preview": retry_text[:1200],
+                    "raw_preview": text[:4000],
+                    "retry_raw_preview": retry_text[:4000],
                 },
             ) from second_exc
 
@@ -2553,9 +2683,8 @@ def _safe_mode_worker_candidates(
         "IF": "The response directly addresses the query requirement for {aspect} (e.g., the named comparison objects and requested metrics).",
         "RC": "The response describes the source boundary for {aspect} (e.g., visible facts, citation background, and inference).",
     }
-    # Generic, domain-agnostic fallback aspects — must NOT contain content from
-    # any specific paper.  Task-specific context is injected via `anchor` (from
-    # task_analysis.visible_facts / hypotheses_to_test), not hardcoded here.
+
+
     fallback_aspects = {
         "EC": ["核心科学主张", "定量证据标准", "机制区分", "实验对照设计", "不确定性边界", "替代解释", "方法局限", "可验证预测", "参数假设范围"],
         "SI": ["多证据整合", "替代解释比较", "因果与相关区分", "证据充分性判断", "机制解释完整性", "跨维度综合推断"],
@@ -2638,7 +2767,7 @@ def _generate_dimension_candidate(
             max_tokens=max_tokens,
         )
     except WorkerFailure as exc:
-        # Emit a visible error event so fallbacks are traceable in events.jsonl
+
         trace.write_event(
             "on_error",
             {
@@ -2680,8 +2809,7 @@ def generate_candidate_rubrics_by_dimension(
     all_rubrics: List[JsonDict] = []
     parts: Dict[str, Any] = {}
 
-    # Keep a small amount of parallelism; large concurrent LLM generations have
-    # been the main source of worker timeouts on long scientific tasks.
+
     with ThreadPoolExecutor(max_workers=2) as executor:
         futures = {
             executor.submit(
@@ -2729,7 +2857,7 @@ def generate_candidate_rubrics_by_dimension(
                 {"stage": f"local_validate_repair_{dimension_code}", "items": []}
             ]
 
-            # ── QC phase hook (per dimension) ────────────────────────────────
+
             _qc_dim_rubrics = {"rubrics": worker_payload.get("candidates", [])}
             _qc_dim_issues = QC_HOOKS.run(dimension_code, _qc_dim_rubrics)
             worker_payload["qc_phase_issues"] = [i.to_dict() for i in _qc_dim_issues]
@@ -2757,7 +2885,7 @@ def generate_candidate_rubrics_by_dimension(
 
     candidate = {"rubrics": all_rubrics, "generation_strategy": "dimension_parallel_workers", "worker_outputs": parts}
 
-    # ── QC post_gen hook (orthogonality across all dimensions) ───────────────
+
     _qc_post_issues = QC_HOOKS.run("post_gen", candidate)
     candidate["qc_post_gen_issues"] = [i.to_dict() for i in _qc_post_issues]
     trace.write_event(
@@ -3038,8 +3166,8 @@ def central_aggregate_candidates(
     candidate_eval: EvalReport,
     trace: TraceWriter,
 ) -> JsonDict:
-    # Use deterministic aggregation by default for reliability. LLM generation
-    # happens in dimension workers; central aggregation must be stable and gated.
+
+
     aggregated = deterministic_central_aggregate(dimension_candidate, reason="default_reliable_central_aggregator")
     aggregated.setdefault("aggregation_report", {})
     aggregated["aggregation_report"].setdefault("level_budget", GLOBAL_LEVEL_BUDGET)
@@ -3066,7 +3194,7 @@ def central_aggregate_candidates(
                 config,
                 text,
                 schema_hint='{"rubrics": [exactly 25 rubric objects], "aggregation_report": {...}}',
-                max_tokens=10000,
+                max_tokens=16000,
             )
     except Exception as exc:
         trace.write_event("on_error", {"stage": "central_aggregation", "error": str(exc)}, artifact_name="error_central_aggregation.json")
@@ -3077,6 +3205,294 @@ def central_aggregate_candidates(
     aggregated["aggregation_report"].setdefault("dimension_level_budget", GLOBAL_DIMENSION_LEVEL_BUDGET)
     aggregated["generation_strategy"] = "dimension_parallel_then_central_aggregate"
     return aggregated
+
+
+SI_CQ_BRANCH_DIMS = frozenset({"SI", "CQ"})
+
+
+def _split_si_cq_branch(dimension_candidate: JsonDict) -> Tuple[JsonDict, List[JsonDict]]:
+    """按 dimension_code 把 worker 候选池拆成干线(EC/IF/RC)与 SI/CQ 支线。
+
+    返回 (mainline_candidate, branch_rubrics):
+    - mainline_candidate 是 dimension_candidate 的浅拷贝,rubrics 只剩 EC/IF/RC,喂给
+      central_aggregate_candidates(SI/CQ 摘掉后聚合器对其记 underfilled,不崩)。
+    - branch_rubrics 是 SI/CQ 原始候选,进 _run_si_cq_branch。
+    """
+    rubrics = dimension_candidate.get("rubrics", [])
+    mainline = [
+        r for r in rubrics
+        if isinstance(r, Mapping) and str(r.get("dimension_code")) not in SI_CQ_BRANCH_DIMS
+    ]
+    branch = [
+        dict(r) for r in rubrics
+        if isinstance(r, Mapping) and str(r.get("dimension_code")) in SI_CQ_BRANCH_DIMS
+    ]
+    mainline_candidate = dict(dimension_candidate)
+    mainline_candidate["rubrics"] = mainline
+    return mainline_candidate, branch
+
+
+CQ_REVIEWER_SYSTEM_PROMPT = (
+    "你是 CQ（Communication Quality）reviewer。拿到一组标称 CQ 的候选 rubric。\n"
+    "不要检查它字段/格式是否齐全——从反方向独立红队，判它“是不是真 CQ、判得清不清、是否和别维重复”。\n\n"
+    "【四向边界】IF=该不该答/覆盖；EC=单个点对不对；SI=多点之间关系（因果链/张力/整合）；RC=来源归因；CQ=呈现形式（结构/校准/术语/可读/版面）。\n"
+    "CQ 只活在“假设内容全对，摆得好不好”这一层。\n\n"
+    "对每条按序跑五道测试，任一不过即打回并给交还地址：\n\n"
+    "T0-跨维参照（先看：下方给了 EC/IF/RC 终条作只读参照；仅供 T1 判定交还地址用，EC/RC 覆盖同话题本身不构成否决——CQ 与内容轴本就同话题不同轴，措辞/版面 vs 内容对错，允许共存）：\n"
+    "  若本条失败模式像某 EC/IF/RC 已覆盖的 → 进入 T1 重点验证它是不是偷判内容（不是因为重叠就打回）。\n\n"
+    "T1-偷判内容（核心，已并入 T0 的跨维判断）：试构“内容(事实/数字/结论)全对、但本条仍判失败”的答案。\n"
+    "  构得出 → 真 CQ（呈现失败独立于内容对错）；即便话题与某 EC 重叠，只要呈现失败独立成立即有增量，keep。\n"
+    "  构不出（内容对则本条自然成立）→ 它在判内容 → verdict=reject_steal_content，return_to=（数据/对应→EC；判据/关系/整合→SI；来源归因→RC；覆盖/跑题→IF）；若与某 EC/RC 终条同失败模式，reason 注明 vs 哪条。\n\n"
+    "T2-泛条：试构“内容全错、但本条仍判通过”的答案。太易通过 → verdict=tighten。\n\n"
+    "T3-复合：数这条含几个 yes/no 判定。\n"
+    "  ★拆分前必过独立性自检（防过度拆分）：对每个待拆子判定，试构「子判定 A 失败但 B 通过」的答案——\n"
+    "  · 构得出（各自能独立失败）→ 真复合，verdict=split；\n"
+    "  · 构不出（一个是另一个的复述/读者侧后果，或共存亡：摆好则都成立、摆乱则都失败）→ 单判定，不拆。\n"
+    "  例：「并排摆出 X 与 Y」与「读者无需跨段检索」是同一动作的因果两面，共存亡，不拆。\n\n"
+    "T3b-同维冗余/包含（看整批 CQ，两两比，通用 subsumption）：本条通过集是否被同批另一条严格包含——\n"
+    "  即「另一条过 ⟹ 本条必过」（本条是另一条的弱化版/子条件，二者非正交、只有一个独立失败方向）？\n"
+    "  · 是（真包含：强条失败模式涵盖本条）→ 删弱留强，verdict=reject_redundant，return_to=null，"
+    "reason 注明被哪条 CQ-x 包含。\n"
+    "  · 否（正交互补，如分别管两条不同主线/不同呈现轴，能各自独立失败）→ 不算冗余，keep。\n\n"
+    "T4-分轴滑移（高危）：\n"
+    "  校准条→是否在判“该不该当假说处理/推断成不成立”（→EC/SI，而非措辞表层 hedge）；\n"
+    "  术语条→是否在判“要不要给操作性定义/定义对不对”（→EC，而非术语指称一致）；\n"
+    "  证据-判断分离条→是否在判“来源标得对不对/该标哪类”（→RC，而非版面有没有分区）；\n"
+    "  替代假说/So-What 条→是否在判“哪个假说成立/决策对不对”（→SI/IF）；\n"
+    "  设计/方案/方法条→是否在判“该设计/方案/方法是否有效、充分、能排除替代解释、能达成目标”（→SI：方案与证据目标的关系；方法本身对错→EC）——CQ 只能判“有没有把设计摆给读者看”，不能判“设计够不够好”。\n"
+    "  命中 → verdict=reject_steal_content + return_to。\n\n"
+    "T5-可指认失败：本条能否在假想答案里指到一个具体失败 span？指不到（“结构清晰”类空话）→ verdict=kill_filler。\n\n"
+    "T6-severity 降档（只对 level=must 的条，且已过 T1-T5=真 CQ 才跑）：这条 must 是否其实是“好 vs 顶尖”的主观品味项"
+    "（天花板：金字塔编排/校准语言精度/替代假说呈现/So-What/信噪层级等），改写也无法变成跨 query 通用的呈现硬下限？\n"
+    "  是（taste 不可约、改写不动）→ verdict=downgrade_nice（留条不丢，从 must 降到 nice 承载区分度）；\n"
+    "  否（校准标记/结构分层/术语一致/可读这类跨 query 通用硬下限）→ keep 在 must。\n"
+    "  铁律：地板项①校准②结构③术语④可读 永不降；只有天花板项误占 must 才降。nice 条不跑本测试。\n\n"
+    "persona 镜头（多视角逼出单次生成抹平的失败）：「挑剔的科学编辑」查可读/金字塔/信噪层级；「怀疑论审稿人」查校准 hedge/证据-判断分离。\n\n"
+    "verdict 取值：keep | reject_steal_content | split | tighten | kill_filler | downgrade_nice | reject_redundant。\n"
+    "（不设 defer_to_other_dim：真偷判→reject_steal_content；过不变式→keep；跨维重叠只作 reason 注释，不单独否决。"
+    "reject_redundant 仅用于同维 CQ 真包含，return_to=null。）\n"
+    "只输出 JSON object：{\"reviews\":[{\"id\":\"CQ-x\",\"verdict\":\"...\",\"return_to\":\"EC|SI|RC|IF|null\",\"reason\":\"<=40字\"}]}"
+)
+
+
+def _compact_mainline_for_reviewer(rubrics: Sequence[Mapping[str, Any]]) -> List[JsonDict]:
+    """ compact mainline for reviewer."""
+    out: List[JsonDict] = []
+    for rubric in rubrics:
+        if not isinstance(rubric, Mapping):
+            continue
+        dim = str(rubric.get("dimension_code", ""))
+        if dim in ("EC", "IF", "RC"):
+            out.append(
+                {
+                    "id": rubric.get("id"),
+                    "dimension_code": dim,
+                    "claim_key": rubric.get("claim_key", ""),
+                    "criterion": rubric.get("criterion", ""),
+                    "failure_mode": rubric.get("failure_mode", ""),
+                    "primary_scoring_behavior": rubric.get("primary_scoring_behavior", ""),
+                }
+            )
+    return out
+
+
+def _compact_cq_for_reviewer(cq_rubrics: Sequence[Mapping[str, Any]]) -> List[JsonDict]:
+    return [
+        {
+            "id": r.get("id"),
+            "level": r.get("level"),
+            "polarity": r.get("polarity"),
+            "criterion": r.get("criterion", ""),
+            "scoring_note": r.get("scoring_note", ""),
+            "failure_mode": r.get("failure_mode", ""),
+        }
+        for r in cq_rubrics
+    ]
+
+
+def build_cq_reviewer_prompt(query: str, cq_compact: List[JsonDict], mainline_ref: List[JsonDict]) -> str:
+    return (
+        f"=== QUERY ===\n{query}\n\n"
+        "=== EC/IF/RC 终条（T0 只读参照，判跨维重复用，不要评它们）===\n"
+        f"{json.dumps(mainline_ref, ensure_ascii=False, indent=1)[:6000]}\n\n"
+        f"=== 待红队的 CQ 候选（{len(cq_compact)} 条）===\n{json.dumps(cq_compact, ensure_ascii=False, indent=1)}\n\n"
+        f"逐条跑五道测试，输出 {len(cq_compact)} 条 reviews。"
+    )
+
+
+def _parse_cq_reviews(raw_text: str) -> List[JsonDict]:
+    """robust 解析 reviewer JSON；LLM reason 内坏引号崩 JSON → 字段级正则兜底"""
+    text = raw_text.strip()
+    if text.startswith("```"):
+        text = "\n".join(text.splitlines()[1:])
+        if text.rstrip().endswith("```"):
+            text = text.rstrip()[:-3]
+    slices = [text]
+    match = re.search(r"\{.*\}", text, re.S)
+    if match:
+        slices.append(match.group(0))
+    for candidate in slices:
+        try:
+            obj = json.loads(candidate)
+        except Exception:
+            continue
+        if isinstance(obj, Mapping) and isinstance(obj.get("reviews"), list):
+            return list(obj["reviews"])
+    reviews: List[JsonDict] = []
+    for mt in re.finditer(r'"id"\s*:\s*"([^"]+)"', text):
+        seg = text[mt.start(): mt.start() + 600]
+        vm = re.search(r'"verdict"\s*:\s*"([^"]+)"', seg)
+        rm = re.search(r'"return_to"\s*:\s*"?([A-Za-z|]+)"?', seg)
+        reviews.append(
+            {
+                "id": mt.group(1),
+                "verdict": vm.group(1) if vm else None,
+                "return_to": (rm.group(1) if rm and rm.group(1) != "null" else None),
+                "reason": "",
+            }
+        )
+    return reviews
+
+
+def _run_cq_reviewer(
+    config: LLMConfig,
+    query: str,
+    cq_rubrics: List[JsonDict],
+    mainline_reference: List[JsonDict],
+    trace: TraceWriter,
+) -> List[JsonDict]:
+    """CQ reviewer LLM 红队（advisory，填判则③）。
+
+    失败优雅降级：LLM 调用或解析失败 → 记 on_error、返回 []，不打断管线
+    （仿主编排 critique 的 advisory 降级策略）。
+    """
+    cq_compact = _compact_cq_for_reviewer(cq_rubrics)
+    messages = [
+        {"role": "system", "content": CQ_REVIEWER_SYSTEM_PROMPT},
+        {"role": "user", "content": build_cq_reviewer_prompt(query, cq_compact, mainline_reference)},
+    ]
+    try:
+        text = call_chat_completion(config, messages, max_tokens=4096)
+    except Exception as exc:
+        trace.write_event(
+            "on_error",
+            {"stage": "cq_reviewer", "error": str(exc), "fallback_action": "skip_reviews_continue"},
+            artifact_name="error_cq_reviewer.json",
+        )
+        return []
+    reviews = _parse_cq_reviews(text)
+    trace.write_event(
+        "on_cq_reviewed",
+        {"count": len(reviews), "reviews": reviews},
+        actor="llm",
+        artifact_name="cq_reviews.json",
+    )
+    return reviews
+
+
+def _ensure_branch_schema_fields(rubric: JsonDict, query: str) -> None:
+    """补齐分支条的 required schema / provenance 字段（in-place），防真实 gate 因缺字段硬栽。
+
+    acting 收敛闸 address-worker 输出（及新 CQ worker schema）不带 `query_anchors` /
+    `source_rubrics` / `evidence_*` —— 而 `provenance_validator` 对**空 `query_anchors` 判 error**
+    （硬失败 gate），故必须兜底。已有非空保留；缺则安全默认（query_anchors 用 query 派生锚防硬
+    error；source_rubrics/evidence_* 空 list 仅 warning，符合“agent-derived from query”的合法形态）。
+    """
+    def _nonempty_list(value: Any) -> bool:
+        return isinstance(value, list) and len(value) > 0
+
+    if not _nonempty_list(rubric.get("query_anchors")):
+        anchor = (query or str(rubric.get("criterion", ""))).strip()[:160]
+        rubric["query_anchors"] = [anchor] if anchor else ["derived from query answer-space presentation requirements"]
+    for field in ("source_rubrics", "evidence_nodes", "evidence_refs"):
+        if not isinstance(rubric.get(field), list):
+            rubric[field] = []
+
+    if not rubric.get("openness_level"):
+        rubric["openness_level"] = "open" if rubric.get("level") == "nice" else "closed"
+    rubric["external_knowledge_allowed"] = rubric["openness_level"] in ("open", "semi_open")
+    rubric.setdefault("rubric_intent",
+                      "reward_optional_depth" if rubric.get("level") == "nice" else "reward_core_behavior")
+    if not rubric.get("primary_scoring_behavior"):
+        rubric["primary_scoring_behavior"] = str(rubric.get("criterion", ""))[:120]
+    rubric.setdefault("claim_key", "")
+
+    if rubric.get("level") == "nice" and rubric.get("polarity") == "positive":
+        for field in ("criterion", "scoring_note", "failure_mode", "primary_scoring_behavior"):
+            text = rubric.get(field)
+            if isinstance(text, str) and text and LEVEL_LANGUAGE_STRONG_RE.search(text):
+                text = re.sub(r"必须|\bmust\b|\brequired\b", "若能", text, flags=re.IGNORECASE)
+                text = re.sub(r"不得分|扣分", "酌情加分体现", text)
+                text = re.sub(r"不得", "避免", text)
+                text = re.sub(r"失败|failure|fail(?:s|ed)?\s+if", "不足", text, flags=re.IGNORECASE)
+                rubric[field] = text
+
+
+def _normalize_branch_rubric(item: JsonDict, dimension_code: str, index: int, level: str, query: str = "") -> JsonDict:
+    """支线终条规范化:id/dimension/level/constraint + nice 强制 open + 补齐 required schema 字段。"""
+    normalized = dict(item)
+    normalized["id"] = f"{dimension_code}-{index}"
+    normalized["dimension"] = DIMENSION_NAMES[dimension_code]
+    normalized["dimension_code"] = dimension_code
+    normalized["level"] = level
+    normalized["constraint_strength"] = "hard" if level == "must" else "soft"
+    if level == "nice":
+        normalized["openness_level"] = "open"
+        normalized["external_knowledge_allowed"] = True
+    _ensure_branch_schema_fields(normalized, query)
+    return normalized
+
+
+def _run_si_cq_branch(
+    branch_rubrics: List[JsonDict],
+    trace: TraceWriter,
+    *,
+    config: "LLMConfig | None" = None,
+    task_analysis: Mapping[str, Any] | None = None,
+    mainline_reference: List[JsonDict] | None = None,
+) -> List[JsonDict]:
+    """Select SI/CQ criteria by quota and record advisory CQ review."""
+    by_dim: Dict[str, List[JsonDict]] = {}
+    for rubric in branch_rubrics:
+        if isinstance(rubric, Mapping):
+            by_dim.setdefault(str(rubric.get("dimension_code", "")), []).append(dict(rubric))
+    query = str((task_analysis or {}).get("query", ""))
+    final: List[JsonDict] = []
+    for dimension_code in ("SI", "CQ"):
+        target = DEFAULT_RUBRIC_POLICY["dimension_counts"].get(dimension_code, 0)
+        budget = GLOBAL_DIMENSION_LEVEL_BUDGET.get(dimension_code, {"must": 0, "nice": 0})
+        for index, item in enumerate(by_dim.get(dimension_code, [])[:target], start=1):
+            level = "must" if index <= budget["must"] else "nice"
+            final.append(_normalize_branch_rubric(item, dimension_code, index, level, query))
+    cq_reviews: List[JsonDict] = []
+    if config is not None and mainline_reference is not None:
+        cq_final = [r for r in final if r.get("dimension_code") == "CQ"]
+        if cq_final:
+            cq_reviews = _run_cq_reviewer(config, query, cq_final, mainline_reference, trace)
+    trace.write_event(
+        "on_si_cq_branch",
+        {"mode": "passthrough_select_plus_cq_reviewer_advisory", "count": len(final),
+         "rubrics": final, "cq_reviews": cq_reviews},
+        actor="harness", artifact_name="si_cq_branch.json",
+    )
+    return final
+
+
+def _merge_branch_into_aggregate(aggregated: JsonDict, branch_final: List[JsonDict]) -> JsonDict:
+    """汇合:把 SI/CQ 支线终条拼回干线聚合结果(保持维度配额)。"""
+    merged = dict(aggregated)
+    mainline_rubrics = [
+        r for r in merged.get("rubrics", [])
+        if str(r.get("dimension_code")) not in SI_CQ_BRANCH_DIMS
+    ]
+    merged["rubrics"] = mainline_rubrics + list(branch_final)
+    merged.setdefault("aggregation_report", {})
+    merged["aggregation_report"] = dict(merged["aggregation_report"])
+    merged["aggregation_report"]["si_cq_branch"] = {
+        "mode": "early_split_late_merge",
+        "merged_count": len(branch_final),
+    }
+    return merged
 
 
 def build_critique_prompt(candidate: JsonDict, eval_report: EvalReport) -> str:
@@ -3109,29 +3525,29 @@ def _deterministic_quota_trim(payload: JsonDict) -> Tuple[JsonDict, List[str]]:
 
     policy = DEFAULT_RUBRIC_POLICY
 
-    # ── Step 1: Per-dimension trim ──────────────────────────────────────────
-    dim_budget: JsonDict = policy["dimension_counts"]  # {"EC": 9, "SI": 6, ...}
+
+    dim_budget: JsonDict = policy["dimension_counts"]
     for dim_code, max_count in dim_budget.items():
         dim_items = [(i, r) for i, r in enumerate(items) if r.get("dimension_code") == dim_code]
         if len(dim_items) <= max_count:
             continue
         excess = len(dim_items) - max_count
-        # Remove from the end of the dimension list, preferring nice-level
+
         dim_items_sorted = sorted(dim_items, key=lambda x: (0 if x[1].get("level") == "nice" else 1, x[0]), reverse=True)
         to_remove = {idx for idx, _ in dim_items_sorted[:excess]}
         items = [r for i, r in enumerate(items) if i not in to_remove]
         actions.append(f"dim_trim_{dim_code}_removed_{excess}")
 
-    # ── Step 2: level balance — fix both must > max AND nice > max ──────────
+
     must_max: int = policy["level_counts"]["must"]
     nice_max: int = policy["level_counts"]["nice"]
 
-    # 2a. must exceeds max → downgrade must→nice (only if nice has room)
+
     must_items = [(i, r) for i, r in enumerate(items) if r.get("level") == "must"]
     nice_count = sum(1 for r in items if r.get("level") == "nice")
     if len(must_items) > must_max:
         excess = len(must_items) - must_max
-        # How many can we actually downgrade without also exceeding nice_max?
+
         nice_room = max(0, nice_max - nice_count)
         can_downgrade = min(excess, nice_room)
         if can_downgrade > 0:
@@ -3142,7 +3558,7 @@ def _deterministic_quota_trim(payload: JsonDict) -> Tuple[JsonDict, List[str]]:
                 if i in downgrade_indices:
                     items[i] = {**rubric, "level": "nice"}
             actions.append(f"level_trim_downgraded_{can_downgrade}_must_to_nice")
-        # If no room in nice, remove the excess must items instead
+
         still_excess = len([r for r in items if r.get("level") == "must"]) - must_max
         if still_excess > 0:
             must_now = [(i, r) for i, r in enumerate(items) if r.get("level") == "must"]
@@ -3151,7 +3567,7 @@ def _deterministic_quota_trim(payload: JsonDict) -> Tuple[JsonDict, List[str]]:
             items = [r for i, r in enumerate(items) if i not in to_remove]
             actions.append(f"level_trim_removed_{still_excess}_excess_must")
 
-    # 2b. nice exceeds max → upgrade nice→must (only if must has room), else remove
+
     nice_items = [(i, r) for i, r in enumerate(items) if r.get("level") == "nice"]
     must_count = sum(1 for r in items if r.get("level") == "must")
     if len(nice_items) > nice_max:
@@ -3159,7 +3575,7 @@ def _deterministic_quota_trim(payload: JsonDict) -> Tuple[JsonDict, List[str]]:
         must_room = max(0, must_max - must_count)
         can_upgrade = min(excess, must_room)
         if can_upgrade > 0:
-            # Upgrade nice-negative first (they're more important as must), then nice-positive
+
             nice_neg = [(i, r) for i, r in nice_items if r.get("polarity") == "negative"]
             nice_pos = [(i, r) for i, r in nice_items if r.get("polarity") == "positive"]
             upgrade_pool = nice_neg[:can_upgrade] + nice_pos[:max(0, can_upgrade - len(nice_neg))]
@@ -3169,42 +3585,34 @@ def _deterministic_quota_trim(payload: JsonDict) -> Tuple[JsonDict, List[str]]:
                 if i in upgrade_indices:
                     items[i] = {**rubric, "level": "must"}
             actions.append(f"level_trim_upgraded_{can_upgrade}_nice_to_must")
-        # Remove any remaining excess nice items (no room in must)
+
         still_excess = len([r for r in items if r.get("level") == "nice"]) - nice_max
         if still_excess > 0:
             nice_now = [(i, r) for i, r in enumerate(items) if r.get("level") == "nice"]
-            # Remove nice-positive from the end (least important)
+
             nice_pos_now = [(i, r) for i, r in nice_now if r.get("polarity") == "positive"]
             to_remove = {i for i, _ in nice_pos_now[-still_excess:]}
             if len(to_remove) < still_excess:
-                # Fill up from all nice if not enough nice-positive
+
                 remaining = still_excess - len(to_remove)
                 nice_neg_now = [(i, r) for i, r in nice_now if i not in to_remove]
                 to_remove |= {i for i, _ in nice_neg_now[-remaining:]}
             items = [r for i, r in enumerate(items) if i not in to_remove]
             actions.append(f"level_trim_removed_{still_excess}_excess_nice")
 
-    # ── Step 3: positive count trim (DELETE excess nice-positive rubrics) ────
-    # NOTE: We intentionally DELETE rather than flip polarity.
-    # Flipping polarity while leaving criterion/scoring_note/failure_mode unchanged
-    # creates semantically poisoned rubrics (e.g. a rubric that says "Penalise if…"
-    # but carries polarity="positive").  Deletion is always semantically safe.
+
     pos_max: int = policy["positive_count"]
     pos_items = [(i, r) for i, r in enumerate(items) if r.get("polarity") == "positive"]
     if len(pos_items) > pos_max:
         excess = len(pos_items) - pos_max
-        # Delete nice-positive items first (lowest scoring impact), then must-positive
+
         nice_positives = [(i, r) for i, r in pos_items if r.get("level") == "nice"]
         must_positives = [(i, r) for i, r in pos_items if r.get("level") == "must"]
         to_remove = {i for i, _ in (nice_positives + must_positives)[:excess]}
         items = [r for i, r in enumerate(items) if i not in to_remove]
         actions.append(f"polarity_trim_deleted_{len(to_remove)}_excess_positive")
 
-    # ── Step 3b: negative count trim (DELETE excess negative rubrics) ─────────
-    # Fires when polarity="negative" count > policy["negative_count"] (4).
-    # DELETE excess negatives rather than flip their polarity label — flipping would
-    # leave "Penalise if…" / "directly transfers CMB…" semantics under polarity="positive",
-    # which misleads every downstream scorer.  Prefer deleting nice-level negatives first.
+
     neg_max: int = policy["negative_count"]
     neg_items = [(i, r) for i, r in enumerate(items) if r.get("polarity") == "negative"]
     if len(neg_items) > neg_max:
@@ -3215,11 +3623,11 @@ def _deterministic_quota_trim(payload: JsonDict) -> Tuple[JsonDict, List[str]]:
         items = [r for i, r in enumerate(items) if i not in to_remove]
         actions.append(f"polarity_trim_deleted_{len(to_remove)}_excess_negative")
 
-    # ── Step 4: total count trim ─────────────────────────────────────────────
+
     total_max: int = policy["total_count"]
     if len(items) > total_max:
         excess = len(items) - total_max
-        # Drop from the end, preferring nice-level items
+
         sorted_by_expendability = sorted(
             range(len(items)),
             key=lambda i: (0 if items[i].get("level") == "nice" else 1, i),
@@ -3229,13 +3637,12 @@ def _deterministic_quota_trim(payload: JsonDict) -> Tuple[JsonDict, List[str]]:
         items = [r for i, r in enumerate(items) if i not in to_remove]
         actions.append(f"total_trim_removed_{excess}")
 
-    # ── Step 5: schema normalization — fix invalid polarity values ──────────
-    # LLMs sometimes set polarity='nice' (confusing it with level). Fix these.
+
     VALID_POLARITIES = {"positive", "negative"}
     for i, rubric in enumerate(items):
         pol = str(rubric.get("polarity", "")).strip().lower()
         if pol not in VALID_POLARITIES:
-            # Infer from criterion language; default to 'positive' if unclear
+
             criterion = str(rubric.get("criterion", "") or "").lower()
             failure_mode = str(rubric.get("failure_mode", "") or "").lower()
             neg_signals = ("fail", "lack", "omit", "miss", "incorrect", "error", "fabricat", "conflat", "not ")
@@ -3279,7 +3686,7 @@ def build_self_evolve_prompt(
     errors = [i for i in eval_report.issues if i.severity == "error"]
     warnings = [i for i in eval_report.issues if i.severity == "warning"]
 
-    # --- Quota analysis ---
+
     quota_errors = [e for e in errors if e.validator == "quota_validator"]
     quota_lines: List[str] = []
     for e in quota_errors:
@@ -3322,7 +3729,7 @@ def build_self_evolve_prompt(
                 " 用于奖励合理的图外研究设计或综合判断。"
             )
 
-    # --- Provenance analysis ---
+
     prov_errors = [e for e in errors if e.validator == "provenance_validator"]
     prov_lines: List[str] = []
     missing_source_ids: List[str] = []
@@ -3338,7 +3745,7 @@ def build_self_evolve_prompt(
         for rid in missing_source_ids:
             rubric_obj = next((r for r in all_rubrics_list if r.get("id") == rid), None)
             dim = rubric_obj.get("dimension_code", "") if rubric_obj else rid[:2]
-            # Extract real source_rubrics values from same-dimension must rubrics
+
             sibling_src: List[str] = []
             for r in all_rubrics_list:
                 if (r.get("dimension_code") == dim
@@ -3348,7 +3755,7 @@ def build_self_evolve_prompt(
                     for sv in r["source_rubrics"]:
                         if sv not in sibling_src:
                             sibling_src.append(sv)
-            # Build the suggestion string
+
             if sibling_src:
                 suggestion = f"请将 source_rubrics 设为 {json.dumps(sibling_src[:2], ensure_ascii=False)}"
             else:
@@ -3362,9 +3769,7 @@ def build_self_evolve_prompt(
             else:
                 prov_lines.append(f"    - {rid} → {suggestion}")
 
-    # --- Salience-coverage analysis ---
-    # Three issue_codes: salient_claim_unanchorable / salient_claim_uncovered_despite_nodes
-    # / over_represented (warning only).
+
     sc_errors = [e for e in errors if e.validator == "salience_coverage_validator"]
     sc_lines: List[str] = []
 
@@ -3419,7 +3824,7 @@ def build_self_evolve_prompt(
                 f"为高重要性专家点留出配额。"
             )
 
-    # --- Surgical-change flag: only provenance errors, no quota/salience/other ---
+
     _handled_validators = {"quota_validator", "provenance_validator", "salience_coverage_validator"}
     only_provenance_errors = (
         bool(missing_source_ids)
@@ -3428,7 +3833,7 @@ def build_self_evolve_prompt(
         and not [e for e in errors if e.validator not in _handled_validators]
     )
 
-    # Surgical flag for salience-only errors (unanchorable + uncovered, no quota/prov/other)
+
     only_salience_errors = (
         bool(sc_errors)
         and not quota_lines
@@ -3436,7 +3841,7 @@ def build_self_evolve_prompt(
         and not [e for e in errors if e.validator not in _handled_validators]
     )
 
-    # --- Build error section ---
+
     error_sections: List[str] = []
     if quota_lines:
         error_sections.append("【配额错误（quota_validator）】\n" + "\n".join(quota_lines))
@@ -3445,9 +3850,9 @@ def build_self_evolve_prompt(
     if sc_lines:
         error_sections.append("【重要性-节点供给背离错误（salience_coverage_validator）】\n" + "\n".join(sc_lines))
     if over_rep_lines:
-        # treat as part of warning block
+
         error_sections.append("【过度展开警告（salience_coverage_validator）】\n" + "\n".join(over_rep_lines))
-    # Other validators (excluding all handled above)
+
     other_errors = [e for e in errors if e.validator not in _handled_validators]
     if other_errors:
         other_lines = [f"  ⚠ [{e.validator}] rubric={e.rubric_id or '-'}: {e.message}" for e in other_errors]
@@ -3455,9 +3860,7 @@ def build_self_evolve_prompt(
 
     errors_block = "\n\n".join(error_sections) if error_sections else "（无新增错误分析）"
 
-    # --- Warning summary (informational only) ---
-    # Exclude salience_coverage_validator warnings — they already appear in the
-    # dedicated "过度展开警告" block above to avoid duplication.
+
     warning_summary = ""
     remaining_warnings = [w for w in warnings if w.validator != "salience_coverage_validator"]
     if remaining_warnings:
@@ -3467,7 +3870,7 @@ def build_self_evolve_prompt(
         ]
         warning_summary = "\n【警告（尽量修复）】\n" + "\n".join(w_lines)
 
-    # --- Surgical constraint block ---
+
     surgical_constraint = ""
     if only_provenance_errors:
         surgical_constraint = (
@@ -3488,8 +3891,7 @@ def build_self_evolve_prompt(
 
     current_count = len(current_rubrics.get("rubrics", []))
 
-    # Use compact JSON to avoid truncation (indent=2 can be 35K+ chars for 25 rubrics).
-    # Character limit raised to 50000 to ensure all rubrics are always fully visible.
+
     rubrics_json_str = json.dumps(current_rubrics, ensure_ascii=False)
     if len(rubrics_json_str) > 50000:
         rubrics_json_str = rubrics_json_str[:50000] + "  /* …truncated */"
@@ -3586,20 +3988,20 @@ def run_self_evolve_loop(
                 actor="harness",
                 artifact_name=f"self_evolve_round_{round_num}_error.json",
             )
-            break  # abort loop on network failure
+            break
 
-        # Parse the LLM output — try format-level repair first, then LLM repair as fallback
+
         json_repairs: List[str] = []
         try:
             evolved, json_repairs = parse_json_object_with_format_repair(evolve_text)
         except Exception as parse_exc:
-            # Format repair failed: try LLM-based JSON repair
+
             try:
                 evolved = repair_json_object_with_llm(
                     config,
                     evolve_text,
                     schema_hint='{"rubrics": [...25 items...]}',
-                    max_tokens=5000,
+                    max_tokens=16000,
                 )
                 json_repairs = ["llm_json_repair_after_format_repair_failure"]
             except Exception as llm_repair_exc:
@@ -3609,7 +4011,7 @@ def run_self_evolve_loop(
                     "error_type": type(parse_exc).__name__,
                     "error": str(parse_exc),
                     "llm_repair_error": str(llm_repair_exc),
-                    "raw_preview": evolve_text[:500],
+                    "raw_preview": _json_error_context(evolve_text, parse_exc),
                     "prev_error_count": prev_error_count,
                     "prev_warning_count": prev_warning_count,
                 }
@@ -3620,7 +4022,7 @@ def run_self_evolve_loop(
                     actor="harness",
                     artifact_name=f"self_evolve_round_{round_num}_error.json",
                 )
-                break  # abort loop on unrecoverable parse failure
+                break
 
         try:
             evolved = deterministic_policy_repair(evolved, bundle, stage=f"self_evolve_round_{round_num}_policy_guard")
@@ -3643,7 +4045,7 @@ def run_self_evolve_loop(
             )
             break
 
-        # Deterministic quota trim: catch LLM over-generation without needing another LLM call
+
         evolved, trim_actions = _deterministic_quota_trim(evolved)
         if trim_actions:
             json_repairs = json_repairs + [f"quota_trim:{a}" for a in trim_actions]
@@ -3669,7 +4071,7 @@ def run_self_evolve_loop(
         }
         evolve_history.append(round_record)
 
-        # Accept if improved or passed; reject (stop loop) if no improvement
+
         if improved or evolved_report.passed:
             current = evolved
             current_report = evolved_report
@@ -3680,7 +4082,7 @@ def run_self_evolve_loop(
                 artifact_name=f"self_evolve_round_{round_num}.json",
             )
         else:
-            # No improvement — log and break to avoid thrashing
+
             trace.write_event(
                 "on_self_evolve_no_improvement",
                 round_record,
@@ -3692,7 +4094,7 @@ def run_self_evolve_loop(
         if current_report.passed:
             break
 
-    # Write overall self-evolve summary
+
     trace.write_event(
         "on_self_evolve_complete",
         {
@@ -3805,7 +4207,6 @@ def run_real_agent_flow(
 ) -> JsonDict:
     """Run the real prompt/API/tool/eval/repair flow and persist every step."""
 
-    _bootstrap_tool_env_from_eulerflow()
     config = load_llm_config(config_path)
     system_prompt = Path(system_prompt_path).read_text(encoding="utf-8")
     recipe = Path(recipe_path).read_text(encoding="utf-8")
@@ -3937,19 +4338,32 @@ def run_real_agent_flow(
         raise
     trace.write_event("on_candidate_generated", dimension_candidate, actor="llm+harness", artifact_name="dimension_candidates.json")
 
+
+    mainline_candidate, _si_cq_branch_rubrics = _split_si_cq_branch(dimension_candidate)
+
     dimension_candidate_report = run_evaluation_gate(dimension_candidate, bundle)
     try:
         candidate = central_aggregate_candidates(
             config,
             system_prompt,
             compact_context,
-            dimension_candidate,
+            mainline_candidate,
             dimension_candidate_report,
             trace,
         )
     except Exception as exc:
         trace.write_event("on_error", {"stage": "candidate_aggregation", "error": str(exc)}, artifact_name="error_candidate_aggregation.json")
         raise
+
+
+    _mainline_reference = _compact_mainline_for_reviewer(candidate.get("rubrics", []))
+
+    _si_cq_branch_final = _run_si_cq_branch(
+        _si_cq_branch_rubrics, trace, config=config,
+        task_analysis=task_analysis, mainline_reference=_mainline_reference,
+    )
+
+    candidate = _merge_branch_into_aggregate(candidate, _si_cq_branch_final)
     candidate["pre_aggregation_eval"] = dimension_candidate_report.to_dict()
     trace.write_event("on_candidate_aggregated", candidate, actor="llm+harness", artifact_name="aggregated_candidates.json")
     trace.write_event(
@@ -3975,11 +4389,8 @@ def run_real_agent_flow(
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": build_critique_prompt(candidate, candidate_report)},
     ]
-    # Critique is advisory: downstream repair is driven by the harness eval report,
-    # not strictly by the critique text. So (a) try format-repair on the model JSON
-    # (trailing commas / smart quotes / missing delimiters), and (b) if it is still
-    # unparseable, degrade to an empty critique and continue rather than killing an
-    # otherwise-complete record.
+
+
     try:
         critique_text = call_chat_completion(config, critique_messages, max_tokens=8192)
     except Exception as exc:
@@ -4014,9 +4425,10 @@ def run_real_agent_flow(
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": build_repair_prompt(compact_context, candidate, critique)},
         ]
+        repair_text = ""
         try:
             repair_text = call_chat_completion(config, repair_messages, max_tokens=20000)
-            repaired = extract_json_object(repair_text)
+            repaired, _repair_json_repairs = parse_json_object_with_format_repair(repair_text)
             repaired = deterministic_policy_repair(repaired, bundle, stage="post_llm_repair_policy_guard")
         except Exception as exc:
             repair_status = {
@@ -4024,6 +4436,7 @@ def run_real_agent_flow(
                 "llm_repair_failed": True,
                 "error_type": type(exc).__name__,
                 "error": str(exc),
+                "raw_preview": _json_error_context(repair_text, exc),
                 "fallback_action": "deterministic_policy_repair",
                 "candidate_eval_passed": candidate_report.passed,
                 "candidate_eval_metrics": dict(candidate_report.metrics),
@@ -4069,19 +4482,13 @@ def run_real_agent_flow(
                 }
                 trace.write_event("on_repair_skipped", repair_skipped, actor="harness", artifact_name="repair_skipped.json")
         else:
-            # Apply deterministic quota trim after LLM repair to enforce hard
-            # polarity/count limits before evaluation (catches positive>21,
-            # negative>4, etc. that the LLM might leave slightly off).
+
+
             repaired, quota_trim_actions = _deterministic_quota_trim(repaired)
             repair_report = run_evaluation_gate(repaired, bundle)
             trace.write_event("on_repair_applied", {"rubrics": repaired.get("rubrics", []), "eval_report": repair_report.to_dict(), "quota_trim_actions": quota_trim_actions}, actor="llm+harness", artifact_name="repairs.json")
 
-    # ── Self-evolution loop ──────────────────────────────────────────────────
-    # If repair still failed (and wasn't skipped due to an unrecoverable error),
-    # run up to MAX_SELF_EVOLVE_ROUNDS rounds of targeted, error-diagnostic repair.
-    # Each round builds a surgical prompt that names exactly which rubrics need
-    # what fix (quota trim, source_rubrics injection, etc.) rather than the
-    # generic "fix errors" instruction used above.
+
     if not repair_report.passed and not repair_skipped:
         repaired, repair_report = run_self_evolve_loop(
             config,
@@ -4094,12 +4501,14 @@ def run_real_agent_flow(
             max_rounds=MAX_SELF_EVOLVE_ROUNDS,
         )
 
-    # When repair was skipped we must signal degradation at the eval_report top level
-    # so downstream consumers can gate on a single key without drilling into repair_status.
-    # Use dc_replace to avoid mutating candidate_report (repair_report may alias it).
+
     final_report = dc_replace(repair_report, degraded=True) if repair_skipped else repair_report
 
-    # ── QC final hook (schema / openness consistency) ────────────────────────
+
+    repaired = _merge_branch_into_aggregate(repaired, _si_cq_branch_final)
+    final_report = run_evaluation_gate(repaired, bundle)
+
+
     _qc_final_issues = QC_HOOKS.run("final", repaired)
     trace.write_event(
         "on_qc_final_checked",
@@ -4128,7 +4537,7 @@ def run_real_agent_flow(
     )
     trace.write_event("on_memory_write_requested", memory_result, actor="harness", artifact_name="memory_write.json")
 
-    # Check if self-evolve summary artifact was written
+
     self_evolve_summary_path = trace.run_dir / "self_evolve_summary.json"
     self_evolve_ran = self_evolve_summary_path.exists() if hasattr(trace, "run_dir") else False
 

@@ -1,148 +1,85 @@
 defaults:
-  - benchmark: example_dataset
-  - override hydra/job_logging: none
-  - _self_
-
+- benchmark: example_dataset
+- override hydra/job_logging: none
+- _self_
 entrypoint: main_agent
-
-# ─────────────────────────────────────────────
-# 外循环：策略编排 + 质量评审
-# 职责：分解任务 → 委托 agent-worker 执行研究 → 评估覆盖度 → 按需补充研究 → 综合最终报告
-# max_turns 设小，外循环只做编排不做搜索
-# ─────────────────────────────────────────────
 main_agent:
   name: main_agent
   type: IterativeAgentWithToolAndRollback
   max_turns: 30
   verbose: true
-  plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
-
-  # Tool execution policy — applies to all batches dispatched by this agent's ToolManager.
-  # parallel=true → multiple tool_calls in one LLM response run concurrently via asyncio.gather.
-  # Override at runtime with PARALLEL_TOOL_EXECUTION=false for quick rollback to sequential.
+  plan_file: ${oc.env:PLAN_FILE_PATH,./plan.json}
   tool_execution:
     parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}
-
-  # Explicit middleware chain — auto-inject stops once this block is present.
-  # PlanContextMiddleware must be listed here (backward compat does NOT inject it).
   middleware:
-    - type: PlanContextMiddleware
-      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
-    # max_consecutive: 0 — Rollback retries here are blind (no inject_message,
-    # see iterative_agent_with_rollback.py's after_model chain): the framework
-    # just re-asks with the identical context and hopes sampling differs. With
-    # the self-healing tool-call parser (parsing_utils.py) now recovering the
-    # common malformed-XML cases upstream, a leftover mcp_tag_without_tool_calls
-    # is truly unrecoverable — no point burning turns re-rolling it. It falls
-    # through as a normal completion, caught by the SummaryGenerator leak guard.
-    - type: RollbackMiddleware
-      max_consecutive: 0
-    - type: DuplicateDetectionMiddleware
-      max_duplicate_rollbacks: 3
-    # No-tool-call + zero progress => stall (not completion); nudge & retry.
-    # Must come after Rollback/Duplicate (runner breaks after_model chain on
-    # the first should_retry).
-    - type: StallGuardMiddleware
-      max_stall_retries: 2
-    - type: ParallelWorkerMiddleware
-      max_concurrency: 4
-    - type: MetricsMiddleware
-      billing_log_path: ""
-
+  - type: PlanContextMiddleware
+    plan_file: ${oc.env:PLAN_FILE_PATH,./plan.json}
+  - type: RollbackMiddleware
+    max_consecutive: 0
+  - type: DuplicateDetectionMiddleware
+    max_duplicate_rollbacks: 3
+  - type: StallGuardMiddleware
+    max_stall_retries: 2
+  - type: ParallelWorkerMiddleware
+    max_concurrency: 4
+  - type: MetricsMiddleware
+    billing_log_path: ''
   llm:
     _base_: config/llm/base_custom.yaml
-
   prompt: config/prompts/prompt_outer_deep_research.yaml
-
   tools:
-    - config/tool/tool-plan-manager.yaml
-
+  - config/tool/tool-plan-manager.yaml
   sub_agents:
     agent-worker: ${agent-worker}
-
   input_processor:
-    - ${input-message-generator}
+  - ${input-message-generator}
   output_processor:
-    - ${output-summary}
-
-# ─────────────────────────────────────────────
-# 内循环：多轮搜索-综合深度研究
-# 职责：执行具体搜索、抓取、阅读，输出结构化研究报告
-# max_turns 设大，内循环需要充分的工具调用轮次
-# ─────────────────────────────────────────────
+  - ${output-summary}
 agent-worker:
   name: agent-worker
   type: IterativeAgentWithToolAndRollback
   max_turns: 50
   verbose: true
-  plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
-
-  # Tool execution policy — concurrent execution of multi-tool batches in one turn.
-  # Same env-var override as main_agent.
+  plan_file: ${oc.env:PLAN_FILE_PATH,./plan.json}
   tool_execution:
     parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}
-
-  # Explicit middleware chain — auto-inject stops once this block is present.
-  # Order: PlanContext injects plan → Rollback/Dup guard LLM quality →
-  #        ResultTruncation caps single results → Metrics tracks billing.
   middleware:
-    - type: PlanContextMiddleware
-      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
-    # max_consecutive: 0 — see main_agent's RollbackMiddleware comment above.
-    - type: RollbackMiddleware
-      max_consecutive: 0
-    - type: DuplicateDetectionMiddleware
-      max_duplicate_rollbacks: 3
-    # No-tool-call + zero progress => stall (not completion); nudge & retry.
-    # Must come after Rollback/Duplicate (runner breaks after_model chain on
-    # the first should_retry).
-    - type: StallGuardMiddleware
-      max_stall_retries: 2
-    - type: ResultTruncationMiddleware
-      # Cap on a single tool result's chars. Set <= 0 (e.g. -1) to disable.
-      max_chars: -1
-    - type: MetricsMiddleware
-      billing_log_path: ""
-
+  - type: PlanContextMiddleware
+    plan_file: ${oc.env:PLAN_FILE_PATH,./plan.json}
+  - type: RollbackMiddleware
+    max_consecutive: 0
+  - type: DuplicateDetectionMiddleware
+    max_duplicate_rollbacks: 3
+  - type: StallGuardMiddleware
+    max_stall_retries: 2
+  - type: ResultTruncationMiddleware
+    max_chars: -1
+  - type: MetricsMiddleware
+    billing_log_path: ''
   llm:
     _base_: config/llm/base_custom.yaml
-    # keep_tool_result: 15 is a conservative starting point alongside max_chars=20000.
-    # Tune downward (toward 10) if context still bloats after observing run logs.
-    # See docs/harness_architecture.md for the correct tuning order.
     keep_tool_result: -1
-
   prompt: config/prompts/prompt_worker_deep_research.yaml
-
   tools:
-    - config/tool/tool-serper-search.yaml
-    - config/tool/tool-jina-scrape.yaml
-    - config/tool/tool-reading.yaml
-    - config/tool/tool-plan-manager.yaml
-
+  - config/tool/tool-serper-search.yaml
+  - config/tool/tool-jina-scrape.yaml
+  - config/tool/tool-reading.yaml
+  - config/tool/tool-plan-manager.yaml
   input_processor:
-    - ${input-message-generator}
+  - ${input-message-generator}
   output_processor:
-    - ${output-worker-summary}
-
-# ─────────────────────────────────────────────
-# 共享 IO 处理器
-# ─────────────────────────────────────────────
+  - ${output-worker-summary}
 input-message-generator:
   type: InputMessageGenerator
   max_worker_calls: 4
-
 output-summary:
   type: SummaryGenerator
-
 output-worker-last-message:
   type: LastMessageExtractor
-
 output-worker-summary:
   type: WorkerLastMessageExtractor
-
 output_dir: logs
-data_dir: "${oc.env:DATA_DIR,data}"
-
+data_dir: ${oc.env:DATA_DIR,data}
 benchmark:
   exceed_max_turn_summary: false
   execution:

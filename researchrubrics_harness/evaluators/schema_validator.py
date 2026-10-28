@@ -14,8 +14,7 @@ VALID_LEVELS = {"must", "nice"}
 VALID_OPENNESS = {"closed", "semi_open", "open"}
 VALID_STRENGTHS = {"hard", "medium", "soft"}
 
-# Patterns that indicate the rubric is judging depth/quality/sufficiency —
-# such rubrics should not be marked 'closed'.
+
 _DEPTH_QUALITY_RE = re.compile(
     r"\b(?:depth|sufficiency|completeness|thoroughness|adequacy|calibration"
     r"|how\s+well|how\s+thoroughly|reasoning\s+quality|epistemic)\b"
@@ -57,7 +56,7 @@ def validate_schema(rubrics: Any, policy: Mapping[str, Any] | None = None) -> Li
         if rubric.get("constraint_strength") and rubric["constraint_strength"] not in VALID_STRENGTHS:
             issues.append(issue("schema_validator", "error", "Invalid constraint_strength", rubric, index, "constraint_strength"))
 
-        # Schema consistency: rubrics judging depth/quality/sufficiency must not be 'closed'
+
         if rubric.get("openness_level") == "closed":
             blob = text_blob(rubric)
             if _DEPTH_QUALITY_RE.search(blob):

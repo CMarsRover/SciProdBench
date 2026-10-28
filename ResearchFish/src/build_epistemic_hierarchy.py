@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys as _sys
 import threading
 import time
 import traceback
@@ -39,52 +40,50 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from openai import OpenAI
+
+_sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from atomic_write import atomic_write_json  # noqa: E402
+from llm_client import call_llm as _shared_call_llm  # noqa: E402
 
 
-# ============================================================
-# 常量定义
-# ============================================================
-
-# 参与 DAG 构建的维度（含可产生边的所有维度）
 DAG_DIMENSIONS = {
     "experiment", "evidence", "assumption", "boundary",
     "claim", "formulation", "mechanism", "contrast",
 }
 
-# 孤立维度（不参与 DAG 边构建，永远不产生边）
+
 ISOLATED_DIMENSIONS = {"open"}
 
-# 合法的关系类型及其约束（与 hierarchy_system.yaml 保持同步）
+
 RELATION_CONSTRAINTS = {
-    # Experiment 起点
+
     "produces":    {"source": {"experiment"},    "target": {"evidence"}},
     "requires":    {"source": {"experiment", "mechanism"}, "target": {"assumption"}},
-    # Evidence 起点
+
     "supports":    {"source": {"evidence"},      "target": {"claim", "mechanism"}},
     "updates":     {"source": {"evidence"},      "target": {"assumption"}},
     "replicates":  {"source": {"evidence"},      "target": {"evidence"}},
     "supersedes":  {"source": {"evidence"},      "target": {"evidence"}},
-    # Assumption 起点
+
     "entails":     {"source": {"assumption"},    "target": {"claim"}},
-    # Boundary 起点
+
     "constrains":  {"source": {"boundary"},      "target": {"assumption"}},
     "limits":      {"source": {"boundary"},      "target": {"experiment"}},
-    # Claim 起点
+
     "formalizes":  {"source": {"claim"},         "target": {"formulation"}},
     "refines":     {"source": {"claim"},         "target": {"claim"}},
     "contradicts": {"source": {"claim"},         "target": {"claim", "contrast"}},
     "rebuts":      {"source": {"claim"},         "target": {"claim", "contrast"}},
     "grounds":     {"source": {"claim"},         "target": {"assumption"}},
-    # Formulation 起点
+
     "derives":     {"source": {"formulation"},   "target": {"claim"}},
     "guides":      {"source": {"formulation"},   "target": {"experiment"}},
-    # Mechanism 起点
+
     "explains":    {"source": {"mechanism"},     "target": {"claim"}},
     "composes":    {"source": {"mechanism"},     "target": {"mechanism"}},
 }
 
-# 层级定义（用于 layers 输出）
+
 LAYER_ORDER = [
     ("layer_0_foundation", {"assumption", "boundary"}),
     ("layer_1_operation", {"experiment"}),
@@ -97,10 +96,6 @@ LAYER_ORDER = [
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_PROMPT_PATH = _PROJECT_ROOT / "prompts" / "hierarchy_system.yaml"
 
-
-# ============================================================
-# 配置加载
-# ============================================================
 
 class Config:
     def __init__(self, model_name: str, api_key: str, api_base_url: str | None = None):
@@ -136,10 +131,6 @@ def load_system_prompt(path: Path | None = None) -> str:
         raise ValueError(f"System prompt 为空: {p}")
     return content
 
-
-# ============================================================
-# 数据处理
-# ============================================================
 
 def load_units_file(path: Path) -> dict[str, Any]:
     """加载 epistemic units JSON 文件"""
@@ -248,7 +239,7 @@ def build_supplement_prompt(
 
     orphan_units = [u for u in dag_units if u["local_id"] not in connected]
 
-    # 分析缺失的维度对覆盖
+
     dims_present = {u["dimension"] for u in dag_units}
     existing_dim_pairs: set[tuple[str, str]] = set()
     for e in existing_edges:
@@ -317,10 +308,6 @@ def build_supplement_prompt(
     return prompt
 
 
-# ============================================================
-# LLM 调用
-# ============================================================
-
 def call_llm(
     cfg: Config,
     system_prompt: str,
@@ -334,12 +321,6 @@ def call_llm(
     Gemini thinking 模型的思考 token 会占用 max_tokens 预算，
     当检测到截断 (finish_reason == 'length') 时自动加倍重试。
     """
-    client_kwargs: dict[str, Any] = {"api_key": cfg.api_key}
-    if cfg.api_base_url:
-        client_kwargs["base_url"] = cfg.api_base_url
-
-    client = OpenAI(**client_kwargs)
-
     messages = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_prompt},
@@ -347,15 +328,13 @@ def call_llm(
 
     current_max = max_tokens
     for attempt in range(_max_retries + 1):
-        resp = client.chat.completions.create(
-            model=cfg.model_name,
-            messages=messages,
-            max_tokens=current_max,
-            temperature=temperature,
+        result = _shared_call_llm(
+            api_key=cfg.api_key, api_base_url=cfg.api_base_url or "", model_name=cfg.model_name,
+            messages=messages, max_tokens=current_max, temperature=temperature,
         )
 
-        content = resp.choices[0].message.content or ""
-        finish_reason = getattr(resp.choices[0], "finish_reason", None)
+        content = result.content or ""
+        finish_reason = result.finish_reason
 
         if finish_reason == "length":
             if attempt < _max_retries:
@@ -377,14 +356,13 @@ def infer_relation_type(source_dim: str, target_dim: str, raw_relation: str) -> 
     优先保留 LLM 给出的关系类型（若通过约束校验）；
     否则根据维度对回退到默认关系。
     """
-    # 如果 LLM 给的关系类型是合法的，检查是否匹配维度约束
+
     if raw_relation in RELATION_CONSTRAINTS:
         constraints = RELATION_CONSTRAINTS[raw_relation]
         if source_dim in constraints["source"] and target_dim in constraints["target"]:
             return raw_relation
 
-    # 维度对到 *默认* 关系类型的回退映射（一个维度对可能合法对应多种关系，
-    # 此处仅选最常见的作为回退；LLM 给出的其他合法类型在上面已被保留）
+
     _dim_pair_fallback: dict[tuple[str, str], str] = {
         ("experiment", "evidence"):    "produces",
         ("experiment", "assumption"):  "requires",
@@ -466,12 +444,12 @@ def _repair_truncated_json_array(text: str) -> list[dict] | None:
     if start == -1:
         return None
 
-    # 逐个提取完整的 JSON 对象
+
     objects: list[dict] = []
     i = start + 1
 
     while i < len(text):
-        # 跳过空白和逗号
+
         while i < len(text) and text[i] in " \t\n\r,":
             i += 1
         if i >= len(text) or text[i] == "]":
@@ -479,7 +457,7 @@ def _repair_truncated_json_array(text: str) -> list[dict] | None:
         if text[i] != "{":
             break
 
-        # 找到匹配的 }
+
         depth = 0
         in_str = False
         escaped = False
@@ -511,7 +489,7 @@ def _repair_truncated_json_array(text: str) -> list[dict] | None:
                     i = j + 1
                     break
         else:
-            # 没找到匹配的 }，说明当前对象被截断
+
             break
 
     return objects if objects else None
@@ -522,7 +500,7 @@ def parse_edges_from_response(response: str) -> list[dict]:
     text = _strip_thinking_tags(response).strip()
     raw_edges = []
 
-    # 尝试直接解析
+
     try:
         parsed = json.loads(text)
         if isinstance(parsed, list):
@@ -531,7 +509,7 @@ def parse_edges_from_response(response: str) -> list[dict]:
         pass
 
     if not raw_edges:
-        # 尝试提取 ```json ... ``` 代码块
+
         match = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", text, re.IGNORECASE)
         if match:
             try:
@@ -542,7 +520,7 @@ def parse_edges_from_response(response: str) -> list[dict]:
                 pass
 
     if not raw_edges:
-        # 尝试提取第一个 JSON 数组
+
         start = text.find("[")
         if start != -1:
             depth = 0
@@ -573,7 +551,7 @@ def parse_edges_from_response(response: str) -> list[dict]:
                         break
 
     if not raw_edges:
-        # 最后手段：尝试修复截断的 JSON（thinking 模型常见）
+
         repaired = _repair_truncated_json_array(text)
         if repaired:
             raw_edges = repaired
@@ -584,13 +562,9 @@ def parse_edges_from_response(response: str) -> list[dict]:
                   f"preview={repr(text[:200])})")
             return []
 
-    # 规范化所有边（此处不进行维度推断，稍后在有维度信息时再修正）
+
     return [normalize_edge(e, None) for e in raw_edges]
 
-
-# ============================================================
-# DAG 验证与后处理
-# ============================================================
 
 def deduplicate_edges(edges: list[dict]) -> list[dict]:
     """对 (source, target) 相同的边去重，保留 confidence 最高的一条。"""
@@ -609,19 +583,19 @@ def validate_edge(edge: dict, unit_ids: set[str], unit_dimensions: dict[str, str
     target = edge.get("target", "")
     rel_type = edge.get("relation_type", "")
 
-    # 自环
+
     if source == target:
         return False
 
-    # 检查节点存在
+
     if source not in unit_ids or target not in unit_ids:
         return False
 
-    # 检查关系类型合法
+
     if rel_type not in RELATION_CONSTRAINTS:
         return False
 
-    # 检查维度约束
+
     constraints = RELATION_CONSTRAINTS[rel_type]
     source_dim = unit_dimensions.get(source, "")
     target_dim = unit_dimensions.get(target, "")
@@ -631,7 +605,7 @@ def validate_edge(edge: dict, unit_ids: set[str], unit_dimensions: dict[str, str
     if target_dim not in constraints["target"]:
         return False
 
-    # 检查置信度
+
     confidence = edge.get("confidence", 0)
     if not isinstance(confidence, (int, float)) or confidence < 0.5:
         return False
@@ -641,12 +615,12 @@ def validate_edge(edge: dict, unit_ids: set[str], unit_dimensions: dict[str, str
 
 def detect_cycles(edges: list[dict]) -> list[list[str]]:
     """检测图中的环，返回所有环的列表"""
-    # 构建邻接表
+
     graph = defaultdict(list)
     for e in edges:
         graph[e["source"]].append(e["target"])
 
-    # DFS 检测环
+
     WHITE, GRAY, BLACK = 0, 1, 2
     color = defaultdict(int)
     cycles = []
@@ -657,7 +631,7 @@ def detect_cycles(edges: list[dict]) -> list[list[str]]:
 
         for neighbor in graph[node]:
             if color[neighbor] == GRAY:
-                # 找到环
+
                 cycle_start = path.index(neighbor)
                 cycles.append(path[cycle_start:] + [neighbor])
             elif color[neighbor] == WHITE:
@@ -678,10 +652,7 @@ def detect_cycles(edges: list[dict]) -> list[list[str]]:
 
 
 def break_cycles(edges: list[dict], max_iterations: int = 50) -> tuple[list[dict], int]:
-    """迭代式移除环中置信度最低的边，直到图无环。
-
-    返回 (无环边列表, 被移除的边总数)。
-    """
+    """break cycles."""
     total_removed = 0
     for _ in range(max_iterations):
         cycles = detect_cycles(edges)
@@ -729,7 +700,7 @@ def compute_layers(units: list[dict], edges: list[dict]) -> dict[str, list[str]]
             layers["isolated"].append(uid)
             continue
 
-        # 根据维度分配到对应层
+
         assigned = False
         for layer_name, dims in LAYER_ORDER:
             if dim in dims:
@@ -760,10 +731,6 @@ def find_roots_and_leaves(edges: list[dict], all_unit_ids: set[str]) -> tuple[li
     return roots, leaves, orphans
 
 
-# ============================================================
-# 主处理流程
-# ============================================================
-
 def process_single_paper(
     input_path: Path,
     output_path: Path,
@@ -772,11 +739,11 @@ def process_single_paper(
     config_path: str = "",
 ) -> dict[str, Any]:
     """处理单篇论文"""
-    # 1. 加载数据
+
     data = load_units_file(input_path)
     paper_id = data.get("paper_id", input_path.stem)
 
-    # 2. 提取 units
+
     dag_units, isolated_units = extract_units_for_prompt(data)
     all_units = dag_units + isolated_units
 
@@ -798,7 +765,7 @@ def process_single_paper(
                     out.append(e)
             return out
 
-        # --- Pass 1: 主生成（含重试） ---
+
         user_prompt = build_user_prompt(dag_units, paper_id)
         resp1 = call_llm(cfg, system_prompt, user_prompt)
         edges_p1 = _correct_and_validate(parse_edges_from_response(resp1))
@@ -810,7 +777,7 @@ def process_single_paper(
 
         print(f"[INFO] {paper_id}: Pass 1 → {len(edges_p1)} valid edges")
 
-        # --- Pass 2: 补全 ---
+
         supp_prompt = build_supplement_prompt(dag_units, edges_p1, paper_id)
         if supp_prompt is not None:
             resp2 = call_llm(cfg, system_prompt, supp_prompt)
@@ -820,10 +787,10 @@ def process_single_paper(
             edges_p2 = []
             print(f"[INFO] {paper_id}: Pass 2 → skipped (full coverage)")
 
-        # --- 合并 & 去重 ---
+
         merged = deduplicate_edges(edges_p1 + edges_p2)
 
-        # --- 去环 ---
+
         edges, n_removed = break_cycles(merged)
         if n_removed:
             print(f"[INFO] {paper_id}: 移除 {n_removed} 条弱边以消除环")
@@ -831,7 +798,7 @@ def process_single_paper(
         remaining_cycles = detect_cycles(edges)
         is_dag = len(remaining_cycles) == 0
 
-    # 7. 计算统计信息
+
     unit_ids = {u["local_id"] for u in all_units}
     units_by_dim = defaultdict(int)
     for u in all_units:
@@ -841,11 +808,11 @@ def process_single_paper(
     for e in edges:
         edges_by_type[e["relation_type"]] += 1
 
-    # 8. 计算层级和验证信息
+
     layers = compute_layers(all_units, edges)
     roots, leaves, orphans = find_roots_and_leaves(edges, unit_ids)
 
-    # 9. 添加 relation_label
+
     relation_labels = {
         "produces":    "实验产生证据",
         "supports":    "证据支撑命题/机制",
@@ -870,7 +837,7 @@ def process_single_paper(
     for e in edges:
         e["relation_label"] = relation_labels.get(e["relation_type"], e["relation_type"])
 
-    # 10. 构建输出
+
     result = {
         "paper_id": paper_id,
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -905,18 +872,13 @@ def process_single_paper(
         },
     }
 
-    # 11. 保存输出
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    with output_path.open("w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, indent=2)
+    atomic_write_json(output_path, result)
 
     print(f"[OK] {paper_id}: {len(edges)} edges, output: {output_path}")
     return result
 
-
-# ============================================================
-# 批量处理
-# ============================================================
 
 class ProgressTracker:
     def __init__(self, total: int):
@@ -1008,10 +970,6 @@ def run_batch_task(
         traceback.print_exc()
 
 
-# ============================================================
-# 命令行入口
-# ============================================================
-
 def parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser(
         description="构建 EpistemicUnit 层级关系 (DAG)",
@@ -1080,13 +1038,13 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
 
-    # 加载配置
+
     cfg = load_config(args.config)
     system_prompt = load_system_prompt(args.sys_prompt)
     config_path = str(args.config)
 
     if args.batch:
-        # 批量模式
+
         tasks = discover_batch_tasks(
             output_root=args.output_root,
             skip_existing=args.skip_existing,
@@ -1126,7 +1084,7 @@ def main() -> None:
         print(tracker.summary())
 
     else:
-        # 单篇模式
+
         if not args.input:
             raise ValueError("单篇模式需要提供 --input 参数")
 

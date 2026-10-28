@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from miroflow.billing.tracker import billing_numbers, format_billing_summary
+from eulerflow.billing.tracker import billing_numbers, format_billing_summary
 
 
 def _client() -> SimpleNamespace:

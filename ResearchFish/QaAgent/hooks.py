@@ -1,20 +1,6 @@
-"""
-hooks.py – 钩子系统
-====================
-不改核心循环，也能扩展行为。
-基于事件的钩子机制，支持在 Agent Loop 关键节点注入自定义逻辑。
+"""hooks.py – 钩子系统"""
 
-事件类型:
-  - on_loop_start      : 循环开始
-  - on_subgraph_sampled: 子图采样完成
-  - on_question_generated: 问题生成完成
-  - on_question_filtered: 规则过滤完成
-  - on_rubric_evaluated: rubric 评估完成
-  - on_question_rewritten: 问题改写完成
-  - on_loop_end        : 循环结束
-  - on_iteration_start : 单次迭代开始
-  - on_iteration_end   : 单次迭代结束
-"""
+
 from __future__ import annotations
 
 from collections import defaultdict
@@ -69,8 +55,6 @@ class HookManager:
             self._handlers.clear()
 
 
-# ── 内置钩子实现 ──────────────────────────────────────────────
-
 class LoggingHook:
     """日志钩子: 在每个事件点打印信息。"""
 
@@ -90,7 +74,7 @@ class LoggingHook:
 
 
 class MetricsHook:
-    """指标收集钩子: 收集每轮迭代的评分指标。"""
+    """MetricsHook."""
 
     def __init__(self):
         self.iteration_scores: list[float] = []

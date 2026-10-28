@@ -1,23 +1,19 @@
-"""
-rewriter.py – LLM 改写器
-===========================
-将模板生成的问题改写为流畅自然的科学问题。
-支持：
-  - 根据 rubric 反馈做定向改写
-  - 保持科学精确性同时提升可读性
-  - 支持多轮迭代改写
-"""
+"""rewriter.py – LLM 改写器"""
+
+
 from __future__ import annotations
 
 import json
 import re
-import time
+import sys as _sys
+from pathlib import Path
 from typing import Any
-
-from openai import OpenAI
 
 from ..config import LLMConfig
 from ..schemas import GeneratedQuestion, RubricResult
+
+_sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+from llm_client import call_llm  # noqa: E402
 
 SHARED_QUALITY_CONSTRAINTS = """\
 ## 通用质量底线(任何改写都必须满足)
@@ -363,10 +359,8 @@ class Rewriter:
     """LLM 改写器：将模板问题改写为流畅自然的科学问题。"""
 
     def __init__(self, config: LLMConfig):
-        client_kwargs: dict[str, Any] = {"api_key": config.api_key}
-        if config.api_base_url:
-            client_kwargs["base_url"] = config.api_base_url
-        self.client = OpenAI(**client_kwargs)
+        self.api_key = config.api_key
+        self.api_base_url = config.api_base_url or ""
         self.model = config.model_name
         self.temperature = config.temperature
 
@@ -463,8 +457,7 @@ class Rewriter:
                 + "。不要为这些缺口补写子图中不存在的事实。"
             )
 
-        # 基础 rubrics 决定 rewrite 方向；question_specific 只作为合理性约束。
-        # 若只有 question_specific 不过，不让模型为了补专属项而猜测子图外事实。
+
         if not core_feedback_parts:
             return question
 
@@ -476,7 +469,7 @@ class Rewriter:
             feedback=feedback_text,
         )
 
-        # 将历史相似失败案例注入 prompt（由 agent grep errorlogs 目录后传入）
+
         if similar_logs:
             cases_block = (
                 "\n\n## 历史相似失败案例（仅供诊断参考，不要照抄问题文本）\n"
@@ -563,8 +556,10 @@ class Rewriter:
         user_prompt: str,
         system_prompt: str | None = None,
     ) -> str:
-        response = self._request_completion(
-            model=self.model,
+        result = call_llm(
+            api_key=self.api_key,
+            api_base_url=self.api_base_url,
+            model_name=self.model,
             temperature=self.temperature + 0.1,
             max_tokens=2048,
             messages=[
@@ -572,31 +567,10 @@ class Rewriter:
                 {"role": "user", "content": user_prompt},
             ],
         )
-        choice = response.choices[0]
-        if getattr(choice, "finish_reason", None) == "length":
+        if result.finish_reason == "length":
             return ""
-        rewritten = (choice.message.content or "").strip()
+        rewritten = (result.content or "").strip()
         return self._clean_output(rewritten)
-
-    def _request_completion(self, **kwargs: Any) -> Any:
-        """Call the LLM with a small retry budget for transient gateway errors."""
-        max_attempts = 3
-        for attempt in range(max_attempts):
-            try:
-                return self.client.chat.completions.create(**kwargs)
-            except Exception as exc:
-                if attempt >= max_attempts - 1 or not self._is_retryable_error(exc):
-                    raise
-                time.sleep(2 * (attempt + 1))
-        raise RuntimeError("unreachable")
-
-    @staticmethod
-    def _is_retryable_error(exc: Exception) -> bool:
-        status_code = getattr(exc, "status_code", None)
-        if isinstance(status_code, int):
-            return status_code in {408, 409, 429} or status_code >= 500
-        name = exc.__class__.__name__.lower()
-        return "timeout" in name or "connection" in name
 
     def _rescue_if_needed(
         self,
@@ -615,7 +589,7 @@ class Rewriter:
 
         last_text = candidate
         last_reason = reason
-        # 最多两轮 rescue；若仍未通过，返回最后一版（避免回退到更差的原候选）
+
         for _ in range(2):
             rescue_prompt = REWRITE_RESCUE_PROMPT.format(
                 original=original,
@@ -675,7 +649,7 @@ class Rewriter:
         if semicolon_count > 1:
             return False, "句式过度并列，问题不够紧凑"
 
-        # 过多问号通常意味着多重并列问题，降低可回答性
+
         question_mark_count = text.count("?") + text.count("？")
         if question_mark_count > 2:
             return False, "问题拆分过多，建议收敛为一个主问题"
@@ -688,7 +662,7 @@ class Rewriter:
     @staticmethod
     def _should_require_transferability(question: GeneratedQuestion) -> bool:
         dims = {d.lower() for d in (question.target_dimensions or [])}
-        # 仅在明确涉及边界条件时强制要求可迁移性追问，避免问题过载
+
         return "boundary" in dims
 
     @staticmethod
@@ -704,7 +678,7 @@ class Rewriter:
         if allow_specific_paper:
             return text
 
-        # 非 contrast/citation 场景下，降级过细文献锚定，保留可检索关键词
+
         text = PAPER_TITLE_PHRASE.sub("在相关研究中", text)
         text = AUTHOR_YEAR_PHRASE.sub("既有研究", text)
         text = re.sub(r"\s{2,}", " ", text).strip()
@@ -716,7 +690,7 @@ class Rewriter:
         text = re.sub(r"^(改写后的?问题[:：]\s*)", "", text, flags=re.IGNORECASE)
         text = text.strip()
 
-        # 轻量兜底：减少常见未锚定表述，避免“上文依赖”问题直接漏出
+
         text = re.sub(r"\bthis system\b", "the explicitly described experimental setup", text, flags=re.IGNORECASE)
         text = re.sub(r"\bpresented evidence\b", "the explicitly stated evidence", text, flags=re.IGNORECASE)
         text = re.sub(r"该研究体系", "本文所述具体实验体系", text)

@@ -82,7 +82,7 @@ def norm_heading(text: str) -> str:
     t = t.replace("&", " AND ")
     t = re.sub(r"[^A-Z0-9 ]+", " ", t)
     t = re.sub(r"\s+", " ", t).strip()
-    # 去掉常见编号前缀：1 / 2.1 / III / IV 等
+
     t = re.sub(r"^(?:\d+(?:\s+\d+)*|[IVXLCM]+)\s+", "", t)
     return t
 
@@ -156,7 +156,7 @@ def extract(blocks: list[dict[str, Any]]) -> dict[str, Any]:
                 continue
 
             if "text_level" in item and item.get("text_level") == 1:
-                # text_level=1 可能是主标题或小标题，这里主标题已由边界切分规避。
+
                 if section_of(text) is None and not is_upper_heading_text(text):
                     current_subsection = {
                         "title": text,

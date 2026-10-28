@@ -52,12 +52,12 @@ class MultiDimensionScorer:
     ) -> RubricResult:
         result = RubricResult(question_id=question.question_id)
 
-        # ── 核心层评估 ────────────────────────────────────────
+
         for dim, rubric in self.registry.core_rubrics.items():
             dim_score = rubric.evaluate(question, subgraph, full_graph)
             result.scores[dim] = dim_score
 
-        # ── 动态层评估 ────────────────────────────────────────
+
         dynamic_items: list[dict[str, Any]] = []
         for dyn_rubric in self.registry.dynamic_rubrics:
             items = dyn_rubric.generate_items(subgraph, full_graph)
@@ -73,13 +73,13 @@ class MultiDimensionScorer:
                 })
         result.dynamic_items = dynamic_items
 
-        # ── 问题专属 Rubric 评估 ───────────────────────────────
+
         result.question_specific = self.question_specific_generator.evaluate(
             question, subgraph
         )
         result.anti_retrieval = dict(question.metadata.get("anti_retrieval") or {})
 
-        # ── 计算综合分 ────────────────────────────────────────
+
         weights = {
             RubricDimension(k): v
             for k, v in self.config.weights.items()
@@ -97,7 +97,7 @@ class MultiDimensionScorer:
             score_weights[RubricDimension.CITATION] = 0.0
         result.compute_overall(score_weights)
 
-        # 如果有动态层分数，加权融合
+
         if dynamic_items:
             dyn_total_w = sum(d.get("weight", 1.0) for d in dynamic_items)
             dyn_score_sum = sum(
@@ -286,8 +286,6 @@ class MultiDimensionScorer:
         lines.append("")
         return "\n".join(lines)
 
-
-# ── 默认动态层实现 ────────────────────────────────────────────
 
 class SubgraphDynamicRubric(DynamicRubric):
     """根据子图中实际出现的维度，动态生成额外评估条目。"""

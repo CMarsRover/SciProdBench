@@ -13,9 +13,7 @@ def _record(event: str) -> None:
     lifecycle_file = Path(os.environ["FAKE_MCP_LIFECYCLE_FILE"])
     lifecycle_file.parent.mkdir(parents=True, exist_ok=True)
     with lifecycle_file.open("a", encoding="utf-8") as handle:
-        handle.write(
-            f"{event}|{os.getpid()}|{os.environ.get('PLAN_FILE_PATH', '')}\n"
-        )
+        handle.write(f"{event}|{os.getpid()}|{os.environ.get('PLAN_FILE_PATH', '')}\n")
         handle.flush()
 
 

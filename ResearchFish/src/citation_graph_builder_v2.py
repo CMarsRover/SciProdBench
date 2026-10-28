@@ -1,25 +1,8 @@
 #!/usr/bin/env python3
-"""
-citation_graph_builder_v2.py
-─────────────────────────────
-Input:  MinerU content_list JSON
-Output: structured citation graph JSON
+"""citation_graph_builder_v2.py"""
 
-Pipeline:
-  1. Parse MinerU JSON → title, abstract, body, reference list, inline contexts
-  2. Claude: extract structured fields from each raw ref string
-  3. S2 API (optional): enrich with metadata + embedding
-  4. Claude web search: fetch abstract if still missing
-  5. Claude: classify citation type (supportive/contrastive/derivative)
-  6. Write output JSON
 
-Usage:
-  python citation_graph_builder_v2.py paper.json --claude-key KEY
-  python citation_graph_builder_v2.py paper.json --claude-key KEY --s2-key KEY2
-  python citation_graph_builder_v2.py paper.json --claude-key KEY --skip-s2 --max-refs 30
-"""
-
-import json, re, time, argparse, sys
+import json, re, time, argparse, sys, os
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Optional
@@ -27,16 +10,19 @@ import requests
 import concurrent.futures
 import threading
 
-# ══════════════════════════════════════════════════════
-# Config
-# ══════════════════════════════════════════════════════
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from llm_client import call_anthropic_messages  # noqa: E402
 
-CLAUDE_ENDPOINT = "http://35.220.164.252:3888/v1/messages"
-CLAUDE_MODEL    = "claude-opus-4-6"
 
-# ══════════════════════════════════════════════════════
-# Data model
-# ══════════════════════════════════════════════════════
+CLAUDE_ENDPOINT = os.environ.get("CITATION_MESSAGES_URL", "https://api.anthropic.com/v1/messages")
+CLAUDE_MODEL = os.environ.get("CITATION_MODEL") or os.environ.get("GRAPH_MODEL", "claude-opus-4-6")
+
+def _default_credentials() -> tuple[str, str]:
+    """Read citation-service credentials from the environment."""
+    claude_key = (os.environ.get("CITATION_API_KEY") or os.environ.get("GRAPH_API_KEY", "")).strip()
+    s2_key = os.environ.get("S2_API_KEY", "").strip()
+    return claude_key, s2_key
+
 
 @dataclass
 class Paper:
@@ -60,12 +46,8 @@ class Paper:
     citation_type_confidence:   Optional[float]= None
     citation_type_reasoning:    Optional[str]  = None
     citation_context:           Optional[str]  = None
-    abstract_source:            Optional[str]  = None  # "s2" | "claude_search" | null
+    abstract_source:            Optional[str]  = None
 
-
-# ══════════════════════════════════════════════════════
-# Step 1: parse MinerU JSON
-# ══════════════════════════════════════════════════════
 
 def _txt(nodes):
     return " ".join(
@@ -83,6 +65,34 @@ def _parse_range(s):
             nums.append(int(p))
     return nums
 
+def _mineru_pages(data):
+    """Normalize MinerU v1 flat blocks to the v2 page/block shape."""
+    if not isinstance(data, list):
+        raise ValueError("MinerU content list must be a JSON list")
+    if not data or isinstance(data[0], list):
+        return data
+    blocks = []
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        if "content" in item:
+            blocks.append(item)
+        elif item.get("type") == "text":
+            nodes = [{"type": "text", "content": item.get("text", "")}]
+            if item.get("text_level"):
+                blocks.append({"type": "title", "content": {
+                    "title_content": nodes, "level": item["text_level"]}})
+            else:
+                blocks.append({"type": "paragraph", "content": {"paragraph_content": nodes}})
+        elif item.get("type") == "list" and item.get("sub_type") == "ref_text":
+            blocks.append({"type": "list", "content": {
+                "list_type": "reference_list", "list_items": [
+                    {"item_content": [{"type": "text", "content": ref}]}
+                    for ref in item.get("list_items", []) if isinstance(ref, str)
+                ]}})
+    return [blocks]
+
+
 def parse_mineru(path):
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
@@ -90,7 +100,7 @@ def parse_mineru(path):
     title = ""; abstract = []; body = []; raw_refs = []; inline = []
     in_abs = False; abs_done = False
 
-    for page in data:
+    for page in _mineru_pages(data):
         for item in page:
             t = item.get("type", "")
             c = item.get("content", {})
@@ -112,12 +122,12 @@ def parse_mineru(path):
                     abstract.append(txt)
                 else:
                     body.append(txt)
-                # extract inline citations
+
                 for m in re.finditer(r"[\[\(](\d[\d,\–\-\s]*)[\]\)]", txt):
                     nums = _parse_range(m.group(1))
                     if nums:
                         pos = m.start()
-                        # grab wider context: prev sentence + cite sentence + next sentence
+
                         prev_dot = txt.rfind(".", 0, max(0, pos - 10))
                         next_dot = txt.find(".", pos + len(m.group(0)))
                         next_dot2 = txt.find(".", next_dot + 1) if next_dot != -1 else -1
@@ -133,7 +143,7 @@ def parse_mineru(path):
                     if s and (re.match(r"^\[?\s*\d+\s*\]?[\.\)]?\s*", s) or len(s) > 20):
                         raw_refs.append(s.strip())
 
-    # build context_map: each ref_num → list of unique context sentences
+
     ctx_map = {}
     for ic in inline:
         for n in ic["nums"]:
@@ -151,41 +161,11 @@ def parse_mineru(path):
     }
 
 
-# ══════════════════════════════════════════════════════
-# Claude API helpers
-# ══════════════════════════════════════════════════════
-
 def _claude_raw(payload: dict, api_key: str, retries: int = 6) -> dict:
     """Raw Claude API call, returns full response dict with retry logic."""
-    for attempt in range(retries):
-        try:
-            r = requests.post(
-                CLAUDE_ENDPOINT,
-                headers={
-                    "x-api-key":         api_key,
-                    "anthropic-version": "2023-06-01",
-                    "content-type":      "application/json",
-                },
-                json=payload,
-                timeout=60,
-            )
-            r.raise_for_status()
-            return r.json()
-        except requests.exceptions.HTTPError as e:
-            if e.response.status_code == 429:
-                backoff = 5 * (attempt + 1)
-                print(f"    [claude 429] Rate limit hit, backing off for {backoff}s...", file=sys.stderr)
-                time.sleep(backoff)
-            else:
-                if attempt == retries - 1:
-                    raise
-                time.sleep(2)
-        except requests.exceptions.RequestException as e:
-            if attempt == retries - 1:
-                raise
-            print(f"    [claude network error] {e}, retrying...", file=sys.stderr)
-            time.sleep(3)
-    raise RuntimeError("Claude API failed after max retries")
+    return call_anthropic_messages(
+        api_key=api_key, payload=payload, endpoint=CLAUDE_ENDPOINT, retries=retries,
+    )
 
 def _claude(system: str, user: str, api_key: str, max_tokens: int = 600) -> str:
     """Simple text-only Claude call."""
@@ -210,10 +190,6 @@ def _parse_json(text: str) -> dict:
     return json.loads(txt)
 
 
-# ══════════════════════════════════════════════════════
-# Step 2: Claude — extract structured fields from raw ref
-# ══════════════════════════════════════════════════════
-
 SYS_EXTRACT = """\
 You are a scientific bibliography parser.
 Given a raw reference string, extract structured fields.
@@ -235,10 +211,6 @@ def claude_extract_ref(raw: str, api_key: str) -> dict:
     except Exception:
         return {"title": raw[:120], "authors": [], "year": None, "venue": None, "doi": None}
 
-
-# ══════════════════════════════════════════════════════
-# Step 3 (optional): Semantic Scholar enrichment
-# ══════════════════════════════════════════════════════
 
 S2_BASE   = "https://api.semanticscholar.org/graph/v1"
 S2_FIELDS = (
@@ -294,10 +266,6 @@ def s2_enrich(p: Paper, raw: dict) -> Paper:
     return p
 
 
-# ══════════════════════════════════════════════════════
-# Step 4: Claude web search — fetch abstract
-# ══════════════════════════════════════════════════════
-
 SYS_FETCH = """\
 You are a scientific literature assistant.
 Use web search to find the abstract of the given paper.
@@ -335,7 +303,7 @@ def claude_fetch_abstract(
             "messages":   [{"role": "user", "content": user_msg}],
         }, api_key)
 
-        # collect all text blocks from response (may include tool_use blocks)
+
         text = ""
         for block in data.get("content", []):
             if block.get("type") == "text":
@@ -349,10 +317,6 @@ def claude_fetch_abstract(
     except Exception as e:
         return {"found": False, "abstract": None}
 
-
-# ══════════════════════════════════════════════════════
-# Step 5: Claude — classify citation type
-# ══════════════════════════════════════════════════════
 
 SYS_CLASSIFY = """\
 You are an expert in scientific citation intent analysis.
@@ -487,8 +451,7 @@ def postprocess_citation_type(
         if any(c in ctx for c in derivative_cues):
             return "derivative", max(confidence, 0.65)
 
-    # sanity guard: contrastive/derivative should have at least one cue,
-    # otherwise fallback to supportive to avoid over-correction.
+
     if t == "contrastive" and not has_contrast_cue and has_supportive_cue:
         return "supportive", min(confidence, 0.75)
     if t == "derivative" and not has_derivative_cue and has_supportive_cue:
@@ -498,10 +461,6 @@ def postprocess_citation_type(
         return "supportive", max(confidence, 0.5)
     return t, confidence
 
-
-# ══════════════════════════════════════════════════════
-# Optional: preload reference abstracts from prior output
-# ══════════════════════════════════════════════════════
 
 def load_prefilled_abstracts(path: str) -> dict[int, dict]:
     """
@@ -547,10 +506,6 @@ def normalize_cli_path(path: Optional[str]) -> Optional[str]:
     return path
 
 
-# ══════════════════════════════════════════════════════
-# Main pipeline
-# ══════════════════════════════════════════════════════
-
 def build_graph(
     input_json:      str,
     claude_key:      str,
@@ -576,14 +531,14 @@ def build_graph(
         except Exception as e:
             log(f"      WARNING: failed to load prefilled abstracts ({e})")
 
-    # ── 1. parse ────────────────────────────────────
+
     log(f"\n[1/5] Parsing MinerU JSON: {input_json}")
     doc = parse_mineru(input_json)
     log(f"      title      : {doc['title'][:80]}")
     log(f"      body paras : {len(doc['body'])}  |  raw refs: {len(doc['raw_refs'])}")
     log(f"      ctx map    : {len(doc['context_map'])} refs have inline context")
 
-    # ── 2. anchor ───────────────────────────────────
+
     log(f"\n[2/5] Resolving anchor...")
     anchor = Paper(
         paper_id="anchor", doi=None, title=doc["title"],
@@ -600,7 +555,7 @@ def build_graph(
         else:
             log("      S2: anchor not found")
 
-    # ── 3. references ────────────────────────────────
+
     start_idx = max(0, start_ref_num - 1)
     selected_refs = doc["raw_refs"][start_idx:start_idx + max_refs]
     log(f"\n[3-5/5] Processing refs from #{start_ref_num}, up to {len(selected_refs)} items in parallel...")
@@ -612,7 +567,7 @@ def build_graph(
         with log_lock:
             log(f"\n  [{i+1:3d}/{len(selected_refs)}] {raw_ref[:70]}")
 
-        # 3a. Claude: extract fields
+
         fields    = claude_extract_ref(raw_ref, claude_key)
         ref_title = fields.get("title") or raw_ref[:100]
         m        = re.match(r"^\[?\s*(\d+)\s*\]?[\.\)]?\s*", raw_ref)
@@ -631,19 +586,19 @@ def build_graph(
             open_access_pdf_url = None,
         )
 
-        # 3b. prefilled abstract from prior output (highest priority)
+
         prefilled = prefilled_ref_map.get(ref_num)
         if prefilled and prefilled.get("abstract"):
             p.abstract = prefilled["abstract"]
             p.abstract_source = "prefilled_json"
-            # if Claude extraction missed DOI/title quality, reuse prior metadata
+
             p.doi = p.doi or prefilled.get("doi")
             if prefilled.get("title") and len(ref_title) < 15:
                 p.title = prefilled["title"]
             with log_lock:
                 log(f"       [{i+1}] prefilled → abstract loaded from JSON")
 
-        # 3b. S2 enrichment
+
         if not skip_s2:
             raw_s2 = s2_search(ref_title, s2_key)
             if raw_s2:
@@ -652,7 +607,7 @@ def build_graph(
                     log(f"       [{i+1}] S2  → {p.paper_id} | abstract: {'✓' if p.abstract else '✗'}")
             time.sleep(0.4)
 
-        # 3c. Claude web search: fetch abstract only if still missing
+
         if not p.abstract and not skip_search:
             with log_lock:
                 log(f"       [{i+1}] search → fetching abstract via Claude web search...")
@@ -679,7 +634,7 @@ def build_graph(
             with log_lock:
                 log(f"       [{i+1}] abstract: already available ({p.abstract_source or 'existing'})")
 
-        # 3d. Claude: classify citation type
+
         contexts = doc["context_map"].get(ref_num, [])
 
         with log_lock:
@@ -726,7 +681,7 @@ def build_graph(
                 
     refs_out.sort(key=lambda x: x["ref_num"])
 
-    # ── assemble output ──────────────────────────────
+
     if skip_embedding: anchor.embedding = None
 
     dist = {}
@@ -753,18 +708,20 @@ def build_graph(
     }
 
 
-# ══════════════════════════════════════════════════════
-# CLI
-# ══════════════════════════════════════════════════════
-
 def main():
+    global CLAUDE_ENDPOINT, CLAUDE_MODEL
     ap = argparse.ArgumentParser(
         description="Build citation graph from MinerU JSON using Claude + web search"
     )
     ap.add_argument("input")
-    ap.add_argument("--out",            default=None)
-    ap.add_argument("--claude-key",     required=True)
-    ap.add_argument("--s2-key",         default="")
+    ap.add_argument("--out", required=True, help="Output JSON path outside this repository")
+    ap.add_argument("--messages-url", "--base-url", dest="messages_url", default=None,
+                    help="Complete native Anthropic Messages URL; overrides CITATION_MESSAGES_URL")
+    ap.add_argument("--model", default=None, help="Override CITATION_MODEL (fallback GRAPH_MODEL)")
+    ap.add_argument("--claude-key",     default=None,
+                    help="Defaults to CITATION_API_KEY, GRAPH_API_KEY, environment only")
+    ap.add_argument("--s2-key",         default=None,
+                    help="Defaults to S2_API_KEY, environment only")
     ap.add_argument("--max-refs",       type=int, default=100)
     ap.add_argument("--start-ref-num",  type=int, default=1,
                     help="1-based reference number to start processing from")
@@ -779,11 +736,26 @@ def main():
     ap.add_argument("--quiet",          action="store_true")
     args = ap.parse_args()
 
+    if args.claude_key is None or args.s2_key is None:
+        default_claude_key, default_s2_key = _default_credentials()
+        if args.claude_key is None:
+            args.claude_key = default_claude_key
+        if args.s2_key is None:
+            args.s2_key = default_s2_key
+    if not args.claude_key:
+        ap.error("Set CITATION_API_KEY (or GRAPH_API_KEY), or pass --claude-key")
+
     args.input = normalize_cli_path(args.input)
     args.ref_abstracts_json = normalize_cli_path(args.ref_abstracts_json)
     args.out = normalize_cli_path(args.out)
 
-    out = args.out or str(Path(args.input).stem) + "_citation_graph.json"
+    out_path = Path(args.out).expanduser().resolve()
+    repo_dir = Path(__file__).resolve().parents[2]
+    if out_path == repo_dir or repo_dir in out_path.parents:
+        ap.error("--out must be outside this repository")
+    out = str(out_path)
+    CLAUDE_ENDPOINT = args.messages_url or os.environ.get("CITATION_MESSAGES_URL") or CLAUDE_ENDPOINT
+    CLAUDE_MODEL = args.model or os.environ.get("CITATION_MODEL") or os.environ.get("GRAPH_MODEL") or CLAUDE_MODEL
 
     result = build_graph(
         input_json     = args.input,
@@ -799,6 +771,7 @@ def main():
         skip_search    = args.skip_search,
     )
 
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
 

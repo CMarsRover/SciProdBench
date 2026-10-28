@@ -21,7 +21,10 @@ async def list_configs(
     configs = []
     config_dir = config.configs_dir
 
-    for f in config_dir.glob("agent*.yaml"):
+    for name in ('agent_baseline_search.yaml', 'agent_multi_deep_research.yaml', 'agent_multi_deep_research_compute.yaml', 'euler_deep_research_compute_docker.yaml'):
+        f = config_dir / name
+        if not f.is_file():
+            continue
         configs.append(str(f.relative_to(config.project_root)).replace("\\", "/"))
 
     # Sort but put default first

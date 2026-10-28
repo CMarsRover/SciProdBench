@@ -1,15 +1,4 @@
-"""
-dimension_profiler.py – 维度分布感知工具
-=========================================
-客观描述知识图谱的认知维度分布、边类型分布、连通性等结构特征。
-**不做任何主观判断**——数据交给 LLM，由模型自主推理论文类型、
-科研阶段分布和采样偏好。
-
-设计原则:
-  - 只呈现事实（counts, ratios, patterns），不输出标签或建议
-  - 输出格式为可直接注入 prompt 的 Markdown 表格
-  - 同时提供结构化 dict，供程序化消费
-"""
+"""dimension_profiler.py – 维度分布感知工具"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -31,10 +20,10 @@ class DimensionProfile:
     edge_type_counts: dict[str, int] = field(default_factory=dict)
     edge_type_ratios: dict[str, float] = field(default_factory=dict)
 
-    # 边的维度端点对统计: (src_dim, tgt_dim) → count
+
     dim_pair_counts: dict[str, int] = field(default_factory=dict)
 
-    connectivity: float = 0.0  # edges / nodes
+    connectivity: float = 0.0
     avg_confidence: float = 0.0
     missing_dims: list[str] = field(default_factory=list)
 
@@ -48,7 +37,7 @@ class DimensionProfile:
             f"",
         ]
 
-        # 维度分布表（按占比降序）
+
         lines.append("### 节点维度分布\n")
         lines.append("| 维度 | 数量 | 占比 | 分布 |")
         lines.append("|------|------|------|------|")
@@ -61,7 +50,7 @@ class DimensionProfile:
         if self.missing_dims:
             lines.append(f"\n**缺失维度**: {', '.join(self.missing_dims)}")
 
-        # 边类型分布表
+
         if self.edge_type_counts:
             lines.append("\n### 边关系类型分布\n")
             lines.append("| 关系类型 | 数量 | 占比 |")
@@ -71,7 +60,7 @@ class DimensionProfile:
                 ratio = self.edge_type_ratios[et]
                 lines.append(f"| {et} | {cnt} | {ratio:.1%} |")
 
-        # 维度对连接模式（top 5）
+
         if self.dim_pair_counts:
             lines.append("\n### 维度间连接模式 (Top 5)\n")
             lines.append("| 源维度 → 目标维度 | 频次 |")
@@ -98,7 +87,6 @@ class DimensionProfile:
         }
 
 
-# 九维度全集，用于检测缺失
 _ALL_DIMS = {
     "experiment", "evidence", "claim", "mechanism",
     "assumption", "boundary", "formulation", "contrast", "open",
@@ -127,7 +115,7 @@ class DimensionProfiler:
         total_nodes = max(len(graph.nodes), 1)
         total_edges = max(len(graph.edges), 1)
 
-        # 维度统计
+
         dim_counts: dict[str, int] = {}
         conf_sum = 0.0
         for node in graph.nodes.values():
@@ -136,7 +124,7 @@ class DimensionProfiler:
             conf_sum += node.confidence
         dim_ratios = {d: c / total_nodes for d, c in dim_counts.items()}
 
-        # 边类型统计
+
         edge_type_counts: dict[str, int] = {}
         for edge in graph.edges:
             rt = edge.relation_type.lower()
@@ -145,7 +133,7 @@ class DimensionProfiler:
             et: c / total_edges for et, c in edge_type_counts.items()
         }
 
-        # 维度对连接统计
+
         dim_pair_counts: dict[str, int] = {}
         for edge in graph.edges:
             src = graph.nodes.get(edge.source)

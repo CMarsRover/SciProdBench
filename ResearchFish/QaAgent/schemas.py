@@ -11,8 +11,6 @@ from enum import Enum
 from typing import Any
 
 
-# ── 维度枚举 ──────────────────────────────────────────────────
-
 class Dimension(str, Enum):
     EXPERIMENT  = "experiment"
     EVIDENCE    = "evidence"
@@ -25,16 +23,14 @@ class Dimension(str, Enum):
     OPEN        = "open"
 
 
-# ── 认知节点 ──────────────────────────────────────────────────
-
 @dataclass
 class DatasetRef:
     """公共数据集引用信息，用于支持定量分析。"""
     has_public_data: bool = False
-    repository: str = ""               # e.g., "PDB", "GEO", "UniProt", "NCBI"
-    accession_id: str = ""             # e.g., "6C7H, 4Z08" 或 "GSE12345"
-    url_hint: str = ""                 # e.g., "https://www.rcsb.org"
-    computable_type: str = ""          # "structural", "sequence", "expression", "genomic"
+    repository: str = ""
+    accession_id: str = ""
+    url_hint: str = ""
+    computable_type: str = ""
 
     @classmethod
     def from_raw(cls, raw: dict | None) -> "DatasetRef":
@@ -90,8 +86,6 @@ class EpistemicNode:
         )
 
 
-# ── 层级边 ────────────────────────────────────────────────────
-
 @dataclass
 class HierarchyEdge:
     source: str
@@ -115,8 +109,6 @@ class HierarchyEdge:
         )
 
 
-# ── 引用信息 ──────────────────────────────────────────────────
-
 @dataclass
 class CitedPaper:
     ref_id: str
@@ -139,8 +131,6 @@ class CitedPaper:
         )
 
 
-# ── 引用对齐边 ────────────────────────────────────────────────
-
 @dataclass
 class CitationEdge:
     """EU 节点 → 被引文献 的引用对齐关系。
@@ -148,9 +138,9 @@ class CitationEdge:
     与 HierarchyEdge (EU→EU) 分开存储，因为 target 指向的是
     CitedPaper (ref_id) 而非 EpistemicNode (local_id)。
     """
-    source_node: str        # EU local_id, e.g. "mechanism_1"
-    target_paper: str       # CitedPaper ref_id, e.g. "ref_9"
-    relation_type: str      # CITED_SUPPORTING / CITED_DERIVATIVE / CITED_CONTRASTING
+    source_node: str
+    target_paper: str
+    relation_type: str
     anchor_text: str = ""
     confidence: float = 0.75
 
@@ -167,8 +157,6 @@ class CitationEdge:
             confidence=float(props.get("confidence", 0.75)),
         )
 
-
-# ── 完整知识图谱 ──────────────────────────────────────────────
 
 @dataclass
 class KnowledgeGraph:
@@ -230,8 +218,6 @@ class KnowledgeGraph:
         return {n.dimension.value for n in self.nodes.values()}
 
 
-# ── 子图切片 ──────────────────────────────────────────────────
-
 @dataclass
 class SubgraphSlice:
     """从完整图谱中采样的子图 + 元信息"""
@@ -242,8 +228,6 @@ class SubgraphSlice:
     metadata: dict[str, Any] = field(default_factory=dict)
 
 
-# ── 生成的问题 ────────────────────────────────────────────────
-
 @dataclass
 class GeneratedQuestion:
     question_id: str
@@ -253,8 +237,6 @@ class GeneratedQuestion:
     expected_answer_elements: list[str] = field(default_factory=list)
     metadata: dict[str, Any] = field(default_factory=dict)
 
-
-# ── Rubric 评分结果 ───────────────────────────────────────────
 
 class RubricDimension(str, Enum):
     STRUCTURE   = "structure_alignment"
@@ -268,7 +250,7 @@ class RubricDimension(str, Enum):
 @dataclass
 class DimensionScore:
     dimension: RubricDimension
-    score: float  # 0.0 – 1.0
+    score: float
     passed: bool
     details: str = ""
     sub_items: list[dict[str, Any]] = field(default_factory=list)
@@ -278,7 +260,7 @@ class DimensionScore:
 @dataclass
 class QuestionSpecificRubricResult:
     """从单个问题和子图派生出的专属 rubric 结果。"""
-    status: str = "not_generated"  # evaluated | insufficient_context | not_generated
+    status: str = "not_generated"
     score: float = 1.0
     passed: bool = True
     items: list[dict[str, Any]] = field(default_factory=list)

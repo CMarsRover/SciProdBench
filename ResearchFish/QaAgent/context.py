@@ -18,9 +18,9 @@ from typing import Any
 class ContextEntry:
     """上下文中的一条记录。"""
     turn: int
-    role: str  # "generate" | "evaluate" | "rewrite" | "filter"
+    role: str
     content: str
-    priority: float = 0.5  # 0.0 (可丢弃) ~ 1.0 (必须保留)
+    priority: float = 0.5
     token_estimate: int = 0
     metadata: dict[str, Any] = field(default_factory=dict)
 

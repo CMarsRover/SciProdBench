@@ -38,10 +38,10 @@ __all__ = [
     "Rewriter",
     "FileSystemTool",
     "FsResult",
-    # 维度分布感知
+
     "DimensionProfiler",
     "DimensionProfile",
-    # 定量数据分析
+
     "QuantitativeDataTool",
     "QuantitativeFeature",
     "DataQueryResult",

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 from omegaconf import OmegaConf
 
-from miroflow.middleware.metrics import (
+from eulerflow.middleware.metrics import (
     EXTERNAL_TOOL_CALL_PREDICATE_SESSION_KEY,
     LLM_CLIENT_SESSION_KEY,
     TOOL_CALL_STATS_SINK_SESSION_KEY,
@@ -93,7 +93,7 @@ async def test_run_end_passes_layered_counts_to_billing_formatter(monkeypatch):
         return "summary"
 
     monkeypatch.setattr(
-        "miroflow.billing.tracker.format_billing_summary", fake_formatter
+        "eulerflow.billing.tracker.format_billing_summary", fake_formatter
     )
     monkeypatch.setattr(
         "builtins.print", lambda value: captured.setdefault("print", value)

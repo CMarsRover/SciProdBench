@@ -31,6 +31,7 @@ from .base import (
     LLMJudgeMixin,
     RubricItem,
     _call_with_retries,
+    record_usage,
 )
 
 CF_JUDGE_SYSTEM_PROMPT = """\
@@ -73,7 +74,7 @@ CF_JUDGE_USER_TEMPLATE = """\
 }}
 ```"""
 
-# 正则回退: 当 LLM 不可用时的关键词检测
+
 CF_KEYWORD_PATTERN = re.compile(
     r"如果|若|假[设如]|假定|倘若|一旦|万一|即[使便]"
     r"|without\b|if\b.*(?:not|remov|absent|lack|without)"
@@ -141,9 +142,7 @@ class CounterfactualRubric(CoreRubric):
                 applicable=False,
             )
 
-        # ── 拓扑层 ─────────────────────────────────────────
 
-        # cf_01: seed 节点重要性
         seed = subgraph.seed_node
         without_seed = {k for k in sub.nodes if k != seed}
         seed_edges = [
@@ -161,7 +160,7 @@ class CounterfactualRubric(CoreRubric):
             ),
         })
 
-        # cf_02: evidence 移除后 claim 支撑
+
         evidence_nodes = sorted(
             [n for n in sub.nodes.values() if n.dimension.value == "evidence"],
             key=lambda x: -x.confidence,
@@ -197,7 +196,6 @@ class CounterfactualRubric(CoreRubric):
                 "detail": "无 evidence-claim 路径可测",
             })
 
-        # ── 语义层 ─────────────────────────────────────────
 
         if self.use_llm:
             llm_results = self._llm_judge(question, subgraph)
@@ -215,7 +213,7 @@ class CounterfactualRubric(CoreRubric):
                 "missing_elements": r.get("missing_elements", []),
             })
 
-        # ── 加权得分 ───────────────────────────────────────
+
         topo_score = (
             0.5 * (1.0 if items[0]["passed"] else 0.5)
             + 0.5 * (1.0 if items[1]["passed"] else 0.3)
@@ -224,7 +222,7 @@ class CounterfactualRubric(CoreRubric):
             1.0 if items[i]["passed"] else 0.0 for i in (2, 3, 4)
         ) / 3.0
 
-        # 拓扑层 30%, 语义层 70%
+
         score = 0.30 * topo_score + 0.70 * semantic_score
 
         mode = "LLM" if self.use_llm else "关键词"
@@ -306,6 +304,11 @@ class CounterfactualRubric(CoreRubric):
                     ],
                 )
             )
+            try:
+                record_usage(self._llm_config.model_name,
+                             resp.usage.model_dump() if resp.usage else None)
+            except Exception:
+                pass
             raw = (resp.choices[0].message.content or "").strip()
             return self._parse_judge_output(raw)
         except Exception as e:
@@ -366,7 +369,7 @@ class CounterfactualRubric(CoreRubric):
         has_cf = bool(CF_KEYWORD_PATTERN.search(text))
         has_alt = bool(ALTERNATIVE_PATTERN.search(text))
 
-        # 多步推理的粗略判断：问题长度 + 含多个子句
+
         clause_count = len(re.split(r"[，,；;？?]", text))
         multi_step = clause_count >= 3
 

@@ -22,14 +22,12 @@ from pathlib import Path
 from typing import Any
 
 
-# ── 结果类型 ──────────────────────────────────────────────────
-
 @dataclass
 class FsResult:
     """统一的工具调用返回值（对标终端 stdout + 元信息）。"""
     tool: str
     ok: bool
-    content: str                              # 可直接注入 prompt 的文本
+    content: str
     lines: list[str] = field(default_factory=list)
     metadata: dict[str, Any] = field(default_factory=dict)
     error: str = ""
@@ -37,8 +35,6 @@ class FsResult:
     def __str__(self) -> str:
         return self.content if self.ok else f"[ERROR] {self.error}"
 
-
-# ── 主工具类 ──────────────────────────────────────────────────
 
 class FileSystemTool:
     """文件系统终端工具集。
@@ -68,7 +64,6 @@ class FileSystemTool:
     def __init__(self, base_dir: str | Path = "."):
         self.base_dir = Path(base_dir).expanduser()
 
-    # ── 路径解析 ─────────────────────────────────────────────
 
     def _resolve(self, path: str | Path) -> Path:
         p = Path(path)
@@ -76,13 +71,12 @@ class FileSystemTool:
             p = self.base_dir / p
         return p.resolve()
 
-    # ── list_dir ─────────────────────────────────────────────
 
     def list_dir(
         self,
         path: str | Path = ".",
         pattern: str = "*",
-        sort_by: str = "name",   # "name" | "mtime" | "size"
+        sort_by: str = "name",
         reverse: bool = False,
     ) -> FsResult:
         """列出目录内容，类似 ``ls -la``。
@@ -127,7 +121,6 @@ class FileSystemTool:
             metadata={"path": str(target), "count": len(entries)},
         )
 
-    # ── read_file ─────────────────────────────────────────────
 
     def read_file(
         self,
@@ -151,7 +144,7 @@ class FileSystemTool:
         all_lines = target.read_text(encoding="utf-8", errors="replace").splitlines()
         total = len(all_lines)
 
-        # 支持负数 offset（tail 语义）
+
         start = offset if offset >= 0 else max(0, total + offset)
         sliced = all_lines[start:]
         if limit is not None:
@@ -172,7 +165,6 @@ class FileSystemTool:
             },
         )
 
-    # ── head / tail ───────────────────────────────────────────
 
     def head(self, path: str | Path, lines: int = 20) -> FsResult:
         """读取文件前 N 行（``head -n``）。"""
@@ -186,7 +178,6 @@ class FileSystemTool:
         r.tool = "tail"
         return r
 
-    # ── grep ─────────────────────────────────────────────────
 
     def grep(
         self,
@@ -232,12 +223,12 @@ class FileSystemTool:
             except OSError:
                 continue
 
-            # 找到所有匹配行号
+
             hit_indices = [i for i, ln in enumerate(file_lines) if rx.search(ln)]
             if not hit_indices:
                 continue
 
-            # 合并上下文区间，避免重复输出
+
             regions: list[tuple[int, int]] = []
             for idx in hit_indices:
                 lo = max(0, idx - context_lines)
@@ -278,14 +269,13 @@ class FileSystemTool:
             },
         )
 
-    # ── find ─────────────────────────────────────────────────
 
     def find(
         self,
         root: str | Path = ".",
         name_pattern: str = "*",
-        file_type: str = "f",       # "f"=文件 / "d"=目录 / "a"=全部
-        sort_by: str = "mtime",     # "name" | "mtime" | "size"
+        file_type: str = "f",
+        sort_by: str = "mtime",
         reverse: bool = True,
         max_results: int = 50,
     ) -> FsResult:
@@ -334,7 +324,6 @@ class FileSystemTool:
             metadata={"root": str(target), "count": len(all_hits)},
         )
 
-    # ── dispatch（LLM tool-call 统一入口）────────────────────
 
     _TOOL_ALIASES: dict[str, str] = {
         "ls":        "list_dir",

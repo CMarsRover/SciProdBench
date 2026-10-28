@@ -6,6 +6,7 @@
 
 import json
 import os
+import re
 import threading
 import time
 from datetime import datetime
@@ -25,6 +26,8 @@ class SessionManager:
 
     def _get_session_path(self, task_id: str) -> Path:
         """Get path to session file for a task."""
+        if not re.fullmatch(r'task_[a-f0-9]{12}', task_id):
+            raise ValueError('Invalid task identifier')
         return self.sessions_dir / f"{task_id}.json"
 
     def _read_session(self, task_id: str) -> dict[str, Any] | None:

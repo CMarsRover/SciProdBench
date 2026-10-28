@@ -11,10 +11,10 @@ from pathlib import Path
 
 @dataclass
 class AppConfig:
-    """Configuration for MiroFlow Web API."""
+    """Configuration for EulerFlow Web API."""
 
     # Server settings
-    host: str = "0.0.0.0"
+    host: str = "127.0.0.1"
     port: int = 8000
     debug: bool = False
 
@@ -41,7 +41,7 @@ class AppConfig:
     default_config: str = "config/agent_multi_deep_research.yaml"
 
     # Task settings
-    max_concurrent_tasks: int = 4
+    max_concurrent_tasks: int = 1
     default_poll_interval_ms: int = 2000
 
     # Upload settings
@@ -67,10 +67,10 @@ class AppConfig:
 
     def __post_init__(self):
         """Load settings from environment variables."""
-        self.host = os.getenv("MIROFLOW_HOST", self.host)
-        self.port = int(os.getenv("MIROFLOW_PORT", self.port))
+        self.host = os.getenv("EULERFLOW_HOST", self.host)
+        self.port = int(os.getenv("EULERFLOW_PORT", self.port))
         self.debug = os.getenv(
-            "MIROFLOW_DEBUG", "").lower() in ("true", "1", "yes")
+            "EULERFLOW_DEBUG", "").lower() in ("true", "1", "yes")
 
 
 # Global config instance

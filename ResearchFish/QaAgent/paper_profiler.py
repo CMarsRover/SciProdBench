@@ -1,29 +1,6 @@
-"""
-paper_profiler.py – 论文类型感知与阶段分类器
-=============================================
-基于知识图谱的维度分布模式，识别论文的认知类型（archetype），
-并为后续采样和问题生成提供先验指导。
+"""paper_profiler.py – 论文类型感知与阶段分类器"""
 
-核心设计：
-  1. 从维度分布中提取特征向量（dimension signature）
-  2. 用分类表匹配论文 archetype（支持多标签）
-  3. 为每种 archetype 提供采样偏好 + 问题类型建议
-  4. 通过 hook 记录 profiling 结果
 
-论文 Archetype 分类表（基于维度分布主导模式）：
-┌──────────────────────┬──────────────────────────────────┬─────────────────────────────────┐
-│ Archetype            │ 主导维度                          │ 典型问题类型                     │
-├──────────────────────┼──────────────────────────────────┼─────────────────────────────────┤
-│ experimental         │ Experiment + Evidence ≥ 50%       │ 方法论 / 数据解读 / 可重复性      │
-│ theoretical          │ Formulation + Mechanism + Claim   │ 推导逻辑 / 假设检验 / 形式化      │
-│ exploratory          │ Contrast + Boundary + Open        │ 开放性问题 / 限制条件 / 跨域对比  │
-│ mechanism_driven     │ Mechanism + Evidence              │ 因果推理 / 反事实 / 中间步骤       │
-│ review_comparative   │ Contrast + Claim                  │ 方法对比 / 综合评价 / 争议聚焦    │
-│ assumption_heavy     │ Assumption + Boundary             │ 前提质疑 / 鲁棒性 / 迁移边界      │
-│ data_driven          │ Evidence + Experiment (无 Mech)   │ 统计/定量 / 可视化 / 效应量       │
-│ balanced             │ 无明显主导                         │ 均匀采样 / 多角度探索            │
-└──────────────────────┴──────────────────────────────────┴─────────────────────────────────┘
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -32,18 +9,16 @@ from typing import Any
 from .schemas import KnowledgeGraph
 
 
-# ── Archetype 定义 ────────────────────────────────────────────────
-
 @dataclass(frozen=True)
 class ArchetypeSpec:
     """论文 archetype 的静态规格。"""
     name: str
     label: str
     dominant_dims: frozenset[str]
-    threshold: float  # 主导维度占比需超过此值
-    sampling_bias: dict[str, float]  # 维度 → 权重偏好（用于采样）
+    threshold: float
+    sampling_bias: dict[str, float]
     question_style: str
-    phase_affinity: list[str]  # 与哪些科研阶段关联度最高
+    phase_affinity: list[str]
 
 
 ARCHETYPE_SPECS: list[ArchetypeSpec] = [
@@ -113,8 +88,6 @@ ARCHETYPE_SPECS: list[ArchetypeSpec] = [
 ]
 
 
-# ── Profiling 结果 ────────────────────────────────────────────────
-
 @dataclass
 class DimensionSignature:
     """维度分布特征向量。"""
@@ -122,7 +95,7 @@ class DimensionSignature:
     dim_counts: dict[str, int] = field(default_factory=dict)
     total_nodes: int = 0
     edge_type_ratios: dict[str, float] = field(default_factory=dict)
-    connectivity: float = 0.0  # edges / nodes
+    connectivity: float = 0.0
 
     @property
     def dominant_dims(self) -> list[str]:
@@ -139,7 +112,7 @@ class ProfileResult:
     """PaperProfiler 的完整输出。"""
     paper_id: str
     signature: DimensionSignature
-    matched_archetypes: list[tuple[str, float]]  # [(archetype_name, match_score)]
+    matched_archetypes: list[tuple[str, float]]
     primary_archetype: str
     primary_label: str
     sampling_bias: dict[str, float]
@@ -182,8 +155,6 @@ class ProfileResult:
             "warnings": self.warnings,
         }
 
-
-# ── PaperProfiler 核心 ────────────────────────────────────────────
 
 class PaperProfiler:
     """分析图谱的维度分布，识别论文认知类型并输出采样/生成指导。"""
@@ -287,8 +258,6 @@ class PaperProfiler:
 
         return warnings
 
-
-# ── Hook 集成辅助 ────────────────────────────────────────────────
 
 def profile_and_emit(
     graph: KnowledgeGraph,

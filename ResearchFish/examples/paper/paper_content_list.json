@@ -1,0 +1,278 @@
+[
+    {
+        "type": "text",
+        "text": "Global alignment for relation extraction in Microbiology ",
+        "text_level": 1,
+        "bbox": [
+            211,
+            177,
+            783,
+            196
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Anfu TANG, Claire Nédellec, Pierre Zweigenbaum, Louise Deléger, Robert Bossy ",
+        "bbox": [
+            216,
+            223,
+            779,
+            237
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "MaIAGE, INRAE, Universite Paris-Saclay, 78350 Jouy-en-Josas, France Limsi, CNRS, Universite Paris-Saclay, 91400 Orsay, France anfu.tang@inrae.fr ",
+        "bbox": [
+            273,
+            250,
+            722,
+            288
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Abstract. We investigate a method to extract relations from texts based on global alignment and syntactic information. Combined with SVM, this method is shown to have a performance comparable or even better than LSTM on two RE tasks. ",
+        "bbox": [
+            250,
+            325,
+            742,
+            363
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Keywords: Natural Language Processing (NLP), Relation extraction (RE), Shortest dependency path, Global Alignment (GA), Support Vector Machine (SVM), Long Short-Term Memory (LSTM) ",
+        "bbox": [
+            250,
+            386,
+            722,
+            425
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "1 Motivation ",
+        "text_level": 1,
+        "bbox": [
+            205,
+            447,
+            352,
+            462
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "In microbiology, there exists a large amount of documents in which relations between different concepts are the most important information for scientists. Accessing this information demands expert knowledge and time. Relation extraction addresses this issue by proposing automated methods to detect relations of interest and thus plays an important role in the field of Natural Language Processing (NLP). The aim of relation extraction is to categorize the relations between certain pairs of named entities, which are terms of importance pre-tagged according to the application domain. In this article, entities in the microbiological domain are targeted. For example, in the sentence \"The persistence of the fish pathogen [Vibrio salmonicida]e1 in [fish farm sediments]e2 was studied by use of fluorescent-antibody techniques\", the entities Vibrio salmonicida and fish farm sediments are linked by the relation Lives_In (e1,e2). ",
+        "bbox": [
+            203,
+            478,
+            791,
+            634
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Traditional machine-learning methods for relation extraction are usually dependent on kernel design or feature engineering, while neural methods have exhibited greater performance in related NLP tasks in recent years. However, a drawback of neural methods is that they require large training corpora. In specialized domains such as microbiology, training corpora are often of limited size, and neural methods may not generalize well. Thus, it is worth investigating less demanding classic methods as an alternative. ",
+        "bbox": [
+            203,
+            634,
+            791,
+            734
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "2 Related work ",
+        "text_level": 1,
+        "bbox": [
+            203,
+            758,
+            371,
+            772
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "Syntactic information, represented as dependencies between words, is particularly relevant for relation extraction. More specifically, the shortest dependency path (SDP) ",
+        "bbox": [
+            203,
+            788,
+            791,
+            816
+        ],
+        "page_idx": 0
+    },
+    {
+        "type": "text",
+        "text": "between two entities is considered to contain the most relevant information of the relation. Given a dependency tree, we can obtain the SDP through Dijkstra's algorithm. ",
+        "bbox": [
+            203,
+            175,
+            791,
+            203
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "To reduce data sparsity, words along a SDP are usually represented by word features (POS tags, lemmas, etc). Bunescu and Mooney (2005) proposed a kernel by which the similarity between two SDPs is represented by the product of the number of shared word features at each position. However, this algorithm produces a null similarity when two paths have different lengths. To address this issue, Valsamou (2014) built upon a method proposed by Philippe Veber (philippe.veber@univ-lyon1.fr) to align SDP pairs, using the Global Alignment algorithm of Needleman and Wunsch (1970). More recently Xu et al. (2015) used SDP with Long Short-Term Memory network (LSTM). ",
+        "bbox": [
+            203,
+            204,
+            793,
+            318
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "3 Proposed method ",
+        "text_level": 1,
+        "bbox": [
+            203,
+            340,
+            410,
+            357
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "Based on the hypothesis that classic machine-learning methods may outperform deep-learning methods on a small dataset, we propose a method based upon Support Vector Machines. We started from Valsamou's method and removed its dependencies to manually designed, domain-specific information and to a specific parser. The method uses an Empirical Kernel Map (Schölkopf and Smola, 2002), i.e., a similarity matrix between pairs of instances. Its contribution concerns the similarity function used to compute this matrix, SDP-GA. SDP-GA leverages the shortest dependency path (SDP) between two entities and computes Global Alignment (GA) to compare two SDPs. ",
+        "bbox": [
+            203,
+            370,
+            791,
+            483
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "We reimplemented this method with several modifications and applied it to two RE datasets. In more detail, sentences are first parsed into dependency trees, then the SDPs are extracted as input data for each pair of entities. Empirical Kernel Map is used to transform SDPs into numeric features. There are two steps: 1) each SDP is encoded by a vector containing its similarity with each SDP in the training set, computed using the Global Alignment algorithm; 2) A standard kernel is applied to obtain a kernel matrix. ",
+        "bbox": [
+            203,
+            485,
+            791,
+            570
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "We compare the SVM method to a neural method, SDP-LSTM (Xu et al., 2015). Its code was not available, we reimplemented and updated it. The SDP-LSTM model leverages the SDP with long short-term memory (LSTM) units. Each SDP is represented at four levels: word sequence, represented as pre-trained fastText word embeddings, POS tag sequence, dependency tag sequence, WordNet hypernym sequence, each represented as trainable embeddings. These sequences are fed into four channels. For each channel, a small LSTM network is built, then the outputs are concatenated and used for final prediction. ",
+        "bbox": [
+            203,
+            570,
+            791,
+            684
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "4 Experiments ",
+        "text_level": 1,
+        "bbox": [
+            203,
+            708,
+            369,
+            724
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "text",
+        "text": "We focus on two tasks. The first task is the BB-rel task of the Bacteria Biotope Task at BioNLP Open Shared Tasks 2019 (Bossy et al., 2019). There are two relation types: Relation Lives_In between Microorganism and Habitat/Geographical entities; Relation Exhibits between Microorganism and Phenotype entities. The second task is the LLL challenge (Nédellec, 2005) which aims to extract pro-tein/gene interactions from biological abstracts. There is only one relation type. ",
+        "bbox": [
+            203,
+            738,
+            791,
+            824
+        ],
+        "page_idx": 1
+    },
+    {
+        "type": "table",
+        "img_path": "images/848ff7a3d16a75e78ac409c044012e00495b26e1f45713b9572b1c5b366d94b4.jpg",
+        "table_caption": [
+            "Table 1 summarizes the F1-scores obtained by the two methods on the two datasets. ",
+            "Table 1. Comparison of F1-scores (%) obtained on the two shared task datasets. "
+        ],
+        "table_footnote": [],
+        "table_body": "<table><tr><td>Method/Dataset</td><td>BB-rel 19</td><td>LLL</td></tr><tr><td>SDP-GA-SVM</td><td>61.7</td><td>64.4</td></tr><tr><td>SDP-LSTM</td><td>65.0</td><td>50.2</td></tr><tr><td>Best BB-rel 19 participant [Xiong et al., 2019]</td><td>66.4</td><td>N/A</td></tr><tr><td>Best LLL 2005 participant [Riedel and Klein, 2005]</td><td>N/A</td><td>54.3</td></tr></table>",
+        "bbox": [
+            206,
+            221,
+            789,
+            294
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "5 Discussion and Conclusion ",
+        "text_level": 1,
+        "bbox": [
+            203,
+            317,
+            487,
+            332
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "Results show that the SVM method obtains much better performance (+14.2pt F1) on the smaller corpus (LLL, 926 training examples) whereas the LSTM method obtains better performance (+3.3pt F1) on the larger corpus (BB-rel, 2434 training examples). This confirms our hypothesis that on small corpora, it is worth studying further kernel-based methods coupled with the SDP-GA. As future work, we plan to explore more recent transfer-learning based neural methods such as BERT-style Transformers. ",
+        "bbox": [
+            203,
+            348,
+            793,
+            434
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "text",
+        "text": "References ",
+        "text_level": 1,
+        "bbox": [
+            203,
+            456,
+            305,
+            470
+        ],
+        "page_idx": 2
+    },
+    {
+        "type": "list",
+        "sub_type": "ref_text",
+        "list_items": [
+            "1. Razvan C. Bunescu and Raymond J. Mooney. 2005. A shortest path dependency kernel for relation extraction. In Proceedings of the conference on Human Language Technology and Empirical Methods in Natural Language Processing, pages 724-731. ",
+            "2. Saul B. Needleman, Christian D. Wunsch, 1970. A general method applicable to the search for similarities in the amino acid sequence of two proteins, Journal of Molecular Biology, Volume 48, Issue 3, Pages 443-453, ",
+            "3. Yan Xu, Lili Mou, Ge Li, Yunchuan Chen, Hao Peng, and Zhi Jin. 2015. Classifying relations via long short-term memory networks along shortest dependency paths. In Proceedings of the 2015 Conference on Empirical Methods in Natural Language Processing, pages 1785-1794, Lisbon, Portugal, September. ACL. ",
+            "4. Scholkopf, B. and Smola, A. J. 2002. Learning with Kernels: Support Vector Machines, Regularization, Optimization, and Beyond. Adaptive computation and machine learning series. MIT Press. ",
+            "5. Robert Bossy, Louise Deléger, Estelle Chaix, Mouhamadou Ba, and Claire Nédellec. 2019. Bacteria Biotope at BioNLP Open Shared Tasks 2019. In Proceedings of the BioNLP Open Shared Task 2019 Workshop. Association for Computational Linguistics. ",
+            "6. Nédellec, C., 2005, August. Learning language in logic-genic interaction extraction challenge. In 4. Learning language in logic workshop (LLL05). ACM-Association for Computing Machinery. ",
+            "7. Xiong, W., Li, F., Cheng, M., Yu, H. and Ji, D., 2019, November. Bacteria biotope relation extraction via lexical chains and dependency graphs. In Proceedings of The 5th Workshop on BioNLP Open Shared Tasks (pp. 158-167). ",
+            "8. Riedel, S. and Klein, E., 2005. Genic interaction extraction with semantic and syntactic chains. In Proceedings of the Fourth Workshop on Learning Language in Logic. "
+        ],
+        "bbox": [
+            213,
+            486,
+            791,
+            802
+        ],
+        "page_idx": 2
+    }
+]

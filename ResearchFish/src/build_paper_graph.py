@@ -1,33 +1,13 @@
-"""
-build_paper_graph.py
---------------------
-根据层级关系图 (hierarchy) 和引用图 (citation_graph) 构建完整的论文知识图谱。
+"""build_paper_graph.py"""
 
-合并两个数据源，调用 LLM 做引用→EU 节点对齐，输出 paper_stru_graph.json 格式。
 
-输入:
-  --hierarchy  _hierarchy_*.json   (EU 节点 + DAG 边)
-  --graph      _citation_graph.json (引用文献 + anchor 信息)
-  --config     API 配置 YAML
-  --output     完整图谱 JSON
-
-用法:
-  python build_paper_graph.py \\
-    --hierarchy output/xxx/vlm/xxx_hierarchy_NEW3.json \\
-    --graph     output/xxx/vlm/xxx_citation_graph.json \\
-    --config    config/gemini.yaml \\
-    --output    output/xxx/vlm/xxx_paper_graph.json
-
-  # 跳过 LLM 调用，仅合并结构
-  python build_paper_graph.py \\
-    --hierarchy ... --graph ... --config ... --output ... --skip-llm
-"""
 from __future__ import annotations
 
 import argparse
 import json
 import os
 import re
+import sys as _sys
 import time
 from collections import Counter
 from pathlib import Path
@@ -35,9 +15,9 @@ from pathlib import Path
 import yaml
 from openai import OpenAI
 
-# ============================================================
-# 常量
-# ============================================================
+_sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from llm_client import call_llm as _shared_call_llm  # noqa: E402
+
 
 DIMENSIONS = [
     "experiment", "claim", "mechanism", "evidence", "assumption",
@@ -82,9 +62,6 @@ HIERARCHY_EDGE_TYPES = {
     "explains", "composes",
 }
 
-# ============================================================
-# System Prompt — 维度定义与 bioinformatics_sys.yaml 一致
-# ============================================================
 
 SYSTEM_PROMPT = """\
 你是科学文献认知对齐专家。
@@ -200,10 +177,6 @@ SYSTEM_PROMPT = """\
 4. 禁止输出 Markdown 代码块，直接输出 JSON
 """
 
-# ============================================================
-# 数据加载
-# ============================================================
-
 
 def load_yaml(path: Path) -> dict:
     with path.open("r", encoding="utf-8") as f:
@@ -285,11 +258,6 @@ def build_client(args):
     base_url = cfg.get("api_base_url")
     client = OpenAI(api_key=api_key, base_url=base_url) if base_url else OpenAI(api_key=api_key)
     return client, model, base_url
-
-
-# ============================================================
-# 图节点 / 边构建
-# ============================================================
 
 
 def _eu_node_id(paper_id: str, dim: str, local_id: str) -> str:
@@ -461,22 +429,18 @@ def build_alignment_edges(paper_id: str, ref: dict,
     return rels
 
 
-# ============================================================
-# LLM 对齐
-# ============================================================
-
-
 def _call_llm(client, model: str, user_content: str) -> str:
-    resp = client.chat.completions.create(
-        model=model,
-        temperature=0.1,
-        max_tokens=4096,
+    api_key = getattr(client, "api_key", "") or ""
+    base_url = str(getattr(client, "base_url", "") or "")
+    result = _shared_call_llm(
+        api_key=api_key, api_base_url=base_url, model_name=model,
+        temperature=0.1, max_tokens=4096,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user",   "content": user_content},
         ],
     )
-    content = resp.choices[0].message.content
+    content = result.content
     if isinstance(content, list):
         return "".join(
             part.get("text", "") if isinstance(part, dict) else str(part)
@@ -584,11 +548,6 @@ def align_batch(client, model: str, batch: list[dict],
     return _empty_batch(batch, "api_failed")
 
 
-# ============================================================
-# 主流程
-# ============================================================
-
-
 def main():
     ap = argparse.ArgumentParser(description="构建完整论文知识图谱")
     ap.add_argument("--hierarchy", required=True, help="Hierarchy JSON")
@@ -603,7 +562,7 @@ def main():
                     help="跳过 LLM 调用，仅合并结构")
     args = ap.parse_args()
 
-    # ── 1. 加载 ──────────────────────────────────────────────
+
     print("Loading data...")
     paper_id, units, hier_edges, layers = load_hierarchy(args.hierarchy)
     anchor, refs = load_citation_graph(args.graph)
@@ -626,7 +585,7 @@ def main():
                 print(f"    {u['local_id']}: {u['citations']}")
     print()
 
-    # ── 2. 基础图 ────────────────────────────────────────────
+
     print("Building base graph...")
     nodes: list[dict] = []
     relationships: list[dict] = []
@@ -640,7 +599,7 @@ def main():
     print(f"  Relationships: {len(relationships)}")
     print()
 
-    # ── 3. 引用对齐 ──────────────────────────────────────────
+
     all_align_results: list[dict] = []
 
     if args.skip_llm:
@@ -681,7 +640,7 @@ def main():
                     else:
                         print(f"    {r['ref_id']:12s} → 0 ({reason[:40] or '-'})")
 
-                # 每批写盘，防中断丢失
+
                 _write_output(args.output, paper_id, args, units, hier_edges,
                               layers, nodes, relationships, refs,
                               all_align_results, unit_map, dim_counts,
@@ -690,7 +649,7 @@ def main():
                 if bi < len(batches) - 1:
                     time.sleep(args.delay)
 
-    # ── 4. 引用节点 + 对齐边 ─────────────────────────────────
+
     print()
     print("Building citation nodes & edges...")
     ref_map = {r["ref_id"]: r for r in refs}
@@ -714,12 +673,12 @@ def main():
             relationships.append(build_cites_edge(paper_id, ref))
             seen.add(ref["ref_id"])
 
-    # ── 5. 写最终输出 ────────────────────────────────────────
+
     _write_output(args.output, paper_id, args, units, hier_edges, layers,
                   nodes, relationships, refs, all_align_results, unit_map,
                   dim_counts)
 
-    # ── 6. 统计 ──────────────────────────────────────────────
+
     total_align_edges = sum(len(r["alignments"]) for r in all_align_results)
     print()
     print("=== 完成 ===")

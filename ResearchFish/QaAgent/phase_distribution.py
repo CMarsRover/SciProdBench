@@ -1,20 +1,6 @@
-"""
-phase_distribution.py – 科研阶段分布规划器
-============================================
-在 Planner 之前运行，从图结构反推科研阶段分布。
+"""phase_distribution.py – 科研阶段分布规划器"""
 
-核心思路:
-  科研人员在不同阶段对同一篇论文会问完全不同的问题。
-  例如方法论论文的 experiment 节点密集 → 实验设计期权重高；
-  纯综述论文 contrast/claim 节点密集 → 文献调研期权重高。
 
-算法:
-  1. 统计图中各节点维度/边关系的分布
-  2. 按照「阶段 ↔ 节点类型偏好」映射表计算每个阶段的节点密度
-  3. 阶段权重 = f(节点密度) × 先验阶段频率
-  4. 归一化后得到最终分布
-  5. 按分布分配每阶段的问题配额及采样偏好
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -24,17 +10,13 @@ from typing import Any
 from .schemas import KnowledgeGraph
 
 
-# ── 科研阶段枚举 ────────────────────────────────────────────────
-
 class ResearchPhase(str, Enum):
-    LITERATURE_REVIEW    = "literature_review"     # 文献调研期
-    TOPIC_DESIGN         = "topic_design"           # 课题设计期
-    EXPERIMENT_DESIGN    = "experiment_design"      # 实验设计期
-    EXPERIMENT_ANALYSIS  = "experiment_analysis"    # 实验分析期
-    PAPER_WRITING        = "paper_writing"          # 论文写作期
+    LITERATURE_REVIEW    = "literature_review"
+    TOPIC_DESIGN         = "topic_design"
+    EXPERIMENT_DESIGN    = "experiment_design"
+    EXPERIMENT_ANALYSIS  = "experiment_analysis"
+    PAPER_WRITING        = "paper_writing"
 
-
-# ── 阶段配置 ────────────────────────────────────────────────────
 
 @dataclass(frozen=True)
 class PhaseSpec:
@@ -49,7 +31,6 @@ class PhaseSpec:
     preferred_strategies: tuple[str, ...]
 
 
-# 五个科研阶段的完整配置
 PHASE_SPECS: dict[ResearchPhase, PhaseSpec] = {
 
     ResearchPhase.LITERATURE_REVIEW: PhaseSpec(
@@ -108,8 +89,6 @@ PHASE_SPECS: dict[ResearchPhase, PhaseSpec] = {
     ),
 }
 
-
-# ── 阶段 Profile 结果 ──────────────────────────────────────────
 
 @dataclass
 class PhaseProfile:
@@ -181,18 +160,16 @@ class PhaseDistribution:
         }
 
 
-# ── 阶段分布规划器 ──────────────────────────────────────────────
-
 _PRIMARY_WEIGHT = 1.0
 _SECONDARY_WEIGHT = 0.4
-_EDGE_MIX_RATIO = 0.3       # edge_density 在 combined 中的占比
-_DENSITY_EXPONENT = 0.5      # f(d) = (d + ε)^α, α=0.5 → 平方根, 避免极端分布
-_DENSITY_FLOOR = 0.01        # ε, 保证零密度阶段也有最低权重
-_MIN_QUOTA = 1               # 每阶段最少产生的问题数（当 weight > 0 时）
+_EDGE_MIX_RATIO = 0.3
+_DENSITY_EXPONENT = 0.5
+_DENSITY_FLOOR = 0.01
+_MIN_QUOTA = 1
 
 
 class PhaseDistributionPlanner:
-    """从图结构反推科研阶段分布，在 Planner 之前运行。"""
+    """PhaseDistributionPlanner."""
 
     def __init__(
         self,
@@ -248,12 +225,12 @@ class PhaseDistributionPlanner:
                 question_traits=spec.question_traits,
             )
 
-        # 归一化
+
         total_raw = sum(raw_weights.values()) or 1.0
         for phase in ResearchPhase:
             profiles[phase.value].normalized_weight = raw_weights[phase] / total_raw
 
-        # 分配问题配额（最大余数法，保证总和 = target_questions）
+
         self._allocate_quotas(profiles, target_questions)
 
         dominant = max(profiles.values(), key=lambda p: p.normalized_weight)
@@ -267,7 +244,6 @@ class PhaseDistributionPlanner:
         )
         return dist
 
-    # ── 密度计算 ─────────────────────────────────────────────
 
     @staticmethod
     def _count_dimensions(graph: KnowledgeGraph) -> dict[str, int]:
@@ -336,7 +312,6 @@ class PhaseDistributionPlanner:
 
         return (0.6 * type_score + 0.4 * pair_score) / total_edges
 
-    # ── 问题配额分配 ────────────────────────────────────────
 
     @staticmethod
     def _allocate_quotas(
@@ -358,7 +333,7 @@ class PhaseDistributionPlanner:
         for i, p in enumerate(items):
             p.question_quota = max(floors[i], _MIN_QUOTA if p.normalized_weight > 0.05 else 0)
 
-        # 修正: 保证 _MIN_QUOTA 提升后总和仍然正确
+
         total = sum(p.question_quota for p in items)
         if total > target:
             over = total - target
@@ -368,7 +343,6 @@ class PhaseDistributionPlanner:
                     p.question_quota -= reduce
                     over -= reduce
 
-    # ── 论文类型推断 ────────────────────────────────────────
 
     @staticmethod
     def _infer_paper_type(

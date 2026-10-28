@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 from ..harnessruntime.contracts import EvalReport, TaskBundle, VisibleContext
+from .attribution_validator import validate_attribution
 from .hidden_info_validator import validate_hidden_info
 from .level_language_validator import validate_level_language
 from .numeric_provenance_validator import validate_numeric_provenance
@@ -47,6 +48,10 @@ def run_evaluation_gate(
         issues.extend(validate_scientific_directionality(rubrics))
     if enabled.get("numeric_provenance_validator", True):
         issues.extend(validate_numeric_provenance(rubrics))
+
+
+    if enabled.get("attribution_validator", True):
+        issues.extend(validate_attribution(rubrics))
 
     error_count = sum(1 for item in issues if item.severity == "error")
     warning_count = sum(1 for item in issues if item.severity == "warning")

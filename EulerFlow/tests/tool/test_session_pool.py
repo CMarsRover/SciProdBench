@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 MiromindAI
-#
+
 # SPDX-License-Identifier: Apache-2.0
 
 """Unit tests for MCPSessionPool.
@@ -28,11 +28,11 @@ from unittest.mock import MagicMock
 import pytest
 from mcp import StdioServerParameters
 
-from miroflow.reliability import classify_exception
-from miroflow.tool import manager as manager_mod
-from miroflow.tool import session_pool as session_pool_mod
-from miroflow.tool.manager import ToolManager
-from miroflow.tool.session_pool import MCPSharedSessionClosedError, MCPSessionPool
+from eulerflow.reliability import classify_exception
+from eulerflow.tool import manager as manager_mod
+from eulerflow.tool import session_pool as session_pool_mod
+from eulerflow.tool.manager import ToolManager
+from eulerflow.tool.session_pool import MCPSharedSessionClosedError, MCPSessionPool
 
 
 FAKE_SERVER = Path(__file__).with_name("fake_stdio_mcp_server.py")
@@ -85,20 +85,20 @@ def _process_is_running(pid: int) -> bool:
     if os.name == "nt":
         process_query_limited_information = 0x1000
         still_active = 259
-        handle = ctypes.windll.kernel32.OpenProcess(  # type: ignore[attr-defined]
+        handle = ctypes.windll.kernel32.OpenProcess(
             process_query_limited_information, False, pid
         )
         if not handle:
             return False
         try:
             exit_code = ctypes.c_ulong()
-            if not ctypes.windll.kernel32.GetExitCodeProcess(  # type: ignore[attr-defined]
+            if not ctypes.windll.kernel32.GetExitCodeProcess(
                 handle, ctypes.byref(exit_code)
             ):
                 return False
             return exit_code.value == still_active
         finally:
-            ctypes.windll.kernel32.CloseHandle(handle)  # type: ignore[attr-defined]
+            ctypes.windll.kernel32.CloseHandle(handle)
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
@@ -149,7 +149,7 @@ class _FakeSession:
         self.max_active_calls = 0
 
     async def initialize(self) -> None:
-        await asyncio.sleep(0)  # yield once so wait_for sees a real coro
+        await asyncio.sleep(0)
         self.initialized = True
 
     async def call_tool(self, name: str, arguments: dict) -> Any:
@@ -185,7 +185,7 @@ def patched_pool(monkeypatch):
 
     async def fake_open(params):
         spawn_count["n"] += 1
-        # Use repr as a key — the test passes distinct params per server.
+
         key = repr(params)
         if key not in sessions:
             sessions[key] = _FakeSession()
@@ -217,7 +217,7 @@ async def test_distinct_servers_get_distinct_sessions(patched_pool):
     async with pool:
         await pool.call_tool("srv-a", "params-a", "t", {})
         await pool.call_tool("srv-b", "params-b", "t", {})
-        # Repeat on each server — should not re-spawn.
+
         await pool.call_tool("srv-a", "params-a", "t", {})
         await pool.call_tool("srv-b", "params-b", "t", {})
 
@@ -278,7 +278,6 @@ async def test_close_is_idempotent(patched_pool):
     async with pool:
         await pool.call_tool("srv", "params-a", "t", {})
 
-    # Already closed by __aexit__; calling again must not raise.
     await pool.close()
     await pool.close()
 
@@ -329,7 +328,7 @@ async def test_call_timeout_propagates(monkeypatch, patched_pool):
     monkeypatch.setattr(session_pool_mod, "CALL_TIMEOUT_S", 0.05)
 
     class _HangingSession(_FakeSession):
-        async def call_tool(self, name, arguments):  # type: ignore[override]
+        async def call_tool(self, name, arguments):
             await asyncio.sleep(1.0)
 
     async def fake_open(params):
@@ -351,7 +350,7 @@ async def test_failed_call_gives_sibling_retryable_error_and_restarts(
     spawn_count = 0
 
     class _FailingSession(_FakeSession):
-        async def call_tool(self, name, arguments):  # type: ignore[override]
+        async def call_tool(self, name, arguments):
             if name == "fail":
                 await sibling_started.wait()
                 raise RuntimeError("primary request failed")
@@ -438,9 +437,7 @@ def test_schema_cache_key_hashes_runtime_values_but_excludes_task_context(
 ) -> None:
     monkeypatch.setattr(manager_mod, "USE_SESSION_POOL", True)
 
-    def cache_key(
-        *, plan_file: str, feature_flag: str, token: str, cwd: Path
-    ) -> str:
+    def cache_key(*, plan_file: str, feature_flag: str, token: str, cwd: Path) -> str:
         params = StdioServerParameters(
             command=sys.executable,
             args=[str(FAKE_SERVER)],
@@ -451,9 +448,7 @@ def test_schema_cache_key_hashes_runtime_values_but_excludes_task_context(
                 "SERVICE_TOKEN": token,
             },
         )
-        manager = ToolManager(
-            server_configs=[{"name": "fake", "params": params}]
-        )
+        manager = ToolManager(server_configs=[{"name": "fake", "params": params}])
         key = manager._schema_cache_key(manager.server_configs[0])
         assert key is not None
         return key

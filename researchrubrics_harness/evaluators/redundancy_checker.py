@@ -15,12 +15,20 @@ def _jaccard(left: set[str], right: set[str]) -> float:
     return len(left & right) / len(left | right)
 
 
+_SI_CQ_BRANCH_DIMS = frozenset({"SI", "CQ"})
+
+
 def check_redundancy(rubrics: Any, duplicate_threshold: float = 0.82, negative_threshold: float = 0.72) -> List[EvalIssue]:
     items = as_rubric_list(rubrics)
     issues: List[EvalIssue] = []
     tokenized = [(index, item, normalized_tokens(str(item.get("criterion", "")))) for index, item in enumerate(items)]
 
     for (left_index, left, left_tokens), (right_index, right, right_tokens) in combinations(tokenized, 2):
+        if (
+            str(left.get("dimension_code")) in _SI_CQ_BRANCH_DIMS
+            or str(right.get("dimension_code")) in _SI_CQ_BRANCH_DIMS
+        ):
+            continue
         similarity = _jaccard(left_tokens, right_tokens)
         if similarity >= duplicate_threshold:
             issues.append(

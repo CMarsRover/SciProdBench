@@ -18,22 +18,19 @@ from ..harnessruntime.contracts import EvalIssue
 from .base import as_rubric_list, issue, text_blob
 
 
-# ── patterns that signal a numeric threshold being used as a criterion ────────
-
 _NUMERIC_THRESHOLD = [
-    r"\b\d+(?:\.\d+)?\s*[-–]?\s*fold\b",              # fold-change: 2-fold, 3fold
-    r"\blog[DPK]\s*[><=≥≤]{1,2}\s*-?\d",              # logD/logP/logK > 2
-    r"[><=≥≤]{1,2}\s*\d+(?:\.\d+)?\s*%",              # ≥ 50%, > 0.8%
-    r"\b\d+(?:\.\d+)?\s*(?:mM|µM|μM|nM|pM|mg/kg|mg/L|g/L|mmol)\b",  # concentration
-    r"\bR[²2]?\s*[><=≥≤]{1,2}\s*0\.\d+",             # R² ≥ 0.9
-    r"\b(?:slope|gradient|rate\s+constant)\s+of\s+\d", # slope of 1.5
-    r"threshold\s+of\s+\d",                             # threshold of 2
-    r"cut[-\s]?off\s+(?:at|of)?\s+\d",                 # cut-off of 50
-    r"\b\d+(?:\.\d+)?\s*(?:×|x)\s*(?:higher|lower|greater|more)\b",  # 3× higher
-    r"阈值.{0,6}\d|折.{0,4}\d|倍.{0,4}\d",            # Chinese threshold patterns
+    r"\b\d+(?:\.\d+)?\s*[-–]?\s*fold\b",
+    r"\blog[DPK]\s*[><=≥≤]{1,2}\s*-?\d",
+    r"[><=≥≤]{1,2}\s*\d+(?:\.\d+)?\s*%",
+    r"\b\d+(?:\.\d+)?\s*(?:mM|µM|μM|nM|pM|mg/kg|mg/L|g/L|mmol)\b",
+    r"\bR[²2]?\s*[><=≥≤]{1,2}\s*0\.\d+",
+    r"\b(?:slope|gradient|rate\s+constant)\s+of\s+\d",
+    r"threshold\s+of\s+\d",
+    r"cut[-\s]?off\s+(?:at|of)?\s+\d",
+    r"\b\d+(?:\.\d+)?\s*(?:×|x)\s*(?:higher|lower|greater|more)\b",
+    r"阈值.{0,6}\d|折.{0,4}\d|倍.{0,4}\d",
 ]
 
-# ── source indicators that justify a stated numeric threshold ─────────────────
 
 _SOURCE_INDICATORS = [
     r"ref_\d+",
@@ -46,7 +43,6 @@ _SOURCE_INDICATORS = [
     r"假设值|示例值|来自图|来自表|如图|参考文献|文献中|据报道",
 ]
 
-# ── disclaimer patterns that make a bare number acceptable ───────────────────
 
 _DISCLAIMER = re.compile(
     r"\b(?:for\s+example|e\.g\.|e\.g,|such\s+as|illustrative|approximate)\b"
@@ -75,7 +71,7 @@ def validate_numeric_provenance(rubrics: Any) -> List[EvalIssue]:
     issues: List[EvalIssue] = []
 
     for index, rubric in enumerate(items):
-        # Only enforce on hard-constraint or must-level rubrics
+
         is_strict = (
             rubric.get("constraint_strength") == "hard"
             or rubric.get("level") == "must"

@@ -54,7 +54,6 @@ class Memory:
         self._index: dict[str, MemoryRecord] = {}
         self._load_index()
 
-    # ── 基础 CRUD ─────────────────────────────────────────────
 
     def save(self, record: MemoryRecord) -> None:
         self._index[record.record_id] = record
@@ -87,7 +86,6 @@ class Memory:
         results.sort(key=lambda r: -r.score)
         return results[:limit]
 
-    # ── 已有写入 ──────────────────────────────────────────────
 
     def save_question(
         self,
@@ -154,7 +152,6 @@ class Memory:
         )
         self.save(record)
 
-    # ── P1: 改写模式学习 ──────────────────────────────────────
 
     def save_rewrite_pattern(
         self,
@@ -248,7 +245,6 @@ class Memory:
             r.paper_id: r.data for r in records
         }
 
-    # ── P1: Rubric 失败模式聚合 ────────────────────────────────
 
     def save_rubric_failures(
         self,
@@ -257,11 +253,7 @@ class Memory:
         dim_scores: dict[str, dict[str, float]],
         total_evaluated: int,
     ) -> None:
-        """聚合一轮迭代中各维度的通过/失败统计。
-
-        dim_scores 结构:
-          {"mechanism_alignment": {"avg_score": 0.45, "fail_count": 3, "total": 5}, ...}
-        """
+        """save rubric failures."""
         fail_counts = {
             dim: info.get("fail_count", 0)
             for dim, info in dim_scores.items()
@@ -337,17 +329,13 @@ class Memory:
 
         return dict(sorted(result.items(), key=lambda kv: -kv[1]["fail_rate"]))
 
-    # ── P2: 跨论文知识迁移 ─────────────────────────────────────
 
     def get_cross_paper_insights(
         self,
         current_paper_id: str,
         cited_paper_ids: list[str],
     ) -> dict[str, Any]:
-        """从当前论文引用的论文中提取可迁移的知识。
-
-        仅当被引论文此前被 QaAgent 处理过（Memory 中有记录）时才有效。
-        """
+        """从当前论文引用的论文中提取可迁移的知识。"""
         insights: dict[str, Any] = {
             "found_papers": [],
             "best_strategies": [],
@@ -416,7 +404,6 @@ class Memory:
             if info["fail_rate"] >= threshold
         ]
 
-    # ── 已有查询 ──────────────────────────────────────────────
 
     def get_best_strategy(self, paper_id: str) -> str | None:
         """返回该论文历史上平均分最高的采样策略。"""
@@ -425,7 +412,6 @@ class Memory:
             return None
         return records[0].data.get("strategy")
 
-    # ── 持久化 ────────────────────────────────────────────────
 
     def _load_index(self) -> None:
         idx_path = self.dir / "_index.json"
@@ -449,7 +435,6 @@ class Memory:
             encoding="utf-8",
         )
 
-    # ── Memory 压缩与摘要 ─────────────────────────────────────
 
     @staticmethod
     def _compact_text(text: str, limit: int) -> str:

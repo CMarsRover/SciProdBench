@@ -1,30 +1,5 @@
-"""Salience-coverage validator.
+"""Salience-coverage validator."""
 
-Detects divergence between *importance* (salience, derived from query /
-expert rubrics) and *graph node supply* (how many knowledge-graph nodes are
-available as evidence for each claim).
-
-2 × 2 matrix
-────────────────────────────────────────────────────────────────
-                 node_supply = 0          node_supply > 0
- salience HIGH │ ERROR                  │ ERROR
-               │ salient_claim_         │ salient_claim_
-               │ unanchorable           │ uncovered_despite_nodes
-               │ → escalate: external   │ → re-run stratified
-               │   retrieval required   │   generation pass
- ──────────────┼────────────────────────┼──────────────────────
- salience LOW  │ info (acceptable)      │ WARNING
-               │                        │ over_represented
-               │                        │ (if disproportionate)
-────────────────────────────────────────────────────────────────
-
-Salience is always HIGH for every expert rubric (Ri).  It is LOW only for
-generated rubrics that carry no expert source and no query anchor.
-
-Node supply for expert rubric Ri is determined by tokenised text overlap
-between Ri's criterion and the visible graph-node texts.  Zero overlap →
-the graph genuinely cannot ground this claim.
-"""
 
 from __future__ import annotations
 
@@ -44,21 +19,19 @@ from .base import as_rubric_list
 
 VALIDATOR = "salience_coverage_validator"
 
-# Minimum normalised-token overlap to call a node "related" to an expert rubric.
-_NODE_OVERLAP_THRESHOLD = 0.20   # ≥20 % of claim tokens found in node text
-# Fraction of unsourced rubrics in a dimension to trigger over_represented.
+
+_NODE_OVERLAP_THRESHOLD = 0.20
+
 _OVER_REPRESENTED_RATIO = 0.60
-# Minimum rubric count in a dimension before we bother checking over_representation.
+
 _OVER_REPRESENTED_MIN_COUNT = 2
 
-
-# ── text helpers ─────────────────────────────────────────────────────────────
 
 _STOP = {
     "the", "a", "an", "is", "are", "was", "were", "of", "in", "to", "and",
     "or", "for", "with", "on", "at", "from", "by", "be", "it", "its",
     "that", "this", "as", "not", "does", "do", "can", "should", "will",
-    # common Chinese stopwords (tokenised as single chars below)
+
     "的", "是", "在", "和", "或", "与", "及", "对", "为", "中", "有",
     "以", "不", "也", "从", "其", "上", "了", "等",
 }
@@ -77,14 +50,12 @@ def _overlap_ratio(claim_tokens: Set[str], node_text: str) -> float:
     return len(shared) / len(claim_tokens)
 
 
-# ── node-supply helpers ───────────────────────────────────────────────────────
-
 def _graph_nodes_dict(context: "TaskBundle | VisibleContext") -> Dict[str, Any]:
     """Return a {node_id: node} dict regardless of context type."""
     if isinstance(context, TaskBundle):
-        return context.graph_nodes          # Dict[str, GraphNode]
+        return context.graph_nodes
     if isinstance(context, VisibleContext):
-        return context.graph_nodes          # Dict[str, JsonDict]
+        return context.graph_nodes
     return {}
 
 
@@ -108,8 +79,6 @@ def _node_supply(
     return len(related), related
 
 
-# ── coverage helpers ──────────────────────────────────────────────────────────
-
 def _build_coverage_index(
     rubric_list: List[Dict[str, Any]],
     expert_ids: Set[str],
@@ -123,8 +92,6 @@ def _build_coverage_index(
     return index
 
 
-# ── main validator ────────────────────────────────────────────────────────────
-
 def validate_salience_coverage(
     rubrics: Any,
     context: "TaskBundle | VisibleContext",
@@ -136,14 +103,14 @@ def validate_salience_coverage(
     rubric_list = as_rubric_list(rubrics)
     issues: List[EvalIssue] = []
 
-    # ── context accessors ────────────────────────────────────────────────────
+
     er_list: List[Dict[str, Any]] = list(
         getattr(context, "expert_rubrics", None) or []
     )
     graph_nodes = _graph_nodes_dict(context)
 
     if not er_list:
-        # No expert rubrics → nothing to check
+
         return issues
 
     expert_ids: Set[str] = {
@@ -151,7 +118,7 @@ def validate_salience_coverage(
     }
     coverage_index = _build_coverage_index(rubric_list, expert_ids)
 
-    # ── Check 1 & 2: per expert rubric ───────────────────────────────────────
+
     for er in er_list:
         eid = str(er.get("id", ""))
         if not eid:
@@ -167,11 +134,10 @@ def validate_salience_coverage(
         is_covered = bool(covering_rubrics)
 
         if not is_covered:
-            # Expert rubric has NO generated counterpart at all
+
             if ns == 0:
-                # ┌─────────────────────────────────────────────────────────┐
-                # │ HIGH salience  ×  node_supply = 0  →  UNANCHORABLE ERROR│
-                # └─────────────────────────────────────────────────────────┘
+
+
                 issues.append(EvalIssue(
                     validator=VALIDATOR,
                     severity="error",
@@ -193,9 +159,8 @@ def validate_salience_coverage(
                     },
                 ))
             else:
-                # ┌──────────────────────────────────────────────────────────────┐
-                # │ HIGH salience  ×  node_supply > 0  →  UNCOVERED-DESPITE ERROR│
-                # └──────────────────────────────────────────────────────────────┘
+
+
                 issues.append(EvalIssue(
                     validator=VALIDATOR,
                     severity="error",
@@ -219,18 +184,15 @@ def validate_salience_coverage(
                 ))
 
         else:
-            # Expert rubric IS covered — check whether all covering rubrics are
-            # evidence-free despite nodes existing in the graph (soft warning only:
-            # the provenance_validator already fires a hard error for this).
+
+
             all_evidence_empty = all(
                 not (r.get("evidence_nodes") or r.get("evidence_refs"))
                 for r in covering_rubrics
             )
             if all_evidence_empty and ns > 0:
-                # ┌─────────────────────────────────────────────────────────────┐
-                # │ Covered rubric exists but none of them reference any node    │
-                # │ despite nodes being available → soft "unanchorable" warning  │
-                # └─────────────────────────────────────────────────────────────┘
+
+
                 issues.append(EvalIssue(
                     validator=VALIDATOR,
                     severity="warning",
@@ -247,9 +209,7 @@ def validate_salience_coverage(
                     },
                 ))
 
-    # ── Check 3: over_represented ─────────────────────────────────────────────
-    # A LOW-salience rubric = no source_rubrics AND no query_anchors.
-    # If such rubrics dominate a dimension beyond the threshold, warn.
+
     dim_total: Dict[str, int] = defaultdict(int)
     dim_unsourced: Dict[str, int] = defaultdict(int)
 
@@ -268,7 +228,7 @@ def validate_salience_coverage(
         unsourced = dim_unsourced.get(dim, 0)
         ratio = unsourced / total
         policy_max = dim_policy_max.get(dim, 0)
-        # Only flag if dimension is at/above policy count AND ratio is high
+
         if ratio >= _OVER_REPRESENTED_RATIO and total >= max(1, policy_max):
             issues.append(EvalIssue(
                 validator=VALIDATOR,

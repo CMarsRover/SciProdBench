@@ -2,7 +2,10 @@
   "version": "1.0.0",
   "policy": {
     "require_trace": true,
-    "allowed_tool_aliases": ["search", "browse"],
+    "allowed_tool_aliases": [
+      "search",
+      "browse"
+    ],
     "graph_policy": "Tool results may provide external background or source verification, but graph evidence remains soft evidence and never an answer boundary.",
     "citation_policy": "A retrieved source may support rubric design only when the trace records the query or URL and the rubric does not depend on hidden task refs."
   },
@@ -17,13 +20,13 @@
       ],
       "mcp": {
         "server_name": "tool-serper-search",
-        "tool_name": "google_search",
-        "config_path": "../EulerFlow/config/tool/tool-serper-search.yaml",
-        "source_file": "../EulerFlow/miroflow/tool/mcp_servers/serper_search.py"
+        "tool_name": "google_search"
       },
       "arguments_schema": {
         "type": "object",
-        "required": ["q"],
+        "required": [
+          "q"
+        ],
         "properties": {
           "q": {
             "type": "string",
@@ -83,13 +86,14 @@
       ],
       "mcp": {
         "server_name": "tool-jina-scrape",
-        "tool_name": "scrape_and_extract_info",
-        "config_path": "../EulerFlow/config/tool/tool-jina-scrape.yaml",
-        "source_file": "../EulerFlow/miroflow/tool/mcp_servers/jina_scrape.py"
+        "tool_name": "scrape_and_extract_info"
       },
       "arguments_schema": {
         "type": "object",
-        "required": ["url", "info_to_extract"],
+        "required": [
+          "url",
+          "info_to_extract"
+        ],
         "properties": {
           "url": {
             "type": "string",

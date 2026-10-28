@@ -8,8 +8,8 @@ import pytest
 from omegaconf import OmegaConf
 from tenacity import stop_after_attempt, wait_none
 
-from miroflow.llm.base import ContextLimitError
-from miroflow.llm.gpt5_openai import GPT5OpenAIClient
+from eulerflow.llm.base import ContextLimitError
+from eulerflow.llm.gpt5_openai import GPT5OpenAIClient
 
 
 def _usage() -> SimpleNamespace:
@@ -57,9 +57,7 @@ class _TrackedChunk:
 
     def __init__(self, content: str) -> None:
         self.choices = [
-            SimpleNamespace(
-                delta=SimpleNamespace(content=content), finish_reason=None
-            )
+            SimpleNamespace(delta=SimpleNamespace(content=content), finish_reason=None)
         ]
         self.usage = None
 
@@ -258,7 +256,9 @@ async def test_empty_stream_response_keeps_existing_error_handling(chunks) -> No
         stop=stop_after_attempt(1), wait=wait_none()
     )
 
-    with pytest.raises(Exception, match="finish_reason is 'stop', but content is empty"):
+    with pytest.raises(
+        Exception, match="finish_reason is 'stop', but content is empty"
+    ):
         await single_attempt(client, "", [], [])
 
 
@@ -335,9 +335,7 @@ async def test_stream_interruption_keeps_existing_retry_semantics() -> None:
 async def test_stream_length_keeps_context_limit_error_non_retriable() -> None:
     client = _client(stream=True)
     client._create_completion_with_service_tier_fallback = AsyncMock(
-        return_value=_FakeAsyncStream(
-            [_chunk("partial", finish_reason="length")]
-        )
+        return_value=_FakeAsyncStream([_chunk("partial", finish_reason="length")])
     )
 
     with pytest.raises(ContextLimitError, match="finish_reason=length"):

@@ -1,56 +1,5 @@
 #!/usr/bin/env python3
-"""
-Batch eval: run single-agent deep research on a list of queries.
-Supports multiple configs × multiple models (Cartesian product); generates
-per-combo folders with individual reports, a summary index, and trace logs.
-
-Usage:
-    # Single model (uses .env default)
-    uv run python scripts/run_eval_batch.py --queries queries.jsonl
-
-    # Override model
-    uv run python scripts/run_eval_batch.py \\
-        --queries queries.jsonl \\
-        --model config/llm/base_kimi.yaml
-
-    # Multiple models (each model sequential, queries concurrent)
-    uv run python scripts/run_eval_batch.py \\
-        --queries queries.jsonl \\
-        --model config/llm/base_kimi.yaml config/llm/base_custom.yaml \\
-        --max-concurrent 3
-
-    # Multiple configs × models (e.g. the 2x2 tool-ablation baselines)
-    uv run python scripts/run_eval_batch.py \\
-        --queries queries.jsonl \\
-        --config config/agent_baseline_none.yaml config/agent_baseline_search.yaml \\
-        --model config/llm/base_custom.yaml
-
-    # Keep the single_task Path B / RunLayout tree (no category-major reshape)
-    uv run python scripts/run_eval_batch.py \\
-        --queries queries.jsonl \\
-        --config config/agent_baseline_search.yaml --run-layout
-
-Output structure (category-major, DEFAULT):
-    logs/eval_batch/batch_{timestamp}/
-    ├── <combo>/                       # combo = <config缩写>_<model>，见 CONFIG_ABBR
-    │   ├── summary.md                 ← metadata table + query index
-    │   ├── reports/<task_id>_report.md
-    │   ├── console/<task_id>.log      ← captured stdout/stderr per task
-    │   ├── traces/<task_id>_attempt_1_retry_0.json   (or Path B traces/<key>/)
-    │   └── plans/<task_id>.json
-    └── ...
-
-Output structure (--run-layout, Path B tree per task, same as single_task):
-    logs/eval_batch/batch_{timestamp}/<combo>/<task_id>/<run_id>/   # combo = <config缩写>_<model>
-    ├── metadata.json
-    ├── traces/{trajectory.jsonl, steps.jsonl, meta.json}
-    ├── workspace/{plan/plan.json, report/, artifacts/ (sandbox only)}
-    └── logs/{console.log, ...}
-
-Input JSONL (each line):
-    {"query": "What is quantum entanglement?"}
-    {"query": "...", "task_id": "custom_id", "ground_truth": "optional"}
-"""
+"""Generate research reports for JSONL queries using configured single or multi-agent workflows."""
 
 from __future__ import annotations
 
@@ -89,7 +38,6 @@ class Task:
     ground_truth: str = ""
     metadata: Dict[str, Any] = field(default_factory=dict)
 
-
     def to_dict(self) -> Dict[str, Any]:
         return {
             "task_id": self.task_id,
@@ -99,8 +47,6 @@ class Task:
             "metadata": self.metadata.copy() if self.metadata else {},
         }
 
-
-# ── Worker (module-level for pickling) ────────────────────────────────────────
 
 def _is_batch_stopping_error(error_message: str) -> bool:
     """Return whether a task failure makes queued batch work unsafe to start."""
@@ -126,16 +72,27 @@ def _worker_signal_handler(signum, frame):
 
 def _worker_initializer(shared_circuit_event=None):
     if shared_circuit_event is not None:
-        from miroflow.reliability import install_shared_circuit
+        from eulerflow.reliability import install_shared_circuit
 
         install_shared_circuit(shared_circuit_event)
     _set_pdeathsig()
     signal.signal(signal.SIGTERM, _worker_signal_handler)
     signal.signal(signal.SIGINT, _worker_signal_handler)
 
-def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
-                 plan_log_path, run_layout=False, run_layout_root="", run_id="",
-                 sandbox_archive_dir="", sandbox_tmpfiles_dir=""):
+
+def _eval_worker(
+    task_dict,
+    cfg_dict,
+    pass_at_k,
+    max_retry,
+    console_log_path,
+    plan_log_path,
+    run_layout=False,
+    run_layout_root="",
+    run_id="",
+    sandbox_archive_dir="",
+    sandbox_tmpfiles_dir="",
+):
     """ProcessPoolExecutor worker: runs one task, skips judge entirely.
 
     Two output modes:
@@ -157,11 +114,11 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
     import gc as _gc
     from pathlib import Path as _Path
     from omegaconf import OmegaConf as _OC
-    from miroflow.agents import build_agent_from_config as _build
-    from miroflow.logging.task_tracer import set_tracer, get_tracer
-    from miroflow.benchmark.eval_utils import Task as _Task
-    from miroflow.benchmark.task_runner import run_single_task as _run
-    from miroflow.llm.preflight import check_llm_endpoint
+    from eulerflow.agents import build_agent_from_config as _build
+    from eulerflow.logging.task_tracer import set_tracer, get_tracer
+    from eulerflow.benchmark.eval_utils import Task as _Task
+    from eulerflow.benchmark.task_runner import run_single_task as _run
+    from eulerflow.llm.preflight import check_llm_endpoint
 
     _set_pdeathsig()
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
@@ -176,19 +133,20 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
     resume_trace_dir = ""
     resume_in_place = False
     if run_layout:
-        from miroflow.logging.run_layout import RunLayout
+        from eulerflow.logging.run_layout import RunLayout
 
-        layout = RunLayout.create(run_layout_root, task.task_id, run_id).ensure(sandbox=False)
+        layout = RunLayout.create(run_layout_root, task.task_id, run_id).ensure(
+            sandbox=False
+        )
         console_log_path = str(layout.logs_dir / "console.log")
         plan_file = layout.plan_json
 
         resume_trace_dir = str((task.metadata or {}).get("_resume_trace_dir", "") or "")
         resume_run_id = str((task.metadata or {}).get("_resume_run_id", "") or "")
-        resume_in_place = bool(resume_trace_dir and resume_run_id and resume_run_id == run_id)
+        resume_in_place = bool(
+            resume_trace_dir and resume_run_id and resume_run_id == run_id
+        )
 
-    # Redirect this worker's stdout/stderr to a per-task file (line-buffered).
-    # Resumed-in-place tasks append so the prior attempt's console output
-    # survives instead of being truncated by this attempt.
     _Path(console_log_path).parent.mkdir(parents=True, exist_ok=True)
     _console_fp = open(
         console_log_path, "a" if resume_in_place else "w", encoding="utf-8", buffering=1
@@ -198,17 +156,12 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
 
     if run_layout and resume_trace_dir:
         if resume_in_place:
-            # Same run_id => layout.traces_dir/plan_file ARE the old trace's
-            # files already. No copy needed — just tell the agent runner the
-            # trace already has content so it continues seq numbers / message
-            # deltas instead of re-recording (and duplicating) everything.
             task.metadata = dict(task.metadata or {})
             task.metadata["_resume_trace_seeded"] = True
-            print(f"[run-layout] resuming in place, run_id={run_id} (plan.json/trajectory.jsonl unchanged)")
+            print(
+                f"[run-layout] resuming in place, run_id={run_id} (plan.json/trajectory.jsonl unchanged)"
+            )
         else:
-            # Defensive fallback: run_id didn't match (shouldn't normally
-            # happen once the scheduler pipes _resume_run_id through) — fall
-            # back to seeding a fresh run_id dir from the old trace files.
             src_dir = _Path(resume_trace_dir)
             seeded = False
             for name in ("trajectory.jsonl", "steps.jsonl"):
@@ -223,8 +176,6 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
                 print(f"[run-layout] seeded trace from {src_dir}")
 
     if run_layout:
-        # Mirror run_single_task.py's RunLayout wiring (env consumed by the
-        # tracer + plan-manager + docker sandbox MCP subprocess).
         os.environ["PLAN_FILE_PATH"] = str(layout.plan_json)
         os.environ["EULER_TRACES_DIR"] = str(layout.traces_dir)
         os.environ["EULER_SANDBOX_EXEC_JSONL"] = str(layout.sandbox_exec_jsonl)
@@ -236,8 +187,6 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
         _Path(plan_log_path).parent.mkdir(parents=True, exist_ok=True)
         os.environ["PLAN_FILE_PATH"] = plan_log_path
 
-    # MCP subprocess inherits these envs; archives & downloads land inside the
-    # batch tree instead of global dirs (§3.2.1).
     if sandbox_archive_dir:
         os.environ["SANDBOX_ARCHIVE_DIR"] = sandbox_archive_dir
     if sandbox_tmpfiles_dir:
@@ -265,18 +214,17 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
                 task=task,
                 pass_at_k=pass_at_k,
                 max_retry=max_retry,
-                evaluator=None,  # no judge
+                evaluator=None,
             )
         )
         if run_layout:
-            # In Path B mode the worker owns report writing (parent skips it),
-            # so the report lands in workspace/report/ of this task's tree.
             try:
                 summary = ""
                 if isinstance(result.model_response, dict):
                     summary = result.model_response.get("summary", "") or ""
                 full_answer = result.model_boxed_answer or summary or "N/A"
-                from miroflow.utils.report_utils import save_task_report
+                from eulerflow.utils.report_utils import save_task_report
+
                 report_path = save_task_report(
                     output_dir=layout.report_dir,
                     task_id=task.task_id,
@@ -287,21 +235,17 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
                     judge_result=result.judge_result or None,
                     error_message=result.error_message or None,
                 )
-            except Exception as _e:  # noqa: BLE001
+            except Exception as _e:
                 print(f"[run-layout] report write failed (non-fatal): {_e}")
 
-        # ── Billing: persist per-task token cost (parity with run_single_task) ──
-        # Without this the accumulated llm_client.total_tokens dies with the
-        # worker process and the batch has zero accounting. Lands next to the
-        # console log: run-layout → <task>/<run>/logs/, category → console/.
-        # write_summary() later rglob's these billing_*.json to total each model.
         try:
             if llm_client is not None and getattr(llm_client, "billing_enabled", False):
                 import json as _json
-                from miroflow.billing.tracker import (
+                from eulerflow.billing.tracker import (
                     billing_numbers as _bn,
                     format_billing_summary as _fbs,
                 )
+
                 _tc = getattr(agent, "_tool_calls", {})
                 _tc_stats = getattr(agent, "_tool_call_stats", None)
                 _bdir = _Path(console_log_path).parent
@@ -317,7 +261,7 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
                 (_bdir / f"billing_{task.task_id}.json").write_text(
                     _json.dumps(_nums, ensure_ascii=False, indent=2), encoding="utf-8"
                 )
-        except Exception as _e:  # noqa: BLE001
+        except Exception as _e:
             print(f"[billing] write failed (non-fatal): {_e}")
         return result.to_dict()
     finally:
@@ -327,15 +271,14 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
                 loop.run_until_complete(close())
         except Exception:
             pass
-        # Best-effort sandbox teardown (run-layout only). cleanup_task_sandboxes
-        # destroys only sandboxes referenced in THIS task's plan_file, so
-        # concurrent tasks' containers are untouched even at max_concurrent > 1.
+
         if run_layout and plan_file is not None:
             try:
+
                 def _truthy(name: str) -> bool:
                     return os.environ.get(name, "").lower() in {"1", "true", "yes"}
 
-                from miroflow.utils.sandbox_cleanup import cleanup_task_sandboxes
+                from eulerflow.utils.sandbox_cleanup import cleanup_task_sandboxes
 
                 registry_path = (
                     _Path(os.environ.get("SANDBOX_REGISTRY_DIR", "./logs/sandboxes"))
@@ -347,10 +290,11 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
                     report_path=report_path,
                     registry_path=registry_path,
                     pre_run_ids=None,
-                    keep_alive=_truthy("SANDBOX_DEBUG") or _truthy("SANDBOX_KEEP_ALIVE"),
+                    keep_alive=_truthy("SANDBOX_DEBUG")
+                    or _truthy("SANDBOX_KEEP_ALIVE"),
                     debug=_truthy("SANDBOX_DEBUG"),
                 )
-            except Exception as _e:  # noqa: BLE001
+            except Exception as _e:
                 print(f"[run-layout] sandbox cleanup failed (non-fatal): {_e}")
         loop.close()
         _gc.collect()
@@ -360,8 +304,6 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
         except Exception:
             pass
 
-
-# ── Artifact collection (infrastructure fallback) ─────────────────────────────
 
 def _collect_sandbox_artifacts(
     task_id: str,
@@ -389,7 +331,6 @@ def _collect_sandbox_artifacts(
     if not infra_artifacts.is_dir():
         return 0
 
-    # Discover sandbox_ids from plan JSON
     sandbox_ids: list[str] = []
     _SID_RE = re.compile(r"sandbox_id=(\S+)")
 
@@ -418,10 +359,10 @@ def _collect_sandbox_artifacts(
     if not sandbox_ids:
         return 0
 
-    # Determine destination
     if run_layout and run_layout_root:
-        # RunLayout: workspace/artifacts/ inside the task tree
-        task_trees = sorted(Path(run_layout_root).glob(f"{task_id}/*/workspace/artifacts"))
+        task_trees = sorted(
+            Path(run_layout_root).glob(f"{task_id}/*/workspace/artifacts")
+        )
         dest = task_trees[0] if task_trees else model_dir / task_id / "artifacts"
     else:
         dest = model_dir / "artifacts" / task_id
@@ -443,20 +384,20 @@ def _collect_sandbox_artifacts(
                 else:
                     shutil.move(str(item), str(target))
                 moved += 1
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 print(f"  [WARN] move artifact {item} → {target} failed: {exc}")
-        # Clean up empty source dir
+
         try:
             shutil.rmtree(src, ignore_errors=True)
         except Exception:
             pass
 
     if moved:
-        print(f"  [artifacts] {task_id}: moved {moved} item(s) from infra archive → {dest}")
+        print(
+            f"  [artifacts] {task_id}: moved {moved} item(s) from infra archive → {dest}"
+        )
     return moved
 
-
-# ── Execution ─────────────────────────────────────────────────────────────────
 
 def run_eval_tasks(
     cfg,
@@ -488,8 +429,8 @@ def run_eval_tasks(
     the report write.
     """
     from omegaconf import OmegaConf
-    from miroflow.benchmark.eval_utils import Task, TaskResult, STATUS_FAILED
-    from miroflow.reliability import (
+    from eulerflow.benchmark.eval_utils import Task, TaskResult, STATUS_FAILED
+    from eulerflow.reliability import (
         is_reliability_enabled,
         iter_bounded_futures,
         reliability_max_in_flight,
@@ -506,25 +447,30 @@ def run_eval_tasks(
     _sandbox_archive_dir = str(_model_dir / "sandbox_archives")
     _sandbox_tmpfiles_dir = str(_model_dir / "tmpfiles")
     worker_args = [
-        (t.to_dict(), cfg_dict, pass_at_k, max_retry,
-         "" if run_layout else str(console_dir / f"{t.task_id}.log"),
-         "" if run_layout else str(plans_dir / f"{t.task_id}.json"),
-         run_layout, run_layout_root,
-         # Resumed tasks reuse their own trace's run_id so plan.json /
-         # trajectory.jsonl are the SAME files, not a fresh empty pair;
-         # everything else gets the batch's shared run_id as before.
-         (t.metadata or {}).get("_resume_run_id") or run_id,
-         _sandbox_archive_dir, _sandbox_tmpfiles_dir)
+        (
+            t.to_dict(),
+            cfg_dict,
+            pass_at_k,
+            max_retry,
+            "" if run_layout else str(console_dir / f"{t.task_id}.log"),
+            "" if run_layout else str(plans_dir / f"{t.task_id}.json"),
+            run_layout,
+            run_layout_root,
+            (t.metadata or {}).get("_resume_run_id") or run_id,
+            _sandbox_archive_dir,
+            _sandbox_tmpfiles_dir,
+        )
         for t in shuffled
     ]
     task_id_to_idx = {t.task_id: i for i, t in enumerate(tasks)}
     results_dict: dict = {}
-    quota_stop = False  # set True when a task reports an exhausted quota/balance
+    quota_stop = False
 
     reliability_enabled = is_reliability_enabled()
     mp_context = None
     if sys.platform == "linux":
         from multiprocessing import get_context
+
         mp_context = get_context("forkserver")
     elif reliability_enabled:
         from multiprocessing import get_context
@@ -553,8 +499,7 @@ def run_eval_tasks(
             )
         else:
             futures = {
-                executor.submit(_eval_worker, *args): args
-                for args in worker_args
+                executor.submit(_eval_worker, *args): args for args in worker_args
             }
             completed_futures = (
                 (future, futures[future]) for future in as_completed(futures)
@@ -573,17 +518,15 @@ def run_eval_tasks(
                 r.status = STATUS_FAILED
                 r.error_message = str(e)
                 results_dict[task_id] = r
-            # Stream report to disk the instant this task finishes, so partial
-            # results are inspectable mid-batch instead of only at the end.
-            # In run_layout mode the worker already wrote the report into its
-            # own workspace/report/, so the parent skips this.
+
             if not run_layout:
                 try:
-                    write_individual_report(results_dict[task_id], reports_dir, model_name)
+                    write_individual_report(
+                        results_dict[task_id], reports_dir, model_name
+                    )
                 except Exception as e:
                     print(f"  [WARN] failed to write report for {task_id}: {e}")
-            # Collect any infra-archived artifacts that _archive_sandbox_artifacts
-            # saved before container removal (safety-net for reaper/crash paths).
+
             try:
                 _collect_sandbox_artifacts(
                     task_id=task_id,
@@ -593,11 +536,9 @@ def run_eval_tasks(
                     run_layout_root=run_layout_root,
                     sandbox_archive_dir=_sandbox_archive_dir,
                 )
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 print(f"  [WARN] artifact collection for {task_id}: {e}")
-            # A permanent shared-resource failure → stop dispatching the rest.
-            # Already-running workers (up to max_concurrent) finish; queued ones
-            # are cancelled. Completed reports are on disk for --skip-completed-from.
+
             err_msg = results_dict[task_id].error_message or ""
             if _is_batch_stopping_error(err_msg):
                 quota_stop = True
@@ -620,8 +561,6 @@ def run_eval_tasks(
     return results, quota_stop
 
 
-# ── IO helpers ────────────────────────────────────────────────────────────────
-
 def load_queries(jsonl_path: str) -> List[Task]:
     tasks: List[Task] = []
     with open(jsonl_path, encoding="utf-8") as f:
@@ -631,13 +570,15 @@ def load_queries(jsonl_path: str) -> List[Task]:
                 continue
             obj = json.loads(raw)
             question_key = "query" if "query" in obj else "question"
-            tasks.append(Task(
-                task_id=obj.get("task_id") or f"eval_{i:04d}",
-                task_question=obj[question_key],
-                ground_truth=obj.get("ground_truth", ""),
-                file_path=obj.get("file_path"),
-                metadata={"source": jsonl_path, "index": i},
-            ))
+            tasks.append(
+                Task(
+                    task_id=obj.get("task_id") or f"eval_{i:04d}",
+                    task_question=obj[question_key],
+                    ground_truth=obj.get("ground_truth", ""),
+                    file_path=obj.get("file_path"),
+                    metadata={"source": jsonl_path, "index": i},
+                )
+            )
     return tasks
 
 
@@ -690,8 +631,7 @@ def _result_trace_paths(result: TaskResult, reports_dir: Path) -> List[Path]:
     paths.extend(
         sorted(traces_dir.glob(f"task_{result.task.task_id}_attempt_*_retry_*.json"))
     )
-    # Path B (transparent .jsonl, D5): per-task traces/<key>/ dirs carrying
-    # meta.json. load_task_log accepts the dir directly.
+
     paths.extend(
         sorted(p.parent for p in traces_dir.glob(f"*{result.task.task_id}*/meta.json"))
     )
@@ -707,10 +647,8 @@ def _result_trace_paths(result: TaskResult, reports_dir: Path) -> List[Path]:
 
 
 def _last_assistant_reply_from_trace(trace_path: Path, min_chars: int = 500) -> str:
-    # Read through the normalising loader so a flat {key}.json monolith and a
-    # Path B traces/ dir are both consumed transparently (§4.3 / D5).
     try:
-        from miroflow.logging.task_tracer import load_task_log
+        from eulerflow.logging.task_tracer import load_task_log
 
         data = load_task_log(trace_path)
     except Exception:
@@ -798,7 +736,11 @@ def _run_layout_report_complete(report_path: Path) -> tuple[bool, str]:
         text = report_path.read_text(encoding="utf-8")
     except Exception as exc:
         return False, f"read_error:{exc}"
-    if "**Status:** failed" in text or "**状态**: ✗" in text or "**状态**: failed" in text:
+    if (
+        "**Status:** failed" in text
+        or "**状态**: ✗" in text
+        or "**状态**: failed" in text
+    ):
         return False, "failed_status"
     if "completed" not in text:
         return False, "not_completed"
@@ -817,7 +759,7 @@ def _run_layout_best_trace_dir(task_dir: Path) -> Path | None:
     best_trace: Path | None = None
     best_len = -1
     try:
-        from miroflow.logging.task_tracer import load_task_log
+        from eulerflow.logging.task_tracer import load_task_log
     except Exception:
         load_task_log = None
 
@@ -943,18 +885,11 @@ def write_rerun_jsonl(tasks: List[Task], path: Path) -> Path:
     return path
 
 
-# config 文件 stem → 输出目录名的缩写前缀。
-# "" 表示不加前缀（保留裸 model 名，兼容主线 8 模型已跑目录）。
-# 未登记的 config 会在启动时报错退出，避免误配跑出与 judge 对不上的目录名。
 CONFIG_ABBR = {
-    "agent_baseline_search": "",          # 主线 baseline → deepseek / gpt55 ...
-    "agent_deep_research_plan": "single",  # 旧单 agent → single_deepseek
-    "agent_multi_deep_research": "multi",   # 多 agent  → multi_deepseek
-    "agent_multi_browsecomp_plus": "browsecomp_plus",
-    "agent_multi_browsecomp_plus_stdio": "browsecomp_plus_stdio",
-    "agent_multi_browsecomp_plus_qwen35_worker_cap4": "browsecomp_plus_qwen35_cap4",
-    "agent_multi_widesearch": "widesearch",
-    "agent_multi_deepwidesearch": "deepwidesearch",
+    "agent_baseline_search": "baseline",
+    "agent_multi_deep_research": "multi",
+    "agent_multi_deep_research_compute": "multi_compute_e2b",
+    "euler_deep_research_compute_docker": "multi_compute_docker",
 }
 
 
@@ -963,8 +898,8 @@ def _model_folder_name(model_path: Optional[str]) -> str:
     path = model_path or os.environ.get("ACTIVE_LLM_CONFIG", "")
     if not path:
         return "default"
-    stem = Path(path).stem          # e.g. "base_kimi_k25"
-    return stem.replace("base_", "", 1)  # "kimi_k25"
+    stem = Path(path).stem
+    return stem.replace("base_", "", 1)
 
 
 def _combo_name(config_path: str, model_folder: str) -> str:
@@ -1000,9 +935,9 @@ def _normalize_extra_overrides(overrides: Optional[List[str]]) -> List[str]:
     return normalized
 
 
-# ── Report generation ─────────────────────────────────────────────────────────
-
-def write_individual_report(result: TaskResult, reports_dir: Path, model_name: str) -> Path:
+def write_individual_report(
+    result: TaskResult, reports_dir: Path, model_name: str
+) -> Path:
     status_icon = "✓" if result.status == "completed" else "✗"
     summary = _extract_summary(result)
     if not summary:
@@ -1036,10 +971,8 @@ def write_summary(
     failed = len(results) - completed
     mins, secs = divmod(int(elapsed), 60)
 
-    # Aggregate per-task billing. Workers drop a billing_<id>.json next to each
-    # console log; rglob covers both layouts (run-layout: <task>/<run>/logs/,
-    # category: console/). Silently yields zeros if billing was disabled.
     import json as _json
+
     total_cost = 0.0
     total_prompt = total_completion = total_cached = 0
     n_billed = 0
@@ -1097,30 +1030,36 @@ def write_summary(
     return path
 
 
-# ── Main ──────────────────────────────────────────────────────────────────────
-
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Batch deep-research eval: multiple queries × multiple models"
     )
     parser.add_argument(
-        "--queries", required=True,
+        "--queries",
+        required=True,
         help='JSONL 文件，每行: {"query": "...", "task_id"?: "...", "ground_truth"?: "..."}',
     )
     parser.add_argument(
-        "--model", nargs="*", default=None,
-        help="LLM 配置文件（可多个），e.g. config/llm/base_kimi.yaml config/llm/base_custom.yaml",
+        "--model",
+        nargs="*",
+        default=None,
+        help="LLM 配置文件（可多个），e.g. config/llm/base_custom.yaml config/llm/base_custom.yaml",
     )
     parser.add_argument(
-        "--max-concurrent", type=int, default=3,
+        "--max-concurrent",
+        type=int,
+        default=3,
         help="每个模型的并发任务数（默认 3）",
     )
     parser.add_argument(
-        "--pass-at-k", type=int, default=None,
+        "--pass-at-k",
+        type=int,
+        default=None,
         help="每个 task 的外层尝试次数；默认读取 config.benchmark.execution.pass_at_k",
     )
     parser.add_argument(
-        "--task-max-retry", "--max-retry",
+        "--task-max-retry",
+        "--max-retry",
         dest="task_max_retry",
         type=int,
         nargs="?",
@@ -1132,7 +1071,8 @@ def main() -> int:
         ),
     )
     parser.add_argument(
-        "--skip-completed-from", "--resume-from",
+        "--skip-completed-from",
+        "--resume-from",
         dest="skip_completed_from",
         nargs="+",
         default=None,
@@ -1144,27 +1084,34 @@ def main() -> int:
         ),
     )
     parser.add_argument(
-        "--min-report-chars", type=int, default=200,
+        "--min-report-chars",
+        type=int,
+        default=200,
         help="判定 report 有内容的最小正文字符数（默认 200）",
     )
     parser.add_argument(
-        "--dry-run", action="store_true",
+        "--dry-run",
+        action="store_true",
         help="只检查哪些 task 需要重跑，不启动 worker、不调用 LLM",
     )
     parser.add_argument(
-        "--output-dir", default="logs/eval_batch",
+        "--output-dir",
+        default="logs/eval_batch",
         help="输出根目录（默认 logs/eval_batch）",
     )
     parser.add_argument(
-        "--config", nargs="+", default=["config/agent_deep_research_plan.yaml"],
+        "--config",
+        nargs="+",
+        default=["config/agent_baseline_search.yaml"],
         help=(
-            "Agent 配置文件，可多个空格分隔（默认 config/agent_deep_research_plan.yaml）。"
+            "Agent 配置文件，可多个空格分隔（默认 config/agent_baseline_search.yaml）。"
             "与 --model 做笛卡尔积：每个 config × 每个 model 各跑一遍。输出目录名 combo ="
             " <config缩写>_<model>（缩写见 CONFIG_ABBR，未登记的 config 会报错退出）。"
         ),
     )
     parser.add_argument(
-        "--run-layout", action="store_true",
+        "--run-layout",
+        action="store_true",
         help=(
             "保留 single_task 的 Path B / RunLayout 每任务目录树，不做 category-major 重构："
             "<out>/batch_<ts>/<combo>/<task_id>/<run_id>/{traces,workspace,logs}，combo=<config缩写>_<model>。"
@@ -1172,7 +1119,8 @@ def main() -> int:
         ),
     )
     parser.add_argument(
-        "--resume-failed-from-trace", action="store_true",
+        "--resume-failed-from-trace",
+        action="store_true",
         help=(
             "仅用于 --run-layout --skip-completed-from：failed/empty 任务不删旧目录，"
             "而是从最新 failed run 的 traces 投影出 main_agent.message_history 后续跑，"
@@ -1196,10 +1144,7 @@ def main() -> int:
     print(f"Loaded {len(tasks)} queries from {args.queries}")
 
     run_ts = datetime.now(CST).strftime("%Y%m%d_%H%M%S")
-    # run-layout + --skip-completed-from continues *in place* under the batch dir
-    # the user points at (same tree — no new batch_<ts>): completed per-task trees
-    # are skipped, pending ones are deleted and rebuilt. category-major keeps the
-    # original "new batch, skip from old" behavior (results split across two dirs).
+
     resume_in_place = bool(args.run_layout and args.skip_completed_from)
     if resume_in_place:
         base_output = Path(args.skip_completed_from[0])
@@ -1226,8 +1171,6 @@ def main() -> int:
         return 1
     all_ok = True
 
-    # Cartesian product: every config × every model. combo = <config缩写>_<model>
-    # （单层目录名 = judge 榜单 key），缩写映射见 CONFIG_ABBR。
     for config_path in config_paths:
         for model_path in model_paths:
             model_folder = _model_folder_name(model_path)
@@ -1237,12 +1180,11 @@ def main() -> int:
             print(f"Model : {model_folder}  ({model_path or 'env default'})")
             print(f"{'='*60}")
 
-            # --model overrides ACTIVE_LLM_CONFIG so factory picks it up in workers
             if model_path:
                 os.environ["ACTIVE_LLM_CONFIG"] = model_path
 
             model_dir = base_output / combo
-            # category-major dirs (unused in --run-layout mode)
+
             reports_dir = model_dir / "reports"
             traces_dir = model_dir / "traces"
             console_dir = model_dir / "console"
@@ -1264,7 +1206,9 @@ def main() -> int:
                     previous_reports_dirs,
                     _coerce_positive_int(args.min_report_chars, 200),
                 )
-                rerun_path = write_rerun_jsonl(model_tasks, model_dir / "rerun_tasks.jsonl")
+                rerun_path = write_rerun_jsonl(
+                    model_tasks, model_dir / "rerun_tasks.jsonl"
+                )
                 print(
                     "  resume_from: "
                     + ", ".join(str(path) for path in previous_reports_dirs)
@@ -1283,13 +1227,11 @@ def main() -> int:
                 if reason_counts:
                     print(
                         "  rerun_reason: "
-                        + ", ".join(f"{k}={v}" for k, v in sorted(reason_counts.items()))
+                        + ", ".join(
+                            f"{k}={v}" for k, v in sorted(reason_counts.items())
+                        )
                     )
             elif args.skip_completed_from and args.run_layout:
-                # run-layout resume in place: model_dir IS the existing combo dir
-                # under the same batch. Skip tasks whose per-task tree already holds
-                # a contentful completed report; delete any stale subtree for the
-                # rest so the rerun rebuilds a single clean tree (delete-old-rebuild).
                 model_tasks, skipped_tasks, reasons, removed = (
                     filter_tasks_for_rerun_run_layout(
                         tasks,
@@ -1304,7 +1246,9 @@ def main() -> int:
                     _rm_verb = "would delete" if args.dry_run else "deleted"
                 print(f"  resume_in  : {model_dir}")
                 if args.resume_failed_from_trace:
-                    print("  resume_mode: failed tasks continue from latest trace message_history")
+                    print(
+                        "  resume_mode: failed tasks continue from latest trace message_history"
+                    )
                 print(f"  skipped    : {len(skipped_tasks)} completed/contentful")
                 print(f"  rerun      : {len(model_tasks)} pending/failed/empty")
                 print(f"  stale_dirs : {len(removed)} stale subtree(s) {_rm_verb}")
@@ -1313,8 +1257,14 @@ def main() -> int:
                     suffix = " ..." if len(model_tasks) > 20 else ""
                     print(f"  rerun_ids  : {preview}{suffix}")
                     if args.resume_failed_from_trace:
-                        resumable = sum(1 for t in model_tasks if (t.metadata or {}).get("_resume_trace_dir"))
-                        print(f"  trace_resume: {resumable} task(s) with recoverable trace")
+                        resumable = sum(
+                            1
+                            for t in model_tasks
+                            if (t.metadata or {}).get("_resume_trace_dir")
+                        )
+                        print(
+                            f"  trace_resume: {resumable} task(s) with recoverable trace"
+                        )
                 reason_counts: dict[str, int] = {}
                 for task in model_tasks:
                     reason = reasons.get(task.task_id, "unknown")
@@ -1322,7 +1272,9 @@ def main() -> int:
                 if reason_counts:
                     print(
                         "  rerun_reason: "
-                        + ", ".join(f"{k}={v}" for k, v in sorted(reason_counts.items()))
+                        + ", ".join(
+                            f"{k}={v}" for k, v in sorted(reason_counts.items())
+                        )
                     )
 
             dry_pass_at_k = _coerce_positive_int(args.pass_at_k, 1)
@@ -1333,22 +1285,24 @@ def main() -> int:
             )
             if not model_tasks:
                 print(f"  output     : {model_dir}")
-                print("  Nothing to run: all JSONL tasks already have usable completed reports.")
+                print(
+                    "  Nothing to run: all JSONL tasks already have usable completed reports."
+                )
                 continue
             if args.dry_run:
                 print(f"  model_name : {model_folder}")
                 print(f"  workers    : {args.max_concurrent}")
                 print(f"  pass@k     : {dry_pass_at_k}")
                 print(f"  task_retry : {dry_max_retry}")
-                print(f"  layout     : {'run-layout (Path B tree)' if args.run_layout else 'category-major'}")
+                print(
+                    f"  layout     : {'run-layout (Path B tree)' if args.run_layout else 'category-major'}"
+                )
                 print(f"  output     : {model_dir}")
                 print("  Dry run: not starting workers.")
                 continue
 
             from config import load_config
 
-            # flat: JSON traces inherit output_dir → traces/. run-layout: output_dir
-            # is the combo root; each worker builds <root>/<task_id>/<run_id>/.
             overrides = [f"output_dir={model_dir if args.run_layout else traces_dir}"]
             if model_path:
                 overrides.append(f"main_agent.llm._base_={model_path}")
@@ -1366,7 +1320,9 @@ def main() -> int:
             max_retry = (
                 args.task_max_retry
                 if args.task_max_retry is not None
-                else _env_positive_int(["TASK_MAX_RETRIES", "EVAL_MAX_RETRIES"], max_retry_default)
+                else _env_positive_int(
+                    ["TASK_MAX_RETRIES", "EVAL_MAX_RETRIES"], max_retry_default
+                )
             )
             pass_at_k = _coerce_positive_int(pass_at_k, 1)
             max_retry = _coerce_positive_int(max_retry, 1)
@@ -1375,7 +1331,9 @@ def main() -> int:
             print(f"  workers    : {args.max_concurrent}")
             print(f"  pass@k     : {pass_at_k}")
             print(f"  task_retry : {max_retry}")
-            print(f"  layout     : {'run-layout (Path B tree)' if args.run_layout else 'category-major'}")
+            print(
+                f"  layout     : {'run-layout (Path B tree)' if args.run_layout else 'category-major'}"
+            )
             print(f"  output     : {model_dir}")
             if not args.run_layout:
                 print(f"  reports    : {reports_dir}")
@@ -1385,23 +1343,27 @@ def main() -> int:
 
             start = time.time()
             results, quota_stop = run_eval_tasks(
-                cfg, model_tasks, args.max_concurrent, pass_at_k, max_retry,
-                console_dir, plans_dir, reports_dir, model_name,
+                cfg,
+                model_tasks,
+                args.max_concurrent,
+                pass_at_k,
+                max_retry,
+                console_dir,
+                plans_dir,
+                reports_dir,
+                model_name,
                 run_layout=args.run_layout,
                 run_layout_root=str(model_dir),
                 run_id=run_ts,
             )
             elapsed = time.time() - start
 
-            # Reports are already written incrementally (category-major: by the
-            # parent inside run_eval_tasks; run-layout: by each worker into its
-            # own workspace/report/), so no batch write loop is needed here.
-
             summary_path = write_summary(
                 results=results,
                 model_dir=model_dir,
                 model_name=model_name,
-                model_config=model_path or os.environ.get("ACTIVE_LLM_CONFIG", "env default"),
+                model_config=model_path
+                or os.environ.get("ACTIVE_LLM_CONFIG", "env default"),
                 agent_config=config_path,
                 max_concurrent=args.max_concurrent,
                 elapsed=elapsed,
@@ -1415,9 +1377,6 @@ def main() -> int:
             if completed < len(results):
                 all_ok = False
 
-            # Quota/balance exhausted (account-level): stop the WHOLE batch, not
-            # just this model. Completed reports are on disk; resume after topping
-            # up with --skip-completed-from <batch_dir>.
             if quota_stop:
                 print(f"\n{'='*60}")
                 print("  永久共享资源错误，已停止整批的新任务准入。")

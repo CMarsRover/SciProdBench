@@ -99,6 +99,11 @@ async def create_task(
     task_executor: TaskExecutor = Depends(get_task_executor),
 ) -> TaskResponse:
     """Create and start a new task."""
+    from ...core.config import config
+    allowed = {'config/agent_baseline_search.yaml', 'config/agent_multi_deep_research.yaml',
+               'config/agent_multi_deep_research_compute.yaml', 'config/euler_deep_research_compute_docker.yaml'}
+    if task.config_path not in allowed or not (config.project_root / task.config_path).is_file():
+        raise HTTPException(status_code=422, detail='Unknown research configuration')
     task_id = f"task_{uuid.uuid4().hex[:12]}"
 
     # Get file info if provided
@@ -268,7 +273,8 @@ async def pause_task(
     if task.status not in ("running", "pending"):
         raise HTTPException(status_code=400, detail="Task is not running")
 
-    task_executor.pause_task(task_id)
+    if not task_executor.pause_task(task_id):
+        raise HTTPException(status_code=409, detail='Task could not be paused')
     return {"message": "Task paused", "id": task_id}
 
 
@@ -293,7 +299,7 @@ async def resume_task(
         task.file_info,
     )
     if not success:
-        raise HTTPException(status_code=500, detail="Failed to resume task")
+        raise HTTPException(status_code=409, detail="Previous attempt is still stopping; retry shortly")
 
     return {"message": "Task resumed", "id": task_id}
 
@@ -348,47 +354,6 @@ async def get_task_billing(
         return {"available": False, "summary": ""}
 
 
-@router.get("/{task_id}/logs")
-async def get_task_logs(
-    task_id: str,
-    session_manager: SessionManager = Depends(get_session_manager),
-    task_executor: TaskExecutor = Depends(get_task_executor),
-) -> dict:
-    """Get structured tracer log for a task (for debug view).
-
-    For running tasks, reads directly from the in-memory tracer so we never
-    race with the atomic .tmp→.json rename on disk.  For completed/other
-    tasks, reads from disk but selects the file that actually has agent_states
-    rather than blindly picking the most-recently-modified one (which could be
-    the empty root-context file).
-    """
-    task = session_manager.get_task(task_id)
-    if not task:
-        raise HTTPException(status_code=404, detail="Task not found")
-
-    # --- Running task: serve from memory (no file-system races) ---
-    if task.status in ("running", "pending"):
-        data = task_executor.get_task_logs_data(task_id)
-        if data is not None:
-            return data
-        # Tracer not ready yet — fall through to disk
-
-    # --- Disk fallback (completed / paused / failed / tracer not in memory) ---
-    if not task.log_path:
-        raise HTTPException(status_code=404, detail="No log directory for this task")
-
-    chosen = _resolve_task_log_target(Path(task.log_path))
-    if chosen is None:
-        raise HTTPException(status_code=404, detail="Log file not found")
-
-    # load_task_log derives agent_states/worker_runs from events for both the
-    # Path B traces/ layout and event-sourced (P2) monoliths.
-    from miroflow.logging.task_tracer import load_task_log
-
-    try:
-        return load_task_log(chosen)
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Failed to read log: {exc}") from exc
 
 
 # --------------------------------------------------------------------------
@@ -422,7 +387,7 @@ def _load_disk_events(task) -> list[dict]:
     if chosen is None:
         return []
 
-    from miroflow.logging.task_tracer import load_task_log
+    from eulerflow.logging.task_tracer import load_task_log
 
     try:
         data = load_task_log(chosen)
@@ -436,7 +401,7 @@ def _load_disk_events(task) -> list[dict]:
 
 
 def _build_task_trajectory(task, events: list[dict]) -> Trajectory:
-    return build_trajectory(
+    trajectory = build_trajectory(
         events,
         _read_plan_items(task),
         task_id=task.id,
@@ -446,6 +411,8 @@ def _build_task_trajectory(task, events: list[dict]) -> Trajectory:
         error=task.error_message,
         step_count=task.step_count,
     )
+    trajectory.contexts = []
+    return trajectory
 
 
 @router.get("/{task_id}/trajectory", response_model=Trajectory)
@@ -501,7 +468,7 @@ async def stream_task_events(
         if not current or current.status in _TERMINAL:
             for ev in _load_disk_events(current) if current else []:
                 if (ev.get("seq") or 0) > cursor:
-                    yield _sse("event", ev)
+                    yield _sse("event", {"seq": ev.get("seq"), "kind": ev.get("kind")})
                     cursor = max(cursor, ev.get("seq") or 0)
             yield _sse("status", {"status": current.status if current else "failed"})
             yield _sse("done", {"last_seq": cursor})
@@ -513,7 +480,7 @@ async def stream_task_events(
             status = current.status if current else "failed"
             new_events = task_executor.get_task_events(task_id, since=cursor)
             for ev in new_events or []:
-                yield _sse("event", ev)
+                yield _sse("event", {"seq": ev.get("seq"), "kind": ev.get("kind")})
                 cursor = max(cursor, ev.get("seq") or 0)
             if status != last_status:
                 yield _sse("status", {"status": status})
@@ -532,3 +499,40 @@ async def stream_task_events(
             "X-Accel-Buffering": "no",
         },
     )
+
+
+@router.get('/{task_id}/sandbox')
+def get_sandbox(task_id: str, session_manager: SessionManager = Depends(get_session_manager)):
+    from ...core.config import config
+    from ...core.sandbox import sandbox_snapshot
+    task = session_manager.get_task(task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail='Task not found')
+    if not task.log_path:
+        return {'executions': [], 'files': [], 'truncated': False}
+    try:
+        return sandbox_snapshot(task.log_path, config.logs_dir)
+    except (OSError, ValueError):
+        raise HTTPException(status_code=404, detail='Sandbox records unavailable') from None
+
+
+@router.get('/{task_id}/sandbox/file')
+def get_sandbox_file(task_id: str, path: str = Query(max_length=1024), preview: bool = False,
+                     session_manager: SessionManager = Depends(get_session_manager)):
+    from urllib.parse import quote
+    from starlette.responses import Response
+    from ...core.config import config
+    from ...core.sandbox import artifact_bytes
+    task = session_manager.get_task(task_id)
+    if not task or not task.log_path:
+        raise HTTPException(status_code=404, detail='Artifact not found')
+    try:
+        data, mime = artifact_bytes(task.log_path, config.logs_dir, path, preview=preview)
+    except (OSError, ValueError):
+        raise HTTPException(status_code=404, detail='Artifact unavailable or download-only') from None
+    disposition = 'inline' if preview else 'attachment'
+    return Response(data, media_type=mime, headers={
+        'Content-Disposition': disposition + "; filename*=UTF-8''" + quote(Path(path).name, safe=''),
+        'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store',
+        'Content-Security-Policy': "sandbox; default-src 'none'",
+    })

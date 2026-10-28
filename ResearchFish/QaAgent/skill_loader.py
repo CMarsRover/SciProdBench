@@ -63,7 +63,7 @@ class Skill:
         return f"[{self.name}] {first_line}"
 
     def get_activation_prompt(self) -> str:
-        """提取核心协议部分（## 核心流程 / Protocol 到下一个 ## 之前）。"""
+        """get activation prompt."""
         sections = _extract_sections(self.body)
         for title, content in sections:
             if any(kw in title for kw in ("核心流程", "Protocol", "protocol", "流程")):
@@ -144,8 +144,6 @@ class SkillRegistry:
         return results
 
 
-# ── 内部工具函数 ──────────────────────────────────────────────
-
 _FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 
 
@@ -169,33 +167,33 @@ def _parse_frontmatter(text: str) -> tuple[str, str, dict[str, Any], str]:
 
 
 _CHEM_KEYWORDS = [
-    # 中文核心
+
     "化学", "反应", "聚合", "催化", "分子", "热力学", "动力学",
     "共聚", "位阻", "取代基", "自由能", "活性", "速率常数",
     "高分子", "共轭", "机理", "实验",
-    # 英文 — 使用词干前缀（≥4字符可触发词干匹配）
-    "chemistry", "chemic",       # chemical, chemically
-    "reaction", "react",         # reactive, reactivity, reacting
-    "polymer", "polymeriz",      # polymerization, polymerize
-    "catalyt", "catalys",        # catalytic, catalyst, catalysis
-    "molecul",                   # molecule, molecular
+
+    "chemistry", "chemic",
+    "reaction", "react",
+    "polymer", "polymeriz",
+    "catalyt", "catalys",
+    "molecul",
     "thermodynamic",
     "kinetic", "kinase",
     "copolymer",
     "steric",
     "substituent",
     "free energy", "ΔG", "δg",
-    "reactiv",                   # reactive, reactivity
+    "reactiv",
     "rate constant",
     "macromolecul",
-    "conjugat",                  # conjugate, conjugation, conjugated
+    "conjugat",
     "mechanism",
     "experiment",
-    # 酶化学 / 物理化学 / 化学动力学 扩展
+
     "activation energy", "activation energ",
     "arrhenius",
     "pka", "pk_a",
-    "deproton",                  # deprotonation, deprotonated
+    "deproton",
     "protonation",
     "electrostatic",
     "salt-bridge", "salt bridge",
@@ -203,20 +201,20 @@ _CHEM_KEYWORDS = [
     "active site",
     "transition state",
     "quantum tunnel",
-    "enzyme", "enzymat",         # enzymatic
+    "enzyme", "enzymat",
     "residue",
     "kcal", "kj/mol",
     "equilibrium", "equilibri",
     "endotherm", "exotherm",
     "enthalpy", "entropy",
     "gibbs",
-    "conformati",                # conformation, conformational
+    "conformati",
     "isomer",
-    "oxidat", "reduct",         # oxidation, reduction
+    "oxidat", "reduct",
     "acid", "base",
     "ligand",
     "substrate",
-    "inhibit",                   # inhibitor, inhibition
+    "inhibit",
 ]
 
 

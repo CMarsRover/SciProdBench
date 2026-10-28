@@ -1,16 +1,6 @@
-"""
-agent.py – Agent Loop 核心循环
-================================
-Agent Loop: 生成 → anti-retrieval gate → rubrics 评估
-不断迭代直到问题质量达标或达到最大轮次。
+"""agent.py – Agent Loop 核心循环"""
 
-每一轮迭代:
-  1. 采样子图 (sample)
-  2. 生成问题 (generate)
-  3. 规则过滤 (filter)
-  4. Anti-retrieval gate: 只在可被纯检索利用时改写；改后仍可利用则丢弃
-  5. Rubric 评估 (evaluate)
-"""
+
 from __future__ import annotations
 
 import json
@@ -48,7 +38,7 @@ from .tools import (
 
 @dataclass
 class IterationResult:
-    """一次迭代的结果。"""
+    """IterationResult."""
     iteration: int
     strategy: str
     questions_generated: int
@@ -206,7 +196,7 @@ class QaAgent:
         all_passed_questions: list[dict[str, Any]] = []
         iteration = 0
 
-        # 按计划的策略分组执行
+
         step_idx = 0
         while step_idx < len(plan.steps) and iteration < self.config.max_iterations:
             step = plan.steps[step_idx]
@@ -219,7 +209,7 @@ class QaAgent:
             self.hooks.emit("on_iteration_start", iteration=iteration, strategy=strategy)
             self.context.advance_turn()
 
-            # ── 1. 采样子图 ──
+
             subgraph = self._sample(sampler, strategy, step.params)
             plan.mark_complete(step.step_id, result="sampled")
             self.hooks.emit("on_subgraph_sampled", subgraph=subgraph)
@@ -230,7 +220,7 @@ class QaAgent:
                 priority=0.3,
             )
 
-            # ── 2. 生成问题 (Generator sub-agent) ──
+
             gen_step = plan.steps[step_idx + 1] if step_idx + 1 < len(plan.steps) else None
             max_q = gen_step.params.get("max_questions", 5) if gen_step else 5
             max_q = min(2, max(1, max_q))
@@ -256,7 +246,7 @@ class QaAgent:
             else:
                 questions = self.question_generator.generate(subgraph, graph, max_q)
 
-            # 补充 metadata: dim_profile + phase fallback
+
             self._enrich_question_metadata(
                 questions, dim_profile, phase_hints, strategy,
             )
@@ -269,7 +259,7 @@ class QaAgent:
                 count=len(questions),
             )
 
-            # ── 3. 规则过滤 ──
+
             filtered = []
             for q in questions:
                 result = self.rule_filter.filter(q, subgraph, graph)
@@ -284,7 +274,7 @@ class QaAgent:
                 total_count=len(questions),
             )
 
-            # ── 3.5 Anti-retrieval gate ──
+
             filtered, anti_dropped = self._apply_anti_retrieval_gate(
                 filtered,
                 use_llm_rewrite=use_llm_rewrite,
@@ -340,7 +330,7 @@ class QaAgent:
                 priority=0.6,
             )
 
-            # ── 4. Rubric 评估 ──
+
             rubric_results: list[tuple[GeneratedQuestion, RubricResult]] = []
             for q in filtered:
                 rr = self.scorer.score(q, subgraph, graph)
@@ -350,7 +340,7 @@ class QaAgent:
             if eval_step:
                 plan.mark_complete(eval_step.step_id)
 
-            # ── 5. 收集结果：rubric 失败不再触发持续改写 ──
+
             rewrite_step = plan.steps[step_idx + 4] if step_idx + 4 < len(plan.steps) else None
 
             final_questions: list[dict[str, Any]] = []
@@ -362,12 +352,12 @@ class QaAgent:
             if rewrite_step:
                 plan.mark_complete(rewrite_step.step_id)
 
-            # ── 记录 Rubric 失败模式 ──
+
             self._save_rubric_failure_stats(
                 graph.paper_id, strategy, rubric_results,
             )
 
-            # ── 记录结果 ──
+
             passed = [fq for fq in final_questions if fq["passed"]]
             all_final_questions.extend(final_questions)
             all_passed_questions.extend(passed)
@@ -417,7 +407,7 @@ class QaAgent:
             )
 
             iteration += 1
-            step_idx += 5  # 跳到下一组策略
+            step_idx += 5
 
             if len(all_passed_questions) >= target_questions:
                 break
@@ -439,7 +429,7 @@ class QaAgent:
             elapsed_seconds=round(elapsed, 2),
         )
 
-    # 认知层级高层维度（适合作为复杂问题的种子节点）
+
     _HIGH_LEVEL_DIMS: frozenset[str] = frozenset({"claim", "formulation", "assumption"})
     _MID_LEVEL_DIMS:  frozenset[str] = frozenset({"mechanism", "boundary"})
 
@@ -460,7 +450,7 @@ class QaAgent:
             candidates = high or mid or node_ids
         else:
             candidates = node_ids
-        # 复用 sampler.rng，避免每次重置随机流导致反复选中同一 seed。
+
         return sampler.rng.choice(candidates)
 
     def _sample(
@@ -473,7 +463,7 @@ class QaAgent:
         ca: bool = bool(params.get("citation_aware", False))
 
         if strategy == "bfs":
-            # 优先从高层节点出发，让 BFS 能穿越更多认知层级
+
             seed = self._pick_seed(sampler, prefer_high_level=True)
             return sampler.sample_bfs(
                 seed,
@@ -488,7 +478,7 @@ class QaAgent:
                 citation_aware=ca,
             )
         elif strategy == "path":
-            # 路径采样也从高层出发，遍历更长的认知推理链
+
             start = self._pick_seed(sampler, prefer_high_level=True)
             return sampler.sample_path(
                 start,
@@ -796,7 +786,7 @@ class QaAgent:
             best_hint = max(phase_hints, key=lambda h: h.get("weight", 0))
             fallback_phase = best_hint.get("phase", best_hint.get("label", ""))
 
-        # 从 dim_profile 提取 top-3 维度（客观数据，不做主观判断）
+
         top_dims = sorted(
             dim_profile.dim_ratios.items(), key=lambda x: x[1], reverse=True,
         )[:3]

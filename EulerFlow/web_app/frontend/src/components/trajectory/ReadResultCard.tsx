@@ -1,3 +1,4 @@
+import { safeExternalUrl } from '../../utils/safeReport';
 import { AlertCircle, ExternalLink, FileText, Globe } from 'lucide-react';
 import { domainOf, faviconForUrl, type ScrapeParsed } from '../../utils/blocks';
 import MarkdownRenderer from '../common/MarkdownRenderer';
@@ -16,7 +17,7 @@ export default function ReadResultCard({ scrape, question }: { scrape: ScrapePar
         ) : (
           <Globe className="h-4 w-4 flex-shrink-0 text-[var(--euler-sage)]" />
         )}
-        <a href={url} target="_blank" rel="noopener noreferrer" className="flex min-w-0 items-center gap-1 truncate text-xs font-medium text-[var(--euler-blue)] hover:underline">
+        <a href={safeExternalUrl(url) || undefined} target="_blank" rel="noopener noreferrer" className="flex min-w-0 items-center gap-1 truncate text-xs font-medium text-[var(--euler-blue)] hover:underline">
           <span className="truncate">{domain || url}</span>
           <ExternalLink className="h-3 w-3 flex-shrink-0" />
         </a>

@@ -1,23 +1,17 @@
-name: "tool-code-sandbox"
-tool_command: "python"
+name: tool-code-sandbox
+tool_command: python
 args:
-  - "-m"
-  - "miroflow.tool.mcp_servers.code_sandbox_docker"
+- -m
+- eulerflow.tool.mcp_servers.code_sandbox_docker
 env:
-  # === Docker backend (local container per sandbox) ===
-  # MCP server contract is identical to the E2B backend (tool-code-sandbox.yaml);
-  # only the implementation differs. Compute-worker prompts, plan notes, and
-  # tool_blacklist entries do NOT need to change between backends.
-  SANDBOX_IMAGE: "${oc.env:SANDBOX_IMAGE,miroflow-sandbox:latest}"
-  SANDBOX_MEM_LIMIT: "${oc.env:SANDBOX_MEM_LIMIT,2g}"
-  SANDBOX_CPU_COUNT: "${oc.env:SANDBOX_CPU_COUNT,2}"
-  SANDBOX_PIDS_LIMIT: "${oc.env:SANDBOX_PIDS_LIMIT,512}"
-  SANDBOX_NETWORK: "${oc.env:SANDBOX_NETWORK,bridge}"
-  SANDBOX_REGISTRY_DIR: "${oc.env:SANDBOX_REGISTRY_DIR,./logs/sandboxes}"
-  SANDBOX_BOOT_TIMEOUT: "${oc.env:SANDBOX_BOOT_TIMEOUT,30}"
-  SANDBOX_REAPER_INTERVAL: "${oc.env:SANDBOX_REAPER_INTERVAL,30}"
-  DEFAULT_TIMEOUT: "${oc.env:DEFAULT_TIMEOUT,600}"
-  LOGS_DIR: "./logs"
-  # Debug mode: record every run_python_code / run_command to ops jsonl so the
-  # post-task pipeline can build a replay .ipynb. Empty = off (zero overhead).
-  SANDBOX_DEBUG: "${oc.env:SANDBOX_DEBUG,}"
+  SANDBOX_IMAGE: ${oc.env:SANDBOX_IMAGE,eulerflow-sandbox:latest}
+  SANDBOX_MEM_LIMIT: ${oc.env:SANDBOX_MEM_LIMIT,2g}
+  SANDBOX_CPU_COUNT: ${oc.env:SANDBOX_CPU_COUNT,2}
+  SANDBOX_PIDS_LIMIT: ${oc.env:SANDBOX_PIDS_LIMIT,512}
+  SANDBOX_NETWORK: ${oc.env:SANDBOX_NETWORK,bridge}
+  SANDBOX_REGISTRY_DIR: ${oc.env:SANDBOX_REGISTRY_DIR,./logs/sandboxes}
+  SANDBOX_BOOT_TIMEOUT: ${oc.env:SANDBOX_BOOT_TIMEOUT,30}
+  SANDBOX_REAPER_INTERVAL: ${oc.env:SANDBOX_REAPER_INTERVAL,30}
+  DEFAULT_TIMEOUT: ${oc.env:DEFAULT_TIMEOUT,600}
+  LOGS_DIR: ./logs
+  SANDBOX_DEBUG: ${oc.env:SANDBOX_DEBUG,}

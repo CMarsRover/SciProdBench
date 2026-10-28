@@ -1,33 +1,6 @@
-"""
-ResearchFish 全流水线编排脚本 (Step 2→3→4→5→6)
+"""ResearchFish 全流水线编排脚本 (Step 2→3→4→5→6)"""
 
-采用 **逐论文串行流水线** 模式：
-  每篇论文独立走完 Step 2→3→4→5→6 全流程后，再处理下一篇。
-  多篇论文之间通过线程池并发。
 
-步骤:
-  Step 2: Gemini EU 抽取        → _epistemic_units.json
-  Step 3: Claude 审校           → _review_claude.json
-  Step 4: GPT/Gemini 修正       → _epistemic_units_corrected.json
-  Step 5: 层级关系构建           → _hierarchy.json
-  Step 6: 完整图谱构建           → _paper_graph.json
-
-用法:
-  # 查看将要处理的论文列表
-  python src/run_pipeline.py --dry-run
-
-  # 小批量测试 3 篇
-  python src/run_pipeline.py --workers 2 --limit 3
-
-  # 全量执行（跳过已完成的步骤/论文）
-  python src/run_pipeline.py --workers 4
-
-  # 强制全量重跑
-  python src/run_pipeline.py --workers 4 --force
-
-  # 从 Step 5 开始（前 4 步已完成）
-  python src/run_pipeline.py --from-step 5 --workers 4
-"""
 from __future__ import annotations
 
 import argparse
@@ -89,6 +62,11 @@ from build_paper_graph import (
 )
 from openai import OpenAI
 
+from atomic_write import atomic_write_json
+
+sys.path.insert(0, str(PROJECT_ROOT))
+from llm_pricing import format_usage_summary  # noqa: E402
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -96,9 +74,9 @@ logging.basicConfig(
 logger = logging.getLogger("Pipeline")
 
 
-# ============================================================
-# 进度追踪
-# ============================================================
+for _noisy in ("httpx", "httpcore", "openai"):
+    logging.getLogger(_noisy).setLevel(logging.WARNING)
+
 
 class ProgressTracker:
     def __init__(self, total: int):
@@ -167,10 +145,6 @@ class ProgressTracker:
         return "\n".join(lines)
 
 
-# ============================================================
-# 论文任务发现
-# ============================================================
-
 def discover_papers(
     output_root: Path,
     from_step: int = 2,
@@ -232,10 +206,6 @@ def _file_ok(p: Path) -> bool:
     return p.exists() and p.stat().st_size > 10
 
 
-# ============================================================
-# 单篇论文全流程
-# ============================================================
-
 def process_one_paper(
     paper: dict[str, Any],
     configs: dict[str, Any],
@@ -247,8 +217,9 @@ def process_one_paper(
     vlm = paper["vlm_dir"]
 
     try:
-        # ── Step 2: Gemini EU 抽取 ──
+
         if paper["need"][2] and from_step <= 2:
+            logger.info(f"[{stem}] Step2 开始 (Gemini EU 抽取)")
             extract_one(
                 restored_path=paper["restored"],
                 output_path=paper["eu_file"],
@@ -256,12 +227,13 @@ def process_one_paper(
                 system_prompt=configs["sys_prompt"],
             )
 
-        # ── Step 3: Claude 审校 ──
+
         eu_for_review = paper["eu_file"]
         if paper["need"][3] and from_step <= 3:
             if not _file_ok(eu_for_review):
                 raise FileNotFoundError(
                     f"Step 3 需要 EU 文件但不存在: {eu_for_review}")
+            logger.info(f"[{stem}] Step3 开始 (Claude 审校)")
             validate_one(
                 units_path=eu_for_review,
                 restored_path=paper["restored"],
@@ -271,11 +243,12 @@ def process_one_paper(
                 sys_prompt=configs["sys_prompt"],
             )
 
-        # ── Step 4: GPT/Gemini 修正 ──
+
         if paper["need"][4] and from_step <= 4:
             if not _file_ok(paper["review_file"]):
                 raise FileNotFoundError(
                     f"Step 4 需要 review 文件但不存在: {paper['review_file']}")
+            logger.info(f"[{stem}] Step4 开始 (GPT 修正)")
             fix_one(
                 units_path=eu_for_review,
                 review_path=paper["review_file"],
@@ -284,12 +257,13 @@ def process_one_paper(
                 skill_prompt=configs["fix_skill"],
             )
 
-        # ── Step 5: 层级关系构建 ──
+
         corrected = paper["corrected_file"]
         if paper["need"][5] and from_step <= 5:
             if not _file_ok(corrected):
                 raise FileNotFoundError(
                     f"Step 5 需要 corrected 文件但不存在: {corrected}")
+            logger.info(f"[{stem}] Step5 开始 (层级关系构建)")
             process_single_paper(
                 input_path=corrected,
                 output_path=paper["hierarchy_file"],
@@ -297,7 +271,7 @@ def process_one_paper(
                 system_prompt=configs["hier_sys_prompt"],
             )
 
-        # ── Step 6: 完整图谱构建 ──
+
         if paper["need"][6] and from_step <= 6:
             if not _file_ok(paper["hierarchy_file"]):
                 raise FileNotFoundError(
@@ -305,6 +279,7 @@ def process_one_paper(
             if not _file_ok(paper["citation_graph"]):
                 raise FileNotFoundError(
                     f"Step 6 需要 citation_graph 但不存在: {paper['citation_graph']}")
+            logger.info(f"[{stem}] Step6 开始 (完整图谱构建)")
             _run_graph_step(paper, configs)
 
         tracker.mark_ok(stem)
@@ -395,8 +370,7 @@ def _run_graph_step(paper: dict, configs: dict) -> None:
         "alignment_details": all_align_results,
     }
 
-    Path(output_path).write_text(
-        json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write_json(Path(output_path), output)
 
 
 def _detect_failed_step(paper: dict, from_step: int) -> int:
@@ -414,10 +388,6 @@ def _detect_failed_step(paper: dict, from_step: int) -> int:
             return s
     return 6
 
-
-# ============================================================
-# 配置加载
-# ============================================================
 
 def load_all_configs(args: argparse.Namespace) -> dict[str, Any]:
     """一次性加载所有步骤需要的配置。"""
@@ -457,10 +427,6 @@ def load_all_configs(args: argparse.Namespace) -> dict[str, Any]:
         "graph_model": graph_cfg.model_name,
     }
 
-
-# ============================================================
-# 主入口
-# ============================================================
 
 def main() -> None:
     ap = argparse.ArgumentParser(
@@ -506,7 +472,7 @@ def main() -> None:
     if args.limit > 0:
         papers = papers[:args.limit]
 
-    # 统计每步需要处理的数量
+
     step_counts = {s: sum(1 for p in papers if p["need"][s]) for s in range(2, 7)}
 
     print("=" * 60)
@@ -564,13 +530,23 @@ def main() -> None:
 
     print(tracker.summary())
 
-    # 写入 batch summary log
+    usage_text: str | None = None
+    try:
+        usage_text = format_usage_summary()
+        print(usage_text)
+    except Exception as e:  # noqa: BLE001 — 计费汇总失败不影响本次跑批结果，但要留痕不能静默
+        logger.warning(f"计费汇总生成失败，本次跑批花费无法展示: {e}")
+
+
     summary_path = args.output_root / "pipeline_summary.log"
     try:
         with open(summary_path, "a", encoding="utf-8") as f:
             f.write(f"\n--- {datetime.now().isoformat()} ---\n")
             f.write(tracker.summary())
             f.write("\n")
+            if usage_text:
+                f.write(usage_text)
+                f.write("\n")
         print(f"  Summary written to: {summary_path}")
     except Exception:
         pass

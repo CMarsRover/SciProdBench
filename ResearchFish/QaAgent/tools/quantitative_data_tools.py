@@ -1,21 +1,6 @@
-"""
-quantitative_data_tools.py – 定量数据分析工具
-===============================================
-为 Agent 提供访问公共数据仓库和执行定量分析的能力。
+"""quantitative_data_tools.py – 定量数据分析工具"""
 
-支持的数据仓库:
-  - PDB (Protein Data Bank): 蛋白质结构数据
-  - UniProt: 蛋白质序列和功能注释
-  - GEO (Gene Expression Omnibus): 基因表达数据
-  - NCBI: 核酸序列数据
-  - ChEMBL: 化合物生物活性数据
 
-工具能力:
-  - parse_dataset_ref: 解析 EU 节点中的数据集引用
-  - fetch_structure_metadata: 获取 PDB 结构元数据
-  - compute_structural_features: 计算结构定量特征
-  - get_analysis_context: 为 LLM 提供定量数据上下文
-"""
 from __future__ import annotations
 
 import re
@@ -44,8 +29,6 @@ class ComputableType(str, Enum):
     CHEMICAL = "chemical"
 
 
-# ── 结果类型 ──────────────────────────────────────────────────
-
 @dataclass
 class QuantitativeFeature:
     """单个可计算的定量特征。"""
@@ -53,9 +36,9 @@ class QuantitativeFeature:
     value: float | str | None
     unit: str = ""
     description: str = ""
-    source: str = ""  # e.g., "PDB:6C7H"
+    source: str = ""
     computable: bool = True
-    comparison_basis: str = ""  # 用于跨结构比较的基准
+    comparison_basis: str = ""
 
 
 @dataclass
@@ -64,7 +47,7 @@ class StructureMetadata:
     pdb_id: str
     title: str = ""
     resolution: float | None = None
-    method: str = ""  # X-RAY, CRYO-EM, NMR
+    method: str = ""
     release_date: str = ""
     organism: str = ""
     chains: list[str] = field(default_factory=list)
@@ -72,7 +55,7 @@ class StructureMetadata:
     keywords: list[str] = field(default_factory=list)
     citation_doi: str = ""
 
-    # 定量特征
+
     chain_count: int = 0
     residue_count: int = 0
     atom_count: int = 0
@@ -155,7 +138,7 @@ class DataQueryResult:
             f"Accessions: {', '.join(self.accession_ids[:10])}",
         ]
 
-        # 汇总统计
+
         if "resolution_stats" in self.metadata:
             rs = self.metadata["resolution_stats"]
             lines.append(f"Resolution: {rs['min']:.2f}-{rs['max']:.2f}Å (avg: {rs['avg']:.2f}Å)")
@@ -168,7 +151,7 @@ class DataQueryResult:
             ls = self.metadata["ligand_summary"]
             lines.append(f"Ligands: {', '.join(ls[:5])}")
 
-        # 单条目详情（最多3条）
+
         if self.entries:
             lines.append("")
             lines.append("Entry details:")
@@ -180,12 +163,10 @@ class DataQueryResult:
         return "\n".join(lines)
 
 
-# ── 数据仓库 API 封装 ──────────────────────────────────────────
-
 class RepositoryClient:
     """公共数据仓库 API 客户端基类。"""
 
-    TIMEOUT = 10  # 秒
+    TIMEOUT = 10
 
     def _http_get(self, url: str) -> dict | list | None:
         """HTTP GET 请求，返回 JSON。"""
@@ -246,8 +227,6 @@ class UniProtClient(RepositoryClient):
         return self._http_get(url)
 
 
-# ── 主工具类 ──────────────────────────────────────────────────
-
 class QuantitativeDataTool:
     """定量数据分析工具集。
 
@@ -279,7 +258,6 @@ class QuantitativeDataTool:
         self._pdb_client = PDBClient()
         self._uniprot_client = UniProtClient()
 
-    # ── 解析 ─────────────────────────────────────────────────
 
     def parse_dataset_ref(self, dataset_ref: dict) -> dict[str, Any]:
         """解析 dataset_ref 字段。
@@ -303,10 +281,10 @@ class QuantitativeDataTool:
         accession_raw = str(dataset_ref.get("accession_id") or "").strip()
         computable_type = str(dataset_ref.get("computable_type") or "").strip().lower()
 
-        # 解析 accession IDs（支持逗号、空格、分号分隔）
+
         accessions = [a.strip() for a in re.split(r"[,;\s]+", accession_raw) if a.strip()]
 
-        # 根据仓库类型确定分析能力
+
         capabilities = self._get_capabilities(repository, computable_type)
 
         return {
@@ -356,7 +334,6 @@ class QuantitativeDataTool:
         }
         return caps.get(repository, ["基本元数据提取"])
 
-    # ── 数据获取 ─────────────────────────────────────────────
 
     def analyze(self, dataset_ref: dict, max_entries: int = 10) -> DataQueryResult:
         """分析 dataset_ref 并获取定量特征。
@@ -379,7 +356,7 @@ class QuantitativeDataTool:
         elif repository in ("UNIPROT", "SWISSPROT"):
             return self._analyze_uniprot(accessions)
         else:
-            # 通用处理：返回基本信息
+
             return DataQueryResult(
                 success=True,
                 repository=repository,
@@ -402,12 +379,12 @@ class QuantitativeDataTool:
                 error="Failed to fetch PDB entries",
             )
 
-        # 收集特征
+
         all_features: list[QuantitativeFeature] = []
         for entry in entries:
             all_features.extend(entry.to_features())
 
-        # 计算汇总统计
+
         resolutions = [e.resolution for e in entries if e.resolution]
         methods = [e.method for e in entries if e.method]
         all_ligands = set()
@@ -462,7 +439,6 @@ class QuantitativeDataTool:
             error="" if entries else "Failed to fetch UniProt entries",
         )
 
-    # ── 上下文生成 ─────────────────────────────────────────────
 
     def get_capabilities_description(self, dataset_ref: dict) -> str:
         """描述该 dataset_ref 支持的分析能力（用于 Agent 决策）。"""
@@ -478,8 +454,6 @@ class QuantitativeDataTool:
         ]
         return "\n".join(lines)
 
-
-# ── 便捷函数（供 prompt.py 调用） ─────────────────────────────
 
 def extract_dataset_refs_from_graph(graph: Any) -> list[dict[str, Any]]:
     """从 KnowledgeGraph 中提取所有有效的 dataset_ref。
@@ -530,7 +504,7 @@ def build_quantitative_context(graph: Any, fetch_online: bool = False) -> str:
         "",
     ]
 
-    for ref_info in refs[:5]:  # 限制数量
+    for ref_info in refs[:5]:
         ds_ref = ref_info["dataset_ref"]
         parsed = tool.parse_dataset_ref(ds_ref)
 
@@ -540,7 +514,7 @@ def build_quantitative_context(graph: Any, fetch_online: bool = False) -> str:
         lines.append(f"- **Accessions**: {', '.join(parsed['accessions'][:5])}")
         lines.append(f"- **可分析**: {', '.join(parsed['analysis_capabilities'][:3])}")
 
-        # 在线获取详细数据（可选）
+
         if fetch_online:
             result = tool.analyze(ds_ref, max_entries=3)
             if result.success:

@@ -140,7 +140,7 @@ class StructureAlignmentRubric(CoreRubric):
         items: list[dict[str, Any]] = []
         penalties = 0.0
 
-        # 01: 节点存在性
+
         invalid_nodes = [
             nid for nid in sub.nodes if nid not in full_graph.nodes
         ]
@@ -153,7 +153,7 @@ class StructureAlignmentRubric(CoreRubric):
         if not node_ok:
             penalties += 0.3
 
-        # 02: 边存在性
+
         full_edge_set = {
             (e.source, e.target, e.relation_type) for e in full_graph.edges
         }
@@ -171,7 +171,7 @@ class StructureAlignmentRubric(CoreRubric):
         if not edge_ok:
             penalties += 0.2
 
-        # 03: 关系类型约束
+
         constraint_violations = []
         for e in sub.edges:
             c = RELATION_CONSTRAINTS.get(e.relation_type)
@@ -201,7 +201,7 @@ class StructureAlignmentRubric(CoreRubric):
         if not type_ok:
             penalties += 0.25
 
-        # 04: DAG 无环
+
         has_cycle = self._has_cycle(sub)
         items.append({
             "item": "struct_04",
@@ -211,7 +211,7 @@ class StructureAlignmentRubric(CoreRubric):
         if has_cycle:
             penalties += 0.2
 
-        # 05: 悬挂节点
+
         degree: dict[str, int] = {nid: 0 for nid in sub.nodes}
         for e in sub.edges:
             degree[e.source] = degree.get(e.source, 0) + 1
@@ -229,7 +229,7 @@ class StructureAlignmentRubric(CoreRubric):
         if not dangle_ok:
             penalties += 0.05 * len(dangling)
 
-        # 06: 指代锚定 — 问题文本不得出现未锚定指代
+
         q_text = question.text
         unanchored = UNANCHORED_REFERENCE.findall(q_text)
         anchor_ok = len(unanchored) == 0
@@ -244,7 +244,7 @@ class StructureAlignmentRubric(CoreRubric):
         if not anchor_ok:
             penalties += 0.15
 
-        # 07: 前提泄漏（辅助检查）— 问题不得预设未给定事实
+
         presup = PRESUPPOSITION_MARKERS.findall(q_text)
         presup_ok = len(presup) == 0
         items.append({
@@ -258,7 +258,7 @@ class StructureAlignmentRubric(CoreRubric):
         if not presup_ok:
             penalties += 0.10
 
-        # 08: 自足性检查 — 禁止依赖外部上下文指代
+
         context_dep = CONTEXT_DEPENDENCY_MARKERS.findall(q_text)
         self_contained_ok = len(context_dep) == 0
         items.append({
@@ -271,7 +271,7 @@ class StructureAlignmentRubric(CoreRubric):
         if not self_contained_ok:
             penalties += 0.12
 
-        # 09: 命题作文痕迹检查 — 禁止引导性模板表达
+
         exam_style_hits = EXAM_ESSAY_STYLE_MARKERS.findall(q_text)
         exam_style_ok = len(exam_style_hits) == 0
         items.append({
@@ -286,7 +286,7 @@ class StructureAlignmentRubric(CoreRubric):
         if not exam_style_ok:
             penalties += 0.12
 
-        # 10: 错误前提/一跳推导检查
+
         premise_hits = ASSERTIVE_PREMISE_MARKERS.findall(q_text)
         has_testable_form = bool(TESTABLE_OR_HEDGE_MARKERS.search(q_text))
         infer_hits = INFERENCE_CONNECTOR_MARKERS.findall(q_text)
@@ -317,7 +317,7 @@ class StructureAlignmentRubric(CoreRubric):
         if not premise_ok:
             penalties += 0.14
 
-        # 11: 内部 ID 泄漏 — 问题中不应出现 ref_N / claim_N 等读者无法理解的标识
+
         leaked_ids = GRAPH_INTERNAL_ID.findall(q_text)
         id_leak_ok = len(leaked_ids) == 0
         items.append({

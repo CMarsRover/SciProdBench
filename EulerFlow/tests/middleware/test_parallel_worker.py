@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from miroflow.middleware.parallel_worker import run_sub_agents_parallel
+from eulerflow.middleware.parallel_worker import run_sub_agents_parallel
 
 
 @pytest.mark.asyncio

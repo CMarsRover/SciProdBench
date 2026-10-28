@@ -29,15 +29,27 @@ HOOK_EVENTS = {
     "on_skill_proposed",
     "on_skill_promoted",
     "on_error",
-    # self-evolution loop events
+
     "on_self_evolve_applied",
     "on_self_evolve_no_improvement",
     "on_self_evolve_error",
     "on_self_evolve_complete",
-    # QC hook events (phase-specific validator results)
+
     "on_qc_dimension_checked",
     "on_qc_post_gen_checked",
     "on_qc_final_checked",
+
+    "on_si_cq_branch",
+    "on_cq_reviewed",
+    "on_cq_stabilized",
+    "on_cq_converged",
+
+    "on_si_framework_derived",
+    "on_si_worker_generated",
+    "on_si_stabilized",
+    "on_si_reviewed",
+    "on_si_converged",
+    "on_m_other_pool_collected",
 }
 
 

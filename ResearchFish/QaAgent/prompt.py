@@ -265,7 +265,7 @@ json内包含对节点的分类，原文对应信息，原文对应位置，相�
                 "text": node.text[:200],
                 "confidence": node.confidence,
             }
-            # 包含 dataset_ref 信息（如果有效）
+
             if hasattr(node, 'dataset_ref') and node.dataset_ref.is_valid():
                 node_dict["dataset_ref"] = {
                     "repository": node.dataset_ref.repository,
@@ -295,7 +295,7 @@ json内包含对节点的分类，原文对应信息，原文对应位置，相�
                 )
             phase_guidance = "\n".join(lines) + "\n\n"
 
-        # 构建定量数据上下文（从完整图谱或子图）
+
         quantitative_context = ""
         graph_for_context = full_graph if full_graph else sub
         quant_ctx = build_quantitative_context(graph_for_context, fetch_online=False)

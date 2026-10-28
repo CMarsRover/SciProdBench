@@ -17,10 +17,8 @@ def validate_provenance(rubrics: Any, require_expert_anchor_for_must: bool = Tru
             issues.append(issue("provenance_validator", "error", "Rubric lacks a query anchor", rubric, index, "query_anchors"))
 
         has_expert_anchor = bool(field_list(rubric.get("source_rubrics")))
-        # A must-level rubric without source_rubrics but with a query anchor is a
-        # legitimate agent-derived rubric (the system prompt explicitly allows
-        # empty source_rubrics for query-derived SI/CQ/RC items). Surface it as a
-        # warning rather than blocking the gate.
+
+
         if require_expert_anchor_for_must and rubric.get("level") == "must" and not has_expert_anchor:
             issues.append(
                 issue(

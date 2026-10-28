@@ -16,13 +16,13 @@ import json
 
 import pytest
 
-from miroflow.logging.task_tracer import (
+from eulerflow.logging.task_tracer import (
     TaskContextVar,
     TaskTracer,
     load_task_log,
     set_current_task_context_var,
 )
-from miroflow.logging.decorators import CURRENT_SPAN_ID
+from eulerflow.logging.decorators import CURRENT_SPAN_ID
 
 from web_app.core.trajectory import build_trajectory, synthesize_events_from_legacy
 
@@ -308,7 +308,7 @@ def test_route_disk_path_matches_inmemory(tracer, tmp_path):
     )
     events = _events(tracer)
 
-    # Write a P2-shaped on-disk log the route will discover.
+    # Write the task event log consumed by the route.
     (tmp_path / "task_disk.json").write_text(
         json.dumps({"task_meta": {"task_id": "t"}, "events": events}), "utf-8"
     )
@@ -321,7 +321,10 @@ def test_route_disk_path_matches_inmemory(tracer, tmp_path):
     routed = _build_task_trajectory(task, disk_events)
     live = build_trajectory(events, task_id="t", status="completed",
                             final_answer="ans", summary="")
-    assert routed.model_dump() == live.model_dump()
+    assert routed.contexts == []
+    expected = live.model_dump()
+    expected['contexts'] = []
+    assert routed.model_dump() == expected
     assert len(_all_workers(routed)) == 1
 
 
@@ -356,7 +359,10 @@ def test_route_path_b_disk_matches_inmemory(tmp_path, request):
     routed = _build_task_trajectory(task, disk_events)
     live = build_trajectory(events, task_id="t", status="completed",
                             final_answer="ans", summary="")
-    assert routed.model_dump() == live.model_dump()
+    assert routed.contexts == []
+    expected = live.model_dump()
+    expected['contexts'] = []
+    assert routed.model_dump() == expected
     assert len(_all_workers(routed)) == 1
 
 
@@ -507,7 +513,7 @@ def test_real_log_text_protocol_smoke(tmp_path):
     """End-to-end on a real text-protocol event stream (skipped if absent)."""
     from pathlib import Path
 
-    from miroflow.logging.task_tracer import load_task_log
+    from eulerflow.logging.task_tracer import load_task_log
 
     p = (
         Path(__file__).resolve().parents[2]

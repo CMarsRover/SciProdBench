@@ -1,0 +1,134 @@
+import asyncio
+import json
+from pathlib import Path
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from EulerFlow.eval_rubric import config, judge
+from EulerFlow.eval_rubric.run import task_result
+from EulerFlow.eval_rubric.scoring import aggregate, report_score
+
+
+def row(axis="EC", score=1, polarity="positive", level="must", identifier="a"):
+    return {"id": identifier, "axis": axis, "score": score, "polarity": polarity, "level": level, "success": True}
+
+
+class ScoringTests(unittest.TestCase):
+    def test_failed_negative_must_gates_entire_axis(self):
+        rows = [row(), row(score=0, polarity="negative", identifier="b"), row(axis="SI", identifier="c")]
+        self.assertAlmostEqual(report_score(rows), 0.35 / 0.60)
+
+    def test_nice_weight_and_negative_penalty(self):
+        rows = [row(), row(score=0, level="nice", identifier="b"), row(score=0, polarity="negative", level="nice", identifier="c")]
+        self.assertAlmostEqual(report_score(rows), 0.60)
+
+    def test_judge_failure_is_not_a_model_zero(self):
+        with self.assertRaises(ValueError):
+            report_score([{**row(), "success": False}])
+
+    def test_task_verdicts_must_cover_the_whole_rubric(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "rubrics.json"
+            path.write_text(json.dumps({"rubrics": [
+                {"id": "a", "dimension_code": "EC", "level": "must", "polarity": "positive"},
+                {"id": "b", "dimension_code": "SI", "level": "must", "polarity": "positive"},
+            ]}), encoding="utf-8")
+            task = {"model": "model", "subject": "biology", "query_id": "qid", "mode": "RR", "rubrics_path": str(path)}
+            with self.assertRaises(ValueError):
+                task_result(task, [row()])
+
+    def test_macro_weights_domains_not_task_counts(self):
+        tasks = [
+            {"model": "m", "subject": subject, "query_id": str(index), "mode": "RR", "report_score": value}
+            for subject, count, value in [("biology", 10, 1), ("chemistry", 1, 0), ("computerscience", 1, 0), ("physics", 1, 0)]
+            for index in range(count)
+        ]
+        result = aggregate(tasks)["m"]
+        self.assertAlmostEqual(result["RR"], 0.25)
+        self.assertIsNone(result["RRE"])
+        self.assertIsNone(result["Overall"])
+
+    def test_rre_missing_verifier_zeros_the_slot(self):
+        tasks = [{"model": "m", "subject": subject, "query_id": subject, "mode": "RRE", "report_score": 1.0, "verifier": None}
+                 for subject in ("biology", "chemistry", "computerscience", "physics")]
+        self.assertEqual(aggregate(tasks)["m"]["RRE"], 0.0)
+
+    def test_partial_domains_do_not_produce_published_overall(self):
+        result = aggregate([{"model": "m", "subject": "biology", "query_id": "q", "mode": "RR", "report_score": 1.0}])["m"]
+        self.assertIsNone(result["RR"])
+        self.assertEqual(result["domains"]["RR"], {"biology": 1.0})
+
+    def test_prompt_hides_scoring_and_construction_metadata(self):
+        text = judge.build_dim_prompt([{"id": "a", "criterion": "criterion", "dimension_code": "EC", "level": "MUST_SECRET", "source_subgraph": "GRAPH_SECRET", "scoring_note": "AUX_SECRET"}], "report", "EC", include_aux=False)
+        for hidden in ("MUST_SECRET", "GRAPH_SECRET", "AUX_SECRET"):
+            self.assertNotIn(hidden, text)
+
+    def test_offline_verdicts_bind_report_and_rubric(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as folder:
+            rubric_path = Path(folder) / "rubrics.json"
+            report_path = Path(folder) / "report.md"
+            item = {"id": "a", "dimension_code": "EC", "criterion": "criterion", "level": "must", "polarity": "positive"}
+            rubric_path.write_text(json.dumps([item]), encoding="utf-8")
+            report_path.write_text("report", encoding="utf-8")
+            task = {"model": "m", "subject": "biology", "query_id": "q", "mode": "RR", "rubrics_path": str(rubric_path), "report_path": str(report_path)}
+            fingerprint = judge.request_hash(model=config.judge_model("gemini"), base_url=config.load_env()[0], params=config.JUDGE_PARAMS["gemini"], system=judge.system_for_policy(), prompt=judge.build_dim_prompt([item], "report", "EC", include_aux=False, strip_wrapper_metadata=True))
+            meta = {**task, "judge": "gemini", "rep": 0, "judge_model": config.judge_model("gemini"), "request_hash": fingerprint, "report_hash": hashlib.sha256(b"report").hexdigest()}
+            record = judge._record(meta, item, passed=True, success=True)
+            self.assertEqual(task_result(task, [record])["report_score"], 1.0)
+            for key, value in [("criterion", "old criterion"), ("judge_policy", "different-policy"), ("rubric_hash", "old"), ("report_hash", "old"), ("judge_model", "old-model"), ("query_id", "other"), ("request_hash", "invented-hash")]:
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    task_result(task, [{**record, key: value}])
+            with patch.object(config, "load_env", return_value=("https://changed.example/v1", None)), self.assertRaises(ValueError):
+                task_result(task, [record])
+            with patch.dict(config.JUDGE_PARAMS, {"gemini": {"temperature": 0.9}}), self.assertRaises(ValueError):
+                task_result(task, [record])
+            report_path.write_text("changed report", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                task_result(task, [record])
+
+    def test_cache_paths_cannot_escape_or_collide_by_delimiter(self):
+        root = Path(tempfile.gettempdir()) / "judge-cache-test"
+        path = judge.cache_path(root, "../../judge", "../../../../escaped", "../q", 0, "../r", 0)
+        self.assertTrue(path.resolve().is_relative_to(root.resolve()))
+        self.assertNotEqual(judge.cache_path(root, "gemini", "a_b", "c", 0, "r", 0),
+                            judge.cache_path(root, "gemini", "a", "b_c", 0, "r", 0))
+
+
+class JudgeCacheTests(unittest.IsolatedAsyncioTestCase):
+    async def test_dimension_cache_and_failed_api_record(self):
+        item = {"id": "a", "dimension_code": "EC", "criterion": "criterion", "level": "must", "polarity": "positive"}
+        meta = {"subject": "biology", "model": "m", "query_id": "q", "judge": "gemini", "rep": 0}
+        calls = []
+
+        async def completion(*args, **kwargs):
+            calls.append(1)
+            return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content='{"verdicts":[{"id":"a","pass":true,"reason":"supported"}]}'))], usage={})
+
+        with tempfile.TemporaryDirectory() as folder, patch.dict(sys.modules, {"litellm": SimpleNamespace()}), patch.object(judge, "_call_litellm", completion):
+            kwargs = dict(judge="gemini", unit_meta=meta, report_text="report", items=[(0, item)], dimension="EC", rep=0, sem=asyncio.Semaphore(1), result_dir=Path(folder), base_url=None, api_key="offline-placeholder", timeout=1, max_attempts=1)
+            first = await judge.evaluate_one_dimension(**kwargs)
+            second = await judge.evaluate_one_dimension(**kwargs)
+            self.assertTrue(first[0][1])
+            self.assertFalse(second[0][1])
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(report_score([first[0][0]]), 1.0)
+            with patch.object(config, "judge_model", return_value="openai/other-judge"):
+                changed = await judge.evaluate_one_dimension(**kwargs)
+            self.assertTrue(changed[0][1])
+            self.assertEqual(len(calls), 2)
+            changed_report = await judge.evaluate_one_dimension(**(kwargs | {"report_text": "changed report"}))
+            self.assertTrue(changed_report[0][1])
+            self.assertEqual(len(calls), 3)
+            with patch.object(judge, "_call_litellm", side_effect=RuntimeError("offline API failure")):
+                failed = await judge.evaluate_one_dimension(**(kwargs | {"report_text": "uncached report"}))
+            self.assertIs(failed[0][0]["success"], False)
+            with self.assertRaises(ValueError):
+                report_score([failed[0][0]])
+
+
+if __name__ == "__main__":
+    unittest.main()

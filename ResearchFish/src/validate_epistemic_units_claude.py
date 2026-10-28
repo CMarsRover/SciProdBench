@@ -2,16 +2,13 @@ from __future__ import annotations
 
 import argparse
 import json
-import random
 import re
-import time
+import sys as _sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from openai import OpenAI
-
-from src.extract_epistemic_units_gemini import (
+from extract_epistemic_units_gemini import (
     Config,
     build_index,
     get_context,
@@ -22,6 +19,10 @@ from src.extract_epistemic_units_gemini import (
     search_triggers,
     DIMENSIONS,
 )
+
+_sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from atomic_write import atomic_write_json  # noqa: E402
+from llm_client import call_llm  # noqa: E402
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SKILL_PROMPT_PATH = _PROJECT_ROOT / "prompts" / "Skill_claude_reviewer.md"
@@ -98,36 +99,6 @@ def _dispatch_tool(index: dict[str, Any], fn_name: str, args: dict[str, Any]) ->
     return {"error": f"unknown tool: {fn_name}"}
 
 
-def _call_with_retry(
-    client: OpenAI,
-    model: str,
-    messages: list[dict[str, Any]],
-    tools: list[dict[str, Any]],
-    *,
-    max_tokens: int = 16384,
-    max_retries: int = 6,
-    base_delay: float = 10.0,
-    max_delay: float = 120.0,
-) -> Any:
-    for attempt in range(max_retries):
-        try:
-            return client.chat.completions.create(
-                model=model,
-                messages=messages,
-                tools=tools,
-                max_tokens=max_tokens,
-            )
-        except Exception as e:
-            err_str = str(e)
-            is_retryable = "429" in err_str or "rate" in err_str.lower() or "throttl" in err_str.lower()
-            if not is_retryable or attempt == max_retries - 1:
-                raise
-            delay = min(base_delay * (2 ** attempt) + random.uniform(0, 5), max_delay)
-            print(f"  [retry {attempt + 1}/{max_retries}] 429 throttled, waiting {delay:.0f}s...")
-            time.sleep(delay)
-    raise RuntimeError("unreachable")
-
-
 def run_review(
     cfg: Config,
     skill_prompt: str,
@@ -138,11 +109,6 @@ def run_review(
     sys_prompt: str = "",
     max_turns: int = 30,
 ) -> str:
-    client_kwargs: dict[str, Any] = {"api_key": cfg.api_key}
-    if cfg.api_base_url:
-        client_kwargs["base_url"] = cfg.api_base_url
-    client = OpenAI(**client_kwargs)
-
     inventory_preview = {
         "paper_id": paper_id,
         "inventory_count": len(index["inventory"]),
@@ -176,32 +142,34 @@ def run_review(
 
     final_text = ""
     for turn in range(max_turns):
-        resp = _call_with_retry(
-            client, cfg.model_name, messages, TOOLS, max_tokens=16384,
+        llm_result = call_llm(
+            api_key=cfg.api_key, api_base_url=cfg.api_base_url or "", model_name=cfg.model_name,
+            messages=messages, tools=TOOLS, max_tokens=16384,
         )
-        msg = resp.choices[0].message
-        msg_dict = msg.model_dump()
-        if msg_dict.get("tool_calls") and not msg_dict.get("content"):
-            msg_dict.pop("content", None)
+        msg_dict: dict[str, Any] = {"role": "assistant"}
+        if llm_result.tool_calls:
+            msg_dict["tool_calls"] = llm_result.tool_calls
+        else:
+            msg_dict["content"] = llm_result.content or ""
         messages.append(msg_dict)
 
-        if not msg.tool_calls:
-            final_text = msg.content or ""
+        if not llm_result.tool_calls:
+            final_text = llm_result.content or ""
             break
 
-        tool_names = [tc.function.name for tc in msg.tool_calls]
+        tool_names = [tc["function"]["name"] for tc in llm_result.tool_calls]
         print(f"  [turn {turn + 1}] tools: {tool_names}")
 
-        for tc in msg.tool_calls:
+        for tc in llm_result.tool_calls:
             try:
-                args = json.loads(tc.function.arguments or "{}")
+                args = json.loads(tc["function"].get("arguments") or "{}")
             except json.JSONDecodeError:
                 args = {}
-            result = _dispatch_tool(index, tc.function.name, args)
+            result = _dispatch_tool(index, tc["function"]["name"], args)
             messages.append(
                 {
                     "role": "tool",
-                    "tool_call_id": tc.id,
+                    "tool_call_id": tc["id"],
                     "content": json.dumps(result, ensure_ascii=False),
                 }
             )
@@ -286,7 +254,7 @@ def validate_one(
     }
 
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write_json(report_path, report)
     print(f"[OK] report: {report_path}")
     print(f"[INFO] issues={len(parsed['issues'])} pass={len(parsed['pass_ids'])} review_len={len(review_text)}")
 

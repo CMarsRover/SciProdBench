@@ -1,29 +1,19 @@
-provider_class: "GPT5OpenAIClient"
-model_name: "gpt-5.4"
-
+provider_class: GPT5OpenAIClient
+model_name: ${oc.env:MODEL_NAME,model-name}
 api_key: ${oc.env:OPENAI_API_KEY,???}
-base_url: ${oc.env:OPENAI_BASE_URL,http://35.220.164.252:3888/v1}
-
+base_url: ${oc.env:OPENAI_BASE_URL,https://api.openai.com/v1}
 temperature: 1.0
 top_p: 1.0
 min_p: 0.0
 top_k: -1
-
 max_tokens: 32000
 max_context_length: -1
 async_client: true
-
-reasoning_effort: medium
+stream: false
+reasoning_effort: null
 repetition_penalty: 1.0
-
 disable_cache_control: true
 keep_tool_result: -1
-
 use_tool_calls: false
 oai_tool_thinking: false
-
-# Billing prices (USD per million tokens). Set billing_enabled: true to print summary.
-billing_enabled: true
-billing_price_input: 1.6130
-billing_price_cached_input: 0.1610
-billing_price_output: 9.6750
+billing_enabled: false

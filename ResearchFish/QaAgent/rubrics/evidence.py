@@ -78,7 +78,7 @@ CONDITION_SPECIFICITY = re.compile(
     re.IGNORECASE,
 )
 
-# 关键词回退：判断问题是否要求援引具体证据
+
 EVID_CITE_PATTERN = re.compile(
     r"what\s+(?:evidence|data|results?|finding|observation|experiment)"
     r"|(?:evidence|data|results?)\s+(?:support|show|demonstrate|suggest|indicate)"
@@ -89,7 +89,6 @@ EVID_CITE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-# ── LLM Prompt ─────────────────────────────────────────────
 
 EVID_JUDGE_SYSTEM_PROMPT = """\
 你是科学问题质量评审专家，专门评估问题与"证据维度"的对齐程度。
@@ -169,7 +168,7 @@ class EvidenceAlignmentRubric(LLMJudgeMixin, CoreRubric):
                 applicable=False,
             )
 
-        # 01: evidence 含可验证事实
+
         has_facts = sum(1 for n in evidence_nodes if EVIDENCE_MARKERS.search(n.text))
         fact_ratio = has_facts / len(evidence_nodes)
         items.append({
@@ -178,7 +177,7 @@ class EvidenceAlignmentRubric(LLMJudgeMixin, CoreRubric):
             "detail": f"{has_facts}/{len(evidence_nodes)} evidence 含可验证事实",
         })
 
-        # 02: supports 边有 evidence_text
+
         has_evidence_text = sum(
             1 for e in support_edges if e.evidence_text.strip()
         )
@@ -191,7 +190,7 @@ class EvidenceAlignmentRubric(LLMJudgeMixin, CoreRubric):
             "detail": f"{has_evidence_text}/{len(support_edges)} supports 边有 evidence_text",
         })
 
-        # 03: evidence_text 可在节点文本中对应
+
         traceable = 0
         for e in support_edges:
             if not e.evidence_text.strip():
@@ -207,7 +206,7 @@ class EvidenceAlignmentRubric(LLMJudgeMixin, CoreRubric):
             "detail": f"{traceable}/{trace_denom} evidence_text 可溯源",
         })
 
-        # 04: 语义相关性（简单关键词重叠）
+
         related = 0
         for e in support_edges:
             src = sub.nodes.get(e.source)
@@ -221,7 +220,7 @@ class EvidenceAlignmentRubric(LLMJudgeMixin, CoreRubric):
             "detail": f"{related}/{len(support_edges)} supports 边语义相关",
         })
 
-        # 05: 前提泄漏 — 问题不得预设未给定事实
+
         q_text = question.text
         presup_hits = PRESUPPOSITION_PATTERN.findall(q_text)
         has_testable = bool(TESTABLE_FORM.search(q_text))
@@ -237,10 +236,10 @@ class EvidenceAlignmentRubric(LLMJudgeMixin, CoreRubric):
             ),
         })
 
-        # 06: 证据锚定完整性 — 出现“上述/所呈现证据”时，必须有具体证据锚点
+
         unanchored_ref = UNANCHORED_EVIDENCE_REF.findall(q_text)
         has_anchor = bool(EVIDENCE_ANCHOR_MARKER.search(q_text))
-        # 回退：问题文本与至少一条 evidence 有实词重叠，也视作给出锚点
+
         overlap_anchor = any(self._semantic_related(q_text, n.text, min_overlap=3) for n in evidence_nodes)
         anchor_ok = len(unanchored_ref) == 0 or has_anchor or overlap_anchor
         anchor_score = 1.0 if anchor_ok else 0.0
@@ -254,7 +253,7 @@ class EvidenceAlignmentRubric(LLMJudgeMixin, CoreRubric):
             ),
         })
 
-        # 07: 问题是否要求引用具体证据（LLM/规则语义判断）
+
         if self.use_llm:
             llm_r = self._llm_judge(question, subgraph)
         else:
@@ -270,7 +269,7 @@ class EvidenceAlignmentRubric(LLMJudgeMixin, CoreRubric):
             "missing_elements": r7.get("missing_elements", []),
         })
 
-        # 08: 比较具体化 — 涉及比较时双方条件 + 维度必须显式给出
+
         comp_triggers = COMPARISON_TRIGGER.findall(q_text)
         if comp_triggers:
             cond_hits = CONDITION_SPECIFICITY.findall(q_text)
@@ -299,7 +298,7 @@ class EvidenceAlignmentRubric(LLMJudgeMixin, CoreRubric):
                 "detail": "OK（无比较结构）",
             })
 
-        # evid_07（语义对齐）权重最高；新增 evid_06/evid_08 保证题目自足且比较具体
+
         weights = [0.10, 0.14, 0.10, 0.10, 0.10, 0.12, 0.22, 0.12]
         ratios = [
             fact_ratio,

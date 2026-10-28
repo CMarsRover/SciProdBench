@@ -26,12 +26,12 @@ class TaskCreate(BaseModel):
     """Request model for creating a new task."""
 
     task_description: str = Field(
-        ..., min_length=1, description="The task/question to process"
+        ..., min_length=1, max_length=100000, description="The task/question to process"
     )
     config_path: str = Field(
-        default="config/agent_web_demo.yaml", description="Agent config path"
+        default="config/agent_multi_deep_research.yaml", description="Agent config path"
     )
-    file_id: str | None = Field(default=None, description="Uploaded file ID")
+    file_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$", description="Uploaded file ID")
 
 
 class TaskResponse(BaseModel):

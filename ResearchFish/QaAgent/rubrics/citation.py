@@ -68,7 +68,7 @@ class CitationAlignmentRubric(CoreRubric):
             if ce.source_node in sub.nodes
         ]
 
-        # 01: 语义相关性 (citation_edges + node.citations)
+
         relevant_count = 0
         total_citation_pairs = 0
         for ce in all_cite_edges:
@@ -103,7 +103,7 @@ class CitationAlignmentRubric(CoreRubric):
             "detail": f"{relevant_count}/{total_citation_pairs} 引用-节点对语义相关",
         })
 
-        # 02: 非泛化背景 (anchor_text + citation_context)
+
         non_generic = 0
         total_contexts = 0
         for ce in all_cite_edges:
@@ -128,7 +128,7 @@ class CitationAlignmentRubric(CoreRubric):
             "detail": f"{non_generic}/{total_contexts} anchor/context 非泛化背景",
         })
 
-        # 03: 批量引用处理
+
         batch_found = 0
         batch_handled = 0
         for node in nodes_with_citations:
@@ -148,7 +148,7 @@ class CitationAlignmentRubric(CoreRubric):
             ),
         })
 
-        # 04: citation_type 与 dimension 一致性 (利用 citation_edges 的 relation_type)
+
         relation_dim_map = {
             "CITED_SUPPORTING":   {"claim", "evidence", "assumption", "open", "mechanism"},
             "CITED_DERIVATIVE":   {"experiment", "formulation", "evidence"},
@@ -171,7 +171,7 @@ class CitationAlignmentRubric(CoreRubric):
             "detail": f"{consistent}/{total_typed} citation edge type 与 node dimension 一致",
         })
 
-        # 05: anchor_text 与节点语义匹配度
+
         anchor_match = 0
         anchor_total = 0
         for ce in all_cite_edges:

@@ -5,18 +5,18 @@ QaAgent 的命令行接口（多智能体架构）。
 
 用法:
   # 纯模板模式（无需 API）
-  python -m QaAgent.cli \
+  python -m ResearchFish.QaAgent.cli \
     --input output/xxx/vlm/xxx_hierarchy.json \
     --output qa_output.json
 
   # 单模型模式（一个模型同时用于生成和改写）
-  python -m QaAgent.cli \
+  python -m ResearchFish.QaAgent.cli \
     --input output/xxx/vlm/xxx_hierarchy.json \
     --config config/gpt.yaml \
     --output qa_output.json
 
   # 多智能体模式（三个模型各司其职）
-  python -m QaAgent.cli \
+  python -m ResearchFish.QaAgent.cli \
     --input output/xxx/vlm/xxx_hierarchy.json \
     --config config/gpt.yaml \
     --generator-config config/Claude.yaml \
@@ -122,6 +122,8 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="生成详细评分报告",
     )
+    ap.add_argument("--memory-dir", type=Path, default=None, help="Runtime memory directory (default: alongside output)")
+    ap.add_argument("--error-log-dir", type=Path, default=None, help="Failure details directory (default: alongside output)")
     return ap.parse_args()
 
 
@@ -132,7 +134,7 @@ def main() -> None:
         print(f"[ERROR] 输入文件不存在: {args.input}", file=sys.stderr)
         sys.exit(1)
 
-    # ── 构建多智能体配置 ──
+
     if args.config:
         agent_config = AgentConfig.from_multi_yaml(
             orchestrator_path=args.config,
@@ -145,13 +147,23 @@ def main() -> None:
     agent_config.max_iterations = args.max_iterations
     agent_config.rubric.pass_threshold = args.pass_threshold
     agent_config.seed = args.seed
+    runtime_root = args.output.resolve().parent
+    agent_config.memory_dir = str(args.memory_dir or runtime_root / ".qa_memory")
+    agent_config.error_log_dir = str(args.error_log_dir or runtime_root / "errors")
+    agent_config.skill_dir = str(Path(__file__).resolve().parent / "skills")
 
+    if args.no_llm:
+        agent_config.llm.api_key = ""
+        if agent_config.generator_llm is not None:
+            agent_config.generator_llm.api_key = ""
+        if agent_config.rewriter_llm is not None:
+            agent_config.rewriter_llm.api_key = ""
     use_llm = not args.no_llm and bool(agent_config.llm.api_key)
 
-    # ── 创建 Agent ──
+
     agent = QaAgent(agent_config)
 
-    # ── 注册钩子 ──
+
     if args.verbose:
         logging_hook = LoggingHook(verbose=True)
         logging_hook.register_all(agent.hooks)
@@ -159,7 +171,7 @@ def main() -> None:
     metrics_hook = MetricsHook()
     metrics_hook.register(agent.hooks)
 
-    # ── 运行 ──
+
     gen_model = agent_config.effective_generator_llm.model_name if use_llm else "模板"
     rw_model = agent_config.effective_rewriter_llm.model_name if use_llm else "启发式"
     print(f"[INFO] 输入: {args.input}")
@@ -180,10 +192,10 @@ def main() -> None:
         use_llm_generation=use_llm,
     )
 
-    # ── 保存结果 ──
+
     agent.save_result(result, args.output)
 
-    # ── 打印摘要 ──
+
     print()
     print("=" * 60)
     print(f"  论文:         {result.paper_id}")

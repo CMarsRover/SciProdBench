@@ -16,8 +16,6 @@ from ..harnessruntime.contracts import EvalIssue
 from .base import as_rubric_list, issue, text_blob
 
 
-# ── patterns that claim a specific direction ────────────────────────────────
-
 _DIRECTIONAL = [
     r"\b(?:overestimate[sd]?|underestimate[sd]?)\b",
     r"\bbias(?:es|ed)?\s+(?:upward|upwards|downward|downwards|high|low)\b",
@@ -26,34 +24,29 @@ _DIRECTIONAL = [
     r"高估|低估|偏高|偏低|导致升高|导致降低|使.{0,12}升高|使.{0,12}降低",
 ]
 
-# ── phrases that make directional language acceptable ────────────────────────
 
-# 1. Uncertainty qualifiers: "may overestimate", "might bias high", etc.
 _UNCERTAINTY_GUARD = re.compile(
     r"\b(?:may|might|could|possibly|potentially|perhaps|likely|often)\b"
     r"|可能|也许|有时|往往|倾向",
     re.IGNORECASE,
 )
 
-# 2. Instructional context: rubric is describing what the RESPONSE should explain,
-#    not making an unsourced claim itself.  E.g. "the response explains that X leads to Y".
+
 _INSTRUCTIONAL_GUARD = re.compile(
     r"\b(?:the\s+)?response\s+(?:explains?|notes?|recognizes?|states?|describes?|identifies?|"
     r"clarifies?|discusses?|articulates?|demonstrates?|shows?)\s+(?:that\s+)?",
     re.IGNORECASE,
 )
 
-# ── source indicators that justify a stated direction ────────────────────────
-# Must be positive/anchored references, not just the word appearing in text.
 
 _SOURCE_INDICATORS = [
-    r"ref_\d+",                                                          # citation anchor
-    r"\bEq(?:uation|\.)\s*\d",                                           # Eq. 3 / Equation 3
+    r"ref_\d+",
+    r"\bEq(?:uation|\.)\s*\d",
     r"\b(?:according\s+to|based\s+on|per\s+(?:the|Eq\.|equation)|following)\b",
-    r"\b(?:from|using|via)\s+(?:the\s+)?(?:equation|formula|model)\b",   # from the equation
-    r"\bTable\s+[A-Z0-9]|\bFig(?:ure|\.)\s+[A-Z0-9]",                   # Table 1, Figure S2
+    r"\b(?:from|using|via)\s+(?:the\s+)?(?:equation|formula|model)\b",
+    r"\bTable\s+[A-Z0-9]|\bFig(?:ure|\.)\s+[A-Z0-9]",
     r"from\s+(?:the\s+)?(?:graph|figure|table|plot)",
-    r"已知|假设.*成立|前提条件|由公式|由方程|依据.*方程",                    # Chinese anchored forms
+    r"已知|假设.*成立|前提条件|由公式|由方程|依据.*方程",
 ]
 
 _DIRECTIONAL_RE  = [re.compile(p, re.IGNORECASE) for p in _DIRECTIONAL]
@@ -89,7 +82,7 @@ def validate_scientific_directionality(rubrics: Any) -> List[EvalIssue]:
         blob = text_blob(rubric)
         if not _has_directional(blob):
             continue
-        # Acceptable when: uncertainty qualifier, instructional framing, or explicit source
+
         if _has_uncertainty(blob) or _has_instructional_context(blob) or _has_source(blob):
             continue
         issues.append(

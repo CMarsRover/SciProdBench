@@ -1,28 +1,6 @@
-"""
-error_logger.py – 题目错误日志管理器
-======================================
-记录每道题目评估失败的原因，以 Markdown 格式写入独立文件，
-支持终端 cat / grep / less 浏览与改写器自动检索。
+"""error_logger.py – 题目错误日志管理器"""
 
-目录结构::
 
-    {base_dir}/
-      {paper_id_safe}/
-        {question_id}_{failed_dims}.md   ← 每题独立日志
-        ...
-
-文件生命周期::
-
-    write_failure()   → 初次失败时创建文件
-    append_rewrite()  → 每轮改写后追加记录
-    mark_resolved()   → 最终通过时追加 RESOLVED 块（不删除文件）
-
-检索接口::
-
-    find_similar_logs() → 按失败维度 slug 匹配同 paper 日志，
-                          优先本 paper，再跨 paper 补充，
-                          供改写器注入 prompt。
-"""
 from __future__ import annotations
 
 import re
@@ -33,7 +11,6 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .schemas import GeneratedQuestion, RubricResult
 
-# ── 维度缩写 ──────────────────────────────────────────────────
 
 _DIM_SLUG: dict[str, str] = {
     "structure_alignment":       "struct",
@@ -82,8 +59,6 @@ def _log_filename(question_id: str, rubric_result: RubricResult) -> str:
     return f"{_safe(question_id)}_{slug}.md"
 
 
-# ── 管理器 ────────────────────────────────────────────────────
-
 class ErrorLogManager:
     """管理每道失败题目的 Markdown 错误日志。
 
@@ -94,7 +69,6 @@ class ErrorLogManager:
     def __init__(self, base_dir: str | Path = "errorlogs"):
         self.base_dir = Path(base_dir)
 
-    # ── 路径工具 ─────────────────────────────────────────────
 
     def paper_dir(self, paper_id: str) -> Path:
         return self.base_dir / _safe(paper_id)
@@ -108,7 +82,6 @@ class ErrorLogManager:
         """根据**初次**失败 rubric 确定日志文件路径（文件名不随后续改写变化）。"""
         return self.paper_dir(paper_id) / _log_filename(question_id, initial_rubric)
 
-    # ── 写入失败日志 ─────────────────────────────────────────
 
     def write_failure(
         self,
@@ -191,7 +164,6 @@ class ErrorLogManager:
         fpath.write_text("\n".join(lines) + "\n", encoding="utf-8")
         return fpath
 
-    # ── 追加改写记录 ─────────────────────────────────────────
 
     def append_rewrite(
         self,
@@ -252,7 +224,6 @@ class ErrorLogManager:
         with fpath.open("a", encoding="utf-8") as f:
             f.write("\n".join(block_lines) + "\n")
 
-    # ── 标记通过 ─────────────────────────────────────────────
 
     def mark_resolved(
         self,
@@ -277,7 +248,6 @@ class ErrorLogManager:
         with fpath.open("a", encoding="utf-8") as f:
             f.write(block)
 
-    # ── 相似日志检索（供改写器使用）─────────────────────────
 
     def find_similar_logs(
         self,
@@ -306,12 +276,12 @@ class ErrorLogManager:
 
         candidates: list[Path] = []
 
-        # 1. 同 paper 目录
+
         pdir = self.paper_dir(paper_id)
         if pdir.exists():
             candidates += self._match_files(pdir, target_slugs, current_question_id)
 
-        # 2. 跨 paper 补充
+
         if len(candidates) < max_logs and self.base_dir.exists():
             for sibling_dir in sorted(self.base_dir.iterdir()):
                 if not sibling_dir.is_dir() or sibling_dir == pdir:
@@ -320,7 +290,7 @@ class ErrorLogManager:
                 if len(candidates) >= max_logs * 2:
                     break
 
-        # 按修改时间倒序取前 max_logs
+
         candidates.sort(key=lambda p: p.stat().st_mtime, reverse=True)
         candidates = candidates[:max_logs]
 
@@ -350,8 +320,6 @@ class ErrorLogManager:
                 matched.append(f)
         return matched
 
-
-# ── 工具函数 ──────────────────────────────────────────────────
 
 def _now() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")

@@ -37,7 +37,7 @@ CAUSAL_MARKERS = re.compile(
     re.IGNORECASE,
 )
 
-# 关键词回退：判断问题是否追问了因果机制
+
 MECH_QUESTION_PATTERN = re.compile(
     r"how\s+does|by\s+what\s+mechanism|through\s+what|what\s+pathway"
     r"|what\s+process|why\s+does|what\s+causes|mediat|pathway"
@@ -60,7 +60,6 @@ TEXT_SPECIFIC_TERM_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-# ── LLM Prompt ─────────────────────────────────────────────
 
 MECH_JUDGE_SYSTEM_PROMPT = """\
 你是科学问题质量评审专家，专门评估问题与"机制维度"的对齐程度。
@@ -138,7 +137,7 @@ class MechanismAlignmentRubric(LLMJudgeMixin, CoreRubric):
                 applicable=False,
             )
 
-        # 01: 因果链条标志词
+
         has_causal = sum(
             1 for n in mech_nodes if CAUSAL_MARKERS.search(n.text)
         )
@@ -149,7 +148,7 @@ class MechanismAlignmentRubric(LLMJudgeMixin, CoreRubric):
             "detail": f"{has_causal}/{len(mech_nodes)} mechanism 含因果标志词",
         })
 
-        # 02: 非 claim 复述
+
         claim_texts = [
             n.text.lower()
             for n in sub.nodes.values()
@@ -168,7 +167,7 @@ class MechanismAlignmentRubric(LLMJudgeMixin, CoreRubric):
             "detail": f"{paraphrase_count}/{len(mech_nodes)} mechanism 疑似复述 claim",
         })
 
-        # 03: explains 边质量
+
         good_explains = 0
         for e in explains_edges:
             if e.evidence_text.strip() and CAUSAL_MARKERS.search(e.evidence_text):
@@ -182,7 +181,7 @@ class MechanismAlignmentRubric(LLMJudgeMixin, CoreRubric):
             "detail": f"{good_explains}/{len(explains_edges)} explains 边含因果解释",
         })
 
-        # 04: 三要素检测（实体 + 活动/过程 + 状态变化）
+
         triad_count = sum(1 for n in mech_nodes if self._has_causal_triad(n.text))
         triad_ratio = triad_count / len(mech_nodes)
         items.append({
@@ -191,7 +190,7 @@ class MechanismAlignmentRubric(LLMJudgeMixin, CoreRubric):
             "detail": f"{triad_count}/{len(mech_nodes)} mechanism 含三要素",
         })
 
-        # 05: 问题是否追问了因果机制
+
         if self.use_llm:
             llm_r = self._llm_judge(question, subgraph)
         else:
@@ -218,7 +217,7 @@ class MechanismAlignmentRubric(LLMJudgeMixin, CoreRubric):
             "missing_elements": r6.get("missing_elements", []),
         })
 
-        # 语义层包含机制追问与“文本专业术语”约束，避免泛化机制问法。
+
         weights = [0.16, 0.19, 0.16, 0.12, 0.22, 0.15]
         ratios  = [
             causal_ratio,

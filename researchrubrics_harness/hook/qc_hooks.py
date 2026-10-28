@@ -48,9 +48,6 @@ class QCHookRegistry:
         return list(self._hooks.keys())
 
 
-# ── default registry ─────────────────────────────────────────────────────────
-# Import here (not at module top) to avoid circular imports at package init.
-
 def _build_default_registry() -> QCHookRegistry:
     from ..evaluators.scientific_directionality_validator import validate_scientific_directionality
     from ..evaluators.numeric_provenance_validator import validate_numeric_provenance
@@ -60,18 +57,18 @@ def _build_default_registry() -> QCHookRegistry:
 
     reg = QCHookRegistry()
 
-    # EC / SI dimension workers: check directional assertions
+
     reg.register("EC", validate_scientific_directionality)
     reg.register("SI", validate_scientific_directionality)
 
-    # RC dimension worker: numeric provenance + citation/boundary/node-ID checks
+
     reg.register("RC", validate_numeric_provenance)
     reg.register("RC", validate_rc_rubric)
 
-    # After all dimension candidates collected: orthogonality / redundancy
+
     reg.register("post_gen", check_redundancy)
 
-    # Before final output: schema / openness consistency
+
     reg.register("final", validate_schema)
 
     return reg

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from miroflow.utils.parsing_utils import parse_llm_response_for_tool_calls
+from eulerflow.utils.parsing_utils import parse_llm_response_for_tool_calls
 
 
 SENSITIVE_ARGUMENTS = 'private query with "unescaped quote'
@@ -53,7 +53,7 @@ def test_unparseable_arguments_are_bad_only_and_redacted(
 ):
     log_messages = []
     monkeypatch.setattr(
-        "miroflow.utils.parsing_utils.logger",
+        "eulerflow.utils.parsing_utils.logger",
         SimpleNamespace(debug=log_messages.append, info=log_messages.append),
     )
 

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+import os
 
 
 @dataclass
@@ -26,8 +27,8 @@ class LLMConfig:
             data = yaml.safe_load(f) or {}
         return cls(
             model_name=data.get("model_name", "gpt-4"),
-            api_key=data.get("api_key", ""),
-            api_base_url=data.get("api_base_url"),
+            api_key=os.getenv("QA_API_KEY", "") or os.path.expandvars(str(data.get("api_key", ""))),
+            api_base_url=os.getenv("QA_API_BASE_URL") or os.path.expandvars(str(data.get("api_base_url") or "https://api.openai.com/v1")),
             temperature=float(data.get("temperature", 0.15)),
             max_tokens=int(data.get("max_tokens", 16384)),
         )
@@ -87,8 +88,8 @@ class AgentConfig:
 
         llm_cfg = LLMConfig(
             model_name=data.get("model_name", "gpt-4"),
-            api_key=data.get("api_key", ""),
-            api_base_url=data.get("api_base_url"),
+            api_key=os.getenv("QA_API_KEY", "") or os.path.expandvars(str(data.get("api_key", ""))),
+            api_base_url=os.getenv("QA_API_BASE_URL") or os.path.expandvars(str(data.get("api_base_url") or "https://api.openai.com/v1")),
             temperature=float(data.get("temperature", 0.15)),
             max_tokens=int(data.get("max_tokens", 16384)),
         )

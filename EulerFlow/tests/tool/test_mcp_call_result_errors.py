@@ -6,8 +6,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from miroflow.tool import manager as manager_module
-from miroflow.tool.manager import ToolManager
+from eulerflow.tool import manager as manager_module
+from eulerflow.tool.manager import ToolManager
 
 
 SERVER_NAME = "test-mcp-server"

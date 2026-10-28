@@ -12,11 +12,10 @@ from __future__ import annotations
 
 import json
 import re
-import time
+import sys as _sys
 import uuid
+from pathlib import Path
 from typing import Any
-
-from openai import OpenAI
 
 from ..config import LLMConfig
 from ..schemas import (
@@ -26,8 +25,9 @@ from ..schemas import (
     SubgraphSlice,
 )
 
+_sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+from llm_client import call_llm  # noqa: E402
 
-# ── 问题模板文法 ──────────────────────────────────────────────
 
 QUESTION_TEMPLATES: dict[str, list[str]] = {
     "evidence_claim": [
@@ -80,18 +80,6 @@ class QuestionGenerator:
 
     def __init__(self, llm_config: LLMConfig | None = None):
         self._llm_config = llm_config
-        self._client: OpenAI | None = None
-
-    @property
-    def client(self) -> OpenAI:
-        if self._client is None:
-            if self._llm_config is None:
-                raise RuntimeError("LLM mode requires LLMConfig")
-            kwargs: dict[str, Any] = {"api_key": self._llm_config.api_key}
-            if self._llm_config.api_base_url:
-                kwargs["base_url"] = self._llm_config.api_base_url
-            self._client = OpenAI(**kwargs)
-        return self._client
 
     def generate_with_llm(
         self,
@@ -115,23 +103,28 @@ class QuestionGenerator:
         sub = subgraph.graph
         citation_aware: bool = bool(subgraph.metadata.get("citation_aware", False))
 
-        # ── system prompt: 优先用外部传入的 ──
+
         if system_prompt is None:
             system_prompt = _FALLBACK_SYSTEM_PROMPT
 
-        # ── user prompt: 优先用外部传入的 ──
+
         if user_prompt is None:
             user_prompt = self._build_default_user_prompt(subgraph, max_questions)
 
-        # ── citation_aware: 无论 prompt 来源都追加引用上下文 ──
+
         if citation_aware:
             citation_context = self._build_citation_context(sub, full_graph)
             if citation_context:
                 user_prompt += f"\n\n## 被引文献信息 (Citation Context)\n{citation_context}"
             user_prompt += f"\n\n请生成 {max_questions} 个问题（其中至少 1 个聚焦于引用关系），输出纯 JSON 数组。"
 
-        response = self._request_completion(
-            model=self._llm_config.model_name,
+        if self._llm_config is None:
+            raise RuntimeError("LLM mode requires LLMConfig")
+
+        result = call_llm(
+            api_key=self._llm_config.api_key,
+            api_base_url=self._llm_config.api_base_url or "",
+            model_name=self._llm_config.model_name,
             temperature=self._llm_config.temperature + 0.1,
             max_tokens=2048,
             messages=[
@@ -139,28 +132,8 @@ class QuestionGenerator:
                 {"role": "user", "content": user_prompt},
             ],
         )
-        raw = (response.choices[0].message.content or "").strip()
+        raw = (result.content or "").strip()
         return self._parse_llm_output(raw, subgraph, max_questions)
-
-    def _request_completion(self, **kwargs: Any) -> Any:
-        """Call the LLM with a small retry budget for transient gateway errors."""
-        max_attempts = 3
-        for attempt in range(max_attempts):
-            try:
-                return self.client.chat.completions.create(**kwargs)
-            except Exception as exc:
-                if attempt >= max_attempts - 1 or not self._is_retryable_error(exc):
-                    raise
-                time.sleep(2 * (attempt + 1))
-        raise RuntimeError("unreachable")
-
-    @staticmethod
-    def _is_retryable_error(exc: Exception) -> bool:
-        status_code = getattr(exc, "status_code", None)
-        if isinstance(status_code, int):
-            return status_code in {408, 409, 429} or status_code >= 500
-        name = exc.__class__.__name__.lower()
-        return "timeout" in name or "connection" in name
 
     def _build_default_user_prompt(
         self,

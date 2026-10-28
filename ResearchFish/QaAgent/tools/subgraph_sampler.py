@@ -223,7 +223,7 @@ class SubgraphSampler:
             scored.append((nid, score))
 
         scored.sort(key=lambda x: -x[1])
-        # 从得分最高的节点中随机挑一个，避免每次都固定到同一 claim
+
         top_k = max(1, min(3, len(scored)))
         seed_node = self.rng.choice([nid for nid, _ in scored[:top_k]])
 
@@ -234,9 +234,9 @@ class SubgraphSampler:
             current, depth = queue.popleft()
             if depth >= max_depth:
                 continue
-            # 优先沿出边（向下/向外扩展），兼顾入边
+
             neighbors = self.graph.get_neighbors(current)
-            # 对邻居按层级打分，越底层的排在前（优先展开）
+
             def _neighbor_priority(nb: str) -> float:
                 if nb not in self.graph.nodes:
                     return 0.0
@@ -246,7 +246,7 @@ class SubgraphSampler:
                 elif d in MID_LEVEL_DIMS:
                     return 1.0
                 else:
-                    return 2.0  # evidence / experiment / open 最优先展开
+                    return 2.0
             neighbors_sorted = sorted(neighbors, key=_neighbor_priority, reverse=True)
             for nb in neighbors_sorted:
                 if nb not in visited and len(visited) < max_nodes:
@@ -287,12 +287,12 @@ class SubgraphSampler:
             scored.append((nid, cit_count * 3.0 + in_deg * 0.5))
 
         scored.sort(key=lambda x: -x[1])
-        # 至少有一个引用边的节点才算有效锚点
+
         anchors = [nid for nid, s in scored if s > 0]
         if not anchors:
             anchors = [nid for nid, _ in scored]
 
-        # 优先选有层级邻居的节点（避免孤立节点作种子导致子图退化为单节点）
+
         anchors_with_neighbors = [
             nid for nid in anchors
             if len(self.graph.get_neighbors(nid)) > 0

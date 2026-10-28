@@ -1,40 +1,12 @@
 #!/usr/bin/env python3
-"""
-Batch runner for the research-rubrics agent flow.
+"""Batch runner for the research-rubrics agent flow."""
 
-# ── 单任务，单 query ─────────────────────────────────────────────────────
-python researchrubrics_harness/run_tasks.py 025
-python researchrubrics_harness/run_tasks.py 025 --record-index 1
-
-# ── 单任务，遍历全部 query ───────────────────────────────────────────────
-python researchrubrics_harness/run_tasks.py 025 --all-records
-# trace 目录：real_025_q0_full_chain / real_025_q1_full_chain / …
-
-# ── 多任务（空格分隔前缀），各跑全部 query ────────────────────────────────
-python researchrubrics_harness/run_tasks.py 000 025 110 --all-records
-
-# ── 全量跑 ───────────────────────────────────────────────────────────────
-python researchrubrics_harness/run_tasks.py --all --all-records
-
-# ── 指定任务目录（如转换出的 taskbundle_bio51）────────────────────────────
-python researchrubrics_harness/run_tasks.py --all --all-records \\
-    --task-root taskbundle_bio51
-
-# ── 任务级并发（谨慎：每任务内部已有 2 个维度 worker 并发）──────────────
-python researchrubrics_harness/run_tasks.py --all --parallel 2
-
-# ── 自定义 run-id 前缀 / 后缀 / 摘要输出 ─────────────────────────────────
-python researchrubrics_harness/run_tasks.py 025 --all-records \\
-    --run-id-prefix real \\
-    --run-id-suffix full_chain_quality_gate \\
-    --summary-file results/batch_summary.json
-# → trace: real_025_q0_full_chain_quality_gate / real_025_q1_… / …
-"""
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -42,22 +14,31 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-# ── resolve project root (DRA/) regardless of cwd ────────────────────────────
-SCRIPT_DIR   = Path(__file__).resolve().parent          # …/researchrubrics_harness
-PROJECT_ROOT = SCRIPT_DIR.parent                        # …/DRA
+
+SCRIPT_DIR   = Path(__file__).resolve().parent
+PROJECT_ROOT = SCRIPT_DIR.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from researchrubrics_harness.harnessruntime.llm_runtime import run_real_agent_flow
 
-# ── fixed paths ───────────────────────────────────────────────────────────────
+
+try:
+    sys.path.insert(0, str(PROJECT_ROOT / "ResearchFish"))
+    from llm_pricing import format_usage_summary as _format_usage_summary
+except Exception:  # noqa: BLE001 — 计费是可选附加项，缺失绝不能挡住跑批
+    def _format_usage_summary() -> str:  # type: ignore[no-redef]
+        return "\n=== LLM 用量/花费汇总 ===\n  (llm_pricing 不可用，未统计)"
+
+
 HARNESS_ROOT  = SCRIPT_DIR
-TRACES_DIR    = HARNESS_ROOT / "traces" / "runs"
-CONFIG_PATH        = PROJECT_ROOT / "ResearchFish" / "config" / "Claude.yaml"
-ACTIVE_CONFIG_PATH = CONFIG_PATH  # overridden at runtime by --config
+TRACES_DIR    = Path(os.environ.get("RUBRIC_TRACES_DIR", "outputs/rubrics")).resolve()
+CONFIG_PATH        = Path(os.environ.get("RUBRIC_CONFIG", "config/model.yaml"))
+ACTIVE_CONFIG_PATH = CONFIG_PATH
 DEFAULT_TASK_ROOT = "taskbundle"
-# QUERY_DIR / CITATION_DIR default to the bundled taskbundle but can be
-# repointed at runtime via --task-root (see _resolve_task_root / main).
+
+
+
 QUERY_DIR     = HARNESS_ROOT / DEFAULT_TASK_ROOT / "query_rubrics"
 CITATION_DIR  = HARNESS_ROOT / DEFAULT_TASK_ROOT / "citation"
 SYSTEM_PROMPT = HARNESS_ROOT / "prompts"  / "system_prompt.md"
@@ -80,10 +61,6 @@ def _resolve_task_root(task_root: str) -> Path:
     return candidate.resolve()
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# helpers
-# ─────────────────────────────────────────────────────────────────────────────
-
 def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
@@ -105,7 +82,7 @@ def _find_tasks(prefixes: Optional[List[str]], all_tasks: bool) -> List[Path]:
             print(f"[WARN] No task file found matching prefix '{prefix}' — skipping", flush=True)
         matched.extend(hits)
 
-    # de-dup while preserving order
+
     seen, unique = set(), []
     for p in matched:
         if p not in seen:
@@ -167,38 +144,10 @@ def _get_record_count(task_file: Path) -> int:
 
 
 def _run_is_complete(run_id: str, also_check: Optional[List[str]] = None) -> bool:
-    """Return True if a prior run already produced an eval_report for this run_id.
-
-    The eval_report.json is always written at the end of run_real_agent_flow,
-    so its presence is the canonical completion marker.
-
-    ``also_check`` lets callers pass legacy / alternative run_id variants so
-    that old positional-named runs (e.g. 'run_025_q0') are recognised as
-    complete even after the naming scheme changed to question_id-based IDs.
-    """
+    """Return True if a prior run already produced an eval_report for this run_id."""
     candidates = [run_id] + (also_check or [])
     return any((TRACES_DIR / rid / "eval_report.json").exists() for rid in candidates)
 
-
-def _DEPRECATED_get_record_count_raw(task_file: Path) -> int:
-    """Kept for reference — use _get_record_count instead."""
-    try:
-        raw = json.loads(task_file.read_text(encoding="utf-8"))
-        if isinstance(raw, dict):
-            count = raw.get("record_count")
-            if isinstance(count, int) and count > 0:
-                return count
-            records = raw.get("records")
-            if isinstance(records, list):
-                return len(records)
-    except Exception:
-        pass
-    return 1
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# per-task runner (called inside ThreadPoolExecutor workers for batch mode)
-# ─────────────────────────────────────────────────────────────────────────────
 
 def _run_one(
     task_file: Path,
@@ -234,9 +183,8 @@ def _run_one(
         )
         er = result["eval_report"]
         summary.update(
-            # content_filtered is a distinct terminal state: the LLM endpoint blocked
-            # the query deterministically, so it is neither a code "error" nor a real
-            # quality "done". Label it so batch readers don't mistake it for either.
+
+
             status="content_filtered" if result.get("content_filtered") else "done",
             passed=er["passed"],
             degraded=er.get("degraded", False),
@@ -257,10 +205,6 @@ def _run_one(
 
     return summary
 
-
-# ─────────────────────────────────────────────────────────────────────────────
-# pretty printers
-# ─────────────────────────────────────────────────────────────────────────────
 
 def _print_task_banner(index: int, total: int, task_file: Path, run_id: str) -> None:
     print(flush=True)
@@ -317,10 +261,6 @@ def _print_batch_table(summaries: List[Dict[str, Any]]) -> None:
           f"Degraded: {sum(1 for s in summaries if s.get('degraded'))}", flush=True)
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# main
-# ─────────────────────────────────────────────────────────────────────────────
-
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Batch runner for research-rubrics agent flow",
@@ -344,8 +284,8 @@ def main() -> None:
     parser.add_argument(
         "--traces-dir", default=None, metavar="DIR",
         help="Directory to write per-run trace folders into and to check for "
-             "--skip-existing (default: 'traces/runs'). Relative paths resolve "
-             "against the harness root, e.g. --traces-dir traces/runs_bio51.",
+             "--skip-existing (default: outputs/rubrics). Explicit relative paths resolve "
+             "against the harness root.",
     )
     parser.add_argument(
         "--parallel", type=int, default=1, metavar="N",
@@ -378,8 +318,8 @@ def main() -> None:
     )
     parser.add_argument(
         "--config", default=None, metavar="YAML",
-        help="Path to LLM config YAML (default: ResearchFish/config/Claude.yaml). "
-             "Use to switch provider/model, e.g. --config /path/to/gpt.yaml",
+        help="Path to LLM config YAML (default: RUBRIC_CONFIG or config/model.yaml). "
+             "Credentials use RUBRIC_API_KEY.",
     )
     parser.add_argument(
         "--summary-file", type=Path, default=None,
@@ -387,7 +327,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    # ── repoint task directories from --task-root ─────────────────────────
+
     global QUERY_DIR, CITATION_DIR, TRACES_DIR, ACTIVE_CONFIG_PATH
     ACTIVE_CONFIG_PATH = Path(args.config) if args.config else CONFIG_PATH
     task_root = _resolve_task_root(args.task_root)
@@ -398,7 +338,7 @@ def main() -> None:
         sys.exit(1)
     print(f"[run_tasks] Task root   : {task_root}", flush=True)
 
-    # ── repoint trace output from --traces-dir ────────────────────────────
+
     if args.traces_dir:
         traces_path = Path(args.traces_dir)
         if not traces_path.is_absolute():
@@ -407,7 +347,7 @@ def main() -> None:
         TRACES_DIR.mkdir(parents=True, exist_ok=True)
     print(f"[run_tasks] Traces dir  : {TRACES_DIR}", flush=True)
 
-    # ── discover tasks ────────────────────────────────────────────────────
+
     task_files = _find_tasks(
         prefixes=args.prefixes or None,
         all_tasks=args.all_tasks,
@@ -424,20 +364,16 @@ def main() -> None:
     print(f"[run_tasks] Run-id fmt  : {args.run_id_prefix}_{{task_num}}_{{question_id}}"
           f"{'_' + args.run_id_suffix if args.run_id_suffix else ''}", flush=True)
 
-    # ── expand (task_file, record_index, run_id) pairs ───────────────────────
-    # When --all-records: each task file contributes one pair per record.
-    # Otherwise: each task file contributes exactly one pair at --record-index.
-    # run_id uses the actual question_id field from each record (e.g. q_cecb7e8f),
-    # falling back to positional q{i} when the field is absent.
+
     task_run_pairs: List[Tuple[Path, int, str]] = []
     skipped_existing: List[str] = []
     for tf in task_files:
-        record_ids = _get_record_ids(tf)           # [(idx, question_id), …]
+        record_ids = _get_record_ids(tf)
         if args.all_records:
             print(f"  {tf.name[:50]} → {len(record_ids)} record(s)", flush=True)
             for idx, qid in record_ids:
                 run_id = _make_run_id(args.run_id_prefix, tf, qid, args.run_id_suffix)
-                # Also check legacy positional format: {prefix}_{num}_q{idx}[_{suffix}]
+
                 legacy_id = _make_run_id(args.run_id_prefix, tf, f"q{idx}", args.run_id_suffix)
                 if args.skip_existing and _run_is_complete(run_id, also_check=[legacy_id]):
                     matched = run_id if (TRACES_DIR / run_id / "eval_report.json").exists() else legacy_id
@@ -465,7 +401,7 @@ def main() -> None:
           + (f"  ({len(skipped_existing)} skipped)" if skipped_existing else ""),
           flush=True)
 
-    # ── sequential (parallel=1) or concurrent ─────────────────────────────
+
     summaries: List[Dict[str, Any]] = [{}] * total
 
     if args.parallel == 1:
@@ -475,7 +411,7 @@ def main() -> None:
             summaries[i - 1] = summary
             _print_summary(summary)
     else:
-        # concurrent: submit all, collect in completion order, store in slot order
+
         with ThreadPoolExecutor(max_workers=args.parallel) as executor:
             future_to_slot = {
                 executor.submit(_run_one, tf, rec_idx, run_id): slot
@@ -486,19 +422,19 @@ def main() -> None:
                 slot = future_to_slot[future]
                 tf, rec_idx, run_id = task_run_pairs[slot]
                 completed += 1
-                summary = future.result()   # _run_one never raises
+                summary = future.result()
                 summaries[slot] = summary
                 _print_task_banner(completed, total, tf, run_id)
                 _print_summary(summary)
 
-    # ── batch table ───────────────────────────────────────────────────────
+
     if total > 1:
         _print_batch_table(summaries)
 
-    # ── write summary JSON ────────────────────────────────────────────────
+
     if args.summary_file:
         args.summary_file.parent.mkdir(parents=True, exist_ok=True)
-        # strip full_result (too large) from the saved summary
+
         slim = [{k: v for k, v in s.items() if k != "full_result"} for s in summaries]
         args.summary_file.write_text(
             json.dumps(slim, indent=2, ensure_ascii=False, default=str),
@@ -506,7 +442,23 @@ def main() -> None:
         )
         print(f"\n[run_tasks] Summary written to {args.summary_file}", flush=True)
 
-    # ── exit code ─────────────────────────────────────────────────────────
+
+    cost_text = _format_usage_summary()
+    print(cost_text, flush=True)
+    try:
+        TRACES_DIR.mkdir(parents=True, exist_ok=True)
+        cost_log = TRACES_DIR / "_cost_summary.log"
+        with cost_log.open("a", encoding="utf-8") as f:
+            f.write(f"\n--- {datetime.now().isoformat(timespec='seconds')} ---\n")
+            f.write(f"config={ACTIVE_CONFIG_PATH.name}  runs_this_batch={total}"
+                    f"  skipped={len(skipped_existing)}\n")
+            f.write(cost_text)
+            f.write("\n")
+        print(f"[run_tasks] Cost summary appended to {cost_log}", flush=True)
+    except Exception as exc:  # noqa: BLE001 — 落盘失败不影响跑批结果
+        print(f"[run_tasks] (cost summary not written: {exc})", flush=True)
+
+
     any_fail = any(s.get("status") == "error" or not s.get("passed") for s in summaries)
     sys.exit(1 if any_fail else 0)
 

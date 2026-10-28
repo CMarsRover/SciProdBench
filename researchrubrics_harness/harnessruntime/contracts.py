@@ -168,7 +168,7 @@ class EvalReport:
             "issues": [issue.to_dict() for issue in self.issues],
         }
         if self.degraded:
-            # Surface this at the top level so downstream can gate on a single key.
+
             result["degraded"] = True
         return result
 

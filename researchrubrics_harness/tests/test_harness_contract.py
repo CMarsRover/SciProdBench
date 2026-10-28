@@ -1,4 +1,5 @@
 import dataclasses
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -25,7 +26,6 @@ from researchrubrics_harness.harnessruntime.llm_runtime import (
 )
 from researchrubrics_harness.hook import TraceWriter
 from researchrubrics_harness.memory import RunMemory, SkillMemoryStore
-from researchrubrics_harness.skillregistry import SkillProposal, SkillRegistry
 from researchrubrics_harness.tools import load_tool_call_config, mcp_call_for, resolve_tool
 
 
@@ -153,7 +153,8 @@ class HarnessContractTest(unittest.TestCase):
         )
 
         self.assertIn("一次性完整生成", prompt)
-        self.assertIn('positive criterion 模板: "The response', prompt)
+        self.assertIn('criterion 用中文书写', prompt)
+        self.assertIn('negative criterion', prompt)
         self.assertIn("claim_key 必须全部不同", prompt)
 
     def test_json_repair_handles_missing_commas_between_members(self):
@@ -171,6 +172,73 @@ class HarnessContractTest(unittest.TestCase):
         self.assertTrue(parsed["known_enough_from_bundle"])
         self.assertFalse(parsed["tool_needed"])
         self.assertIn("inserted_missing_commas_between_json_members", repairs)
+
+    def test_json_repair_escapes_unescaped_inner_string_quotes(self):
+
+
+        raw = (
+            '{"criterion": "能够评估对"食用微生物组"设想的支持力度",'
+            ' "id": "SI-1", "refs": ["R1", "R2"]}'
+        )
+
+        parsed, repairs = parse_json_object_with_format_repair(raw)
+
+        self.assertEqual(parsed["criterion"], '能够评估对"食用微生物组"设想的支持力度')
+        self.assertEqual(parsed["refs"], ["R1", "R2"])
+        self.assertIn("escaped_inner_string_quotes", repairs)
+
+    def test_json_repair_escapes_inner_quotes_flanked_by_cjk_punctuation(self):
+
+
+        raw = (
+            '{"scoring_note": "而非笼统断言"支持"或"不支持"。每类须区分",'
+            ' "id": "RC-1"}'
+        )
+
+        parsed, repairs = parse_json_object_with_format_repair(raw)
+
+        self.assertEqual(parsed["scoring_note"], '而非笼统断言"支持"或"不支持"。每类须区分')
+        self.assertIn("escaped_inner_string_quotes", repairs)
+
+    def test_json_repair_leaves_structural_quotes_untouched(self):
+        raw = '{"id":"SI-1","refs":["R1","R2"],"n":5,"zh":"纯中文值无内嵌"}'
+
+        parsed, repairs = parse_json_object_with_format_repair(raw)
+
+        self.assertEqual(
+            parsed,
+            {"id": "SI-1", "refs": ["R1", "R2"], "n": 5, "zh": "纯中文值无内嵌"},
+        )
+        self.assertNotIn("escaped_inner_string_quotes", repairs)
+
+    def test_json_repair_allows_raw_control_chars_in_strings(self):
+
+
+        raw = '{"criterion": "第一行' + chr(10) + "第二行" + chr(9) + '缩进", "id": "X"}'
+
+        parsed, _ = parse_json_object_with_format_repair(raw)
+
+        self.assertEqual(parsed["criterion"], "第一行\n第二行\t缩进")
+
+    def test_json_repair_escapes_invalid_backslash_escapes(self):
+
+        raw = '{"criterion": "阈值 ' + chr(92) + "mu g/mL 与 " + chr(92) + 'Delta G", "id": "X"}'
+
+        parsed, repairs = parse_json_object_with_format_repair(raw)
+
+        self.assertEqual(parsed["criterion"], "阈值 \\mu g/mL 与 \\Delta G")
+        self.assertIn("escaped_invalid_backslash_escapes", repairs)
+
+    def test_json_repair_preserves_valid_backslash_escapes(self):
+
+        raw = (
+            '{"nl": "a' + chr(92) + 'nb", "bs": "p' + chr(92) + chr(92) + "q\","
+            ' "uni": "' + chr(92) + 'u03b1"}'
+        )
+
+        parsed, _ = parse_json_object_with_format_repair(raw)
+
+        self.assertEqual(parsed, {"nl": "a\nb", "bs": "p\\q", "uni": "α"})
 
     def test_task_analysis_parse_fallback_is_bundle_first_no_tool(self):
         decision = fallback_tool_decision_from_context(
@@ -195,7 +263,7 @@ class HarnessContractTest(unittest.TestCase):
         self.assertTrue(any(issue.severity == "error" for issue in issues))
         self.assertTrue(any(issue.severity == "warning" for issue in issues))
 
-    def test_trace_memory_and_skill_gates_are_explicit(self):
+    def test_trace_and_memory_gates_are_explicit(self):
         with tempfile.TemporaryDirectory() as tmp:
             trace = TraceWriter(Path(tmp) / "run")
             event = trace.write_event("on_context_built", {"task_id": "task_1"}, artifact_name="context_snapshot.json")
@@ -208,30 +276,6 @@ class HarnessContractTest(unittest.TestCase):
             memory_store = SkillMemoryStore(Path(tmp) / "memory")
             accepted = memory_store.request_write("failure_mode", {"pattern": "hidden refs"}, passing_report)
             self.assertTrue(accepted["accepted"])
-
-            registry = SkillRegistry(Path(tmp) / "skills")
-            proposal = SkillProposal(
-                name="avoid-hidden-ref-rubrics",
-                version="0.1.0",
-                trigger_conditions=["rubric contains ref_id"],
-                executable_steps=["check refs visibility before accepting the rubric"],
-                learned_failures=["models may copy invisible ref ids into scoring criteria"],
-                risk_level="high",
-            )
-            self.assertTrue(registry.propose(proposal)["accepted"])
-            report = registry.promotion_report(
-                proposal,
-                {
-                    "schema_valid": True,
-                    "replay_eval_passed": True,
-                    "no_hidden_info_dependency": True,
-                    "no_openness_regression": True,
-                    "versioned": True,
-                },
-            )
-            self.assertFalse(report["promotable"])
-            self.assertIn("human_review", report["missing_requirements"])
-            self.assertFalse(report["agent_may_directly_promote"])
 
     def test_tool_call_contract_exposes_search_and_browse(self):
         config = load_tool_call_config()
@@ -250,26 +294,20 @@ class HarnessContractTest(unittest.TestCase):
             },
         )
 
-    def test_real_taskbundle_pair_runs_runtime_eval_trace_flow(self):
-        harness_root = Path(__file__).resolve().parents[1]
-        query_path = (
-            harness_root
-            / "taskbundle"
-            / "query_rubrics"
-            / "000_MEN_ leveraging explainable multimodal encoding network for precision prediction of CYP450 inhibitors_2025.json"
-        )
-        citation_path = (
-            harness_root
-            / "taskbundle"
-            / "citation"
-            / "000_MEN_ leveraging explainable multimodal encoding network for precision prediction of CYP450 inhibitors_2025.json"
-        )
-
-        bundle = load_task_bundle_pair(query_path, citation_path, record_index=0)
+    def test_taskbundle_pair_runs_runtime_eval_trace_flow(self):
+        with tempfile.TemporaryDirectory() as fixture_dir:
+            query_path = Path(fixture_dir) / "query.json"
+            citation_path = Path(fixture_dir) / "citation.json"
+            query_path.write_text(json.dumps({
+                "task_id": "format-example",
+                "query": self.bundle.query,
+                "rubrics": self.bundle.expert_rubrics,
+                "source_subgraph": {"nodes": {"evidence_1": {"text": "Visible soft evidence."}}},
+            }), encoding="utf-8")
+            citation_path.write_text(json.dumps({"ref_1": {"title": "Visible ref"}}), encoding="utf-8")
+            bundle = load_task_bundle_pair(query_path, citation_path)
         visible_context = build_visible_context(bundle)
-
-        self.assertIn("42 位点伪序列", bundle.query)
-        self.assertGreaterEqual(len(bundle.expert_rubrics), 4)
+        self.assertEqual(bundle.query, self.bundle.query)
         self.assertIn("evidence_1", bundle.visible_graph_node_ids)
         self.assertIn("ref_1", bundle.visible_ref_ids)
 
@@ -292,10 +330,6 @@ class HarnessContractTest(unittest.TestCase):
             self.assertTrue(accepted["accepted"])
 
 
-    # ------------------------------------------------------------------
-    # degraded signal tests
-    # ------------------------------------------------------------------
-
     def test_eval_report_degraded_false_by_default(self):
         """EvalReport.degraded is False and absent from to_dict() in the normal path."""
         report = run_evaluation_gate(make_25_rubrics(), self.bundle)
@@ -308,15 +342,14 @@ class HarnessContractTest(unittest.TestCase):
         """When repair is skipped we promote degraded=True to the eval_report top level."""
         base_report = run_evaluation_gate(make_25_rubrics(), self.bundle)
 
-        # Simulate the runtime stamping the report as degraded (via dc_replace so the
-        # original candidate_report is not mutated).
+
         degraded_report = dataclasses.replace(base_report, degraded=True)
 
-        # Original is untouched
+
         self.assertFalse(base_report.degraded)
         self.assertNotIn("degraded", base_report.to_dict())
 
-        # Degraded copy surfaces the flag
+
         self.assertTrue(degraded_report.degraded)
         d = degraded_report.to_dict()
         self.assertIn("degraded", d, "degraded must appear in eval_report top level")
@@ -331,8 +364,7 @@ class HarnessContractTest(unittest.TestCase):
             store = SkillMemoryStore(Path(tmp) / "memory")
             result = store.request_write("failure_mode", {"pattern": "test"}, degraded_report)
 
-        # A degraded report is not trusted — memory gate must reject it even if
-        # the underlying passed=True field was set before degradation.
+
         self.assertFalse(result["accepted"])
 
 

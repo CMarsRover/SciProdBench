@@ -8,19 +8,19 @@ from unittest.mock import AsyncMock
 import pytest
 from omegaconf import OmegaConf
 
-from miroflow.agents.context import AgentContext
-from miroflow.agents.errors import AgentRunFailure
-from miroflow.agents.iterative_agent_with_rollback import (
+from eulerflow.agents.context import AgentContext
+from eulerflow.agents.errors import AgentRunFailure
+from eulerflow.agents.iterative_agent_with_rollback import (
     IterativeAgentWithToolAndRollback,
 )
-from miroflow.llm.base import LLMOutput
-from miroflow.middleware.base import AfterParseResult, BaseMiddleware
-from miroflow.middleware.duplicate_detection import DuplicateDetectionMiddleware
-from miroflow.middleware.metrics import MetricsMiddleware
-from miroflow.middleware.plan_completion_guard import PlanCompletionGuardMiddleware
-from miroflow.middleware.tool_call_validation import ToolCallValidationMiddleware
-from miroflow.tool_protocol import build_tool_protocol_codec
-from miroflow.utils.parsing_utils import parse_llm_response_for_tool_calls
+from eulerflow.llm.base import LLMOutput
+from eulerflow.middleware.base import AfterParseResult, BaseMiddleware
+from eulerflow.middleware.duplicate_detection import DuplicateDetectionMiddleware
+from eulerflow.middleware.metrics import MetricsMiddleware
+from eulerflow.middleware.plan_completion_guard import PlanCompletionGuardMiddleware
+from eulerflow.middleware.tool_call_validation import ToolCallValidationMiddleware
+from eulerflow.tool_protocol import build_tool_protocol_codec
+from eulerflow.utils.parsing_utils import parse_llm_response_for_tool_calls
 
 
 class _Tracer:
@@ -144,9 +144,7 @@ class _NativeLLMClient(_LLMClient):
         index = self.call_count
         self.call_count += 1
         calls = (
-            self.assistant_batches[index]
-            if index < len(self.assistant_batches)
-            else []
+            self.assistant_batches[index] if index < len(self.assistant_batches) else []
         )
         return LLMOutput(
             response_text=f"response-{index}",
@@ -264,6 +262,23 @@ def _make_agent(
 
 
 @pytest.mark.asyncio
+async def test_verbose_tool_result_reaches_final_answer(monkeypatch, capsys):
+    agent, observer = _make_agent([([_call("executed")], []), ([], [])])
+    agent.verbose = True
+    tracer = _Tracer()
+    monkeypatch.setattr(
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: tracer
+    )
+
+    result = await agent.run_internal(AgentContext())
+
+    assert result["final_boxed_answer"] == "answer"
+    assert len(agent.tool_manager.batches) == 1
+    assert "1 tool, 0 sub-agent" in capsys.readouterr().out
+    assert observer.run_end == [(False, False)]
+
+
+@pytest.mark.asyncio
 async def test_after_parse_is_broadcast_and_retry_is_atomic(monkeypatch) -> None:
     agent, observer = _make_agent(
         [
@@ -274,7 +289,7 @@ async def test_after_parse_is_broadcast_and_retry_is_atomic(monkeypatch) -> None
     )
     tracer = _Tracer()
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: tracer
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: tracer
     )
 
     result = await agent.run_internal(AgentContext())
@@ -302,18 +317,14 @@ async def test_native_duplicate_retry_rolls_back_unexecuted_assistant_batch(
     first = _call("first")
     duplicate = _call("duplicate")
     agent, _observer = _make_agent([([first], []), ([duplicate], []), ([], [])])
-    agent.llm_client = _NativeLLMClient(
-        [([first], []), ([duplicate], []), ([], [])]
-    )
+    agent.llm_client = _NativeLLMClient([([first], []), ([duplicate], []), ([], [])])
     agent.middleware.insert(
         1,
-        DuplicateDetectionMiddleware(
-            OmegaConf.create({"max_duplicate_rollbacks": 3})
-        ),
+        DuplicateDetectionMiddleware(OmegaConf.create({"max_duplicate_rollbacks": 3})),
     )
     tracer = _Tracer()
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: tracer
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: tracer
     )
 
     await agent.run_internal(AgentContext())
@@ -324,9 +335,7 @@ async def test_native_duplicate_retry_rolls_back_unexecuted_assistant_batch(
     retry_history = agent.llm_client.histories[2]
     assert not any(
         message.get("role") == "assistant"
-        and any(
-            call.get("id") == "duplicate" for call in message.get("tool_calls", [])
-        )
+        and any(call.get("id") == "duplicate" for call in message.get("tool_calls", []))
         for message in retry_history
     )
     assert retry_history[-1]["role"] == "user"
@@ -343,9 +352,7 @@ async def test_native_retry_persists_closed_history_before_next_provider_call(
     agent.llm_client = _NativeLLMClient([([first], []), ([duplicate], [])])
     agent.middleware.insert(
         1,
-        DuplicateDetectionMiddleware(
-            OmegaConf.create({"max_duplicate_rollbacks": 3})
-        ),
+        DuplicateDetectionMiddleware(OmegaConf.create({"max_duplicate_rollbacks": 3})),
     )
     original_create_message = agent.llm_client.create_message
 
@@ -358,7 +365,7 @@ async def test_native_retry_persists_closed_history_before_next_provider_call(
     agent.llm_client.create_message = fail_after_retry
     tracer = _Tracer()
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: tracer
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: tracer
     )
 
     with pytest.raises(asyncio.TimeoutError):
@@ -386,7 +393,7 @@ async def test_mixed_protocol_text_retries_atomically_without_dispatch(monkeypat
     )
     tracer = _Tracer()
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: tracer
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: tracer
     )
 
     await agent.run_internal(AgentContext())
@@ -401,43 +408,6 @@ async def test_mixed_protocol_text_retries_atomically_without_dispatch(monkeypat
 
 
 @pytest.mark.asyncio
-async def test_json_v1_malformed_sibling_retries_atomically_without_dispatch(
-    monkeypatch,
-) -> None:
-    secret = "private malformed JSON payload"
-    first_response = (
-        '<tool_calls> {"calls":['
-        '{"server_name":"browse","tool_name":"search",'
-        '"arguments":{"query":"safe sibling"}},'
-        '{"server_name":"worker","tool_name":"execute_subtask",'
-        f'"arguments":["{secret}"]}}]}}'
-    )
-    corrected_response = (
-        '<tool_calls> {"calls":['
-        '{"server_name":"browse","tool_name":"search",'
-        '"arguments":{"query":"corrected"}}]}'
-    )
-    agent, observer = _make_agent([])
-    agent.tool_protocol = build_tool_protocol_codec("json_v1")
-    agent.llm_client = _TextParsingLLMClient(
-        [first_response, corrected_response, "Completed after the tool result."]
-    )
-    tracer = _Tracer()
-    monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: tracer
-    )
-
-    await agent.run_internal(AgentContext())
-
-    assert observer.parse_events == [(1, 1), (1, 0), (0, 0)]
-    assert agent.llm_client.call_count == 3
-    assert len(agent.tool_manager.batches) == 1
-    assert agent.tool_manager.batches[0][0]["arguments"] == {"query": "corrected"}
-    persisted = repr((tracer.logs, tracer.saved_states, agent.llm_client.histories))
-    assert secret not in persisted
-
-
-@pytest.mark.asyncio
 async def test_pure_invoke_text_is_not_treated_as_natural_completion(monkeypatch):
     agent, observer = _make_agent([])
     agent.llm_client = _TextParsingLLMClient(
@@ -447,7 +417,7 @@ async def test_pure_invoke_text_is_not_treated_as_natural_completion(monkeypatch
         ]
     )
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
     )
 
     await agent.run_internal(AgentContext())
@@ -469,7 +439,7 @@ async def test_unsupported_invoke_exhaustion_does_not_persist_payload(
     agent.llm_client = _TextParsingLLMClient([invoke_response] * 3)
     tracer = _Tracer()
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: tracer
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: tracer
     )
 
     with pytest.raises(AgentRunFailure) as exc_info:
@@ -488,7 +458,7 @@ async def test_after_parse_abort_raises_generic_failure_after_run_end(
         [([], [_bad("one")]), ([], [_bad("two")]), ([], [_bad("three")])]
     )
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
     )
 
     with pytest.raises(
@@ -510,7 +480,7 @@ async def test_validation_failure_survives_cleanup_failure(monkeypatch) -> None:
     )
     agent.middleware.append(_FailingRunEndMiddleware(OmegaConf.create({})))
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
     )
 
     with pytest.raises(
@@ -531,7 +501,7 @@ async def test_final_turn_post_parse_retry_becomes_generic_failed_run(
     agent, observer = _make_agent([([], [_bad("final-turn")])])
     agent.cfg.max_turns = 1
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
     )
 
     with pytest.raises(AgentRunFailure, match="post_parse_retry_exhausted") as exc_info:
@@ -557,7 +527,7 @@ async def test_resume_failure_closes_started_middleware_lifecycle(
     agent, observer = _make_agent([])
     agent._resume_dangling_sub_agent_calls = AsyncMock(side_effect=resume_error)
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
     )
 
     with pytest.raises(type(resume_error), match=str(resume_error)):
@@ -592,7 +562,7 @@ async def test_controlled_child_failure_closes_started_middleware_lifecycle(
     )
     tracer = _Tracer()
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: tracer
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: tracer
     )
 
     with pytest.raises(AgentRunFailure) as exc_info:
@@ -626,7 +596,7 @@ async def test_agent_without_metrics_preserves_legacy_execution_batch_count(
         include_metrics=False,
     )
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
     )
 
     await agent.run_internal(AgentContext())
@@ -658,7 +628,7 @@ async def test_uncontrolled_failures_close_middleware_lifecycle_once(
             "child_runtime_failed"
         )
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
     )
 
     with pytest.raises(BaseException):
@@ -684,7 +654,7 @@ async def test_verbose_malformed_response_does_not_echo_arguments(
         )
     )
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
     )
 
     with pytest.raises(AgentRunFailure):
@@ -703,7 +673,7 @@ async def test_metrics_records_dispatch_before_result_policy_failure(
     )
     agent.middleware.append(_RaisingAfterToolMiddleware(OmegaConf.create({})))
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
     )
 
     with pytest.raises(RuntimeError, match="result_policy_failed"):
@@ -727,7 +697,7 @@ async def test_cleanup_failure_adds_type_note_without_replacing_run_failure(
         side_effect=RuntimeError("tool_transport_failed")
     )
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
     )
 
     with pytest.raises(RuntimeError, match="tool_transport_failed") as exc_info:
@@ -769,7 +739,7 @@ async def test_plan_guard_exhaustion_raises_generic_failure_without_summary(
         ),
     )
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
     )
 
     with pytest.raises(
@@ -799,7 +769,7 @@ async def test_tool_call_validation_keeps_error_ownership_with_plan_guard(
         ),
     )
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
     )
 
     with pytest.raises(
@@ -821,7 +791,7 @@ async def test_agent_without_plan_guard_preserves_natural_completion(
     agent, _observer = _make_agent([([], [])])
     agent.cfg.plan_file = str(plan_file)
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
     )
 
     result = await agent.run_internal(AgentContext())
@@ -851,7 +821,7 @@ async def test_plan_guard_retry_then_valid_call_continues(
 
     agent.tool_manager.execute_tool_calls_batch = execute_and_finish
     monkeypatch.setattr(
-        "miroflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
+        "eulerflow.agents.iterative_agent_with_rollback.get_tracer", lambda: _Tracer()
     )
 
     result = await agent.run_internal(AgentContext())

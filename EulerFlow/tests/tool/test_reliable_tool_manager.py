@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from miroflow.reliability import ErrorKind, RetryPolicy, StepExecutionError
-from miroflow.tool.manager import ToolManager
+from eulerflow.reliability import ErrorKind, RetryPolicy, StepExecutionError
+from eulerflow.tool.manager import ToolManager
 
 
 def _manager(*, enabled: bool) -> ToolManager:
@@ -92,7 +92,11 @@ async def test_legacy_tool_batch_keeps_error_result_compatibility(
     manager = _manager(enabled=False)
 
     async def tool_error(*_args, **_kwargs):
-        return {"server_name": "search", "tool_name": "google_search", "error": "timeout"}
+        return {
+            "server_name": "search",
+            "tool_name": "google_search",
+            "error": "timeout",
+        }
 
     monkeypatch.setattr(manager, "execute_tool_call", tool_error)
     calls = (

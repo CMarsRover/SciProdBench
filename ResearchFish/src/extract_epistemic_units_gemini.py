@@ -8,8 +8,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import sys as _sys
+
 import yaml
-from openai import OpenAI
+
+_sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from atomic_write import atomic_write_json  # noqa: E402
+from llm_client import call_llm  # noqa: E402
 
 
 DIMENSIONS = [
@@ -24,16 +29,7 @@ DIMENSIONS = [
     "open",
 ]
 
-# DIMENSION_SECTION_TARGETS: dict[str, list[str]] = {
-#     "formulation": ["ABSTRACT", "INTRODUCTION", "MATERIAL AND METHODS"],
-#     "claim": ["ABSTRACT", "INTRODUCTION", "DISCUSSION"],
-#     "mechanism": ["MATERIAL AND METHODS", "RESULTS", "DISCUSSION"],
-#     "evidence": ["RESULTS", "ABSTRACT"],
-#     "assumption": ["INTRODUCTION", "MATERIAL AND METHODS", "DISCUSSION","RESULTS"],
-#     "boundary": ["INTRODUCTION", "MATERIAL AND METHODS", "DISCUSSION","RESULTS"],
-#     "contrast": ["INTRODUCTION", "MATERIAL AND METHODS", "DISCUSSION","RESULTS"],
-#     "open": ["DISCUSSION", "INTRODUCTION"],
-# }
+
 DIMENSION_SECTION_TARGETS: dict[str, list[str]] = {
     "experiment":  ["MATERIAL AND METHODS", "RESULTS"],
     "formulation": ["ABSTRACT", "INTRODUCTION", "MATERIAL AND METHODS"],
@@ -242,7 +238,10 @@ def get_context(index: dict[str, Any], ctx_id: str, chunk_start: int = 0, chunk_
 
 
 def search_triggers(index: dict[str, Any], pattern: str, max_hits: int = 20) -> dict[str, Any]:
-    rgx = re.compile(pattern, re.IGNORECASE)
+    try:
+        rgx = re.compile(pattern, re.IGNORECASE)
+    except re.error as exc:
+        return {"error": f"invalid regex pattern {pattern!r}: {exc}", "hits": [], "count": 0}
     hits: list[dict[str, Any]] = []
     for item in index["inventory"]:
         cid = item["id"]
@@ -290,7 +289,7 @@ def normalize_citations(raw_citations: Any) -> list[str]:
             token = token.strip("()[]{}")
             if not token:
                 continue
-            # 只接受“纯数字”或“纯区间”，避免把 S1 误抽成 1
+
             if re.fullmatch(r"\d+", token):
                 numeric_values.add(int(token))
                 continue
@@ -303,7 +302,7 @@ def normalize_citations(raw_citations: Any) -> list[str]:
                 else:
                     other_tokens.add(f"{start}-{end}")
                 continue
-            # 其余按非标准 token 保留
+
             other_tokens.add(token)
 
     ordered = [str(x) for x in sorted(numeric_values)]
@@ -449,16 +448,16 @@ def _parse_units_from_final_text(final_text: str, paper_id: str) -> list[dict[st
         print("[WARN] 模型最终回复为空，无法解析 units。")
         return []
 
-    # 1) 直接尝试整段解析
+
     candidates.append(txt)
 
-    # 2) 优先提取 ```json ... ``` 代码块
+
     for m in re.finditer(r"```(?:json)?\s*([\s\S]*?)\s*```", txt, flags=re.IGNORECASE):
         block = m.group(1).strip()
         if block:
             candidates.append(block)
 
-    # 3) 提取第一个平衡 JSON 数组
+
     arr = _extract_first_json_array_block(txt)
     if arr:
         candidates.append(arr.strip())
@@ -489,11 +488,6 @@ def run_agent(
     candidate_pool: dict[str, Any],
     max_turns: int = 20,
 ) -> list[dict[str, Any]]:
-    client_kwargs: dict[str, Any] = {"api_key": cfg.api_key}
-    if cfg.api_base_url:
-        client_kwargs["base_url"] = cfg.api_base_url
-    client = OpenAI(**client_kwargs)
-
     tools = [
         {
             "type": "function",
@@ -582,22 +576,21 @@ def run_agent(
 
     final_text = ""
     for _ in range(max_turns):
-        resp = client.chat.completions.create(
-            model=cfg.model_name,
-            messages=messages,
-            tools=tools,
-            max_tokens=16384,  # 增加 token 限制
+        llm_result = call_llm(
+            api_key=cfg.api_key, api_base_url=cfg.api_base_url or "", model_name=cfg.model_name,
+            messages=messages, tools=tools, max_tokens=16384,
         )
-        msg = resp.choices[0].message
-        messages.append(msg.model_dump())
+        messages.append(
+            {"role": "assistant", "content": llm_result.content or None, "tool_calls": llm_result.tool_calls}
+        )
 
-        if not msg.tool_calls:
-            final_text = _extract_text_content(msg.content)
+        if not llm_result.tool_calls:
+            final_text = _extract_text_content(llm_result.content)
             break
 
-        for tc in msg.tool_calls:
-            fn_name = tc.function.name
-            args = json.loads(tc.function.arguments or "{}")
+        for tc in llm_result.tool_calls:
+            fn_name = tc["function"]["name"]
+            args = json.loads(tc["function"].get("arguments") or "{}")
             if fn_name == "list_context":
                 result = list_context(index, args.get("section_filter"))
             elif fn_name == "get_context":
@@ -619,7 +612,7 @@ def run_agent(
             messages.append(
                 {
                     "role": "tool",
-                    "tool_call_id": tc.id,
+                    "tool_call_id": tc["id"],
                     "content": json.dumps(result, ensure_ascii=False),
                 }
             )
@@ -638,22 +631,19 @@ def run_agent(
             }
         )
         try:
-            extra = client.chat.completions.create(
-                model=cfg.model_name,
-                messages=messages,
-                max_tokens=16384,
-                tool_choice="none",
+            extra = call_llm(
+                api_key=cfg.api_key, api_base_url=cfg.api_base_url or "", model_name=cfg.model_name,
+                messages=messages, max_tokens=16384, tool_choice="none",
             )
-            final_text = _extract_text_content(extra.choices[0].message.content)
+            final_text = _extract_text_content(extra.content)
         except Exception as e:
             print(f"[WARN] 无工具补充轮失败（可忽略 tool_choice 不支持）: {e}")
             try:
-                extra = client.chat.completions.create(
-                    model=cfg.model_name,
-                    messages=messages,
-                    max_tokens=16384,
+                extra = call_llm(
+                    api_key=cfg.api_key, api_base_url=cfg.api_base_url or "", model_name=cfg.model_name,
+                    messages=messages, max_tokens=16384,
                 )
-                final_text = _extract_text_content(extra.choices[0].message.content)
+                final_text = _extract_text_content(extra.content)
             except Exception as e2:
                 print(f"[WARN] 补充轮再次失败: {e2}")
 
@@ -712,7 +702,7 @@ def run_one_file(
         "units": units,
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write_json(output_path, payload)
     print(f"[OK] output: {output_path}")
     print(f"[INFO] units: {len(units)}")
     return payload

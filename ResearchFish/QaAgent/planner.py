@@ -1,17 +1,6 @@
-"""
-planner.py – 规划器
-====================
-把大目标拆成小步骤，不让 agent 乱撞。
-根据图谱特征、维度分布、历史记忆（失败模式 + 跨论文知识）自动规划。
+"""planner.py – 规划器"""
 
-决策链:
-  0. PhaseDistributionPlanner → 科研阶段权重 (planner 之前)
-  1. _analyze_graph      → 图谱静态特征
-  2. _gather_insights     → 从 Memory 获取失败模式 + 跨论文迁移
-  3. _select_strategies   → 融合特征 + 记忆 + 阶段分布选策略
-  4. _strategy_params     → 基于脆弱维度调参
-  5. create_plan          → 组装完整执行计划（含阶段感知配额）
-"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -26,7 +15,7 @@ from .schemas import Dimension, KnowledgeGraph
 class PlanStep:
     """规划中的一个步骤。"""
     step_id: int
-    action: str  # "sample" | "generate" | "filter" | "evaluate" | "rewrite"
+    action: str
     params: dict[str, Any] = field(default_factory=dict)
     description: str = ""
     completed: bool = False
@@ -85,7 +74,7 @@ class Planner:
         新增: 先运行阶段分布规划器，根据图结构反推科研阶段权重,
         再结合阶段分布进行策略选择和问题配额分配。
         """
-        # ── 0. 阶段分布规划（Planner 之前的预处理）──
+
         phase_dist = self.phase_planner.plan(graph, target_questions)
 
         profile = self._analyze_graph(graph)
@@ -110,7 +99,7 @@ class Planner:
         fragile_dims = insights.get("fragile_dims", [])
         has_citations = profile.get("has_citations", False)
 
-        # 构建策略 → 阶段配额映射
+
         strategy_quotas = self._compute_strategy_quotas(
             selected_strategies, phase_dist, target_questions,
         )
@@ -128,7 +117,7 @@ class Planner:
                 strategy, graph, profile, fragile_dims, citation_aware=ca
             )
 
-            # 从阶段分布获取该策略对应的阶段提示
+
             phase_hints = self._get_phase_hints_for_strategy(strategy, phase_dist)
 
             plan.steps.append(PlanStep(
@@ -146,7 +135,7 @@ class Planner:
             questions_for_this = strategy_quotas.get(strategy, max(
                 1, target_questions // len(selected_strategies)
             ))
-            questions_for_this = min(2, max(1, questions_for_this))
+            questions_for_this = max(1, questions_for_this)
             plan.steps.append(PlanStep(
                 step_id=step_id,
                 action="generate",
@@ -194,7 +183,6 @@ class Planner:
 
         return plan
 
-    # ── 阶段感知配额 ─────────────────────────────────────────
 
     @staticmethod
     def _compute_strategy_quotas(
@@ -255,9 +243,7 @@ class Planner:
         scored.sort(key=lambda x: x[0], reverse=True)
         return [item for _, item in scored[:2]]
 
-    # ── 图谱分析 ──────────────────────────────────────────────
 
-    # 认知层级划分（对应 DAG 的不同深度）
     _HIGH_LEVEL_DIMS  = frozenset({"claim", "formulation", "assumption"})
     _MID_LEVEL_DIMS   = frozenset({"mechanism", "boundary"})
     _LOW_LEVEL_DIMS   = frozenset({"evidence", "experiment", "contrast", "open"})
@@ -279,7 +265,7 @@ class Planner:
             1 for n in graph.nodes.values() if n.citations
         )
 
-        # 统计各层级的节点数量
+
         high_level_count = sum(
             cnt for dim, cnt in dim_counts.items()
             if dim in self._HIGH_LEVEL_DIMS
@@ -293,7 +279,7 @@ class Planner:
             if dim in self._LOW_LEVEL_DIMS
         )
 
-        # 估算图谱实际深度（通过各层级是否存在来判断）
+
         layers_present = sum([
             high_level_count > 0,
             mid_level_count > 0,
@@ -316,7 +302,6 @@ class Planner:
             "layers_present": layers_present,
         }
 
-    # ── Memory 洞察收集 ───────────────────────────────────────
 
     def _gather_insights(self, graph: KnowledgeGraph) -> dict[str, Any]:
         """从 Memory 中收集失败模式分布 + 跨论文迁移知识。"""
@@ -355,7 +340,6 @@ class Planner:
 
         return insights
 
-    # ── 策略选择 ──────────────────────────────────────────────
 
     def _select_strategies(
         self,
@@ -377,12 +361,12 @@ class Planner:
         insights = insights or {}
         strategies: list[str] = []
 
-        # ── 0. 高层节点存在时，优先插入 citation_anchored 策略 ──
+
         if profile.get("high_level_count", 0) > 0:
             if profile.get("has_citations") and "citation_anchored" not in strategies:
                 strategies.append("citation_anchored")
 
-        # ── 0.5 阶段分布驱动：将权重最高的阶段偏好策略前置 ──
+
         if phase_dist:
             for pp in phase_dist.get_sorted_phases():
                 if pp.normalized_weight < 0.10:
@@ -435,7 +419,6 @@ class Planner:
 
         return list(dict.fromkeys(strategies))
 
-    # ── 参数生成 ──────────────────────────────────────────────
 
     def _strategy_params(
         self,
@@ -445,17 +428,8 @@ class Planner:
         fragile_dims: list[str] | None = None,
         citation_aware: bool = False,
     ) -> dict[str, Any]:
-        """为每种策略生成参数，并基于脆弱维度微调。
+        """为每种策略生成参数，并基于脆弱维度微调。"""
 
-        深度设计原则:
-          - top_down/citation_anchored: 图谱层级越多深度越大 (最高 5)
-          - bfs:      默认 depth=3，存在高层节点时升至 4
-          - path:     默认 length=5，含 mechanism 脆弱维度时升至 6
-
-        citation_aware 会透传到采样器，控制是否对引用丰富的节点加权，
-        并在后续 QuestionGenerator 中决定是否注入被引文献上下文。
-        """
-        # 控制子图规模在 6-8，避免问题承载信息过载
         max_nodes = min(8, max(6, profile["total_nodes"] // 3))
         fragile = set(fragile_dims or [])
         layers = profile.get("layers_present", 1)
@@ -474,7 +448,7 @@ class Planner:
             return {
                 "max_depth": depth,
                 "max_nodes": max_nodes,
-                # citation_anchored 始终 citation_aware
+
                 "citation_aware": True,
             }
         elif strategy == "bfs":

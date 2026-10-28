@@ -1,14 +1,6 @@
-"""
-boundary.py – 边界对齐 Rubric
-================================
-双层评估:
-  规则层 (bound_01~02): 子图中 boundary 节点质量检查，快速、确定性
-  语义层 (bound_03):    LLM 判断问题文本是否涉及研究局限或适用范围约束
+"""boundary.py – 边界对齐 Rubric"""
 
-语义层核心判断:
-  bound_03: 问题是否涉及研究局限性、适用条件或结论不成立的情形，
-            而非只询问正面结论（原来的纯文本长度检查已不具备区分力）。
-"""
+
 from __future__ import annotations
 
 import re
@@ -38,7 +30,7 @@ BOUNDARY_MARKERS = re.compile(
     re.IGNORECASE,
 )
 
-# 关键词回退：判断问题是否涉及研究局限性
+
 BOUND_QUESTION_PATTERN = re.compile(
     r"limitation|constrain|restrict|caveat|not\s+applicable|cannot|fails?\s+when"
     r"|only\s+(?:valid|applicable|work)|beyond\s+(?:the\s+)?scope"
@@ -49,7 +41,6 @@ BOUND_QUESTION_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-# ── LLM Prompt ─────────────────────────────────────────────
 
 BOUND_JUDGE_SYSTEM_PROMPT = """\
 你是科学问题质量评审专家，专门评估问题与"边界/局限性维度"的对齐程度。
@@ -125,7 +116,7 @@ class BoundaryAlignmentRubric(LLMJudgeMixin, CoreRubric):
                 applicable=False,
             )
 
-        # 01: 含局限性描述（图质量）
+
         has_boundary_lang = sum(
             1 for n in boundary_nodes if BOUNDARY_MARKERS.search(n.text)
         )
@@ -136,7 +127,7 @@ class BoundaryAlignmentRubric(LLMJudgeMixin, CoreRubric):
             "detail": f"{has_boundary_lang}/{len(boundary_nodes)} boundary 含局限性描述",
         })
 
-        # 02: 连接到相关节点（图质量）
+
         boundary_ids = {n.local_id for n in boundary_nodes}
         connected_boundaries = {
             e.source for e in boundary_edges if e.source in boundary_ids
@@ -151,7 +142,7 @@ class BoundaryAlignmentRubric(LLMJudgeMixin, CoreRubric):
             "detail": f"{len(connected_boundaries)}/{len(boundary_nodes)} boundary 有合法连边",
         })
 
-        # 03: 问题是否涉及研究局限或适用范围约束
+
         if self.use_llm:
             llm_r = self._llm_judge(question, subgraph)
         else:

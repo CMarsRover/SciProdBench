@@ -11,10 +11,15 @@ from __future__ import annotations
 
 import json
 import re
+import sys as _sys
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+from pathlib import Path as _Path
 from typing import Any
+
+_sys.path.insert(0, str(_Path(__file__).resolve().parent.parent.parent))
+from llm_pricing import record_usage  # noqa: E402
 
 from ..schemas import (
     DimensionScore,
@@ -109,8 +114,6 @@ def _call_with_retries(callable_obj, *, max_attempts: int = 3) -> Any:
         raise last_exc
     raise RuntimeError("LLM retry loop exited without a response")
 
-
-# ── LLM 混入基础设施 ──────────────────────────────────────────
 
 class LLMJudgeMixin:
     """为需要LLM语义判断的Rubric提供共享基础设施。
@@ -224,6 +227,11 @@ class LLMJudgeMixin:
                     ],
                 )
             )
+            try:
+                record_usage(self._llm_config.model_name,
+                             resp.usage.model_dump() if resp.usage else None)
+            except Exception:
+                pass
             raw = (resp.choices[0].message.content or "").strip()
             return self._parse_llm_output(raw, keys)
         except Exception as e:
@@ -270,6 +278,11 @@ class LLMJudgeMixin:
                     ],
                 )
             )
+            try:
+                record_usage(active_cfg.model_name,
+                             resp.usage.model_dump() if resp.usage else None)
+            except Exception:
+                pass
             raw = (resp.choices[0].message.content or "").strip()
             result = self._parse_anti_retrieval_output(raw)
             result["applicable"] = True
@@ -428,8 +441,6 @@ class AntiRetrievalJudge(LLMJudgeMixin):
         }
 
 
-# ── 评估项 ────────────────────────────────────────────────────
-
 @dataclass
 class RubricItem:
     """单条评估项（核心层或动态层共用）"""
@@ -439,8 +450,6 @@ class RubricItem:
     is_dynamic: bool = False
     metadata: dict[str, Any] = field(default_factory=dict)
 
-
-# ── 核心层基类 ────────────────────────────────────────────────
 
 class CoreRubric(ABC):
     """核心层 Rubric 基类 — 六维之一，固定不变。"""
@@ -482,8 +491,6 @@ class CoreRubric(ABC):
         )
 
 
-# ── 动态层基类 ────────────────────────────────────────────────
-
 class DynamicRubric(ABC):
     """动态层 Rubric 基类 — 根据子图特征动态选择评估条目。"""
 
@@ -505,8 +512,6 @@ class DynamicRubric(ABC):
     ) -> dict[str, Any]:
         """评估单条动态项，返回 {score, passed, details}。"""
 
-
-# ── 注册表 ────────────────────────────────────────────────────
 
 class RubricRegistry:
     """管理核心层和动态层 rubric 的注册与检索。"""
@@ -550,11 +555,11 @@ class RubricRegistry:
         from .counterfactual import CounterfactualRubric
         from .citation import CitationAlignmentRubric
 
-        # 纯规则维度
+
         for cls in (StructureAlignmentRubric, CitationAlignmentRubric):
             self.register_core(cls(pass_threshold=pass_threshold))
 
-        # LLM+规则混合维度：传入 llm_config 以启用语义层判断
+
         for cls in (
             EvidenceAlignmentRubric,
             MechanismAlignmentRubric,
