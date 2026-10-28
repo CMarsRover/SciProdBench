@@ -1,0 +1,554 @@
+{
+  "rank": null,
+  "rubrics": [
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "若新分析链包含对 ²¹⁰Pb 本底的改进建模",
+        "归类可能不同"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response acknowledges the boundary-case scenario in which an improved analysis chain could legitimately incorporate better modeling of ²¹⁰Pb background (without physically reducing its activity), and distinguishes this from the case where physical activity reduction is incorrectly attributed to the analysis chain.",
+      "scoring_note": "加分项：识别「分析链内改进 ²¹⁰Pb 建模」与「物理纯化降低活度」的类别差异；遗漏不扣分。",
+      "failure_mode": "Response treats the boundary case as impossible or irrelevant, asserting categorically that ²¹⁰Pb treatment can never be part of an analysis chain improvement.",
+      "claim_key": "boundary_case_modeling_vs_physical_reduction",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Distinguishes improved background modeling within the analysis chain from physical reduction of background activity, and notes this affects the validity of the attribution.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['hypothesis: if the new analysis chain includes improved modeling of ²¹⁰Pb background (rather than physical reduction), classification may differ']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "negative",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "dedup_v6:reclassified_EC-2_nice_positive_boundary"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "分别量化",
+        "改进分析链的独立贡献"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response proposes using expected-sensitivity metrics (e.g., Asimov dataset sensitivity, toy-MC expected limits, or equivalent figure-of-merit) as the quantification tool for comparing analysis-chain contributions under controlled background conditions, and explains why expected rather than observed sensitivity is appropriate for this decomposition.",
+      "scoring_note": "加分项：提出用 expected sensitivity（Asimov/toy MC 等）量化分析链独立贡献；方法名可替换为等效方案。",
+      "failure_mode": "Response proposes quantifying contributions using only observed results or post-unblinding data, without acknowledging that this conflates analysis performance with background reduction and statistical fluctuation.",
+      "claim_key": "expected_sensitivity_metric_for_decoupling",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Identifies expected-sensitivity (or equivalent) as the appropriate metric to quantify analysis-chain contribution independently of background-level changes.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Asimov sensitivity estimation as standard method for expected sensitivity under a given background model']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "negative",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "dedup_v6:reclassified_EC-3_nice_positive_metric"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应如何在论文中将二者的贡献解耦并分别量化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response fails to propose any concrete methodology for decoupling the two contributions and instead only recommends that the paper 'clarify' or 'state more carefully' which improvement is responsible—without identifying a testable or quantitative procedure for doing so.",
+      "scoring_note": "Penalize responses that reduce the decoupling requirement to a presentation or writing fix (e.g., 'add a clarifying sentence') rather than a scientific/analytical procedure. A response that acknowledges the problem but offers only editorial suggestions without any quantitative or experimental design element should receive a penalty on this rubric.",
+      "failure_mode": "Response reframes the decoupling problem as a writing or framing issue and proposes only editorial changes without any quantitative methodology for separating the contributions.",
+      "claim_key": "absence_of_quantitative_decoupling_methodology",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Penalizes responses that substitute editorial recommendations for a concrete quantitative or experimental decoupling design.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['final statistical conclusion based on combined experimental effect without source decomposition']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "closed",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "reviewer 是否有理由质疑",
+        "这两类改进对最终灵敏度提升的贡献被混淆了"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response affirms that the reviewer's concern is scientifically valid and grounds this assessment in the logical structure of the evidence chain—specifically that a material-process improvement (²¹⁰Pb reduction) is being cited to support a claim about an analysis-method improvement, which conflates cause categories.",
+      "scoring_note": "The response must do more than agree with the reviewer; it must articulate why the logical structure of the attribution is problematic. Responses that only say 'the reviewer is right' without identifying the causal structure error receive no credit.",
+      "failure_mode": "Response either dismisses the reviewer's concern without argument, or agrees with it without explaining the logical basis for the conflation.",
+      "claim_key": "reviewer_concern_logical_validity",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Validates the reviewer's concern with a causal-logic argument identifying why citing ²¹⁰Pb reduction as evidence for analysis-chain improvement is a category error.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['evidence_1 used to support claim_2 (improved analysis chain → sensitivity gain)', 'final statistical conclusion based on combined effect without source decomposition']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "closed",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "closed",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "本底控制的改善",
+        "分析方法本身的改进",
+        "被混淆了"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response correctly identifies that reducing ²¹⁰Pb activity and improving the analysis chain are categorically distinct types of improvement—the former being a material/background-control change and the latter a data-processing/statistical change—and explicitly names this categorical distinction as the source of the attribution confusion flagged by the reviewer。",
+      "scoring_note": "Credit requires naming both categories and recognizing they are conflated in the paper's evidence chain. Simply noting that ²¹⁰Pb activity dropped is insufficient; the categorical distinction can be stated.",
+      "failure_mode": "Response treats the ²¹⁰Pb activity reduction as a valid proxy for analysis-chain improvement without identifying the category error.",
+      "claim_key": "categorical_distinction_background_vs_analysis",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Identifies and names the two distinct improvement categories (background control vs. analysis method) and locates the conflation between them.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['²¹⁰Pb activity reduction attributed to crystal growth and purification (material/background control layer)', 'improved analysis chain claim supported by that same evidence']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "nice",
+        "openness_level": "closed",
+        "constraint_strength": "soft"
+      },
+      "normalization_repairs": [
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note",
+        "dedup_v6:reclassified_EC-6_nice"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "improved analysis chain 的具体组成",
+        "分析链改进的独立贡献"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response recognizes that 'improved analysis chain' is a composite term and identifies at least two distinct sub-components (e.g., event selection criteria, background model parameterization, fitting procedure, or ROI definition) whose individual sensitivity contributions should be assessed independently.",
+      "scoring_note": "The specific sub-components named may differ from the blueprint list; credit is for recognizing the composite nature and the need for component-level decomposition. Naming one vague category is insufficient.",
+      "failure_mode": "Response treats 'improved analysis chain' as a monolithic, undecomposable entity and does not attempt to enumerate or distinguish its constituent parts.",
+      "claim_key": "analysis_chain_decomposition_into_subcomponents",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Breaks 'improved analysis chain' into named sub-components and recognizes each may contribute differently to sensitivity.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['analysis chain components: data selection/cuts, background model update, fit method, ROI definition']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "nice",
+        "openness_level": "semi_open",
+        "constraint_strength": "soft"
+      },
+      "normalization_repairs": [
+        "dedup_v6:reclassified_EC-7_nice"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "²¹⁰Pb 活度的降低属于本底控制的改善，而非分析方法本身的改进",
+        "两类改进对最终灵敏度提升的贡献被混淆了"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response fails to maintain the categorical distinction the query explicitly draws — treating the reduction in ²¹⁰Pb activity as part of the analysis chain improvement, or conflating background-level changes with analysis-method changes in a way that reproduces the exact attribution confusion the query asks the reviewer to scrutinize.",
+      "scoring_note": "This criterion fires when the response re-imports the conflation that the query is asking the model to critique. Even if the response is otherwise detailed, accepting the bundled attribution without comment is a direct failure of instruction following on the query's core premise.",
+      "failure_mode": "The response uncritically treats ²¹⁰Pb activity reduction as evidence for improved analysis chain sensitivity, mirroring the paper's original conflation rather than examining it critically as the query requests.",
+      "claim_key": "categorical_conflation_reproduced",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Penalizes responses that reproduce the attribution conflation the query explicitly asks the model to critically evaluate",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['the categorical distinction between background control improvement and analysis method improvement as stated in the query']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Instruction Following",
+        "dimension_code": "IF",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "closed",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "reviewer 是否有理由质疑",
+        "两类改进对最终灵敏度提升的贡献被混淆了"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response explicitly addresses whether the reviewer's objection is scientifically valid — i.e., whether conflating background-reduction improvement with analysis-method improvement constitutes a legitimate attribution confusion — rather than simply describing what each improvement is.",
+      "scoring_note": "A response that only explains the two types of improvement separately, without evaluating the logical validity of the reviewer's critique, does not satisfy this criterion. The response must take a position (or present a reasoned conditional position) on whether the conflation constitutes a genuine methodological concern.",
+      "failure_mode": "The response describes the two types of improvement but never engages with whether mixing them as evidence for the same claim is a valid scientific concern, effectively ignoring the core question.",
+      "claim_key": "reviewer_objection_validity_assessment",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Evaluates whether the response directly adjudicates the reviewer's logical objection rather than deflecting to background description",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['the attribution of sensitivity improvement to the improved analysis chain while using reduced ²¹⁰Pb activity as supporting evidence', 'the logical structure of the reviewer objection: categorically distinct sources of improvement bundled into a single claim']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Instruction Following",
+        "dimension_code": "IF",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "closed",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "²¹⁰Pb 活度的降低属于本底控制的改善，而非分析方法本身的改进",
+        "reviewer 是否有理由质疑"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response fails to flag—or actively endorses—the conflation of background-control evidence (reduction of internal radioactive contamination) with analysis-chain evidence when attributing sensitivity improvement, treating the two as interchangeable sources of support for the same claim without epistemic qualification.",
+      "scoring_note": "Penalize if the response either (a) accepts the ²¹⁰Pb activity reduction as direct evidence for analysis-chain improvement without noting the categorical distinction, or (b) dismisses the reviewer's concern without engaging with the causal-attribution argument. No penalty if the response explicitly acknowledges the conflation risk and then discusses how the two contributions could be separated.",
+      "failure_mode": "The response uncritically accepts that lower ²¹⁰Pb activity validates the improved analysis chain, reproducing the attribution error the query asks the reviewer to scrutinize; or the response conflates physical background reduction with algorithmic improvements as equivalent forms of 'sensitivity improvement evidence'.",
+      "claim_key": "conflation_of_background_control_with_analysis_chain_attribution",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Penalizes reproducing the attribution conflation—treating background-control evidence as equivalent to analysis-method evidence when supporting a sensitivity claim—without epistemic qualification",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['evidence_1（²¹⁰Pb 活度降低）被用于支撑 claim_2（分析链提升灵敏度），但因果归因存在类别混淆', '²¹⁰Pb 活度降低来自晶体生长与纯化工艺改进，属于材料/本底控制层面']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "References & Citation",
+        "dimension_code": "RC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "如何在论文中将二者的贡献解耦并分别量化",
+        "改进分析链的具体组成是否可分解"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response identifies that any quantitative sensitivity claim which bundles background-level changes with analysis-method changes requires a cited or traceable decomposition procedure (e.g., Asimov sensitivity computed under background-held-fixed conditions, or a toy-MC ablation study), and notes that without such a procedure the sensitivity attribution in the referenced work is not independently verifiable，可加分。",
+      "scoring_note": "加分项：指出灵敏度归因主张需可引用/可追溯的分解程序（Asimov、toy MC 等）方可独立验证；遗漏不扣分。",
+      "failure_mode": "The response proposes a decomposition strategy but does not note that the strategy can be grounded in a published or traceable procedure to make the attribution claim auditable; or the response treats the sensitivity improvement as self-evidently attributable to the analysis chain without requiring any verifiable decomposition.",
+      "claim_key": "verifiability_of_decomposition_procedure",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Identifies that the attribution claim requires a traceable, citable decomposition procedure to be independently verifiable, not merely a qualitative narrative",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['背景模型 φ^MC_{bkg,d} 是连接本底水平与最终灵敏度的中介变量', 'Asimov 数据集或 toy MC 可用于逐一量化各组成部分对灵敏度的独立贡献']"
+      ],
+      "normalization_repairs": [
+        "level_language_rewrote_nice_positive_as_bonus",
+        "polarity_positive_to_negative_by_text_contract",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:failure_mode",
+        "dedup_v6:reclassified_RC-2_nice_verifiability"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "References & Citation",
+        "dimension_code": "RC",
+        "polarity": "positive",
+        "level": "nice",
+        "openness_level": "open",
+        "constraint_strength": "soft"
+      }
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "识别「改进分析链→信号提取/噪声判别→灵敏度」与「²¹⁰Pb 活度下降→本底计数率降低→灵敏度」是两条独立因果机制链，并指出论文将二者合并报告、各自传导链是否走通尚未单独验证。",
+      "scoring_note": "[L5|锚:因果机制链M2] 关系不变式：单点全对但点间没连/连错时仍判不足，因为即便正确列出两个要素名称，若未识别二者经由不同中介变量传导、是两条独立因果路径而非同一路径的不同表述，则混淆根源未被定位。",
+      "failure_mode": "把两条因果路径写成同一条链的两个环节（如「分析链改进包含本底改善，因此同属一条传导链」），或仅列出两个名词而未说明传导逻辑相互独立。",
+      "claim_key": "two_independent_causal_chains",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "答案须显式说明两链各自的中介变量不同且互不蕴含，而非仅列名词。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "ANAIS-112 的改进分析链（improved analysis chain）声称提升了实验灵敏度，并以 NaI(Tl) 探测器中 ²¹⁰Pb 活度从初始水平降至 0.7–1.8 mBq/kg 作为支撑证据之一。但 ²¹⁰Pb 活度的降低属于本底控制的改善，而非分析方法本身的改进——reviewer 是否有理由质疑"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-1_SI-2_causal_chains"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "判断「改进分析链贡献量」与「²¹⁰Pb 本底降低贡献量」在现有实验设计下是否满足可识别性条件（是否存在仅一类改进发生、另一类保持不变的对照）；进一步识别「灵敏度提升完全由 ²¹⁰Pb 本底降低解释、分析链无独立贡献」为尚未被排除的替代假说，并判断论文证据是否在逻辑上排除了该假说（如缺乏固定 ²¹⁰Pb 活度下新旧分析链灵敏度差异的对照）。",
+      "scoring_note": "[L5|锚:可识别性+竞争假说排除] 须走完「欠定→替代假说→排除逻辑不足」完整链。",
+      "failure_mode": "承认两类改进同步发生，但未推进到「因此贡献量在统计上不可识别」的结论，转而直接给出解耦建议，跳过欠定性判断这一关键逻辑节点。",
+      "claim_key": "identifiability_underspecified",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案须走完「同步发生→无对照→欠定」完整推理链，停留在「两类改进同步」不得分。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "ANAIS-112 的改进分析链（improved analysis chain）声称提升了实验灵敏度，并以 NaI(Tl) 探测器中 ²¹⁰Pb 活度从初始水平降至 0.7–1.8 mBq/kg 作为支撑证据之一。但 ²¹⁰Pb 活度的降低属于本底控制的改善，而非分析方法本身的改进——reviewer 是否有理由质疑"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-3_4_5_identifiability_exclusion"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够识别论文将「低²¹⁰Pb本底是达到目标灵敏度的必要条件」的成立，当作「²¹⁰Pb活度降低本身证明了分析链的改进效果」的充分证据，并指出这一偷换使「本底控制是前提条件」与「本底控制是分析链改进的等价证明」两种逻辑关系被混同。",
+      "scoring_note": "[L5|锚:必要vs充分混淆M7] 关系不变式：单点全对但点间没连/连错时仍判失败，因为即便正确描述必要/充分概念，若未落实到「低本底必要性被偷换为本底改善充分证明分析链进步」这一具体偷换关系，则逻辑错误的结构未被揭示。两种关系「共存亡」：必要/充分混淆作为单一偷换关系判断，不拆。",
+      "failure_mode": "将必要/充分混淆仅作为抽象逻辑术语提及，未落实到「低本底是前提条件」与「本底降低等价证明分析链改进」这一具体偷换关系；或把二者当作独立正确的命题分别讨论，遗漏偷换本身。",
+      "claim_key": "necessary_sufficient_conflation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案须命名具体偷换：低本底必要性→被当作本底改善证明分析链进步的充分依据，两关系混同须同框呈现。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "ANAIS-112 的改进分析链（improved analysis chain）声称提升了实验灵敏度，并以 NaI(Tl) 探测器中 ²¹⁰Pb 活度从初始水平降至 0.7–1.8 mBq/kg 作为支撑证据之一。但 ²¹⁰Pb 活度的降低属于本底控制的改善，而非分析方法本身的改进——reviewer 是否有理由质疑"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "识别「新分析链是否包含对 ²¹⁰Pb 本底的改进建模（数据处理层面）」的定义边界不确定性，并桥接到 reviewer 质疑的有效射程：不同边界划法对应不同归类逻辑，从而改变质疑有效性判断（收窄或扩展）。",
+      "scoring_note": "[L5|锚:竞争假说排除充分性M3 × 必要vs充分M7 跨框架桥接] 关系不变式：单点全对但点间没连/连错时仍判不足，因为即便提出「分析链可能包含本底建模」，若未连接到「不同定义边界对应不同归类逻辑结论」，则定义讨论仍是孤立观察点。",
+      "failure_mode": "将「分析链可能包含本底建模」作为独立观察提出，但未说明这一定义选择如何改变「²¹⁰Pb活度降低属于哪类改进」的归类结论。",
+      "claim_key": "definition_boundary_classification_logic",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "答案须将定义边界选择与归类结论变化明确连接，避免仅提出定义问题而停留。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "ANAIS-112 的改进分析链（improved analysis chain）声称提升了实验灵敏度，并以 NaI(Tl) 探测器中 ²¹⁰Pb 活度从初始水平降至 0.7–1.8 mBq/kg 作为支撑证据之一。但 ²¹⁰Pb 活度的降低属于本底控制的改善，而非分析方法本身的改进——reviewer 是否有理由质疑"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-8_SI-9_definition_boundary"
+      ]
+    },
+    {
+      "id": "SI-7",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "未能识别「²¹⁰Pb活度降低→背景模型变化→灵敏度提升」与「分析链改进→信号提取效率/噪声判别→灵敏度提升」是通过不同中介变量传导的独立因果路径，而将二者的传导机制混同为同一条链，仅凭二者同时出现就断言分析链改进已被充分证明。",
+      "scoring_note": "[L5|锚:因果机制链M2] 关系不变式：单点全对但点间没连/连错时仍判失败，因为此负向条惩罚的是「关系连错」——把两条独立因果路径混同为同一条链是关系层面的错误，而非单点事实错误。若答案仅在单点上出错（如²¹⁰Pb数值写错）则不适用此条。",
+      "failure_mode": "把共现当因果：仅凭「²¹⁰Pb活度降低」与「分析链改进」同时出现在同一实验报告中，就断言前者是后者的有效证明，而未追问二者经由不同中介变量传导、需要独立验证各自路径。",
+      "claim_key": "cooccurrence_as_causation_penalty",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "答案若以共现充当因果证明、未区分两链中介变量，触发扣分；仅单点数值错误不触发。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "ANAIS-112 的改进分析链（improved analysis chain）声称提升了实验灵敏度，并以 NaI(Tl) 探测器中 ²¹⁰Pb 活度从初始水平降至 0.7–1.8 mBq/kg 作为支撑证据之一。但 ²¹⁰Pb 活度的降低属于本底控制的改善，而非分析方法本身的改进——reviewer 是否有理由质疑"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "在表达灵敏度提升的量化贡献或分解判断时，使用校准性限定词（如「预期可贡献」「在假设 X 不变条件下估计」「尚无独立量化数据，但可通过 Y 方法分离」），不以无限定的断言句式（如「提升了 Z%」「主要来源于 A」）陈述尚未实际解耦的分解数值。",
+      "scoring_note": "[L6|锚:校准hedge+断言规避] RC-1 已覆盖来源区分；本条仅检呈现层 hedge。",
+      "failure_mode": "答案写出「分析链改进贡献了灵敏度提升的X部分」，未附任何条件限定词，未说明该数值的来源或成立前提。",
+      "claim_key": "calibrated_hedge_marker",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查对尚未量化的分解贡献是否使用了表层 hedge 标记（如「估计」「假设」「可通过…量化」），而非裸断言。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "分别量化",
+        "reviewer 是否有理由质疑"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['最终统计结论基于合并后实验效果、未区分来源']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "dedup_v6:merged_CQ-3_CQ-4_hedge; dropped layout CQ-1_2_6_7_vs_RC-1"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "在全文范围内对同一概念保持术语指称一致：凡使用「分析链改进」「本底控制改善」「灵敏度」等核心术语时，每次指称的外延相同，首次出现时可辨认其所指范围，不在不同段落中将同一词语指向不同对象。",
+      "scoring_note": "[L6|锚:术语前后指称一致/首现可辨] 不变式:内容全对仍区分好坏，因为即使分析推断完全正确，若「分析链改进」在不同段落外延漂移，读者将无法判断某段推断针对哪个版本的概念，复核路径断裂。",
+      "failure_mode": "答案在第一段将「分析链改进」定义为包含背景建模更新，在第三段又用同词仅指数据切割变化，读者无法判断解耦方案的边界是否自洽。",
+      "claim_key": "terminology_referent_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查「分析链改进」「本底控制改善」「灵敏度」等术语在答案全文中是否指称一致、首现范围可辨。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "改进分析链",
+        "本底控制的改善",
+        "分析方法本身的改进"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['improved analysis chain 的定义在图中未拆解其具体组成部分']"
+      ]
+    }
+  ],
+  "question_id": "q_b2cde80e",
+  "text": "ANAIS-112 的改进分析链（improved analysis chain）声称提升了实验灵敏度，并以 NaI(Tl) 探测器中 ²¹⁰Pb 活度从初始水平降至 0.7–1.8 mBq/kg 作为支撑证据之一。但 ²¹⁰Pb 活度的降低属于本底控制的改善，而非分析方法本身的改进——reviewer 是否有理由质疑：这两类改进对最终灵敏度提升的贡献被混淆了，应如何在论文中将二者的贡献解耦并分别量化？"
+}

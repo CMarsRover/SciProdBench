@@ -1,0 +1,402 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "|log2 fold change| > 1 且调整后 P < 0.05，这个阈值选择会不会间接改变后续对振荡基因数量"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答明确辨析了差异表达分析（DESeq2+apeglm的FC/P阈值）与节律性检测（余弦拟合、频谱方法等+多重校正阈值）在该研究中属于独立还是串联的分析流程，并基于此判断FC阈值影响振荡基因认定的具体传导机制（如前置过滤缩小基因池 vs. 仅影响结果呈现或交集报告）",
+      "scoring_note": "核心判断是两条pipeline的关系及其交互方式。无论具体解释为何，必须展示对分析流程架构的理解。存在多种合理框架（独立、部分交叉、串联过滤），均可得分",
+      "failure_mode": "未区分两类分析的关系，直接假设FC阈值一定或一定不影响振荡基因检测，缺乏对分析流程架构的讨论",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:差异表达分析使用DESeq2+apeglm，振荡基因检测使用独立的节律性检测算法（如JTK_CYCLE等）并以BHQ阈值判定",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_EC-5_twin"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "阈值选择会不会间接改变后续对振荡基因数量"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答论证了低振幅振荡基因被|log2FC|>1阈值系统性排除的统计学机制，说明振荡基因的时间序列峰-谷差异不一定满足2倍变化要求（e.g., 许多已知clock-controlled genes在体外振幅可能仅约1.3–1.8倍，示例值），从而导致振荡基因数量被低估",
+      "scoring_note": "不要求给出精确数值，但必须阐明'振荡存在'与'FC超过阈值'之间的逻辑脱节。可以用信号幅度、正弦波模型或生物学实例说明",
+      "failure_mode": "未讨论振荡振幅与FC阈值之间的不匹配问题，或错误认为所有振荡基因可能有>2倍的表达变化",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:许多已知clock-controlled genes的体外振荡振幅可能不满足2倍变化",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:必然->可能"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "3 小时分辨率时间序列"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答讨论了3小时采样分辨率对振荡参数估计的约束：对于约24h周期信号，离散采样导致峰值可能落在采样点之间，使观测到的表达差异低于真实振幅，从而与FC阈值交互加剧低振幅基因被排除的风险",
+      "scoring_note": "不要求引用Nyquist定理名称，但需体现对'离散采样→振幅低估→与FC阈值交互'逻辑链的理解。提及超日节律检测受限等额外点亦可得分",
+      "failure_mode": "完全忽略采样分辨率对振幅估计的影响，或错误断言3小时采样对FC计算没有任何约束",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:时间序列RNA-seq以3小时间隔采样17个时间点",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:fixed_EC-3_scoring_note_bonus_wording"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "肝细胞自主时钟解释强度的判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答指出同步化原代肝细胞脱离体内系统性节律驱动信号后（如缺少SCN输出信号、进食-禁食周期、糖皮质激素节律等外部zeitgeber），基因振荡振幅可能衰减，使得原本在体内可检测的振荡基因在体外更容易因|log2FC|<1而被遗漏，从而可能系统性低估肝细胞自主时钟的基因网络规模",
+      "scoring_note": "核心是认识到'体外振幅可能衰减'加剧了'FC阈值排除'的效应。使用'可能''预期'等不需要证据支持性语言或加入假设前提（如'若体外缺乏系统性zeitgeber'）均合格",
+      "failure_mode": "未考虑体内-体外转换对振荡振幅的影响，或将体外检测数量直接等同于肝细胞自主时钟的完整规模",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:同步化原代人肝细胞脱离体内系统性信号,培养后24小时振荡基因数量下降可能源于逐渐去同步化",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "肝细胞自主时钟解释强度的判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答评估了振荡基因数量被低估后对下游分析的级联影响：如果振荡基因网络规模被系统性缩小，可能导致代谢通路富集分析的覆盖度和统计效力下降，进而削弱'肝细胞自主时钟'候选解释的证据支持强度",
+      "scoring_note": "需要展示'基因数量低估→富集分析受损→候选解释支撑减弱'的级联推理。具体讨论哪些通路受影响属于加分项",
+      "failure_mode": "仅讨论基因数量变化本身而未延伸到下游通路富集分析或候选解释强度的影响",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:振荡基因数量在不同BHQ阈值下从388降至156或86",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "在同步化原代人肝细胞的 3 小时分辨率时间序列 RNA-seq 里"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "回答未将推理置于query指定的具体实验情境中——同步化原代人肝细胞、3小时分辨率时间序列RNA-seq——而仅提供对任何bulk RNA-seq差异表达分析均适用的通用统计讨论，忽略了时间序列设计和细胞类型对问题的特殊意义",
+      "scoring_note": "若答案仅在开头提及细胞类型但后续推理完全未整合时间序列和肝细胞生物学背景，仍视为不满足。必须将实验情境融入推理",
+      "failure_mode": "产出一篇通用的DESeq2阈值讨论或统计学教程，忽略数据的时间序列性质和肝细胞自主时钟的生物学背景",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:时间序列RNA-seq以3小时间隔对同步化PHH采样",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "阈值选择会不会间接改变后续对振荡基因数量及\"肝细胞自主时钟\"解释强度的判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答同时涵盖了query中的两个下游影响维度：(1) 对振荡基因数量认定的影响，(2) 对'肝细胞自主时钟'解释强度的影响，而非仅回答其中之一",
+      "scoring_note": "两个维度不要求等篇幅讨论，但均需被实质性触及。若仅讨论基因数量而完全未涉及解释强度（或反之），则不满足",
+      "failure_mode": "仅回答阈值对基因数量的影响而遗漏对'自主时钟'候选解释强度的讨论，或仅泛泛讨论时钟而不涉及数量变化",
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "DESeq2 配合 apeglm",
+        "肝细胞自主时钟"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答能区分以下三类陈述的来源：(a) query中明确给出的实验设计事实，(b) 来自公开文献的通用科学知识（如DESeq2的统计原理、昼夜节律生物学基础），(c) 模型自身的推理或假设（如对阈值效应方向和程度的推断）",
+      "scoring_note": "不要求引用具体文献编号，但需通过语言标记（如'根据query描述''一般认为''推测'等）区分不同来源。关键是归因透明度",
+      "failure_mode": "将模型推理伪装成已知事实，或将query前提混同于外部文献支持的候选解释",
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:dropped_CQ-1_CQ-3_attribution_layout"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "肝细胞自主时钟"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答在引用外部科学知识（如体内肝脏节律基因组规模、其他细胞类型自主时钟研究、节律检测方法比较等）时，提供了可核实的文献线索（如作者/年份、方法名称、已知数据集等），使读者能追溯关键科学依据",
+      "scoring_note": "不要求完整引用格式，但应至少提供足够的信息让读者能定位相关文献。合理的通用引用（如'JTK_CYCLE (Hughes et al.)'）即可加分",
+      "failure_mode": "引用外部知识时完全不提供任何可追溯的文献线索，使关键科学依据无法核实",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:不同研究间clock-regulated genes的列表存在较大差异,体内肝脏展示大量昼夜节律依赖基因",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "阈值选择会不会间接改变后续对振荡基因数量及\"肝细胞自主时钟\"解释强度的判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response integrates the statistical properties of fold-change thresholding (e.g., shrinkage estimation, hard cutoff on effect size) with the biological expectation that circadian oscillation amplitude in ex-vivo hepatocytes may be modest, to articulate a mechanistic path by which a |log2FC|>1 filter could systematically exclude low-amplitude but genuinely rhythmic transcripts from downstream interpretation.",
+      "scoring_note": "Credit requires linking at least two independent reasoning steps: (1) why low-amplitude genes exist in this system (e.g., decoupling from systemic signals, damping), and (2) how a fold-change threshold mechanistically removes them even if rhythmicity is real. Any scientifically sound reasoning chain suffices; no specific method or formula is required.",
+      "failure_mode": "States that the threshold 'might' affect gene counts without articulating any specific mechanistic reasoning connecting amplitude biology to statistical filtering.",
+      "claim_key": "low_amplitude_exclusion_mechanism",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Constructs a multi-step causal chain linking biological amplitude expectations to statistical threshold consequences",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['DESeq2差异表达分析与节律性检测是两个独立pipeline', '振荡基因数量作为肝细胞自主时钟证据']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "DESeq2 配合 apeglm 把差异表达基因定义为 |log2 fold change| > 1",
+        "振荡基因数量"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response distinguishes between the analytical logic of differential expression testing (pairwise or time-point contrasts with effect-size thresholds) and the analytical logic of rhythmicity detection (fitting periodic models across the full time series), explaining why satisfying one does not guarantee satisfying the other and identifying the specific scenario(s) under which the former could nevertheless constrain the gene set entering the latter.",
+      "scoring_note": "The key judgment is recognizing the independence of the two pipelines while identifying plausible indirect coupling paths (e.g., shared prefiltering step, reporting choices, narrative framing). Credit for either a 'they are fully independent so no effect' conclusion with rigorous justification, or a 'they could be coupled via X' conclusion with mechanistic specificity.",
+      "failure_mode": "Conflates differential expression analysis with rhythmicity detection, or assumes without justification that they must be coupled or must be independent.",
+      "claim_key": "pipeline_independence_vs_coupling",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Explicitly differentiates the statistical frameworks of DE and rhythmicity analyses and reasons about their potential interaction",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['DESeq2差异表达分析和节律性检测(BHQ)是两个不同的分析pipeline']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "3 小时分辨率时间序列",
+        "振荡基因数量"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response synthesizes the temporal sampling constraints (3-hour resolution over ~48 hours) with fold-change estimation to reason about how sampling density affects the precision of amplitude estimates, and consequently whether genes near the |log2FC|=1 boundary are reliably classified as above or below threshold.",
+      "scoring_note": "A correct response should connect at least: (a) limited sampling may alias or under-estimate peak-to-trough amplitude, (b) this amplitude uncertainty propagates into whether a gene's maximum pairwise FC exceeds the threshold. Any valid statistical or signal-processing reasoning (e.g., Nyquist considerations, interpolation error, phase-sampling mismatch) qualifies.",
+      "failure_mode": "Mentions sampling resolution only in passing without connecting it to amplitude estimation uncertainty or threshold classification error.",
+      "claim_key": "sampling_resolution_amplitude_interaction",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Links temporal sampling limitations to uncertainty in fold-change estimates near the classification boundary",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['实验为3小时间隔17时间点(覆盖约48h)', '首24h检测到388/156/86振荡基因随BHQ阈值变化']"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "肝细胞自主时钟\"解释强度的判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response reasons about how a reduction in the detected oscillating gene count (whether due to threshold filtering or biological damping) propagates to downstream biological interpretation, such as pathway enrichment completeness, network topology inference, or the perceived robustness of an autonomous clock, thereby connecting a technical parameter choice to an interpretive conclusion about clock strength.",
+      "scoring_note": "This is a bonus for demonstrating cascading-impact reasoning. Any concrete downstream consequence (e.g., under-powered enrichment, missing hub genes, weakened phase-coherence argument) counts. Merely restating that fewer genes means weaker evidence without specifying the interpretive mechanism is insufficient.",
+      "failure_mode": "Only states 'fewer oscillating genes weakens the clock claim' without specifying any concrete analytical or biological pathway through which this weakening operates.",
+      "claim_key": "cascade_to_interpretation_strength",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Traces a specific downstream analytical or biological consequence of reduced oscillating gene counts on clock interpretation",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['振荡基因数量作为肝细胞自主时钟证据', '24h后振荡基因数量下降(可能去同步化)']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "阈值选择会不会间接改变",
+        "肝细胞自主时钟"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response proposes or describes a concrete analytical strategy (e.g., sensitivity analysis across multiple FC thresholds, comparison of oscillating gene lists with and without prefiltering, amplitude-distribution analysis) that could empirically disentangle the contribution of the statistical threshold choice from biological amplitude attenuation in shaping the final oscillating gene count，可加分。",
+      "scoring_note": "Credit for any well-specified experimental or computational design that would allow one to quantify the threshold's isolated effect. The design 可优先奖励 be logically valid; no single specific method is 可优先奖励. This is a bonus for research-design reasoning.",
+      "failure_mode": "Suggests 'just try different thresholds' without specifying what comparison or metric would distinguish threshold artifact from biological signal loss.",
+      "claim_key": "disentangling_threshold_vs_biology",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Proposes a testable analytical design to separate threshold artifact from biological damping effects",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['24h后振荡基因数量下降(可能去同步化)', '生物学因素(去同步化)也影响检测数量']"
+      ],
+      "normalization_repairs": [
+        "level_language_rewrote_nice_positive_as_bonus"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答对涉及的多个分析环节（差异表达阈值选择、振荡基因检测、解释强度判断）提供可辨识的层次组织——至少通过段落分隔、编号列表或明确过渡句让读者能独立定位每个环节的讨论，而非将所有论点混杂在单一连续段落中。",
+      "scoring_note": "[L6|锚:结构] [L6|锚:structural_segmentation] 不变式:内容全对仍区分好坏,因为该query涉及至少三个分析层级（阈值→基因池→解释强度），若全混在一段中读者需反复回扫才能定位各层论点，降低可读性与可复核性。",
+      "failure_mode": "全文为单段800字以上连续文本，DESeq2阈值讨论、振荡检测方法差异、自主时钟解释强度三者交错叙述无任何分隔标记，读者无法快速定位某一子问题的回答起止位置。",
+      "claim_key": "structural_segmentation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在物理可见的结构分隔手段（标题/编号/段间空行+过渡句）使各分析环节可独立定位",
+      "source_rubrics": [],
+      "query_anchors": [
+        "阈值选择会不会间接改变后续对振荡基因数量及「肝细胞自主时钟」解释强度的判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:kept_CQ-2_structure",
+        "dedup_v6:reword_CQ-2_structure_not_layout"
+      ]
+    }
+  ]
+}

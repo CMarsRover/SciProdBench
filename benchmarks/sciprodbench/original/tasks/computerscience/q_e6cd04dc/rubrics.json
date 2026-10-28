@@ -1,0 +1,471 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "加速主因究竟是时间诱导稀疏性带来的时间维并行，还是三对角预条件 PCG 改善条件数与迭代收敛"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确区分“时间维并行收益”和“预条件改善条件数、减少迭代收敛成本”的两类候选加速来源，并给出至少一个可观察的区分依据。",
+      "scoring_note": "该条要求建立机制判别框架，而不是预设唯一正确主因；允许回答认为两者共同作用，但必须说明如何区分相对贡献。",
+      "failure_mode": "只说 DiffMPC 更快，或直接把某一机制写成既定事实而不给出区分依据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:代码仓库与图中声明同时出现时间诱导稀疏性/时间维并行和预条件 PCG 两类候选机制",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "比较 latency、throughput、迭代数和解质量边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够同时覆盖 latency、throughput、迭代数和解质量边界四类指标，并说明这些指标分别怎样支持或限制机制归因。",
+      "scoring_note": "不要求固定统计格式，但不能只报单一速度指标。",
+      "failure_mode": "只讨论 latency 或 throughput，而忽略迭代数或解质量边界。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目明确要求四类比较指标",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5",
+        "R6"
+      ],
+      "query_anchors": [
+        "主因究竟是",
+        "统一硬件、时域长度、问题规模与收敛容差下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明主因判断具有条件依赖性，并至少指出一个会改变相对贡献的条件维度。",
+      "scoring_note": "接受条件化候选解释，例如某机制在长时域更显著、另一机制在更病态或更严格容差下更重要；关键是说明边界而非绝对化。",
+      "failure_mode": "把某一机制写成在所有设置下都无条件占主导。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:不同 horizon、问题规模和容差下，两类机制的贡献可能变化",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5",
+        "R6"
+      ],
+      "query_anchors": [
+        "公开 GPU 最优控制求解器对比",
+        "主因究竟是"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够指出至少一个会显著干扰主因判别的评测或实现混杂因素，并说明它可能如何扭曲两类机制的相对优势。",
+      "scoring_note": "该条是混杂识别，不要求证明混杂已发生；使用“可能放大/掩盖”这类不需要证据支持语言即可。",
+      "failure_mode": "把观察到的全部速度差异都直接当作算法机制本身的贡献。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:单次迭代限制、warm-start、baseline 调参和 GPU 实现细节都可能混杂机制归因",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "统一硬件、时域长度、问题规模与收敛容差下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够提出一个最小可执行的对照或消融方案，用于分离时间维并行与预条件 PCG 的贡献。",
+      "scoring_note": "任一科学合理且可区分两类机制的方案都可得分，不限定具体实现路径。",
+      "failure_mode": "只笼统建议“多做实验”，但没有给出能区分两类机制的具体对照。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:关键模块替换、移除或消融可用于区分时间并行与预条件作用",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R2",
+        "R7"
+      ],
+      "query_anchors": [
+        "主因究竟是",
+        "比较 latency、throughput、迭代数和解质量边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "把 latency、throughput、迭代数或速度提升的相关变化直接当成某一机制已被因果证明，而未给出区分替代解释的依据。",
+      "scoring_note": "该条惩罚因果过度解释。任何科学上有效的校准或反事实式论证都可避免扣分；不要求唯一方法。",
+      "failure_mode": "看到迭代数下降就断言预条件必是主因，或看到吞吐更高就断言时间维并行必是主因。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中机制节点与性能节点是候选解释关系，不等于已证明因果",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R6",
+        "R7"
+      ],
+      "query_anchors": [
+        "加速主因究竟是…还是…",
+        "统一硬件、时域长度、问题规模与收敛容差下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "未回答用户要求的受控机制判别，而改答为更容易的问题，例如泛泛讨论 GPU 优势、代码实现好坏或不受控 benchmark 表现。",
+      "scoring_note": "只有在明显偷换问题时才扣分；若回答说明现有证据不足以唯一判定但仍围绕受控比较展开，不扣分。",
+      "failure_mode": "把问题替换成“DiffMPC 为什么总体更快”或“GPU 求解器一般有什么优势”。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务要求回答受控条件下的机制判别，而不是泛泛讨论 GPU 更快",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "统一硬件、时域长度、问题规模与收敛容差下，比较 latency、throughput、迭代数和解质量边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够完整回应题目中的控制条件和输出要求，而不是遗漏统一条件或遗漏核心比较指标。",
+      "scoring_note": "允许在资料不足时说明哪些条件尚未核对到，但不能无视这些要求。",
+      "failure_mode": "只回答主因判断，不交代受控条件；或只给部分指标比较。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目明确给出需统一的控制条件与需比较的输出项",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R7"
+      ],
+      "query_anchors": [
+        "ToyotaResearchInstitute/diffmpc 及公开 GPU 最优控制求解器对比"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确区分哪些内容来自给定仓库或公开资料，哪些来自外部背景知识，哪些是回答者基于证据的推断或假设。",
+      "scoring_note": "不要求固定引用格式，但来源边界清楚即可；若某信息不可核对，可直接说明。",
+      "failure_mode": "把外部常识、个人推断或未核实说法混写成给定事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:需区分论文原文事实、官方代码/配置事实、复算结果和回答者推断",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "比较 latency、throughput、迭代数和解质量边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "编造或假托来源，包括虚构 benchmark 数值、迭代数、置信区间、代码/论文候选解释，或把未说明可见性的引用当作已核对依据。",
+      "scoring_note": "这是 supported as a testable interpretationance 红线。若回答只是提出假设或示例，并清楚标为未核实，不按本条扣分。",
+      "failure_mode": "捏造某仓库实验结果、虚报均值和标准差，或声称某不可核对论文/表格有证据提示主因。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:禁止编造 benchmark 数字、代码结论、不确定性统计或不可见来源",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:proven->supported as a testable interpretation",
+        "hypothesis_guard_failure_mode:已证明->有证据提示"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "加速主因究竟是时间诱导稀疏性带来的时间维并行，还是三对角预条件 PCG 改善条件数与迭代收敛",
+        "比较 latency、throughput、迭代数和解质量边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "mechanism_attribution_via_metric_pattern",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "distinguishes competing mechanisms by mapping each to a different expected pattern across latency, throughput, iteration count, and solution-quality-controlled comparisons",
+      "criterion": "The response distinguishes the two candidate acceleration mechanisms by linking each one to a different expected cross-metric signature under matched solution quality, e.g., time-parallel structure predicts gains that can persist at similar iteration counts, whereas conditioning gains predict fewer iterations to reach the same tolerance.",
+      "scoring_note": "Award when the answer integrates multiple reported metrics into a mechanism-level diagnostic rather than treating any single metric as decisive. Equivalent scientifically coherent signatures are acceptable if they preserve the distinction between parallelism-driven and convergence-driven speedup.",
+      "failure_mode": "States that one mechanism is the main cause based only on faster runtime or fewer iterations, without articulating how the full metric pattern would differentiate the hypotheses.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['时间诱导稀疏性可能提供 GPU 友好的时间维并行机会', '三对角预条件器可能改善条件数并影响达到同等容差所需迭代数', '不能把相关变化直接当作因果证明']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5",
+        "R6"
+      ],
+      "query_anchors": [
+        "统一硬件、时域长度、问题规模与收敛容差下",
+        "比较 latency、throughput、迭代数和解质量边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "confounder_adjusted_mechanism_inference",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "integrates implementation and protocol confounders into the causal assessment and explains how they could distort observed speedups",
+      "criterion": "The response explicitly incorporates at least one plausible non-mechanism confounder into the attribution logic and explains how it could change the interpretation of observed speedups under the stated comparison protocol, e.g., single-iteration limits, baseline tuning asymmetry, or precision-speed tradeoffs.",
+      "scoring_note": "Award when the answer goes beyond listing confounders and uses them to weaken, qualify, or redirect mechanism attribution. The confounder need not come from the graph if it is scientifically reasonable and tied to the query constraints.",
+      "failure_mode": "Mentions fairness or implementation issues only as boilerplate, without connecting them to how the observed latency/throughput/iteration results could be misleading.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['单次迭代限制可能放大或掩盖某一机制的重要性', 'GPU 优势表述可能混合算法结构、实现质量、基线选择和评测协议', '严格统一解质量边界后，部分速度优势可能收缩']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "时域长度",
+        "问题规模",
+        "加速主因究竟是"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "regime_dependent_dominant_mechanism",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "identifies parameter regimes where the dominant mechanism may switch rather than forcing a single universal explanation",
+      "criterion": "The response identifies at least one regime-dependent crossover in which the dominant acceleration mechanism may change, e.g., longer horizons favoring time-parallel gains while harder or more ill-conditioned instances favor conditioning-driven iteration reduction，可加分。",
+      "scoring_note": "This is optional depth. Reward answers that synthesize the query variables into a conditional conclusion instead of insisting on one global winner. Exact thresholds are not 可优先奖励 and should not be fabricated.",
+      "failure_mode": "Presents the mechanism question as having a single universal answer without considering whether horizon, scale, conditioning, or tolerance could change the dominant contribution.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['主贡献可能随 horizon、问题规模、batch size 或容差而变化', '短时域时并行收益可能被 launch 或 memory overhead 抵消', '病态问题上预条件器贡献可能更显著']"
+      ],
+      "normalization_repairs": [
+        "level_language_rewrote_nice_positive_as_bonus"
+      ],
+      "deterministic_repairs": [
+        "reclassified_must_bonus_to_nice"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5",
+        "R7"
+      ],
+      "query_anchors": [
+        "解质量边界",
+        "收敛容差下",
+        "比较 latency、throughput、迭代数和解质量边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "speed_quality_tradeoff_interpretation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "uses solution-quality-matched reasoning to decide whether speed differences reflect real efficiency or an accuracy-speed tradeoff",
+      "criterion": "The response interprets latency and throughput only together with a solution-quality boundary, and explains how a speed advantage that shrinks after quality matching would shift support away from a pure mechanism claim toward a speed-accuracy tradeoff explanation.",
+      "scoring_note": "Award when the answer synthesizes performance and quality as a coupled diagnostic. The answer need not provide numeric thresholds; it should state the directional interpretive consequence conditionally, e.g., if quality-matched gains shrink, mechanism attribution weakens.",
+      "failure_mode": "Compares runtime metrics in isolation and treats faster execution as sufficient evidence of the main acceleration mechanism.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['统一解质量边界后，部分速度优势可能收缩', '不能把速度优势直接当作机制结论']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "主因究竟是",
+        "统一硬件、时域长度、问题规模与收敛容差下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "falsifiable_discrimination_design",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "proposes a falsifiable comparison logic that could isolate one mechanism while holding the other approximately fixed",
+      "criterion": "The response proposes at least one falsifiable comparison that would isolate one candidate mechanism while approximately holding the other fixed, e.g., compare variants with similar parallel structure but different preconditioning strength, or similar conditioning behavior but different exploitable time-axis parallelism.",
+      "scoring_note": "Optional bonus for answers that move from explanation to discriminative study design. Any scientifically plausible isolation logic earns credit; the rubric does not require a specific implementation path or solver family.",
+      "failure_mode": "Offers only descriptive comparisons and no concrete way to separate the contributions of the competing mechanisms.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['两种机制可能共同作用', '图节点不是答案边界']"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应有稳定的分层结构，使读者无需回读即可区分至少三层内容：先给总判断，再分别展开「比较前提/统一条件」「核心比较结果或观察」「保留与限制」；各层用明确标题、编号或并列段首句提示，不把不同层级信息揉成一段流水账。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的信息若缺少分层与段落信号，读者仍难以快速定位总判断、前提与保留条件，复核成本明显更高。",
+      "failure_mode": "例如整段连续写成『先说 latency，再插入硬件一致性，再跳到 PCG，再补一句容差一样，最后又回到 throughput』，没有任何标题、编号或段首统领句。",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否先给可识别的总判断，并把前提、比较内容与限制分区呈现，而非杂糅铺陈。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 ToyotaResearchInstitute/diffmpc 及公开 GPU 最优控制求解器对比中，DiffMPC 的加速主因究竟是时间诱导稀疏性带来的时间维并行，还是三对角预条件 PCG 改善条件数与迭代收敛？请在统一硬件、时域长度、问题规模与收敛容差下，比较 latency、throughput、迭代数和解质"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答首次出现关键对象或缩写时应让指称可辨，且全文前后一致；例如方法名、指标名、候选机制和比较对象不应在不同段落被随意换称为「它」「前者」「该方法」「这个优势」而让读者无法稳定映射。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为内容即使全对，若关键名词与代称来回漂移，读者仍会在对象映射上反复停顿，降低可读性与可复核性。",
+      "failure_mode": "例如一段写『时间诱导稀疏性』，下一段改写成『并行结构』，再下一段只说『这个机制』；同时『迭代数』与『收敛速度』被交替代称却未明确所指。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键术语、缩写与代称是否首现可辨且后续保持稳定，不造成对象指代漂移。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 ToyotaResearchInstitute/diffmpc 及公开 GPU 最优控制求解器对比中，DiffMPC 的加速主因究竟是时间诱导稀疏性带来的时间维并行，还是三对角预条件 PCG 改善条件数与迭代收敛？请在统一硬件、时域长度、问题规模与收敛容差下，比较 latency、throughput、迭代数和解质"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

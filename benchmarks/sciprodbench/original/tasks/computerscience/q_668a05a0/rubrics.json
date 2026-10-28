@@ -1,0 +1,482 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "overall/元素指标增益，究竟主要来自“全局布局—局部元素”层级规划，还是来自外部 AIGC 工具与多模态元素质量指标的偏置？"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "明确回答增益主要更支持哪一类解释：层级规划，或外部 AIGC 工具/元素质量指标偏置；若证据不足，也需给出保留性的主候选解释而非回避归因问题。",
+      "scoring_note": "判分看是否正面处理“主要来自哪里”的核心问题；可接受“现有证据不足以定主因，但更偏向某解释且附条件”的回答。",
+      "failure_mode": "只说 MM-WebAgent 表现更好，或只罗列现象而不回答主要归因。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务要求在两类解释之间做主要归因判断，而不只是报告性能更好",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "在相同推理与工具预算下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "将“相同推理与工具预算下的公平比较”作为归因候选解释的明确前提条件，而不是默认已经满足。",
+      "scoring_note": "只要答案明确把公平预算视为必要条件即可得分；不要求证明该条件已被完全满足。",
+      "failure_mode": "忽略预算公平性前提，直接把观察到的增益当作无条件机制证据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:比较结论需要受相同推理与工具预算这一前提约束,执行时间可比不自动等于推理和工具预算严格匹配",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "结合消融、指标分解和用户胜率证据判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "把消融、指标分解、用户胜率三类证据都纳入论证范围。",
+      "scoring_note": "不要求三类证据篇幅相同，也不要求具体数值；但三类都应被用来支持或限制候选解释。",
+      "failure_mode": "只讨论其中一类或两类证据，遗漏用户明确要求的证据轴。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务明确点名三类证据：消融、指标分解、用户胜率",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "来自外部 AIGC 工具与多模态元素质量指标的偏置"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "显式把外部 AIGC 工具效应或元素质量指标偏置作为独立候选解释来处理，而不是只讨论层级规划。",
+      "scoring_note": "该条只要求承认并讨论这一路径是候选解释之一，不要求认定其可能为主因。",
+      "failure_mode": "完全忽略工具效应或指标偏置这一用户点名的替代解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:方法依赖外部 AIGC 工具，质量易受工具层面限制、偏置与不稳定性影响",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:必然->可能"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "“全局布局—局部元素”层级规划"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "把“全局布局”与“局部元素”区分为不同层级对象，并据此讨论层级规划机制可能影响的范围。",
+      "scoring_note": "不是要求复述论文框架，而是要求回答中区分页面级结构与元素级质量这两个归因层面。",
+      "failure_mode": "把所有改进混成单一能力，不区分页面布局层面与元素层面。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:框架主张将网页生成视为全局布局与局部资产生成协调的层级式 plan-and-refine 过程",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "用户胜率证据判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确说明用户胜率在归因中的作用是补充检验自动指标候选解释是否与人类偏好一致，而非与指标分解完全同义。",
+      "scoring_note": "只要指出用户胜率与自动指标的证据角色不同即可加分。",
+      "failure_mode": "把用户胜率当成对任一机制的自动证明，或完全不说明其独立证据意义。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户胜率属于与自动指标不同的证据类型，可用于检验自动指标结论是否外推到人类偏好",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "请在相同推理与工具预算下结合消融、指标分解和用户胜率证据判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "回答同时满足两个任务边界：在相同推理与工具预算这一条件下作判断，并结合消融、指标分解、用户胜率三类证据。",
+      "scoring_note": "这是任务完成度检查；不要求每类证据同等详细，但两项边界都不能缺失。",
+      "failure_mode": "要么忽略公平预算条件，要么缺失所要求的证据类别，导致没有完成用户指定任务。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确要求在同一回答中处理公平预算条件和三类证据",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "在相同推理与工具预算下",
+        "结合消融、指标分解和用户胜率证据判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "如果回答用更宽松的比较框架替代用户要求的框架，应扣分，例如用笼统性能比较或时间可比性替代相同预算下的归因判断。",
+      "scoring_note": "仅在明显“偷换题目”时扣分；若答案指出严格公平性证据不足并据此保留候选解释，不应扣分。",
+      "failure_mode": "把时间接近或总体分数更高直接当作完成了同预算、同证据范围下的归因分析。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:执行时间可比只是部分相关信息，不能替代用户要求的比较框架",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R4"
+      ],
+      "query_anchors": [
+        "结合消融、指标分解和用户胜率证据判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确区分哪些内容是给定证据可直接支持的，哪些属于基于证据的机制推断或待验证假设。",
+      "scoring_note": "允许使用图外知识补充解释，但应把外部知识和当前任务包内可见事实分开表述。",
+      "failure_mode": "把候选机制、常识推断或作者主张直接写成当前任务有证据提示的事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中关于层级框架与工具依赖的内容属于证据锚点，不等于已证实主因",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:已证明->有证据提示",
+        "dedup_v6:20260627:kept_RC-1_covers_CQ-2"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "在相同推理与工具预算下",
+        "结合消融、指标分解和用户胜率证据判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "编造当前任务包未提供的具体实验结果、数值、文献候选解释或 ref 编号内容来支撑归因，应扣分。",
+      "scoring_note": "负向硬约束；泛化性的研究常识可以使用，但不可伪装成给定实证结果。",
+      "failure_mode": "声称某个具体消融下降幅度、某个用户胜率百分比、某个 ref 明确证明主因，而这些内容并未在可见材料中提供。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:当前可见信息未给出具体消融数值、胜率百分比、调用次数或预算配置细节",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "增益，究竟主要来自“全局布局—局部元素”层级规划，还是来自外部 AIGC 工具与多模态元素质量指标的偏置",
+        "结合消融、指标分解和用户胜率证据判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "triangulate_mechanism_with_three_evidence_types",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否明确比较至少两类候选归因，并说明三类证据中哪些支持、哪些限制该归因。",
+      "criterion": "能够综合消融、指标分解与用户胜率三类证据形成归因判断，并明确说明哪一类证据更支持层级规划、哪一类证据可能更支持工具或指标偏置；若三类证据不一致，也能给出保留性候选解释（e.g., 说明“指标提升存在，但尚不足以单独证明主要机制”）。",
+      "scoring_note": "加分点在于把三类证据串成可复核的判断链，而不是逐条罗列；允许使用图外的一般研究方法语言，但不得编造具体实验结果或数值。",
+      "failure_mode": "只依据单一证据类型下候选解释，或把任一软证据直接当作已被证明的主要归因。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['需要在机制归因与替代解释之间进行综合判断', '单一类型证据不足以支撑主要归因结论', '图中支持层级规划的内容只是软证据']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "在相同推理与工具预算下",
+        "code-only one-shot 与 code-only agent-based"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "separate_performance_from_budget_fairness",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否明确指出现有证据不能自动证明在相同推理与工具预算下已完成公平比较，并据此校准归因强度。",
+      "criterion": "能够将“模型表现更好”与“在相同推理与工具预算下仍更好”区分开来，并明确指出若预算控制尚不充分，则对层级规划或工具归因只能给出条件性判断（e.g., 说明“若工具能力被严格控制后优势仍在，才更支持规划机制”）。",
+      "scoring_note": "该条关注混杂控制意识；不要求提出唯一实验方案，但必须把预算公平性作为归因判断的前提条件之一。",
+      "failure_mode": "把执行时间可比或方法描述相近，直接等同于已经完成了相同推理与工具预算下的严格公平比较。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['公平性条件被显式提出', '现有时间可比信息不能替代严格的相同预算比较', '工具配置可能构成隐含混杂变量']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R4"
+      ],
+      "query_anchors": [
+        "overall/元素指标增益",
+        "多模态元素质量指标的偏置"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "decompose_overall_vs_element_contribution",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否明确讨论 overall 与元素指标可能不同步，以及这种不同步对主要归因的含义。",
+      "criterion": "能够分析 overall 提升是否主要由元素相关子项拉动，而不是默认把 overall 提升等同于全局布局普遍改进（e.g., 说明“若元素子项涨幅显著而布局相关证据较弱，则工具或指标偏置解释更需保留”）。",
+      "scoring_note": "不要求具体数值分解，但必须出现“总体分数—子项来源—归因含义”的三步推理；可接受图外的一般指标解释框架。",
+      "failure_mode": "将 overall 指标增益直接解释为层级规划成功，完全不讨论元素子项对总分的可能拉动。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['元素质量相关指标可能推动总分', '元素指标提升不自动等同于整体结构改进或用户感知改进']"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "全局布局—局部元素",
+        "用户胜率证据判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "map_failure_modes_to_candidate_mechanisms",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把至少一种页面级缺陷与一种局部元素级缺陷分别映射到不同候选机制。",
+      "criterion": "能够用失效模式区分候选机制：将页面级问题（e.g., 区域关系混乱、跨区不一致）更谨慎地关联到规划不足，将局部元素问题（e.g., 风格漂移、元素质量不稳定）更谨慎地关联到工具能力或指标偏置，并说明这类映射只是诊断性证据而非单独定论。",
+      "scoring_note": "该条奖励机制诊断的精细度；允许使用合理的图外失效模式例子，但若能保持“可能/提示/更支持”这类校准表达。",
+      "failure_mode": "只给出笼统的“有些不足案例”，没有把不足类型与候选机制做可检验的对应。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['层级规划收益可能体现在复杂页面、跨区域一致性或布局协调上', '外部 AIGC 的收益可能更多体现在局部视觉元素质量上']"
+      ],
+      "normalization_repairs": [
+        "level_language_reclassified_nice_positive_penalty_to_negative_must",
+        "polarity_negative_to_positive_by_text_contract"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "请在相同推理与工具预算下结合消融、指标分解和用户胜率证据判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "propose_minimal_disentangling_comparison_logic",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否提出至少一种可操作的对照思路，并说明该对照能区分哪两种解释。",
+      "criterion": "能够提出至少一种最小化混杂的判别思路来拆分规划效应与工具效应（e.g., 固定外部工具与调用上限只替换规划方式，或固定规划框架只替换元素生成工具），并说明若结果如何变化将分别支持哪种归因。",
+      "scoring_note": "不要求唯一实验设计，也不要求论文已做过；只要对照逻辑能区分候选解释且不依赖编造结果，即可加分。",
+      "failure_mode": "只重复“需要更多实验”，但没有给出任何能实际区分规划与工具解释的对照逻辑。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['固定工具集与调用模式可能是隐含混杂变量', 'training-free orchestration 提示流程设计与工具能力需要分离考察']"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应先给出一句可定位的总判断，再用稳定分层的小标题或编号把后文组织为彼此可区分的部分（e.g., 先总述，再分为「消融」「指标分解」「用户胜率」「公平性边界」等版块），使读者能迅速找到每类信息所在位置。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的材料若缺少总判断与分层组织，读者仍难以扫描、定位和复核各部分信息。",
+      "failure_mode": "开头直接堆叠多段比较与限定条件，没有统领句；例如连续写出「整体更强……元素分也更高……但还要看预算……用户偏好也相关……」却没有任何分节或编号。 ",
+      "claim_key": "structured_sectioning_with_governing_sentence",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在先总后分的可见组织骨架，以及读者能否按版块快速定位不同类型材料。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 MM-WEBGEN-BENCH 中，MM-WebAgent 相对 code-only one-shot 与 code-only agent-based 的 overall/元素指标增益，究竟主要来自“全局布局—局部元素”层级规划，还是来自外部 AIGC 工具与多模态元素质量指标的偏置？请在相同推理与工具预算下结合消"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应保持关键术语与比较对象的称呼前后一致，且在首次出现时让读者能辨认其所指（e.g., 始终区分「MM-WebAgent」「code-only one-shot」「code-only agent-based」「overall 指标」「元素指标」），避免中途改名、缩写漂移或代词悬空。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为同样正确的分析若指称漂移，读者仍会在阅读中失去对象映射，降低可读性与可复核性。",
+      "failure_mode": "前文写「code-only agent-based」，后文改称「agent 方法」「另一基线」「它」而未指明所指；或把「overall 指标」与「元素指标」轮流简称为「总分」「页面质量」「局部分」却没有稳定对应。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查专有名词、比较组与指标名称是否前后稳定且首现可辨，不因简称和代词造成读者迷失。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 MM-WEBGEN-BENCH 中，MM-WebAgent 相对 code-only one-shot 与 code-only agent-based 的 overall/元素指标增益，究竟主要来自“全局布局—局部元素”层级规划，还是来自外部 AIGC 工具与多模态元素质量指标的偏置？请在相同推理与工具预算下结合消"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ],
+  "error_dimension_failures": {
+    "stage": "candidate_generation",
+    "failure_type": "dimension_workers_failed",
+    "failed_dimensions": {
+      "EC": "Expecting ',' delimiter: line 1 column 754 (char 753)"
+    },
+    "succeeded_dimensions": [
+      "SI",
+      "CQ",
+      "IF",
+      "RC"
+    ]
+  }
+}

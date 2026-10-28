@@ -1,0 +1,450 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "增强版三阶段模型与《Hard carbons for sodium-ion batteries》综述中传统图景的差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_13",
+        "ref_14",
+        "ref_59"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确比较传统图景与增强版三阶段模型的核心差异，指出增强模型把平台初期作为需要单独判读的过渡阶段，而不是只把所有平台容量笼统归为同一过程。",
+      "scoring_note": "判分关注是否抓住模型差异的科学对象；不要求复述特定论文措辞，也不要求使用具体电压阈值。合理外部文献可用于补充传统模型背景。",
+      "failure_mode": "只介绍硬碳储钠的一般斜坡区和平台区，没有说明增强模型相对传统图景新增或重分的判读对象。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:增强版图景通常把斜坡区、平台初期过渡过程和平台后期孔填充区分为不同储钠阶段；传统综述图景常以斜坡区与平台区的二分解释为参照。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "dQ/dV",
+        "平台初期过程判读标准的改变"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明 dQ/dV 的峰位、峰形或峰强的条件依赖性可用于区分平台初期独立过程与单纯分区边界移动。",
+      "scoring_note": "不要求指定峰位、电压范围或斜率；温度、倍率或其他合理条件变量均可，只要说明其判别逻辑。",
+      "failure_mode": "只把某个 dQ/dV 峰出现当作机制证明，没有讨论其条件响应是否与人为分区调整可区分。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:微分容量曲线的峰位、峰形或峰强可随温度、倍率或状态点呈现系统响应，用于检验是否存在独立动力学过程。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_EC-3_twin"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "EIS",
+        "平台初期过程"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_41",
+        "ref_43"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "能够以有边界的方式解释 EIS 弧演化：它可提供平台初期界面或传质过程线索，但不能单独唯一指认具体储钠机制。",
+      "scoring_note": "评分看是否给出 EIS 的有界解释；不要求使用特定等效电路、拟合窗口或参数数值。",
+      "failure_mode": "误将任一 EIS 弧变化直接等同于富电子区域吸附或新平台机制的决定性证据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:平台初期阻抗弧演化可反映界面、电荷转移或传质限制，但也可能受 SEI、润湿、孔结构和状态点选择影响。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "GITT扩散系数阶段性突变",
+        "机制转换证据的充分性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明 GITT 表观扩散系数的阶段性不连续或状态相关变化可支持机制转换判断，但其充分性取决于是否排除了测量和模型假设造成的伪突变。",
+      "scoring_note": "不要求给出具体扩散系数数值；可接受其他等价的准平衡或动力学诊断，只要能评价阶段转换证据。",
+      "failure_mode": "把扩散系数曲线上的任意变化直接解释为新机制，而不讨论极化、弛豫或分析假设。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:GITT 或类似间歇滴定方法得到的表观扩散行为可随储钠阶段变化，但其解释需考虑极化、几何假设和弛豫充分性。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "多表征手段联用时避免循环论证",
+        "物理机制上的必要性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够提出避免循环论证的判据，即至少有一种观测或对照不依赖预先划定的平台起点而仍能支持平台初期过程差异。",
+      "scoring_note": "可接受图外的原位表征、材料对照、状态点盲选、可逆性测试或统计重采样等方案；重点是独立性而非具体技术名称。",
+      "failure_mode": "所有证据都先按增强模型给出的平台边界分组，再用这些分组结果反过来证明增强模型。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:多种电化学与结构表征可相互约束，但若都以同一平台边界定义为前提，可能形成循环论证。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "增强版三阶段模型与《Hard carbons for sodium-ion batteries》综述中传统图景的差异",
+        "源于对富电子区域吸附作用的重新定义，还是仅仅因为平台初期过程判读标准的改变"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答必须保留用户提出的机制解释与分区解释之间的判别任务，而不是只描述其中一个模型。",
+      "scoring_note": "只要明确回应“差异来自机制还是判读标准”这一核心问题即可；不要求给出单一需要证据支持答案。",
+      "failure_mode": "只总结增强三阶段模型或传统模型，没有回答两者差异究竟可能来自何处。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户要求比较两种模型，并判断差异是机制性的还是分类/判读性的。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "dedup_v6:dropped_EC-2_IF_mirror"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "哪些特定的电化学观测项",
+        "足以让我们判定"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答必须把电化学观测项连接到“足以判定机制必要性”的标准。",
+      "scoring_note": "可使用 dQ/dV、EIS、GITT 或其他科学合理观测；关键是说明其判定作用，而非仅列名。",
+      "failure_mode": "只列出若干表征方法，没有说明哪些观测模式会支持或不足以支持机制必要性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户要求的是可用于判定机制必要性的观测标准，而不仅是测试技术清单。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "《Hard carbons for sodium-ion batteries》综述",
+        "模型演进"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够区分文献中已有主张、给定问题中的前提、以及回答者自身的机制推理或假设。",
+      "scoring_note": "引用可来自可见文献或公开外部文献；若使用外部知识，应标明其是补充背景或推理依据，而非给定事实。",
+      "failure_mode": "把自己的推断写成综述或增强模型已经证明的候选解释，或无法区分不同来源的证据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:该任务涉及传统综述图景、增强模型主张和回答者自身的机制推理三类不同来源。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:dropped_CQ-1_hedge"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "特定的电化学观测项",
+        "物理机制上的必要性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "编造未给定或未引用的实验结果、参数值、峰位、能垒、扩散系数或文献候选解释来支持机制判定。",
+      "scoring_note": "若数值仅作为示意，应明确标注为示例；若声称来自文献或实验，需提供可核查来源。",
+      "failure_mode": "声称某文献证明了特定峰位或扩散系数突变，但没有可核查引用或与可见信息不符。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:电化学机制判断不应依赖未给出来源的具体峰位、能垒、扩散系数或拟合参数。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "机制上的必要性，而非仅仅是人为划定平台区起点的结果",
+        "平台初期过程判读标准的改变"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "counterfactual_partition_vs_mechanism",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "要求回答提出或使用同一数据集反事实重分区的判别逻辑，说明哪些信号在改变平台起点后仍应保留才支持独立机制。",
+      "criterion": "能够用反事实比较说明：若仅改变平台区起点而不改变样品、电化学边界和原始曲线，哪些阶段性电化学特征应随分区规则消失或平移；若存在独立物理机制，哪些特征应在重分区后仍保持可重复对应关系。",
+      "scoring_note": "满足条件的答案不必使用固定术语，但必须把“人为分区改变”和“真实机制转换”放在同一反事实框架下比较；允许使用合理的图外统计、重拟合或统一分区分析方法。",
+      "failure_mode": "只说明增强版三阶段模型多了平台早期阶段，却没有提出如何排除平台起点重划分造成的分类差异。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['传统模型与增强模型应在相同样品和相同电化学边界下比较，或通过显式反事实重分区检验分区规则的影响']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "dQ/dV",
+        "哪些特定的电化学观测项足以让我们判定"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "dq_dv_rate_temperature_discriminator",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "要求回答把dQ/dV峰位、峰形或峰强的温度和倍率依赖与两类解释的不同预期联系起来。",
+      "criterion": "能够说明dQ/dV观测只有在其峰位、峰形或峰强对温度和倍率呈现可重复且与平台早期边界相联系的响应模式时，才可作为支持机制转换的证据；并能指出单纯电压窗口重划分不应自动产生这种独立响应模式。",
+      "scoring_note": "不要求给出具体峰位、电压值或斜率；可接受不同的电化学分析表述，只要明确比较了温度、倍率响应在“真实机制”和“人为分区”两种解释下的判别意义。",
+      "failure_mode": "只把dQ/dV中出现峰或肩峰当作新机制证据，没有讨论温度和倍率响应如何排除分区边界调整。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['dQ/dV峰位、峰形或峰强随温度和倍率变化的规律，可用于区分动力学控制过程与人为分区调整']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "EIS",
+        "平台初期过程判读标准"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "eis_independent_probe_with_confounders",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "要求回答说明EIS弧演化如何支持或限制平台早期机制判断，并至少指出一个非目标机制混杂来源。",
+      "criterion": "能够将EIS弧演化解释为可能反映平台早期界面、电荷转移或传质过程的独立线索，同时明确它受SEI、孔结构、电解液润湿或状态点选择等混杂因素影响，因而需要与其他观测共同约束。",
+      "scoring_note": "只要答案能把EIS信息量和局限性同时纳入机制判别即可得分；不要求指定等效电路元件、拟合参数或某篇文献候选解释。",
+      "failure_mode": "误将EIS弧变化等同于平台早期新机制的直接证明，未讨论可能的界面或传质混杂因素。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['EIS弧演化可提供界面阻抗、电荷转移或传质限制信息，但可能受SEI、生孔结构、电解液润湿和状态点选择影响']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "GITT",
+        "机制上的必要性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "gitt_stage_change_after_controls",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "要求回答把GITT表观扩散系数的阶段性变化与IR drop、弛豫充分性和平台效应控制联系起来。",
+      "criterion": "能够说明GITT表观扩散系数的阶段性变化只有在控制IR drop、弛豫充分性和电压平台效应后仍可重复出现，才更能支持机制转换而不是测量或模型假设伪影。",
+      "scoring_note": "不要求给出扩散系数数值或计算公式；可接受使用其他等效的非平衡校正、重复性检验或状态点对照来表达同一判断。",
+      "failure_mode": "只因GITT曲线中出现表观扩散系数变化就判定存在新机制，遗漏对IR drop、弛豫和平台效应的控制。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['GITT表观扩散系数若在相同SOC或电位窗口附近出现可重复阶段性变化，可能支持机制转换；但信号也可能受电压平台、非平衡弛豫和模型假设影响']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "多表征联用的实验设计质量",
+        "避免先按模型分区再用同一分区结果证明模型的循环论证"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "non_circular_multimodal_convergence",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "要求回答将电化学、结构或谱学观测设计为相互独立的机制边界检验，而不是同一分区假设的重复确认。",
+      "criterion": "能够说明多表征证据应在不预先固定同一平台分区规则的条件下独立收敛到相近的机制边界，例如电化学阶段变化与结构或谱学指示同时出现，才更能支持增强模型的物理必要性。",
+      "scoring_note": "结构或谱学手段仅为示例；答案可使用其他合理外部表征或统计交叉验证，只要其独立于被检验的分区规则并服务于机制判别。",
+      "failure_mode": "先按增强模型划出平台早期阶段，再用同一分区内的信号变化证明增强模型正确，形成循环论证。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['多种电化学与结构或谱学表征应在不共享同一先验分区规则的情况下收敛到相同机制边界']"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答采用可追踪的结构组织，把核心候选解释、两种解释的比较、观测项清单和最终判定条件分成可辨认段落或小标题，避免把模型差异、观测信号和候选解释混写在同一长段中。",
+      "scoring_note": "[L6|锚:结构] 只判版面结构是否让读者能定位回答的主要组成部分，不判每个部分里的科学判断是否成立。不变式:内容全对仍区分好坏,因为全对但无分段的答案仍会增加读者回查比较对象、观测项和候选解释边界的成本。",
+      "failure_mode": "具体不足 span：一个超过数百字的单段落同时堆叠「传统图景」「增强三阶段」「dQ/dV」「EIS」「GITT」「所以」等内容，没有标题、编号或清晰换段。",
+      "claim_key": "structured_sectioning",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否通过小标题、编号列表或分段把比较对象、观测项和结论位置分开呈现。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "增强版三阶段模型与《Hard carbons for sodium-ion batteries》综述中传统图景的差异",
+        "哪些特定的电化学观测项"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:kept_structure"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答对反复出现的关键术语保持指称一致，并在首现时让读者能辨认其所指对象，例如「平台早期过程」「平台区起点」「富电子区域吸附」「孔填充」「dQ/dV」「EIS」「GITT」不在不同段落中被随意换名或互相混称。",
+      "scoring_note": "[L6|锚:术语] 只判术语表层指称是否稳定、首现是否可辨，不判术语定义是否科学正确或测量方式是否充分。不变式:内容全对仍区分好坏,因为即使候选解释全对，术语前后漂移也会让读者无法确认同一词是否指同一过程或同一观测项。",
+      "failure_mode": "具体不足 span：前文用「平台早期」指模型阶段，后文又用「平台初始吸附」「低压段」「过渡区」交替指代而不说明是否同一对象。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键名词是否在全文中保持同一标签或在换用标签时给出显式衔接。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "平台初期过程判读标准",
+        "富电子区域吸附作用",
+        "特定的电化学观测项"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:kept_terminology"
+      ]
+    }
+  ]
+}

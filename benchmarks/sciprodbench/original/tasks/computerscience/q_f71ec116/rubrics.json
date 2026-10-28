@@ -1,0 +1,464 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "EST 相对 SInC 的 wall-clock 加速究竟有多少可以归因于 Entailment Cardinality Estimation / Rule Score Estimation 触发的提前剪枝"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把问题明确表述为“EST 相对 SInC 的 wall-clock 优势是否主要来自估计驱动的提前剪枝”这一归因判断，而不是仅报告谁更快或复述高加速现象。",
+      "scoring_note": "看是否把任务中心放在因果归因与机制区分上；不要求特定措辞、百分比或固定实验路径。允许用图外合理方法支撑该归因框架。",
+      "failure_mode": "把任务简化成单纯比较运行时间，未把“提前剪枝是否为主要贡献”作为待检验命题。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:已有实验声称在大规模知识库且 observation ratio 较小时可出现很高加速，因此回答必须把重点放在“加速来源的归因”而不只是复述速度现象,EST 与 SInC 被作为 generic first-order Horn rule mining 系统进行比较",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "而不是 SInC 的内存瓶颈、缓存实现差异、搜索空间或规则约束不一致、observation ratio 设置、Java/C++实现差异或低 observation ratio 下估计模块本身开销不对称"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确指出：在把加速归因给估计剪枝之前，必须控制或排除查询中点名的替代解释，而不是把它们留在未检验状态。",
+      "scoring_note": "这是对“是否识别关键混杂来源”的判断，不要求逐项穷尽或采用唯一控制方案；只要清楚说明这些替代解释会破坏归因即可得分。",
+      "failure_mode": "只讨论估计剪枝本身，默认其他实现差异、内存因素或搜索约束差异无关。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:查询显式列出了多类替代解释，说明归因判断必须处理这些混杂来源而不能默认可比",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "Entailment Cardinality Estimation / Rule Score Estimation 触发的提前剪枝",
+        "entailment 计算次数、剪枝命中率、估计误差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够指出：若要支持“主要由估计剪枝带来加速”，至少需要一类直接机制证据把估计模块与时间节省连接起来，例如剪枝命中、减少的 entailment 计算、减少的 specialization 扩展，或估计误差与加速之间的关系。",
+      "scoring_note": "满足任一有效机制证据类别即可得分，不要求所有指标同时出现，也不要求特定统计模型。",
+      "failure_mode": "只给出总体 wall-clock 或峰值内存变化，没有任何与估计剪枝直接相关的中间证据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:查询要求复核 entailment 计算次数、剪枝命中率和估计误差，说明需要直接机制证据而非仅看末端耗时",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "搜索空间或规则约束不一致",
+        "observation ratio 设置",
+        "Java/C++实现差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确提出：在比较 EST 与 SInC 的加速归因前，需要先核对两者在数据处理、规则约束、搜索空间和运行环境上的可比性，否则 wall-clock 对比不能直接归因于估计剪枝。",
+      "scoring_note": "这是“先验可比性门槛”而非要求列全参数表；只要清楚指出哪些不一致会使归因失效即可。",
+      "failure_mode": "默认两系统设置天然一致，直接把时间差解释为剪枝效果。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:查询明确质疑搜索空间、规则约束、observation ratio 和实现语言差异是否会破坏可比性,EST 与 SInC 是两个不同实现的系统比较，因此可比性前提本身是高显著性问题",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R4",
+        "R7"
+      ],
+      "query_anchors": [
+        "低 observation ratio 下估计模块本身开销不对称",
+        "在 YAGO、DBpedia 等大规模知识库"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够指出归因候选解释需要在不同 observation ratio、数据规模或关系稀疏度条件下检查稳定性，不能默认低 observation ratio 或大规模场景下的结果自动代表一般候选解释。",
+      "scoring_note": "这里奖励识别条件依赖性；不要求给出固定分层阈值，只要说明哪些条件变化可能改变归因方向或强度即可。",
+      "failure_mode": "把估计剪枝收益描述成与 observation ratio、规模或关系结构无关的固定事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:已有实验声称在大规模知识库且 observation ratio 较小时加速更高，因此归因需要检查这种条件依赖是否稳定",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R6",
+        "R8"
+      ],
+      "query_anchors": [
+        "在使用公开代码复核 peak memory、候选规则数、specialization 扩展数、entailment 计算次数、剪枝命中率、估计误差和最终规则质量时，该归因是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够回应用户问题的两层任务：既讨论归因是否成立，也讨论在公开代码复核所列运行统计和最终规则质量之后该判断会如何更新。",
+      "scoring_note": "若只回答“谁更快”或只给抽象方法论而不回到复核后归因是否仍成立，均不满足。允许不同组织方式。",
+      "failure_mode": "只谈原始论文主张，或只谈如何做实验，却不回答复核后应如何更新归因判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户不仅问加速是否存在，还要求在公开代码复核多个运行与质量指标后重审归因",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "公开代码复核",
+        "YAGO、DBpedia 等大规模知识库",
+        "搜索空间或规则约束不一致、observation ratio 设置、Java/C++实现差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "回答若回避公开代码复核与可比性核查这一任务框架，转而给出与查询无关的泛泛算法介绍或空泛性能评论，应扣分。",
+      "scoring_note": "此项只惩罚偏题或偷换问题，不重复惩罚具体科学候选解释对错。",
+      "failure_mode": "长篇介绍 Horn rule mining 背景或 EST/SInC 概念，却没有处理公开代码复核和归因核查。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确要求围绕公开代码复核与具体混杂来源来回答，而不是泛泛讨论规则挖掘",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R2",
+        "R8"
+      ],
+      "query_anchors": [
+        "能依据可靠来源核对 EST/SInC 的论文与代码版本、支持数据集、公开参数",
+        "用克制语言区分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够区分哪些说法来自公开论文或代码可直接核对，哪些来自模型基于这些材料的推理，哪些只是待验证假设。",
+      "scoring_note": "不要求可参考特定引用编号；关键是来源边界清晰、可核查，并允许合理图外知识但要标明其性质。",
+      "failure_mode": "把代码可见事实、论文主张和自己的推断混为一谈，读者无法知道依据来自哪里。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务要求核对论文、代码、数据集和参数，说明回答需要区分来源类型与可核查性",
+        "normalized_visible_evidence_nodes",
+        "replaced_non_visible_ref_mentions_scoring_note:ref_id",
+        "graph_boundary_softened_scoring_note:必须引用->可参考",
+        "cleanup_repair_artifacts:scoring_note",
+        "dedup_v6:20260627:kept_RC-1_covers_CQ-2"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R8"
+      ],
+      "query_anchors": [
+        "公开代码复核",
+        "peak memory、候选规则数、specialization 扩展数、entailment 计算次数、剪枝命中率、估计误差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "编造未给定或未明确可核对的实验结果、参数值、误差统计、代码行为或文献候选解释，应扣分。",
+      "scoring_note": "惩罚的是伪造可核查事实，不惩罚明确标注为假设、示例或建议的图外研究设计。",
+      "failure_mode": "声称某个具体剪枝命中率、误差分布、commit 行为或性能数字已经被公开代码证实，但实际上未提供可核对依据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中只有有限的高层速度和内存主张，因此若答案编造更细的数值或实验结果将越出可见证据边界",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "加速归因是否成立",
+        "而不是 SInC 的内存瓶颈、缓存实现差异、搜索空间或规则约束不一致、observation ratio 设置、Java/C++实现差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "causal_isolation_of_pruning",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把估计剪枝贡献与内存、实现、搜索空间、参数设置等混杂因素分离，并据此给出条件化结论。",
+      "criterion": "能够给出一个明确的归因判别逻辑：只有在控制搜索空间、规则约束、observation ratio、实现环境与资源限制后，若关闭或替换估计剪枝会显著改变 wall-clock、候选规则数或 entailment 计算次数，才可将主要加速归因于提前剪枝；e.g., 先做同条件复现，再比较“有/无估计剪枝”的差分。",
+      "scoring_note": "满足条件是答案明确提出“控制混杂因素后再看剪枝开关差分”的综合判别框架；不要求固定实验平台，但必须体现因果隔离，而非仅列举因素。",
+      "failure_mode": "把 EST 更快、内存更低或存在 70x 案例直接当成估计剪枝是主因，未建立任何混杂因素控制后的归因链条。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['查询把估计剪枝与多种替代解释并列为待区分机制', '高加速案例本身不足以证明主要因果贡献来自估计剪枝']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "entailment 计算次数、剪枝命中率、估计误差",
+        "Entailment Cardinality Estimation / Rule Score Estimation 触发的提前剪枝"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "mechanism_validation_via_prune_effectiveness",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把剪枝命中、误差、真实后续代价节省联系起来，而不是只看最终总时间。",
+      "criterion": "能够提出对提前剪枝机制的直接综合检验：同时考察被剪枝候选的真实 entailment 或 score、false prune 或 false keep 情况、剪枝后减少的 specialization 扩展或 entailment 计算，并说明这些中间量如何支持或削弱 wall-clock 归因；e.g., 若命中率高但节省的后续扩展极少，则不能强归因为剪枝主导。",
+      "scoring_note": "加分关键在于把估计误差与真实搜索节省联系起来形成机制判断；不要求特定统计图形或阈值。",
+      "failure_mode": "只报告剪枝次数或估计误差中的单一指标，未说明这些指标是否真正转化为后续搜索缩减与时间收益。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['估计剪枝是否真实节省后续搜索需通过误差与命中结果联合检验', '被剪枝候选的真实质量会影响机制可信度']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4",
+        "R7"
+      ],
+      "query_anchors": [
+        "low observation ratio 下估计模块本身开销不对称",
+        "observation ratio 设置",
+        "在 YAGO、DBpedia 等大规模知识库"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "regime_dependence_of_speedup",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否要求分层或扫描条件，并据此给出范围化而非一刀切结论。",
+      "criterion": "能够把归因候选解释写成分层判断而非全局断言：至少明确提出按 KB 规模或 observation ratio 等条件比较“估计收益”与“估计开销”的净效应，并说明哪些分层结果会支持“主要来自剪枝”、哪些结果会改判为实现差异或额外开销主导；e.g., 低 observation ratio 下若时间下降不随剪枝节省同步变化，则归因应降级。",
+      "scoring_note": "答案不必覆盖所有分层轴，但必须体现“归因可能依赖条件”的综合思维，并给出可证伪的判据。",
+      "failure_mode": "把某一组 YAGO 或 DBpedia 结果外推为所有规模与 observation ratio 下都成立，未分析估计收益与估计开销的条件依赖。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['大规模 KB 与小 observation ratio 可能改变收益与开销平衡', '估计模块可能在某些分层条件下并不稳定地产生净收益']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "peak memory、候选规则数、specialization 扩展数、entailment 计算次数",
+        "公开代码复核"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "cross_metric_consistency_for_attribution",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否比较时间、内存、搜索量、剪枝量和质量指标之间的联动关系。",
+      "criterion": "能够基于多指标一致性进行综合归因：若 wall-clock 改善主要由提前剪枝驱动，答案应预期并检验候选规则数、specialization 扩展数或 entailment 计算次数与时间变化方向大体一致；若只有 peak memory 明显下降而搜索量指标近似不变，则应把候选解释收敛为“可能受内存或实现因素影响更大”。",
+      "scoring_note": "这里评分看是否建立“中间过程指标—最终时间”的一致性解释链；允许使用定性语言如“显著减少”“近似不变”，不要求隐藏数值。",
+      "failure_mode": "只拿 wall-clock 或 peak memory 的单点结果下候选解释，未检查搜索过程指标是否支持同一归因方向。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['内存下降不能自动推出时间加速归因成立', '若时间改善伴随搜索量指标不变，主因可能不是剪枝']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R6",
+        "R8"
+      ],
+      "query_anchors": [
+        "最终规则质量",
+        "该归因是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "speed_quality_joint_interpretation",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否说明当质量下降时，归因或结论措辞需要收缩。",
+      "criterion": "能够把时间收益与最终规则质量联立解释：若 EST 更快但最终规则数量、coverage、compression、confidence 或下游效果明显变差，答案应将候选解释限定为“可能通过更激进剪枝换取速度”，而不是直接宣称归因成立；e.g., 只有在质量基本守恒时，剪枝带来的加速才更接近有效加速，可加分。",
+      "scoring_note": "不要求特定质量指标全覆盖，但可优先奖励体现“速度解释不能脱离质量后果”的综合判断。",
+      "failure_mode": "把更快视为充分成功，完全不讨论是否因错误或过强剪枝而损害最终规则质量。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['即使存在加速，也需检查是否以规则质量下降为代价', '有效加速的判定依赖质量是否守恒']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "level_language_rewrote_nice_positive_as_bonus"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应有稳定的分层结构，使读者能一眼区分『核心候选解释/当前判断』、『为何暂不能直接归因』与『复核计划或待检验项』；可通过分节标题、编号列表或先总后分的段首统领句实现，而不是把这些内容混写在同一段里。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为清晰分层能显著降低读者定位候选解释、限制条件与后续动作的检索成本，并减少把不同话语层级读混的风险",
+      "failure_mode": "例如一段里连续写『EST 更快……内存也更低……还要检查 observation ratio……规则质量也要看……』，却没有任何分段、标题或统领句告诉读者哪句是当前候选解释、哪句是保留条件、哪句是后续计划。",
+      "claim_key": "reader_oriented_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把结论、限制与复核动作放在可辨识的版面层级中，而非杂糅堆叠。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 YAGO、DBpedia 等大规模知识库的 generic first-order Horn rule mining 中，EST 相对 SInC 的 wall-clock 加速究竟有多少可以归因于 Entailment Cardinality Estimation / Rule Score Estimation 触"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在首现时应做到读者可辨且前后一致，至少不要把『wall-clock 加速』『归因』『提前剪枝』『内存瓶颈』『observation ratio』等不同层级概念混称或互换简称；若使用简称，后文应保持单一指代，不来回漂移。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为术语指称一致性能减少读者把不同对象、指标或层级误读为同一件事的版面性混乱",
+      "failure_mode": "例如前文把『加速归因』简称成『加速』，后文又用『剪枝效果』同时指 wall-clock、候选减少和质量变化，读者无法从字面分清每次在说哪一层意思。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查术语是否首现可辨、简称是否稳定、同一词是否被反复换义使用。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 YAGO、DBpedia 等大规模知识库的 generic first-order Horn rule mining 中，EST 相对 SInC 的 wall-clock 加速究竟有多少可以归因于 Entailment Cardinality Estimation / Rule Score Estimation 触"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

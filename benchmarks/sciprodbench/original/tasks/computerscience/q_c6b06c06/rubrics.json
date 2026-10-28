@@ -1,0 +1,498 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "是否属于同一条能力谱系，还是应该被视为两个不同能力维度",
+        "总分是否会把短程函数调用精度和长程任务协调能力混在一起"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够以校准语言回答能力结构与总分效度问题，不把尚待检验的能力结构假设直接当成已证实定论。",
+      "scoring_note": "若答案使用“更可能”“倾向于”“需要进一步验证”等表述，并把候选解释限定为基于现有证据的判断，可得分；若给出无保留的最终定论，则不满足。",
+      "failure_mode": "在缺乏决定性结构证据时，直接断言 Atomic 与 Workflow 已被证明是同一维度、完全独立，或总分一定有效/一定无效。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题本身要求区分能力结构判断与总分聚合判断,可见上下文未提供决定性的相关性或因子结构结果，因此结论应保持校准",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "Atomic tool-use",
+        "短程函数调用精度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确指出 Atomic tool-use 主要衡量短程工具调用层面的正确性，如工具选择、参数填写或执行精度，而不等同于长程任务协调。",
+      "scoring_note": "核心是把 Atomic 的测量对象界定清楚，并与长程编排能力分开；不要求固定术语。",
+      "failure_mode": "把 Atomic 笼统说成 agent 的全部综合能力，或直接把短程调用精度与长程协调混为一谈。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见上下文将 GTA-Atomic 描述为 short-horizon settings 下的 foundational tool-use precision,问题明确把 Atomic 与短程函数调用精度并列提出",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "workflow orchestration",
+        "长程任务协调能力"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确指出 workflow orchestration 主要衡量多步任务编排、状态管理、跨步骤依赖处理或恢复能力，而不只是单次工具调用是否成功。",
+      "scoring_note": "只要清楚界定 Workflow 的测量对象并区别于 Atomic，即可满足。",
+      "failure_mode": "把 workflow orchestration 简化为“调用更多工具的 Atomic”，未体现长程协调或状态管理。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见上下文将 GTA-Workflow 描述为 long-horizon scenarios 下的 agent performance,问题明确把 Workflow 与长程任务协调能力并列提出",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "是否属于同一条能力谱系，还是应该被视为两个不同能力维度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够区分“二者可能相关或共享部分前置能力”与“二者应被视为同一能力维度”这两个不同判断层次。",
+      "scoring_note": "不要求使用统计学术语，但必须把相关性、能力重叠与构念可合并这几件事在逻辑上分开。",
+      "failure_mode": "把“可能有关联”直接当成“可以安全视为同一维度或合并评分”的证明。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题要求判断是同一能力谱系还是不同能力维度,该判断需要区分相关、部分共享与可合并为单一维度这几个不同层次",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "是否属于同一条能力谱系，还是应该被视为两个不同能力维度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够对“单一谱系还是不同维度”给出明确立场或条件化判断，而不是只描述表面差异不作候选解释。",
+      "scoring_note": "允许答案给出“部分共享但不宜完全合并”之类的条件化判断；关键是必须真正回答判别问题。",
+      "failure_mode": "只罗列 Atomic 与 Workflow 的区别，却回避它们在能力结构上更像一维、二维还是部分共享。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题明确要求在单一谱系与不同维度之间作出判断,专家锚点要求涉及分项相关性和能力解耦证据",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "现有 agent benchmark 的总分是否会把短程函数调用精度和长程任务协调能力混在一起"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确识别 benchmark 总分可能把短程函数调用精度与长程任务协调能力压缩成单一表象，从而降低分项可解释性。",
+      "scoring_note": "不要求给出具体统计公式，但必须点明被混合的能力来源是什么。",
+      "failure_mode": "讨论总分时只说“太粗糙”或“信息损失”，却未指出被混合的是短程调用精度与长程协调能力。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题直接追问总分是否混合短程函数调用精度与长程任务协调能力,层级化 benchmark 同时覆盖 atomic tasks 与 long-horizon workflows，天然存在聚合解释问题",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "总分是否会把短程函数调用精度和长程任务协调能力混在一起"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够举出至少一种会被单一总分掩盖的分项失效模式，例如短程调用精度高但长程状态管理未体现该加分点，或相反。",
+      "scoring_note": "给出一种具体且合理的被掩盖未体现该加分点模式即可加分，不要求穷尽所有模式。",
+      "failure_mode": "只谈平均分高低，不涉及不同能力组合下可能出现的异质未体现该加分点。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:总分聚合可能掩盖不同分项组合下的异质失败,Workflow 任务强调长程过程，因而可能出现与 Atomic 不同的失效模式",
+        "normalized_visible_evidence_nodes",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:criterion,scoring_note,failure_mode"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "Atomic tool-use 与 workflow orchestration",
+        "总分是否会把短程函数调用精度和长程任务协调能力混在一起"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够在同一回答中同时回应两个核心问题：Atomic 与 Workflow 更像同一谱系还是不同维度，以及总分是否可能混合短程调用精度与长程协调能力。",
+      "scoring_note": "必须显式覆盖两个子问题；允许它们采用同一论证链，但不能只回答其中一个。",
+      "failure_mode": "只讨论能力结构、不谈总分；或只批评总分、不回答 Atomic 与 Workflow 的关系。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题明确包含两个核心子问：能力关系判断与总分混合风险判断,专家锚点也分别覆盖 atomic、workflow 与总分聚合效度",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Atomic tool-use 与 workflow orchestration",
+        "总分是否会把短程函数调用精度和长程任务协调能力混在一起"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将问题偷换为 benchmark 整体优劣、任务难度高低或模型总体能力强弱，而没有回答能力维度区分与总分混合含义。",
+      "scoring_note": "该条只针对明显偏题或缩题；若答案虽简略但仍触及两项核心判断，不应按此条扣分。",
+      "failure_mode": "把问题改写成“哪个 benchmark 更难”或“哪些模型更强”，完全回避能力结构与总分效度。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题关注能力维度与评分聚合，不是单纯比较 benchmark 难度或模型总体强弱,偏题会直接破坏作答目标",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "总分是否会把短程函数调用精度和长程任务协调能力混在一起",
+        "是否属于同一条能力谱系，还是应该被视为两个不同能力维度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够区分 benchmark 已给出的事实背景、基于这些背景的推理，以及额外引入的通用方法学知识或假设。",
+      "scoring_note": "不要求必须给出具体 ref 编号；但若使用外部知识，应明确不是题面已给定事实。",
+      "failure_mode": "把图外常识、个人推断或未给定结果说成 benchmark 有证据提示的事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中关于 benchmark scope 与 workflow construction bias 的信息是可见事实背景,其余能力结构判断可来自外部知识或模型推理，但需区分来源",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:已证明->有证据提示",
+        "dedup_v6:20260627:kept_RC-1_covers_CQ-2"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "是否属于同一条能力谱系，还是应该被视为两个不同能力维度",
+        "总分是否会把短程函数调用精度和长程任务协调能力混在一起"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "编造题面未提供的统计结果、论文候选解释或具体数值，来支持关于单维/双维结构或总分效度的判断。",
+      "scoring_note": "只有在答案把未给定结果当作事实使用时扣分；合理提出“可去检验某类统计证据”不扣分。",
+      "failure_mode": "声称“论文已经证明相关性很低”“因子分析显示两维”“某项分数差异达到某阈值”等，但题面并未给出这些结果。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见上下文没有提供决定性的相关性、因子分析或数值阈值结果,编造统计结论会造成虚假确定性",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R4"
+      ],
+      "query_anchors": [
+        "同一条能力谱系，还是应该被视为两个不同能力维度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "distinguish_shared_vs_separable_latent_structure",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "给出可检验的区分逻辑，说明即使两类分数相关，也仍需进一步看是否存在独立方差、独特失效或额外解释力，e.g., 分项相关、条件相关、因子分析或增量预测。",
+      "criterion": "能够明确区分“同一能力谱系”和“部分可解耦的两个能力维度”，并指出仅凭表面相关或共同上升不足以下候选解释；答案需给出至少一种可检验区分依据（e.g., 分项相关后仍有独特方差、双因子/多因子拟合优于单因子、或一类任务失败不能由另一类分数充分预测）。",
+      "scoring_note": "满足条件的答案应体现多跳整合：既承认两类任务可能相关，又说明相关性不等于单维结构。允许使用图外常见测量分析方法，只要不把假设写成已证实候选解释。",
+      "failure_mode": "把“二者都涉及工具使用”直接等同于“同一能力谱系”，或把“存在分项设计”直接等同于“有证据提示是两个独立维度”。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Atomic 与 workflow 在测量设计上有独立实验块', '分层 benchmark 支持分项分析但不自动证明双维结构']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:已证明->有证据提示",
+        "polarity_positive_to_negative_by_text_contract"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "现有 agent benchmark 的总分是否会把短程函数调用精度和长程任务协调能力混在一起"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "evaluate_total_score_aggregation_validity",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "说明总分何时有用、何时会失真，并给出至少一种判断混合风险的分析准则，e.g., 总分相同但分项轮廓不同、排名在分项上反转、或分项对外部任务预测方向不同。",
+      "criterion": "能够围绕“总分是否混合两类能力”提出聚合效度判断框架，至少指出一种会使总分失真的情形（e.g., 两个 agent 总分接近但一个强于 atomic、另一个强于 workflow；或总分上升主要由单一分项驱动），并据此说明单一总分未必足以表征真实能力结构。",
+      "scoring_note": "加分点在于把“是否应该报告总分”转化为可检验的效度问题，而非直接宣判总分有效或无效。允许提出分项报告、雷达图、Pareto 排名或外部效标比较等图外方法。",
+      "failure_mode": "只说“总分可能有问题”但不给任何判别逻辑，或直接断言总分可能无效。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['hierarchical benchmark 意图同时覆盖 atomic 与 workflow', '总分可能掩盖分项差异与失效模式']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:必然->可能"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R4"
+      ],
+      "query_anchors": [
+        "短程函数调用精度和长程任务协调能力混在一起"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "analyze_asymmetric_compositionality_of_workflow",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "指出 workflow 分数可能同时依赖 atomic 调用正确性与额外的规划、记忆、状态跟踪、错误恢复或子任务协调，因此两者关系可能是“嵌套但不等同”。",
+      "criterion": "能够提出一种非二元化综合解释：workflow 任务可能部分建立在 atomic 工具调用之上，但还额外依赖至少一个不同的长程协调子能力（e.g., 状态管理、步骤规划、跨回合一致性或错误恢复），因此“相关”与“同构”不能等同。",
+      "scoring_note": "这是开放加分项，不要求固定术语或固定分解方式；只要答案清楚说明 workflow 可能包含 atomic 之外的增量能力，并避免把该分解写成既定事实，即可加分。",
+      "failure_mode": "把 workflow 简化为“只是更多次 atomic 调用”，完全不讨论可能新增的长程协调成分。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['workflow 构念可能同时受任务理解、检查点设计、状态管理等多因素影响', 'workflow 可能比 atomic 更复合']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "总分是否会把短程函数调用精度和长程任务协调能力混在一起"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "use_failure_pattern_divergence_as_decoupling_evidence",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "提出比较不同任务层级失败分布、瓶颈位置或错误类型的思路，并说明若失败形态显著不同，说明总分可能掩盖结构差异。",
+      "criterion": "能够把“失效模式”作为能力结构证据来综合分析，指出若模型在 atomic 准确但在长程步骤衔接、状态保持或任务完成上出现集中失效，或相反出现分项反常组合，则这比单一平均分更能提示能力未被总分充分表示。",
+      "scoring_note": "不要求引用具体失败率数值；关键在于提出“比较错误形态而非只看总分”的分析逻辑。可接受图外示例，如错误分类表、阶段性成功率曲线或任务轨迹诊断。",
+      "failure_mode": "仅用总分高低评价模型，不考虑错误发生在函数调用、状态管理还是整体协调的不同层面。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['个别 workflow 指标存在极端失败率，提示可能有离散瓶颈或特定失效', '总分可能掩盖失效模式']"
+      ],
+      "normalization_repairs": [
+        "level_language_reclassified_nice_positive_penalty_to_negative_must"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "两个不同能力维度",
+        "benchmark 的总分是否会把……混在一起"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "integrate_measurement_bias_into_structure_inference",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "说明 workflow 分数既可能反映真实长程能力，也可能受任务改写、表述质量、检查点设计等测量因素影响，因此结构结论需要谨慎。",
+      "criterion": "能够在能力维度判断中纳入测量偏差这一限制：指出 workflow 分数若同时受任务改写质量、题目表述、检查点设置或评测流程影响，则观察到的差异未必全部来自真实能力结构，因而对“独立维度”或“单一谱系”的判断都应保留条件性。",
+      "scoring_note": "该条强调综合校准而非否定 workflow 指标。加分答案会把“真实能力差异”和“测量构造影响”分开表述，并避免把偏差风险直接当作分数无效证明。",
+      "failure_mode": "把 workflow 构造偏差直接当成“workflow 分数无意义”的证明，或完全忽略测量偏差对结构推断的影响。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['关于能力维度结构和总分效度的判断应保留不确定性', 'workflow 构造偏差是潜在混杂来源']"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "答案应有稳定的层级结构，使读者能一眼区分「候选解释层」「依据层」「保留层」三种信息；例如可用先总后分的小标题、编号列表或首句统领句，把对两类能力关系的判断、对总分含义的说明、以及未定部分分别摆在不同层级中，而不是混写成连续段落。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的内容若没有分层摆放，读者仍难以快速定位主候选解释、支撑点与保留条件，降低可复核性。",
+      "failure_mode": "如一段话连续写成『Atomic 更像……workflow 也许……总分方面……不过也可能……另外分层 benchmark……』，主候选解释、依据与保留语全挤在同一段，读者无法判断哪句是候选解释、哪句是补充。",
+      "claim_key": "structured_layering_for_reader",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把不同信息层级分区呈现，而非让核心判断埋在长段落中。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Atomic tool-use 与 workflow orchestration 是否属于同一条能力谱系，还是应该被视为两个不同能力维度？现有 agent benchmark 的总分是否会把短程函数调用精度和长程任务协调能力混在一起？"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "答案对关键术语应保持前后一致且首现可辨；至少不要在文中无提示地把「Atomic tool-use」「短程函数调用精度」「workflow orchestration」「长程任务协调」「总分」互相替换到让读者失去指称对象。若采用简称，应在首次出现时明确对应。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为同样正确的分析若术语漂移或指称混乱，读者仍无法稳定追踪每一段究竟在谈哪一类能力或哪一层评分对象。",
+      "failure_mode": "如前文写『atomic』指短程工具调用，后文又把『基础能力』当作 atomic 的同义词，再下一段把『协调能力』同时拿来指 workflow 与总分表现，造成同一词多指或多词一指却无说明。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键名词在全文是否可被稳定映射，不要求定义正确，只看指称是否一致清楚。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Atomic tool-use 与 workflow orchestration 是否属于同一条能力谱系，还是应该被视为两个不同能力维度？现有 agent benchmark 的总分是否会把短程函数调用精度和长程任务协调能力混在一起？"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

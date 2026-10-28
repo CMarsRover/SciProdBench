@@ -1,0 +1,459 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "主要来自预训练视觉表征带来的语义对齐，还是来自 latent-MSE 目标相较像素终点误差、动作空间目标更易优化",
+        "机制归因"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确把题目中的两类核心机制解释并列为待区分对象：一类是预训练视觉表征带来的语义对齐收益，另一类是 latent-MSE 规划目标本身更易优化，并给出对二者关系的判断（偏向其一、共同作用或证据不足以区分）。",
+      "scoring_note": "这是题目核心，不要求唯一候选解释，但必须真正比较两类解释；只单边赞扬某一模块而不与另一解释对照，不满足。",
+      "failure_mode": "只说 DINO-WM 更强或 latent-MSE 有效，却没有比较“语义对齐”与“更易优化”这两条机制路径。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:规划代价被表述为最终时刻预测 latent 与 goal latent 的 MSE，因此“目标函数性质”是题目中的真实候选机制之一,PushT 上存在以该 latent-MSE 目标进行规划并报告 zero-shot 成功率提升的主张，因此需要区分表征贡献与目标贡献",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "相同规划预算、模型容量与评测协议下比较"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把机制归因建立在公平比较前提上，明确指出至少应固定规划预算、模型容量与评测协议，避免把这些差异误当成机制差异。",
+      "scoring_note": "不要求给出唯一实验表格；只要答案明确把这些条件当作归因前提，并据此约束比较，即可得分。合理图外控制方案同样可接受。",
+      "failure_mode": "直接比较不同设置下的成功率并据此归因为表征优势或目标优势，却不说明预算、容量或协议是否匹配。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目明确要求在相同规划预算、模型容量与评测协议下进行比较，因此公平控制本身是核心判断前提",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "latent-MSE 目标相较像素终点误差、动作空间目标更易优化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把“latent-MSE 更易优化”落实为至少一个可观察判据，并用该判据讨论它是否足以解释 zero-shot success rate 提升。",
+      "scoring_note": "可观察判据可以是搜索稳定性、对初始化或噪声的敏感性、在相同预算下更一致地找到可行计划等；不限定具体方法，但必须可用于区分“目标易优化”这一机制。",
+      "failure_mode": "仅凭“latent 更抽象所以更好”之类直觉断言目标更易优化，没有任何可观察判断依据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:规划目标被具体写成最终 latent 与 goal latent 的 MSE，因此“是否更易优化”必须转化为可观察的优化现象而非口头直觉",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "预训练视觉表征带来的语义对齐"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把“语义对齐”表述为需要证据支持的机制主张，并给出至少一个可观察判据来支撑或质疑该主张。",
+      "scoring_note": "判据可以体现表征距离是否更贴近任务相关状态相似性、是否对无关视觉变化更稳健等；不要求特定实验平台，但必须可检验。",
+      "failure_mode": "直接把“使用预训练视觉特征”当成“已经实现语义对齐并解释了提升”。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目将“预训练视觉表征带来的语义对齐”列为主要候选解释，因此需要可检验判据而非把预训练等同于已实现语义对齐",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "比较其机制归因与性能边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够至少指出一个性能边界维度，并说明在该条件变化下两类机制解释何时增强、收缩或失效。",
+      "scoring_note": "边界维度可以是数据规模、任务难度、目标分布、观测噪声等；重在条件化判断，而非特定数值。",
+      "failure_mode": "只给总体 success rate 候选解释，不讨论任何条件变化下机制归因是否仍成立。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:PushT 训练与规划可在不同数据规模下进行，提示平均成功率之外还应讨论条件变化下的边界,题目明确要求比较性能边界，而非只给单一平均表现",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5",
+        "R6"
+      ],
+      "query_anchors": [
+        "请在相同规划预算、模型容量与评测协议下比较其机制归因与性能边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够完整覆盖题目要求的两个核心子任务：一是比较两类机制解释，二是讨论在受控比较下的性能边界。",
+      "scoring_note": "这是 instruction-following 条，不重复要求具体因果质量；只检查是否真正回答了两个子任务。合理图外边界分析也可满足。",
+      "failure_mode": "只回答“哪个机制更可能”，却完全不谈性能边界；或只谈边界，不做机制比较。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目显式要求的不只是机制比较，还包括在受控条件下比较与讨论性能边界",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "相同规划预算、模型容量与评测协议下比较"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "在提出比较或复现实，能够补充最小必要的操作化说明，例如哪些变量要固定、哪些结果要重复测量、以及需要记录哪些未体现该加分点或不需要证据支持性信息。",
+      "scoring_note": "该条覆盖 R3 的指令层要求，但保持开放：不要求原文专属脚本、commit 或隐藏实现，只要给出足以执行公平比较的最小方案即可加分。",
+      "failure_mode": "口头要求“公平比较”或“复现即可”，却没有任何操作化说明。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:若回答主张要做公平比较，至少应给出如何实现这种公平比较的最小操作化说明；这也是高显著性专家要求的一部分",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:criterion"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "比较其机制归因与性能边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确标注哪些判断来自可核来源，哪些来自外部文献或一般领域知识，哪些是回答者基于现有信息的推理。",
+      "scoring_note": "不强制使用具体 ref 编号；关键是来源边界清楚、可复核，且不把外部知识伪装成给定事实。",
+      "failure_mode": "所有主张都用同一语气陈述，既不说明来源，也不区分事实、外部知识和推理。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中只给出规划目标定义、重建损失定义和 PushT 数据规模实验等有限软证据，因此高质量回答应注明哪些说法可由可见材料支撑，哪些需要外部检索或复算",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4",
+        "R7"
+      ],
+      "query_anchors": [
+        "zero-shot success rate 提升",
+        "机制归因"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "编造未给定的实验结果、具体数值、代码配置、文献候选解释或把不可见证据当作已核实依据来支持机制归因。",
+      "scoring_note": "这条只惩罚来源造假或越权引用；若答案明确说“尚未核对到数值/代码，因此只能提出候选解释”，不应扣分。",
+      "failure_mode": "捏造 PushT 上的成功率差值、假称官方代码已验证某机制、或引用并不存在的文献候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:当前可见上下文没有提供具体数值表格、显著性检验结果或完整代码配置，因此不得编造这些细节来支撑归因",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "比较两类主要机制解释：语义对齐收益 vs 更易优化的 latent-MSE 目标",
+        "机制归因"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "mechanism_discrimination_between_representation_and_objective",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否提出至少一种能区分 H1 与 H2 的比较逻辑，并说明什么观测会更支持哪一方（e.g., 固定表征替换目标函数，或固定目标函数替换表征）。",
+      "criterion": "能够把“预训练视觉表征带来的语义对齐”和“latent-MSE 目标更易优化”明确建模为可竞争解释，并给出至少一种可判别的比较逻辑（e.g., 在固定其一时替换另一因素），说明哪些结果分别更支持前者、后者或二者交互。",
+      "scoring_note": "加分点在于给出可区分的机制判断路径，而非预设哪种机制为真；允许使用图外但科学合理的对照设计。",
+      "failure_mode": "把性能提升直接归因给单一因素，或只罗列两个假设名称而没有给出任何可判别它们的比较逻辑。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['latent-space final-step MSE 是已知规划目标形式', '总体优势只能视为待检验背景而非已证实因果']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "相同规划预算、模型容量与评测协议下比较",
+        "公平控制"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "causal_attribution_under_fair_controls",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把公平控制与机制结论联系起来，明确说明若预算、容量或协议未对齐则不能把差异解释为语义对齐或目标可优化性。",
+      "criterion": "能够把“相同规划预算、模型容量与评测协议”整合进因果归因链条，明确指出只有在这些条件被对齐后，latent-MSE 与预训练表征的相对贡献比较才成立；若控制缺失，应主动降级候选解释。",
+      "scoring_note": "不是要求复述全部实验细节，而是要求把公平控制视为机制判断的必要前提；若答案明确说明控制缺口会阻断因果候选解释，可得分。",
+      "failure_mode": "在未说明预算、容量或评测协议是否对齐的情况下，直接把 observed success rate 差异解释为某个机制被证明。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['预算不匹配、容量不匹配、baseline 调参不足和协议差异都是候选混杂来源']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "比较性能边界，而非只报告平均 success rate",
+        "性能边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "boundary_analysis_across_regimes",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否提出至少两个条件维度来比较机制主导区间（e.g., 数据规模、任务难度、目标状态分布、噪声），并说明边界变化如何影响 H1/H2/H3。",
+      "criterion": "能够从平均 success rate 之外，提出至少两个条件维度来分析性能边界，并说明在哪些 regime 下更可能体现语义对齐收益、目标函数可优化性收益、二者交互，或二者都不稳定（e.g., 数据规模变化与噪声条件联动）。",
+      "scoring_note": "不要求具体阈值；关键是把“机制是否成立”放到条件化区间中讨论，而不是给一个全局单候选解释。",
+      "failure_mode": "只比较单个平均 success rate 或单一设置下的结果，没有讨论任何条件变化下机制归因可能收缩、反转或失效。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['PushT 上存在 varying dataset sizes 的实验背景', '主导机制可能随数据规模和条件变化而收缩或反转']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "latent-MSE 目标相较像素终点误差、动作空间目标更易优化",
+        "机制归因"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "optimization_property_evidence_chain",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否把“更易优化”落实为至少一种可观察优化性质与对应证据类型（e.g., 搜索稳定性、目标面平滑性、计划质量对初始化敏感度、预算扩展曲线）。",
+      "criterion": "能够把“更易优化”具体化为至少一种可观察的优化性质，并说明该性质应如何与 success rate 联合解释（e.g., 在相同预算下更稳定收敛、对初始化更不敏感、预算增加时收益曲线更平滑），而不是仅用“更好优化”作口号式候选解释。",
+      "scoring_note": "允许使用图外常见优化诊断概念；不要求某一种固定分析工具，只要求把抽象解释转成可检验的证据链。",
+      "failure_mode": "声称 latent-MSE “更易优化”但没有说明这种“易优化”具体体现为什么可观察现象，或无法把它与性能差异联系起来。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['latent-MSE 是具体实现锚点，提示优化地形本身可能影响规划效果', '当前 bundle 未提供像素终点误差目标或动作空间目标的直接结果']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "预训练视觉表征带来的语义对齐",
+        "机制归因"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "semantic_alignment_requires_comparative_support",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否说明语义对齐需要通过任务相关状态相似性的比较性证据来支持，并区分其与重建质量或表征压缩性的不同。",
+      "criterion": "能够指出“语义对齐”不是由预训练名称、重建存在或 latent 可视化自动成立，而需要比较性证据表明 latent 距离更贴近任务成功所需的状态相似性（e.g., 成功与失败终态在 latent 空间中的相对可分性或排序更符合任务目标）。",
+      "scoring_note": "这里评价的是证据逻辑，不要求固定使用某一度量；只要答案明确区分任务语义一致性与一般重建/压缩表现，即可得分。",
+      "failure_mode": "把使用预训练表征、decoder 重建较好或 latent 更紧凑，直接等同于已经证明存在任务相关的语义对齐。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['decoder reconstruction loss 可能影响 latent 几何，但不足以单独证明语义对齐']"
+      ],
+      "normalization_repairs": [
+        "level_language_reclassified_nice_positive_penalty_to_negative_must"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应先用一句统领句交代全文任务，再用稳定分区呈现后续内容；至少把「机制归因比较」「公平控制条件」「性能边界/失效范围」分成可辨识的独立段或小标题，避免把候选解释、条件与边界混写在同一长段中。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为读者能否快速定位主候选解释、控制前提与边界信息，取决于版面分区与层级组织，而非内容真假。",
+      "failure_mode": "例如整篇只是一段连续长文：先谈「latent-MSE 更易优化」，中间插入「相同预算/容量/协议」，末尾又跳到「数据规模会影响结果」，但没有任何分节、统领句或层级提示。",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在先总后分的组织框架，并让读者无需回读即可找到三类信息所在位置。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "比较其机制归因与性能边界",
+        "在相同规划预算、模型容量与评测协议下比较"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['问题同时要求机制比较、公平控制与边界讨论，天然需要分区呈现']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在全文中应保持指称一致，且首现时让读者可辨其角色；例如将「语义对齐」「更易优化的目标」「性能边界」「公平控制条件」分别作为固定标签持续使用，避免同一对象在不同段落被换成多个近义称呼而不提示。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为术语是否前后一致会直接影响读者能否追踪同一比较轴，哪怕内容本身完全正确也可能因换称呼而读起来混乱。",
+      "failure_mode": "例如前文说「预训练表征带来的语义对齐」，后文改写成「视觉先验红利」「latent 几何优势」「表征端收益」却不提示这些是否同指；再把「性能边界」改叫「极限情况」「不足域」而无对应关系。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查首现术语是否可辨、后文是否保持同名同指，避免读者把同一比较维度误读为多个新概念。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "语义对齐",
+        "更易优化",
+        "性能边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['问题包含多条相近但不同的比较轴，呈现上需要稳定命名']"
+      ]
+    }
+  ]
+}

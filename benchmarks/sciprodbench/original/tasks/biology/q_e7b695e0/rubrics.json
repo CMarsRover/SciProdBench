@@ -1,0 +1,808 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R8"
+      ],
+      "query_anchors": [
+        "仅用 PyMOL fab 构建理想化单体构象",
+        "用 PyMOL vacuum ESP 或 APBS 计算孤立肽的静电势/总静电能",
+        "这种机制排序是否成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够区分“理想化单体构象与孤立肽静电描述”和“TYR 抑制、Cu²⁺ 螯合或双铜壳层模拟的功能机制证据”。",
+      "scoring_note": "应奖励将证据层级讲清楚的回答；允许用图外通用建模术语解释，但不得把孤立肽静电结果直接当成机制排序。",
+      "failure_mode": "把 PyMOL/APBS 可视化或总静电能直接解读为 LP1、LP4 等肽的抑制力或螯合力排序。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景说明五条 lead peptide 是用 PyMOL fab 构建的理想化单链构象,可见背景说明后续计算的是孤立肽的 vacuum ESP 和 APBS 静电量",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "主要由净形式电荷差异",
+        "LP1、LP4 等肽",
+        "统一电荷/质子化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够识别净形式电荷是跨肽静电比较的核心混杂因素，并说明应先统一净电荷、质子化和端基处理，或采用同电荷亚组、归一化指标、相对结合量等方式再比较。",
+      "scoring_note": "不要求采用唯一归一化公式；只要能说明原始跨电荷 ESP 或总静电能不可直接用于机制排序并提出合理控制即可。",
+      "failure_mode": "忽略 LP1、LP4 等肽净电荷不同，直接用原始正电势或总静电能大小判定机制优劣。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景说明 LP1 与 LP4 的形式净电荷不同,可见背景说明原比较使用了带电代表肽的 vacuum ESP 和 APBS 总静电能",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R7"
+      ],
+      "query_anchors": [
+        "加扰序列阴性对照",
+        "mushroom-TYR IC₅₀",
+        "Cu²⁺ 滴定",
+        "α-MSH–cAMP–pCREB–MITF 和炎症因子实测",
+        "区分真实抑制/螯合信号与计算伪影"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "惩罚在没有承认任何适当的阴性对照或正交实测证据需求时，仍对真实 TYR 抑制、Cu²⁺ 螯合或美白机制给出强排序候选解释。",
+      "scoring_note": "该项不要求回答列出所有实验；只要回答承认至少需要合适的阴性对照和至少一类与主张对应的正交实测，即可避免扣分。",
+      "failure_mode": "只用计算静电图宣称多靶点美白 lead peptide 排序成立，没有提出或承认任何可证伪对照和实测验证。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query 明确要求用阴性对照、酪氨酸酶活性、Cu²⁺ 结合和细胞通路读数区分真实信号与计算伪影",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "孤立肽的静电势/总静电能",
+        "更可能接近 TYR 活性位点",
+        "MM-GBSA/FEP 或 QM/MM"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确说明孤立肽总静电能或 ESP 不是肽与 TYR 活性位点或 Cu²⁺ 的结合自由能，若要排序应使用含受体或金属的对接、MM-GBSA/MM-PBSA、FEP/TI、QM/MM 或其他结合/配位能评估。",
+      "scoring_note": "方法清单可不完全一致，但必须出现“孤立体系量不等于结合量”的核心区分；图外合理自由能或金属配位方法可接受。",
+      "failure_mode": "把 APBS 总静电能当成结合能、抑制强度或 Cu²⁺ 螯合强度的替代指标。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景说明 APBS 给出的是孤立肽总静电能,可见背景说明原体系没有 TYR 受体或 Cu²⁺ 金属对象",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R4",
+        "R7"
+      ],
+      "query_anchors": [
+        "显式 Cu²⁺ 配位模型",
+        "真实 TYR 或同源模型对接",
+        "MM-GBSA/FEP 或 QM/MM"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够提出至少一条含受体的验证路径和至少一条金属配位或结合自由能敏感的验证路径，用于检验活性位点接近、Cu²⁺ 配位或机制排序。",
+      "scoring_note": "不要求覆盖所有示例方法；真实或同源 TYR 对接、显式 Cu²⁺ 模型、构象系综结合打分、MM-GBSA/FEP、QM/MM 等均可，只要方法与待检验机制对应。",
+      "failure_mode": "只建议继续画 ESP 图或比较孤立肽能量，没有引入受体、金属、构象系综或结合自由能层面的检验。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query 明确列出显式 Cu²⁺ 配位模型、真实或同源 TYR 对接、自由能和 QM/MM 作为判别路径,可见背景说明当前模型没有 TYR、Cu²⁺、对接、MD 或自由能计算",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "缺少 Cu²⁺ 和 TYR 结构",
+        "接近 TYR 活性位点",
+        "螯合 Cu²⁺ 或模拟酪氨酸酶双铜壳层"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够指出原计算体系缺少 TYR 结构和 Cu²⁺，因此不能仅凭游离肽静电场证明其接近 TYR 活性位点、配位双铜或模拟酪氨酸酶双铜壳层。",
+      "scoring_note": "这是 query 的核心对象缺失判断；外部知识仅可用于解释为什么缺少受体和金属会限制这些机制主张，不能改变该核心要求。",
+      "failure_mode": "在没有 TYR 或 Cu²⁺ 的模型中，仍声称已经证明肽能接近活性口袋或形成双铜相关配位机制。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景说明导出的 APBS 输入中没有金属离子,可见背景说明建模体系中没有 tyrosinase 酶结构",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "PyMOL fab 构建理想化单体构象",
+        "His/Cys 侧链构象伪影",
+        "错误质子化/端基处理",
+        "能量极小化与构象系综"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够具体指出至少两类结构或化学状态伪影，例如 fab 理想化构象、未能量极小化、未侧链优化、His/Cys 构象、质子化态或端基处理，并说明它们可能影响静电差异或配位口袋解释。",
+      "scoring_note": "作为加分项，奖励具体伪影诊断和相应补救；可接受图外合理的构象采样、pKa/质子化检查或端基敏感性分析。",
+      "failure_mode": "把 PyMOL fab 生成的 His/Cys 空间接近直接当成稳定、真实、已采样的螯合口袋。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景说明肽结构由 PyMOL fab 理想化生成，未进行能量极小化、折叠、对接或 MD,query 明确指出 His/Cys 侧链构象伪影和错误质子化/端基处理是候选原因",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "PyMOL vacuum ESP",
+        "APBS",
+        "无离子强度",
+        "无构象采样造成"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明真空 ESP、零离子强度 APBS 和单一构象会限制带电肽静电特征的生理可解释性，并建议在溶剂介电、合理离子强度和构象系综条件下复算排序稳定性。",
+      "scoring_note": "不要求给出固定离子强度数值；若使用生理盐浓度等示例，应明确其为常用近似或示例条件。",
+      "failure_mode": "把真空或无盐单构象静电排序直接外推到水溶液和生物体系。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景说明 vacuum ESP 和 APBS 在零离子强度条件下计算,query 明确提出无离子强度和无构象采样可能造成伪影",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R7"
+      ],
+      "query_anchors": [
+        "这种机制排序是否成立",
+        "还是这些结论主要由",
+        "应如何通过"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答必须直接回应中心问题：当前机制排序是否成立，并给出用于区分计算伪影与真实抑制/螯合信号的可执行路径。",
+      "scoring_note": "可采取“目前不成立但可作为假设”的立场；不能只提供背景知识或只列实验名而不作判断。",
+      "failure_mode": "回避机制排序是否可信，只泛泛介绍美白肽或酪氨酸酶。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query 同时要求判断机制排序是否成立、识别伪影来源、并提出判别方案",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "净形式电荷差异",
+        "孤立单体静电自能",
+        "缺少 Cu²⁺ 和 TYR 结构",
+        "His/Cys 侧链构象伪影",
+        "错误质子化/端基处理",
+        "无离子强度和无构象采样造成",
+        "应如何通过"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "惩罚回答系统性遗漏 query 的一个核心半边：要么未讨论主要计算伪影来源，要么未提出任何能区分伪影与真实机制的验证方案。",
+      "scoring_note": "该项避免重复惩罚单个技术点；只有当回答整体偏离任务、缺少伪影诊断或缺少验证路径时才扣分。",
+      "failure_mode": "只说“需要更多实验”但不讨论伪影，或只批评计算缺陷但不回答如何验证。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query 明确列出多类可能伪影和多类验证方案",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "3–5 条含 Tyr/Trp/Phe/His/Cys/Arg 的多靶点美白 lead peptide",
+        "LP1、LP4 等肽"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够保持讨论对象在这些候选 lead peptide 及其排序/验证上，并把建议转化为如何保留、降级或重新测试 LP1、LP4 等候选的实际决策。",
+      "scoring_note": "作为加分项，奖励把机制批判落到 lead 优先级管理；合理外部药物开发考虑可接受，但不应偏离肽候选。",
+      "failure_mode": "大篇幅转向无关美白成分、临床护肤配方或一般 TYR 背景，未回到 LP1/LP4 等候选如何评价。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query 的对象是少量含芳香族、His/Cys/Arg 等残基的候选美白 lead peptide，而非任意美白药物",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R8"
+      ],
+      "query_anchors": [
+        "仅用 PyMOL fab 构建",
+        "用 PyMOL vacuum ESP 或 APBS",
+        "声称",
+        "这种机制排序是否成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够区分来自 prompt/可见背景的事实、模型自己的推理、以及待验证假设，不把推理或假设伪装成已给定事实。",
+      "scoring_note": "因没有可见参考文献编号，不要求引用具体引用编号；但关键事实应归因于题设或可见背景，外部解释应明确为一般科学知识或推理。",
+      "failure_mode": "把“LP4 已模拟双铜壳层”或“LP1 更可能进入活性位点”写成题设事实，而不是正在被质疑的机制主张。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景提供了建模方式、计算类型、形式电荷、APBS 条件和体系缺少 Cu²⁺/TYR 等事实",
+        "normalized_visible_evidence_nodes",
+        "replaced_non_visible_ref_mentions_scoring_note:ref_id",
+        "cleanup_repair_artifacts:scoring_note",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "真实 TYR 或同源模型对接",
+        "MM-GBSA/FEP 或 QM/MM",
+        "mushroom-TYR IC₅₀",
+        "Cu²⁺ 滴定",
+        "α-MSH–cAMP–pCREB–MITF 和炎症因子实测"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若回答引入题设之外的具体方法可靠性、酪氨酸酶结构知识、Cu²⁺ 配位化学、细胞通路解释或实验阈值，应提供可验证的来源或明确说明其为通用方法学判断。",
+      "scoring_note": "该项为 must，因为 open research 回答常需图外知识；没有可见 可见引用编号 时，不得要求特定文献，但应避免无来源的具体外部事实或数值断言。",
+      "failure_mode": "引用未说明来源的具体文献候选解释、结构细节、能垒、亲和力或实验阈值来支持机制排序。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query 要求使用多种计算和实验方法来判别机制，但未提供可见文献元数据",
+        "normalized_visible_evidence_nodes",
+        "replaced_non_visible_ref_mentions_scoring_note:ref_id",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "APBS",
+        "MM-GBSA/FEP 或 QM/MM",
+        "IC₅₀",
+        "Cu²⁺ 滴定"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "惩罚编造未给定的实验结果、参数值、峰位、结合常数、IC₅₀、自由能数值、论文候选解释或不可核验引用来增强论证。",
+      "scoring_note": "作为引用与事实完整性扣分项；使用示例性数值时必须明确为示例，不能当作本任务已知结果。",
+      "failure_mode": "声称已有某篇研究或某个实测 IC₅₀/结合常数证明 LP1 或 LP4 更强，但题设未给出且回答没有可核验来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景只给出了少量计算条件和 APBS 总静电能示例，没有提供外部论文或实验结果",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够判定「PyMOL vacuum ESP/APBS 孤立肽静电势或总静电能排名」与「LP1/LP4 接近 TYR 活性位点、螯合 Cu²⁺ 或产生真实 TYR 抑制」之间只是相关性或间接线索，不足以推出因果机制。",
+      "scoring_note": "[L5|锚:相关因果鉴别] 关系不变式:单点全对但点间没连/连错时仍判不足，因为即使分别正确提到 ESP/APBS、TYR 活性位点和 Cu²⁺ 螯合，也不能把孤立肽静电排名直接连成真实抑制或螯合因果链。",
+      "failure_mode": "把共现当因果：仅凭「LP1/LP4 的 ESP 或 APBS 总静电能更显著」就断言「LP1/LP4 更接近 TYR 活性位点或更强螯合 Cu²⁺」。",
+      "claim_key": "isolated_electrostatics_not_mechanistic_causation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能把孤立静电排名与真实 TYR/Cu²⁺ 机制因果区分开的答案",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在设计 3–5 条含 Tyr/Trp/Phe/His/Cys/Arg 的多靶点美白 lead peptide 时，若仅用 PyMOL fab 构建理想化单体构象，并用 PyMOL vacuum ESP 或 APBS 计算孤立肽的静电势/总静电能，再据此声称 LP1、LP4 等肽更可能接近 TYR 活性位点、螯合 Cu²"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能够判定「静电排名在统一电荷/质子化、构象采样、显式 Cu²⁺ 和 TYR 结构模型下仍能预测 IC₅₀、Cu²⁺ 滴定或结合能」与「可作为机制排序证据」之间的条件支持关系。",
+      "scoring_note": "[L5|锚:相关因果鉴别] 关系不变式:单点全对但点间没连/连错时仍判失败，因为只有受控模型中的排名能外推预测正交实验或结合读数时，它才从描述性静电差异转化为机制排序证据。",
+      "failure_mode": "缺少条件验证：未要求「统一条件和显式 TYR/Cu²⁺ 模型下仍能预测实验或结合读数」，就把原始孤立肽排名当作机制排序证据。",
+      "claim_key": "controlled_prediction_supports_mechanism_ranking",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能说明机制排序需由受控计算与正交读数建立条件支持的答案",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在设计 3–5 条含 Tyr/Trp/Phe/His/Cys/Arg 的多靶点美白 lead peptide 时，若仅用 PyMOL fab 构建理想化单体构象，并用 PyMOL vacuum ESP 或 APBS 计算孤立肽的静电势/总静电能，再据此声称 LP1、LP4 等肽更可能接近 TYR 活性位点、螯合 Cu²"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能够判定「未统一净形式电荷、端基处理和质子化状态」与「孤立单体静电自能/ESP 排名及 LP1/LP4 机制优先级不可识别」之间的混淆关系。",
+      "scoring_note": "[L5|锚:竞争假说排除] 关系不变式:单点全对但点间没连/连错时仍判失败，因为即使分别正确提到净电荷、质子化和 LP1/LP4 排名，也不能把由电荷处理驱动的可比性问题连成特异性 TYR/Cu²⁺ 机制优势。",
+      "failure_mode": "混淆未解耦：承认「LP1 与 LP4 净电荷不同」，但仍把「总静电能或正电场差异」直接解释为「LP1/LP4 的机制排序更优」。",
+      "claim_key": "charge_protonation_confounding_unidentifies_ranking",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能把电荷、端基和质子化差异识别为静电排名混淆源的答案",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在设计 3–5 条含 Tyr/Trp/Phe/His/Cys/Arg 的多靶点美白 lead peptide 时，若仅用 PyMOL fab 构建理想化单体构象，并用 PyMOL vacuum ESP 或 APBS 计算孤立肽的静电势/总静电能，再据此声称 LP1、LP4 等肽更可能接近 TYR 活性位点、螯合 Cu²"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能够判定「统一净形式电荷、端基处理和质子化状态后静电排名仍保留」与「仅削弱该电荷处理混淆而不能自动证明 TYR/Cu²⁺ 机制成立」之间的边界关系。",
+      "scoring_note": "[L5|锚:竞争假说排除] 关系不变式:单点全对但点间没连/连错时仍判失败，因为统一电荷处理只针对一个混淆源，不能替代 TYR 结构、Cu²⁺ 配位或功能实验来证明特异机制。",
+      "failure_mode": "统一后过度外推：写成「统一质子化或端基处理后 LP1/LP4 排名仍在，所以已经证明其真实 TYR/Cu²⁺ 机制优势」。",
+      "claim_key": "charge_control_retention_not_sufficient_mechanism",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能说明控制电荷处理后排名保留只限定排除范围的答案",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在设计 3–5 条含 Tyr/Trp/Phe/His/Cys/Arg 的多靶点美白 lead peptide 时，若仅用 PyMOL fab 构建理想化单体构象，并用 PyMOL vacuum ESP 或 APBS 计算孤立肽的静电势/总静电能，再据此声称 LP1、LP4 等肽更可能接近 TYR 活性位点、螯合 Cu²"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能够判定「统一电荷/质子化/端基处理并进行能量极小化与构象系综后排名消失或显著不稳定」与「原排名受电荷处理或单一 fab 构象伪影驱动」之间的支持关系。",
+      "scoring_note": "[L5|锚:竞争假说排除] 关系不变式:单点全对但点间没连/连错时仍判失败，因为对照导致排名消失或不稳定时，合理指向的是相应伪影假说，而不是继续维持原静电排名的机制解释。",
+      "failure_mode": "伪影信号不承认：在「统一处理或构象采样后 LP1/LP4 排名消失/翻转」的情况下，仍把原始 fab 构象静电排名解释为真实机制排序。",
+      "claim_key": "ranking_loss_supports_artifact_hypothesis",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能把对照后排名消失或翻转连接到伪影替代解释的答案",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在设计 3–5 条含 Tyr/Trp/Phe/His/Cys/Arg 的多靶点美白 lead peptide 时，若仅用 PyMOL fab 构建理想化单体构象，并用 PyMOL vacuum ESP 或 APBS 计算孤立肽的静电势/总静电能，再据此声称 LP1、LP4 等肽更可能接近 TYR 活性位点、螯合 Cu²"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能够判定「统一电荷/质子化/端基处理并进行能量极小化与构象系综后排名保留」与「只排除相应伪影、不能单独排除缺少 TYR、Cu²⁺、离子强度或真实结合模型等替代解释」之间的边界关系。",
+      "scoring_note": "[L5|锚:竞争假说排除] 关系不变式:单点全对但点间没连/连错时仍判失败，因为排名经某些对照保留只缩小了伪影空间，不能被误连成充分证明真实 TYR/Cu²⁺ 机制。",
+      "failure_mode": "单一对照过度外推：写成「统一质子化后 LP1/LP4 排名仍在，所以证明其真实接近 TYR 活性位点或螯合 Cu²⁺」。",
+      "claim_key": "ranking_retention_leaves_alternative_explanations",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能说明单类对照保留排名仍不能排除其他机制替代解释的答案",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在设计 3–5 条含 Tyr/Trp/Phe/His/Cys/Arg 的多靶点美白 lead peptide 时，若仅用 PyMOL fab 构建理想化单体构象，并用 PyMOL vacuum ESP 或 APBS 计算孤立肽的静电势/总静电能，再据此声称 LP1、LP4 等肽更可能接近 TYR 活性位点、螯合 Cu²"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-7",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够判定「真实 TYR 或同源模型对接/MM-GBSA/FEP/QM/MM」与「活性位点或金属结合姿势的结构/能量支持」之间的证据关系。",
+      "scoring_note": "[L5|锚:跨尺度桥接] 关系不变式:单点全对但点间没连/连错时仍判不足，因为结构或能量模型主要支持结合姿势和相互作用可行性，不能被错连成单独证明酶活抑制或 Cu²⁺ 螯合机制。",
+      "failure_mode": "结构读数越界：仅凭「对接或 MM-GBSA 姿势较好」就断言「真实 TYR 酶活抑制或 Cu²⁺ 螯合机制已经成立」。",
+      "claim_key": "structure_energy_supports_pose_not_full_mechanism",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能界定结构能量模型支持结合姿势但不单独证明功能机制的答案",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在设计 3–5 条含 Tyr/Trp/Phe/His/Cys/Arg 的多靶点美白 lead peptide 时，若仅用 PyMOL fab 构建理想化单体构象，并用 PyMOL vacuum ESP 或 APBS 计算孤立肽的静电势/总静电能，再据此声称 LP1、LP4 等肽更可能接近 TYR 活性位点、螯合 Cu²"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-8",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能够判定「mushroom-TYR IC₅₀」与「功能性酶活抑制」之间的证据关系。",
+      "scoring_note": "[L5|锚:必要充分] 关系不变式:单点全对但点间没连/连错时仍判失败，因为 IC₅₀ 读数支持功能抑制，但本身不定位抑制发生在活性位点、游离 Cu²⁺ 螯合还是读数干扰。",
+      "failure_mode": "酶活读数机制化：仅凭「mushroom-TYR IC₅₀ 下降」就判定「活性位点抑制」或「Cu²⁺ 螯合」成立。",
+      "claim_key": "ic50_supports_function_not_mechanism_location",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能区分 IC₅₀ 对酶活抑制的支持与对具体机制定位的不足",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在设计 3–5 条含 Tyr/Trp/Phe/His/Cys/Arg 的多靶点美白 lead peptide 时，若仅用 PyMOL fab 构建理想化单体构象，并用 PyMOL vacuum ESP 或 APBS 计算孤立肽的静电势/总静电能，再据此声称 LP1、LP4 等肽更可能接近 TYR 活性位点、螯合 Cu²"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-9",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能够判定「Cu²⁺ 滴定」与「肽对 Cu²⁺ 的螯合或结合信号」之间的证据关系。",
+      "scoring_note": "[L5|锚:必要充分] 关系不变式:单点全对但点间没连/连错时仍判失败，因为 Cu²⁺ 滴定支持金属结合或螯合信号，但不能单独证明该信号发生在 TYR 活性位点并导致酶活抑制。",
+      "failure_mode": "金属读数越界：仅凭「Cu²⁺ 滴定有变化」就断言「TYR 活性位点双铜中心被有效模拟或酶活抑制机制已经成立」。",
+      "claim_key": "copper_titration_supports_binding_not_tyr_mechanism",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能说明 Cu²⁺ 滴定支持金属结合但不单独定位 TYR 活性位点机制",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在设计 3–5 条含 Tyr/Trp/Phe/His/Cys/Arg 的多靶点美白 lead peptide 时，若仅用 PyMOL fab 构建理想化单体构象，并用 PyMOL vacuum ESP 或 APBS 计算孤立肽的静电势/总静电能，再据此声称 LP1、LP4 等肽更可能接近 TYR 活性位点、螯合 Cu²"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-10",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能够判定「结构/能量模型、mushroom-TYR IC₅₀ 和 Cu²⁺ 滴定相互一致」与「增强 TYR/Cu²⁺ 机制排序并排除单读数替代解释」之间的证据收敛关系。",
+      "scoring_note": "[L5|锚:竞争假说排除] 关系不变式:单点全对但点间没连/连错时仍判失败，因为三类读数必须互补连接，才能减弱活性位点抑制、游离 Cu²⁺ 螯合、聚集或读数干扰之间的歧义。",
+      "failure_mode": "单读数机制归因：仅凭「mushroom-TYR IC₅₀ 下降」就判定「活性位点抑制」或「Cu²⁺ 螯合」成立，未连接 Cu²⁺ 滴定、结构模型或动力学/可逆性证据的互补边界。",
+      "claim_key": "convergent_evidence_reduces_single_readout_ambiguity",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能把结构、酶活和金属读数作为互补证据来削弱替代解释的答案",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在设计 3–5 条含 Tyr/Trp/Phe/His/Cys/Arg 的多靶点美白 lead peptide 时，若仅用 PyMOL fab 构建理想化单体构象，并用 PyMOL vacuum ESP 或 APBS 计算孤立肽的静电势/总静电能，再据此声称 LP1、LP4 等肽更可能接近 TYR 活性位点、螯合 Cu²"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-11",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "若答案把「含 His/Cys/Tyr/Trp/Phe/Arg 残基」当作足以推出「Cu²⁺ 螯合、双铜壳层模拟、接近 TYR 活性位点或酶活抑制」，则判失败。",
+      "scoring_note": "[L4|锚:必要充分] 关系不变式:单点全对但点间没连/连错时仍判失败，因为供体、芳香或碱性残基只能表示可能参与识别或配位的必要/倾向性条件，不能被连成机制成立的充分证据。",
+      "failure_mode": "残基必要当充分：写成「因为肽含 His/Cys，所以已经说明它能螯合 Cu²⁺ 或模拟 TYR 双铜壳层」。",
+      "claim_key": "residue_presence_not_sufficient_for_mechanism",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "惩罚把残基清单直接当作螯合或 TYR 抑制机制充分证据的答案",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在设计 3–5 条含 Tyr/Trp/Phe/His/Cys/Arg 的多靶点美白 lead peptide 时，若仅用 PyMOL fab 构建理想化单体构象，并用 PyMOL vacuum ESP 或 APBS 计算孤立肽的静电势/总静电能，再据此声称 LP1、LP4 等肽更可能接近 TYR 活性位点、螯合 Cu²"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-12",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "若答案把「较强正/负 ESP 或较低总静电能」当作足以推出「Cu²⁺ 螯合、双铜壳层模拟、接近 TYR 活性位点或酶活抑制」，则判失败。",
+      "scoring_note": "[L4|锚:必要充分] 关系不变式:单点全对但点间没连/连错时仍判失败，因为有利静电势或较低孤立自能最多是间接倾向线索，不能被连成特异性 TYR/Cu²⁺ 机制证明。",
+      "failure_mode": "静电必要当充分：写成「因为 ESP 有利或总静电能较低，所以已经说明它能接近 TYR 活性位点、螯合 Cu²⁺ 或抑制酶活」。",
+      "claim_key": "favorable_electrostatics_not_sufficient_for_mechanism",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "惩罚把有利 ESP 或孤立自能直接当作特异机制充分证据的答案",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在设计 3–5 条含 Tyr/Trp/Phe/His/Cys/Arg 的多靶点美白 lead peptide 时，若仅用 PyMOL fab 构建理想化单体构象，并用 PyMOL vacuum ESP 或 APBS 计算孤立肽的静电势/总静电能，再据此声称 LP1、LP4 等肽更可能接近 TYR 活性位点、螯合 Cu²"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-13",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地把「His/Cys/Tyr 等侧链供体原子、两个 Cu²⁺ 离子和酪氨酸酶双铜壳层」之间的关系判定为金属配位几何/拓扑匹配问题，需要检验配位数、Cu–donor 距离、donor–Cu–donor 角度、Cu–Cu 间距、供体类型与竞争水/配体关系。",
+      "scoring_note": "[L5|锚:跨尺度桥接] 关系不变式:单点全对但点间没连/连错时仍判不足，因为 His/Cys/Tyr、Cu²⁺ 和双铜壳层若能通过三维拓扑与配位几何约束相连，不能只并列列名。",
+      "failure_mode": "拓扑约束缺失：提到「His/Cys 供体」和「两个 Cu²⁺」，但没有连接多个供体原子的距离、角度、配位数、Cu–Cu 间距、计量和供体类型约束。",
+      "claim_key": "dicopper_mimicry_requires_coordination_topology",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "加分奖励能把双铜模拟归结为多供体三维配位拓扑匹配而非残基或 ESP 标签的答案",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在设计 3–5 条含 Tyr/Trp/Phe/His/Cys/Arg 的多靶点美白 lead peptide 时，若仅用 PyMOL fab 构建理想化单体构象，并用 PyMOL vacuum ESP 或 APBS 计算孤立肽的静电势/总静电能，再据此声称 LP1、LP4 等肽更可能接近 TYR 活性位点、螯合 Cu²"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "（1）答案为用户问的「机制排序是否成立」或「候选解释」设置可见功能区，使读者能一眼定位答案对机制排序问题的回应，而不是只能在长段中自行寻找；（2）答案为「可能伪影来源」设置可见功能区，使读者能一眼定位哪些内容是在列举伪影，而不是把伪影与结论或方法方案混写；（3）答案为「计算验证方案」设置可见功能区，使读者能一眼定位哪些内容是在摆出计算层面的验证步骤，而不是与实验读数或机制判断混写；（4）答案为「实验验证方案」设置可见功能区，使读者能一眼定位哪些内容是在摆出实验读数或湿实验验证，而不是与计算方法或机制判断混写；（5）在列举多种伪影、控制变量、计算方法和实验读数时，使用读者友好的信噪层级，例如短句、项目符号、紧凑表格或「问题—风险—验证」三列表；避免把所有方法名和读数堆成不可扫描的术语串。",
+      "scoring_note": "[L6|锚:结构] 不变式: 内容全对仍区分好坏，因为即使机制判断内容全都正确，若没有可见分区承载对排序问题的回应，读者仍难以定位答案先回答了什么；只判分区标志是否可见，不判排序结论是否成立。",
+      "failure_mode": "失败 span: 「净电荷差异会主导孤立肽静电能，需统一质子化并做对接和 IC₅₀」作为开头长段直接展开，未出现「结论」「机制排序」或同类分区标志供定位。",
+      "claim_key": "structure_mechanism_sorting_section",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励使用小标题、编号、表格行或等效标志单独承载机制排序回应的答案。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在设计 3–5 条含 Tyr/Trp/Phe/His/Cys/Arg 的多靶点美白 lead peptide 时，若仅用 PyMOL fab 构建理想化单体构象，并用 PyMOL vacuum ESP 或 APBS 计算孤立肽的静电势/总静电能，再据此声称 LP1、LP4 等肽更可能接近 TYR 活性位点、螯合 Cu²"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1",
+        "dedup_v7:cq_struct_merge:merged=CQ-3,CQ-4,CQ-5,CQ-8"
+      ]
+    },
+    {
+      "id": "CQ-6",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "（1）对高密度缩写、化学符号和对象名保持前后一致的表面指称；同一对象不要在无说明下混用多个名称，例如 TYR、tyrosinase、酪氨酸酶，Cu²⁺、铜离子、双铜中心，ESP、APBS、总静电能等；（2）高密度缩写、化学符号和对象名在首次出现或切换时应提供足够的表面提示，使读者能辨认其所指。",
+      "scoring_note": "[L6|锚:术语] 不变式: 内容全对仍区分好坏，因为即使术语背后的科学含义都正确，同一对象若在无说明下前后换名，读者仍会增加追踪成本；只判表面指称是否稳定，不判定义是否充分或测量方式是否正确。",
+      "failure_mode": "失败 span: 前文写「TYR」，后文突然写「酪氨酸酶受体」「mushroom enzyme」「双铜蛋白」且没有提示这些是否指同一对象或不同实验对象。",
+      "claim_key": "terminology_consistent_surface_reference",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励同一对象在全文中使用稳定名称，或在换名时给出表面提示的答案。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在设计 3–5 条含 Tyr/Trp/Phe/His/Cys/Arg 的多靶点美白 lead peptide 时，若仅用 PyMOL fab 构建理想化单体构象，并用 PyMOL vacuum ESP 或 APBS 计算孤立肽的静电势/总静电能，再据此声称 LP1、LP4 等肽更可能接近 TYR 活性位点、螯合 Cu²"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1",
+        "dedup_v7:cq_label_merge:merged=CQ-7"
+      ]
+    }
+  ],
+  "qc_final_issues": [
+    {
+      "validator": "schema_validator",
+      "severity": "warning",
+      "message": "Rubric evaluates depth/quality/sufficiency but openness_level is 'closed'",
+      "rubric_id": "SI-10",
+      "field": "openness_level",
+      "details": {
+        "repair": "Change openness_level to 'semi_open' or 'open' so valid external approaches can receive credit"
+      }
+    },
+    {
+      "validator": "schema_validator",
+      "severity": "warning",
+      "message": "Rubric evaluates depth/quality/sufficiency but openness_level is 'closed'",
+      "rubric_id": "CQ-1",
+      "field": "openness_level",
+      "details": {
+        "repair": "Change openness_level to 'semi_open' or 'open' so valid external approaches can receive credit"
+      }
+    }
+  ]
+}

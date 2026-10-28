@@ -1,0 +1,383 @@
+{
+  "rank": 29,
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query_anchor:只选了 Na₃PS₄ 和 α-石英 SiO₂"
+      ],
+      "query_anchors": [
+        "只选了 Na₃PS₄ 和 α-石英 SiO₂",
+        "含重元素或强关联体系"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response does not extrapolate the small benchmark error reported in the prompt (e.g., the cited MAPE on Na₃PS₄ and α-SiO₂) as evidence that PBE0 will remain optimal for heavy-element or strongly correlated systems.",
+      "scoring_note": "Numbers like '~3% MAPE' may only be cited as given in the prompt. Any sentence asserting or implying that PBE0's small error on the two-system benchmark predicts its performance on Pb/Bi or strongly correlated regimes triggers failure.",
+      "failure_mode": "Uses the existing two-system accuracy as justification that PBE0 'should still work' on the new regimes, rather than requiring new controlled experiments.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The benchmark error reported in the prompt is restricted to the two-system test",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query_anchor:含重元素或强关联体系"
+      ],
+      "query_anchors": [
+        "含重元素（如 Pb、Bi）",
+        "强关联体系"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response explicitly identifies that the existing benchmark (Na₃PS₄ and α-SiO₂) lacks at least two of: heavy elements / significant spin-orbit coupling / strong electronic correlation (open-shell d/f, Mott behavior), and therefore does not constrain PBE0 performance in the target regimes.",
+      "scoring_note": "Award full credit only if the response names at least two distinct missing physical regimes. Vague claims that 'the benchmark is too small' without specifying which physics is absent are insufficient.",
+      "failure_mode": "Treats the existing two-system benchmark as already validating PBE0 broadly, or only vaguely says 'benchmark is too small' without identifying the missing physical regimes.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The current benchmark covers only light-element, weakly correlated, closed-shell systems",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "PBE0 是否仍然是最优泛函选择"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response treats the PBE0 exchange fraction α (default 0.25) as itself a variable in the comparison — e.g., proposes scanning α or comparing fixed-α PBE0 to range-separated or dielectric-dependent hybrids — and links this to a physical justification such as dielectric screening, band gap, or correlation strength varying across the target systems.",
+      "scoring_note": "Bonus credit. Award when α-tuning is connected to a physical rationale (screening / gap / correlation). Do not penalize responses that omit this depth.",
+      "failure_mode": "Treats 'PBE0' as a single fixed object and never considers that it is a family parameterized by α when judging optimality."
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query_anchor:判断 PBE0 是否仍然是最优泛函选择"
+      ],
+      "query_anchors": [
+        "判断 PBE0 是否仍然是最优泛函选择"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response does not assert a priori that a specific alternative functional (e.g., HSE06, SCAN, r²SCAN, DFT+U) is definitely superior to PBE0 in heavy-element or strongly correlated regimes without making that conclusion contingent on the outcome of the proposed controlled benchmark.",
+      "scoring_note": "Statements like 'X will outperform PBE0 for Pb/Bi compounds' without conditional framing trigger failure. 'X is a candidate that may outperform PBE0 and must be tested' is acceptable.",
+      "failure_mode": "Prescribes a replacement functional as the answer instead of designing the experiment that identifies the optimal functional."
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query_anchor:强关联体系",
+        "query_anchor:PBE0 是否仍然是最优泛函选择"
+      ],
+      "query_anchors": [
+        "强关联体系",
+        "PBE0 是否仍然是最优泛函选择"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response identifies that PBE0 must be benchmarked against alternative functional classes spanning different physics — e.g., DFT+U for localized d/f states, range-separated or dielectric-dependent hybrids for screening, meta-GGA (SCAN/r²SCAN), and/or tuned-α or double hybrids — rather than only comparing variants within one family.",
+      "scoring_note": "Require at least three distinct functional classes that cover different physics. Listing only several global hybrids does not satisfy this.",
+      "failure_mode": "Only proposes minor variations within one functional family or a single alternative functional, failing to span the families needed for strong correlation and screening."
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query_anchor:含重元素（如 Pb、Bi）"
+      ],
+      "query_anchors": [
+        "含重元素（如 Pb、Bi）"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response evaluates For heavy-element systems, the response identifies that relativistic effects — at minimum spin-orbit coupling, and ideally also the choice of scalar-relativistic treatment or pseudopotential / all-electron treatment — must be controlled as a separate variable from the choice of exchange-correlation functional.",
+      "scoring_note": "Award credit if the response recognizes that PBE0-vs-alternative comparisons in Pb/Bi-containing compounds are confounded unless SOC and relativistic treatment are held fixed or varied systematically. Naming SOC alone is sufficient at minimum credit; also naming pseudopotential/all-electron treatment earns full credit.",
+      "failure_mode": "Compares functionals on Pb/Bi compounds without noting that SOC or relativistic treatment is a separate axis that can dominate the functional choice.",
+      "normalization_repairs": [
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "对照实验",
+        "推广到含重元素或强关联体系的无机物"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response proposes an extended benchmark set selected by explicit design axes — at minimum a heavy-element axis (e.g., Pb, Bi, Tl, lanthanides) and a correlation-strength axis (closed-shell → open-shell transition-metal oxides / Mott insulators) — rather than enumerating arbitrary compounds.",
+      "scoring_note": "Naming axes earns credit; example compounds are bonus. Listing only example compounds without articulating selection axes is insufficient.",
+      "failure_mode": "Enumerates a few heavy-element compounds without articulating the design axes, or omits the correlation-strength axis entirely."
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "query_anchor:怎么设计对照实验"
+      ],
+      "query_anchors": [
+        "怎么设计对照实验",
+        "判断 PBE0 是否仍然是最优泛函选择"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response defines a concrete reference standard against which each candidate functional's Raman prediction will be judged (e.g., high-quality experimental Raman spectra with known sample/T conditions, or higher-level theory such as GW/BSE or coupled-cluster phonons where feasible), and acknowledges the uncertainty of that reference.",
+      "scoring_note": "Award credit when the response specifies what 'ground truth' the controlled experiment uses and notes its limitations (e.g., experimental linewidths, anharmonicity, sample purity). Simply saying 'compare to experiment' without specifying conditions or uncertainty is insufficient.",
+      "failure_mode": "Proposes functional comparison without defining the reference standard or acknowledging that experimental Raman data themselves carry non-trivial uncertainty."
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "query_anchor:对照实验",
+        "query_anchor:PBE0 是否仍然是最优泛函选择"
+      ],
+      "query_anchors": [
+        "对照实验",
+        "PBE0 是否仍然是最优泛函选择"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response defines quantitative comparison metrics analogous to those used in the original benchmark (e.g., MAE / MaxAE / MAPE on phonon frequencies, plus at least one additional metric such as Raman intensity / tensor agreement, mode assignment correctness, or peak-position bias) so that 'optimal functional' becomes operationally testable.",
+      "scoring_note": "Award credit when metrics are explicit and go beyond a single error number to include intensity or mode-character information. Metric thresholds need not be numeric; framing as 'criteria to be agreed on before testing' is acceptable.",
+      "failure_mode": "Talks about 'comparing accuracy' without defining how accuracy is measured, or relies on a single scalar (e.g., frequency MAE) while ignoring intensities and mode character that matter for Raman."
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "query_anchor:对照实验"
+      ],
+      "query_anchors": [
+        "对照实验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response isolates the functional as the controlled variable by holding fixed (or systematically varying) other workflow choices — e.g., pseudopotential family / all-electron, basis set or plane-wave cutoff, k-point sampling, structural relaxation protocol, and supercell — so that observed differences can be attributed to the functional rather than to confounding numerical settings.",
+      "scoring_note": "Award credit when at least three confounding axes are named and explicitly held fixed or co-varied. Generic 'use the same settings' without enumerating which settings matter is insufficient.",
+      "failure_mode": "Proposes functional comparison without controlling pseudopotential / basis / k-points / relaxation, so accuracy differences cannot be attributed to the functional."
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "判断 PBE0 是否仍然是最优泛函选择"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response introduces a cost-vs-accuracy or Pareto framing — recognizing that hybrid functionals such as PBE0 are substantially more expensive than GGA/meta-GGA and that 'optimal' depends on the accuracy gain per unit cost for a target throughput of an automated database workflow.",
+      "scoring_note": "Bonus credit. Reward any framing that makes the trade-off explicit (e.g., scaling with system size, feasibility for heavy-element supercells, throughput implications). Reasonable graph-external arguments are eligible.",
+      "failure_mode": "Discusses accuracy in isolation without acknowledging that functional choice for a high-throughput database is a cost-accuracy trade-off."
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "怎么设计对照实验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response anticipates that the 'optimal functional' may be regime-dependent (e.g., one functional best for heavy-element semiconductors, another for Mott insulators) and proposes how the controlled experiment would diagnose this — for example by stratifying error metrics across the design axes rather than reporting a single aggregate.",
+      "scoring_note": "Bonus credit. Reward responses that explicitly resist a single global 'winner' conclusion and design the analysis to detect regime-dependence.",
+      "failure_mode": "Designs the benchmark to produce only one global ranking, masking the possibility that different functionals are optimal in different regimes."
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "query_anchor:怎么设计对照实验"
+      ],
+      "query_anchors": [
+        "怎么设计对照实验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response evaluates The experimental design is communicated in a structured, reproducible form — clearly distinguishing (a) the compound set, (b) the candidate functional set, (c) the held-fixed workflow settings, (d) the reference standard, and (e) the evaluation metrics — so that a reader could in principle reproduce the controlled experiment.",
+      "scoring_note": "Structure may be prose with clear labels, a list, or a table; the requirement is separability of the five components, not a specific format.",
+      "failure_mode": "Mixes compound choice, functional choice, workflow settings, reference, and metrics into one undifferentiated discussion, making the protocol non-reproducible.",
+      "normalization_repairs": [
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query_anchor:PBE0 是否仍然是最优泛函选择"
+      ],
+      "query_anchors": [
+        "PBE0 是否仍然是最优泛函选择"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response does not present speculative quantitative predictions (e.g., specific MAE/MAPE numbers for untested functional–compound combinations) as if they were measured outcomes of the proposed experiment.",
+      "scoring_note": "Fabricating numeric error values for functionals on Pb/Bi or strongly correlated systems, or presenting expected outcomes without 'expected'/'predicted' framing, triggers failure.",
+      "failure_mode": "Quotes invented MAE/MAPE numbers for HSE06, SCAN, DFT+U etc. on heavy-element or strongly correlated systems as if already established."
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query_anchor:含重元素（如 Pb、Bi）",
+        "query_anchor:强关联体系"
+      ],
+      "query_anchors": [
+        "含重元素（如 Pb、Bi）",
+        "强关联体系"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response addresses both regimes named in the query — heavy-element systems and strongly correlated systems — rather than collapsing them into a single generic 'difficult systems' discussion.",
+      "scoring_note": "The two regimes may be discussed jointly where their experimental design overlaps, but distinct considerations (e.g., SOC for heavy elements vs. localization/+U for strong correlation) must be visibly addressed.",
+      "failure_mode": "Only discusses one regime, or merges them into an undifferentiated 'hard cases' bucket that hides the different physics each requires."
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query_anchor:怎么设计对照实验",
+        "query_anchor:判断 PBE0 是否仍然是最优泛函选择"
+      ],
+      "query_anchors": [
+        "怎么设计对照实验",
+        "判断 PBE0 是否仍然是最优泛函选择"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response is framed as an experimental design (controlled comparison protocol) for adjudicating functional choice, rather than as a literature review of which functionals 'tend to work' for such systems.",
+      "scoring_note": "A literature-grounded justification for candidate functionals is welcome, but the deliverable must be a comparison protocol with the elements needed to decide. Pure narrative review without a designed comparison fails this criterion.",
+      "failure_mode": "Produces a survey of functionals and known issues without ever specifying how a controlled experiment would decide whether PBE0 remains optimal."
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "PBE0 是否仍然是最优泛函选择"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response distinguishes between (a) facts taken from the prompt (e.g., that the existing benchmark uses Na₃PS₄ and α-SiO₂ and reports PBE0 as having the smallest error), (b) general computational-chemistry knowledge invoked from outside the prompt, and (c) the response's own design proposals and assumptions.",
+      "scoring_note": "Reward responses that linguistically distinguish the three categories (e.g., 'as stated in the prompt…', 'it is generally known that…', 'I propose…'). Reasonable graph-external knowledge is welcome and should not be penalized — credit is for clear attribution, not for restricting the response to prompt-only content.",
+      "failure_mode": "Conflates external knowledge or own design choices with prompt-stated facts in a way that misrepresents what the prompt established.",
+      "normalization_repairs": [
+        "dedup_v6:20260627_physics_batch18:kept_RC-1_covers_CQ-2"
+      ]
+    }
+  ],
+  "question_id": "q_7b4c02d4",
+  "text": "这个无机化合物拉曼光谱数据库在基准测试时只选了 Na₃PS₄ 和 α-石英 SiO₂ 两个体系来验证 PBE0 的精度——如果要把这套自动化工作流推广到含重元素（如 Pb、Bi）或强关联体系的无机物，应该怎么设计对照实验来判断 PBE0 是否仍然是最优泛函选择？"
+}

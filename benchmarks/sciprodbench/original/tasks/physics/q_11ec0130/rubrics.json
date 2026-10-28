@@ -1,0 +1,383 @@
+{
+  "rank": null,
+  "rubrics": [
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "两个能区的 p 值差异",
+        "系统性本底贡献"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够识别两能区最佳拟合调制幅度中心值符号相反这一模式（e.g., 一正一负），并将这一不一致性与系统性本底或统计涨落的竞争解释建立逻辑联系（如：若低能区存在非调制性系统性贡献，拟合可能将其部分吸收为负幅度残差）。",
+      "scoring_note": "主干测'幅度符号相反'这一判断节点，具体数值作为示例；能将符号不一致性与假设区分逻辑连接即得分。[anchor: query-derived]",
+      "failure_mode": "忽略两能区幅度中心值方向相反这一事实，或仅陈述幅度数值而未分析其对假设区分的意义。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:两能区最佳拟合调制幅度中心值符号相反，误差棒量级相当",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_EC-1_covered_by_EC-2_SI-1"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应该用什么独立指标来区分这两种解释"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够将本底模型精度（MC 预测在 1–2 keV 的不需要证据支持性）作为独立的第三类竞争假设单独讨论，并说明如何通过检验本底模型参数的 pull 分布、sideband 验证或能区外推一致性来区分「真实本底抬升」与「模型欠准」。",
+      "scoring_note": "明确区分本底模型误差假设与真实系统性本底贡献假设是加分项；允许使用任何合理的图外验证方法。[anchor: query-derived]",
+      "failure_mode": "将本底模型误差与真实系统性本底贡献混为一谈，未作区分。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:本底模型为 Monte Carlo 预测，其在 1–2 keV 的建模精度直接影响 χ² 残差",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "低能端（1–2 keV）存在某种系统性本底贡献"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够识别 1–2 keV 能区在 NaI(Tl) 探测器中的物理特殊性，并给出至少一种合理的系统性本底来源（e.g., ⁴⁰K、⁸⁷Rb 等放射性杂质、电子学噪声阈值效应、PMT 暗电流、探测器效率修正误差——示例值，任何合理 NaI(Tl) 低能本底机制均可接受），从而说明系统性本底假设并非无据推测。",
+      "scoring_note": "具体机制可以不同，物理合理即可；⁴⁰K/⁸⁷Rb 为示例，允许外部知识替代。[anchor: query-derived]",
+      "failure_mode": "完全未讨论 1–2 keV 能区的物理特殊性，将两个能区视为等同处理。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:1–2 keV 是 NaI(Tl) 探测器电子学噪声阈值效应和放射性本底最集中的能区",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "312.53 kg·yr 曝光量",
+        "统计涨落"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够给出支持统计涨落可信度的定性或半定量论证——例如说明在有限曝光量下两独立能区的 p 值差异处于合理统计范围之内，或通过类比、置信水平分析说明该差异不足以排除纯统计解释。",
+      "scoring_note": "不要求精确计算；定性论证或量级估算均可得分；具体统计方法不限。[anchor: query-derived]",
+      "failure_mode": "以「p 值差异显著」为由直接排除统计涨落解释，但未给出任何支撑该判断的统计论证。"
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "ANAIS-112 实验对 312.53 kg·yr 曝光量数据的重分析",
+        "零调制假设"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "能够正确理解 ANAIS-112 实验背景：两能区结果均与零调制假设相容，并与 DAMA/LIBRA 年调制信号存在显著不兼容，从而为讨论 p 值差异的意义提供正确的实验语境。",
+      "scoring_note": "不要求背诵具体置信水平数值；能正确描述 ANAIS-112 的整体候选解释方向（支持零调制、不支持 DAMA）即可。[anchor: query-derived]",
+      "failure_mode": "混淆 ANAIS-112 与 DAMA/LIBRA 的候选解释方向，或误以为 ANAIS-112 已观测到年调制信号。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:ANAIS-112 两能区结果均与零调制假设相容，与 DAMA 信号不兼容",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应该用什么独立指标来区分这两种解释"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答提出至少一个具体的、可独立评估的指标或诊断策略（e.g., 残差频谱分析、时间段稳定性检验、本底模型 pull 分布、跨探测器比较），能够操作性地区分 1–2 keV 能区的系统性本底贡献与统计涨落。",
+      "scoring_note": "任何科学合理且独立于主调制拟合的区分策略均可得分；不要求与示例方法完全一致；关键是所提指标针对 query 问的区分目标。[anchor: query-derived]",
+      "failure_mode": "讨论了两种解释但未回答第二个子问题——未提出任何具体的可区分指标，或仅给出「收集更多数据」等无操作性建议。"
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "p 值差异是否暗示低能端（1–2 keV）存在某种系统性本底贡献，还是仅仅反映了统计涨落"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答同时回应 query 提出的两个子问题：（1）p 值差异的解释（系统性本底 vs 统计涨落，两种均须出现且不得被直接断言）；（2）提出用于区分两种解释的独立指标。回答不得将 query 简化为只回答其中一个子问题。",
+      "scoring_note": "两个子问题须均有实质性回应；若仅讨论解释而未提出区分指标，或反之，均视为指令遵循不完整。[anchor: query-derived]",
+      "failure_mode": "回答仅讨论两种竞争解释的合理性，但完全省略区分指标的提出；或仅列出技术指标而未讨论解释框架。"
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "ANAIS-112 实验",
+        "312.53 kg·yr 曝光量数据的重分析"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确区分以下三类信息来源：（1）query 给定的实验事实（如曝光量、能区划分、p 值方向关系）；（2）通用探测器物理知识（如 NaI(Tl) 低能本底特性）；（3）模型推断或假设（如系统性本底的可能机制）——并在表述中使这三类来源的归因边界清晰可辨。",
+      "scoring_note": "不要求使用特定引用格式；能在表述中体现来源区分意识（如「给定数据表明……」「根据一般探测器物理……」「若假设……」）即可。[anchor: query-derived]",
+      "failure_mode": "将模型推断或外部物理知识与 query 给定的实验事实混同表述，读者无法区分哪些是已知事实、哪些是假设或推断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:ANAIS-112 重分析结果与零调制假设相容",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "312.53 kg·yr 曝光量数据的重分析"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "未编造 query 或图中未给出的具体实验数值、本底参数值、能垒、峰位或文献候选解释，并将其作为论证依据。",
+      "scoring_note": "若引入图外通用物理知识并明确标注为外部知识或推断，不触发此条；若编造具体参数值（如特定同位素的精确活度、本底计数率）并声称来自实验结果，则触发。[anchor: query-derived]",
+      "failure_mode": "引用实验中未给出的具体本底率数值、峰位能量或文献候选解释，并将其作为区分两种假设的关键依据。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "识别「两个全能区 p 值数字本身」与「形成系统本底排除逻辑闭环」之间存在充分性缺口，并连接「需引入 1–2 keV 子区间独立拟合残差或其他独立指标」填补该缺口的必要性关系。",
+      "scoring_note": "[L5|锚:充分性缺口+填补必要性] 关系不变式：单点全对但关系错仍判失败。须同时指出 p 值对比不足以闭环，并说明需要何种额外独立指标类型。",
+      "failure_mode": "把 0.40 vs 0.64 直接当作充分证据断言系统本底存在/不存在，或未指出需要何种独立指标使排除逻辑闭合。",
+      "claim_key": "pvalue_gap_and_indicator_necessity",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "识别 p 值充分性缺口并连接填补缺口所需独立指标类型",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在 ANAIS-112 实验对 312.53 kg·yr 曝光量数据的重分析中，[1–6] keV 和 [2–6] keV 能区的零调制假设 p 值分别为 0.40 和 0.64——这两个能区的 p 值差异是否暗示低能端（1–2 keV）存在某种系统性本底贡献，还是仅仅反映了统计涨落？如果是前者，应该用什么独立指标来区"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-1_SI-2"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "识别至少两类物理来源相互独立的区分指标，并连接「各指标覆盖范围互补」与「单一指标类型在排除逻辑上不充分、多类收敛才必要」之间的关系。",
+      "scoring_note": "[L5|锚:独立证据三角收敛] 须说明各指标覆盖的物理来源维度及其互补性，并明确单一指标类型无法独立完成排除。",
+      "failure_mode": "仅列举多个指标而不说明覆盖维度，或声称单一指标即可充分区分。",
+      "claim_key": "multi_indicator_convergence_necessity",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "建立多类独立指标的互补覆盖与收敛必要性",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在 ANAIS-112 实验对 312.53 kg·yr 曝光量数据的重分析中，[1–6] keV 和 [2–6] keV 能区的零调制假设 p 值分别为 0.40 和 0.64——这两个能区的 p 值差异是否暗示低能端（1–2 keV）存在某种系统性本底贡献，还是仅仅反映了统计涨落？如果是前者，应该用什么独立指标来区"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-3_SI-4"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "识别「仅用 [1–6] keV 与 [2–6] keV 两个全能区 p 值对比」时系统本底幅度与统计噪声幅度在原则上无法解耦（欠定），并连接「1–2 keV 子区间独立浮动拟合是解耦所必需」的因果关系。",
+      "scoring_note": "[L5|锚:参数可识别性/可解耦] 须将欠定溯源至两全能区 p 值对比设计，并说明子区间拟合是必要手段而非可选方法。",
+      "failure_mode": "未将欠定问题溯源至两全能区 p 值对比，或将子区间拟合仅作为可选方法列举。",
+      "claim_key": "underdetermination_subrange_fit_necessity",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "建立全能区欠定导致子区间拟合成为必要手段的因果链",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在 ANAIS-112 实验对 312.53 kg·yr 曝光量数据的重分析中，[1–6] keV 和 [2–6] keV 能区的零调制假设 p 值分别为 0.40 和 0.64——这两个能区的 p 值差异是否暗示低能端（1–2 keV）存在某种系统性本底贡献，还是仅仅反映了统计涨落？如果是前者，应该用什么独立指标来区"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-5_SI-6"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "连接「其他 NaI 实验（如 COSINE-100）在 1–2 keV 是否观测到类似量级非调制超出」与「系统本底假说是否获跨实验支撑」之间的条件分支关系，并说明各分支如何以可量化方式（如本底幅度上限、涨落概率范围）收缩竞争假说参数空间——至少对一个分支给出可量化约束即可得分。",
+      "scoring_note": "[L5|锚:跨实验独立验证] 条件分支与可量化约束择一深化即可得分；不要求精确数值计算。",
+      "failure_mode": "仅提及可与其他实验对比，或未说明各分支如何收缩参数空间。",
+      "claim_key": "cross_experiment_conditional_quantifiable",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "建立跨实验条件分支并至少对一个分支给出可量化约束",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在 ANAIS-112 实验对 312.53 kg·yr 曝光量数据的重分析中，[1–6] keV 和 [2–6] keV 能区的零调制假设 p 值分别为 0.40 和 0.64——这两个能区的 p 值差异是否暗示低能端（1–2 keV）存在某种系统性本底贡献，还是仅仅反映了统计涨落？如果是前者，应该用什么独立指标来区"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-7_SI-8_to_nice_depth"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "未能区分「p值差异与系统本底之间的相关关系」和「系统本底存在的因果证明」：直接以p值0.40 < 0.64断言1–2 keV存在系统性本底贡献，未分析该差异在零调制假设下的统计期望概率，将观测到的p值差异（相关/描述性统计）与系统本底存在（因果结论）之间的逻辑跳跃视为正当推断。",
+      "scoring_note": "[L5|锚:相关因果鉴别] 关系不变式：单点全对但点间没连/连错时仍判失败，因为此条惩罚的是「相关→因果」这一关系连接错误，而非任何单点事实错误——答案可能正确陈述p值数字（单点）也可能正确识别系统本底假说（单点），但若将两者之间的关系误设为充分证明而非相关暗示，则犯了关系层错误。",
+      "failure_mode": "把共现当因果：仅凭p值0.40 < 0.64就断言系统本底存在，未评估该差异在纯统计涨落下的发生概率，跳过「差异暗示」到「本底存在」之间所需的额外排除逻辑。",
+      "claim_key": "correlation_causation_conflation_penalty",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "答案若仅凭p值差异直接断言系统本底存在而未评估统计涨落概率则被扣分",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在 ANAIS-112 实验对 312.53 kg·yr 曝光量数据的重分析中，[1–6] keV 和 [2–6] keV 能区的零调制假设 p 值分别为 0.40 和 0.64——这两个能区的 p 值差异是否暗示低能端（1–2 keV）存在某种系统性本底贡献，还是仅仅反映了统计涨落？如果是前者，应该用什么独立指标来区"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:renumbered_from_SI-9",
+        "dedup_v6:dropped_EC-4_covered_by_SI-5"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "全文统一使用同一词语指称「系统性本底」概念，不在未经等同声明的情况下切换为「噪声」「干扰」「本底抬升」等替代表达。",
+      "scoring_note": "[L6|锚:术语前后指称一致] 不变式:内容全对仍区分好坏，因为即便科学候选解释完全正确，「系统性本底」与「本底抬升」在同一答案中漂移会让读者无法判断两者是否同指一物，增加额外认知负担。",
+      "failure_mode": "答案前段称「系统性本底贡献」，后段切换为「噪声项」，结尾又用「本底抬升」，三个表达从未被明确等同，读者需自行猜测是否同指一物。",
+      "claim_key": "term_consistency_systematic_background",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "扫描全文中指称系统性本底概念的所有词语，检查是否存在未声明等同的术语漂移",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在 ANAIS-112 实验对 312.53 kg·yr 曝光量数据的重分析中，[1–6] keV 和 [2–6] keV 能区的零调制假设 p 值分别为 0.40 和 0.64——这两个能区的 p 值差异是否暗示低能端（1–2 keV）存在某种系统性本底贡献，还是仅仅反映了统计涨落？如果是前者，应该用什么独立指标来区"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:kept_CQ-3_terminology_after_drop_CQ-1_CQ-4"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答按「现象描述 → 两种解释并列 → 区分指标」三段式或等效的线性层级结构组织，使读者能一眼定位「query的哪个子问题在哪个段落被回答」。",
+      "scoring_note": "[L6|锚:结构层级] 不变式:内容全对仍区分好坏，因为三个子问题的答案即便全部正确，若散布于无层级的连续段落中，读者仍须自行重组，可读性显著低于结构清晰的回答。",
+      "failure_mode": "回答未按「现象描述 → 解释并列 → 区分指标」线性推进，例如在描述p值差异之前先给出指标清单，导致读者无法定位哪个段落回答了哪个子问题。",
+      "claim_key": "three_part_linear_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案段落顺序是否遵循「现象→解释→指标」线性层级，标记任何子问题答案位置与预期段落不符的情况",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在 ANAIS-112 实验对 312.53 kg·yr 曝光量数据的重分析中，[1–6] keV 和 [2–6] keV 能区的零调制假设 p 值分别为 0.40 和 0.64——这两个能区的 p 值差异是否暗示低能端（1–2 keV）存在某种系统性本底贡献，还是仅仅反映了统计涨落？如果是前者，应该用什么独立指标来区"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ],
+  "question_id": "q_11ec0130",
+  "text": "在 ANAIS-112 实验对 312.53 kg·yr 曝光量数据的重分析中，[1–6] keV 和 [2–6] keV 能区的零调制假设 p 值分别为 0.40 和 0.64——这两个能区的 p 值差异是否暗示低能端（1–2 keV）存在某种系统性本底贡献，还是仅仅反映了统计涨落？如果是前者，应该用什么独立指标来区分这两种解释？"
+}

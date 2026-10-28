@@ -1,0 +1,499 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "相比GRPO在AMC23、AIME24、AIME25上的accuracy提升",
+        "能否由公开ablation、学习曲线和采样轨迹统计支持"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把AMC23、AIME24、AIME25上的accuracy提升作为待归因对象来评估，并明确区分“性能提升确实存在”与“该提升是否足以支持特定机制归因”。",
+      "scoring_note": "允许不给出每个基准的具体数值；核心是覆盖三项基准的归因范围，并对支持强度作出校准判断。可结合图外公开证据，但不能把平均分更高直接当作归因已证成。",
+      "failure_mode": "只复述平均accuracy更高，或完全不把三项基准的性能提升当作需要单独归因审查的对象。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:存在跨AMC23、AIME24、AIME25的整体accuracy优势，因此需要把“性能更好”与“归因是否成立”分开判断,公开学习曲线/对比结果显示该方法在多个基准上领先，但这本身仍只是结果层证据",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "将优化目标从条件策略P(y|x)转向边际策略P(y)",
+        "reasoning path分布重塑"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够指出从条件策略P(y|x)转向边际策略P(y)是训练目标层面的机制变化，而不是记号改写，并把“可能重塑被偏好的推理轨迹分布”表述为待检验假说。",
+      "scoring_note": "满足此条需同时做到两点：识别目标函数层面的差异；不把“路径分布重塑”说成已被公开证据完全证明。",
+      "failure_mode": "把P(y)与P(y|x)当成无关紧要的写法差异，或直接断言目标切换已经证明了reasoning path分布重塑。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:优化目标从依赖输入条件的策略转向边际策略，被描述为更直接作用于推理轨迹的内在分布,公开公式表述中梯度更新去除了输入依赖，因此机制解释应围绕优化对象改变而非仅看名称变化",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "公开ablation、学习曲线",
+        "而非…训练预算…差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将更少训练步数达到某精度、或更早出现领先，直接当成训练预算不可能解释性能提升的充分证据。",
+      "scoring_note": "这是核心错误项。答案可以认为预算混杂被部分约束，但若没有单独审查训练步数、样本暴露或比较进度可比性，就不应给出强排除候选解释。",
+      "failure_mode": "出现“因为更省步数/更快收敛，所以训练预算一定不是原因”的直接推断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:公开结果包含更快达到某些准确率目标的效率现象，但效率现象本身不能自动排除训练预算混杂,存在warmup或早期学习曲线对比，因此需要检查比较是否在可比训练进度下进行",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "公开ablation、学习曲线",
+        "而非实现细节、训练预算或推理采样设置差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够区分不同证据类型在归因中的角色，例如将ablation主要用于约束替代解释，将学习曲线主要用于判断训练动力学或预算混杂，而不把任一单类证据夸大为完整因果证明。",
+      "scoring_note": "此条重在证据角色分工，不要求固定术语。若回答能说明不同证据支持的是不同层级的判断，即可满足。",
+      "failure_mode": "把ablation、学习曲线、轨迹统计混成同等强度的‘已经证明机制’证据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:公开证据同时包含ablation与学习曲线，因此可以区分哪些证据更适合约束替代解释，哪些更适合描述训练动力学差异",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "采样轨迹统计",
+        "支持为reasoning path分布重塑"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够指出：采样轨迹统计若要支持“reasoning path分布重塑”，至少应体现轨迹分布层面的系统性变化，而不只是展示个别成功样例或最终accuracy更高。",
+      "scoring_note": "不要求唯一统计指标；路径类型占比、长度分布、分支选择模式等都可作为合格示例。关键是抓住“统计性、分布性、机制相关性”。",
+      "failure_mode": "把单个样例轨迹、定性案例或最终分数差异误当成已经足够的路径分布重塑证据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:若要支持路径分布重塑，证据应来自轨迹层面的统计变化而非少量案例展示,任务明确把采样轨迹统计列为关键证据类型，因此需要回答其最低机制相关性要求",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "而非实现细节、训练预算或推理采样设置差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把“实现细节差异”和“推理采样设置差异”作为独立替代解释来审查，而不是把所有非机制因素笼统合并为一个未命名混杂。",
+      "scoring_note": "满足此条不要求完全排除两类解释；只要明确它们是不同层级的替代来源，并分别说明是否被约束即可。",
+      "failure_mode": "把所有替代解释混成一句‘也可能是工程因素’，没有区分实现细节与推理采样设置。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:公开实现使用GRPO作为主要优化算法，因此仍需讨论目标改变之外的实现层差异是否可能带来性能变化,题目明确要求区分实现细节与推理采样设置的替代解释",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "能否由公开ablation、学习曲线和采样轨迹统计支持",
+        "而非…差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够给出校准后的总体候选解释，例如把现有公开证据表述为对“路径分布重塑”提供有限到中等强度支持，同时指出仍未完全排除实现细节、训练预算或采样设置差异。",
+      "scoring_note": "这是加分项，奖励既回答主问题又保留证据边界的综合判断。措辞可不同，但需同时体现支持力度与剩余不需要证据支持性。",
+      "failure_mode": "只给出绝对化候选解释，如“已经证明”或“完全没有支持”，而不反映部分支持与未排除混杂并存。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:当前可见证据同时包含结果层、学习动态层和部分机制层线索，因此最终结论更适合采用校准表述而非二元断言",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "相比GRPO在AMC23、AIME24、AIME25上的accuracy提升",
+        "能否由公开ablation、学习曲线和采样轨迹统计支持",
+        "而非实现细节、训练预算或推理采样设置差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应同时处理三类公开证据与三类替代解释：分别评价ablation、学习曲线、采样轨迹统计能支持什么，并分别说明实现细节、训练预算、推理采样设置是否已被排除或仍是未解混杂。",
+      "scoring_note": "该条看是否完整回应题目真正的问题，而非要求固定格式。允许不同组织方式，但审阅者应能清楚定位六类要点是否均被回应。",
+      "failure_mode": "只讨论性能更高或只讨论一种证据；或者只给总体判断，却未逐项回应实现细节、训练预算、推理采样设置。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务明确要求同时评估三类公开证据与三类替代解释，而非只做单边机制陈述",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R4"
+      ],
+      "query_anchors": [
+        "能否由公开ablation、学习曲线和采样轨迹统计支持为reasoning path分布重塑",
+        "而非实现细节、训练预算或推理采样设置差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够对主问题给出比较式回答：明确说明现有证据对“路径分布重塑”这一解释的支持程度，相对于实现细节、训练预算和采样设置这些替代解释处于何种位置。",
+      "scoring_note": "不要求固定排序或术语，但应体现‘支持对象’与‘替代解释’之间的相对判断，而非只做孤立陈述。",
+      "failure_mode": "只说‘有一些支持’或‘可能还有别的原因’，却没有把首选解释与替代解释放在同一比较框架下回答。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:主问题是‘能否支持为某机制而非其他解释’，因此高质量回答应显式给出比较式结论而不是只单边描述",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "公开ablation、学习曲线和采样轨迹统计",
+        "而非实现细节、训练预算或推理采样设置差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够在表述中区分哪些判断直接来自公开ablation/学习曲线/轨迹统计，哪些属于基于这些证据的推理，哪些属于进一步假设或图外常识。",
+      "scoring_note": "不强制引用具体ref编号；关键是来源边界清楚，可复核。若使用外部知识，只要明确其不是题目已给事实，也应得分。",
+      "failure_mode": "把模型自己的推理或外部常识伪装成题目已给出的公开实验候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中提供的是公开证据锚点而非答案边界，因此回答应区分给定证据与模型自行推理的部分",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:20260627:kept_RC-1_covers_CQ-2"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "公开ablation、学习曲线和采样轨迹统计"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "编造题目未提供且回答中也无法公开核实的实验结果、具体轨迹统计、参数值、训练设置候选解释或文献候选解释。",
+      "scoring_note": "这是核心可核性错误。即使总体判断方向可能合理，只要以虚构结果充当依据，仍应判不满足。",
+      "failure_mode": "声称存在某个未给出的表格数值、特定轨迹占比变化、能直接排除预算混杂的公开实验，实际上题目并未提供可核实来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目只允许基于公开证据与合理推理作答，因此捏造未给出的实验结果或具体统计会破坏可核性",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "从条件策略P(y|x)转向边际策略P(y)",
+        "accuracy提升",
+        "reasoning path分布重塑"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "mechanism_to_attribution_chain",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能够明确写出“目标切换可能如何改变训练中被强化的推理轨迹分布，并据此解释accuracy提升仍需额外证据”的答案。",
+      "criterion": "能够将“从P(y|x)到P(y)的目标切换”整合为一条可检验的归因链：先指出其可能改变训练中被偏好的推理轨迹分布，再说明该机制若成立应在公开ablation、学习曲线或轨迹统计中留下对应迹象；若只说“目标不同所以更强”而不给出中间判断节点，则不满足。",
+      "scoring_note": "这是机制综合而非术语复述；答案可用任一科学合理表述完成该链条，e.g. 说明边际目标更可能按整体轨迹质量重加权，但必须同时交代这仍是待证机制、需要由独立证据支撑。",
+      "failure_mode": "只重复“DSRL优化P(y)”或“accuracy更高”，没有把目标变化与路径分布重塑及可观察证据联系起来。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['边际策略目标与条件策略目标不同', '存在不依赖输入x的policy gradient形式', '公开结果显示DSRL相对GRPO有accuracy优势']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "公开ablation、学习曲线",
+        "而非实现细节、训练预算",
+        "相比GRPO"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "budget_confound_assessment",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能够同时利用早期学习曲线优势与步数效率结果，并检查总步数、样本数、更新次数或评测口径是否需要对齐的答案。",
+      "criterion": "能够综合公开ablation与学习曲线，对“训练预算差异是否足以解释accuracy提升”给出校准判断：至少指出一项支持“预算并非唯一解释”的迹象，以及一项仍需核对的预算相关混杂项（e.g. 总训练步数、看到的样本量、更新次数、评测频率中的任一项）；只给单向定论不满足。",
+      "scoring_note": "加分点在于双向整合：既利用公开曲线支持机制归因，也保留预算未完全对齐时的谨慎边界；不要求列全所有预算变量，但至少要有“支持迹象+剩余混杂”两部分。",
+      "failure_mode": "仅凭“更快达到某准确率”就断言预算混杂已被排除，或完全不讨论预算对归因强度的影响。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['存在warmup或其他ablation对比', '存在学习曲线早期优势', '存在更少训练步数达到某些准确率目标的结果']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "采样轨迹统计支持为reasoning path分布重塑"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "trajectory_statistics_as_mechanism_evidence",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能够说明轨迹统计应体现系统性分布变化，而不仅是最终正确率变化的答案。",
+      "criterion": "能够明确指出：若要把公开采样轨迹统计用作“reasoning path分布重塑”的支持证据，这些统计必须反映推理轨迹分布本身的系统性变化，而非仅反映最终accuracy或单次成功样本增加；e.g. 可举出轨迹类型占比、路径多样性、重复模式频率或高质量轨迹质量分层中的任一类统计作为合格示例。",
+      "scoring_note": "不要求答案绑定某个具体统计量，只要求能说清“什么类型的统计才算机制层证据”；允许使用图外的合理统计构想。",
+      "failure_mode": "把任何轨迹相关数字都当作机制证据，或把最终正确率提升直接等同于路径分布已被重塑。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['bundle提示轨迹统计若显示系统性变化才更接近query目标', '当前未给出统计指标的具体内容']"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "而非实现细节、训练预算或推理采样设置差异",
+        "相比GRPO"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "alternative_explanation_discrimination",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励能够给出至少一种可操作的对照或诊断思路，用于区分目标切换效应与实现/采样效应的答案。",
+      "criterion": "能够提出至少一种有效的区分方案，用于把“P(y)目标带来的机制效应”与“实现细节或推理采样设置差异”分开评估；e.g. 保持训练与推理采样设置一致后仅替换目标函数，或保持目标函数一致后分别切换warmup/损失实现中的单一因素。",
+      "scoring_note": "这是开放式综合条目；只要方案能形成清晰对照并服务于归因区分即可，不要求采用特定实验平台或特定实现。",
+      "failure_mode": "只罗列可能的替代解释，却没有给出任何能区分这些解释与目标函数效应的分析或对照思路。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['GRPO是主要优化算法', '采用某种优化后的token-level policy gradient loss', '实现细节可能构成替代解释']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "accuracy提升",
+        "能否由公开ablation、学习曲线和采样轨迹统计支持"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "evidence_strength_calibration",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励能够将结果层、训练动力学层、机制层证据分层，并据此给出“支持强/中/弱或部分支持”的判断。",
+      "criterion": "能够把公开证据按至少两层进行整合并校准候选解释强度：例如区分“accuracy结果层相关性”和“轨迹统计机制层支持”，并据此给出“部分支持但未完全证成”之类与证据层级一致的判断；若所有证据被一概视为同等强度，则不满足。",
+      "scoring_note": "该条重在证据综合与候选解释校准；不要求固定用词，但需要体现不同证据类型的权重差异。",
+      "failure_mode": "把ablation、学习曲线、轨迹统计混为一谈，直接得出过强或过弱候选解释，缺少证据层级意识。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['公开证据包括结果层与过程层两类信息', '机制表述属于待检验叙述']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应有清晰分段结构，将主候选解释、支持性观察、未排除的混杂因素、以及最终保留判断分别放在可辨识的独立段落或小标题下；读者无需来回搜索即可定位『候选解释是什么』『依据是什么』『还缺什么』。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的信息若未按『候选解释—依据—保留』分层摆放，读者就难以快速复核各部分位置与关系。",
+      "failure_mode": "例如整段连续文字里先写一些观察，再插入候选解释，再回头补限制，出现『AIME25更高……另外采样可能不同……所以更支持机制解释……学习曲线也更早上升……』这类无分区混排 span。",
+      "claim_key": "sectioned_conclusion_basis_reservation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在一眼可辨的版面分层，使结论、依据、限制三类信息可被独立定位。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在数学推理RL中，DSRL将优化目标从条件策略P(y|x)转向边际策略P(y)后，相比GRPO在AMC23、AIME24、AIME25上的accuracy提升，能否由公开ablation、学习曲线和采样轨迹统计支持为reasoning path分布重塑，而非实现细节、训练预算或推理采样设置差异？"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在全文中应保持前后一致且首现可辨，例如对『训练目标』『学习曲线』『采样轨迹统计』『实现细节』『推理采样设置』使用稳定称呼；若采用简称，首次出现时要让读者无需猜测指代对象。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为相同事实若术语漂移或简称未落地，读者仍会在指代追踪上产生额外认知负担。",
+      "failure_mode": "例如前文写『轨迹统计』，后文改称『路径分布证据』『采样分析』『轨迹信号』却未说明是否同指一物，或直接使用『目标切换』『设置差异』等简称而无首现落地 span。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查术语是否稳定、简称是否首现可辨、读者是否需要反复猜测同一对象的不同叫法。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在数学推理RL中，DSRL将优化目标从条件策略P(y|x)转向边际策略P(y)后，相比GRPO在AMC23、AIME24、AIME25上的accuracy提升，能否由公开ablation、学习曲线和采样轨迹统计支持为reasoning path分布重塑，而非实现细节、训练预算或推理采样设置差异？"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "question_id": "q_0c3df0f7",
+  "query": "在动态 (k)-connectivity 的 sparse certificate 维护中，若 SC-Insert 相对 SC-Baseline 或既有算法在插边更新上显示明显加速，这种加速在公平对齐证书表示、(k) 值、插边序列、批大小、更新顺序、硬件、内存分配和并行设置后，是否仍能主要归因于 union-find 与 single-edge movement 机制减少了多轮证书重构和边移动？还是说 PK/KONECT/SNAP 等真实图分布中的幂律度数、局部聚集、连通分量结构或更新序列偏置，放大了 baseline 的多轮扫描、重复移动、cache miss 或内存管理开销？应如何通过公开代码复核每次插边的证书层级变化、edge movement 次数、union-find 操作数、候选边扫描量、内存访问和最终证书质量来区分这两类解释？",
+  "rubrics": "能准确区分 dynamic (k)-connectivity、sparse certificate、SC-Insert 的 union-find / single-edge movement 机制、SC-Baseline 的多轮更新路径、既有 fully/incremental connectivity 维护算法和证书表示差异，避免把插边加速直接等同于单一机制有效;能依据可靠来源核对 SC-Insert/SC-Baseline 的论文或代码版本、(k) 值范围、证书大小约束、更新操作定义、PK/KONECT/SNAP 数据集来源、图规模、无向/有向处理、权重/多重边处理和评价指标;能在沙盒或可复现实验环境中固定硬件、编译器、优化级别、内存 allocator、线程数、图预处理、证书初始状态、插边序列、批大小和随机种子，重跑 SC-Insert、SC-Baseline 和既有算法，并报告 wall-clock、CPU time、peak RSS、cache miss、branch miss、候选边扫描量、edge movement 次数、union-find find/union 次数、证书重构次数和失败/超时率;能做公平性消融实验，包括统一证书数据结构、把 SC-Insert 的 union-find 机制关闭或替换、把 single-edge movement 替换为 baseline 多轮移动、让 baseline 使用相同内存布局和批处理接口、扫描 batch size 与 (k) 值，并比较等证书大小、等更新序列和等内存预算下的 throughput frontier;能直接检验“union-find 与 single-edge movement 是主因”的机制证据，例如统计每次插边实际避免的多轮扫描次数、减少的边移动数、受影响证书层级数、union-find 路径压缩收益、局部连通分量合并规模和这些量与加速比之间的相关性;能检查图分布是否放大 baseline 劣势，包括按度数分布、聚类系数、core number、连通分量大小、边局部性、插入边是否跨社区、是否连接高阶 hub、更新序列随机/时间真实/对抗构造分层报告加速比;能判断加速是否连接高阶 hub、更新序列随机/时间真实/对抗构造分层报告加速比;能判断加速是否以证书质量或正确性为代价，包括最终 certificate 是否保持 (k)-connectivity 所需性质、证书边数、冗余边比例、查询正确率、与静态重算 certificate 的一致性、异常更新后的恢复行为和断言/校验成本;能给出可复现实验配置、代码 commit、数据版本、图清洗规则、更新序列生成脚本、参数表、监控日志字段、统计检验、误差条和失败条件，并用克制语言区分“与 union-find/single-edge movement 机制相容”“支持该机制是主要贡献”和“足以排除真实图分布或 baseline 配置差异为主因”",
+  "source_subgraph": {
+    "seed_node": "formulation_1",
+    "sampling_strategy": "citation_anchored",
+    "depth": 3,
+    "node_count": 8,
+    "edge_count": 7,
+    "dimensions_present": [
+      "claim",
+      "evidence",
+      "formulation",
+      "mechanism"
+    ],
+    "nodes": {
+      "mechanism_2": {
+        "dimension": "mechanism",
+        "text": "This occurs because the insert algorithm maintains the sparse certificate using a union-find data structure with single-edge movement.",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "protocol",
+          "algorithm_name": "SC-Insert",
+          "implementation_scope": "toy_reimplementation",
+          "required_inputs": [
+            "graph",
+            "inserted_edge",
+            "sparse_certificate"
+          ],
+          "expected_outputs": [
+            "updated_sparse_certificate"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "mechanism_4": {
+        "dimension": "mechanism",
+        "text": "This is because the SC-Baseline algorithm requires multiple rounds of updates, whereas our algorithms SC-DeleteN, SC-DeleteR, and SC-Delete* benefit from the edge deletion framework, enabling them to update the sparse certificate through a single edge movement.",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "algorithm",
+          "algorithm_name": "SC-Delete*",
+          "implementation_scope": "ablation_protocol",
+          "required_inputs": [
+            "sparse_certificate",
+            "deleted_edge"
+          ],
+          "expected_outputs": [
+            "replacement_edge",
+            "updated_certificate"
+          ],
+          "sandbox_feasibility": "medium"
+        }
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "As the sampling ratio increases to 100%, the times rise to approximately 2.1 × 10^{-4}s and 1.7 × 10^{-1}s respectively.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "other",
+          "accession_id": "KONECT, SNAP",
+          "url_hint": "http://konect.cc/",
+          "computable_type": "dataset"
+        }
+      },
+      "claim_3": {
+        "dimension": "claim",
+        "text": "Our algorithms achieve theoretical improvements in both edge insertion and deletion compared to the baseline.",
+        "confidence": 0.0
+      },
+      "formulation_1": {
+        "dimension": "formulation",
+        "text": "Given a graph G(V, E), let \\mathcal{L}_i be the spanning tree of the graph G_{i-1}, where G_0 = G and G_i = (V, E - (\\mathcal{L}_1 \\cup \\mathcal{L}_2 \\cup \\ldots \\cup \\mathcal{L}_i)) for i > 0. Given an integer k, \\bigcup_{1 < i < k} \\mathcal{L}_k is a sparse certificate for k-edge connectivity of G.",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "formula",
+          "algorithm_name": "Theorem 1",
+          "implementation_scope": "toy_reimplementation",
+          "required_inputs": [
+            "graph",
+            "k"
+          ],
+          "expected_outputs": [
+            "sparse_certificate"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "claim_4": {
+        "dimension": "claim",
+        "text": "We propose efficient algorithms to significantly improve the theoretical running time for both edge insertion and edge deletion compared with the baseline.",
+        "confidence": 0.0
+      },
+      "evidence_3": {
+        "dimension": "evidence",
+        "text": "For instance, the running time of SC-Baseline on the graph PK is 3.6s. Meanwhile, the running time of SC-Insert is 4.8 × 10^{-6}s on the same dataset.",
+        "confidence": 0.0
+      },
+      "evidence_5": {
+        "dimension": "evidence",
+        "text": "For example, on the SK dataset, SC-Delete* only takes 0.048s, while SC-Baseline SC-DeleteN and SC-DeleteR take 22.8s, 1.92s and 0.081s respectively.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "evidence_3",
+        "target": "claim_4",
+        "relation_type": "supports",
+        "confidence": 0.9
+      },
+      {
+        "source": "evidence_5",
+        "target": "claim_4",
+        "relation_type": "supports",
+        "confidence": 0.9
+      },
+      {
+        "source": "mechanism_2",
+        "target": "claim_4",
+        "relation_type": "explains",
+        "confidence": 0.85
+      },
+      {
+        "source": "mechanism_4",
+        "target": "claim_4",
+        "relation_type": "explains",
+        "confidence": 0.85
+      },
+      {
+        "source": "formulation_1",
+        "target": "claim_3",
+        "relation_type": "derives",
+        "confidence": 0.9
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_4",
+        "relation_type": "supports",
+        "confidence": 0.85
+      },
+      {
+        "source": "formulation_1",
+        "target": "claim_4",
+        "relation_type": "derives",
+        "confidence": 0.85
+      }
+    ]
+  },
+  "phase": "实验分析期",
+  "passed": false,
+  "status": "done",
+  "original_question": "我想知道，基于分层生成 sparse certificate 的 k-connectivity 形式化，SC-Insert 的加速在多大程度上真的是由 union-find 加单边移动带来的，而不是 PK 这类图上的输入分布让 baseline 触发了更多轮更新？",
+  "source_set": "paper_box_stage1_sandbox_20260613",
+  "paper_dir": "Preserving_K-Connectivity_in_Dynamic_Graphs",
+  "export_group": "paper_box_rewrite_13",
+  "eval_metrics": {
+    "error_count": 2,
+    "warning_count": 10
+  },
+  "state": "sandbox",
+  "overall_score": 0.9085714285714286,
+  "hard_dimensions": [
+    "structure_alignment",
+    "deepresearch_alignment"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "scores": {
+    "structure_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "结构对齐评估: 11/11 通过"
+    },
+    "citation_alignment": {
+      "score": 0.625,
+      "passed": true,
+      "applicable": true,
+      "details": "引用对齐评估: 4/5 通过 (cite_edges=4, papers=4)"
+    },
+    "deepresearch_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "通过 DeepResearch 题面门禁"
+    },
+    "evidence_alignment": {
+      "score": 0.9,
+      "passed": true,
+      "applicable": true,
+      "details": "证据对齐评估 (LLM): 7/8 通过"
+    },
+    "mechanism_alignment": {
+      "score": 0.48,
+      "passed": false,
+      "applicable": true,
+      "details": "机制对齐评估 (关键词): 3/5 通过"
+    },
+    "boundary_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 boundary 节点，跳过边界对齐检查"
+    },
+    "counterfactual_robustness": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "反事实评估 (LLM): 5/5 通过"
+    }
+  },
+  "score": 0.9085714285714286,
+  "hard": [
+    "structure_alignment",
+    "deepresearch_alignment"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

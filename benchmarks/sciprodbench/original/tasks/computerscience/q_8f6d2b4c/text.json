@@ -1,0 +1,121 @@
+{
+  "question_id": "q_8f6d2b4c",
+  "phase": "实验分析期",
+  "query": "基于 compute budget、prefix length 和 task length 的 retention ratio 选择规则，能否从数学推理迁移到 ZebraLogic、工具调用、符号规划等不同顺序性任务？如果不能，失效原因是任务长度、错误不可逆性、路径多样性，还是 verifier / voting 结构不同？",
+  "rubrics": "retention ratio 对 compute budget、prefix length、task length 的依赖含义;数学推理到 ZebraLogic、工具调用、符号规划的顺序性迁移边界;任务长度、错误不可逆性与路径多样性的失效归因区分;verifier / voting 结构差异对早期剪枝可靠性的影响",
+  "source_subgraph": {
+    "seed_node": "formulation_2",
+    "sampling_strategy": "bfs",
+    "depth": 4,
+    "node_count": 8,
+    "edge_count": 8,
+    "dimensions_present": [
+      "claim",
+      "evidence",
+      "formulation",
+      "mechanism"
+    ],
+    "nodes": {
+      "formulation_2": {
+        "dimension": "formulation",
+        "text": "We model the relationship using a power-law formulation: \\gamma^{-1} \\approx a \\cdot C^b \\cdot L_{\\mathrm{prefix}}^c \\cdot L_{\\mathrm{task}}^{-d}. Fitting this model to our empirical data yields empirical coefficients a \\approx 1.17 \\times 10^4, b \\approx 0.46, c \\approx 0.40, and d \\approx 4.55.",
+        "confidence": 0.0
+      },
+      "claim_1": {
+        "dimension": "claim",
+        "text": "Extensive evaluations demonstrate that STOP outperforms existing baselines in both effectiveness and efficiency.",
+        "confidence": 0.0
+      },
+      "mechanism_4": {
+        "dimension": "mechanism",
+        "text": "Mathematical reasoning requires higher retention because it is deeply sequential, and a fixed prefix represents only an initial portion, leading to greater downstream uncertainty.",
+        "confidence": 0.0
+      },
+      "mechanism_5": {
+        "dimension": "mechanism",
+        "text": "STOP minimizes overhead to a negligible 0.20s because it reuses the precomputed KV cache and restricts verification to a single forward pass of special tokens.",
+        "confidence": 0.0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "On AIME 2024, soft supervision improves Cons@64 accuracy from 46.67% to 53.33%.",
+        "confidence": 0.0
+      },
+      "evidence_3": {
+        "dimension": "evidence",
+        "text": "STOP (Type IV) overhead is 0.20s (0.59%), whereas Type II results in the highest latency (1.13s, 3.37% overhead).",
+        "confidence": 0.0
+      },
+      "evidence_4": {
+        "dimension": "evidence",
+        "text": "On ZebraLogic, STOP improves accuracy from 73.73% to 77.23% using the DS-Qwen-2.5-7B model.",
+        "confidence": 0.0
+      },
+      "claim_5": {
+        "dimension": "claim",
+        "text": "Moreover, we distill our empirical analysis into actionable guidelines, providing a formalized method to determine the optimal retention ratio for varying resource constraints.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "evidence_1",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.9
+      },
+      {
+        "source": "evidence_3",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.9
+      },
+      {
+        "source": "evidence_4",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.85
+      },
+      {
+        "source": "evidence_3",
+        "target": "mechanism_5",
+        "relation_type": "supports",
+        "confidence": 0.85
+      },
+      {
+        "source": "mechanism_5",
+        "target": "claim_1",
+        "relation_type": "explains",
+        "confidence": 0.85
+      },
+      {
+        "source": "mechanism_4",
+        "target": "claim_5",
+        "relation_type": "explains",
+        "confidence": 0.75
+      },
+      {
+        "source": "claim_5",
+        "target": "formulation_2",
+        "relation_type": "formalizes",
+        "confidence": 0.9
+      },
+      {
+        "source": "mechanism_4",
+        "target": "claim_1",
+        "relation_type": "explains",
+        "confidence": 0.75
+      }
+    ]
+  },
+  "passed": false,
+  "status": "done",
+  "original_question": "如果用幂律公式为不同预算选 retention ratio，我想知道它在数学推理和 ZebraLogic 这类任务之间能不能稳定迁移，还是任务顺序性差异会让同一组系数失效？",
+  "source_set": "cs50_selected_18",
+  "paper_dir": "05_2604.16029_Cut Your Losses! Learning to Prune Paths Early for Efficient Parallel Reasoning",
+  "export_group": "cs50_selected_18",
+  "eval_metrics": {
+    "error_count": 1,
+    "warning_count": 12
+  }
+}

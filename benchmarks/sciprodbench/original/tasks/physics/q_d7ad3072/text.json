@@ -1,0 +1,72 @@
+{
+  "question_id": "q_d7ad3072",
+  "query": "在这个五维经典框架的弱引力极限数值模拟中，用高斯密度分布描述静态质量的时空弛豫——如果把弛豫方程 ∂Φ(τ)/∂τ = κ·[...] 中的弛豫系数 κ 改变一个数量级，平衡态下恢复的牛顿引力势在空间分布上会出现什么系统性偏差，还是说收敛结果对 κ 的具体取值不敏感？",
+  "rubrics": "",
+  "source_subgraph": {
+    "seed_node": "formulation_1",
+    "sampling_strategy": "entropy_driven",
+    "depth": 2,
+    "node_count": 5,
+    "edge_count": 4,
+    "dimensions_present": [
+      "claim",
+      "experiment",
+      "formulation"
+    ],
+    "nodes": {
+      "formulation_1": {
+        "dimension": "formulation",
+        "text": "Further simplification is achieved by expressing \\mathrm { D } _ { A } in terms of the angle \\phi _ { A }, defined as the angle between the vector \\mathrm { D } _ { A } and the h-axis (with a similar definition for \\phi _ { B }), yielding: The boundary condition \\nabla _ { \\mathbf { k } } \\mathrm { D } _ { A } ( \\lambda _ { \\Sigma } ) = 0 can be expressed as: at the hypersurface \\Sigma ( \\tau ) (and similar for \\phi _ { B }).",
+        "confidence": 0.0
+      },
+      "formulation_2": {
+        "dimension": "formulation",
+        "text": "Under the regime of weak gravity and non-relativistic velocities, the relaxation of the gravitational potential \\Phi(\\tau) is expressed by the equation: \\frac{\\partial \\Phi(\\tau)}{\\partial \\tau} = \\kappa_{\\mathrm{str}} [\\nabla^2 \\Phi(\\tau) - 4\\pi G \\rho(\\tau)].",
+        "confidence": 0.0
+      },
+      "claim_2": {
+        "dimension": "claim",
+        "text": "In the weak-gravity limit, the theory recovers Newtonian gravity in equilibrium, while basic features of general relativity are recovered beyond this limit.",
+        "confidence": 0.0
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "We performed numerical simulations of spacetime relaxation in the weak-gravity limit for a static mass using a Gaussian density distribution.",
+        "confidence": 0.0
+      },
+      "experiment_2": {
+        "dimension": "experiment",
+        "text": "We conducted numerical simulations of spacetime relaxation for two gravitationally interacting masses positioned symmetrically and matching stable Newtonian orbit initial conditions.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "formulation_2",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.9
+      },
+      {
+        "source": "formulation_2",
+        "target": "experiment_2",
+        "relation_type": "guides",
+        "confidence": 0.9
+      },
+      {
+        "source": "formulation_1",
+        "target": "experiment_2",
+        "relation_type": "guides",
+        "confidence": 0.9
+      },
+      {
+        "source": "formulation_2",
+        "target": "claim_2",
+        "relation_type": "derives",
+        "confidence": 0.85
+      }
+    ]
+  },
+  "state": "sandbox",
+  "phase": "实验设计期"
+}

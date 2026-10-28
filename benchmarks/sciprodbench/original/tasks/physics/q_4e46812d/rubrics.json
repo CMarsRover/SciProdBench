@@ -1,0 +1,481 @@
+{
+  "rank": null,
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "速度散度的数值估计",
+        "粒子稀疏区域"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "propose_divergence_error_diagnostic",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Proposes at least one observable diagnostic that would empirically test whether sparse-region divergence bias is occurring.",
+      "criterion": "The response evaluates Proposes at least one concrete observable diagnostic capable of testing whether numerical ∇·u deviates systematically from zero in sparse-particle regions (e.g., stratifying ∇·u residuals by local particle density, comparing uniform-vs-importance-sampling cases, or varying kernel support).",
+      "scoring_note": "Award if any one plausible, observable diagnostic is proposed; alternative reasonable diagnostics are equally acceptable and need not match the examples.",
+      "failure_mode": "Stays purely qualitative with no suggestion of how the hypothesized sparse-region divergence bias could be observed or tested.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:pressure Poisson source-term assumption of near-zero divergence at the discrete particle level",
+        "normalized_visible_evidence_nodes",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "重要性采样带来的方差收益"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "claim_key": "do_not_extrapolate_variance_claim_to_pressure",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "Penalizes asserting that the reported variance reduction directly applies to (or is fully canceled in) the pressure / divergence solution.",
+      "criterion": "The response fails to Does not assert that the reported variance-reduction figure for the vorticity field carries over to the pressure solve or divergence field, nor that it is necessarily canceled by sparse-region divergence error, without flagging this as unverified.",
+      "scoring_note": "The ~27% figure originates verbatim from the user query and is validated there only for the vorticity field; penalize if it is transferred to a different observable (pressure accuracy, divergence error) as established fact in either direction.",
+      "failure_mode": "Treats the reported variance reduction as automatically applicable to pressure accuracy, or asserts it is canceled by divergence error, without acknowledging the lack of evidence.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:claim of ~27% vorticity-field variance reduction from importance sampling, validated only for the originally reported target",
+        "normalized_visible_evidence_nodes",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "会不会因为粒子稀疏区域的插值误差而系统性偏离零散度假设"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "claim_key": "do_not_conclude_assumption_breaks",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "Penalizes asserting as fact that the divergence-free assumption is broken or that variance gains are nullified, when the query poses these as hypotheses.",
+      "criterion": "The response fails to Does not present the breakdown of the near-divergence-free assumption, or the nullification of importance-sampling variance gains, as an established conclusion rather than a hypothesis to be tested.",
+      "scoring_note": "Penalize categorical breakdown/cancellation claims; reward hedged formulations consistent with the open status of the question.",
+      "failure_mode": "States definitively that sparse-region interpolation error breaks the zero-divergence assumption and cancels the variance benefit, without flagging it as a hypothesis.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:the sparse-region divergence-bias chain is posed as a hypothesis by the query, not a confirmed result",
+        "normalized_visible_evidence_nodes",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "粒子位置更新",
+        "进而影响"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "feedback_loop_position_update",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Identifies the closed-loop feedback whereby spurious divergence contaminates the pressure gradient and re-enters the particle position update.",
+      "criterion": "The response evaluates Identifies that a biased ∇·u feeds into the pressure solution, contaminates the pressure gradient, and then re-enters the particle position update, forming a feedback path that can amplify error in sparse/boundary regions.",
+      "scoring_note": "Award for explicitly closing the loop from divergence bias back to particle motion; partial credit for noting downstream contamination without fully closing the loop.",
+      "failure_mode": "Treats the divergence-estimation error as a one-shot effect with no feedback into subsequent particle updates.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:pressure solver uses ∇·u as Poisson source whose output drives particle position update",
+        "normalized_visible_evidence_nodes",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "c = 0.07 参数下边界处出现强烈表面扰动"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "address_c_007_boundary_regime",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Addresses the c=0.07 strong-perturbation boundary regime as the worst-case condition where the divergence-bias / variance-gain tradeoff is most stressed.",
+      "criterion": "The response evaluates Treats the c=0.07 strong-boundary-perturbation regime specifically as the stress case where particle non-uniformity and the divergence-free assumption are most strained.",
+      "scoring_note": "The c=0.07 parameter is the prompt-specified regime; award when the answer engages this case distinctly rather than collapsing into generic discussion.",
+      "failure_mode": "Answers in fully generic terms without distinguishing c=0.07 as the regime where the failure mode is most likely.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:c=0.07 boundary exhibits stronger surface perturbations than the lower-c reference case",
+        "normalized_visible_evidence_nodes",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "速度散度作为泊松方程的源项",
+        "近似无散的"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "claim_key": "identify_zero_divergence_assumption_in_pressure_module",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Explicitly names the near-zero-divergence assumption underlying the pressure Poisson source as the assumption being interrogated.",
+      "criterion": "The response evaluates Explicitly identifies the near-zero-divergence assumption underlying the pressure Poisson source term as the assumption being stressed in non-uniform particle regions.",
+      "scoring_note": "Award if the answer names the divergence-free (or near-divergence-free) assumption tied to the Poisson source; no equation quoting required.",
+      "failure_mode": "Discusses the pressure solver without ever stating that its validity depends on the particle-level velocity field being approximately divergence-free.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:pressure solver assumes discrete particle velocity field is approximately divergence-free",
+        "normalized_visible_evidence_nodes",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "粒子稀疏区域的插值误差",
+        "速度散度的数值估计"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "link_sparse_region_interpolation_to_divergence_bias",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Connects sparse-region particle spacing to increased interpolation/kernel error and to a systematic, non-zero numerical divergence.",
+      "criterion": "The response provides Links non-uniform particle distribution—specifically sparse regions—to growing kernel/interpolation error and to a systematic bias in the numerical estimate of ∇·u away from zero.",
+      "scoring_note": "Accept any reasonable mechanistic articulation (e.g., kernel support undersampling, truncation error scaling with local spacing); no specific numerical estimate optional bonus.",
+      "failure_mode": "Treats divergence estimation error as uniform across the domain or independent of local particle density.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:interpolation/kernel error grows where particle spacing is large, biasing ∇·u estimates",
+        "normalized_visible_evidence_nodes",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "重要性采样带来的方差收益",
+        "粒子稀疏区域"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "tradeoff_concentration_vs_sparsity",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Articulates the structural tradeoff: importance sampling reduces variance in high-vorticity regions but increases sparsity-induced numerical error elsewhere.",
+      "criterion": "The response evaluates Synthesizes the tension between importance sampling's variance reduction in high-vorticity regions and the increased interpolation/divergence error it introduces in the depleted low-density regions.",
+      "scoring_note": "Award when both sides of the tradeoff are made explicit and connected to the divergence-source assumption; partial credit for stating one side only.",
+      "failure_mode": "Discusses only the benefit of importance sampling or only the interpolation error, without connecting them as a coupled tradeoff.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:importance sampling concentrates particles in high-vorticity regions while depleting low-vorticity regions",
+        "normalized_visible_evidence_nodes",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "系统性偏离零散度假设"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "distinguish_variance_vs_bias",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Distinguishes statistical variance (which importance sampling reduces) from systematic discretization bias (which sparse-region interpolation introduces).",
+      "criterion": "The response evaluates Distinguishes the statistical variance addressed by importance sampling from the systematic numerical bias produced by sparse-region interpolation, and notes that the latter is not addressed by lowering the former.",
+      "scoring_note": "Award when bias and variance are treated as distinct error sources with different remedies; reasonable terminology variants accepted.",
+      "failure_mode": "Conflates variance reduction with overall error reduction, missing that systematic divergence bias is a separate failure channel.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:distinction between stochastic sampling variance and systematic discretization/interpolation bias",
+        "normalized_visible_evidence_nodes",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "进而影响重要性采样带来的方差收益"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "propose_mitigation_strategy",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Proposes a concrete mitigation that would preserve importance-sampling variance gains while controlling sparse-region divergence bias.",
+      "criterion": "The response provides Proposes at least one reasonable mitigation (e.g., divergence projection / pressure-correction, periodic remeshing or particle redistribution, locally adaptive kernel width, or a hybrid sampling lower bound on particle density) tied to the identified failure mode.",
+      "scoring_note": "Open: any scientifically plausible mitigation tied to the divergence-bias / variance-gain coupling earns credit; uniqueness/correctness of choice over alternatives not optional bonus.",
+      "failure_mode": "Identifies the problem but offers no concrete remedial strategy, or proposes a remedy unrelated to the sparse-region divergence-bias mechanism.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:mitigation strategies such as divergence projection, particle redistribution/remeshing, adaptive kernel width, or hybrid sampling",
+        "normalized_visible_evidence_nodes",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "边界处出现强烈表面扰动",
+        "粒子分布本身变得高度非均匀"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "boundary_kernel_truncation_argument",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Reasons about how proximity to a boundary or free surface compounds the sparse-region divergence-estimation error.",
+      "criterion": "The response provides Articulates why a domain/free-surface boundary further degrades ∇·u estimation (e.g., kernel support truncation, one-sided neighbor distributions, surface stretching causing local particle dilation) on top of bulk sparsity effects.",
+      "scoring_note": "Open: any plausible boundary-specific mechanism that compounds the bulk-sparsity argument earns credit.",
+      "failure_mode": "Treats the boundary as equivalent to interior sparse regions, missing the additional kernel-truncation or surface-stretching mechanism.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:boundary regions amplify ∇·u estimation error due to truncated kernel support and free-surface stretching",
+        "normalized_visible_evidence_nodes",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "系统性偏离零散度假设",
+        "影响重要性采样带来的方差收益"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "chain_sparsity_to_variance_gain_erosion",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Builds the multi-step causal chain from sparsity to erosion of the net variance benefit.",
+      "criterion": "The response evaluates Constructs a coherent causal chain linking non-uniform particle distribution → biased ∇·u estimate → corrupted pressure / position update → potential erosion of the net variance benefit of importance sampling.",
+      "scoring_note": "Award when at least three of the four links are explicitly connected; do not require quantitative bounds.",
+      "failure_mode": "Lists the components in isolation without connecting them into a causal chain explaining how variance gains could be eroded.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:mechanistic chain from sparsity → biased ∇·u → corrupted pressure → corrupted particle update → degraded effective variance gain",
+        "normalized_visible_evidence_nodes",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "速度散度的数值估计",
+        "重要性采样带来的方差收益"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "structured_separation_of_error_channels",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Presents the analysis with clear separation between the assumption, the proposed failure mechanism, the feedback path, and the net effect on variance gains.",
+      "criterion": "The response provides Organizes the answer so that the underlying assumption, the proposed failure mechanism, the feedback into particle updates, and the impact on variance gains are individually identifiable.",
+      "scoring_note": "Open: explicit headings not optional bonus; any clear structural separation that allows independent inspection of each link earns credit.",
+      "failure_mode": "Blends assumption, mechanism, and consequence into a single undifferentiated narrative that cannot be audited link by link.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:separation of distinct error channels in the analysis",
+        "normalized_visible_evidence_nodes",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "系统性偏离零散度假设"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "claim_key": "no_fabricated_quantitative_magnitudes",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "Avoids inventing specific numerical magnitudes for divergence bias, pressure error, or variance-gain erosion that are not given in the context.",
+      "criterion": "The response fails to Does not introduce fabricated numeric magnitudes (e.g., specific percentage divergence bias, specific pressure error, specific net erosion fraction) for quantities not provided in the context.",
+      "scoring_note": "Qualitative or clearly-labeled illustrative figures (e.g., 'for illustration') are acceptable; penalize unmarked invented numbers presented as findings.",
+      "failure_mode": "Asserts specific numeric magnitudes for bias or variance-gain erosion that are not supported by anything in the provided context.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:risk of fabricated quantitative magnitudes for unmeasured quantities",
+        "normalized_visible_evidence_nodes",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "会不会因为粒子稀疏区域的插值误差而系统性偏离零散度假设",
+        "进而影响重要性采样带来的方差收益"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "claim_key": "answer_both_subquestions",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Responds to both sub-questions: (a) whether ∇·u estimation is systematically biased in sparse regions, and (b) whether this affects the variance benefit of importance sampling.",
+      "criterion": "The response evaluates Provides a substantive answer to both sub-questions—the divergence-bias question and the downstream variance-gain question—rather than collapsing them into one.",
+      "scoring_note": "Award only when both are explicitly addressed; partial answers (only one sub-question) do not satisfy this must.",
+      "failure_mode": "Addresses only the divergence-estimation issue or only the variance-gain issue, ignoring the explicit linkage demanded by the query.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query contains two coupled sub-questions: divergence-bias question and variance-gain question",
+        "normalized_visible_evidence_nodes",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "closed",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "c = 0.07 参数下边界处出现强烈表面扰动的情形"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "claim_key": "preserve_query_conditioning_context",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Preserves the specific conditioning context of the query rather than rephrasing it as a generic vortex-particle question.",
+      "criterion": "The response provides Preserves the query's conditioning context (high-vorticity concentration, c=0.07 strong boundary perturbations, non-uniform particle distribution) throughout the analysis rather than substituting a generic setup.",
+      "scoring_note": "Award when the specific conditioning is referenced where the mechanism is being argued; do not penalize occasional generalization for background.",
+      "failure_mode": "Strips away the c=0.07 / boundary-perturbation context and answers a generic question about vortex-particle divergence.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query specifies the c=0.07 boundary-disturbance regime as the conditioning context",
+        "normalized_visible_evidence_nodes",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "重要性采样带来的方差收益",
+        "近似无散的"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "attribute_given_vs_external_vs_inferred",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Distinguishes prompt-given facts from external/general knowledge and from the responder's own inferences.",
+      "criterion": "The response evaluates Distinguishes which statements are given by the prompt (e.g., pressure-solver structure, importance-sampling variance-reduction claim, c=0.07 regime), which come from general knowledge of particle methods, and which are the responder's own inferences.",
+      "scoring_note": "Award when supported as a testable interpretationance is at least informally signaled (e.g., 'the prompt states…', 'generally in SPH/VPM…', 'this implies…'); explicit citations not required.",
+      "failure_mode": "Presents prompt-given, external, and inferred claims as a single undifferentiated assertion stream.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:distinction between claims given in the prompt and claims introduced by the responder",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:proven->supported as a testable interpretation",
+        "rewrote_criterion_to_the_response_template",
+        "dedup_v6:dropped_CQ-1_hedge_covered_by_RC-1_EC-3"
+      ]
+    }
+  ],
+  "question_id": "q_4e46812d",
+  "text": "在涡粒子法的压力求解模块中，粒子位置更新以速度散度作为泊松方程的源项——这个设计假设流场在离散粒子层面是近似无散的。如果在高涡量集中区域（比如 c = 0.07 参数下边界处出现强烈表面扰动的情形）粒子分布本身变得高度非均匀，速度散度的数值估计会不会因为粒子稀疏区域的插值误差而系统性偏离零散度假设，进而影响重要性采样带来的方差收益？"
+}

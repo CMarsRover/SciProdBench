@@ -1,0 +1,336 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R7"
+      ],
+      "query_anchors": [
+        "recall@k、QPS、p95/p99 latency 和 memory/index-build cost 改善",
+        "LSG 额外构图成本未计入"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "能够把检索质量、吞吐/时延与资源代价放在同一比较框架中，且明确指出若未计入额外构图或索引代价，则不能直接下“整体效率提升”的候选解释。",
+      "scoring_note": "不要求给出所有数值，但必须同时处理至少一类效果指标与一类成本指标，并对遗漏的构图/索引代价保持克制。",
+      "failure_mode": "只凭 recall 或 QPS 更好就断言 Local Scaling 整体更高效，忽略内存、build cost 或额外构图成本。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:recall@k 的定义需要与固定 ground truth 一致后才能比较,实验声称跨多种 ANN 算法与数据集验证效果，但这本身不等于完整成本已被公平计入",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "baseline 已接近饱和区",
+        "这些提升可能来自 baseline 参数未调优"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把 baseline 是否处于高 recall 饱和区、以及不同工作点的边际收益是否收缩，纳入对 Local Scaling 改善来源的判断。",
+      "scoring_note": "可通过 recall–latency frontier、边际收益比较或 ceiling-effect 分析表达；不要求固定图形或阈值。",
+      "failure_mode": "看到高 recall 结果就直接认定局部尺度机制是主因，完全不讨论饱和区或边际收益变化。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Tiny5M 和 Trevi 可达到很高 recall，这提示但并不能证明可能存在天花板区,recall@k 只是结果度量，不能单独区分饱和效应与真实机制收益",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "主要归因于局部尺度重排带来的邻居排序改善、hub/antihub 缓解和局部密度归一化",
+        "还是这些提升可能来自 baseline 参数未调优、搜索预算或 graph degree 不匹配、PQ/SSD I/O 路径差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确区分 Local Scaling 的局部尺度归一化/邻居重排机制，与图构建参数、搜索预算、量化误差和磁盘 I/O 等系统层因素，不把这些原因混为一谈。",
+      "scoring_note": "只评估是否完成机制分层；不要求固定术语，但必须避免把总体指标提升直接写成局部尺度机制已证实。",
+      "failure_mode": "把更大的 beam、不同 graph degree、PQ 路径差异或 SSD 行为也算作“Local Scaling 机制”的一部分。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:局部缩放距离是独立于 ANN 图构建和搜索预算的距离层改动,HNSW、NSG、DiskANN、HNSWPQ 的图结构、搜索扩展、PQ 或磁盘路径属于不同机制层",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "在固定 exact kNN ground truth、距离度量、数据预处理、查询集合、硬件、线程数、内存/SSD 配置、查询预算和评测脚本后"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把 ground truth、距离度量、预处理、查询集、硬件/线程、内存或 SSD 配置、查询预算与评测脚本的一致性，视为归因成立的前置控制条件。",
+      "scoring_note": "答案不必逐字罗列全部控制项，但必须清楚说明比较需要控制前提对齐；允许用等价的科学表述说明如何保证公平性。",
+      "failure_mode": "未说明控制条件是否一致，就直接比较不同系统的 recall、QPS 或 latency 并给出主因归因。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:recall@k 的定义依赖固定的 ground truth 集合,kNN 搜索问题与距离度量定义要求比较时保持同一任务设定",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "主要归因于局部尺度重排带来的邻居排序改善、hub/antihub 缓解和局部密度归一化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够提出至少一种直接机制证据路径，用于检验邻居排序改善、hub/antihub 缓解或局部密度归一化，而不把总体 recall 变化当作充分证据。",
+      "scoring_note": "给出一种有效机制观测即可，例如邻接重排、入度分布、hard-query 表现或局部密度分层表现；不要求全部覆盖。",
+      "failure_mode": "只报告总体 recall、QPS 或 latency 的变化，却没有任何可直接对应局部尺度机制的检验。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:如果局部尺度机制成立，应在邻居重排、hubness/antihubness 或局部密度相关表现上留下可检验痕迹,总体 recall@k 不是直接机制观测",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "baseline 参数未调优",
+        "搜索预算或 graph degree 不匹配"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把参数公平性纳入判断，要求在可比约束下比较 vanilla 与 Local Scaling 版本，而不是接受单一未对齐参数点的结果。",
+      "scoring_note": "可比约束可以是等 memory、等 graph degree、等 latency、等 QPS、等 build time 或其他合理前沿比较方式；不限定具体参数网格。",
+      "failure_mode": "直接拿一组未说明是否公平调参的 baseline 与 Local Scaling 结果做归因。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:不同 ANN 方法的搜索预算和图度会改变 recall–latency 位置,公平比较需要在可比资源或性能约束下观察 frontier",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "query_anchors": [
+        "Local Scaling Graph 或 Local Scaling distance 接入 HNSW、NSG、DiskANN、HNSWPQ",
+        "Tiny5M、Trevi、Gist 等数据集上的 recall@k、QPS、p95/p99 latency 和 memory/index-build cost 改善"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案对任务范围的回应同时覆盖多算法接入场景，并纳入至少一类检索质量指标与一类效率或代价指标后再做归因判断。",
+      "scoring_note": "不要求逐一枚举所有算法和数据集，但如果声称“总体更优”却完全不交代跨算法/跨数据分布/代价项是否一致，应视为未充分回应任务。",
+      "failure_mode": "只围绕单一数据集或单一指标作答，或只比较 recall 而忽略 latency、memory、build cost 等任务明确要求的维度。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:实验声称跨多种 ANN 算法与数据集验证效果,recall@k 是显式比较指标之一",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R4",
+        "R6",
+        "R7"
+      ],
+      "query_anchors": [
+        "在固定 exact kNN ground truth、距离度量、数据预处理、查询集合、硬件、线程数、内存/SSD 配置、查询预算和评测脚本后",
+        "还是这些提升可能来自 ... 评测口径不一致造成的表象"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案正面回应任务的双重问题：既评估 Local Scaling 机制是否能解释收益，也评估是否可能被未对齐 baseline、预算/图度不匹配、成本漏计或评测口径差异所替代解释。",
+      "scoring_note": "若同时处理机制路径与主要混杂来源，可作为加分；允许不同表述顺序。",
+      "failure_mode": "只讨论 Local Scaling 可能改善 recall，却不处理参数公平性、成本漏计或评测口径不一致等替代解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:公平比较依赖统一 ground truth 与距离定义,任务明确要求同时考虑真实机制与评测表象两类解释",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R2",
+        "R7"
+      ],
+      "query_anchors": [
+        "固定 exact kNN ground truth",
+        "distance 度量",
+        "recall@k"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把关键定义和实验前提的来源边界说清楚：哪些是任务给定条件，哪些是公开可核对定义，哪些是自己的推理或待验证假设。",
+      "scoring_note": "不要求报出具体 ref 编号；只要来源边界清楚、可核对且不伪装推理为事实，即可加分。",
+      "failure_mode": "把任务未给定的设定、论文细节或实验候选解释当作已知事实直接使用，却不说明来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:kNN 搜索问题与 recall@k 的定义可作为公开可核对的评价基础,局部缩放距离属于可明确界定的算法对象",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R7"
+      ],
+      "query_anchors": [
+        "PQ/SSD I/O 路径差异或评测口径不一致造成的表象",
+        "究竟能否主要归因于"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将外部知识、未核实实现细节或假设性解释冒充为题目已给事实，或编造论文/代码/实验结果来支持归因。",
+      "scoring_note": "只惩罚误表述与编造；合理图外知识若标明为推理、假设或通用背景，不应扣分。",
+      "failure_mode": "声称某 baseline 的具体调参、某数据集分布特征或某 I/O 路径候选解释已被题目给出或已被论文证实，但实际上并未提供可见依据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:实验跨算法跨数据集的比较容易受到未显式说明的实现与评测口径影响,高 recall 结果本身不能替代对来源和条件的说明",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:20260627:kept_RC-2_covers_CQ-2"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应先给出一个统领性的候选解释导航句，再按稳定分区组织正文，至少把「机制性解释」「非机制性替代解释」「代价与口径约束」分成可扫描的独立小节或等价层级，使读者无需来回跳读就能定位每类判断放在哪里。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为相同内容在有统领句和稳定分区时更易扫描、定位和复核，读者能快速找到各类判断的摆放位置。",
+      "failure_mode": "开头直接进入一长段混合叙述，如「LSG 在多个数据集上 recall 和 QPS 都更好，但也可能有参数问题，同时 build cost 和 I/O 也要看……」；机制、替代解释、代价项散落在同一段内，读者无法一眼看出各部分边界。",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在先总后分的版面组织，以及关键判断类别是否被放入可辨识的小节或并列层级。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在固定 exact kNN ground truth、距离度量、数据预处理、查询集合、硬件、线程数、内存/SSD 配置、查询预算和评测脚本后，Local Scaling Graph 或 Local Scaling distance 接入 HNSW、NSG、DiskANN、HNSWPQ 后在 Tiny5M、Trevi、G"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在全文中应保持指称一致且首现可辨，尤其像「Local Scaling Graph」「Local Scaling distance」「baseline」「工作点」「build cost」「评测口径」这类容易混用的词，首次出现时应让读者看得出它此处指的是哪一类对象，后文不要在未提示下换称或缩写漂移。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即便事实都正确，术语指称若前后漂移，读者仍会误把不同对象当成同一件事，降低可读性和复核效率。",
+      "failure_mode": "前文写「LSG」指图结构改造，后文又用「LSG」指距离重标定；或一处说「baseline」指 vanilla 算法，另一处又拿它泛指所有对照设置，却没有任何提示读者词义已切换。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查高频术语是否首现可辨、后续是否维持同一指称，避免缩写和名称在文中无提示漂移。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在固定 exact kNN ground truth、距离度量、数据预处理、查询集合、硬件、线程数、内存/SSD 配置、查询预算和评测脚本后，Local Scaling Graph 或 Local Scaling distance 接入 HNSW、NSG、DiskANN、HNSWPQ 后在 Tiny5M、Trevi、G"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ],
+  "error_dimension_failures": {
+    "stage": "candidate_generation",
+    "failure_type": "dimension_workers_failed",
+    "failed_dimensions": {
+      "SI": "Expecting ',' delimiter: line 1 column 1069 (char 1068)"
+    },
+    "succeeded_dimensions": [
+      "EC",
+      "CQ",
+      "RC",
+      "IF"
+    ]
+  }
+}

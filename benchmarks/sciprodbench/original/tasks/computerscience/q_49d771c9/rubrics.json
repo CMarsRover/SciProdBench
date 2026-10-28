@@ -1,0 +1,473 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "统一 sMAPE/MASE/RMSE 等评价指标、训练/验证/测试切分、预测 horizon、候选算法与超参数搜索空间、HPO/硬件预算和重复实验随机种子",
+        "Auto-TSF 相对两阶段剪枝式 AutoTS 及异步并行 HPO"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确把比较建立在统一控制条件下，并说明至少需要对评价指标、数据切分、预测 horizon、候选算法与超参数空间、预算/硬件条件和随机种子做可比对齐。",
+      "scoring_note": "这是核心公平比较范围。允许用等价实现或等价表述，不要求唯一实验脚本；但若缺少这些关键控制轴中的多数项，则不能支持可比复现判断。",
+      "failure_mode": "只笼统声称“公平比较”或直接引用原候选解释，没有交代哪些关键条件被统一。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:需要在统一评价指标、切分、horizon、搜索空间、预算、硬件和随机种子后再比较方法",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "是否仍能跨数据族稳定复现",
+        "在 M4、ETT、NN5 等 22 个公开时序预测数据集上"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把“跨数据族稳定复现”落实为分层或分族评估，而不是只给出 22 个数据集的总体平均结果。",
+      "scoring_note": "可按数据集家族、序列长度、变量维度、季节性、样本规模等任一合理分层展开；重点是检验优势是否在不同族群中持续存在。",
+      "failure_mode": "只报告总体均值、总体胜场或单一综合排名，就宣称优势跨数据族稳定。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:22 个公开数据集横跨不同数据族，单一总体平均不足以支持跨族稳定性",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "top-1 选模率、平均误差和运行时间优势是否仍能跨数据族稳定复现"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "能够同时覆盖三类核心结果变量：top-1 选模率、平均预测误差和运行时间，而不是只讨论其中一类。",
+      "scoring_note": "三类结果是 query 明示的核心输出。平均误差可用统一后的 sMAPE/MASE/RMSE 之一或其汇总表达，但不能完全省略选模率或时间维度。",
+      "failure_mode": "只比较误差，或只比较速度，无法回答“更准、更会选、是否更快”是否同时成立。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务明确要求同时考察选模质量、预测误差和运行代价",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "这种优势能否主要归因于 proxy model 提供的元学习排序/性能预测能力"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够提出至少一种直接隔离 proxy model 贡献的检验思路，例如移除、随机化、替换或冻结 proxy 相关排序/性能预测模块，并观察选模率、误差或时间是否变化。",
+      "scoring_note": "不限定具体实现路径；只要被操纵变量确实针对 proxy model，而其他主要模块尽量保持可比，即可满足。",
+      "failure_mode": "把总体结果优于基线直接当作 proxy model 已被证明有效，未设计任何针对 proxy 贡献的隔离检验。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:proxy model 被宣称提升算法选择率，但其独立贡献需要单独检验",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "这种优势能否主要归因于 proxy model 提供的元学习排序/性能预测能力，而不是指标选择、数据切分、搜索空间不对齐、预算分配不均、候选模型覆盖差异或硬件并行度造成的评估偏差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "能够区分“总体性能/效率更好”与“proxy model 是主要原因”这两个不同判断，不把结果优势直接等同于机制归因成立。",
+      "scoring_note": "这是机制区分的最低要求。答案可以最终认为 proxy model 很可能重要，但必须把候选解释建立在区分其他解释之后。",
+      "failure_mode": "用“Auto-TSF 更准或更快，所以 proxy model 就是主因”作为核心论证。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:效率优势既可能来自 proxy 排序，也可能来自异步并行 HPO 或离线经验复用",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "top-1 选模率、平均误差和运行时间优势",
+        "统一 sMAPE/MASE/RMSE 等评价指标"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够补充至少一种稳健性结果变量来解释核心结果，例如选错模型的代价、运行未体现该加分点情况或结果方差。",
+      "scoring_note": "这是加分项，用于奖励更完整的结果诊断；不要求固定使用某一种附加指标。",
+      "failure_mode": "结果报告只停留在核心三项，缺少任何关于稳定性或未体现该加分点代价的补充诊断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:除核心三类结果外，额外稳健性指标可帮助判断选模失误代价和运行可靠性",
+        "normalized_visible_evidence_nodes",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:criterion,failure_mode"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R4",
+        "R6"
+      ],
+      "query_anchors": [
+        "top-1 选模率、平均误差和运行时间优势是否仍能跨数据族稳定复现？",
+        "这种优势能否主要归因于 proxy model 提供的元学习排序/性能预测能力，而不是…评估偏差？"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "能够同时回应两个核心子问题：统一条件后的优势是否稳定复现，以及该优势能否主要归因于 proxy model 而非评估偏差。",
+      "scoring_note": "若只回答‘谁更好’而不回答‘为何更好’，或只谈归因而不谈统一条件下是否还能复现，都不满足。",
+      "failure_mode": "遗漏 query 的一个核心问号，只给出单侧回答。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query 同时包含复现稳定性问题与机制归因问题，二者都需要回答",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R6"
+      ],
+      "query_anchors": [
+        "统一 sMAPE/MASE/RMSE 等评价指标、训练/验证/测试切分、预测 horizon、候选算法与超参数搜索空间、HPO/硬件预算和重复实验随机种子"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "把 query 中明示需要统一或核查的关键比较轴擅自简化掉，只围绕单一指标、单一预算或单一数据集作答。",
+      "scoring_note": "该条惩罚偷换问题范围；不要求逐字复述每个词，但若把多轴公平比较缩减成单轴比较，应扣分。",
+      "failure_mode": "只谈 sMAPE 或只谈 wall-clock，而忽略切分、horizon、搜索空间、预算与随机种子等其他核心对齐因素。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query 明确列出多种需要对齐或检查的公平性因素",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R2",
+        "R7"
+      ],
+      "query_anchors": [
+        "22 个公开时序预测数据集",
+        "统一 sMAPE/MASE/RMSE 等评价指标"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把关键实验设定或事实性主张与可核对来源对应起来，尤其是数据集范围、评价指标、比较对象或复现实验设置。",
+      "scoring_note": "不要求固定 ref 编号；可引用可见元数据中的文献，也可引用公开基准文档或代码仓库，只要来源可核对即可。",
+      "failure_mode": "对实验设定或论文主张做出事实性描述，却不给任何可核对来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:数据集、指标与实验设定需要来自可核对来源",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:20260627:kept_RC-1_covers_CQ-2"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这种优势能否主要归因于 proxy model",
+        "而不是…评估偏差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够区分引用支持的事实、通用方法学知识与作者自身推理，不把图外推断伪装成已被文献直接证明。",
+      "scoring_note": "这是加分项，奖励高质量归因边界；若使用图外知识，只要明确其性质并与任务相关，即可得分。",
+      "failure_mode": "把自己的推理写成“文献已证实”或暗示某个未给出的实验结果已经存在。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:开放式研究回答常需混合给定事实、外部知识与模型推理",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "这种优势能否主要归因于 proxy model 提供的元学习排序/性能预测能力",
+        "而不是指标选择、数据切分、搜索空间不对齐、预算分配不均、候选模型覆盖差异或硬件并行度造成的评估偏差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "mechanism_attribution_via_proxy_specific_intervention",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励提出并解释仅改变 proxy 排序信息的干预对照，如移除、随机化、替换或冻结 proxy 相关模块，并据此判断 top-1 选模率或最终误差变化是否支持主因归因",
+      "criterion": "能够提出至少一种只改变 proxy 排序/性能预测信息、而尽量保持候选算法池、预算和其他流程不变的机制对照，并说明若 top-1 选模率或平均误差显著退化，才可将优势较强地归因于 proxy model（e.g., 随机化 proxy 排序、移除 proxy 特征、用非信息性排序替代）。",
+      "scoring_note": "关键在于回答是否把“机制干预—结果变化—归因强度”串成可检验逻辑；不要求固定消融手段，但必须避免把相关性直接当因果。",
+      "failure_mode": "只依据 Auto-TSF 最终误差更低或运行更快就断言 proxy model 是主要原因，未给出 proxy 特异性的对照或消融。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['任务明确要求做主因归因而非只看最终误差', 'soft evidence 提示 proxy model 可能提升 top-1 选择率，但仍需排除其他混杂因素', 'forbidden claims 明确禁止把最终误差更低直接等同于 proxy model 有效']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5",
+        "R6"
+      ],
+      "query_anchors": [
+        "是否仍能跨数据族稳定复现",
+        "M4、ETT、NN5 等 22 个公开时序预测数据集",
+        "统一 sMAPE/MASE/RMSE 等评价指标"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "stability_requires_stratified_consistency_not_global_average",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励同时讨论总体表现与分层表现，并指出若优势只集中在少数数据族、指标或 horizon，则不能宣称稳定复现",
+      "criterion": "能够把“跨数据族稳定复现”转化为分层一致性判断，而不是只看 22 个数据集总体平均；答案应明确说明需检查不同数据族、序列属性或 horizon 下优势是否多数保持，且若出现明显排序翻转或优势仅集中于少数子组，则应削弱稳定复现候选解释。",
+      "scoring_note": "可接受不同分层方式，但必须体现“总体均值不足以证明稳定性”的综合判断。",
+      "failure_mode": "只报告一个总体平均误差或总体 top-1 选模率，就直接声称优势在所有数据族上稳定成立。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['专家要求跨数据族、序列长度、变量维度、季节性和样本规模做分层稳定性分析', 'soft evidence 提示单一指标或单一数据族上的优势不能外推为稳定优势', 'hypotheses_to_test 明确要求检查不同指标、不同 horizon 和不同数据族下是否发生排序翻转']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "而不是指标选择、数据切分、搜索空间不对齐、预算分配不均、候选模型覆盖差异或硬件并行度造成的评估偏差",
+        "平均误差和运行时间优势"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "alternative_explanations_need_decisive_exclusion_logic",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励明确指出哪些偏差若存在会改变结论，以及需要哪些公平性检查来区分 proxy 贡献与评估偏差",
+      "criterion": "能够将至少两类替代解释与 proxy 主因假说作区分，并说明哪些观测结果会支持“偏差驱动”而非“proxy 驱动”（e.g., 统一硬件后运行时间优势消失，或统一搜索空间后误差优势消失）。",
+      "scoring_note": "重点看是否形成“若控制后优势消失，则原候选解释被削弱”的反事实判断；不要求穷尽所有偏差来源。",
+      "failure_mode": "只列出偏差来源名称，没有说明它们会如何动摇候选解释，或没有给出任何可区分 proxy 驱动与偏差驱动的判据。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['任务给出一组明确的竞争性替代解释', 'soft evidence 提示 wall-clock 优势可能受并行策略和硬件配置影响', 'forbidden claims 禁止把正在质疑的偏差来源视为已排除']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "top-1 选模率、平均误差和运行时间优势",
+        "proxy model 提供的元学习排序/性能预测能力"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "multi_metric_linking_between_selection_quality_error_and_efficiency",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励解释三类结果之间的逻辑关系，例如 top-1 选模率提高为何可能降低误差、为何未必自动带来 wall-clock 优势",
+      "criterion": "能够联结 top-1 选模率、平均误差和运行时间三类结果，说明其中至少一对指标之间的非等价关系（e.g., top-1 选模率更高可能降低平均误差，但若并行或预算策略不同，运行时间优势未必来自排序能力本身）。",
+      "scoring_note": "加分点在于把多个结果变量放到同一因果链中解释，而不是逐项罗列。",
+      "failure_mode": "把 top-1 选模率、误差和运行时间当作互相自动证明的同义证据，未区分其可能由不同机制驱动。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['soft evidence 提示需要区分候选排序接近最优与真正命中最优算法两类能力', 'visible facts 明确结果变量包括 top-1 选模率、平均误差和运行时间']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "是否仍能跨数据族稳定复现",
+        "统一 sMAPE/MASE/RMSE 等评价指标",
+        "预测 horizon"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "metric_and_horizon_sensitivity_as_stability_stress_test",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励指出若方法优势依赖特定指标或特定 horizon，则稳定复现结论应降级",
+      "criterion": "能够把评价指标和预测 horizon 的敏感性纳入稳定性判断，并明确说明：若方法排名在 sMAPE、MASE、RMSE 或不同 horizon 间出现显著翻转，则不能把单一设置下的领先外推为普遍稳定优势。",
+      "scoring_note": "不要求给出具体统计阈值；关键是是否把“翻转风险”纳入综合解释。",
+      "failure_mode": "默认某一指标或某一 horizon 上的领先可直接代表所有指标和所有预测长度上的稳定领先。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['soft evidence 提示 SMAPE 下的证据不能外推为 MASE、RMSE 和所有 horizon 都成立', 'hypotheses_to_test 明确要求检查不同评价指标和不同 horizon 下是否发生排序翻转']"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答开头能先给出一段统领性候选解释句，并用稳定分块组织后文（e.g., 先分为『是否稳定复现』『是否可归因于 proxy model』『哪些偏差仍未排除』三段），使读者在不细读全文前就能定位各部分职责。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为相同正确内容若缺少统领句与分块编排，读者仍难以快速建立阅读地图并核对各段承担的问题边界",
+      "failure_mode": "开头直接堆结果与细节，如『M4…ETT…NN5…top-1…RMSE…运行时间…』连续展开，却没有一句总括性定位，也看不出后文按什么维度分段。",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在先行总括句，以及后文是否按少数几个互不混杂的板块展开，而非流水账式堆叠信息。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 M4、ETT、NN5 等 22 个公开时序预测数据集上，如果统一 sMAPE/MASE/RMSE 等评价指标、训练/验证/测试切分、预测 horizon、候选算法与超参数搜索空间、HPO/硬件预算和重复实验随机种子，Auto-TSF 相对两阶段剪枝式 AutoTS 及异步并行 HPO 的 top-1 选模率、平均误"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在全文前后保持同一指称，且首现时可被读者辨认其角色（e.g., 将『top-1 选模率』『平均误差』『运行时间』『proxy model』『异步并行 HPO』『oracle baseline』分别作为不同对象书写，不把排名能力、最终误差和效率收益混成同一标签）。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为相同正确候选解释若术语指称来回漂移，读者仍会在阅读层面混淆比较对象与结果变量，降低可核读性",
+      "failure_mode": "前文把『top-1』写成算法命中率，后文又拿它指代最终误差优势；或把『proxy 排序能力』『运行时间收益』交替简称为『性能提升』，导致同一词在不同段落指不同东西。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查同一术语是否始终指向同一对象，以及首现处是否给出足够上下文让读者辨认其在文中的功能位置。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 M4、ETT、NN5 等 22 个公开时序预测数据集上，如果统一 sMAPE/MASE/RMSE 等评价指标、训练/验证/测试切分、预测 horizon、候选算法与超参数搜索空间、HPO/硬件预算和重复实验随机种子，Auto-TSF 相对两阶段剪枝式 AutoTS 及异步并行 HPO 的 top-1 选模率、平均误"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    }
+  ]
+}

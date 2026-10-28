@@ -1,0 +1,86 @@
+{
+  "question_id": "q_3abb402f",
+  "query": "在 C6/36 细胞 DENV-2 持续感染体系中，若 Exonuclease V 消化后仍能检测到少量 DENV-2 相关 DNA 片段，且 metagenomic assembly 从大量 contigs 中仅识别出极少数病毒匹配 contigs，其中部分候选 cvcDNA 仅依赖短末端重叠或局部拼接证据，这是否足以证明这些序列是宿主逆转录酶参与生成的环状 vcDNA/cvcDNA？请在沙盒编程环境中以可复核的方式评估：现有证据在多大程度上支持“RT 介导生成环状 vcDNA”这一结论，又有哪些同样能解释该观测的替代来源未被排除；并据此说明，要把该结论与这些替代解释区分开、并确立逆转录酶的参与，需要哪些对照、消化/酶处理梯度、扩增与测序策略以及末端物理结构验证，以及在何种证据条件下结论成立、在何种条件下应被判为残留或伪影。",
+  "rubrics": "能准确区分“检测到 DENV-2 相关 DNA 片段”“Exonuclease V 后仍有病毒匹配序列”“存在环状 junction 证据”和“证明 RT 介导生成 cvcDNA”之间的证据层级，避免把低丰度序列匹配或短末端重叠直接等同于环状结构；能依据可靠来源核对 C6/36 细胞 DENV-2 挑战体系、Exonuclease V 消化线性 DNA、elongation factor 线性宿主基因对照、mtDNA/circular DNA 正对照、RCA/Phi29、MEGAHIT/contig assembly、NCBI SRA BioProject、DENV-2 参考基因组和 Aedes 宿主序列比对等关键事实；能提出区分接种残留与感染后新生 DNA 的关键对照，包括 mock infection、UV/热灭活病毒、洗涤后 0 h/2 h/24 h/多 passage 时间序列、无细胞病毒液核酸提取、感染上清/细胞内组分分离、RNase/DNase 预处理和输入病毒株序列条形码或变异位点追踪；能提出区分环状 vcDNA 与线性降解片段/组装伪影的最小可证伪测试，包括 junction-spanning PCR 与 Sanger 验证、inverse PCR、rolling-circle 依赖性对照、长读长跨 junction 读段、2D gel 或 exonuclease-resistant physical form、ddPCR 定量 junction copy number、read orientation/insert-size 检查和 assembly graph 支持；能判断 RT 参与是否被独立支持，包括 RT 抑制剂剂量-反应、host RT/retrotransposon 表达、RT inhibitor 对 junction copy number 而非病毒 RNA 复制或细胞毒性的特异影响，以及 inhibitor rescue/orthogonal inhibitor 对照；",
+  "source_subgraph": {
+    "seed_node": null,
+    "sampling_strategy": "biology_reset",
+    "depth": null,
+    "node_count": 4,
+    "edge_count": 2,
+    "citation_edge_count": 0,
+    "cited_paper_count": 0,
+    "dimensions_present": [
+      "evidence",
+      "experiment"
+    ],
+    "nodes": {
+      "experiment_1": {
+        "text": "The cell layers were then challenged with DENV-2 stock at 10^5 copies/well in 1ml L15 medium without supplements and gentle swirling incubation at room temperature for 2 hours.",
+        "dimension": "experiment"
+      },
+      "experiment_2": {
+        "text": "Total DNA was initially exposed to exonuclease V, which digests linear single-stranded-and double-stranded DNA while circular DNA remains intact.",
+        "dimension": "experiment"
+      },
+      "evidence_1": {
+        "text": "The result in Fig. 2. showed the presence of linear DNA amplicons in lane 1... derived from elongation factor (EF) gene primers before DNA extracts were treated with exonuclease V. These amplicons were absent after DNA extracts digested with exonuclease V (lane 4).",
+        "dimension": "evidence"
+      },
+      "evidence_2": {
+        "text": "BLASTN output of the CCDENV21 sample with 450,310 contigs showed 5 DENV-2 matching contigs that included contigs k141_157363 (417 bp), k141_311629 (281 bp), k141_42362 (298 bp), k141_43783 (2061 bp), and k141_554965 (499 bp).",
+        "dimension": "evidence"
+      }
+    },
+    "edges": [
+      {
+        "s": "experiment_1",
+        "t": "evidence_2",
+        "r": "produces",
+        "c": 0.9
+      },
+      {
+        "s": "experiment_2",
+        "t": "evidence_1",
+        "r": "produces",
+        "c": 0.9
+      }
+    ],
+    "citation_edges": [],
+    "cited_papers": {}
+  },
+  "phase": "实验设计期",
+  "passed": false,
+  "overall_score": 0.94,
+  "status": "failed",
+  "failed_dimensions": [],
+  "target_dimensions": [
+    "experiment",
+    "evidence"
+  ],
+  "hard_dimensions": [
+    "structure_alignment",
+    "evidence_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "score": 0.94,
+  "failed": [],
+  "target": [
+    "experiment",
+    "evidence"
+  ],
+  "hard": [
+    "structure_alignment",
+    "evidence_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning": [
+    "citation_alignment"
+  ],
+  "paper": "10.1101_2023.06.07.544120",
+  "state": "sandbox",
+  "domain": "biology"
+}

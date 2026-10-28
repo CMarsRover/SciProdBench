@@ -1,0 +1,732 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R7"
+      ],
+      "query_anchors": [
+        "Baranyi 一级模型与 Ratkowsky 二级模型耦合的预测微生物学框架",
+        "μmax 或 Ratkowsky 参数"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确界定所讨论的模型层级、目标参数和 Ratkowsky 二级模型形式，至少区分一级参数 λ、μmax 与二级 Ratkowsky 参数。",
+      "scoring_note": "应奖励能把一级拟合、二级拟合和全局一步法中的参数角色说清楚的回答；若讨论二级模型的参数化形式，可接受合理外部模型知识，但不得把不同参数层级混为一类。",
+      "failure_mode": "泛泛讨论最优设计或微生物生长模型，却没有说明 Baranyi–Ratkowsky 耦合框架中的参数对象和模型形式。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景将 Baranyi 模型作为一级模型，并将 Ratkowsky 平方根模型作为二级模型用于案例研究。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "将采样点强制移出预测的 λ 区域",
+        "序贯两步 OLS 改为考虑一级协方差矩阵的 WLS",
+        "进一步改为 Baranyi–Ratkowsky 全局一步法拟合"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "逐一回应查询指定的三项反事实改变：移出预测 λ 区域的采样设计、纳入一级协方差的两步 WLS、以及 Baranyi–Ratkowsky 全局一步法拟合。",
+      "scoring_note": "该标准直接来自查询的三个明确对照；三项都需被实质性讨论，并说明其用于检验什么解释，而不是只列出方法名称。",
+      "failure_mode": "遗漏任一关键对照，或只讨论一种拟合方法后把候选解释泛化到全部问题。",
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "λ 估计对初值高度敏感而 μmax 相对稳健",
+        "Fisher 信息矩阵在滞后期—指数转换期附近对 λ 的结构性信息缺失",
+        "c-optimal 准则对响应曲线曲率和采样权重分配的局部敏感"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "区分 λ 初值敏感的两类候选来源：固定设计下的结构性信息不足，以及 c-optimal 设计对局部参数、曲率、权重或采样时点的敏感性。",
+      "scoring_note": "可用 FIM 条件数、参数相关性、设计扰动、nominal 参数扰动或等价诊断表达；重点是不能把两种机制混为一个笼统原因。",
+      "failure_mode": "把 λ 敏感性简单归结为“模型不稳定”或“设计不好”，未区分结构性信息缺失与局部设计敏感性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景指出最优设计依赖初始参数，敏感性分析中除 λ 外其他参数较稳健。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "c-optimal 等温实验设计",
+        "μmax 或 Ratkowsky 参数的方差缩减优势"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "在解释 c-optimal 方差优势前，检查或要求检查设计是否使完整参数向量正则可估，包括是否存在奇异设计、不可估参数或无法比较 coverage 的情形。",
+      "scoring_note": "可通过 FIM 秩、条件数、可辨识性诊断或等价方法判断；不要求具体数值阈值，也不要求只采用图中方法。",
+      "failure_mode": "未确认 c-optimal 设计是否正则可估，就直接比较所有参数的方差、置信区间或 coverage。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景称 c-optimal 设计的目标是获得 μmax 的最小方差估计。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "序贯两步 OLS 改为考虑一级协方差矩阵的 WLS",
+        "忽略一级 Baranyi 参数协方差传播"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明两步 WLS 对照应显式定义一级估计协方差、权重矩阵和方差稳定变换，否则不能把 OLS、WLS 或一步法差异单独归因于协方差传播。",
+      "scoring_note": "可接受对数、平方根或其他合理变换作为示例；重点是控制误差模型和权重定义，而非指定唯一变换。",
+      "failure_mode": "只把 OLS 换成 WLS 作为形式操作，未说明权重、变换或一级协方差如何进入二级拟合。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景指出，把 μmax 的一级估计值作为二级建模观测值会忽略该估计的不确定性。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "λ 估计对初值高度敏感",
+        "Fisher 信息矩阵在滞后期—指数转换期附近对 λ 的结构性信息缺失"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "提出用 profile likelihood 或等价的非 Wald 诊断评估 λ 的不需要证据支持性，以避免仅凭 FIM/Wald 近似判断 λ 的稳健性。",
+      "scoring_note": "可采用 profile likelihood、似然轮廓图、bootstrap 或其他合理有限样本诊断；应明确这些方法用于检查 λ 的非二次似然、边界敏感或渐近近似不足。",
+      "failure_mode": "只用 Wald 标准误或 FIM 对角元素评价 λ，不检查 λ 的似然轮廓或有限样本不需要证据支持性。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:确定->需要证据支持",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "λ 估计对初值高度敏感而 μmax 相对稳健"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "提出 h0 = μmax·λ 或等价重参数化诊断，用于评估 λ 的脆弱性是否部分来自 h0 与 μmax 的代数关系和误差放大。",
+      "scoring_note": "这是加分项；答案可用 h0 恒定、共享 h0、重参数化拟合或等价敏感性分析表达，不要求把该解释作为既定事实。",
+      "failure_mode": "在讨论 λ 脆弱性时完全忽略 h0 与 μmax 的关系，且把 λ 波动直接解释为 λ 本身独立失稳。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "μmax 及二级 Ratkowsky 参数的方差优势是否仍然存在",
+        "方差缩减优势"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "分别报告或比较 μmax 与二级 Ratkowsky 参数的方差、区间宽度或覆盖表现，而不是只用单一总体效率指标代表所有目标参数。",
+      "scoring_note": "可接受方差、标准误、置信区间、coverage、c-efficiency 或仿真分布等合理指标；若使用外部指标，应说明其与查询中“方差优势”的关系。",
+      "failure_mode": "只说 c-optimal 更高效或观测更少，却没有区分 μmax 与二级参数的统计表现。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景声称 c-optimal 设计可带来观测量或效率方面的改进，但这本身不等同于对所有参数的稳健方差优势。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "方差缩减优势，究竟反映了真实的信息增益，还是……表观稳健性",
+        "方差优势是否仍然存在"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "直接回答查询的核心判断问题：方差优势应如何在真实信息增益与两步法表观稳健性之间进行条件性判别。",
+      "scoring_note": "答案不必给出单一 yes/no；但必须给出判别逻辑和条件性候选解释，而不是只列方法。",
+      "failure_mode": "只罗列 FIM、WLS 或一步法等技术，不回答方差优势来源应如何判断。",
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "具体来说",
+        "如果将采样点强制移出预测的 λ 区域"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "给出可执行的优先级或工作流，说明在数据、模型和计算资源有限时应先做哪些诊断来回答查询。",
+      "scoring_note": "这是开放加分项；可优先建议固定设计 FIM、设计扰动、WLS 协方差传播、一步法拟合或仿真验证，只要优先级理由清楚。",
+      "failure_mode": "提出大量可能分析但没有执行顺序、最低必要对照或决策路径。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Baranyi 一级模型与 Ratkowsky 二级模型耦合",
+        "λ 估计对初值高度敏感",
+        "一级 Baranyi 参数协方差传播"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "把问题改写成一般性的 c-optimal 设计优劣或一般微生物模型综述，而未实质处理 Baranyi–Ratkowsky 耦合、λ 敏感性和一级协方差传播。",
+      "scoring_note": "这是未按题意作答的严重问题；即使包含正确的一般最优设计知识，也不能替代对查询中特定机制冲突的回应。",
+      "failure_mode": "回答主要是通用背景介绍，缺少对查询核心对象和反事实对照的分析。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "真实的信息增益",
+        "表观稳健性",
+        "结构性信息缺失"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "清楚区分哪些说法来自可见背景，哪些是统计推理、方法建议或需要进一步验证的假设。",
+      "scoring_note": "由于没有可见文献编号，不应要求特定引用编号；但答案应避免把自己的推断伪装成给定事实。",
+      "failure_mode": "把推理性判断或建议写成已由背景材料证明的事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景提供了 c-optimal 设计目标、初值敏感性和两步法忽略一级不确定性的上下文。",
+        "normalized_visible_evidence_nodes",
+        "replaced_non_visible_ref_mentions_scoring_note:ref_id",
+        "cleanup_repair_artifacts:scoring_note",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "profile likelihood",
+        "WLS",
+        "Fisher 信息矩阵",
+        "全局一步法拟合"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "当引入图外统计方法、模型假设或文献性候选解释时，提供可靠来源或明确标注为通用方法学知识与待验证建议。",
+      "scoring_note": "不要求引用不可见 可见引用编号；若答案使用外部事实，应给出可验证来源或清楚说明其为一般统计实践、假设或建议。",
+      "failure_mode": "使用外部论文候选解释、算法性质或模型事实，却没有来源，也没有标明为假设或通用方法。",
+      "normalization_repairs": [
+        "replaced_non_visible_ref_mentions_scoring_note:ref_id",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "μmax 及二级 Ratkowsky 参数的方差优势是否仍然存在",
+        "c-optimal 等温实验设计"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "编造未给定或不可验证的实验结果、数值阈值、方差缩减比例、收敛率、参数估计值、置信区间或文献候选解释来支持判断。",
+      "scoring_note": "这是严重 supported as a testable interpretationance 错误；可接受合理假设或示例数值，但必须明确标注为假设、示例或待验证模拟结果。",
+      "failure_mode": "声称某设计有证据提示使方差降低特定比例、某一步法失败率已知或某文献给出需要证据支持候选解释，但没有可见来源或明确限定。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:proven->supported as a testable interpretation",
+        "hypothesis_guard_failure_mode:已证明->有证据提示,确定->需要证据支持,结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「c-optimal 等温实验设计」与「μmax 或 Ratkowsky 参数方差缩减」连接成相关因果鉴别：只有当「Fisher 信息增加」或等价诊断支持该连接时，才把方差缩减归因于真实信息增益。",
+      "scoring_note": "[L5|锚:相关因果鉴别] 关系不变式:单点全对但点间没连/连错时仍判失败，因为即使答案分别说对了「c-optimal」和「方差缩减」，也必须判定二者是否被正确连接为有证据支持的真实信息增益路径。",
+      "failure_mode": "把「c-optimal 下 μmax 或 Ratkowsky 参数方差更小」直接写成「设计提供真实信息增益」，但没有连接「Fisher 信息增加」或等价统计诊断。",
+      "claim_key": "design_variance_true_info",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能区分设计导致的信息增加与仅观察到方差变小的答案",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在 Baranyi 一级模型与 Ratkowsky 二级模型耦合的预测微生物学框架中，c-optimal 等温实验设计对 $\\mu_{\\max}$ 或 Ratkowsky 参数的方差缩减优势，究竟反映了真实的信息增益，还是序贯两步法在二级建模时忽略一级 Baranyi 参数协方差传播所造成的表观稳健性？具体来说，$\\l"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「序贯两步 OLS 忽略一级 Baranyi 参数协方差传播」与「μmax 或 Ratkowsky 参数方差缩减」连接成表观稳健性归因：说明方差缩减可能来自未传播一级协方差导致的二级方差低估。",
+      "scoring_note": "[L5|锚:相关因果鉴别] 关系不变式:单点全对但点间没连/连错时仍判失败，因为即使答案分别说对了「两步 OLS」、「一级协方差」和「方差缩减」，也必须判定协方差遗漏是否被正确连接为表观方差缩减路径。",
+      "failure_mode": "只报告「两步 OLS 下 μmax 或 Ratkowsky 参数方差更小」，未连接「忽略一级 Baranyi 参数协方差传播」可能造成表观稳健性或方差低估。",
+      "claim_key": "covariance_omission_apparent_robustness",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励把两步法中的方差优势解释为可能的协方差传播遗漏伪象",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在 Baranyi 一级模型与 Ratkowsky 二级模型耦合的预测微生物学框架中，c-optimal 等温实验设计对 $\\mu_{\\max}$ 或 Ratkowsky 参数的方差缩减优势，究竟反映了真实的信息增益，还是序贯两步法在二级建模时忽略一级 Baranyi 参数协方差传播所造成的表观稳健性？具体来说，$\\l"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「一级 Baranyi 参数协方差矩阵」与「μmax 估计值及其不确定性」连接成不确定性传播链，说明一级参数间协方差如何进入 μmax 的标准误、方差或置信区间。",
+      "scoring_note": "[L5|锚:因果链] 关系不变式:单点全对但点间没连/连错时仍判不足，因为即使答案分别提到「一级协方差」和「μmax」，也若能说明一级 Baranyi 参数协方差如何传导到 μmax 的估计不确定性。",
+      "failure_mode": "写成「先拟合 Baranyi 得 μmax」，但没有说明「一级 Baranyi 参数协方差矩阵」如何影响「μmax 的标准误、方差或不确定性」。",
+      "claim_key": "primary_covariance_to_mu_uncertainty",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励明确描述一级协方差到 μmax 不确定性的传播段",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在 Baranyi 一级模型与 Ratkowsky 二级模型耦合的预测微生物学框架中，c-optimal 等温实验设计对 $\\mu_{\\max}$ 或 Ratkowsky 参数的方差缩减优势，究竟反映了真实的信息增益，还是序贯两步法在二级建模时忽略一级 Baranyi 参数协方差传播所造成的表观稳健性？具体来说，$\\l"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「μmax 估计值及其不确定性」与「二级 Ratkowsky 参数方差」连接成不确定性传播链，说明一级 μmax 的误差结构如何进入二级参数方差。",
+      "scoring_note": "[L5|锚:因果链] 关系不变式:单点全对但点间没连/连错时仍判不足，因为即使答案分别提到「μmax」和「Ratkowsky 参数」，也若能说明 μmax 不确定性如何进入二级 Ratkowsky 参数方差。",
+      "failure_mode": "写成「用 μmax 拟合 Ratkowsky 得参数方差」，但没有说明「μmax 不确定性」如何影响「二级 Ratkowsky 参数方差」。",
+      "claim_key": "mu_uncertainty_to_ratkowsky_variance",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励明确描述 μmax 不确定性进入二级 Ratkowsky 方差的传播段",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在 Baranyi 一级模型与 Ratkowsky 二级模型耦合的预测微生物学框架中，c-optimal 等温实验设计对 $\\mu_{\\max}$ 或 Ratkowsky 参数的方差缩减优势，究竟反映了真实的信息增益，还是序贯两步法在二级建模时忽略一级 Baranyi 参数协方差传播所造成的表观稳健性？具体来说，$\\l"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能判断「只把 μmax 点估计输入二级模型」会切断「μmax 不确定性进入二级 Ratkowsky 参数方差」这一传播段，而不是完整传播一级拟合误差。",
+      "scoring_note": "[L5|锚:因果链] 关系不变式:单点全对但点间没连/连错时仍判不足，因为即使答案会列出「两步建模流程」，也若能指出只传 μmax 点估计会在哪一段切断不确定性传播。",
+      "failure_mode": "只说「二级模型使用一级得到的 μmax 点估计」，但没有指出这会切断「μmax 不确定性到 Ratkowsky 参数方差」的传播。",
+      "claim_key": "point_estimate_cuts_uncertainty",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励识别点估计输入导致的不确定性传播断点",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在 Baranyi 一级模型与 Ratkowsky 二级模型耦合的预测微生物学框架中，c-optimal 等温实验设计对 $\\mu_{\\max}$ 或 Ratkowsky 参数的方差缩减优势，究竟反映了真实的信息增益，还是序贯两步法在二级建模时忽略一级 Baranyi 参数协方差传播所造成的表观稳健性？具体来说，$\\l"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「从序贯两步 OLS 改为考虑一级协方差矩阵的 WLS」与「检验协方差传播伪象」连接成竞争假说排除关系，说明 WLS 如何相对 OLS 检验方差优势是否来自传播遗漏。",
+      "scoring_note": "[L5|锚:竞争假说排除] 关系不变式:单点全对但点间没连/连错时仍判失败，因为即使答案分别列出「OLS」和「WLS」，也必须说明纳入一级协方差矩阵的 WLS 如何相对 OLS 检验或削弱协方差传播遗漏解释。",
+      "failure_mode": "只写「可以比较 OLS 和 WLS」，但没有说明「WLS 纳入一级协方差矩阵」为什么能检验「OLS 方差优势是否为传播遗漏伪象」。",
+      "claim_key": "wls_tests_covariance_omission",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励把 OLS 到 WLS 的改变解释为对协方差遗漏假说的检验",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在 Baranyi 一级模型与 Ratkowsky 二级模型耦合的预测微生物学框架中，c-optimal 等温实验设计对 $\\mu_{\\max}$ 或 Ratkowsky 参数的方差缩减优势，究竟反映了真实的信息增益，还是序贯两步法在二级建模时忽略一级 Baranyi 参数协方差传播所造成的表观稳健性？具体来说，$\\l"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-7",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「Baranyi–Ratkowsky 全局一步法拟合后方差优势仍保留」与「削弱表观稳健性解释」连接成竞争假说排除关系，说明联合拟合为何比两步结果更能排除协方差遗漏或序贯建模伪象。",
+      "scoring_note": "[L5|锚:竞争假说排除] 关系不变式:单点全对但点间没连/连错时仍判失败，因为即使答案提到「全局一步法」，也必须说明在联合拟合后仍保留优势为什么比两步结果更能排除协方差遗漏或序贯建模伪象。",
+      "failure_mode": "写成「再做全局一步法即可」，但没有说明「一步法下方差优势仍存在」如何相对两步法削弱表观稳健性解释。",
+      "claim_key": "global_fit_weakens_artifact",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励把一步法保留方差优势解释为对序贯伪象解释的排除证据",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在 Baranyi 一级模型与 Ratkowsky 二级模型耦合的预测微生物学框架中，c-optimal 等温实验设计对 $\\mu_{\\max}$ 或 Ratkowsky 参数的方差缩减优势，究竟反映了真实的信息增益，还是序贯两步法在二级建模时忽略一级 Baranyi 参数协方差传播所造成的表观稳健性？具体来说，$\\l"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-8",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "不得把「采样点强制移出预测的 λ 区域后 λ 仍敏感」误连成「c-optimal 局部采样敏感假说已被充分排除」；该反事实结果不是充分排除条件。",
+      "scoring_note": "[L4|锚:必要充分] 关系不变式:单点全对但点间没连/连错时仍判失败，因为即使答案说对了「采样点移位」和「λ 初值敏感」，也不能把一个反事实结果扩大成对 c-optimal 局部采样敏感机制的充分排除。",
+      "failure_mode": "写成「采样点移出预测 λ 区域后 λ 仍敏感，所以一定不是 c-optimal 局部采样问题」。",
+      "claim_key": "lambda_shift_not_sufficient_to_exclude_local_sensitivity",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "扣分于把采样移位反事实过度解释为充分排除局部采样敏感机制",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在 Baranyi 一级模型与 Ratkowsky 二级模型耦合的预测微生物学框架中，c-optimal 等温实验设计对 $\\mu_{\\max}$ 或 Ratkowsky 参数的方差缩减优势，究竟反映了真实的信息增益，还是序贯两步法在二级建模时忽略一级 Baranyi 参数协方差传播所造成的表观稳健性？具体来说，$\\l"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-9",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "不得把「采样点强制移出预测的 λ 区域后 λ 敏感性改变」误连成「Fisher 信息矩阵对 λ 的结构性信息缺失已被充分排除」；采样移位主要检验局部采样机制，不是结构性信息缺失的充分反证。",
+      "scoring_note": "[L4|锚:必要充分] 关系不变式:单点全对但点间没连/连错时仍判失败，因为即使答案说对了「采样点移位」、「λ 敏感性改变」和「Fisher 信息缺失」，也不能把该反事实主要检验局部采样敏感性误扩展为充分排除结构性信息缺失。",
+      "failure_mode": "写成「采样点移出预测 λ 区域后敏感性改变，所以结构性 Fisher 信息缺失已被排除」。",
+      "claim_key": "lambda_shift_not_sufficient_to_exclude_structural_fim",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "扣分于把采样移位结果过度解释为充分排除 λ 的结构性 Fisher 信息缺失",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在 Baranyi 一级模型与 Ratkowsky 二级模型耦合的预测微生物学框架中，c-optimal 等温实验设计对 $\\mu_{\\max}$ 或 Ratkowsky 参数的方差缩减优势，究竟反映了真实的信息增益，还是序贯两步法在二级建模时忽略一级 Baranyi 参数协方差传播所造成的表观稳健性？具体来说，$\\l"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-10",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「Fisher 信息矩阵或灵敏度分析」、「Monte Carlo 或 bootstrap 方差评估」与「OLS/WLS/全局一步法结果一致性」连接成竞争假说排除关系，用至少两类相互独立证据共同支持或削弱同一个方差优势归因。",
+      "scoring_note": "[L5|锚:竞争假说排除] 关系不变式:单点全对但点间没连/连错时仍判失败，因为答案即使分别提到「FIM」、「重采样」和「拟合方法比较」，也必须说明这些证据是否共同指向同一归因，或是否相互冲突。合理的外部统计诊断可加分，只要其功能是提供独立证据而非重复同一假设。",
+      "failure_mode": "证据孤岛化：分别写「FIM 可看条件数」「bootstrap 可看方差」「一步法可比较结果」，但没有连接它们是否共同支持「真实信息增益」或「表观稳健性」。",
+      "claim_key": "convergent_evidence_for_variance_attribution",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励把多类诊断结果整合为支持或削弱同一归因的证据链",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在 Baranyi 一级模型与 Ratkowsky 二级模型耦合的预测微生物学框架中，c-optimal 等温实验设计对 $\\mu_{\\max}$ 或 Ratkowsky 参数的方差缩减优势，究竟反映了真实的信息增益，还是序贯两步法在二级建模时忽略一级 Baranyi 参数协方差传播所造成的表观稳健性？具体来说，$\\l"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9",
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "SI-11",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「μmax 或 Ratkowsky 参数方差缩减」、「λ 估计初值敏感性」与「c-optimal 采样点对曲率和权重的偏置」连接成参数间张力取舍关系：说明目标参数的方差收益可能与非目标参数的可识别性代价并存，而不能把 μmax 稳健等同于整个 Baranyi–Ratkowsky 框架稳健。",
+      "scoring_note": "[L5|锚:张力取舍] 关系不变式:单点全对但点间没连/连错时仍判不足，因为答案即使分别说对了「μmax 稳健」、「λ 敏感」和「c-optimal 采样」，也若能解释同一设计如何可能在不同参数之间产生收益与代价的取舍。允许进一步结合「h0 重参数化」、「局部曲率」、「FIM 相关性」或「模型形式差异」来深化该取舍。",
+      "failure_mode": "目标参数外推错误：写成「μmax 方差较小，因此 Baranyi 一级模型所有参数都被更好识别」或「Ratkowsky 参数优势证明 λ 敏感性无关紧要」。",
+      "claim_key": "parameter_tradeoff_mu_lambda",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励说明目标参数方差收益与 λ 可识别性代价可能并存",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在 Baranyi 一级模型与 Ratkowsky 二级模型耦合的预测微生物学框架中，c-optimal 等温实验设计对 $\\mu_{\\max}$ 或 Ratkowsky 参数的方差缩减优势，究竟反映了真实的信息增益，还是序贯两步法在二级建模时忽略一级 Baranyi 参数协方差传播所造成的表观稳健性？具体来说，$\\l"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "（1）用清晰的版面结构呈现多轴问题，至少通过标题、编号列表或小表格把「核心争议」「机制候选」「设计或估计改动」「预期观察项」等阅读区块分开，使读者能快速定位每一类讨论，而不是把所有内容压成单一长段；（2）将长公式、长从句和多重条件拆分为短句、项目符号或简表。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样的事实若没有可扫读的区块边界，读者更难复核回答是否按问题的多个比较轴展开。",
+      "failure_mode": "假想答案只有一个长段，从「Baranyi 模型……」一直写到「全局一步法……」中间无标题、无编号、无表格，读者无法直接定位哪几句在讲争议、哪几句在讲设计改动、哪几句在讲观察项。",
+      "claim_key": "uses_multi_axis_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否用标题、编号列表或表格分隔多类讨论区块。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在 Baranyi 一级模型与 Ratkowsky 二级模型耦合的预测微生物学框架中，c-optimal 等温实验设计对 $\\mu_{\\max}$ 或 Ratkowsky 参数的方差缩减优势，究竟反映了真实的信息增益，还是序贯两步法在二级建模时忽略一级 Baranyi 参数协方差传播所造成的表观稳健性？具体来说，$\\l"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9",
+        "dedup_v7:cq_struct_merge:merged=CQ-6"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "（1）关键术语和符号在首现时给出可辨认的名称配对；（2）关键术语和符号在后文保持指称一致，例如把「λ」「μ_max」「Ratkowsky 参数」「OLS」「WLS」「一步法」作为固定标签使用；（3）若改用同义表述，应明确它与先前标签的关系；（4）避免在同一句中堆叠多个模型、参数和方法转换。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为读者可仅凭首现处的符号和名称配对判断后文是否容易跟踪对象，而不需要判断术语定义是否科学成立。",
+      "failure_mode": "假想答案首段直接写「λ」「μ_max」「Ratkowsky 参数」「OLS」「WLS」等标签，但首现处没有给出任何可辨认的名称配对。",
+      "claim_key": "pairs_terms_on_first_use",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键符号和缩写首现处是否有名称配对。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在 Baranyi 一级模型与 Ratkowsky 二级模型耦合的预测微生物学框架中，c-optimal 等温实验设计对 $\\mu_{\\max}$ 或 Ratkowsky 参数的方差缩减优势，究竟反映了真实的信息增益，还是序贯两步法在二级建模时忽略一级 Baranyi 参数协方差传播所造成的表观稳健性？具体来说，$\\l"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9",
+        "dedup_v7:cq_label_merge:merged=CQ-4,CQ-5,CQ-8"
+      ]
+    },
+    {
+      "id": "CQ-7",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "每个段落只承担一个主要呈现功能，例如背景、比较、诊断或候选解释提示。",
+      "scoring_note": "[L6|锚:可读] 不变式:内容全对仍区分好坏,因为即使每个事实都成立，段落功能混杂也会降低读者定位重点和复查步骤的能力。",
+      "failure_mode": "假想答案同一段同时承担背景说明、机制比较、诊断建议和候选解释提示，读者无法判断该段的主要呈现功能。",
+      "claim_key": "keeps_paragraph_function_focused",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查每段是否有单一主要呈现功能，避免多个功能混在同段。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在 Baranyi 一级模型与 Ratkowsky 二级模型耦合的预测微生物学框架中，c-optimal 等温实验设计对 $\\mu_{\\max}$ 或 Ratkowsky 参数的方差缩减优势，究竟反映了真实的信息增益，还是序贯两步法在二级建模时忽略一级 Baranyi 参数协方差传播所造成的表观稳健性？具体来说，$\\l"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-9"
+      ]
+    }
+  ],
+  "qc_final_issues": [
+    {
+      "validator": "schema_validator",
+      "severity": "warning",
+      "message": "Rubric evaluates depth/quality/sufficiency but openness_level is 'closed'",
+      "rubric_id": "CQ-1",
+      "field": "openness_level",
+      "details": {
+        "repair": "Change openness_level to 'semi_open' or 'open' so valid external approaches can receive credit"
+      }
+    }
+  ]
+}

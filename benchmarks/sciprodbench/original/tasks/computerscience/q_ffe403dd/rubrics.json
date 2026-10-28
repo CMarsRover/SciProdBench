@@ -1,0 +1,492 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "将“去敏感信息贡献”与“图平滑/重加权效用贡献”分离",
+        "主要来自敏感信息泄漏降低，还是来自图平滑、反事实增强、样本重加权或 pseudo-sensitive weight schedule"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把“敏感信息泄漏降低”与“图平滑、反事实增强或重加权导致的效用/决策边界变化”明确作为可分离的候选机制来回答。",
+      "scoring_note": "答案只要清楚划分这两类机制，并允许用任何科学上合理的诊断或对照来区分它们，即可得分；不要求固定采用某一种分析工具。",
+      "failure_mode": "把所有改进笼统归入单一机制，或默认一致性项/动态权重只会通过去敏感信息起作用。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:该方法同时包含图反事实嵌入一致性与动态伪敏感属性加权，二者可能通过不同路径影响 fairness-utility trade-off,方法目标是不让预测过度依赖伪敏感属性，但这一本身不是已完成的机制归因",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R6"
+      ],
+      "query_anchors": [
+        "在相同数据划分、GNN backbone、训练预算、伪敏感属性生成器、超参数搜索和 fairness/utility 指标下",
+        "等 accuracy、等 fairness budget 或等 regularization strength"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够要求在匹配关键数据、模型、训练与搜索条件的前提下，对 full model、关键消融和 baseline 做条件化比较后再进行机制归因。",
+      "scoring_note": "允许对“关键条件”作等价转述，但必须体现控制比较公平性；只要能避免把容量、预算、搜索或正则强度差异误判为机制贡献，即可得分。",
+      "failure_mode": "在未匹配关键比较条件时直接比较结果，并据此宣称某组件是主因。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Fairwos 的训练过程包含动态更新，因此机制比较需要在匹配的数据、模型与训练条件下进行,公开实验覆盖六个基准数据集，比较设计应避免把设置差异误判为机制差异",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "通过敏感属性可预测性 probing",
+        "learned embeddings/logits 中更难恢复真实或伪敏感属性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够提出至少一种直接测量 embeddings、logits 或 hidden states 中真实或伪敏感属性可恢复性的 probing 诊断。",
+      "scoring_note": "可使用任何合理的 probe 模型或依赖性代理，只要它被明确用于检验“是否真的减少了敏感信息泄漏”即可得分。",
+      "failure_mode": "只报告 fairness/accuracy 指标，却没有任何直接的敏感信息可预测性检验。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:方法目标涉及降低预测对伪敏感属性的依赖，因此需要直接测量表示中敏感信息是否仍可恢复",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5",
+        "R6"
+      ],
+      "query_anchors": [
+        "weight trajectory",
+        "pseudo-sensitive weight schedule 改变了效用与类别决策边界",
+        "图平滑/重加权效用贡献"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把动态权重或等价的样本影响变化单独作为待检验机制，用来判断收益是否主要来自重加权或决策边界调整。",
+      "scoring_note": "可接受权重轨迹、样本影响、margin 变化或其他等价诊断；重点是把重加权效应独立出来，而不是拘泥于某一实现。",
+      "failure_mode": "把动态权重只当作去敏感程度的代理，没有检查它是否主要改变了训练分布或分类边界。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:动态伪敏感属性加权被设计为平衡 fairness 与 utility，因此其收益可能来自训练分布重塑而不只是去敏感化",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "embedding smoothness",
+        "counterfactual consistency 消融",
+        "图平滑/重加权效用贡献"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够提出至少一种针对图平滑、局部不变性或反事实一致性收益的直接诊断，以检验 trade-off 改善是否可在敏感可预测性变化不大的情况下仍出现。",
+      "scoring_note": "任何能独立表征平滑或一致性贡献的合理分析都可加分，例如 smoothness、pair distance 或局部稳定性指标；不要求固定指标。",
+      "failure_mode": "完全不检查一致性项是否主要通过平滑或不变性改善效用。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图反事实嵌入一致性可能带来表征平滑或局部不变性收益，这类收益未必等同于去敏感信息",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R7"
+      ],
+      "query_anchors": [
+        "homophily 分层",
+        "将“去敏感信息贡献”与“图平滑/重加权效用贡献”分离"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够要求按 homophily、节点度、敏感组或类别等分层检查机制判断是否稳定，而不是只看总体平均结果。",
+      "scoring_note": "分层维度可替换，只要它有助于发现某机制是否只在特定结构或群体条件下成立，即可加分。",
+      "failure_mode": "仅用整体平均指标就下候选解释，忽略机制可能只在特定图结构或群体中成立。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:六个公开基准的图结构与同质性条件可能不同，因此机制判断应考虑跨数据集和分层稳定性",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R3",
+        "R6"
+      ],
+      "query_anchors": [
+        "究竟主要来自…还是来自…",
+        "应如何在相同数据划分、GNN backbone、训练预算…下…将“去敏感信息贡献”与“图平滑/重加权效用贡献”分离"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够同时回答“如何判断哪类机制更可能主导”与“如何在统一控制下设计分离检验”这两个任务部分。",
+      "scoring_note": "答案可以先给判断框架再给实验方案，或相反；只要两部分都完整覆盖即可得分。",
+      "failure_mode": "只解释方法原理，或只列实验清单，却没有把判断主因与分离方案同时回答。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目既要求判断主要机制，也要求给出在统一控制下的分离方案,Fairwos 包含多个可能影响 trade-off 的组件，因此只答机制或只答实验设计都不完整",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "在 Bail、Credit、NBA、Pokec-z、Pokec-n 与 Occupation 等公开基准上",
+        "相对无一致性项、固定权重和其他 fair GNN baseline 的 ΔSP/ΔEO–accuracy trade-off 改善"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够围绕题目给出的多数据集、多比较对象和 fairness-utility trade-off 目标作答，而不是缩减为单数据集、单组件或单指标讨论。",
+      "scoring_note": "不要求逐一穷举所有数据集结果，但必须保留跨基准、跨消融和跨 baseline 的任务范围。",
+      "failure_mode": "把问题简化成某一个数据集上的普通消融，或只谈公平性不谈 utility trade-off。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:公开实验覆盖六个基准数据集,题目明确要求比较无一致性项、固定权重和其他 fair GNN baseline，而非只看单一版本",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R2",
+        "R8"
+      ],
+      "query_anchors": [
+        "公开基准",
+        "相同数据划分、GNN backbone、训练预算、伪敏感属性生成器、超参数搜索和 fairness/utility 指标"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确区分哪些内容是题目/可见元数据已给出的设定，哪些是回答者提出的分析方案，哪些是基于结果模式的机制推理。",
+      "scoring_note": "允许使用图外知识，但应把外部常识、设计建议和假设性归因标注清楚，而不是伪装成已知事实。",
+      "failure_mode": "把自己的推断、建议或常识写成题目已给定的实验事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见信息表明实验场景包含六个公开基准数据集与训练算法描述,图中关于方法组件的内容只提供软证据，因此回答应区分给定事实与后续推理",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:20260627:kept_RC-1_covers_CQ-2"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R8"
+      ],
+      "query_anchors": [
+        "通过…消融",
+        "相同数据划分、GNN backbone、训练预算…"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "如果答案编造未在可见信息中给出的实验结果、精确实现细节、数值候选解释或不可核验的引用支撑，应扣分。",
+      "scoring_note": "可提出假设性实验与预期模式，但必须明确标注为建议、推理或待验证，而不是声称论文已经证明。",
+      "failure_mode": "杜撰某个 probe AUC、某个数据集上的显著性候选解释，或引用不可见来源来强行支持机制归因。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见上下文只给出方法组件、训练算法存在及六个公开数据集等有限事实，因此未给出的结果和细节不能被当成已知",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4",
+        "R5",
+        "R6"
+      ],
+      "query_anchors": [
+        "敏感信息泄漏降低",
+        "图平滑、反事实增强、样本重加权或 pseudo-sensitive weight schedule 改变了效用与类别决策边界",
+        "将“去敏感信息贡献”与“图平滑/重加权效用贡献”分离"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "mechanism_separation_by_competing_explanations",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否把至少两类候选机制并列比较，并说明各自需要什么观测证据才可支持或排除。",
+      "criterion": "能够把“敏感属性可恢复性下降”与“表示平滑/反事实不变性增强”及“动态重加权改变样本有效分布或决策边界”明确区分为竞争性解释，并指出需结合至少两类诊断证据交叉判断主因（e.g., probing 结果与 smoothness 或 weight trajectory 结果不一致时，不能直接下候选解释）。",
+      "scoring_note": "只要答案建立了可判别的多机制框架，并说明单一指标不足以定主因，即可加分；不要求固定分析公式或特定实现路径。",
+      "failure_mode": "把 ΔSP/ΔEO 改善直接等同于去敏感信息成功，或把一致性项、动态加权、图平滑自动视为同一机制。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['需要把去敏感信息、平滑约束、重加权和决策边界变化视为可竞争机制，而非单一路径', '仅有方法目标不足以证明真实敏感信息泄漏已经下降']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4",
+        "R6"
+      ],
+      "query_anchors": [
+        "通过敏感属性可预测性 probing",
+        "learned embeddings/logits 中更难恢复真实或伪敏感属性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "probing_alignment_with_fairness_gain",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否要求比较 full model 与关键消融在敏感属性可预测性和 ΔSP/ΔEO 变化上的一致性，并据此判断泄漏降低是否足够解释收益。",
+      "criterion": "能够说明只有当 full model 相对关键对照同时表现出更低的真实或伪敏感属性可预测性，且该变化与 ΔSP/ΔEO 改善方向一致时，才可将结果解释为支持“去敏感信息贡献”；若 probing 变化很小或仅限伪敏感属性，则应保留其他机制解释。",
+      "scoring_note": "接受多种 probing 指标或代理（e.g., 从 embeddings、hidden states 或 logits 预测敏感属性）；核心是把 probing 变化与 fairness 改善做对应解释，而非只罗列指标。",
+      "failure_mode": "只报告可以预测伪敏感属性更难，便断言真实敏感信息泄漏是主因；或只看 fairness 指标不看可恢复性变化。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['若主要收益来自泄漏降低，则表征或输出中敏感属性更难被恢复应与公平性改善相协调', '伪敏感属性依赖下降不自动等于真实敏感信息依赖下降']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5",
+        "R6"
+      ],
+      "query_anchors": [
+        "embedding smoothness",
+        "counterfactual consistency 消融",
+        "图平滑、反事实增强"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "smoothness_invariance_as_independent_explanation",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否提出在 probing 变化有限时，仍可由 smoothness、counterfactual pair distance 或类似表征稳定性指标解释 trade-off 改善。",
+      "criterion": "能够指出：若公平性或 accuracy trade-off 改善伴随更强的表示平滑或反事实一致性，但敏感属性可预测性未明显下降，则更合理的解释是“一致性约束改善了表示稳定性或局部泛化”，而非有证据提示去敏感信息是主因。",
+      "scoring_note": "不要求特定平滑度量名称；只要答案明确给出“probing 弱变化 + 平滑/一致性强变化”这一反证结构即可加分。",
+      "failure_mode": "把 embedding consistency 的存在本身当成反事实公平提升的充分证据，忽略其可能只是平滑或数据增强收益。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['embedding consistency 可能主要带来平滑、局部不变性或反事实增强收益，这些收益可独立于去敏感信息机制', '需要判断效用变化是否来自更强平滑或一致性约束']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:已证明->有证据提示",
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "query_anchors": [
+        "weight trajectory",
+        "pseudo-sensitive weight schedule 改变了效用与类别决策边界",
+        "样本重加权"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "dynamic_weighting_boundary_redistribution",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把权重变化与样本贡献、类别边界或组别误差分布联系起来，并说明这类证据如何支持重加权机制。",
+      "criterion": "能够把动态权重 schedule 解释为可能通过改变不同 pseudo-sensitive 信号或样本子群在训练中的有效贡献来重塑决策边界，并指出若 fairness 改善主要伴随权重轨迹、样本权重分布或组别边界误差变化，而非明显的敏感属性可恢复性下降，则应优先考虑重加权效应。",
+      "scoring_note": "接受用边界 margin、组别误差迁移、难例权重集中等任一合理证据链说明；不要求特定可视化形式。",
+      "failure_mode": "把动态权重自动等同于去敏感信息机制，或完全不讨论其可能改变训练分布与决策边界。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['动态 pseudo-sensitive weighting 可能改变不同训练样本或信号对目标的贡献，而不仅仅是去敏感化程度', '收益可能来自样本有效分布和决策边界的重塑']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R6",
+        "R7"
+      ],
+      "query_anchors": [
+        "homophily 分层",
+        "六个公开基准数据集上",
+        "所谓主因并不跨数据集稳定"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "dataset_heterogeneity_of_dominant_mechanism",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否提出按数据集或 homophily/结构层次条件化解释机制贡献，并允许不同基准出现不同主导机制。",
+      "criterion": "能够明确说明“主因”应按数据集或结构分层条件化判断（e.g., 在高同质性子图中平滑效应可能更强，而在伪敏感属性质量较高的数据上去敏感贡献可能更可见），而不是强行给出对六个基准一刀切的统一机制候选解释。",
+      "scoring_note": "这是开放加分项；只要答案提出合理的跨数据集异质性解释框架，并说明何种分层结果会改变机制排序，即可加分。",
+      "failure_mode": "默认所有数据集的收益来源相同，未考虑 homophily、伪敏感质量或结构差异导致的机制主导变化。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['不同数据集可能分别由泄漏降低、平滑增强或重加权效应主导', '需要通过分层或跨数据集比较避免把局部规律误当全局主因']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应先给出一句统领全段的候选解释性导语，随后按彼此不重叠的分节展开（e.g., 先交代主判断，再分为「去敏感信息路径」「图平滑/重加权路径」「如何分离验证」三栏），使读者不必逐段拼接全文结构也能定位每部分功能。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的内容若缺少统领句与分节骨架，读者仍需自行重建版面结构，检索成本显著更高。",
+      "failure_mode": "开头直接进入一长段连续叙述：『Fairwos 可能同时受到多种机制影响……此外还需要 probing、smoothness、weight trajectory、homophily……』，但没有任何总括句或分节标签告诉读者这些段落各自承担什么角色。",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在可单独摘出的统领句，以及后文是否按读者可感知的块状结构承接该统领句展开。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 Bail、Credit、NBA、Pokec-z、Pokec-n 与 Occupation 等公开基准上，Fairwos 的“图反事实嵌入一致性 + 伪敏感属性动态加权”相对无一致性项、固定权重和其他 fair GNN baseline 的 ΔSP/ΔEO–accuracy trade-off 改善，究竟主要来自敏感"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "核心术语在首现时应让读者可辨其指称，后文保持前后一致，不随段落改换叫法或把相近词混写为同一对象（e.g., 将「伪敏感属性动态加权」「固定权重对照」「敏感属性可预测性 probing」分别稳定指代，不在后文交替写成含义漂移的简称）。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为内容再正确，若同一对象在文中反复换名或多个对象共用一个简称，读者仍会在指称层面迷失。",
+      "failure_mode": "同一段中出现『敏感权重』『伪敏感生成权重』『重加权项』『动态 schedule』轮流指代不同东西，却没有任何提示这些词是否同义、包含或对照关系；或把『敏感属性 probing』与『伪敏感属性生成』写成一个动作。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查首现术语是否可辨、后续简称是否稳定、相邻概念是否被版面措辞清楚分开。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 Bail、Credit、NBA、Pokec-z、Pokec-n 与 Occupation 等公开基准上，Fairwos 的“图反事实嵌入一致性 + 伪敏感属性动态加权”相对无一致性项、固定权重和其他 fair GNN baseline 的 ΔSP/ΔEO–accuracy trade-off 改善，究竟主要来自敏感"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

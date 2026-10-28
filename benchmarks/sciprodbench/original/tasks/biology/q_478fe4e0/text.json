@@ -1,0 +1,178 @@
+{
+  "question_id": "q_478fe4e0",
+  "query": "Ddx3x缺失后B细胞发育在雄鼠中保留了缩小但功能存续的群体，而先前研究中成熟NK细胞发育里Ddx3y未能实现类似补偿，这种谱系间差异在归因于细胞谱系特异性之前，应如何设计对照实验优先排除Cre介导的删除时点差异和残余基因剂量差异这两个混杂因素？",
+  "rubrics": "应指出B细胞与NK细胞研究中可能使用不同Cre驱动子导致删除时点和效率差异;应说明验证谱系特异性所需的关键对照逻辑;应讨论残余Ddx3x蛋白的半衰期和周转差异如何影响不同谱系中表观补偿程度的判读;应考虑Ddx3y在不同谱系中基础表达水平的差异作为替代解释的可能性。",
+  "source_subgraph": {
+    "seed_node": "claim_1",
+    "sampling_strategy": "bfs",
+    "depth": 4,
+    "node_count": 4,
+    "edge_count": 3,
+    "citation_edge_count": 5,
+    "cited_paper_count": 5,
+    "dimensions_present": [
+      "claim",
+      "contrast",
+      "evidence",
+      "mechanism"
+    ],
+    "nodes": {
+      "claim_1": {
+        "dimension": "claim",
+        "text": "By generating mice where Ddx3x is conditionally and efficiently deleted at early stages of B-cell differentiation using Mb1-Cre, we demonstrate that Ddx3x is essential for generation of a B cell compartment in female mice.",
+        "confidence": 0
+      },
+      "mechanism_1": {
+        "dimension": "mechanism",
+        "text": "Thus, the stringent requirement for Ddx3x in B cell development in female mice is not shared by loss of the single copy of Ddx3x in male mice, possibly due to the presence of Ddx3y, which is known to be expressed in mature B cells, is over-expressed upon loss of Ddx3x, and partially rescues lymphogenesis (20).",
+        "confidence": 0,
+        "citations": [
+          "20"
+        ]
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "Consistent with that observation, we observed a \\sim 3-fold reduction in peripheral B cell counts but maintenance of more than 20 million B cells in male Ddx3x^{\\Delta Mb1} mice (Figure 2A,B).",
+        "confidence": 0
+      },
+      "contrast_1": {
+        "dimension": "contrast",
+        "text": "In contrast to our recent observation that Ddx3y could not compensate for loss of Ddx3x in the development of mature NK cells (25), we found that a diminished but functional Bcell compartment could be generated in hemizygous Ddx3x-deficient (Mb1-Cre) male mice.",
+        "confidence": 0,
+        "citations": [
+          "25"
+        ]
+      }
+    },
+    "edges": [
+      {
+        "source": "evidence_1",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.82
+      },
+      {
+        "source": "mechanism_1",
+        "target": "claim_1",
+        "relation_type": "explains",
+        "confidence": 0.8
+      },
+      {
+        "source": "claim_1",
+        "target": "contrast_1",
+        "relation_type": "contradicts",
+        "confidence": 0.88
+      }
+    ],
+    "citation_edges": [
+      {
+        "source_node": "mechanism_1",
+        "target_paper": "ref_20",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "DDX3Y is expressed in male mouse B cells",
+        "confidence": 0.95
+      },
+      {
+        "source_node": "evidence_1",
+        "target_paper": "ref_23",
+        "relation_type": "CITED_DERIVATIVE",
+        "anchor_text": "near total absence of B cells in the spleen",
+        "confidence": 0.85
+      },
+      {
+        "source_node": "contrast_1",
+        "target_paper": "ref_25",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "in the development of mature NK cells (25)",
+        "confidence": 0.98
+      },
+      {
+        "source_node": "mechanism_1",
+        "target_paper": "ref_31",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "compensatory elevations in Ddx3y expression",
+        "confidence": 0.88
+      },
+      {
+        "source_node": "mechanism_1",
+        "target_paper": "ref_32",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "compensatory elevations in Ddx3y expression",
+        "confidence": 0.88
+      }
+    ],
+    "cited_papers": {
+      "ref_20": {
+        "ref_num": 20,
+        "title": "The X-Linked Helicase DDX3X Is Required for Lymphoid Differentiation and MYC-Driven Lymphomagenesis",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_23": {
+        "ref_num": 23,
+        "title": "The RNA helicase DDX3X is an essential mediator of innate antimicrobial immunity",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_25": {
+        "ref_num": 25,
+        "title": "RNA helicase DDX3X promotes NK cell survival by supporting MCL1 expression",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_31": {
+        "ref_num": 31,
+        "title": "Diverse mechanisms of DDX3Y suppression by DDX3X",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_32": {
+        "ref_num": 32,
+        "title": "Post-transcriptional cross- and auto-regulation buffer expression of the human RNA helicases DDX3X and DDX3Y",
+        "citation_type": "supportive",
+        "citation_context": ""
+      }
+    }
+  },
+  "phase": "实验设计期",
+  "passed": false,
+  "overall_score": 0.8688,
+  "status": "failed",
+  "failed_dimensions": [
+    "evidence_alignment",
+    "mechanism_alignment"
+  ],
+  "target_dimensions": [
+    "contrast",
+    "mechanism",
+    "experiment"
+  ],
+  "hard_dimensions": [
+    "structure_alignment",
+    "evidence_alignment",
+    "mechanism_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "score": 0.8688,
+  "failed": [
+    "evidence_alignment",
+    "mechanism_alignment"
+  ],
+  "target": [
+    "contrast",
+    "mechanism",
+    "experiment"
+  ],
+  "hard": [
+    "structure_alignment",
+    "evidence_alignment",
+    "mechanism_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "question_id": "q_24ce5692",
+  "query": "在 RTX 4090 单卡微调大模型的公开实验中，Ratel 相比 ZeRO-Infinity 和 ZeRO-Offload 的最大 TFLOPS、tokens/s 或 model FLOPs utilization 优势，究竟有多少可以归因于 active gradient offloading 对 CPU optimizer、SSD/NVMe I/O、PCIe 传输与 GPU forward/backward 计算的有效重叠？这些优势是否可能来自 batch size 更大、模型规模上限不同、显存边界更宽松、activation checkpointing / swapping 策略不同、ZeRO baseline 参数未调优、CPU/SSD/PCIe 配置差异或 TFLOPS 统计口径不一致造成的度量偏差？应如何在相同模型、序列长度、global/micro batch、optimizer、precision、checkpointing、CPU 线程、SSD、PCIe 拓扑和解码/训练步数下复核 overlap timeline、GPU stall、CPU optimizer 时间、SSD I/O、PCIe traffic、显存峰值和 end-to-end throughput，从而判断 Ratel 的优势是否主要来自 active gradient offloading 机制？",
+  "rubrics": "能准确区分 Ratel 的 active gradient offloading、holistic traffic-aware activation swapping、CPU optimizer overlap、SSD/NVMe offload、PCIe 传输、GPU compute stall、ZeRO-Offload/ZeRO-Infinity 的 optimizer/parameter/gradient offload 机制和显存容量边界，避免把最大 TFLOPS 更高直接等同于 active gradient offloading 有效;能依据可靠来源核对 Ratel、ZeRO-Offload、ZeRO-Infinity 的论文/代码版本、RTX 4090 硬件配置、CPU/内存/SSD/PCIe 拓扑、模型规模、batch size、sequence length、precision、optimizer、activation checkpointing、TFLOPS/MFU/tokens-per-second 计算口径和可运行最大模型设置;能在沙盒或可复现实验环境中固定模型、数据、seq length、micro/global batch、gradient accumulation、optimizer、precision、checkpointing、CPU core binding、SSD 路径、PCIe 拓扑和运行步数，重跑 Ratel、ZeRO-Offload、ZeRO-Infinity，并报告 tokens/s、effective TFLOPS、MFU、step time breakdown、p95 step latency、peak GPU memory、CPU memory、SSD read/write bandwidth、PCIe H2D/D2H traffic、GPU utilization 和失败/OOM 率;能做归因消融实验，包括关闭 active gradient offloading、关闭或替换 traffic-aware activation swapping、禁用 overlap、固定 offload volume、固定 activation checkpointing、让 ZeRO baseline 扫描 prefetch bucket、offload buffer、pin memory、CPUAdam 线程、NVMe buffer、gradient accumulation 和 batch size，并比较等 batch、等显存峰值、等模型规模、等 offload volume 或等 GPU utilization 下的 throughput frontier;能直接检验 active gradient offloading 的机制证据，例如用 Nsight Systems、PyTorchprofiler、iostat、perf、nvidia-smi dmon 或等效工具量化 backward compute 与 gradient D2H、CPU optimizer、SSD write/read 的重叠比例、未重叠 stall 时间、CPU optimizer critical path、PCIe 饱和度、SSD queue depth 和每层 gradient offload 时间线;能检查 batch size、模型规模上限和显存边界是否解释最大 TFLOPS 优势，例如分别报告同一模型同一 batch 下的速度、各系统最大可运行 batch 下的速度、最大可运行模型规模、OOM 边界、显存碎片、activation memory 与 optimizer state memory，并避免把“只有 Ratel 能跑更大 batch/模型”误写成同口径 TFLOPS 优势;能判断优势是否在不同负载下稳定，包括 7B/13B/30B/70B/100B+ 模型、不同 sequence length、LoRA/full fine-tuning、不同 CPU/SSD 带宽、PCIe 代际、RAM 容量和 batch regime，并说明哪些场景会削弱 active gradient offloading 的解释;能给出可复现实验配置、代码 commit、配置文件、运行命令、硬件拓扑、profiling 脚本、日志字段、统计检验、误差条和失败条件，并用克制语言区分“与 active gradient offloading 相容”“支持 overlap 机制贡献显著”和“足以排除 batch size、模型规模或显存边界差异为主因”",
+  "source_subgraph": {
+    "seed_node": "formulation_1",
+    "sampling_strategy": "entropy_driven",
+    "depth": 2,
+    "node_count": 6,
+    "edge_count": 9,
+    "dimensions_present": [
+      "assumption",
+      "claim",
+      "experiment",
+      "formulation",
+      "mechanism"
+    ],
+    "nodes": {
+      "claim_1": {
+        "dimension": "claim",
+        "text": "Ratel is a low-cost, high-performance deep learning training framework that enables efficient 100B-scale model fine-tuning on a commodity server with a consumer-grade GPU and limited main memory capacity.",
+        "confidence": 0.0
+      },
+      "formulation_1": {
+        "dimension": "formulation",
+        "text": "The goal of the activation swapping strategy is to find an A_G2M that minimizes the iteration time T_iter.",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "formula",
+          "algorithm_name": "Memory Footprint Analysis",
+          "implementation_scope": "complexity_check",
+          "required_inputs": [
+            "parameter count",
+            "optimizer type",
+            "batch size"
+          ],
+          "expected_outputs": [
+            "memory usage in GB"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "mechanism_2": {
+        "dimension": "mechanism",
+        "text": "The optimized active gradient offloading completely overlaps CPU computation and SSD I/O, which minimizes the GPU’s idle time.",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "protocol",
+          "algorithm_name": "Active Gradient Offloading",
+          "implementation_scope": "small_scale_simulation",
+          "required_inputs": [
+            "I/O bandwidth",
+            "CPU speed",
+            "Gradient size"
+          ],
+          "expected_outputs": [
+            "Idle time reduction"
+          ],
+          "sandbox_feasibility": "medium"
+        }
+      },
+      "assumption_1": {
+        "dimension": "assumption",
+        "text": "Due to the stacked nature of transformer blocks, the system assumes gradient tensors arrive at the CPU optimizer sequentially with a decreasing index during the backward stage.",
+        "confidence": 0.0
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "The authors compare the maximum TFLOPS of Ratel, ZeRO-Infinity, and ZeRO-Offload fine-tuning different models on an RTX 4090 GPU.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "other",
+          "accession_id": "RTX 4090",
+          "url_hint": "",
+          "computable_type": "benchmark"
+        }
+      },
+      "claim_2": {
+        "dimension": "claim",
+        "text": "Ratel enables a cheap low-end consumer GPU to have higher cost-effectiveness than a DGX-A100 cluster when fine-tuning a 175B model.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "mechanism_2",
+        "target": "claim_1",
+        "relation_type": "explains",
+        "confidence": 0.85
+      },
+      {
+        "source": "mechanism_2",
+        "target": "assumption_1",
+        "relation_type": "requires",
+        "confidence": 0.92
+      },
+      {
+        "source": "formulation_1",
+        "target": "claim_1",
+        "relation_type": "derives",
+        "confidence": 0.8
+      },
+      {
+        "source": "formulation_1",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.82
+      },
+      {
+        "source": "claim_2",
+        "target": "claim_1",
+        "relation_type": "refines",
+        "confidence": 0.85
+      },
+      {
+        "source": "assumption_1",
+        "target": "claim_1",
+        "relation_type": "entails",
+        "confidence": 0.78
+      },
+      {
+        "source": "mechanism_2",
+        "target": "claim_2",
+        "relation_type": "explains",
+        "confidence": 0.82
+      },
+      {
+        "source": "experiment_1",
+        "target": "assumption_1",
+        "relation_type": "requires",
+        "confidence": 0.88
+      },
+      {
+        "source": "formulation_1",
+        "target": "claim_2",
+        "relation_type": "derives",
+        "confidence": 0.8
+      }
+    ]
+  },
+  "phase": "实验分析期",
+  "passed": true,
+  "status": "done",
+  "original_question": "我想知道，在 RTX 4090 上比较 Ratel、ZeRO-Infinity 和 ZeRO-Offload 的最大 TFLOPS 时，Ratel 的优势到底多大程度上来自 active gradient offloading 对 CPU 计算与 SSD I/O 的重叠？",
+  "source_set": "paper_box_stage1_sandbox_20260613",
+  "paper_dir": "Ratel_Optimizing_Holistic_Data_Movement_to_Fine-tune_100B_Model_on_a_Consumer_GPU",
+  "export_group": "paper_box_rewrite_13",
+  "eval_metrics": {
+    "error_count": 0,
+    "warning_count": 13
+  },
+  "overall_score": 0.8918181818181817,
+  "hard_dimensions": [
+    "structure_alignment",
+    "deepresearch_alignment"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "scores": {
+    "structure_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "结构对齐评估: 11/11 通过"
+    },
+    "citation_alignment": {
+      "score": 0.5364,
+      "passed": false,
+      "applicable": true,
+      "details": "引用对齐评估: 3/5 通过 (cite_edges=11, papers=10)"
+    },
+    "deepresearch_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "通过 DeepResearch 题面门禁"
+    },
+    "evidence_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 evidence 节点，跳过证据对齐检查"
+    },
+    "mechanism_alignment": {
+      "score": 0.48,
+      "passed": false,
+      "applicable": true,
+      "details": "机制对齐评估 (关键词): 3/5 通过"
+    },
+    "boundary_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 boundary 节点，跳过边界对齐检查"
+    },
+    "counterfactual_robustness": {
+      "score": 0.925,
+      "passed": true,
+      "applicable": true,
+      "details": "反事实评估 (LLM): 4/5 通过"
+    }
+  },
+  "score": 0.8918181818181817,
+  "hard": [
+    "structure_alignment",
+    "deepresearch_alignment"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

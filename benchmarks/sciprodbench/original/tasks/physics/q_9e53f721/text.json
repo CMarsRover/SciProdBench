@@ -1,0 +1,96 @@
+{
+  "question_id": "q_9e53f721",
+  "phase": "实验分析期",
+  "query": "在这项基于 VLT/MUSE 的 CGM 宽红移（z~0 到 5）source-blind 窄带成像巡天中，滑动 8 像素（10Å）滤波窗口的选择对不同红移处 CGM 发射线（如低红移的 Hα 与高红移的 Lyα）的探测灵敏度和线宽分辨能力有什么不同影响——这个固定窗口宽度是否会系统性地偏向某一红移范围的发射体？",
+  "rubrics": "",
+  "source_subgraph": {
+    "seed_node": "claim_1",
+    "sampling_strategy": "citation_anchored",
+    "depth": 3,
+    "node_count": 6,
+    "edge_count": 7,
+    "dimensions_present": [
+      "assumption",
+      "claim",
+      "contrast",
+      "evidence",
+      "experiment"
+    ],
+    "nodes": {
+      "assumption_2": {
+        "dimension": "assumption",
+        "text": "In the analysis of these data that we present below, we adopt a \\LambdaCDM cosmology with parameters \\Omega_{m} = 0.3, \\Omega_{\\Lambda} = 0.7, \\Omega_{k} = 0, and h = 0.7 (19, 20).",
+        "confidence": 0.0
+      },
+      "claim_1": {
+        "dimension": "claim",
+        "text": "Using archival data from a forefront instrument (MUSE) on the VLT, we present a source-blind, wide-redshift-range ( z \\sim 0 to 5) narrowband imaging survey for CGM emission.",
+        "confidence": 0.0
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "We do a source-blind survey for emission by sliding an 8-pixel (10\\AA) filter window, constructing effectively narrowband images, and identifying significant (>5\\sigma) detections using SEP (21)",
+        "confidence": 0.0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "The extent of the optical disk of this galaxy... is \\leq 2 arc sec (23), corresponding to \\lesssim 6 kpc at the redshift of the target galaxy.",
+        "confidence": 0.0
+      },
+      "evidence_3": {
+        "dimension": "evidence",
+        "text": "Third, the H\\alpha flux profile that is measured is in agreement with what that measured for a typical stacked SDSS galaxy of comparable stellar mass (Fig. 3, left).",
+        "confidence": 0.0
+      },
+      "contrast_1": {
+        "dimension": "contrast",
+        "text": "Although previous IFU observations have detected the CGM either in high-redshift (87-89) or lower-redshift extreme galaxies (41), we present this source-blind survey to probe a wide redshift range across the entire field for extended emission sources.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_1",
+        "target": "evidence_3",
+        "relation_type": "produces",
+        "confidence": 0.9
+      },
+      {
+        "source": "experiment_1",
+        "target": "assumption_2",
+        "relation_type": "requires",
+        "confidence": 0.95
+      },
+      {
+        "source": "assumption_2",
+        "target": "claim_1",
+        "relation_type": "entails",
+        "confidence": 0.9
+      },
+      {
+        "source": "claim_1",
+        "target": "contrast_1",
+        "relation_type": "rebuts",
+        "confidence": 0.85
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.85
+      },
+      {
+        "source": "evidence_3",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.85
+      },
+      {
+        "source": "experiment_1",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "confidence": 0.9
+      }
+    ]
+  }
+}

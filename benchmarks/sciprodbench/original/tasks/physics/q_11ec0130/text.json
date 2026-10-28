@@ -1,0 +1,96 @@
+{
+  "question_id": "q_11ec0130",
+  "phase": "实验分析期",
+  "query": "在 ANAIS-112 实验对 312.53 kg·yr 曝光量数据的重分析中，[1–6] keV 和 [2–6] keV 能区的零调制假设 p 值分别为 0.40 和 0.64——这两个能区的 p 值差异是否暗示低能端（1–2 keV）存在某种系统性本底贡献，还是仅仅反映了统计涨落？如果是前者，应该用什么独立指标来区分这两种解释？",
+  "rubrics": "",
+  "source_subgraph": {
+    "seed_node": "claim_1",
+    "sampling_strategy": "bfs",
+    "depth": 4,
+    "node_count": 6,
+    "edge_count": 7,
+    "dimensions_present": [
+      "assumption",
+      "claim",
+      "evidence",
+      "formulation",
+      "mechanism"
+    ],
+    "nodes": {
+      "claim_1": {
+        "dimension": "claim",
+        "text": "The results presented here are consistent with the absence of modulation and inconsistent with DAMA’s observation at nearly 3 sigma confidence level.",
+        "confidence": 0.0
+      },
+      "claim_2": {
+        "dimension": "claim",
+        "text": "In this work, we present a reanalysis of the data collected over the first 3 years, totaling an exposure of 312.53 kg x yr using an improved analysis chain to enhance experimental sensitivity.",
+        "confidence": 0.0
+      },
+      "formulation_1": {
+        "dimension": "formulation",
+        "text": "We define the χ² function for the annual modulation search where n_{i,d} represents the corrected event count in the ROI for time bin t_i and detector d, σ_{i,d} is the Poisson uncertainty, and μ_{i,d} is the expected count including background model φ^MC_{bkg,d} and a hypothetical DM modulation component S_m cos(ω(t−t_0)) with period fixed at one year and phase at June 2.",
+        "confidence": 0.0
+      },
+      "mechanism_2": {
+        "dimension": "mechanism",
+        "text": "Scintillation time constants as long as 300 ms for high-energy mu events prevent the DAQ from triggering false low-energy events after a muon passage through the scintillator.",
+        "confidence": 0.0
+      },
+      "evidence_2": {
+        "dimension": "evidence",
+        "text": "ANAIS–112 results are consistent with the null hypothesis, with p-values of 0.40 and 0.64 for [1–6] and [2–6] keV energy regions, respectively. Best fits for the modulation hypothesis yield amplitudes S_m = −1.3 ± 3.7 and 3.1 ± 3.7 counts keV⁻¹ ton⁻¹ d⁻¹, incompatible with the DAMA/LIBRA signal at 3.7σ and 2.6σ C.L.",
+        "confidence": 0.0
+      },
+      "assumption_1": {
+        "dimension": "assumption",
+        "text": "Under the assumption that the DAMA signal is originated by WIMPs interacting with nuclei, in order to compare the signals from different experiments, it is necessary to assume that the quenching factors QNa,I are the same for different NaI(Tl) detectors.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "evidence_2",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.98
+      },
+      {
+        "source": "claim_1",
+        "target": "formulation_1",
+        "relation_type": "formalizes",
+        "confidence": 0.92
+      },
+      {
+        "source": "mechanism_2",
+        "target": "claim_1",
+        "relation_type": "explains",
+        "confidence": 0.85
+      },
+      {
+        "source": "assumption_1",
+        "target": "claim_1",
+        "relation_type": "entails",
+        "confidence": 0.9
+      },
+      {
+        "source": "evidence_2",
+        "target": "mechanism_2",
+        "relation_type": "supports",
+        "confidence": 0.8
+      },
+      {
+        "source": "evidence_2",
+        "target": "assumption_1",
+        "relation_type": "updates",
+        "confidence": 0.95
+      },
+      {
+        "source": "claim_2",
+        "target": "claim_1",
+        "relation_type": "refines",
+        "confidence": 0.88
+      }
+    ]
+  }
+}

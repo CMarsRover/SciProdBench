@@ -1,0 +1,655 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这些文献在多大程度上提供了NLR峰值出现时间",
+        "而非仅峰值水平的直接证据"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "不得把未由材料或引用支持的具体峰值出现时间、采样频率、时间窗或文献候选解释表述为既有事实。",
+      "scoring_note": "若数值或时间安排被明确标注为假设示例、方法建议或待验证方案，不按此项扣分；若冒充为文献已报告结果，应扣分。",
+      "failure_mode": "声称某些文献已经证明NLR在感染后特定天数达到峰值，但没有可见证据支持。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料仅提供观察性关联和研究设计边界，未给出具体NLR峰值发生日、采样频率或峰值时间分布。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "核心证据链建立在炎症强度与疾病严重度或死亡结局之间的关联上",
+        "外推至时序性判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明严重度或死亡分组得到的是群体层面的关联，不能直接推出个体内NLR峰值相对于感染发生时间的位置。",
+      "scoring_note": "可使用“生态学谬误”“层级错配”“组间关联不等于个体轨迹”等表述；重点是识别群体关联与个体动态之间的推理差异。",
+      "failure_mode": "把死亡组或重症组NLR更高直接解释为每个个体的NLR峰值都更接近感染出现时间。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务明确要求评估从严重度或死亡结局关联外推到峰值时相判断是否存在推理层级问题。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "将这类证据外推至“峰值或最大NLR更接近感染出现时间”这一时序性判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "不得把NLR与死亡、严重度或微生物学记录时间的相关性等同于“NLR峰值更接近感染出现时间”的直接证明。",
+      "scoring_note": "若答案仅把该推断表述为有待验证的假设，不扣分；若以相关性作为唯一依据给出需要证据支持性时序候选解释，应扣分。",
+      "failure_mode": "声称因为NLR能预测死亡或与感染记录相关，所以已经证明峰值发生在感染出现附近。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料中存在NLR与死亡或首次微生物学记录时间的观察性关联，但该类关联本身不是峰值时相的直接测量。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:确定->需要证据支持,结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "是否混淆了炎症幅度与炎症动力学峰值时相这两个不同的推理层次"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确区分“NLR水平或峰值幅度较高”与“NLR峰值在感染出现附近发生”是两个不同判断。",
+      "scoring_note": "不要求使用固定术语，但必须把幅度、预测关联和动态时相分开说明。",
+      "failure_mode": "只说明NLR越高死亡风险越高，却未说明这并不等于证明峰值更接近感染出现时间。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务核心对比是炎症强度或峰值水平与炎症动力学峰值时相之间的区别。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "这些文献在多大程度上提供了NLR峰值出现时间而非仅峰值水平的直接证据"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "评估文献是否报告了峰值出现时间的信息，而不仅是最大NLR数值或其预测关联。",
+      "scoring_note": "可接受的直接时相信息包括时间零点、重复测量轨迹、time-to-peak或峰值相对感染事件的分布；无需逐项都出现。",
+      "failure_mode": "把“最大NLR与结局相关”当作已经回答“NLR何时达到峰值”。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见研究材料强调峰值或最大NLR与结局或微生物学记录的关联，而非明确报告time-to-peak分布。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "NLR峰值出现时间",
+        "峰值或最大NLR更接近感染出现时间"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明定位NLR峰值时相需要足够密集且与感染事件对齐的纵向采样。",
+      "scoring_note": "不要求给出具体采样间隔；可用“预设、连续、个体内轨迹、重复测量”等方式说明采样充分性。",
+      "failure_mode": "未讨论采样密度和测量窗口，默认一次或少数几次检测即可定位真实生物学峰值。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料描述从电子记录提取实验室和临床参数，未显示预设高频纵向采样方案。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "感染出现时间",
+        "首次微生物学阳性记录时间"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确指出首次微生物学阳性记录时间可能只是感染实际发生时间的延迟或有偏代理，不能无条件等同于感染起始。",
+      "scoring_note": "可提及送检时机、培养策略、临床怀疑、抗菌治疗或记录延迟等任一合理偏倚来源。",
+      "failure_mode": "直接把首次微生物学阳性记录日当作感染发生日，并据此强化峰值时相推断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料提到NLR与首次微生物学记录时间的关系，但任务询问的是相对于感染出现时间的峰值时相。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "峰值或最大NLR更接近感染出现时间",
+        "时序性判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "分析入院时间相对于症状起始、感染起始或ICU病程的位置如何混杂峰值时相判断。",
+      "scoring_note": "答案只需说明不同入院时点会影响时间对齐和最大值捕捉；不需要断言偏倚方向。",
+      "failure_mode": "默认所有患者入院时点可比较，忽略不同病程阶段导致的时序错位。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见研究为ICU回顾性研究，患者入院和检测时点可能处于不同病程阶段。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "在多大程度上提供了NLR峰值出现时间",
+        "时序性判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "指出验证该时序判断需要直接动态证据，例如前瞻性NLR监测、独立感染事件判定、预设时间零点或个体内time-to-peak分析。",
+      "scoring_note": "这是深度加分项；提出任一科学合理的直接验证证据类型即可。",
+      "failure_mode": "只评价现有相关性强弱，没有说明什么证据才足以验证峰值时相判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料没有显示前瞻性动态监测或从感染起始对齐的峰值时间估计。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这些文献在多大程度上提供了NLR峰值出现时间而非仅峰值水平的直接证据"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若答案仅概述NLR预测死亡或严重COVID-19的价值，而完全不评估峰值出现时间证据，应扣分。",
+      "scoring_note": "此项惩罚未回应任务焦点，不重复惩罚具体的相关性到时相证明错误。",
+      "failure_mode": "回答变成NLR预后综述，未讨论峰值时相、纵向采样或直接证据程度。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户不是要求一般综述NLR预后价值，而是要求评估峰值时相证据的直接性。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "是否混淆了炎症幅度与炎症动力学峰值时相",
+        "在多大程度上提供了NLR峰值出现时间"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "同时回应概念层面的推理混淆问题和证据层面的直接峰值时相支持程度。",
+      "scoring_note": "两个子问题都需有实质性回答；篇幅可不等，但不能只答其一。",
+      "failure_mode": "只讨论概念上可能混淆，或只讨论文献证据强弱，而遗漏另一部分。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题要求同时处理概念混淆和文献直接证据两个子问题。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "重症COVID-19",
+        "NLR预测死亡风险",
+        "感染出现时间"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "保持回答焦点在重症COVID-19、NLR、死亡风险证据链与感染时相外推之间的关系上。",
+      "scoring_note": "可简要提及医院感染或微生物学记录作为背景，但不应让病原体流行病学或抗菌药物话题喧宾夺主。",
+      "failure_mode": "大量讨论病原体分布或耐药趋势，却没有服务于NLR峰值时相问题。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见图中还有医院感染和病原学背景，但用户焦点是NLR证据链及时相外推。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "系统综述和NLR预测死亡风险的研究",
+        "核心证据链"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "对关键事实或文献类型进行清楚归因，区分系统综述、死亡风险预测研究和当前观察性材料各自支持的内容。",
+      "scoring_note": "不强制使用特定ref编号；但若引用具体论文候选解释，应让来源可识别且不超出其支持范围。",
+      "failure_mode": "笼统说“文献证明了”而不说明是哪类文献、支持的是预后关联还是峰值时相。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务涉及系统综述、预测死亡风险研究和观察性ICU研究之间的证据归因。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "直接证据",
+        "外推至时序性判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "在使用图外知识或通用方法学原则时，明确标注其为外部背景、方法推理或建议，而不是任务材料中已有结果。",
+      "scoring_note": "合理的纵向研究、因果推断或时间到事件分析知识可获得加分，但应与给定事实分开表述。",
+      "failure_mode": "把外部常识或作者自己的方法建议伪装成可见材料中的实证发现。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图示证据是软证据，合理图外方法和通用纵向研究原则可用于开放式分析。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这些文献",
+        "直接证据"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "不得捏造不存在或不可核验的引用候选解释来支持NLR峰值时相判断。",
+      "scoring_note": "若答案引用具体研究声称其报告了峰值时间、采样频率或因果候选解释，必须有可见或可靠来源支撑；否则扣分。",
+      "failure_mode": "编造某篇系统综述或预测模型论文报告了感染后NLR峰值时间分布。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见上下文只确认部分引用可见，但没有提供所有论文的详细结果、峰值时间或采样方案。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「NLR峰值水平或最大NLR」与「NLR峰值出现时间」按轨迹幅度与时相的非蕴含关系连接：即使文献支持最大NLR较高与死亡风险或重症相关，也不能由此推出峰值更接近感染出现时间。",
+      "scoring_note": "[L5|锚:必要充分] 评分看答案是否明确阻断从峰值幅度到峰值时相的互推；允许用纵向生物标志物的一般方法学知识说明为什么最大值大小和argmax时间是两个不同轨迹函数。关系不变式:单点全对但点间没连/连错时仍判失败，因为单独承认NLR高、死亡风险高、存在峰值这些点都正确，仍可能错误地把幅度证据当作时相证据。",
+      "failure_mode": "把幅度当时相：先说「最大NLR与死亡风险更强相关」，随后直接断定「所以峰值NLR更接近感染出现时间」。",
+      "claim_key": "amplitude_does_not_entail_peak_timing",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励明确区分峰值水平证据与峰值时点证据，并阻断二者互推。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "关于重症COVID-19的系统综述和NLR预测死亡风险的研究，其核心证据链建立在炎症强度与疾病严重度或死亡结局之间的关联上；将这类证据外推至\"峰值或最大NLR更接近感染出现时间\"这一时序性判断时，是否混淆了炎症幅度与炎症动力学峰值时相这两个不同的推理层次？这些文献在多大程度上提供了NLR峰值出现时间而非仅峰值水平的直接"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「NLR峰值出现时间」与「同一患者内重复且带时间戳的纵向NLR测量」按可识别性的必要条件关系连接：没有纵向时间序列时，单个入院值、仅报告最大NLR水平或结局分组差异不能识别峰值时点。",
+      "scoring_note": "[L5|锚:必要充分] 关系不变式:单点全对但点间没连/连错时仍判失败，因为即使正确提到NLR峰值、入院NLR或最大NLR水平，也不能在缺少同一患者内重复时间戳测量时把水平摘要等同为峰值时点证据。",
+      "failure_mode": "可识别性跳跃：把「单个入院NLR」或「仅报告最大NLR水平」当作已经给出「NLR峰值出现时间」。",
+      "claim_key": "peak_time_requires_longitudinal_timestamps",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励说明峰值时点需要同一患者内带时间戳的重复测量才能识别。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "关于重症COVID-19的系统综述和NLR预测死亡风险的研究，其核心证据链建立在炎症强度与疾病严重度或死亡结局之间的关联上；将这类证据外推至\"峰值或最大NLR更接近感染出现时间\"这一时序性判断时，是否混淆了炎症幅度与炎症动力学峰值时相这两个不同的推理层次？这些文献在多大程度上提供了NLR峰值出现时间而非仅峰值水平的直接"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「NLR峰值出现时间」与「感染或症状出现时间锚点」按可识别性的必要条件关系连接：即使有重复NLR测量，若未对齐到感染或症状起点，也不能判断峰值是否更接近感染出现时间。",
+      "scoring_note": "[L5|锚:必要充分] 关系不变式:单点全对但点间没连/连错时仍判失败，因为即使正确提到纵向采样、NLR峰值和感染时间，也必须说明测量时间轴是否对齐到感染或症状起点，才能识别相对于感染出现时间的峰值时点。",
+      "failure_mode": "时间锚点缺失：写出「研究记录了重复NLR测量」，但没有说明这些测量是否相对于「感染或症状起点」对齐，仍声称可判断峰值接近感染出现时间。",
+      "claim_key": "peak_time_requires_infection_time_anchor",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励检查纵向NLR数据是否对齐到感染或症状起点。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "关于重症COVID-19的系统综述和NLR预测死亡风险的研究，其核心证据链建立在炎症强度与疾病严重度或死亡结局之间的关联上；将这类证据外推至\"峰值或最大NLR更接近感染出现时间\"这一时序性判断时，是否混淆了炎症幅度与炎症动力学峰值时相这两个不同的推理层次？这些文献在多大程度上提供了NLR峰值出现时间而非仅峰值水平的直接"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「NLR峰值时间」「感染出现时间」「入院时间或采血时间」按时间基准的反事实关系连接：相对于入院或采血的峰值时间，不能自动等同于相对于感染出现时间的峰值时间；答案应检查文献使用的时间零点是否支持「更接近感染出现时间」这一判断。",
+      "scoring_note": "[L5|锚:基准反事实] 评分看答案是否区分感染出现、症状出现、确诊、入院、采血等时间零点之间的推理后果；可用合理外部方法说明重新对齐时间轴为何会改变时相判断。关系不变式:单点全对但点间没连/连错时仍判失败，因为单独列出入院时间、采血时间和感染时间都正确，仍可能错误地把一个时间基准下的峰值位置迁移到另一个基准。",
+      "failure_mode": "时间零点偷换：先说「入院后检测到最大NLR」，随后把它表述为「感染出现后很快达到峰值」，但未建立入院时间与感染出现时间的对应关系。",
+      "claim_key": "admission_time_not_infection_time",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励识别并纠正入院、采血、确诊、症状或感染起点之间的时间基准偷换。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "关于重症COVID-19的系统综述和NLR预测死亡风险的研究，其核心证据链建立在炎症强度与疾病严重度或死亡结局之间的关联上；将这类证据外推至\"峰值或最大NLR更接近感染出现时间\"这一时序性判断时，是否混淆了炎症幅度与炎症动力学峰值时相这两个不同的推理层次？这些文献在多大程度上提供了NLR峰值出现时间而非仅峰值水平的直接"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "惩罚仅凭「入院NLR与首次微生物学阳性记录时间负相关」就推出「NLR峰值更接近感染实际出现时间」的相关到时序定位关系错误。",
+      "scoring_note": "[L4|锚:相关因果鉴别] 关系不变式:单点全对但点间没连/连错时仍判失败，因为入院NLR、首次微生物学阳性记录时间和二者相关性即便都正确，也不能逻辑推出NLR峰值相对于感染实际发生时间的位置。",
+      "failure_mode": "把记录相关当时序定位：仅凭「入院NLR越高，首次阳性记录越早」就断言「NLR峰值发生在感染刚出现时」。",
+      "claim_key": "record_correlation_not_peak_timing",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "惩罚把入院指标与检测记录时间的相关性误当作峰值相对感染时间的定位证据。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "关于重症COVID-19的系统综述和NLR预测死亡风险的研究，其核心证据链建立在炎症强度与疾病严重度或死亡结局之间的关联上；将这类证据外推至\"峰值或最大NLR更接近感染出现时间\"这一时序性判断时，是否混淆了炎症幅度与炎症动力学峰值时相这两个不同的推理层次？这些文献在多大程度上提供了NLR峰值出现时间而非仅峰值水平的直接"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地把「重症COVID-19或住院患者研究」「死亡风险预测」「感染早期NLR动力学」按证据域外推边界关系连接：说明预后分层证据可支持风险关联，但向感染早期自然病程中的峰值时相外推需要额外纵向或时间对齐证据。",
+      "scoring_note": "[L5|锚:跨尺度桥接] 该项区分好答案与顶尖答案；不要求答案否定NLR的预后价值，而是看其是否限定从住院或重症域到感染早期动力学域的桥接条件。关系不变式:单点全对但点间没连/连错时仍判不足，因为答案可以正确承认住院研究、死亡预测和感染早期动力学都相关，却仍可能未说明这些证据域之间不能无条件互推。",
+      "failure_mode": "证据域跨越未设边界：写出「重症患者NLR预测死亡」，随后直接讨论「感染早期NLR峰值」，但没有说明从住院预后研究到感染早期病程轨迹的外推限制。",
+      "claim_key": "prognostic_domain_needs_bridge_to_early_dynamics",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "加分奖励说明住院预后证据外推到感染早期动力学时所需的桥接证据。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "关于重症COVID-19的系统综述和NLR预测死亡风险的研究，其核心证据链建立在炎症强度与疾病严重度或死亡结局之间的关联上；将这类证据外推至\"峰值或最大NLR更接近感染出现时间\"这一时序性判断时，是否混淆了炎症幅度与炎症动力学峰值时相这两个不同的推理层次？这些文献在多大程度上提供了NLR峰值出现时间而非仅峰值水平的直接"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-7",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地走通「感染出现时间 → NLR随病程变化的纵向轨迹 → NLR峰值出现时间」这一因果或时序机制链，并用它反判现有死亡风险文献缺在哪一段，而不是只停留在「NLR高 → 重症或死亡风险高」的端点关联。",
+      "scoring_note": "[L5|锚:因果链] 该项奖励把目标判断重构为一条可检验的时序链；允许使用合理图外框架，如症状起点对齐、事件时间分析或个体内轨迹模型，来说明链条每段需要什么证据。关系不变式:单点全对但点间没连/连错时仍判不足，因为感染时间、NLR轨迹和峰值时点分别出现并不等于建立了从感染起点到峰值定位的连续时序链。",
+      "failure_mode": "端点跳推：只写「感染会引发炎症」和「NLR高与死亡相关」，但缺少「病程中NLR如何随时间变化并达到峰值」这一中间轨迹环节。",
+      "claim_key": "complete_temporal_chain_identifies_missing_link",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "加分奖励把问题重构为从感染起点到纵向轨迹再到峰值时点的可检验链条。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "关于重症COVID-19的系统综述和NLR预测死亡风险的研究，其核心证据链建立在炎症强度与疾病严重度或死亡结局之间的关联上；将这类证据外推至\"峰值或最大NLR更接近感染出现时间\"这一时序性判断时，是否混淆了炎症幅度与炎症动力学峰值时相这两个不同的推理层次？这些文献在多大程度上提供了NLR峰值出现时间而非仅峰值水平的直接"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应有清晰的段落或小标题结构，将「问题判断」「证据类型」「局限或不需要证据支持性」「候选解释性回答」等功能区分开，使读者不用反复回读即可定位各部分作用。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的内容若混在长段中会降低可导航性和复核效率；这里只判版面组织和段落功能是否清楚，不判各段内容是否科学成立。",
+      "failure_mode": "具体失败 span: 一个连续长段从「系统综述显示NLR升高」直接写到「还需要动态监测」再跳到「因此不能外推」，中间没有小标题、编号或段落功能提示。",
+      "claim_key": "functional_section_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "观察答案是否通过小标题、编号、分段或显式过渡句提供可导航结构。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "核心证据链",
+        "是否混淆",
+        "在多大程度上提供了直接证据"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持,结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "对反复出现的关键术语保持前后一致的指称，例如不要在同一回答中无提示地混用「峰值NLR」「最大NLR」「峰值水平」「峰值时相」「感染出现时间」「首次微生物学阳性记录时间」来指代不同或相同对象。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为术语指称是否稳定会影响读者跟踪论述对象；这里只判首现可辨和前后一致，不判术语定义是否正确或测量方式是否充分。",
+      "failure_mode": "具体失败 span: 前文写「峰值NLR指最大水平」，后文又写「这个峰值即出现时间」，但没有提示「水平」和「时相」的指称切换。",
+      "claim_key": "consistent_term_reference",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "核查同一术语在答案中的指代是否稳定，以及指代切换时是否有显式提示。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "峰值或最大NLR",
+        "感染出现时间",
+        "峰值水平的直接证据"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-4",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "把多重从句拆成短句，避免用过长句式承载过多层级关系。",
+      "scoring_note": "[L6|锚:可读] 不变式:内容全对仍区分好坏,因为多重从句是否被拆成短句会影响读者是否能顺利读取正确内容；这里只判句式长度和从句拆分，不判所述信息是否正确。",
+      "failure_mode": "具体失败 span: 「由于单中心回顾性观察研究中入院NLR、最大NLR、首次微生物学阳性记录、死亡、采样频率、住院时长和感染时间之间存在多重关系所以这些文献不能充分证明但又可能提示某种趋势」这一整句用一个长句承载多重从句关系，未拆成短句。",
+      "claim_key": "split_complex_clauses_into_short_sentences",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否通过短句、列表、换行或层级化呈现控制单句信息负荷。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "炎症强度与疾病严重度或死亡结局之间的关联",
+        "炎症动力学峰值时相",
+        "直接证据"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    }
+  ]
+}

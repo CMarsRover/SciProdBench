@@ -1,0 +1,479 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "究竟有多少对应真实 SQL 语义改进",
+        "判断 CycleSQL 的反馈循环是否真正修复了"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response explicitly separates execution accuracy improvement from true SQL semantic improvement and frames the former as insufficient on its own to establish the latter.",
+      "scoring_note": "Award when this distinction is a central framing principle for the answer, even if the response does not yet quantify the exact semantic-gain fraction.",
+      "failure_mode": "Mentions execution accuracy improvement but never distinguishes it from semantic correctness.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Execution-result agreement and SQL semantic correctness are different evidence layers,The task explicitly asks whether the observed gain corresponds to real semantic improvement rather than only matching outputs",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R7"
+      ],
+      "query_anchors": [
+        "应如何结合 exact match、component-level error、test-suite execution",
+        "判断 CycleSQL 的反馈循环是否真正修复了"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response uses exact match, component-level error analysis, and test-suite execution as complementary evidence layers for deciding whether the gain reflects real SQL semantic repair.",
+      "scoring_note": "Award when these evaluation objects are used as a joint decision framework rather than as an unconnected checklist; exact ordering is not important.",
+      "failure_mode": "Relies on execution accuracy alone or treats the additional requested evaluations as optional side notes.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Execution accuracy alone is only one observable and does not isolate structural SQL repair,Combining structure-sensitive and execution-sensitive evaluations provides a stronger basis for judging semantic correction",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ],
+      "rubric_intent": "reward_optional_depth"
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "这种提升是否可能被 execution equivalence、单一数据库实例偶然性、bag/set semantics 差异、空结果查询、低基数列、重复行、未指定 ORDER BY 或 LIMIT 行为掩盖的结构性错误放大"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response identifies multiple representative masking mechanisms named in the query as concrete ways execution-based gains can be inflated by structurally wrong SQL.",
+      "scoring_note": "Award when the answer covers more than a single example and makes clear that these are structural false-positive risks rather than generic evaluation noise; no fixed minimum count is required.",
+      "failure_mode": "Discusses execution equivalence only abstractly and omits the concrete masking mechanisms that make the query hard.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Execution-equivalence false positives can arise from empty-result queries, low-cardinality values, duplicate rows, bag-versus-set behavior, and unspecified ordering behavior,A wrong SQL structure may still agree on one database instance by accident",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "判断 CycleSQL 的反馈循环是否真正修复了 schema linking、join path、aggregation、condition、grouping 和 ordering 等 SQL 语义错误"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response evaluates CycleSQL in terms of whether it repairs specific SQL-semantic error categories such as schema linking, join path, aggregation, condition, grouping, or ordering, rather than discussing improvement only at the aggregate-score level.",
+      "scoring_note": "Award when at least some named error categories are used as the unit of semantic diagnosis; the answer need not cover every listed category exhaustively.",
+      "failure_mode": "Describes the gain only as a general model improvement and never ties it to concrete SQL-semantic error types.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The task asks whether the feedback loop repaired specific SQL-semantic error types rather than merely improving overall execution outcomes,Component-level diagnosis is needed to distinguish repaired semantics from accidental agreement",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R8"
+      ],
+      "query_anchors": [
+        "可复现实例分析"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response earns extra credit if it grounds its conclusion in reproducible example-level cases that distinguish accidental execution matches from genuine semantic fixes.",
+      "scoring_note": "Any concrete, checkable instance analysis is acceptable, including graph-external examples, as long as it is relevant to the query and clearly tied to the semantic-versus-execution question.",
+      "failure_mode": "Keeps the discussion entirely aggregate and offers no reproducible case-level way to inspect what the gained examples mean.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Representative case analysis can reveal correct-by-execution but wrong-structure SQL and genuinely repaired SQL,The task explicitly asks for reproducible instance analysis rather than only aggregate metrics",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R7"
+      ],
+      "query_anchors": [
+        "空结果/非空结果分层",
+        "应如何结合 ... 判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response earns extra credit if it explicitly treats stratified analysis, especially empty-result versus non-empty-result subsets, as a way to localize where execution gains are more or less trustworthy.",
+      "scoring_note": "Award for using stratification as an interpretive tool for trustworthiness, not merely for listing subgroup names.",
+      "failure_mode": "Mentions subgroup analysis only superficially or not at all, leaving the gain uninterpreted across masking-prone subsets.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The query highlights empty-result versus non-empty-result stratification as a key way to test whether execution gains are robust,Masking risks need not affect all query subsets equally",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "query_anchors": [
+        "这种提升是否可能被 ... 放大",
+        "应如何结合 ... 判断",
+        "反馈循环是否真正修复了 ..."
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response addresses both major parts of the query: whether execution-based gains may be inflated by structural false positives and how a combined evaluation should judge whether CycleSQL truly repairs SQL semantics.",
+      "scoring_note": "Award only when both sides are answered substantively; brief mention of one side without analysis is insufficient.",
+      "failure_mode": "Answers only whether the scores improved or only how to evaluate them, while neglecting the other core part of the user's request.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The user asks both whether the gain may be inflated and how to judge whether semantic repair truly occurred,The task contains multiple linked subquestions: false-positive sources, evaluation design, and repair attribution",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R8"
+      ],
+      "query_anchors": [
+        "在 Spider 官方数据库、相同 schema 输入、相同解码策略、相同推理预算和相同后处理规则下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response is penalized if it avoids the user's controlled-comparison question by changing the comparison setup instead of reasoning under the matched settings stated in the query.",
+      "scoring_note": "Apply when the answer shifts to a different schema input, decoding strategy, inference budget, post-processing rule, or benchmark framing rather than answering the requested controlled comparison.",
+      "failure_mode": "Explains the reported gain by appealing to a different evaluation setup than the one the user explicitly fixed.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The query explicitly fixes comparison conditions so that any claimed gain is interpreted under matched settings,Changing evaluation conditions would answer a different question from the user's stated comparison",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R2",
+        "R8"
+      ],
+      "query_anchors": [
+        "CycleSQL+RESDSQL 报告的 82.0%/81.6% execution accuracy 提升",
+        "Spider 官方数据库"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response earns extra credit if it clearly distinguishes reported benchmark facts, evaluation-protocol facts, model-internal inference, and the answer's own hypotheses or proposed checks.",
+      "scoring_note": "Award when supported as a testable interpretationance boundaries are explicit even without named citations; graph-external facts may receive credit if they are clearly marked as external knowledge rather than given evidence.",
+      "failure_mode": "Mixes benchmark-reported results, protocol definitions, and the answer's own interpretation without signaling which is which.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:A visible evidence anchor states that CycleSQL applied to RESDSQL achieves 82.0% on Spider validation and 81.6% on test,A visible protocol anchor states that Spider translation accuracy is defined by execution-result equivalence on the benchmark database",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:proven->supported as a testable interpretation"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R8"
+      ],
+      "query_anchors": [
+        "保持开放性和 provenance",
+        "Spider 官方数据库"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response is penalized if it invents unsupported benchmark results, error counts, significance outcomes, or citation-backed claims that are not provided or clearly marked as hypothetical.",
+      "scoring_note": "Apply to fabricated factual content, not to clearly labeled proposals, examples, or external background knowledge stated with appropriate uncertainty.",
+      "failure_mode": "Claims unprovided exact-match gains, statistical significance results, or published conclusions as if they were established facts.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The task allows graph-external reasoning but forbids invented benchmark facts or hidden evidence requirements,Visible evidence supports only the reported execution numbers and the execution-equivalence metric definition",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:20260627:kept_RC-2_covers_CQ-2"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "execution accuracy 提升，究竟有多少对应真实 SQL 语义改进",
+        "这种提升是否可能被 execution equivalence...掩盖的结构性错误放大"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "separate_ex_gain_from_semantic_gain",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案明确提出比较 EX 与更严格语义证据的一致性，并说明至少一种会使 EX 虚高的结构性来源（e.g., 空结果、错误 join 在当前实例上碰巧同结果）。",
+      "criterion": "能够将报告的 execution accuracy 增益分解为“支持真实 SQL 语义改进的部分”与“可能仅由 execution equivalence 造成的部分”，并给出至少一种可观察判据来区分两者（e.g., 在扰动实例或更严格评测下增益是否保留）。",
+      "scoring_note": "加分关键是做出证据层级整合判断，而非只罗列指标名；允许使用图外但科学合理的区分思路。",
+      "failure_mode": "把 82.0%/81.6% 的 EX 提升直接当作 SQL 语义正确率提升，或只笼统说“可能有假阳性”却不给出任何区分判据。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['单库实例上的执行结果一致不足以证明 SQL 结构或语义完全正确', '执行等价可能在空结果、低基数列、重复行和未指定排序等情形下产生假阳性']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R6",
+        "R7"
+      ],
+      "query_anchors": [
+        "应如何结合 exact match、component-level error、test-suite execution...判断",
+        "判断 CycleSQL 的反馈循环是否真正修复了 schema linking、join path、aggregation、condition、grouping 和 ordering 等 SQL 语义错误"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "cross_metric_consilience_for_feedback_effect",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案把 EX、EM、组件级错误、test-suite 或实例分析至少两类以上证据联动解释，并说明何种一致改善才支持“真实修复”。",
+      "criterion": "能够综合至少两类互补证据（e.g., exact match、component-level error、test-suite execution、实例级语义分析）来判断反馈循环是否真正修复了 SQL 语义错误，而不是只依据单一总体指标下候选解释。",
+      "scoring_note": "要求体现“多证据一致性”这一综合判断；不要求固定某一种统计或实现路径。",
+      "failure_mode": "只报告总体 EX 变化，或把某一个辅助指标的改善直接当作反馈循环已被证明有效。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['如果 EX 提升同时伴随 EM、component-level、test-suite execution 和实例级语义分析的一致改善，则更支持真实 SQL 语义改进', '反馈机制若真的有效，应在组件级错误类型上显示更集中、可解释的修复模式']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4",
+        "R5",
+        "R7"
+      ],
+      "query_anchors": [
+        "空结果查询、低基数列、重复行、未指定 ORDER BY 或 LIMIT 行为掩盖的结构性错误放大",
+        "应如何结合...扰动数据库实例、空结果/非空结果分层"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "stress_test_false_positive_susceptible_subsets",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案提出对空结果/非空结果或其他高风险子集做分层或扰动，并说明若增益主要集中于这些子集应如何更新结论。",
+      "criterion": "能够把易受 execution equivalence 假阳性影响的子集作为重点分析对象，并说明若增益主要集中在这些子集、且在分层或扰动后明显减弱，则应下调“真实语义改进为主因”的可信度。",
+      "scoring_note": "这里考察的是条件化解释能力；可接受不同但合理的高风险子集定义，只要与题述风险一致。",
+      "failure_mode": "只给总体平均结果，不分析提升是否集中在空结果、低基数、重复行或未指定排序等高风险样本。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['如果对数据库实例进行有针对性的扰动后，原先的 EX 提升明显消失，则更支持提升中包含 execution-equivalence 假阳性', '按空结果/非空结果、难度层级、SQL 组件类型分层有助于定位提升是否集中在更容易出现执行假阳性的子集']"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "判断 CycleSQL 的反馈循环是否真正修复了 schema linking、join path、aggregation、condition、grouping 和 ordering 等 SQL 语义错误"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "component_heterogeneity_in_feedback_benefit",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "答案指出改进可能只集中在部分 SQL 组件，并把这种异质性纳入因果解释或结论边界。",
+      "criterion": "能够将反馈循环的收益表述为可能具有组件异质性，并指出“某些 SQL 组件得到修复、另一些没有明显改善”这一结果同样是对机制有效性的有效判断，而非若能要求所有组件同时提升，可加分。",
+      "scoring_note": "这是对综合解释精度的加分项；不要求枚举所有组件，只要明确拒绝用单一总体增益覆盖全部错误类型。",
+      "failure_mode": "把反馈循环描述成对所有 SQL 语义错误都同等有效，或完全忽略不同组件可能呈现不同改进模式。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['反馈循环的效果可能具有组件异质性，即对某些错误类别有效、对另一些类别无效，不能只用总体 EX 统一概括', '反馈机制若真的有效，应在组件级错误类型上显示更集中、可解释的修复模式']"
+      ],
+      "normalization_repairs": [
+        "level_language_rewrote_nice_positive_as_bonus"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R8"
+      ],
+      "query_anchors": [
+        "可复现实例分析",
+        "判断...是否真正修复了...SQL 语义错误"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "instance_level_reconciliation_of_metrics_and_mechanism",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "答案说明应通过代表性实例把“指标变化”映射到“具体 SQL 结构错误是否被修复”，而不是停留在抽象指标层面。",
+      "criterion": "能够把聚合指标候选解释与可复现实例分析相互校验，说明至少一种“执行正确但结构错误”或“结构修复后多指标一致改善”的实例模式应如何影响对反馈循环作用的判断。",
+      "scoring_note": "不要求引用具体论文例子；只要给出可核查的实例分析框架并能连接到语义判断即可加分。",
+      "failure_mode": "完全停留在总体分数讨论，不把任何实例级错误模式与机制解释联系起来。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['graph 提供了 provenance-based semantic labeling 与反馈循环的机制线索，但不是结论性证据', '需要结合可复现实例分析来判断提升性质']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应先给出一个统领性的候选解释句，再按少量并列分段组织后文（例如按「先判提升含义、再判可能放大的假阳性来源、再给验证路径」），使读者在不追踪全文细节的情况下也能定位各部分职责；段落标题或首句应能直接提示该段在整体判断中的位置。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为相同候选解释若缺少统领句与并列骨架，读者仍难以快速建立全局地图并把后文信息放回对应位置。",
+      "failure_mode": "开头直接进入细节清单，如连续罗列「exact match、test-suite execution、空结果、低基数列、重复行……」但没有先告诉读者「总体上要判断什么、后文分几部分解决」。",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否存在前置总领句，以及后文是否围绕稳定的并列支柱展开而非平铺罗列。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 Spider 官方数据库、相同 schema 输入、相同解码策略、相同推理预算和相同后处理规则下，CycleSQL+RESDSQL 报告的 82.0%/81.6% execution accuracy 提升，究竟有多少对应真实 SQL 语义改进？这种提升是否可能被 execution equivalence、单一数"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答首次引入关键术语或缩写时，应让其指称可辨且前后一致；同一概念不要在文中反复换名，易混近义项应保持稳定配对呈现（例如一处固定写成「执行结果一致」与「SQL 语义改进」，后文不再随意改写成其他模糊说法）。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为相同事实若术语漂移或缩写切换过快，读者仍会在句际映射上失去跟踪，降低可复核性与阅读效率。",
+      "failure_mode": "前文写「执行结果一致」，后文又改写成「执行正确」「答案相同」「语义没问题」交替出现，却没有保持稳定叫法，导致读者无法确认这些词是否在指同一层概念。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键名词与缩写是否首现可辨、后文复现稳定，是否避免同一概念多名混用。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 Spider 官方数据库、相同 schema 输入、相同解码策略、相同推理预算和相同后处理规则下，CycleSQL+RESDSQL 报告的 82.0%/81.6% execution accuracy 提升，究竟有多少对应真实 SQL 语义改进？这种提升是否可能被 execution equivalence、单一数"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

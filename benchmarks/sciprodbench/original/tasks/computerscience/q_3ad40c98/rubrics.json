@@ -1,0 +1,499 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "inner-product estimation 的 AAE 或相对误差下降",
+        "lossless extraction 与统一 substitution strategy",
+        "baseline 的 sketch 层数、top-k/CountSketch 内存比例、哈希冲突分布、数据预处理、内存分配和实现配置差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "回答明确把待归因对象限定为 inner-product estimation 的误差下降，并区分候选解释至少包含两类：算法机制改进与 baseline/实现配置差异。",
+      "scoring_note": "这是核心任务边界。若回答把问题泛化成“LET 整体更好”而不保留这两类竞争解释，则不得分。",
+      "failure_mode": "只重复 LETFramework 准确率更高，未说明究竟是在比较机制贡献还是配置差异。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:inner-product 查询是被讨论的目标任务，而非泛化到所有 similarity 任务,统一 substitution strategy 是框架中的一个候选机制，不等于已被证明的主因",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R5"
+      ],
+      "query_anchors": [
+        "lossless extraction 与统一 substitution strategy 对乘积估计偏差/方差的改善"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "回答将 lossless extraction 与 substitution strategy 视为可分离的机制，并避免把二者或 universal sketch 直接混为同一个因果来源。",
+      "scoring_note": "不要求使用固定术语，但应体现“哪一部分在抽取 heavy hitters，哪一部分在替换或校正估计”的机制区分。",
+      "failure_mode": "把所有改进都笼统归为 substitution，或把 lossless extraction、heavy-hitter extraction、universal sketch 说成同一件事。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:inner-product 是两个流频率向量乘积求和,substitution strategy 被描述为可并入框架的方法学成分",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "在相同总内存、trace、两流切分方式、哈希族/随机种子、编译器与优化选项、I/O 路径和查询集合下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "回答把“匹配比较条件”当作归因前提，至少点明总内存、数据/trace 与查询集合、以及随机性或实现环境中的任一类控制需要固定。",
+      "scoring_note": "此条评是否抓住公平比较前提，不要求穷举所有控制项。",
+      "failure_mode": "直接比较两个结果而不提任何匹配条件，默认现有实现差异可以忽略。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:公开实现为 C++ CPU 实验环境,headline 误差改进来自某一实验设置，不自动等于公平归因",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "通过关闭 substitution",
+        "把算法机制贡献与实现/配置差异分开"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "回答提出至少一个直接针对 substitution 的对照比较，用来判断其是否具有独立贡献。",
+      "scoring_note": "可接受不同实现路径，只要核心是让 substitution 成为被单独开关或替换的变量。",
+      "failure_mode": "只比较 full LET 与 baseline，从未单独隔离 substitution 的作用。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:substitution 是候选机制之一，因此可通过禁用形成对照",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "固定 heavy-hitter extraction",
+        "层数/宽度/内存匹配"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "回答提出至少一个非 substitution 的公平性对照变量，例如固定 heavy-hitter extraction，或匹配 sketch 层数/宽度/内存分配，以排除 baseline 配置差异。",
+      "scoring_note": "此条要求回答覆盖“另一侧”的竞争解释，不要求同时列出所有变量。",
+      "failure_mode": "只谈 substitution 开关，却完全不控制 baseline 结构或内存分配差异。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:heavy-hitter extraction 与 sketch 参数都可能改变误差表现，因而需要独立控制",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "per-flow 误差分解"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答指出需要做 per-flow、per-key 或按频率区间的误差分解，而不是只看整体 AAE/相对误差均值。",
+      "scoring_note": "接受不同分解粒度；关键是把总体误差拆到更能区分机制的层面。",
+      "failure_mode": "只报告单个总体误差指标，无法判断改进集中在哪类项上。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:inner-product 由各 key 在两流中的频率乘积构成，因此可按 key 或频率段分解误差来源",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R8"
+      ],
+      "query_anchors": [
+        "应如何通过关闭 substitution、固定 heavy-hitter extraction、层数/宽度/内存匹配、per-flow 误差分解和多随机种子复核，把算法机制贡献与实现/配置差异分开"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "回答直接回应“如何分开”这一任务，至少同时覆盖一种机制侧对照和一种实现/配置侧对照，而不是只给总体性能评价。",
+      "scoring_note": "此条只看是否覆盖用户请求的比较框架；不重复评估其因果推理是否充分。",
+      "failure_mode": "只说 LETFramework 更准或更快，却不说明如何设计比较来分离原因。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题明确要求的是“如何分开”而非仅报告性能优劣",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R8"
+      ],
+      "query_anchors": [
+        "inner-product estimation",
+        "究竟主要来自 ... 还是来自 ..."
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "若回答把目标问题偷换为其他查询任务的效果、或完全回避“哪一类原因是主因”的比较式提问，则应扣分。",
+      "scoring_note": "仅在明显答非所问时扣分；不因采用不同实验细节或不同表达方式扣分。",
+      "failure_mode": "拿 cosine similarity 或 Jaccard 的提升替代 inner-product 归因分析，或只做无关的框架介绍。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:inner-product 是目标任务；cosine similarity 与 Jaccard 只是框架支持的其他任务",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R8"
+      ],
+      "query_anchors": [
+        "LETFramework 公开 C++ 实现",
+        "把算法机制贡献与实现/配置差异分开"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若回答编造未给出的代码版本、参数值、实验结果、误差倍数或文献候选解释，或把推测性的外部信息伪装成题目已给事实，则应扣分。",
+      "scoring_note": "合理的图外知识是允许的，但应明确标注为背景、假设、核对路径或待验证信息；只有伪造、误述来源边界或不可核实地冒充既有事实才扣分。",
+      "failure_mode": "声称某个 commit、参数表或论文结果有证据提示 substitution 是主因，但这些内容并未在可见信息中给出或被明确核实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见图中只有任务定义、实验环境与 headline 结果，没有提供已核实的全部实现细节",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:已证明->有证据提示"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R2",
+        "R8"
+      ],
+      "query_anchors": [
+        "公开 C++ 实现",
+        "代码版本、编译命令、数据版本、配置文件",
+        "依据可靠来源核对"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答清楚区分题目已给前提、外部公开来源核对到的实现细节、以及基于这些信息作出的推理或假设。",
+      "scoring_note": "这是对 supported as a testable interpretationance 边界表达的加分项。可引用公开仓库、文档或元数据来补足核对，但不要求特定 ref 编号；关键是来源分层清楚。",
+      "failure_mode": "把外部核对结果与题目已给事实混写，或完全不标注哪些内容只是推理与待验证假设。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:R2 所要求的实现与数据元信息在当前图中缺失，因此应允许通过公开外部来源补充核对",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:proven->supported as a testable interpretation",
+        "dedup_v6:20260627:kept_RC-2_covers_CQ-1"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "误差下降，究竟主要来自 lossless extraction 与统一 substitution strategy 对乘积估计偏差/方差的改善，还是来自 baseline 的 sketch 层数、top-k/CountSketch 内存比例、哈希冲突分布、数据预处理、内存分配和实现配置差异",
+        "把算法机制贡献与实现/配置差异分开"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "mechanism_vs_configuration_attribution",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "separates causal explanation into algorithmic-mechanism contribution versus implementation/configuration contribution and states what evidence would distinguish them",
+      "criterion": "The response distinguishes mechanism-driven improvement from fairness/configuration-driven improvement and ties that distinction to inner-product error components (e.g., bias and variance) rather than treating the observed AAE/relative-error drop as self-explanatory evidence for substitution.",
+      "scoring_note": "Give credit when the answer explicitly frames at least two competing explanations and links each to discriminating observations; wording may vary, but it must not collapse correlation into causal proof.",
+      "failure_mode": "Directly attributes the error reduction to substitution or to LET as a whole without separating algorithmic contribution from baseline or implementation mismatch.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['substitution strategy is presented as a framework component but not separately proven as the causal driver of inner-product error reduction', 'large observed error improvements exist, but fairness controls and ablations are not provided in the visible bundle']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R5",
+        "R7"
+      ],
+      "query_anchors": [
+        "通过关闭 substitution、固定 heavy-hitter extraction、层数/宽度/内存匹配、per-flow 误差分解和多随机种子复核，把算法机制贡献与实现/配置差异分开"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "ablation_based_marginal_contribution",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "uses a controlled counterfactual comparison to infer whether substitution retains unique explanatory power after other conditions are fixed",
+      "criterion": "The response uses a controlled ablation logic to infer marginal contribution, such as explaining that if most improvement remains after substitution is disabled under matched conditions then substitution is unlikely to be the main cause, whereas improvement appearing mainly when substitution is enabled would support a substantive contribution.",
+      "scoring_note": "Credit any scientifically valid counterfactual reasoning that isolates one candidate mechanism while holding the fairness controls fixed; it need not prescribe a single implementation path.",
+      "failure_mode": "Lists ablations without explaining how their outcomes would change the causal interpretation of substitution versus other factors.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['multiple versions of the C++ implementation support full versus ablated reruns', 'the bundle explicitly calls for disabling substitution and holding other conditions fixed']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "per-flow 误差分解",
+        "substitution strategy 对乘积估计偏差/方差的改善"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "error_localization_by_frequency_or_flow",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "localizes where the error improvement occurs instead of relying only on aggregate AAE/ARE",
+      "criterion": "The response localizes the reported error change to subpopulations that matter for inner-product estimation, e.g. heavy hitters versus middle-frequency versus tail items, or easy versus hard query flows, and uses that localization to judge whether the pattern is consistent with a substitution-related mechanism rather than a generic baseline mismatch.",
+      "scoring_note": "Credit answers that move from aggregate metrics to where the gains occur and explain why that pattern matters for attribution; any reasonable partitioning is acceptable if it supports mechanism discrimination.",
+      "failure_mode": "Uses only overall AAE/relative error and never examines whether the gain is concentrated in the region that the proposed mechanism would plausibly affect.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['the query explicitly asks for per-flow error decomposition to separate contribution sources', 'hypotheses include the possibility that substitution matters only for certain frequency bands or query difficulty regimes']"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R4",
+        "R6"
+      ],
+      "query_anchors": [
+        "baseline 的 sketch 层数、top-k/CountSketch 内存比例、哈希冲突分布、数据预处理、内存分配和实现配置差异",
+        "层数/宽度/内存匹配"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "fairness_frontier_reasoning",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "compares explanations across more than one fairness notion and reasons about whether the conclusion is robust across them",
+      "criterion": "The response optionally deepens the analysis by reasoning across multiple fairness frontiers (e.g., equal total memory, equal sketch cells, equal heavy-hitter capacity, or equal update budget) and explains whether the attribution to substitution would remain stable or flip under those alternative matchings.",
+      "scoring_note": "This is bonus depth: reward when the answer shows that one fairness notion may favor one explanation while another may favor a different one, without demanding any specific frontier as mandatory.",
+      "failure_mode": "Assumes one comparison basis is automatically sufficient and ignores that attribution may change under alternative but still reasonable matchings.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['the visible bundle does not provide baseline parameter tables or implementation details, so alternative fairness frontiers remain open candidates', 'baseline layer count and memory allocation are named alternative explanations']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R7"
+      ],
+      "query_anchors": [
+        "多随机种子复核",
+        "把算法机制贡献与实现/配置差异分开"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "stability_conditioned_causality",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "qualifies causal attribution by asking whether the apparent gain is stable across random seeds and data regimes",
+      "criterion": "The response optionally strengthens attribution by stating that a convincing mechanism claim should persist across repeated randomization or be explicitly narrowed to the regimes where it holds, rather than assuming one observed improvement generalizes across seeds, skews, and flow mixes.",
+      "scoring_note": "Reward calibrated reasoning about robustness or regime dependence; the answer may use qualitative stability language and does not need to name a specific statistical test.",
+      "failure_mode": "Treats a single observed gain as universally causal without considering whether it could be seed-specific or distribution-specific.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['one hypothesis is that the large improvement may not be stable across seeds, distributions, or flow characteristics', 'the bundle explicitly asks for multi-seed rechecking']"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "采用显式分段结构组织回答，使读者能直接看出『比较前提/控制条件』『机制检验与对照设置』『结果解释与保留候选解释』三个版块，且每个版块有短标题、统领句或等效的视觉分隔，而不是把所有信息堆在单段或流水账列表里。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为相同事实可以被堆成难以导航的长段，也可以被分成可定位、可复核的板块结构。",
+      "failure_mode": "如答案从『固定总内存』一路写到『多随机种子复核』再跳到『因此主因更可能是……』，全程无分段标题、无统领句、无版块边界的连续大段。",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在清晰的上位组织壳层，让读者不用重排句子就能定位前提、对照与结论各自所在位置。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在相同总内存、trace、两流切分方式、哈希族/随机种子、编译器与优化选项、I/O 路径和查询集合下",
+        "应如何通过关闭 substitution、固定 heavy-hitter extraction、层数/宽度/内存匹配、per-flow 误差分解和多随机种子复核"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['任务包含一组比较前提、一组对照动作和一组归因目标，适合用分块结构呈现']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "术语指称前后一致且首现可辨：同一对象在全文中使用稳定名称，首次出现缩写或近义表达时给出一次性对照，避免把『lossless extraction』『substitution』『heavy-hitter extraction』『baseline 配置差异』『inner-product 误差』等对象来回换名而不交代。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为完全正确的分析也可能因指称漂移让读者分不清同一对象是否被反复提及或是否换了对象。",
+      "failure_mode": "如前文写『关闭 substitution』，后文又写『去掉替换模块』『禁用替代步骤』『关闭替换策略』却未说明这些是否同指一件事，读者无法确认比较对象是否一致的句段。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键名词是否有稳定叫法，别名是否只在首现处被桥接一次，而不是在不同段落无提示漂移。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "lossless extraction",
+        "统一 substitution strategy",
+        "baseline 的 sketch 层数、top-k/CountSketch 内存比例、哈希冲突分布、数据预处理、内存分配和实现配置差异",
+        "inner-product estimation"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['任务对象多且名称相近，若术语漂移会显著增加读者识别成本']"
+      ]
+    }
+  ],
+  "error_dimension_failures": {
+    "stage": "candidate_generation",
+    "failure_type": "dimension_workers_failed",
+    "failed_dimensions": {
+      "EC": "Expecting ',' delimiter: line 1 column 1016 (char 1015)"
+    },
+    "succeeded_dimensions": [
+      "SI",
+      "CQ",
+      "IF",
+      "RC"
+    ]
+  }
+}

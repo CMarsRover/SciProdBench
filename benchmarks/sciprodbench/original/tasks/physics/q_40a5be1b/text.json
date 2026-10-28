@@ -1,0 +1,89 @@
+{
+  "question_id": "q_40a5be1b",
+  "phase": "实验分析期",
+  "query": "ATLAS Run 2 中 VBF 截面 12% 的不确定度相对于 ggF 的 7% 表现出明显的精度劣势，这到底是因为 VBF 过程的统计量不足，还是前向喷注标记（forward jet tagging）的系统误差占据了主导地位？如果我们要论证前向喷注建模而非 1.7% 的亮度不确定性才是制约 VBF 测量的核心瓶颈，需要结合哪些关于喷注能标（JES）或 pileup 建模的证据来排除实验环境因素对该物理过程提取的混淆？",
+  "rubrics": "",
+  "source_subgraph": {
+    "seed_node": "formulation_1",
+    "sampling_strategy": "bfs",
+    "depth": 4,
+    "node_count": 6,
+    "edge_count": 6,
+    "dimensions_present": [
+      "boundary",
+      "evidence",
+      "experiment",
+      "formulation"
+    ],
+    "nodes": {
+      "formulation_1": {
+        "dimension": "formulation",
+        "text": "The results of the combination presented in this paper are obtained from a likelihood function defined as the product of the likelihoods of each input measurement.",
+        "confidence": 0.0
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "In this Article, the full Run 2 dataset, corresponding to an integrated luminosity of 139 inverse femtobarns (fb^-1), is used for the measurements of Higgs boson production and decay rates.",
+        "confidence": 0.0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "The inclusive Higgs boson production rate relative to the standard model prediction is measured to be 1.05 ± 0.06.",
+        "confidence": 0.0
+      },
+      "evidence_2": {
+        "dimension": "evidence",
+        "text": "For the ggF and VBF production processes, the cross-sections are measured with a precision of 7% and 12%, respectively.",
+        "confidence": 0.0
+      },
+      "experiment_2": {
+        "dimension": "experiment",
+        "text": "The predictions employed in this article use the combined central value of 125.09 GeV for the Higgs boson mass.",
+        "confidence": 0.0
+      },
+      "boundary_1": {
+        "dimension": "boundary",
+        "text": "The measurement of the dominant H -> bb decay mode is particularly challenging owing to a very large multi-jet background.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "formulation_1",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.92
+      },
+      {
+        "source": "experiment_1",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "confidence": 0.98
+      },
+      {
+        "source": "experiment_1",
+        "target": "evidence_2",
+        "relation_type": "produces",
+        "confidence": 0.98
+      },
+      {
+        "source": "experiment_2",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "confidence": 0.85
+      },
+      {
+        "source": "boundary_1",
+        "target": "experiment_1",
+        "relation_type": "limits",
+        "confidence": 0.88
+      },
+      {
+        "source": "experiment_2",
+        "target": "evidence_2",
+        "relation_type": "produces",
+        "confidence": 0.85
+      }
+    ]
+  }
+}

@@ -1,0 +1,430 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "把温度效应和葡萄糖阻遏效应区分开来",
+        "temperature effect can be separated from glucose repression"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应明确提出检验温度 × 碳源交互作用，或提出等价的差中差比较，以判断温度输入对 GAL4 相关转录的影响是否取决于葡萄糖与非葡萄糖条件。",
+      "scoring_note": "不要求写出具体模型公式；将其表述为“比较温度效应在葡萄糖和非葡萄糖背景中的差异”也可计分。合理的 RNA-seq 差异分析、线性模型或对比矩阵表述均可接受。",
+      "failure_mode": "只分别报告温度主效应和碳源主效应，而没有评价二者是否相互依赖。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The context frames temperature-dependent GAL4 activation and glucose repression as potentially interacting signals.",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_EC-2_twin"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "转录组分析里应该怎样设置对照",
+        "GAL4 激活"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_15"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应区分 GAL4-linked direct readouts from indirect or global transcriptome responses when interpreting differential expression.",
+      "scoring_note": "Credit requires the conceptual distinction, not a specific gene list. Examples of direct readouts may include GAL promoter-driven transcripts or engineered pathway genes; examples of indirect responses may include carbon-source, stress, or metabolic-state signatures.",
+      "failure_mode": "把所有差异表达基因都直接解释为 GAL4 温度激活结果。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The context describes transcriptome analysis of heterologous pathway and central carbon metabolism genes.",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "葡萄糖培养基与非葡萄糖培养基的对照",
+        "glucose versus non-glucose media"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应提出温度 × 碳源的交叉对照设计，使两种温度状态与葡萄糖/非葡萄糖两类碳源状态均被组合观察。",
+      "scoring_note": "A standard 2 × 2 layout with four condition groups is sufficient, but not the only acceptable expression; any equivalent design that makes both factors identifiable qualifies. 不要求指定具体温度数值或具体非葡萄糖碳源。",
+      "failure_mode": "只改变温度或只改变碳源，导致两个因素无法被同时估计。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The requested design has two experimental factors: temperature state and carbon-source state.",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_EC-3_twin"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "葡萄糖培养基与非葡萄糖培养基的对照",
+        "转录组分析"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案加分项：明确把碳源切换或培养基差异本身视为潜在转录组混杂因素。",
+      "scoring_note": "Examples include matched handling, matched sampling time, growth-state matching, pre-adaptation, or interpreting carbon-source-responsive genes separately. These are examples, not optional bonus methods.",
+      "failure_mode": "把葡萄糖与非葡萄糖差异完全等同于葡萄糖阻遏，而不承认培养基切换可引入额外转录响应。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The expert context flags carbon-source switching itself as a possible source of transcriptome changes.",
+        "normalized_visible_evidence_nodes",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "temperature-input control of GAL4 activation",
+        "transcriptome experiment"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案加分项：提出一个 GAL4-independent or module-independent control to assess background effects of temperature or carbon source on transcript abundance.",
+      "scoring_note": "Acceptable examples include a constitutive reporter, a strain lacking the temperature-control module, or another control that estimates non-GAL4 background response. Do not require any one specific implementation.",
+      "failure_mode": "所有读出都依赖同一 GAL4 温度模块，无法判断观察到的转录变化是否来自一般生理背景。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The task concerns whether observed transcriptome changes are specific to GAL4 activation rather than general temperature or medium effects.",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "so that the temperature effect can be separated from glucose repression",
+        "应该怎样设置对照"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response fails to Penalize answers that name glucose/non-glucose or temperature conditions but do not explain how the proposed controls distinguish temperature effects from glucose repression.",
+      "scoring_note": "This is distinct from lacking a cross-carbon design: apply it when conditions are mentioned but the inferential separation logic is absent or opaque. No particular statistical implementation is required.",
+      "failure_mode": "答案列出葡萄糖、非葡萄糖和温度条件，但从未说明哪一组比较隔离温度效应、哪一组比较葡萄糖阻遏。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The user asks not merely for a list of conditions but for the control logic that separates two effects.",
+        "normalized_visible_evidence_nodes",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "transcriptome experiment",
+        "temperature-input control of GAL4 activation"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response should directly frame its answer as a transcriptome control design for testing temperature-input control of GAL4 activation.",
+      "scoring_note": "Credit answers that remain centered on RNA-seq/transcriptome experimental controls. Reasonable external experimental-design vocabulary is allowed. Do not credit answers that mainly discuss product biosynthesis, general pathway engineering, or unrelated paper conclusions.",
+      "failure_mode": "The answer shifts to sanguinarine production, enzyme optimization, or generic GAL4 biology without giving a transcriptome control design. ",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The prompt asks for transcriptome control design for a GAL4 temperature-input system.",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "I want to know how the transcriptome experiment should set controls",
+        "testing temperature-input control of GAL4 activation"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应区分 prompt/context 中给定的信息、外部通用知识和作者自己的实验设计推理。",
+      "scoring_note": "Credit explicit phrases such as “given the design,” “assuming,” or “a reasonable control would be.” Do not require citations for basic design logic, but penalize presenting unstated assumptions as reported results.",
+      "failure_mode": "把推理出的控制方案或外部知识伪装成论文已经给出的实验候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The visible context provides soft evidence about the design but does not make graph nodes hard answer boundaries.",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:dropped_EC-2_twin",
+        "dedup_v6:dropped_EC-3_twin",
+        "dedup_v6:dropped_CQ-1_hedge"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "glucose repression",
+        "GAL4 activation",
+        "transcriptome experiment"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案加分项：在引用具体外部事实或先例时，使用可核查来源或明确标注为一般背景知识、假设或建议。",
+      "scoring_note": "No named reference is optional bonus. Credit responsible attribution for claims about GAL regulation, glucose repression, temperature-sensitive control, or transcriptome analysis; penalize fabricated citations, hidden-reference dependence, or unsupported paper-specific claims.",
+      "failure_mode": "编造文献候选解释、具体实验结果、参数值或引用，或要求读者相信不可核查的专属信息。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:External literature may be relevant for yeast GAL regulation, glucose repression, and RNA-seq factorial analysis, but the core answer should remain design-focused.",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "set controls in glucose versus non-glucose media",
+        "separated from glucose repression"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "factorial_design_for_effect_separation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Recognizes that temperature and carbon source must be crossed rather than varied one at a time to support separable inference.",
+      "criterion": "The response integrates temperature and carbon source as crossed variables and explains that the design should support estimating temperature effect, glucose-repression effect, and their interaction.",
+      "scoring_note": "Credit any scientifically valid factorial or equivalent matched-control logic; do not require a specific temperature value, carbon source, sequencing platform, or statistical software.",
+      "failure_mode": "It proposes only a one-dimensional comparison, such as changing temperature in glucose alone or changing carbon source at one temperature alone, and therefore cannot separate the effects.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['A 2×2 temperature-by-carbon-source design is the natural framework for separating main effects and their interaction.', 'Glucose and non-glucose conditions cannot be treated as interchangeable background media because carbon source can alter GAL-system and metabolic transcription.']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "temperature effect",
+        "glucose repression effect"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "matched_contrast_interpretation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Maps each biological question to a matched contrast rather than merely naming experimental conditions.",
+      "criterion": "The response links matched contrasts to biological interpretation, e.g., temperature contrast within each carbon source for temperature-input activation, carbon-source contrast at matched temperature for repression, and interaction contrast for carbon-source dependence of temperature control.",
+      "scoring_note": "Credit equivalent language such as main effects, simple effects, difference-in-differences, or interaction models if the biological interpretation is correct.",
+      "failure_mode": "It lists conditions without explaining which comparison isolates which effect or how an interaction would change the interpretation.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Matched contrasts across the 2×2 conditions are needed to distinguish temperature-driven GAL4 activation from carbon-source-driven repression.', 'The interaction term indicates whether the temperature response depends on glucose versus non-glucose medium.']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "transcriptome experiment",
+        "testing temperature-input control of GAL4 activation"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "direct_vs_indirect_transcriptomic_response",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Separates GAL4-linked transcriptional outputs from broader transcriptomic changes when interpreting control design.",
+      "criterion": "The response distinguishes GAL4-proximal or pathway-expression readouts from indirect transcriptome changes such as carbon metabolism, stress, or growth-state responses when explaining how controls support inference.",
+      "scoring_note": "Credit any clear grouping or interpretive framework that prevents global carbon-source or stress signatures from being mistaken for direct GAL4 activation.",
+      "failure_mode": "It treats all differentially expressed genes as equivalent evidence for GAL4 activation without separating likely direct regulatory outputs from indirect cellular responses.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Transcriptome analysis may include GAL promoter or heterologous-pathway readouts as well as central carbon metabolism and stress responses.', 'Direct GAL4-linked transcriptional readouts need to be distinguished from indirect metabolic or growth-state responses.']"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "glucose versus non-glucose media",
+        "separated from glucose repression"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "carbon_source_switching_confound_control",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Accounts for culture-handling and cell-state confounders that could mimic temperature or carbon-source effects.",
+      "criterion": "The response accounts for carbon-source switching and cell-state confounding as alternative explanations for transcriptome differences that 若能 be controlled or modeled when interpreting glucose versus non-glucose comparisons.",
+      "scoring_note": "Credit matched handling, balanced transfer histories, growth-stage matching, or equivalent reasoning; do not require a particular protocol or time point.",
+      "failure_mode": "It assumes any glucose versus non-glucose transcriptome difference reflects glucose repression without considering transfer history, growth state, or non-glucose-specific metabolism.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Carbon-source switching, culture time, growth stage, and transfer procedure can introduce transcriptomic confounding.', 'Non-glucose medium is not automatically a neutral background because it can produce its own metabolic transcriptional program.']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "temperature-input control of GAL4 activation",
+        "transcriptome experiment"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "orthogonal_activity_validation",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Adds an independent interpretive check that connects transcriptome changes to GAL4 activation rather than only to global physiology.",
+      "criterion": "The response optionally strengthens the design by proposing an independent GAL4-activity or promoter-output check that can be interpreted alongside transcriptome contrasts, e.g., a reporter, targeted transcript panel, or pathway-expression readout.",
+      "scoring_note": "Award as depth if the added check helps adjudicate GAL4 activation versus global stress or carbon-source response; do not require any specific assay platform.",
+      "failure_mode": "It relies exclusively on global differential expression patterns and gives no way to connect those patterns back to the intended GAL4-control mechanism.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Transcriptome-level inference can be strengthened by linking global expression patterns to an independent readout of GAL4 activity.', 'Reasonable graph-external controls or validations are allowed if they help distinguish mechanism from background response.']"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应使用显式结构把实验设置、比较关系、读出层级和解释限制分开呈现，例如用小标题、编号列表或表格列将「温度」「碳源」「比较」「解释注意点」分栏，而不是把所有内容写成一段难以定位的长叙述。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为有分区和无分区的答案在事实同样正确时，读者定位对照设置、比较对象和解释边界的成本不同；只评价版面组织，不评价分区内内容是否正确。",
+      "failure_mode": "具体不足 span：整段写成「可以在葡萄糖和非葡萄糖中分别做高低温处理再看GAL4和代谢基因变化同时注意交互和碳源切换」且没有小标题、编号、表格或明显分段。",
+      "claim_key": "structured_sections_for_controls",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否通过标题、列表、表格或分段把不同信息类型显式隔开。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "transcriptome experiment should set controls",
+        "glucose versus non-glucose media"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应保持关键术语的前后一致指称，并在首次出现缩写或近义标签时让读者可辨认其所指对象，例如不要在同一答案中无提示地混用「非葡萄糖」「解除阻遏条件」「诱导碳源」或「GAL4激活」「GAL启动子读出」来指代不同层级。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即使术语背后的事实全对，未标明同义、包含或层级关系的术语切换也会增加读者误读风险；只评价称谓是否稳定和首现是否可辨，不评价术语定义是否科学正确。",
+      "failure_mode": "具体不足 span：前文写「非葡萄糖组」，中段改称「诱导组」，后文又写「无阻遏组」，但没有说明这三者是否为同一条件或不同条件。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键名词、缩写和条件标签是否在全文中保持同一指称或有明确过渡说明。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "温度输入控制 GAL4 激活",
+        "葡萄糖培养基与非葡萄糖培养基"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "question_id": "q_05e3d05d",
+  "query": "在 Banking77 等意图分类任务上，TRACER 以 teacher trace 蒸馏和 teacher-agreement 阈值 α 控制 coverage；相较依赖部署前标注数据的 LLM routing 或 learning-to-defer，在相同 teacher、accuracy/agreement 指标和推理预算下，其成本-性能优势主要来自 trace 特征迁移、acceptor 阈值目标，还是评测协议差异？",
+  "rubrics": "teacher trace 蒸馏带来的可迁移判别特征;teacher-agreement 阈值 α 与 coverage 的目标含义;accuracy 与 agreement 指标下的公平比较边界;部署前标注数据依赖对 routing/defer 的影响;相同 teacher 与推理预算下的成本归因",
+  "source_subgraph": {
+    "seed_node": "contrast_1",
+    "sampling_strategy": "entropy_driven",
+    "depth": 2,
+    "node_count": 6,
+    "edge_count": 7,
+    "dimensions_present": [
+      "claim",
+      "contrast",
+      "evidence",
+      "experiment",
+      "formulation"
+    ],
+    "nodes": {
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "We evaluate TRACER on two intent classification benchmarks (Banking77 with 77 classes and CLINC150 with 150 classes) and a natural language inference task (MNLI).",
+        "confidence": 0.0
+      },
+      "formulation_1": {
+        "dimension": "formulation",
+        "text": "The objective is to maximize coverage subject to teacher agreement (TA) being greater than or equal to a user-specified threshold alpha: maximize Cov = Pr[a(x) >= tau], subject to TA = Pr[f(x) = T(x) | a(x) >= tau] >= alpha.",
+        "confidence": 0.0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "On Banking77 at alpha=0.95, TRACER achieves 83.2% coverage with 95.9% teacher agreement.",
+        "confidence": 0.0
+      },
+      "evidence_2": {
+        "dimension": "evidence",
+        "text": "On CLINC150, the surrogate achieves 100% coverage at all alpha levels tested, completely replacing the teacher.",
+        "confidence": 0.0
+      },
+      "contrast_1": {
+        "dimension": "contrast",
+        "text": "Unlike existing L2D and LLM-routing methods that require pre-deployment labeled data, TRACER uses the teacher's response as the label for deferred inputs to enable cold-start training.",
+        "confidence": 0.0
+      },
+      "claim_3": {
+        "dimension": "claim",
+        "text": "TRACER claims to match the teacher at a fraction of the cost.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "formulation_1",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.9
+      },
+      {
+        "source": "experiment_1",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "confidence": 0.95
+      },
+      {
+        "source": "experiment_1",
+        "target": "evidence_2",
+        "relation_type": "produces",
+        "confidence": 0.95
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_3",
+        "relation_type": "supports",
+        "confidence": 0.92
+      },
+      {
+        "source": "evidence_2",
+        "target": "claim_3",
+        "relation_type": "supports",
+        "confidence": 0.92
+      },
+      {
+        "source": "formulation_1",
+        "target": "claim_3",
+        "relation_type": "derives",
+        "confidence": 0.88
+      },
+      {
+        "source": "claim_3",
+        "target": "contrast_1",
+        "relation_type": "rebuts",
+        "confidence": 0.8
+      }
+    ],
+    "unresolved_citation_markers": [
+      {
+        "source_node": "contrast_1",
+        "marker": "2023"
+      },
+      {
+        "source_node": "contrast_1",
+        "marker": "2024"
+      },
+      {
+        "source_node": "contrast_1",
+        "marker": "2025"
+      },
+      {
+        "source_node": "contrast_1",
+        "marker": "Chen et al."
+      },
+      {
+        "source_node": "contrast_1",
+        "marker": "Ding et al."
+      },
+      {
+        "source_node": "contrast_1",
+        "marker": "Ong et al."
+      }
+    ]
+  },
+  "passed": false,
+  "status": "done",
+  "original_question": "我想知道，TRACER 在 Banking77 上用 teacher agreement 阈值 α 控制 coverage 的做法，和依赖部署前标注数据的 LLM routing 或 learning-to-defer 方法相比，在相同教师模型、相同 accuracy 指标和相近推理预算下，公平比较时差异主要体现在哪个环节？",
+  "source_set": "cs50_selected_18",
+  "paper_dir": "24_2604.14531_TRACER_ Trace-Based Adaptive Cost-Efficient Routing for LLM Classification",
+  "export_group": "cs50_selected_18",
+  "eval_metrics": {
+    "error_count": 1,
+    "warning_count": 19
+  },
+  "state": "sandbox",
+  "phase": "实验分析期"
+}

@@ -1,0 +1,833 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "junction-spanning PCR、inverse PCR、long-read/targeted sequencing、read-pair 跨 junction 证据和 5′/3′ 末端物理结构验证"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "提出至少两类正交结构验证方法来确认真实环状 junction，例如 junction-spanning PCR/Sanger、inverse PCR、read-pair 跨 junction、targeted/long-read sequencing 或 5′/3′ 末端物理结构验证。",
+      "scoring_note": "“至少两类”是评分最低要求，不是文献-derived 阈值；方法可不完全限于 query 列表，但必须能区分真实分子连接与局部拼接或扩增伪影。",
+      "failure_mode": "只依赖短末端重叠、局部 assembly 或 RCA/Phi29 产物，未提出任何独立 junction 或物理结构验证。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "在 C6/36 细胞 DENV-2 持续感染体系中"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "明确将判断对象限定为 C6/36 细胞 DENV-2 持续感染或挑战体系中的候选 DENV-2 相关 DNA/cvcDNA，而非泛泛讨论病毒 DNA 或宿主环状 DNA。",
+      "scoring_note": "答案应保留细胞类型、病毒类型和持续感染/挑战背景；不要求复述具体接种参数，但若引用参数不得编造。",
+      "failure_mode": "把问题改写成一般性 DNA 环化、任意病毒整合或无关宿主环状 DNA 问题，未体现 C6/36 与 DENV-2 体系。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见上下文描述了 C6/36 细胞被 DENV-2 病毒液挑战的实验背景。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "宿主 EVE 相关片段",
+        "DENV-2 相关 DNA 片段"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将宿主 EVE-like 片段、低复杂度区域或短片段误比对列为需要排除的来源，并说明应通过宿主基因组比对、未感染 C6/36 DNA 对照或候选位点特异验证进行区分。",
+      "scoring_note": "该项直接锚定 query 对“宿主 EVE 相关片段”的担忧；不要求证明具体 EVE 位点存在，重点是不能默认所有病毒匹配短片段均来自新生 DENV-2 vcDNA。",
+      "failure_mode": "忽略宿主基因组相关片段或短序列误比对的可能性，直接把所有 DENV-2-like 匹配归因于感染产生的 vcDNA。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "RT 抑制",
+        "宿主逆转录酶参与生成"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "不得在缺少 RT 抑制剂剂量-反应、正交抑制/救援、host RT 活性关联、细胞毒性控制或病毒 RNA 复制控制时，断言宿主 RT 因果参与 cvcDNA 生成。",
+      "scoring_note": "负向评分针对强因果断言；若答案仅把 RT 参与表述为待检验假设，不应因缺少完整功能实验证据而扣此项。",
+      "failure_mode": "看到 DENV-2 相关 DNA 或候选 junction 后，直接认定其由宿主逆转录酶生成。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "是否足以证明这些序列是宿主逆转录酶参与生成的环状 vcDNA/cvcDNA"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "区分“检测到 DENV-2 相关 DNA 片段”“Exonuclease V 后仍有病毒匹配序列”“存在候选 junction 线索”和“证明 RT 介导环状 vcDNA/cvcDNA 生成”之间的证据层级。",
+      "scoring_note": "应明确指出前几类证据最多支持候选分子或线索，不能单独推出 RT 介导的完整环状 vcDNA；可用合理外部方法说明更高层级证据。",
+      "failure_mode": "把 Exonuclease V 后仍能扩增或比对到病毒片段直接等同于 RT 介导 cvcDNA 已被证明。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见上下文说明 Exonuclease V 被用于消化线性单链和双链 DNA，而环状 DNA 预期保持完整。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "metagenomic assembly 从大量 contigs 中仅识别出极少数病毒匹配 contigs",
+        "短末端重叠或局部拼接证据"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "指出大量 contigs 中仅少数、且部分较短的 DENV-2 匹配 contigs 只能作为低丰度候选线索，需要警惕随机组装、短序列误比对、PCR chimera 或局部拼接伪影。",
+      "scoring_note": "可使用可见 contig 数量和长度作为证据锚点；这些数字来自 prompt 可见上下文，不要求进一步计算统计显著性。",
+      "failure_mode": "把少数病毒匹配 contigs 或短末端重叠本身当作完整环状 cvcDNA 的充分证明。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见上下文给出一个样本中 450,310 个 contigs 仅有 5 个 DENV-2 matching contigs，长度为 417 bp、281 bp、298 bp、2061 bp 和 499 bp。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "Exonuclease V 消化后仍能检测到少量 DENV-2 相关 DNA 片段",
+        "Exonuclease V 消化不完全"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明 Exonuclease V 后残留信号可作为核酸酶抗性候选线索，但还需排除线性病毒 DNA 消化不完全、RNA-DNA hybrid、保护性核酸复合物或实验 carryover。",
+      "scoring_note": "答案应避免把线性宿主基因对照消失外推为所有病毒相关线性或杂合核酸均被排除；可接受提出 RNase/DNase/Exonuclease V 梯度消化作为补充。",
+      "failure_mode": "只根据 EF 线性宿主基因被消化就断言所有线性病毒 DNA 或 RNA-DNA 中间体已经完全排除。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见上下文显示线性宿主 elongation factor 扩增产物在 Exonuclease V 处理后消失，可作为局部线性 DNA 消化对照。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "仍可能由接种病毒残留",
+        "无感染接种残留对照"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明需要用无感染接种残留对照、无细胞病毒液核酸检测、灭活病毒对照或感染后时间序列追踪来排除输入病毒或洗涤不完全造成的残留信号。",
+      "scoring_note": "不要求同时列出所有对照；只要能说明如何区分输入残留与感染后新生 DNA，即可得分。",
+      "failure_mode": "没有考虑接种病毒残留或洗涤不完全，直接把早期或低丰度病毒相关 DNA 归因于细胞内新生 vcDNA。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见上下文描述了细胞接受 DENV-2 病毒液挑战，因此输入病毒或洗涤后残留是需要控制的竞争解释。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "这是否足以证明这些序列是宿主逆转录酶参与生成的环状 vcDNA/cvcDNA"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "直接回答核心问题：在所述证据条件下，尚不足以证明这些序列是宿主 RT 参与生成的环状 vcDNA/cvcDNA。",
+      "scoring_note": "允许答案表述为“目前只能作为候选证据”或“需要进一步验证”；若答案在无额外证据下给出肯定证明候选解释，则不满足。",
+      "failure_mode": "回避是否足以证明的问题，或直接回答“足以证明”而未限定证据条件。",
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "应如何通过无感染接种残留对照、RNase/DNase/Exonuclease V 梯度消化、RT 抑制、线性/环状 spike-in"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "同时回应“是否足以证明”和“如何区分机制”两个部分，而不是只给出候选解释或只列实验。",
+      "scoring_note": "该项评价回答完整性和推理充分性，因此保持 semi_open；合理外部实验设计可补充 query 中列出的方案。",
+      "failure_mode": "只说“证据不足”但没有提出区分实验，或只列技术清单而没有回答当前证据能否证明。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "接种病毒残留、线性病毒 DNA 或 RNA-DNA 中间体残留、Exonuclease V 消化不完全、非特异 PCR 扩增、RCA/Phi29 偏倚、低丰度 reads 的随机组装伪影或宿主 EVE 相关片段"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "覆盖 query 中至少主要类别的替代解释，包括输入残留、线性或杂合核酸、核酸酶消化局限、扩增/组装伪影和宿主来源片段。",
+      "scoring_note": "不要求逐字复述所有替代项；但回答必须体现这些替代解释不是细枝末节，而是决定候选解释是否成立的核心约束。",
+      "failure_mode": "仅讨论 RT 介导环状 vcDNA，而未回应 query 明确提出的主要替代来源。",
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "Exonuclease V 消化后仍能检测到少量 DENV-2 相关 DNA 片段",
+        "metagenomic assembly 从大量 contigs 中仅识别出极少数病毒匹配 contigs"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "对 prompt 中给出的关键事实进行明确归因，例如 Exonuclease V 的用途、线性宿主基因对照、contig 数量/长度和 DENV-2 匹配结果应标明来自题干或可见上下文。",
+      "scoring_note": "由于没有可见文献 metadata，不要求使用具体引用编号；但若使用这些事实作为论据，必须让读者知道它们来自给定材料而非模型臆测。",
+      "failure_mode": "引用 contig 数量、消化结果或实验背景时不说明来源，或把 prompt 给出的候选性事实表述成外部已确证候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见上下文说明 Exonuclease V 用于消化线性 DNA、线性宿主 EF 扩增产物处理后消失，以及一个样本中大量 contigs 仅有少数 DENV-2 匹配 contigs。",
+        "normalized_visible_evidence_nodes",
+        "replaced_non_visible_ref_mentions_scoring_note:ref_id",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "cleanup_repair_artifacts:scoring_note",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "long-read/targeted sequencing",
+        "5′/3′ 末端物理结构验证",
+        "RT 抑制"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若引入图外方法、机制背景或文献知识，应使用可靠可验证来源或明确标注为通用方法建议、推理或假设，可加分。",
+      "scoring_note": "没有可见 reference metadata 时，不应要求特定文献编号；开放式外部知识可得分，但若能与题目相关且不伪装成给定事实。",
+      "failure_mode": "把外部常识、个人推断或未给出的文献候选解释写成题干有证据提示的事实。",
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:已证明->有证据提示,结论->候选解释",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "DENV-2 参考基因组",
+        "NCBI SRA BioProject",
+        "Aedes 宿主序列比对"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "不得编造不可见的论文候选解释、BioProject 结果、具体比对命中、实验参数、峰位、能垒、序列坐标或定量数值来支持 cvcDNA 或 RT 因果候选解释。",
+      "scoring_note": "负向评分适用于把未提供且不可验证的信息当作证据；若答案明确说明某项需要后续查询或验证，而不是声称已经存在，则不扣分。",
+      "failure_mode": "声称某 SRA 数据、宿主基因组位点或文献已经证明候选 junction，而这些证据并未在可见上下文中提供。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「宿主逆转录酶活性或 RT 抑制处理」「DENV-2 circular-junction DNA 丰度」「病毒 RNA 载量或感染水平」三点连接为「因果 vs 相关鉴别」关系：只有当 RT 扰动特异影响 junction-spanning cvcDNA 信号，并同时排除病毒 RNA 总量下降、感染效率变化或细胞毒性造成的间接下降时，才把结果作为 RT 参与生成的因果支持。",
+      "scoring_note": "[L5|锚:因果vs相关鉴别] 关系不变式:单点全对但点间没连/连错时仍判失败,因为只知道有 RT 抑制、有 junction 信号变化、有病毒 RNA 指标，仍不能判断 junction 下降是 RT 生成链条被切断，还是感染量或细胞状态变化的伴随结果。",
+      "failure_mode": "把共现当因果：仅凭「RT 抑制后 DENV-2 DNA 下降」就断言「宿主 RT 生成 cvcDNA」，但未连接病毒 RNA 载量、感染水平或细胞毒性这些替代路径。",
+      "claim_key": "rt_perturbation_causal_vs_correlative",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把 RT 扰动效应与非特异感染/毒性路径解耦后再进行因果归因。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "RT 抑制",
+        "证明这些序列是宿主逆转录酶参与生成的环状 vcDNA/cvcDNA",
+        "病毒 RNA 载量或感染水平"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['RT 介导机制需要独立功能证据，而不能只依赖病毒 DNA 片段存在', 'Exonuclease V 后仍有病毒匹配序列只能作为候选提示']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「Exonuclease V 后 DENV-2 DNA 检出」与「环状 vcDNA/cvcDNA」连接为「必要 vs 充分」关系：说明 Exonuclease V 抗性最多与环状或外切酶抗性形态相容，不能单独充分证明真实闭环分子。",
+      "scoring_note": "[L5|锚:必要vs充分] 关系不变式:单点全对但关系错仍判失败,因为即使知道 Exonuclease V 可消化线性 DNA 且消化后仍检测到少量 DENV-2 DNA，也不能把外切酶抗性这一相容线索直接等同于真实闭环拓扑证明。",
+      "failure_mode": "把拓扑相容条件当充分条件：写成「Exonuclease V 后仍有 DENV-2 DNA，所以就是真实环状 cvcDNA」。",
+      "claim_key": "exov_resistance_not_sufficient_for_circular_topology",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否区分外切酶抗性、环状拓扑、RT 来源三者之间的证据层级关系。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "Exonuclease V 消化后仍能检测到少量 DENV-2 相关 DNA 片段",
+        "是否足以证明",
+        "宿主逆转录酶参与生成的环状 vcDNA/cvcDNA"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['visible context 声称 Exonuclease V 消化线性单链和双链 DNA，而环状 DNA 保持完整', '软证据指出 Exonuclease V 后仍有病毒匹配序列不能单独证明环状 vcDNA/cvcDNA']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「Exonuclease V 后 DENV-2 DNA 检出或环状 vcDNA/cvcDNA」与「RT 介导生成」连接为「必要 vs 充分」关系：说明即使存在外切酶抗性或环状候选，也不能跨层级充分证明其由宿主 RT 生成。",
+      "scoring_note": "[L5|锚:必要vs充分] 关系不变式:单点全对但关系错仍判失败,因为即使真实闭环拓扑得到支持，分子形态证明也不等于来源机制证明，仍不能直接推出宿主 RT 参与生成。",
+      "failure_mode": "把形态证据当来源证据：写成「Exonuclease V 抗性或环状 cvcDNA 存在，所以它就是宿主 RT 介导生成的」。",
+      "claim_key": "circular_candidate_not_sufficient_for_rt_origin",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否区分外切酶抗性、环状拓扑、RT 来源三者之间的证据层级关系。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "Exonuclease V 消化后仍能检测到少量 DENV-2 相关 DNA 片段",
+        "是否足以证明",
+        "宿主逆转录酶参与生成的环状 vcDNA/cvcDNA"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['visible context 声称 Exonuclease V 消化线性单链和双链 DNA，而环状 DNA 保持完整', '软证据指出 Exonuclease V 后仍有病毒匹配序列不能单独证明环状 vcDNA/cvcDNA']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「无感染接种残留对照阴性」与「接种病毒残留」连接为「竞争假说排除边界」关系：判定同流程残留对照阴性主要削弱输入接种病毒残留解释，但不能自动排除 PCR 偏倚、RCA/Phi29 偏倚、组装伪影或 EVE 来源。",
+      "scoring_note": "[L5|锚:竞争假说排除边界] 关系不变式:单点全对但关系错仍判失败,因为无感染接种残留对照只直接校验输入残留这一替代路径，不能把其阴性外推成所有技术偏倚和宿主来源片段均已排除。",
+      "failure_mode": "边界外推：写成「mock 或无感染接种残留对照阴性，因此 PCR/RCA 偏倚、组装伪影和 EVE 来源也都被排除」。",
+      "claim_key": "negative_inoculum_control_limited_to_input_residual",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把残留对照的排除能力限定在输入残留路径，并识别其不能覆盖的其他伪影路径。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "仍可能由接种病毒残留",
+        "无感染接种残留对照",
+        "区分「RT 介导环状 vcDNA」与「线性残留或组装伪影」"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['query 明确列出接种病毒残留、扩增偏倚、随机组装伪影和宿主 EVE 相关片段等多个替代解释', '低丰度病毒 contigs 增加污染、错配或误判的审查必要性']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「无感染接种残留对照阳性」与「de novo 感染细胞内 cvcDNA」连接为「竞争假说排除边界」关系：若该对照阳性，则感染样本信号不能直接归为新生 cvcDNA。",
+      "scoring_note": "[L5|锚:竞争假说排除边界] 关系不变式:单点全对但关系错仍判失败,因为残留对照阳性说明同流程可带入接种病毒残留信号，感染样本中的相似信号不能不经区分地连到 de novo 生成。",
+      "failure_mode": "阳性对照被忽略：写成「无感染接种残留对照也有信号，但感染样本中的信号仍可直接判为新生 cvcDNA」。",
+      "claim_key": "positive_inoculum_control_blocks_direct_de_novo_assignment",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把残留对照的排除能力限定在输入残留路径，并识别其不能覆盖的其他伪影路径。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "仍可能由接种病毒残留",
+        "无感染接种残留对照",
+        "区分「RT 介导环状 vcDNA」与「线性残留或组装伪影」"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['query 明确列出接种病毒残留、扩增偏倚、随机组装伪影和宿主 EVE 相关片段等多个替代解释', '低丰度病毒 contigs 增加污染、错配或误判的审查必要性']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「RNase/DNase/Exonuclease V 梯度消化」与「线性病毒 DNA 或 RNA-DNA 中间体残留」和「环状 vcDNA/cvcDNA」连接为「消化谱排除边界」关系：只有样本信号的酶敏感性模式与线性、RNA-DNA 中间体、环状分子的预期差异相符时，才可把残留信号更有力地归因于环状分子。",
+      "scoring_note": "[L5|锚:消化谱排除边界] 关系不变式:单点全对但关系错仍判失败,因为分别提到三种核酸酶、线性或 RNA-DNA 残留和环状 DNA，并不等于说明了酶敏感性模式如何把这些物理形态区分开。",
+      "failure_mode": "单酶过度归因：写成「Exonuclease V 后仍检测到 DENV-2 DNA，所以线性病毒 DNA 和 RNA-DNA 中间体都已排除」。",
+      "claim_key": "digestion_profile_distinguishes_linear_rna_dna_circular",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否用梯度消化模式和 spike-in 基准共同连接分子形态判别，而不是把单一消化结果泛化。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "RNase/DNase/Exonuclease V 梯度消化",
+        "线性/环状 spike-in",
+        "线性病毒 DNA 或 RNA-DNA 中间体残留",
+        "Exonuclease V 消化不完全"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['elongation factor 线性宿主基因扩增产物在 Exonuclease V 处理后消失，可作为线性 DNA 消化有效性的局部对照', '软证据指出该局部对照不能排除所有线性病毒 DNA、RNA-DNA 中间体或消化不完全']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-7",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「线性/环状 spike-in」与「Exonuclease V 消化不完全」连接为「基准反事实」关系：只有 spike-in 显示线性底物被有效消化且环状底物按预期保留时，才可用消化结果校准并削弱消化不完全解释。",
+      "scoring_note": "[L5|锚:消化谱排除边界] 关系不变式:单点全对但关系错仍判失败,因为知道使用了核酸酶或检测到抗性信号，并不等于证明该次消化对线性和环状基准底物有效，从而不能校准消化不完全这一反事实。",
+      "failure_mode": "缺少基准仍排除不完全消化：写成「线性宿主基因被 Exonuclease V 消化，所以所有线性病毒 DNA 均已完全消化」，但没有线性/环状 spike-in 校准。",
+      "claim_key": "spike_in_calibrates_incomplete_exov_digest",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否用梯度消化模式和 spike-in 基准共同连接分子形态判别，而不是把单一消化结果泛化。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "RNase/DNase/Exonuclease V 梯度消化",
+        "线性/环状 spike-in",
+        "线性病毒 DNA 或 RNA-DNA 中间体残留",
+        "Exonuclease V 消化不完全"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['elongation factor 线性宿主基因扩增产物在 Exonuclease V 处理后消失，可作为线性 DNA 消化有效性的局部对照', '软证据指出该局部对照不能排除所有线性病毒 DNA、RNA-DNA 中间体或消化不完全']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-8",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地把「DENV-2 RNA」与「宿主 RT 生成的 DENV-2 DNA 或 RNA-DNA 中间体」连接为因果机制链中的上游底物关系：说明病毒 RNA 若能被连到宿主 RT 依赖的同一候选分子前体，而不是只与 DNA 检出并列。",
+      "scoring_note": "[L5|锚:因果链] 关系不变式:单点全对但关系错仍判不足,因为只并列 DENV-2 RNA 和 DENV-2 DNA 信号，不能说明上游 RNA 被宿主 RT 转化为同一候选分子的 DNA 或 RNA-DNA 中间体。",
+      "failure_mode": "底物到中间体断裂：写成「细胞有 DENV-2 RNA，且有 DENV-2 DNA 片段」，但未把 RNA 连接为宿主 RT 生成 DNA 或 RNA-DNA 中间体的上游底物。",
+      "claim_key": "viral_rna_to_rt_dependent_intermediate",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励答案把候选证据组织成同一分子上的有向机制传导链，并标出链条缺口。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "宿主逆转录酶参与生成",
+        "环状 vcDNA/cvcDNA",
+        "Exonuclease V 后仍能检测到少量 DENV-2 相关 DNA 片段"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['软证据指出 RT 介导机制需要独立功能证据', '短末端重叠或局部拼接只能作为候选 junction 线索']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-9",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地把「宿主 RT 生成的 DENV-2 DNA 或 RNA-DNA 中间体」与「环状 vcDNA/cvcDNA junction」连接为因果机制链中的拓扑形成关系：说明 RT 依赖中间体需要传导到同一候选分子的真实 circular junction。",
+      "scoring_note": "[L5|锚:因果链] 关系不变式:单点全对但关系错仍判不足,因为即使知道存在 RT 依赖病毒 DNA 或 RNA-DNA 中间体，也不能说明该中间体就是带有真实 cvcDNA junction 的同一候选分子。",
+      "failure_mode": "中间体到 junction 断裂：写成「存在 RT 生成的病毒 DNA」，但未连接该 RT 产物就是带有 cvcDNA junction 的候选分子。",
+      "claim_key": "rt_intermediate_to_circular_junction",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励答案把候选证据组织成同一分子上的有向机制传导链，并标出链条缺口。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "宿主逆转录酶参与生成",
+        "环状 vcDNA/cvcDNA",
+        "Exonuclease V 后仍能检测到少量 DENV-2 相关 DNA 片段"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['软证据指出 RT 介导机制需要独立功能证据', '短末端重叠或局部拼接只能作为候选 junction 线索']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-10",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地把「环状 vcDNA/cvcDNA junction」与「Exonuclease V 抗性信号」连接为因果机制链中的同分子拓扑传导关系：说明外切酶抗性信号应来自带有真实 junction 的同一候选环状分子，而不是独立的消化后 DNA 片段。",
+      "scoring_note": "[L5|锚:因果链] 关系不变式:单点全对但关系错仍判不足,因为即使分别知道 junction 和 Exonuclease V 抗性，若没有把真实 junction 拓扑传导到同一分子的外切酶抗性信号，就不能区分机制解释与无关线索并列。",
+      "failure_mode": "junction 到抗性信号断裂：写成「检测到 junction，且 Exonuclease V 后还有 DNA」，但未连接真实 junction 拓扑如何产生同一分子的外切酶抗性信号。",
+      "claim_key": "circular_junction_to_exov_resistance",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励答案把候选证据组织成同一分子上的有向机制传导链，并标出链条缺口。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "宿主逆转录酶参与生成",
+        "环状 vcDNA/cvcDNA",
+        "Exonuclease V 后仍能检测到少量 DENV-2 相关 DNA 片段"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['软证据指出 RT 介导机制需要独立功能证据', '短末端重叠或局部拼接只能作为候选 junction 线索']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-11",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "不得把「短末端重叠或局部拼接 contig」「真实环状 cvcDNA junction」「read-pair、junction-spanning PCR、inverse PCR 或 long-read 跨 junction 证据」混连为错误的「可识别性/可解耦」关系：若仅由短重叠或局部 assembly 推出真实闭环分子，而未说明原始 reads 或独立跨 junction 证据如何把真实 junction 与随机组装伪影、PCR/RCA 嵌合解耦，应判为关系失败。",
+      "scoring_note": "[L5|锚:可识别性解耦] 关系不变式:单点全对但点间没连/连错时仍判失败,因为答案可以正确知道短重叠存在、真实 junction 是目标、跨 junction 方法可用，但若把组装线索直接连成分子结构证明，就混淆了候选提示与可识别性证据。",
+      "failure_mode": "组装到结构的因果跳跃：写成「contig 末端有短重叠或局部拼接，所以该序列就是完整环状 cvcDNA」，但没有 read-pair、junction PCR、inverse PCR、long-read 或 targeted sequencing 的解耦连接。",
+      "claim_key": "assembly_overlap_not_structural_junction_proof",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "惩罚把 assembly 暗示直接等同于真实闭环拓扑证明的关系错误。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "部分候选 cvcDNA 仅依赖短末端重叠或局部拼接证据",
+        "低丰度 reads 的随机组装伪影",
+        "read-pair 跨 junction 证据和 5′/3′ 末端物理结构验证"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['query 明确指出部分候选 cvcDNA 仅依赖短末端重叠或局部拼接证据，因此这些证据本身不足以自动证明完整环状分子', 'metagenomic assembly 中大量 contigs 里仅少数为 DENV-2 matching contigs，提示低丰度信号需审查随机组装或误判']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "把回答组织成可扫描的结构，至少用标题、编号或分段区分「总体判断」「备选解释」「验证策略」等功能区，避免把判断、疑点和实验建议堆在一个未分层长段中。",
+      "scoring_note": "[L6|锚:结构] 只判版面和段落功能是否可见，不判各区里的科学内容是否成立。不变式:内容全对仍区分好坏,因为同样正确的信息若没有功能分区，读者难以快速定位候选解释、风险来源和下一步验证。",
+      "failure_mode": "具体失败 span：答案从「不能直接证明」开始一直写到「long-read sequencing 和 read-pair 证据」为止，整段没有小标题、编号、换段或任何功能标签，所有信息都在同一段中并列出现。",
+      "claim_key": "scannable_functional_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "查看答案是否通过标题、列表编号或段落标签显式分隔不同阅读任务。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应如何通过无感染接种残留对照、RNase/DNase/Exonuclease V 梯度消化、RT 抑制等",
+        "区分「RT 介导环状 vcDNA」与「线性残留或组装伪影」"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "在高相似术语首次出现时，让读者能辨认各标签所指对象，例如区分「DENV-2 相关 DNA 片段」「病毒匹配 contig」「junction 证据」「vcDNA/cvcDNA」等标签。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为首现标签若不可辨，读者无法判断后续对象是材料、组装结果、连接证据还是环状 vcDNA 候选。",
+      "failure_mode": "具体失败 span：答案首次连续出现「DENV-2 DNA 片段」「这些 contig」「cvcDNA」，但没有说明这些标签分别指片段、组装结果还是环状 vcDNA 候选。",
+      "claim_key": "first_use_term_identifiability",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "追踪关键名词和简称在全文中的首次出现、缩写引入和后续复用是否一致。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "DENV-2 相关 DNA 片段",
+        "病毒匹配 contigs",
+        "候选 cvcDNA",
+        "环状 vcDNA/cvcDNA"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "CQ-4",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "对高相似术语保持前后一致的表面指称，不在后文随意互换简称或标签。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为后文术语标签混用会让读者无法判断同一句中的对象是否仍是同一类材料或证据。",
+      "failure_mode": "具体失败 span：答案先写「DENV-2 DNA 片段」，下一句改写为「这些 contig」，再下一句称为「cvcDNA」，但没有任何过渡说明这些词是否指同一对象或不同对象。",
+      "claim_key": "consistent_term_reference",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "追踪关键名词和简称在全文中的首次出现、缩写引入和后续复用是否一致。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "DENV-2 相关 DNA 片段",
+        "病毒匹配 contigs",
+        "候选 cvcDNA",
+        "环状 vcDNA/cvcDNA"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "CQ-5",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "把长串备选原因和实验手段压缩为易读的列表、分组或简表。",
+      "scoring_note": "[L6|锚:可读] 不变式:内容全对仍区分好坏,因为同样正确的长串信息若没有列表、分组或简表，读者会难以逐项核对和复用。",
+      "failure_mode": "具体失败 span：答案出现一个超长句「可能是接种残留、线性 DNA、RNA-DNA 中间体、消化不完全、PCR、RCA、低丰度 reads、EVE，所以要 mock、梯度消化、RT 抑制、spike-in、PCR、long-read、read-pair、末端验证」且没有分号、项目符号或分组。",
+      "claim_key": "list_or_group_long_items",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查复杂枚举是否被拆成短项目、分组标题或表格，而不是保留为高密度流水句。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "仍可能由接种病毒残留、线性病毒 DNA 或 RNA-DNA 中间体残留、Exonuclease V 消化不完全、非特异 PCR 扩增、RCA/Phi29 偏倚、低丰度 reads 的随机组装伪影或宿主 EVE 相关片段造成",
+        "junction-spanning PCR、inverse PCR、long-read/targeted sequencing、read-pair 跨 junction 证据和 5′/3′ 末端物理结构验证"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    }
+  ]
+}

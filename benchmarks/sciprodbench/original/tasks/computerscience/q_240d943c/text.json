@@ -1,0 +1,195 @@
+{
+  "question_id": "q_240d943c",
+  "query": "在 Spider 官方数据库、相同 schema 输入、相同解码策略、相同推理预算和相同后处理规则下，CycleSQL+RESDSQL 报告的 82.0%/81.6% execution accuracy 提升，究竟有多少对应真实 SQL 语义改进？这种提升是否可能被 execution equivalence、单一数据库实例偶然性、bag/set semantics 差异、空结果查询、低基数列、重复行、未指定 ORDER BY 或 LIMIT 行为掩盖的结构性错误放大？应如何结合 exact match、component-level error、test-suite execution、扰动数据库实例、空结果/非空结果分层和可复现实例分析，判断 CycleSQL 的反馈循环是否真正修复了 schema linking、join path、aggregation、condition、grouping 和 ordering 等 SQL 语义错误？",
+  "rubrics": "能准确区分 execution accuracy、test-suite accuracy、exact match、component matching 和人工语义等价之间的证据层级，避免把单一 Spider 数据库上的执行结果一致直接等同于 SQL 语义正确;能依据可靠来源核对 CycleSQL+RESDSQL 在 Spider validation/test 上的 82.0%/81.6% 数字、RESDSQL 的 EM/EX 评价设置、Spider 官方数据库与评测脚本、Spider 的复杂跨数据库任务定位和 CycleSQL 的 data-grounded self-explanation 反馈机制;能在沙盒或可复现实验环境中固定 Spider 版本、数据库、schema serialization、RESDSQL checkpoint、解码/beam/self-consistency 预算和随机种子，重跑 RESDSQL 与 CycleSQL+RESDSQL，并输出 EX、EM、component F1、test-suite EX、每题执行结果、错误 SQL 和失败日志;能识别 execution accuracy 的 false positive 来源，包括空结果、低基数列、重复行、bag/set 语义差异、未指定排序、聚合等价、条件冗余、错误 join 但当前实例碰巧相同、错误列但值域重合，并按这些类别分层统计提升样本;能通过扰动数据库实例或构造 additional test cases 检查 SQL 语义鲁棒性，例如插入区分性记录、改变重复行、打破低基数巧合、扩展空结果为非空、为 ORDER BY/LIMIT 构造反例，并比较原 EX 提升在扰动后是否保留;能做组件级归因，判断 CycleSQL 的增益主要来自修复 schema linking、table/column selection、join path、WHERE 条件、GROUP BY/HAVING、aggregation、ORDER BY/LIMIT、nested query 还是 value grounding，并给出代表性 correct-by-execution-but-wrong-structure 和 corrected-semantically 的实例;能用统计检验和一致性分析评估改进是否可靠，包括 paired bootstrap、McNemar 检验、按难度 easy/medium/hard/extra-hard 分层、按空/非空结果分层、按 SQL 组件分层、与人工标注或 FLEX 类语义评估的一致性，并说明哪些结果会推翻“真实语义改进是主因”的结论;能给出可复现实验配置、代码版本、数据版本、评测命令、数据库扰动脚本、实例分析表、显著性阈值和失败条件，并用克制语言区分“EX 提升”“与语义改进相容”“支持真实 SQL 语义改进”和“足以排除 execution-equivalence 假阳性为主因”",
+  "source_subgraph": {
+    "seed_node": "experiment_4",
+    "sampling_strategy": "entropy_driven",
+    "depth": 2,
+    "node_count": 5,
+    "edge_count": 4,
+    "dimensions_present": [
+      "claim",
+      "evidence",
+      "experiment",
+      "formulation"
+    ],
+    "nodes": {
+      "experiment_4": {
+        "dimension": "experiment",
+        "text": "Translation accuracy is defined as query execution result equivalence on the SPIDER benchmark.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "other",
+          "accession_id": "SPIDER",
+          "url_hint": "https://yale-lily.github.io/spider",
+          "computable_type": "benchmark"
+        },
+        "computable_ref": {
+          "source_type": "protocol",
+          "algorithm_name": "accuracy metric",
+          "implementation_scope": "metric_recompute",
+          "required_inputs": [
+            "predicted SQL",
+            "ground truth SQL",
+            "database"
+          ],
+          "expected_outputs": [
+            "binary match score"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "formulation_2": {
+        "dimension": "formulation",
+        "text": "Given a query q with relations R = {Rj1, ..., Rjp}, the why-provenance P(q, D) for database D is a subset of the cross product Rj1 x ... x Rjp, determined by a provenance model.",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "formula",
+          "algorithm_name": "why-provenance",
+          "implementation_scope": "small_scale_simulation",
+          "required_inputs": [
+            "SQL query",
+            "Database schema",
+            "Database instances"
+          ],
+          "expected_outputs": [
+            "Provenance tuple set"
+          ],
+          "sandbox_feasibility": "medium"
+        }
+      },
+      "experiment_2": {
+        "dimension": "experiment",
+        "text": "Assignment of query annotations obtained from provenance as semantic labels to each corresponding query element in CYCLESQL.",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "protocol",
+          "algorithm_name": "semantic label assignment",
+          "implementation_scope": "toy_reimplementation",
+          "required_inputs": [
+            "provenance annotations",
+            "SQL elements"
+          ],
+          "expected_outputs": [
+            "labeled SQL tree"
+          ],
+          "sandbox_feasibility": "medium"
+        }
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "Applying CYCLESQL to RESDSQL achieves 82.0% execution accuracy on the SPIDER validation set and 81.6% on the test set.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "other",
+          "accession_id": "SPIDER",
+          "url_hint": "",
+          "computable_type": "benchmark"
+        }
+      },
+      "claim_2": {
+        "dimension": "claim",
+        "text": "The generated NL explanations can provide insightful information for users, aiding comprehension of translation results and enhancing the interpretability of NL2SQL translation.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "formulation_2",
+        "target": "experiment_2",
+        "relation_type": "guides",
+        "confidence": 0.88
+      },
+      {
+        "source": "experiment_4",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "confidence": 0.95
+      },
+      {
+        "source": "experiment_2",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "confidence": 0.85
+      },
+      {
+        "source": "formulation_2",
+        "target": "claim_2",
+        "relation_type": "derives",
+        "confidence": 0.85
+      }
+    ]
+  },
+  "phase": "实验分析期",
+  "passed": false,
+  "status": "done",
+  "original_question": "我想知道，在 SPIDER 上把翻译正确性定义为 execution accuracy 时，CYCLESQL+RESDSQL 的 82.0%/81.6% 分数有多大程度上反映了 SQL 语义真的更准，而不是被 execution equivalence 掩盖了结构性错误？比较时如果固定同一 SPIDER 官方数据库、同一解码设置？",
+  "source_set": "paper_box_stage1_sandbox_20260613",
+  "paper_dir": "Grounding_Natural_Language_to_SQL_Translation_with_Data-Based_Self-Explanations",
+  "export_group": "paper_box_rewrite_13",
+  "eval_metrics": {
+    "error_count": 1,
+    "warning_count": 10
+  },
+  "overall_score": 0.9234782608695653,
+  "hard_dimensions": [
+    "structure_alignment",
+    "deepresearch_alignment"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "scores": {
+    "structure_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "结构对齐评估: 11/11 通过"
+    },
+    "citation_alignment": {
+      "score": 0.5643,
+      "passed": false,
+      "applicable": true,
+      "details": "引用对齐评估: 2/5 通过 (cite_edges=7, papers=7)"
+    },
+    "deepresearch_alignment": {
+      "score": 0.9,
+      "passed": true,
+      "applicable": true,
+      "details": "通过 DeepResearch 题面门禁"
+    },
+    "evidence_alignment": {
+      "score": 0.9,
+      "passed": true,
+      "applicable": true,
+      "details": "证据对齐评估 (LLM): 7/8 通过"
+    },
+    "mechanism_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 mechanism 节点，跳过机制对齐检查"
+    },
+    "boundary_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 boundary 节点，跳过边界对齐检查"
+    },
+    "counterfactual_robustness": {
+      "score": 0.82,
+      "passed": true,
+      "applicable": true,
+      "details": "反事实评估 (LLM): 3/5 通过"
+    }
+  },
+  "score": 0.9234782608695653,
+  "hard": [
+    "structure_alignment",
+    "deepresearch_alignment"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

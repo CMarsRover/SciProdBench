@@ -1,0 +1,116 @@
+{
+  "question_id": "q_706403e3",
+  "query": "模式菌株 ATCC 13950 在小鼠肺内感染后 4 周内即被宿主清除，这一边界条件为何会从根本上阻止通过气管内接种转座子突变体文库来执行体内 TnSeq 筛选，而非仅仅降低筛选的灵敏度？宿主清除动力学在何种阈值条件下会使文库瓶颈效应和存活突变体多样性丧失从量变转为质变，导致适合度信号完全不可提取？",
+  "rubrics": "区分文库多样性渐进损失与低于最小代表性阈值后适合度计算彻底失效之间的质变关系;分析宿主在4周内完成清除这一时间约束与转座子突变体所需最低传代数之间的时间窗冲突;评估接种瓶颈对初始文库复杂度的压缩及其与后续免疫清除的叠加效应;讨论细菌载量降至测序检出限以下时输入-输出比较丧失统计效力的临界点;考量延长感染窗口或使用免疫缺陷宿主是否能将该限制从根本性阻碍降级为灵敏度问题。",
+  "source_subgraph": {
+    "seed_node": "boundary_1",
+    "sampling_strategy": "citation_anchored",
+    "depth": 3,
+    "node_count": 2,
+    "edge_count": 1,
+    "citation_edge_count": 3,
+    "cited_paper_count": 3,
+    "dimensions_present": [
+      "boundary",
+      "experiment"
+    ],
+    "nodes": {
+      "experiment_2": {
+        "dimension": "experiment",
+        "text": "Mice were infected intratracheally with Tn mutant library strains of M.i.198 or M.i.27 to identify genes required for in vivo infection.",
+        "confidence": 0
+      },
+      "boundary_1": {
+        "dimension": "boundary",
+        "text": "It is impossible to perform TnSeq in mouse lungs infected with the type strain ATCC13950 because it is eliminated within 4 weeks of infection.",
+        "confidence": 0
+      }
+    },
+    "edges": [
+      {
+        "source": "boundary_1",
+        "target": "experiment_2",
+        "relation_type": "limits",
+        "confidence": 0.95
+      }
+    ],
+    "citation_edges": [
+      {
+        "source_node": "experiment_2",
+        "target_paper": "ref_33",
+        "relation_type": "CITED_DERIVATIVE",
+        "anchor_text": "interpreting gene expression data",
+        "confidence": 0.65
+      },
+      {
+        "source_node": "boundary_1",
+        "target_paper": "ref_22",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "ATCC13950 is eliminated within 4 weeks of infection",
+        "confidence": 0.92
+      },
+      {
+        "source_node": "boundary_1",
+        "target_paper": "ref_46",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "ATCC13950 is eliminated within 4 weeks of infection",
+        "confidence": 0.92
+      }
+    ],
+    "cited_papers": {
+      "ref_33": {
+        "ref_num": 15,
+        "title": "Gene set enrichment analysis: A knowledge-based approach for interpreting genome-wide expression profiles",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_22": {
+        "ref_num": 22,
+        "title": "Mycobacterium avium-intracellulare complex disease",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_46": {
+        "ref_num": 22,
+        "title": "Virulence of Mycobacterium intracellulare clinical strains in a",
+        "citation_type": "supportive",
+        "citation_context": ""
+      }
+    }
+  },
+  "phase": "文献调研期",
+  "passed": false,
+  "overall_score": 0.8732,
+  "status": "failed",
+  "failed_dimensions": [
+    "boundary_alignment"
+  ],
+  "target_dimensions": [
+    "boundary",
+    "experiment"
+  ],
+  "hard_dimensions": [
+    "structure_alignment",
+    "boundary_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "score": 0.8732,
+  "failed": [
+    "boundary_alignment"
+  ],
+  "target": [
+    "boundary",
+    "experiment"
+  ],
+  "hard": [
+    "structure_alignment",
+    "boundary_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

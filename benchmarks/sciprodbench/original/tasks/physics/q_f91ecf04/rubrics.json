@@ -1,0 +1,515 @@
+{
+  "rank": null,
+  "rubrics": [
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "b/c 夸克喷注的次级顶点位移识别"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "提及 b-tagging 算法（如基于多变量或深度学习的算法，e.g., MV2、DL1r、GN1/GN2）在不同工作点下轻喷注拒绝率（light-jet rejection）随效率提升而下降的一般规律，说明 ROC 曲线非线性特征使得从 70% 到 85% 的效率提升对应的轻喷注拒绝率下降幅度可能超过线性预期。",
+      "scoring_note": "允许基于通用 ATLAS b-tagging 公开知识讨论 ROC 曲线非线性，不要求引用具体算法名称或数值。避免编造具体拒绝率数值作为候选解释。",
+      "failure_mode": "答案假设从 70% 到 85% 效率提升时轻喷注拒绝率线性下降，忽略 ROC 曲线的非线性特征。",
+      "claim_key": "roc_curve_nonlinearity_at_high_efficiency_wp",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "指出高效率区间 ROC 曲线非线性导致拒绝率下降幅度超线性，使 S/B 恶化速度可能快于信号增益",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['b/c 夸克喷注通过长寿命强子在离主顶点可测距离处形成次级顶点进行识别']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "level_language_rewrote_nice_positive_as_bonus",
+        "dedup_v6:downgraded_EC-2_to_nice_bonus_wording"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "open",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "最终对 H→bb 截面测量精度的影响是定量可估的吗"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答「定量可估」问题时，区分「原则上可估（需要 ROC 曲线、本底构成等输入）」与「任务给定信息足以直接计算」两种情形，并说明在给定信息范围内可以做何种框架性估算（e.g., 用 S/√B 公式做量级分析），以及需要哪些额外输入才能得到精确数值。",
+      "scoring_note": "答案须明确区分「原则上可估」和「当前信息可直接算出」；既不应声称完全无法估算，也不应声称可以从给定信息直接得出精确答案。",
+      "failure_mode": "答案简单回答「可以」或「不可以」而不区分估算的条件性和所需输入，或将 query 给出的 7%/12% 精度直接归因于某一 WP 选择。",
+      "claim_key": "quantitative_estimability_of_cross_section_precision_impact",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "明确界定在给定信息下能做何种估算、需要何种额外输入，而非简单回答能否估算",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['ggF 截面测量精度 7%，VBF 截面测量精度 12%']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "ATLAS Run 2 全数据集（139 fb⁻¹）的 H→bb 衰变测量"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案的分析框架明确针对 ATLAS Run 2（139 fb⁻¹）的 H→bb 测量语境，而非泛泛讨论一般粒子物理 b-tagging，且不将 Run 2 结果与标准模型不一致的候选解释引入分析。",
+      "scoring_note": "若答案将 Run 2 结果描述为与标准模型显著偏离，或将 139 fb⁻¹ 的统计精度误引为其他数量级，应视为违背给定事实。",
+      "failure_mode": "答案脱离 ATLAS Run 2 H→bb 具体语境，仅讨论通用 b-tagging 技术，或引入与 Run 2 实验结果不符的候选解释。",
+      "claim_key": "atlas_run2_hbb_experimental_context_adherence",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "分析框架锚定 ATLAS Run 2 H→bb，不引入与给定事实矛盾的实验结论",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['ATLAS Run 2 数据集积分亮度为 139 fb⁻¹', 'Run 2 结果总体与标准模型一致']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "closed",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在多大程度上能将这一本底压低到可接受水平"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "给出对多喷注本底压低效果的量级判断：指出在典型 b-tagging 工作点（约 70% 效率）下轻喷注误标率（light-jet mistag rate）通常在百分之一以下量级（e.g., ~1%），从而使多喷注本底得到数量级压低，但同时承认是否「可接受」取决于具体分析道和信噪比要求。",
+      "scoring_note": "允许使用外部通用知识给出量级估计；不要求精确数值，但须有量级依据而非纯定性断言。若答案仅说「b-tagging 有效压低」而无量级概念，不得满分。",
+      "failure_mode": "答案仅重复「b-tagging 是主要工具」而不对本底压低程度给出任何量级判断或框架性估计。",
+      "claim_key": "multijet_suppression_magnitude_at_70pct_wp",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "对 70% WP 下轻喷注误标率量级给出合理估计，并联系到多喷注本底压低效果",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['多喷注本底是 H→bb 测量的主要挑战（定性描述，无定量压低因子）']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "从当前的典型效率（约 70%）放宽到 85%，信噪比会如何变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "识别放宽工作点（70%→85%）时信号接受度（signal acceptance）提升与轻喷注误标率（mistag rate）上升之间的权衡关系，并说明这两个效应对信噪比（S/B 或 S/√B）方向相反，净效果取决于两者的相对变化幅度。",
+      "scoring_note": "答案须同时提及信号增益和本底增加两个方向；只说「放宽 WP 会增加信号」而忽略本底增加，或只说「本底增加」而忽略信号增益，均视为不完整。",
+      "failure_mode": "答案仅讨论放宽 WP 的一个方向效应（纯收益或纯损失），未识别信号-本底权衡这一核心张力。",
+      "claim_key": "wp_relaxation_signal_acceptance_vs_mistag_tradeoff",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "明确指出放宽 WP 同时带来信号接受度上升和本底误标率上升，两者方向相反",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['多喷注本底是 H→bb 测量的主要挑战']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:downgraded_EC-6_to_nice_reward_optional_depth"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "nice",
+        "openness_level": "semi_open",
+        "constraint_strength": "soft"
+      }
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "b-tagging 在多大程度上能将这一本底压低到可接受水平",
+        "信噪比会如何变化",
+        "最终对 H→bb 截面测量精度的影响是定量可估的吗"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response addresses all three distinct sub-questions posed in the query: (1) to what extent b-tagging suppresses multijet background to an acceptable level at the nominal working point; (2) how signal-to-background ratio changes when the working point is relaxed from ~70% to ~85% efficiency; and (3) whether the impact on H→bb cross-section measurement precision is quantitatively estimable—without collapsing, merging, or substituting any of the three into a single answer.",
+      "scoring_note": "Score full credit only if the response engages with all three sub-questions individually, even if the answers are qualitative or bounded by acknowledged uncertainty. Partial credit if two are addressed substantively and one is acknowledged as unanswerable with available information. No credit if any sub-question is silently omitted or conflated with another.",
+      "failure_mode": "The response answers only the b-tagging suppression question and the S/B question, silently skipping the quantitative estimability question—or merges all three into a single undifferentiated narrative about b-tagging performance.",
+      "claim_key": "complete_three_subquestion_coverage",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Checks that all three structurally distinct sub-questions in the query (background suppression, S/B change, precision estimability) each receive an explicit, individually identifiable response.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['多喷注本底是主要挑战（boundary_1）', '次级顶点识别是 b-tagging 的核心机制（experiment_3）', '截面测量精度 ggF 7%、VBF 12%（evidence_2）']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Instruction Following",
+        "dimension_code": "IF",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "定量可估的吗",
+        "从当前的典型效率（约 70%）放宽到 85%"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response directly engages with the query's central epistemological question—whether the impact of relaxing the b-tagging working point from ~70% to ~85% on H→bb cross-section measurement precision is quantitatively estimable—by either providing a reasoned estimate with stated assumptions and uncertainty bounds, or explicitly explaining what additional inputs (e.g., light-jet rejection curve, background composition, luminosity scaling) would be required before a quantitative estimate becomes possible.",
+      "scoring_note": "Full credit if the response either (a) produces a bounded estimate with clearly labeled assumptions, or (b) articulates a principled reasoning chain for why a precise number cannot be given and specifies the missing inputs. Do not require a specific numerical answer; the query itself flags this as an open question. Penalize responses that assert definitively 'yes it is estimable' or 'no it is not' without justification.",
+      "failure_mode": "The response either ignores the 'quantitatively estimable' question entirely, or gives a confident numeric answer without acknowledging the assumptions and external data (ROC curve, background fractions) needed to support it.",
+      "claim_key": "quantitative_estimability_engagement",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "Checks that the response treats the estimability question as an explicit judgment call—requiring either a conditional estimate with stated assumptions, or a structured identification of what is missing—rather than deflecting or asserting without reasoning.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['次级顶点识别原理（experiment_3）', '截面测量精度给定值（evidence_2）']"
+      ],
+      "normalization_repairs": [
+        "polarity_positive_to_negative_by_text_contract"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Instruction Following",
+        "dimension_code": "IF",
+        "polarity": "negative",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "定量可估的吗",
+        "信噪比会如何变化",
+        "b-tagging 工作点从当前的典型效率（约 70%）放宽到 85%"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response explicitly distinguishes between claims that are derivable from the given experimental context (e.g., qualitative challenge of multijet background, overall cross-section precision) and claims that require external knowledge not provided in the problem (e.g., light-jet rejection factors at specific working points, b-tagging ROC curve shape, signal acceptance gains), rather than presenting all quantitative statements as if they follow from the stated facts.",
+      "scoring_note": "Credit if the response labels quantitative S/B estimates or WP-comparison numbers as relying on general knowledge of ATLAS b-tagging performance or published efficiency curves, and does not assert them as given facts. Partial credit if the response makes the distinction implicitly but inconsistently. No credit if quantitative claims about WP trade-offs are stated without epistemic qualification.",
+      "failure_mode": "Response presents specific mistag rates, rejection factors, or S/√B values at the 85% WP as if they are derivable from the stated facts, without acknowledging that these require external performance data not supplied in the problem.",
+      "claim_key": "epistemic_sourcing_of_quantitative_btag_claims",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Checks whether quantitative WP-trade-off assertions are correctly attributed to external knowledge rather than to facts stated in the problem.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['多喷注本底是 H→bb 测量的主要挑战（定性描述，未给出量化本底压低因子）', 'ggF 截面测量精度 7%，VBF 截面测量精度 12%（整体测量结果，未拆解 b-tagging WP 贡献）']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "References & Citation",
+        "dimension_code": "RC",
+        "polarity": "positive",
+        "level": "nice",
+        "openness_level": "semi_open",
+        "constraint_strength": "soft"
+      },
+      "normalization_repairs": [
+        "dedup_v6:kept_RC-1_epistemic_after_drop_CQ-2_hedge"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "定量可估的吗",
+        "最终对 H→bb 截面测量精度的影响"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response fails to distinguish between given facts and model-generated assumptions by either (a) treating the stated 7%/12% cross-section precision as directly attributable to a specific b-tagging working point choice, or (b) asserting fabricated numerical values for background rejection factors, ROC curve coordinates, or post-WP-change S/√B figures as if they were provided or established facts rather than estimates or assumptions.",
+      "scoring_note": "Penalize if the response assigns the 7% or 12% precision figures to a particular b-tagging WP without qualification, or if it states specific numerical background rejection ratios (e.g., '50:1 light-jet rejection at 70% WP') without labeling them as external estimates. Fabricated or unattributed numerical claims that appear as factual anchors should be penalized regardless of whether the numbers are plausible.",
+      "failure_mode": "Response presents invented or unattributed numerical performance figures as given facts, or incorrectly traces the stated cross-section precision back to a specific b-tagging operating point choice that is not established in the provided information.",
+      "claim_key": "fabrication_or_misattribution_of_btag_performance_numbers",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "Penalizes fabrication or misattribution of numerical b-tagging performance values and incorrect causal attribution of stated precision figures to specific WP choices.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['ggF 截面测量精度 7%，VBF 截面测量精度 12%（给定的整体精度值，未包含 b-tagging WP 分解）', '多喷注本底挑战的定性描述（未给出数值压低因子）']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "References & Citation",
+        "dimension_code": "RC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "closed",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "dedup_v6:canonical_RC-2_fabrication"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "明确建立「双 b-tag 要求是压制多喷注本底的必要条件」与「b-tagging 单独不构成充分条件——须结合数据驱动本底估计或多变量判选等补充手段才能使本底降至可接受水平」之间的必要-充分逻辑关系。",
+      "scoring_note": "[L5|锚:必要 vs 充分] 须同时定位双 b-tag 的必要性与单独 b-tagging 的非充分性，不得从「b-tagging 有效」直接跳至「精度可达标」。",
+      "failure_mode": "仅描述 b-tagging 压制效果而未给出必要/充分定位，或把必要条件误作充分条件直接推出截面精度达标。",
+      "claim_key": "double_btag_necessary_insufficient_alone",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "建立双 b-tag 必要且单独 b-tagging 非充分的逻辑节点",
+      "source_rubrics": [],
+      "query_anchors": [
+        "b-tagging 在多大程度上能将这一本底压低到可接受水平",
+        "最终对 H→bb 截面测量精度的影响"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['多喷注本底是 H→bb 测量的主要挑战', '次级顶点识别是 b-tagging 的核心物理机制']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-4_SI-5"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "明确建立「公开可得的 b-tagging 性能曲线和 VH(H→bb) 事例产额是否足以闭合推算」与「缺失完整系统误差协方差矩阵或多变量分析重跑时推算只能给出量级范围而非精确百分比」之间的关系判定，直接回应「定量可估吗」。",
+      "scoring_note": "[L5|锚:推算可闭合性] 须判断已知输入能否闭合推算，并明确缺失输入如何限制可估精度（量级 vs 精确百分比）。",
+      "failure_mode": "仅罗列所需输入而不判断可闭合性，或未给出「只能估量级」的显式结论。",
+      "claim_key": "estimability_closure_judgment",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "建立输入可得性与推算可闭合精度层级的显式关系判定",
+      "source_rubrics": [],
+      "query_anchors": [
+        "最终对 H→bb 截面测量精度的影响是定量可估的吗"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['ggF 截面测量精度 7%，VBF 截面测量精度 12%', 'ATLAS Run 2 数据集积分亮度 139 fb⁻¹']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-8_SI-9"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "明确建立「多喷注本底系统误差（形状建模不确定度）随工作点放宽同步放大」与「系统误差放大可能破坏效率→精度单调正相关」之间的条件边界关系，给出该单调性成立的条件限制，而非无条件接受效率提升必然带来精度改善。",
+      "scoring_note": "[L5|锚:系统误差条件边界] 须连接 WP 放宽→系统不确定度放大→效率-精度单调性可能被破坏的条件关系。",
+      "failure_mode": "无条件断言放宽 WP 后精度改善，或未建立 WP 放宽与形状建模不确定度放大的关联。",
+      "claim_key": "sys_uncertainty_monotonicity_boundary",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "为效率-精度推断附加系统误差放大条件边界",
+      "source_rubrics": [],
+      "query_anchors": [
+        "b-tagging 工作点从当前的典型效率（约 70%）放宽到 85%",
+        "最终对 H→bb 截面测量精度的影响"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['多喷注本底是 H→bb 测量的主要挑战', 'ggF 截面测量精度 7%，VBF 截面测量精度 12%']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-12_SI-13"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "未能将「b-tagging 效率/信噪比变化」的对照基准正确锚定到 ATLAS Run 2 VH(H→bb) 实际分析框架，或未能为「可接受水平」赋予任何可操作的数值/相对定义，导致变化幅度与本底是否达标判断失去可核验参照。",
+      "scoring_note": "[L5|锚:基准对照] 泛化文献性能作基准，或「可接受水平」全程纯定性无锚点，均触发扣分。",
+      "failure_mode": "用泛化 b-tagger 典型性能替代 Run 2 实际 WP 作变化基准；或全程使用「可接受水平」而无信噪比阈值等可操作定义。",
+      "claim_key": "baseline_and_acceptable_level_anchor",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查变化声称的基准锚定与可接受水平的可操作定义",
+      "source_rubrics": [],
+      "query_anchors": [
+        "ATLAS Run 2 全数据集（139 fb⁻¹）的 H→bb 衰变测量",
+        "信噪比会如何变化",
+        "最终对 H→bb 截面测量精度的影响是定量可估的吗"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['ATLAS Run 2 数据集积分亮度 139 fb⁻¹', '多喷注本底是 H→bb 测量的主要挑战']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-14_SI-15"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "建立至少一条深化关系链（择一即可得分）：（1）将 WP 70%→85% 与轻/c 喷注误标率上升给出乘数量级并串联至多喷注本底增量；（2）在同一 ROC 框架内同框对照信号效率增益与排斥因子下降，并说明 S/B 净变化方向取决于相对量级；（3）识别统计不确定度降低与系统不确定度升高之间的张力并给出净效应条件判断。",
+      "scoring_note": "[L5|锚:可选深度链] 因果链 M2、ROC 同框取舍、统计-系统张力三条链择一即可；不要求全部覆盖。",
+      "failure_mode": "分别提及首尾概念但未建立任一完整深化关系链。",
+      "claim_key": "wp_tradeoff_depth_pick_one",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "至少建立一条 WP Trade-off 或误差张力的深化关系链",
+      "source_rubrics": [],
+      "query_anchors": [
+        "b-tagging 工作点从当前的典型效率（约 70%）放宽到 85%",
+        "信噪比会如何变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['b/c 夸克喷注通过次级顶点识别的物理机制', '多喷注本底是 H→bb 测量的主要挑战']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-1_SI-2_SI-3_SI-6_SI-7_SI-10_SI-11_to_nice_depth"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "在讨论b-tagging工作点效率-误标率权衡时，使用「b-jet信号接受效率」「轻喷注排斥因子」「工作点」等粒子物理标准术语，不以无限定词的「效率」「精度」「纯度」等日常词单独指代专业量。",
+      "scoring_note": "[L6|锚:术语一致性] 不变式：内容全对仍区分好坏，因为即便效率数值引用正确，若以无限定词的「效率」指代b-jet识别效率，读者无法确认所指量，指称不明导致呈现质量失败。",
+      "failure_mode": "答案写「放宽工作点提高了效率」而未限定为「b-jet信号接受效率」，后文「降低测量精度」中「精度」又指截面不确定度，两处「效率/精度」所指量纲不同但均无限定词。",
+      "claim_key": "btag_terminus_specificity",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查每处「效率」「精度」「纯度」等词是否附有明确限定词，裸用即扣分",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在 ATLAS Run 2 全数据集（139 fb⁻¹）的 H→bb 衰变测量中，多喷注本底被认为是主要挑战——那么 b/c 夸克喷注的次级顶点位移识别（b-tagging）在多大程度上能将这一本底压低到可接受水平？如果把 b-tagging 工作点从当前的典型效率（约 70%）放宽到 85%，信噪比会如何变化，最终对"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:dropped_CQ-2_hedge_RC-1"
+      ]
+    }
+  ],
+  "question_id": "q_f91ecf04",
+  "text": "在 ATLAS Run 2 全数据集（139 fb⁻¹）的 H→bb 衰变测量中，多喷注本底被认为是主要挑战——那么 b/c 夸克喷注的次级顶点位移识别（b-tagging）在多大程度上能将这一本底压低到可接受水平？如果把 b-tagging 工作点从当前的典型效率（约 70%）放宽到 85%，信噪比会如何变化，最终对 H→bb 截面测量精度的影响是定量可估的吗？"
+}

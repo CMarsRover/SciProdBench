@@ -1,0 +1,84 @@
+{
+  "question_id": "q_7d6bc62e",
+  "phase": "实验设计期",
+  "query": "在这项用 VLT/MUSE 对 CGM 发射线做 source-blind 窄带成像巡天的工作中，滑动 8 像素（10 Å）滤波窗口的宽度选择对低红移（z ≲ 0.5）系统的连续二维覆盖能力有直接影响——如果把窗口缩小到 4–5 像素，会不会在提升空间连续性的同时引入更多噪声伪源，从而使 5σ 检测阈值失效？",
+  "rubrics": "",
+  "source_subgraph": {
+    "seed_node": "boundary_1",
+    "sampling_strategy": "entropy_driven",
+    "depth": 2,
+    "node_count": 6,
+    "edge_count": 5,
+    "dimensions_present": [
+      "assumption",
+      "boundary",
+      "claim",
+      "experiment",
+      "mechanism"
+    ],
+    "nodes": {
+      "assumption_2": {
+        "dimension": "assumption",
+        "text": "In the analysis of these data that we present below, we adopt a \\LambdaCDM cosmology with parameters \\Omega_{m} = 0.3, \\Omega_{\\Lambda} = 0.7, \\Omega_{k} = 0, and h = 0.7 (19, 20).",
+        "confidence": 0.0
+      },
+      "claim_1": {
+        "dimension": "claim",
+        "text": "Using archival data from a forefront instrument (MUSE) on the VLT, we present a source-blind, wide-redshift-range ( z \\sim 0 to 5) narrowband imaging survey for CGM emission.",
+        "confidence": 0.0
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "We do a source-blind survey for emission by sliding an 8-pixel (10\\AA) filter window, constructing effectively narrowband images, and identifying significant (>5\\sigma) detections using SEP (21)",
+        "confidence": 0.0
+      },
+      "mechanism_2": {
+        "dimension": "mechanism",
+        "text": "the smaller galaxy also has a longer extension of [O II] emission than the other, which might be an indication of the gas stripping due to the strong interactions between the two galaxies.",
+        "confidence": 0.0
+      },
+      "mechanism_3": {
+        "dimension": "mechanism",
+        "text": "The measured velocities, in the range of \\pm 150\\mathrm{km s^{-1}} from the mean, are consistent with what might be expected from the dynamics of an interacting system but might also arise from hydrodynamic inflow or outflow of gas.",
+        "confidence": 0.0
+      },
+      "boundary_1": {
+        "dimension": "boundary",
+        "text": "the technique cannot provide contiguous two-dimensional maps or images of the CGM for normal, low-redshift systems.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_1",
+        "target": "assumption_2",
+        "relation_type": "requires",
+        "confidence": 0.95
+      },
+      {
+        "source": "assumption_2",
+        "target": "claim_1",
+        "relation_type": "entails",
+        "confidence": 0.9
+      },
+      {
+        "source": "boundary_1",
+        "target": "experiment_1",
+        "relation_type": "limits",
+        "confidence": 0.85
+      },
+      {
+        "source": "mechanism_2",
+        "target": "assumption_2",
+        "relation_type": "requires",
+        "confidence": 0.8
+      },
+      {
+        "source": "mechanism_3",
+        "target": "assumption_2",
+        "relation_type": "requires",
+        "confidence": 0.8
+      }
+    ]
+  }
+}

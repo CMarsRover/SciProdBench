@@ -1,0 +1,178 @@
+{
+  "question_id": "q_f8bc58aa",
+  "query": "在固定硬件、NUMA/存储配置、buffer pool、并发度、数据规模和 TPC-C 事务 mix 后，MogDB 中 DPTC 相对未压缩表以及 LZ4/Zstd 页压缩的 throughput、p95/p99 latency 和 CPU/I/O 开销优势，能否主要归因于其 decompression-transparent 设计，而不是缓存命中率提高、I/O 路径缩短、压缩比差异、NUMA locality 或后台压缩/检查点行为差异？应如何通过等缓存命中率、等物理 I/O、等压缩比或等数据驻留率实验，以及解压次数、解压字节数、buffer hit、block I/O、CPU cycles、LLC miss 和 MVCC 版本链访问统计，将 DPTC 的设计贡献与缓存/I/O 副作用分离？",
+  "rubrics": "能准确区分 DPTC 的 decompression-transparent 设计优势、压缩后有效 buffer pool 扩大、磁盘 I/O 减少、LZ4/Zstd 解压 CPU 开销和 NUMA/存储路径差异，避免把 throughput 提升直接归因于单一设计因素;能依据可靠来源核对 DPTC 的核心机制、MogDB/openGauss 压缩实现背景、LZ4/Zstd 页压缩粒度、TPC-C 事务 mix、tpm-C/latency 指标和 OLTP 场景下压缩可能带来的 CPU/I/O/cache trade-off;能在沙盒或可复现实验环境中运行 TPC-C/BenchmarkSQL，对未压缩、LZ4 页压缩、Zstd 页压缩和 DPTC 四组配置采集 throughput、平均延迟、p50/p95/p99、CPU utilization、cycles/instructions、LLC miss、context switch、block read/write、WAL/checkpoint、buffer hit ratio、decompression calls 和 decompressed bytes;能设计归因消融实验，例如固定 logical working set 并改变 buffer pool 使各方案 buffer hit ratio 相等，使用内存盘或预热数据消除物理 I/O 差异，使用冷启动/热启动区分 I/O 与解压开销，限制 CPU 频率和 NUMA binding 排除调度偏差;能用统计模型或方差分解比较 throughput/latency 增益中由 buffer hit、I/O bytes、CPU decompression cost、compression ratio、tuple-level access 和 MVCC 版本链解压避免所解释的比例，并报告置信区间、重复运行方差和显著性;能判断 DPTC 在不同工作负载下是否仍成立，包括 TPC-C 中 New-Order/Payment 读写混合、只读点查、范围扫描、更新密集、buffer-resident 与 I/O-bound 数据规模，并说明哪些场景会削弱 decompression-transparent 解释;能给出可复现 benchmark 配置、数据规模、warehouse 数、并发客户端、预热时间、运行时长、检查点设置、压缩参数、NUMA/storage pinning、监控脚本和失败条件，并用克制语言区分“与 DPTC 设计相容”“支持 DPTC 是主要贡献”和“足以排除缓存/I/O 路径主导”",
+  "source_subgraph": {
+    "seed_node": "claim_1",
+    "sampling_strategy": "bfs",
+    "depth": 4,
+    "node_count": 6,
+    "edge_count": 5,
+    "dimensions_present": [
+      "assumption",
+      "claim",
+      "contrast",
+      "evidence",
+      "experiment"
+    ],
+    "nodes": {
+      "claim_1": {
+        "dimension": "claim",
+        "text": "DPTC is a cost-effective and decompression-transparent approach designed to compress data pages in OLTP database systems.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "other",
+          "accession_id": "DPTC",
+          "url_hint": "",
+          "computable_type": "code_repo"
+        }
+      },
+      "contrast_2": {
+        "dimension": "contrast",
+        "text": "The throughput of DPTC in OLTP databases outperforms other competitors by up to 4.28× in TPC-C.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "other",
+          "accession_id": "TPC-C",
+          "url_hint": "https://www.tpc.org/tpcc/",
+          "computable_type": "benchmark"
+        }
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "DPTC yields throughput improvements of up to 4.28× in TPC-C within an OLTP database system.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "other",
+          "accession_id": "TPC-C",
+          "url_hint": "",
+          "computable_type": "benchmark"
+        }
+      },
+      "assumption_1": {
+        "dimension": "assumption",
+        "text": "DPTC is based on the observation that inter-row redundant data positions will change after compression.",
+        "confidence": 0.0
+      },
+      "claim_6": {
+        "dimension": "claim",
+        "text": "Unlike symmetrical compression and decompression order in typical compression methods, DPTC supports block-wise compression and enables row-wise decompression at any row.",
+        "confidence": 0.0
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "DPTC is integrated into MogDB (a commercial OLTP database) and evaluated on a dual-socket system with Intel Xeon Gold 5318Y processors.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "other",
+          "accession_id": "MogDB",
+          "url_hint": "https://www.mogdb.io/",
+          "computable_type": "code_repo"
+        }
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_1",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "confidence": 0.95
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.9
+      },
+      {
+        "source": "claim_1",
+        "target": "contrast_2",
+        "relation_type": "rebuts",
+        "confidence": 0.82
+      },
+      {
+        "source": "claim_1",
+        "target": "assumption_1",
+        "relation_type": "grounds",
+        "confidence": 0.88
+      },
+      {
+        "source": "claim_6",
+        "target": "claim_1",
+        "relation_type": "refines",
+        "confidence": 0.8
+      }
+    ]
+  },
+  "phase": "实验分析期",
+  "passed": false,
+  "status": "done",
+  "original_question": "我想知道，在 MogDB 上用 TPC-C 测到的 throughput 提升，究竟多大程度来自 DPTC 的页压缩本身，而不是双路 Intel Xeon Gold 5318Y 平台、buffer pool 命中率或 I/O 路径差异；如果固定硬件、并发度、数据规模和事务 mix，这个归因还能站住吗？",
+  "source_set": "paper_box_stage1_sandbox_20260613",
+  "paper_dir": "A_Cost-Effective_and_Decompression-Transparent_Compressor_for_OLTP-Oriented_Databases",
+  "export_group": "paper_box_rewrite_13",
+  "eval_metrics": {
+    "error_count": 1,
+    "warning_count": 5
+  },
+  "overall_score": 0.9608695652173914,
+  "hard_dimensions": [
+    "structure_alignment",
+    "deepresearch_alignment"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "scores": {
+    "structure_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "结构对齐评估: 11/11 通过"
+    },
+    "citation_alignment": {
+      "score": 0.47,
+      "passed": false,
+      "applicable": true,
+      "details": "引用对齐评估: 3/5 通过 (cite_edges=5, papers=5)"
+    },
+    "deepresearch_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "通过 DeepResearch 题面门禁"
+    },
+    "evidence_alignment": {
+      "score": 0.9,
+      "passed": true,
+      "applicable": true,
+      "details": "证据对齐评估 (LLM): 7/8 通过"
+    },
+    "mechanism_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 mechanism 节点，跳过机制对齐检查"
+    },
+    "boundary_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 boundary 节点，跳过边界对齐检查"
+    },
+    "counterfactual_robustness": {
+      "score": 0.895,
+      "passed": true,
+      "applicable": true,
+      "details": "反事实评估 (LLM): 4/5 通过"
+    }
+  },
+  "score": 0.9608695652173914,
+  "hard": [
+    "structure_alignment",
+    "deepresearch_alignment"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

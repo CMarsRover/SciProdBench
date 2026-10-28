@@ -1,0 +1,922 @@
+{
+  "rank": null,
+  "question_id": "q_248fd184",
+  "text": "在 WHL0137–08 对 Earendel 的强引力透镜模型中，切向放大率 (\\mu_{\\parallel} = 1/(1-\\kappa-\\gamma)) 与径向放大率 (\\mu_{\\perp} = 1/(1-\\kappa+\\gamma)) 由收敛度 (\\kappa) 和剪切量 (\\gamma) 决定；Earendel 被推断位于临界曲线附近，因此 (1-\\kappa-\\gamma) 的微小偏差可能显著改变“数千倍”放大率和去透镜半径上限 (r < 0.09–0.36) pc。若弥散质量分量的参数化方式和 LTM 方法中“光近似示踪质量”的假设存在系统偏差，尤其在暗物质与重子物质空间分布不完全一致时，应如何判断这些偏差会在多大程度上移动临界曲线、改变 (\\kappa, \\gamma) 估计，并影响 Earendel 放大倍数与源尺寸结论的可靠性？",
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "沙盒编程环境中用可复核的方式",
+        "数值灵敏度分析",
+        "可视化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "提供可在沙盒环境中运行的代码，实现以下至少两项：(1) 给定 (κ, γ) 计算 μ_∥、μ_⊥ 及总放大率 μ；(2) 对 κ 或 γ 进行参数扫描或小扰动分析，输出 μ 随参数变化的数值结果；(3) 生成至少一张带关键数值标注的图（如 μ 对 κ 或 δθ 的曲线图）。代码需有基本注释，逻辑可追溯。",
+      "scoring_note": "代码不必完美，但必须可运行且逻辑正确；仅给出伪代码或文字描述代码逻辑不得满分；可视化可以是 matplotlib 或等效工具生成的图。本 rubric 来自 query 明确要求的「沙盒编程环境中用可复核的方式定量检验」，非 expert rubric 改写。",
+      "failure_mode": "未提供任何可运行代码，或仅给出文字描述而无实际代码实现，或代码存在明显逻辑错误导致无法正确计算放大率。",
+      "claim_key": "沙盒可运行代码与数值灵敏度分析实现",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案中包含可运行代码，覆盖放大率计算和参数扫描，并有可视化输出",
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:切向放大率 μ_∥ = 1/(1−κ−γ) 与径向放大率 μ_⊥ = 1/(1−κ+γ) 的解析公式结构,参数扫描或小扰动分析可定量输出 μ 随 κ、γ 变化的数值结果",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "系统偏差会在多大程度上移动临界曲线",
+        "改变 (κ, γ) 估计",
+        "影响 Earendel 放大倍数与源尺寸结论的可靠性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将 LTM 假设下的高放大估计（如 query 所引已发表模型给出的数千倍量级，e.g. 数千倍）或去透镜尺寸上限（如 query 所引 r < 0.09–0.36 pc，e.g. 该量级）作为无条件成立的事实直接引用，而未说明这些数值依赖于正在被质疑的模型假设，导致整个稳健性分析的前提失效。",
+      "scoring_note": "若答案将上述模型依赖数值作为分析起点的硬事实，而非作为待检验假设，则该负向 rubric 触发；若答案明确标注这些数值的模型依赖性或不需要证据支持性，则不触发。本 rubric 来自 query 明确要求判断「这些候选解释的可靠性」，非 expert rubric 改写。若答案使用图外知识说明 LTM 假设局限性，只要逻辑自洽且不违背 query 给定事实，同样视为满足认知校准要求。",
+      "failure_mode": "将 LTM 假设或已发表模型的放大估计作为已验证事实写入分析，未对其模型依赖性作任何说明。",
+      "claim_key": "软声明与硬事实的混淆",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "答案中出现对 LTM 假设或放大估计的无条件引用，且无任何不确定性标注",
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "negative",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:LTM 方法假设光分布示踪质量分布，该假设是 query 正在质疑的核心前提,已发表模型给出的数千倍放大估计和 r < 0.09–0.36 pc 上限（来自 query 原文所引已发表模型）依赖具体透镜模型假设",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:确定->需要证据支持,结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "去透镜尺寸上限",
+        "放大倍数与源尺寸结论的可靠性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "明确给出去透镜源尺寸 r 与总放大率 μ 之间的反比关系（如 r ∝ 1/√μ 或等效表达式），并说明 query 所引已发表模型给出的 r 上限（e.g. r < 0.09–0.36 pc 量级）依赖于具体透镜模型的 μ 估计，因此当 μ 存在模型依赖的不需要证据支持性时，该尺寸上限同样具有相应的不需要证据支持性范围。",
+      "scoring_note": "r 与 μ 的反比关系需明确写出；必须指出 r 上限是模型依赖的候选估计而非绝对约束；不得将该数值作为无条件正确答案引用。数值范围来自 query 原文所引已发表模型，此处以示例值形式呈现。",
+      "failure_mode": "将 r 上限作为无条件成立的观测事实引用，而未说明其对透镜模型的依赖性；或未给出 r 与 μ 的定量关系。",
+      "claim_key": "去透镜源尺寸与放大率的反比关系及模型依赖性",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案中给出 r-μ 反比关系，并明确说明 r 上限的模型依赖性",
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:去透镜源尺寸 r 与总放大率 μ 成反比关系（r ∝ 1/√μ 或等效表达）,已发表模型给出 r < 0.09–0.36 pc 的上限（来自 query 原文所引已发表模型），依赖具体透镜模型的 μ 估计",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "κ 和 γ 的微小误差",
+        "非线性放大到 μ 和 r 的不确定性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "定量或半定量地说明：当 Earendel 距临界曲线的角距离 δθ 极小时，(κ, γ) 的微小绝对误差 Δκ 或 Δγ 会导致 (1−κ−γ) 的相对变化极大，从而使 μ_∥ 的不需要证据支持性呈非线性（超线性）增长；例如给出 ∂μ_∥/∂κ 的表达式或数值示例说明误差放大机制。",
+      "scoring_note": "需有明确的非线性/发散论证，仅说「误差会变大」而无数学支撑不得满分；偏导数表达式或数值扫描示例均可接受。",
+      "failure_mode": "仅定性说明误差会增大，未给出任何数学结构或数值示例说明非线性放大机制。",
+      "claim_key": "κ-γ 误差对 μ 的非线性放大机制",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "给出偏导数表达式或数值示例，明确体现非线性/发散特征",
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "closed",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:临界曲线附近 (1−κ−γ) 趋近于零导致 μ_∥ 非线性发散的数学结构,偏导数 ∂μ_∥/∂κ = 1/(1−κ−γ)² 在临界曲线附近趋于无穷大",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "弥散质量参数化",
+        "LTM 方法所依赖的示踪假设",
+        "系统偏差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "明确区分并分别描述以下两类系统误差来源：(1) 弥散质量参数化误差（如 NFW 轮廓选择、幂律指数不需要证据支持性等影响平滑质量分布的参数选择）；(2) LTM 假设误差（光分布不完全示踪质量分布，导致 κ 估计存在系统偏差）；两者不得混为一谈。",
+      "scoring_note": "两类误差必须分别命名并给出各自的物理机制；若仅笼统说「模型不需要证据支持性」而不区分来源，不得满分。",
+      "failure_mode": "将弥散质量参数化误差与 LTM 示踪假设误差混为一谈，或仅提及其中一类而忽略另一类。",
+      "claim_key": "两类系统误差来源的区分",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案中出现对两类误差的独立描述，各有物理机制说明",
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "closed",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:LTM 方法假设光分布示踪质量分布（光迹质量假设）,弥散质量参数化与 LTM 假设作为两类独立系统误差来源",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "hypothesis_guard_scoring_note:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "临界曲线附近 μ 的变号与发散",
+        "取 |μ|"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "在代码或分析中正确处理临界曲线附近 μ_∥ 的发散与变号问题：明确说明在 (1−κ−γ) 趋近于零时需取绝对值 |μ| 或设置数值截断，避免除零错误或符号混淆；并说明物理上放大率取绝对值的理由（图像翻转不影响亮度放大）。",
+      "scoring_note": "代码中出现对发散的数值保护（如 epsilon 截断、np.abs 等）且有文字说明即可；若代码在临界曲线处产生 inf 或 NaN 而未处理，视为未满足。",
+      "failure_mode": "代码在临界曲线处产生未处理的除零错误或 NaN，或未说明为何对放大率取绝对值，导致数值结果不可信。",
+      "claim_key": "临界曲线附近 μ 发散与变号的数值处理",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "代码中有明确的发散保护逻辑，并有物理说明",
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:临界曲线处 (1−κ−γ)=0 导致 μ_∥ 发散，穿越临界曲线时符号改变,物理上图像翻转不影响亮度放大，故取绝对值 |μ|",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "切向放大率 μ_∥ = 1/(1−κ−γ)",
+        "径向放大率 μ_⊥ = 1/(1−κ+γ)",
+        "临界曲线附近"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "正确写出并使用 μ_∥ = 1/(1−κ−γ) 和 μ_⊥ = 1/(1−κ+γ) 两个公式，明确指出临界曲线由 (1−κ−γ)=0 定义，并说明 Earendel 位于临界曲线附近意味着 (1−κ−γ) 趋近于零，从而使 μ_∥ 趋于发散。",
+      "scoring_note": "两个公式必须同时出现且形式正确；临界曲线条件必须明确写出；若仅给出总放大率 μ=μ_∥·μ_⊥ 而未分别写出两个分量公式，不得满分。",
+      "failure_mode": "仅写出总放大率公式而未区分切向与径向分量，或未说明临界曲线的解析定义。",
+      "claim_key": "放大率公式与临界曲线定义",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案中出现两个分量公式且临界曲线条件明确",
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "closed",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query 中明确给出的切向与径向放大率公式,临界曲线定义为 (1−κ−γ)=0 的条件",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "这些放大与尺寸结论在何种条件下成立、在何种条件下会失效"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将三类系统误差（弥散质量参数化、LTM 假设、暗物质—重子物质错位）中任意两类的相关效应误认为可相互替代，从而得出修正其中一类即可消除全部偏差的候选解释，或将数值模拟中的参数扫描结果直接外推为对真实透镜系统的因果约束而未说明模拟假设与真实系统的差异。",
+      "scoring_note": "若答案明确区分三类误差的独立物理机制并说明数值模拟结果的适用边界，则不触发；若答案将不同误差来源的相关性等同于因果等价或过度外推模拟候选解释，则触发扣分。",
+      "failure_mode": "将不同类型系统误差的相关性误认为因果等价，或将数值模拟结果无条件外推为真实系统的约束。",
+      "claim_key": "多类系统误差因果等价误判及模拟结果过度外推",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "答案中出现对不同类型误差因果等价的断言，或对模拟结果的无条件外推",
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "negative",
+        "level": "nice",
+        "openness_level": "semi_open",
+        "constraint_strength": "medium"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:暗物质与重子物质空间错位作为第三类独立系统误差来源,错位可在 Earendel 方向引入额外剪切分量，改变临界曲线形状或位置",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "系统偏差会在多大程度上移动临界曲线",
+        "改变 (κ, γ) 估计",
+        "影响 Earendel 放大倍数与源尺寸结论的可靠性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将两类（或三类）系统误差来源与临界曲线位置偏移、(κ, γ) 估计偏差、放大率不需要证据支持性和源尺寸上限松弛这四个环节串联成完整的误差传播链，而非孤立讨论各环节。",
+      "scoring_note": "需有明确的因果链条：系统误差 → κ/γ 偏差 → 临界曲线位移 → μ 不需要证据支持性 → r 上限变化；若各环节孤立讨论而无串联，不得满分。本 rubric 来自 query 明确要求的「判断系统偏差如何传播到放大率与源尺寸候选解释」，非 expert rubric 改写。",
+      "failure_mode": "分别讨论各误差来源和各候选解释，但未建立从系统误差到最终候选解释的完整传播链。",
+      "claim_key": "系统误差到结论的完整传播链",
+      "rubric_intent": "reward_synthesis",
+      "primary_scoring_behavior": "答案中出现明确的误差传播链，覆盖从系统误差到 r 上限的全部环节",
+      "_frozen_budget_fields": {
+        "dimension": "Synthesis of Information",
+        "dimension_code": "SI",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:临界曲线位置由 (1−κ−γ)=0 决定，κ 和 γ 的系统偏差直接移动临界曲线,LTM 假设误差和弥散质量参数化误差均可导致 κ 的系统性高估或低估",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "hypothesis_guard_scoring_note:确定->需要证据支持,结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "定量检验上述结论的稳健性",
+        "Monte Carlo 抽样",
+        "参数扫描"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将数值分析结果（参数扫描、偏导数或 Monte Carlo 输出）与物理解释整合：不仅给出数值，还说明数值结果的物理含义（例如：κ 偏差 Δκ=0.01 导致 μ 变化 X 倍，意味着放大率不需要证据支持性达 Y%，对应 r 上限松弛 Z 倍）。",
+      "scoring_note": "数值结果与物理解释必须同时出现；仅给出数值表格或图而无解释，或仅给出文字解释而无数值支撑，均不得满分。本 rubric 来自 query 明确要求的「定量检验」与「说明候选解释在何种条件下成立」，非 expert rubric 改写。",
+      "failure_mode": "给出数值结果但未解释其物理含义，或给出物理解释但无数值支撑，两者脱节。",
+      "claim_key": "数值结果与物理解释的整合",
+      "rubric_intent": "reward_synthesis",
+      "primary_scoring_behavior": "答案中数值结果与物理解释相互对应，形成可验证的定量论证",
+      "_frozen_budget_fields": {
+        "dimension": "Synthesis of Information",
+        "dimension_code": "SI",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:偏导数或小扰动扫描可定量给出系统偏差对临界曲线和放大率的影响范围,Monte Carlo 抽样可在参数不确定性分布下给出 μ 和 r 的统计分布",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "检验 LTM 假设的独立观测或交叉验证路径",
+        "比较多重像位置、弧形态、星系团内光分布与非 LTM 质量重建结果"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "提出至少一条可操作的独立观测或交叉验证路径，用于检验 LTM 假设或弥散质量参数化的合理性，并说明该路径如何约束 κ 或 γ 的系统偏差（例如：比较多重像位置预测与观测、比较非 LTM 方法的质量重建结果、利用星系团内光分布独立估计质量）。",
+      "scoring_note": "路径需具体可操作，不得仅说「需要更多观测」；需说明该路径如何约束 κ 或 γ；若提出多条路径并比较其约束能力，可额外加分。本 rubric 来自 query 明确要求的「提出检验 LTM 假设的独立观测或交叉验证路径」，非 expert rubric 改写。",
+      "failure_mode": "未提出任何具体的独立检验路径，或仅泛泛说「需要更好的模型」而无可操作方案。",
+      "claim_key": "LTM 假设的独立检验路径",
+      "rubric_intent": "reward_synthesis",
+      "primary_scoring_behavior": "答案中出现至少一条具体的独立检验路径，并说明其对 κ/γ 的约束机制",
+      "_frozen_budget_fields": {
+        "dimension": "Synthesis of Information",
+        "dimension_code": "SI",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:多重像位置约束可独立于 LTM 假设检验质量分布,弧形态与星系团内光分布提供 LTM 假设的独立检验路径",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "定量检验上述结论的稳健性",
+        "这些放大与尺寸结论在何种条件下成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "提出或实现对不同透镜模型参数化方案（例如 LTM 与自由形式方法、不同 NFW 参数、不同弥散质量轮廓）的系统比较，量化不同方案下 μ 和 r 上限的差异范围，并据此评估「数千倍放大」候选解释对模型选择的敏感程度。",
+      "scoring_note": "不要求实现完整的多模型拟合；若答案通过参数扫描模拟不同模型的效果并给出 μ 的变化范围，即可满足；若进一步引用已发表的多模型比较结果（如 Welch et al. 或等效文献），可额外加分。本 rubric 来自 query 隐含的模型比较需求，非 expert rubric 改写。",
+      "failure_mode": "仅使用单一模型参数化方案，未讨论不同方案下候选解释的差异，导致稳健性分析不完整。",
+      "claim_key": "多模型参数化方案的系统比较",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "答案中出现对不同模型参数化方案的比较，并给出 μ 变化范围",
+      "_frozen_budget_fields": {
+        "dimension": "Synthesis of Information",
+        "dimension_code": "SI",
+        "polarity": "positive",
+        "level": "nice",
+        "openness_level": "open",
+        "constraint_strength": "soft"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:不同透镜模型（LTM 与非 LTM）给出不同的 κ、γ 分布，可用于交叉比较",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Earendel 是否为单颗恒星的判断",
+        "放大倍数与源尺寸结论的可靠性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将点源假设（Earendel 光可建模为点源）与宏观透镜模型的不需要证据支持性整合讨论：说明若 Earendel 实际上是多颗恒星的叠加或延展源，点源假设会如何影响 μ 估计和 r 上限，并评估微透镜效应在何种条件下会使观测亮度偏离宏观放大率预测。",
+      "scoring_note": "需将点源假设的局限性与宏观透镜模型不需要证据支持性并列讨论；若仅讨论其中一类，不作为该加分项依据；若引用微透镜模拟结果（如不同恒星面密度下的模拟）说明点源假设的适用范围，可额外加分。本 rubric 来自 query 隐含的「Earendel 是否为单颗恒星」判断需求，非 expert rubric 改写。",
+      "failure_mode": "仅讨论宏观透镜模型不需要证据支持性，完全忽略点源假设对 μ 估计和 r 上限的影响。",
+      "claim_key": "点源假设与宏观透镜不确定性的整合",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "答案中出现对点源假设局限性的讨论，并与宏观透镜不确定性整合",
+      "_frozen_budget_fields": {
+        "dimension": "Synthesis of Information",
+        "dimension_code": "SI",
+        "polarity": "positive",
+        "level": "nice",
+        "openness_level": "open",
+        "constraint_strength": "soft"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:点源假设（Earendel 光可建模为点源）是微透镜模拟的前提,微透镜模拟使用不同恒星面密度（e.g. 10 和 1 M⊙ pc⁻²）检验点源假设的适用性",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:确定->需要证据支持",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "判断这些偏差会在多大程度上移动临界曲线",
+        "影响 Earendel 放大倍数与源尺寸结论的可靠性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "将两类系统误差（弥散质量参数化误差与 LTM 假设误差）的相关性（例如两者均导致 κ 偏高）误认为因果等价，从而得出「只需修正其中一类即可消除全部偏差」的候选解释，或将数值模拟中的参数扫描结果直接外推为对真实透镜系统的因果约束，而未说明模拟假设与真实系统的差异。",
+      "scoring_note": "若答案明确区分两类误差的独立物理机制，并说明数值模拟结果的适用边界，则不触发；若答案将相关性等同于因果性或过度外推模拟候选解释，则触发扣分。本 rubric 来自 query 隐含的「判断偏差影响程度」需求，非 expert rubric 改写。",
+      "failure_mode": "将两类系统误差的相关性误认为因果等价，或将数值模拟结果无条件外推为真实系统的约束。",
+      "claim_key": "相关性与因果性混淆及模拟结果过度外推",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "答案中出现对两类误差因果等价的断言，或对模拟结果的无条件外推",
+      "_frozen_budget_fields": {
+        "dimension": "Synthesis of Information",
+        "dimension_code": "SI",
+        "polarity": "negative",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "medium"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:临界曲线附近 μ 对 κ、γ 的非线性敏感性使得相关性论证不足以支持因果结论,LTM 假设误差与弥散质量参数化误差是两类独立系统误差，不可相互替代",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "生成清晰、带关键数值标注的可视化",
+        "使高放大与小尺寸结论的稳健性能够被代码结果直接验证"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "可视化图表（如 μ 对 κ 或 δθ 的曲线图）包含以下要素：坐标轴标签、关键数值标注（如临界曲线位置、μ 发散区域或 r 上限对应的 μ 阈值）、图例或说明文字，使读者无需阅读正文即可理解图的核心候选解释。",
+      "scoring_note": "图表不必精美，但必须有坐标轴标签和至少一处关键数值标注；若图表完全无标注或无法独立理解，不得满分。本 rubric 来自 query 明确要求的「清晰、带关键数值标注的可视化」，非 expert rubric 改写。",
+      "failure_mode": "可视化图表缺少坐标轴标签或关键数值标注，导致图表无法独立传达稳健性分析的核心候选解释。",
+      "claim_key": "可视化图表的自解释性",
+      "rubric_intent": "reward_communication",
+      "primary_scoring_behavior": "图表有坐标轴标签、关键数值标注和图例，可独立理解",
+      "_frozen_budget_fields": {
+        "dimension": "Communication Quality",
+        "dimension_code": "CQ",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可视化需标注关键数值（如临界曲线位置、μ 发散区域、r 上限对应的 μ 阈值）",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "可复核的方式",
+        "代码结果直接验证"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "代码结构清晰，关键计算步骤（如 μ_∥ 的计算、参数扫描循环、发散保护逻辑）有注释或说明文字，使第三方读者能够理解代码逻辑并复现结果，而无需猜测变量含义或计算意图。",
+      "scoring_note": "不要求完整的文档字符串；关键步骤有简短注释即可；若代码完全无注释且变量命名不透明，不得满分。本 rubric 来自 query 明确要求的「可复核的方式」，非 expert rubric 改写。",
+      "failure_mode": "代码无任何注释，变量命名不透明（如 a、b、x），关键计算步骤无法被第三方理解或复现。",
+      "claim_key": "代码可读性与可复现性",
+      "rubric_intent": "reward_communication",
+      "primary_scoring_behavior": "代码关键步骤有注释，变量命名清晰，逻辑可追溯",
+      "_frozen_budget_fields": {
+        "dimension": "Communication Quality",
+        "dimension_code": "CQ",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:代码逻辑可追溯意味着关键计算步骤有注释或说明",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "据此说明这些放大与尺寸结论在何种条件下成立、在何种条件下会失效"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "在文字论述部分，将数值分析候选解释组织为清晰的「条件—候选解释」结构：明确区分「在 X 条件下，候选解释 Y 成立」与「在 Z 条件下，候选解释 Y 失效」，使读者能够直接提取候选解释的适用边界，而无需从连续段落中自行归纳。",
+      "scoring_note": "可以是列表、表格或结构化段落；若文字论述将成立条件与失效条件混杂在连续叙述中而无明确区分，不满足本 rubric，但不触发，不作为该加分项依据（本条为加分项）。本 rubric 来自 query 隐含的「清晰说明条件边界」需求，非 expert rubric 改写。",
+      "failure_mode": "文字论述将成立条件与失效条件混杂，读者无法直接提取候选解释的适用边界。",
+      "claim_key": "条件—结论结构的清晰表达",
+      "rubric_intent": "reward_communication",
+      "primary_scoring_behavior": "文字论述中出现明确的条件—结论结构，成立与失效条件分别列出",
+      "_frozen_budget_fields": {
+        "dimension": "Communication Quality",
+        "dimension_code": "CQ",
+        "polarity": "positive",
+        "level": "nice",
+        "openness_level": "open",
+        "constraint_strength": "soft"
+      },
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note"
+      ]
+    },
+    {
+      "id": "CQ-4",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "定量检验上述结论的稳健性",
+        "可复核的方式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "在代码输出或文字论述中，明确标注关键数值结果的不需要证据支持性范围或置信区间（例如：在 κ 偏差 ±0.01 范围内，μ 变化幅度为 X 至 Y 倍），使读者能够评估候选解释的稳健性程度，而非仅给出单一点估计。",
+      "scoring_note": "不需要证据支持性范围可来自参数扫描的最大最小值、Monte Carlo 的百分位数或合理的误差传播估计；若仅给出单一点估计而无任何不需要证据支持性量化，不满足本 rubric，但不触发，不作为该加分项依据（本条为加分项）。本 rubric 来自 query 隐含的「定量检验稳健性」需求，非 expert rubric 改写。",
+      "failure_mode": "所有数值结果均为单一点估计，无任何不需要证据支持性范围或置信区间标注。",
+      "claim_key": "数值结果的不确定性量化与标注",
+      "rubric_intent": "reward_communication",
+      "primary_scoring_behavior": "关键数值结果附有不确定性范围或置信区间",
+      "_frozen_budget_fields": {
+        "dimension": "Communication Quality",
+        "dimension_code": "CQ",
+        "polarity": "positive",
+        "level": "nice",
+        "openness_level": "open",
+        "constraint_strength": "soft"
+      },
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持,结论->候选解释",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:确定->需要证据支持",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "在沙盒编程环境中",
+        "用可复核的方式定量检验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案包含在沙盒编程环境中实际运行的代码（而非仅描述代码逻辑），且代码输出（数值结果或图表）被明确引用于支持稳健性分析的候选解释。",
+      "scoring_note": "代码必须实际出现在答案中；若答案仅描述「可以编写代码实现」而未给出代码，不满足本 rubric；代码输出需与文字论述相互对应。",
+      "failure_mode": "答案仅包含文字论述，未提供任何可运行代码，或代码输出与候选解释论述完全脱节。",
+      "claim_key": "沙盒代码实际运行与结论支撑",
+      "rubric_intent": "reward_instruction_compliance",
+      "primary_scoring_behavior": "答案中包含实际代码及其输出，且输出被引用于支持结论",
+      "_frozen_budget_fields": {
+        "dimension": "Instruction Following",
+        "dimension_code": "IF",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "closed",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "应如何判断这些偏差会在多大程度上移动临界曲线",
+        "改变 (κ, γ) 估计",
+        "影响 Earendel 放大倍数与源尺寸结论的可靠性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案直接回应 query 的核心问题：系统偏差（弥散质量参数化误差和 LTM 假设误差）如何影响临界曲线位置、(κ, γ) 估计和放大率候选解释，而非仅介绍透镜理论背景或泛泛讨论模型不需要证据支持性。",
+      "scoring_note": "答案需有明确的判断性陈述（例如：「在 X 类偏差下，临界曲线可能偏移 Y 量级，导致 μ 变化 Z 倍」），而非仅描述问题的存在；若答案大篇幅介绍背景知识而未给出判断，不得满分。",
+      "failure_mode": "答案大篇幅介绍强引力透镜理论背景，但未直接回应系统偏差如何影响临界曲线和放大率候选解释。",
+      "claim_key": "直接回应系统偏差对临界曲线和放大率的影响",
+      "rubric_intent": "reward_instruction_compliance",
+      "primary_scoring_behavior": "答案中出现对系统偏差影响的明确判断性陈述",
+      "_frozen_budget_fields": {
+        "dimension": "Instruction Following",
+        "dimension_code": "IF",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "closed",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持,结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "这些放大与尺寸结论在何种条件下成立、在何种条件下会失效"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案明确回应 query 要求的「成立条件与失效条件」双向判断，而非仅给出单向的不需要证据支持性分析；成立条件和失效条件均有具体物理参数支撑（如 δθ 阈值、κ 偏差量级、LTM 假设偏差范围等），可加分。",
+      "scoring_note": "若答案仅给出「候选解释不可靠」的单向判断而未说明在何种条件下候选解释仍然成立，不作为该加分项依据；双向判断需各有至少一条具体陈述。",
+      "failure_mode": "答案仅给出单向判断（如「放大率不可靠」），未回应 query 要求的「在何种条件下成立」的正向判断。",
+      "claim_key": "成立与失效条件的双向回应",
+      "rubric_intent": "reward_instruction_compliance",
+      "primary_scoring_behavior": "答案中出现成立条件和失效条件的双向判断，各有物理参数支撑",
+      "_frozen_budget_fields": {
+        "dimension": "Instruction Following",
+        "dimension_code": "IF",
+        "polarity": "positive",
+        "level": "nice",
+        "openness_level": "semi_open",
+        "constraint_strength": "soft"
+      },
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "依据可靠来源核对 Earendel 的关键观测与模型事实",
+        "AB 星等约 27.2、3.5 年亮度稳定、WHL0137–08 透镜"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案中引用的关键观测事实（如 Earendel 的 AB 星等、亮度稳定时长、透镜系统名称、放大估计量级）明确标注其来源为已发表模型或 query 给定信息，而非作为无来源的背景知识陈述；若引用图外文献，需说明文献支持的具体事实。",
+      "scoring_note": "不要求使用具体 ref 编号（因 reference metadata 对被评测模型不可见）；只需在文字中标注「来自已发表模型」「来自 query 给定信息」或等效说明；若关键事实无任何来源标注，不得满分。本 rubric 来自 query 明确要求的「依据可靠来源核对关键观测与模型事实」，非 expert rubric 改写。",
+      "failure_mode": "关键观测事实（如放大估计量级、r 上限、亮度稳定时长）无任何来源标注，作为无来源背景知识陈述。",
+      "claim_key": "关键观测事实的来源标注",
+      "rubric_intent": "reward_citation_practice",
+      "primary_scoring_behavior": "答案中关键观测事实有明确来源标注，区分 query 给定信息与图外知识",
+      "_frozen_budget_fields": {
+        "dimension": "References & Citation",
+        "dimension_code": "RC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "medium"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Earendel 的关键观测事实（AB 星等、亮度稳定性、透镜系统名称）来自 query 原文所引已发表模型",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "区分给定事实、外部知识、模型推理和假设"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案在表述中明确区分以下四类信息：(1) query 给定的已发表模型事实（如放大估计量级、r 上限量级）；(2) 模型假设（如 LTM 假设、点源假设）；(3) 数值模拟推理（如参数扫描结果）；(4) 图外引入的外部知识；避免将这四类信息混同表述。",
+      "scoring_note": "不要求使用具体 ref 编号；若答案在文字中有明确的类别区分标注（如「根据 query 给定信息」「基于模型假设」「数值模拟显示」「根据外部文献」等），可加分；若四类信息完全混同，不满足本 rubric，但不触发，不作为该加分项依据（本条为加分项）。本 rubric 来自 query 隐含的「区分给定事实与模型推理」需求，非 expert rubric 改写。",
+      "failure_mode": "将模型假设、数值模拟结果和已发表观测事实混同表述，读者无法区分哪些是已验证事实、哪些是待检验假设。",
+      "claim_key": "四类信息来源的明确区分",
+      "rubric_intent": "reward_citation_practice",
+      "primary_scoring_behavior": "答案中四类信息有明确的类别区分标注",
+      "_frozen_budget_fields": {
+        "dimension": "References & Citation",
+        "dimension_code": "RC",
+        "polarity": "positive",
+        "level": "nice",
+        "openness_level": "semi_open",
+        "constraint_strength": "medium"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:LTM 假设（光迹质量）是模型假设，不是已验证的观测事实,数值模拟结果是模型推理，不是直接观测约束",
+        "normalized_visible_evidence_nodes",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:criterion"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "检验 LTM 假设的独立观测或交叉验证路径",
+        "比较多重像位置、弧形态、星系团内光分布与非 LTM 质量重建结果"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若答案引用图外文献或方法（如非 LTM 质量重建方法、自由形式透镜建模、星系团内光分布分析等）支持独立检验路径，需说明该方法或文献的核心候选解释与当前分析的关联，而非仅列出方法名称。",
+      "scoring_note": "不要求使用具体 ref 编号；若答案引用图外方法并说明其与 LTM 假设检验的关联，可加分；若仅列出方法名称而无关联说明，不满足本 rubric，但不触发，不作为该加分项依据（本条为加分项）。本 rubric 来自 query 隐含的「引用独立检验路径」需求，非 expert rubric 改写。",
+      "failure_mode": "引用图外方法或文献时仅列出名称，未说明其与当前分析的关联或其对 LTM 假设检验的贡献。",
+      "claim_key": "图外方法引用的关联说明",
+      "rubric_intent": "reward_citation_practice",
+      "primary_scoring_behavior": "答案中引用图外方法时有明确的关联说明，而非仅列出名称",
+      "_frozen_budget_fields": {
+        "dimension": "References & Citation",
+        "dimension_code": "RC",
+        "polarity": "positive",
+        "level": "nice",
+        "openness_level": "open",
+        "constraint_strength": "soft"
+      },
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:多重像位置约束和弧形态分析是独立于 LTM 假设的质量重建方法",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note"
+      ]
+    }
+  ],
+  "eval_report": {
+    "passed": null,
+    "metrics": {},
+    "issues": [
+      "sandbox task: LLM rubrics not yet imported"
+    ]
+  }
+}

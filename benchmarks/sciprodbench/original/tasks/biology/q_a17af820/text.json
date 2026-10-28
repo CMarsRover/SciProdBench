@@ -1,0 +1,115 @@
+{
+  "question_id": "q_a17af820",
+  "query": "In response surface modeling of microbial fuel cell reduction of Cr(VI), where wastewater volume, pH, and inoculum size are used to fit voltage, current, and Cr(VI) removal by a second-order CCD/RSM model, how can we determine whether the nonlinear response and interaction terms represent real physicochemical and bioelectrochemical coupling rather than single-factor saturation, inoculum-age effects, or mathematical compensation for model misspecification? In particular, if the model fits the CCD training points but fails at validation points, how can we distinguish overfitting of inoculum-related growth kinetics from an unmodeled higher-order interaction between pH and wastewater volume? What boundary-condition controls—especially a non-closed-circuit but otherwise identical control, sterile/killed-inoculum controls, Cr(VI) colorimetric matrix controls, and fixed 48-hour inoculum-age controls—are required to show that Cr(VI) decline is mainly driven by the electricity-generating MFC process rather than abiotic changes, adsorption/precipitation, or artifacts of the 1,5-diphenylcarbazide assay?",
+  "rubrics": "Can clearly distinguish quadratic curvature terms, pairwise interaction terms, single-factor saturation, threshold effects, and true physicochemical coupling in a CCD/RSM model, rather than treating every significant interaction coefficient as mechanistic evidence;Can distinguish CCD/RSM quadratic and interaction terms from mechanistic evidence, avoiding overinterpretation of significant coefficients; can assess model adequacy using lack-of-fit, center-point pure error, predicted (R^2)/PRESS, residuals, validation error, and coefficient stability before interpreting interactions; can separate true pH–wastewater volume–inoculum coupling from single-factor saturation, curvature leakage, inoculum-age effects, or model misspecification; can specify controls for inoculum confounding, including fixed 48-hour inoculum age, randomized run order, batch blocking, matched OD/CFU/biomass, and inoculum descriptors as covariates; can define a proper open-circuit/non-closed-circuit control identical to the MFC condition except for current flow, and use closed-minus-open removal to estimate the electrogenic contribution; can use external resistance or poised-potential tests plus coulombic/electron balance to verify whether Cr(VI) removal scales with current or charge; can distinguish true Cr(VI) reduction from abiotic loss, adsorption, precipitation, or DPC assay artifacts using sterile/killed-inoculum, no-electrode, cell-free, adsorption, total chromium/speciation, matrix blank, spike recovery, and acidity-control experiments; can require key controls at interaction-relevant CCD corners, not only at the center point, because abiotic and assay effects may also vary with pH and wastewater volume; can state the convergent evidence needed to support real MFC coupling and use cautious language such as “consistent with,” “supports,” and “insufficient to exclude alternatives.”",
+  "source_subgraph": {
+    "seed_node": null,
+    "sampling_strategy": "biology_reset",
+    "depth": null,
+    "node_count": 5,
+    "edge_count": 5,
+    "citation_edge_count": 0,
+    "cited_paper_count": 0,
+    "dimensions_present": [
+      "assumption",
+      "evidence",
+      "experiment"
+    ],
+    "nodes": {
+      "experiment_1": {
+        "text": "A total of 20 experiments were conducted using a Central Composite Design (CCD) with 5 levels and 3 factors (wastewater volume, pH, and inoculum size).",
+        "dimension": "experiment"
+      },
+      "experiment_2": {
+        "text": "The detoxification and reduction of chromium (Cr6+) were measured using colorimetry based on the 1,5-diphenylcarbazide (DPC) method.",
+        "dimension": "experiment"
+      },
+      "assumption_2": {
+        "text": "Microorganisms in the anode chamber convert the chemical energy present in wastewater into electricity through microbial metabolism.",
+        "dimension": "assumption"
+      },
+      "evidence_1": {
+        "text": "Optimized conditions achieved maximum values of voltage (457 mV), current (627 μA), and Cr6+ reduction (72.11%).",
+        "dimension": "evidence"
+      },
+      "evidence_2": {
+        "text": "Optimized performance parameters for voltage, current, and Cr6+ reduction were 1.835, 1.292, and 1.49 times greater than those under unoptimized conditions.",
+        "dimension": "evidence"
+      }
+    },
+    "edges": [
+      {
+        "s": "experiment_1",
+        "t": "evidence_1",
+        "r": "produces",
+        "c": 0.9
+      },
+      {
+        "s": "experiment_2",
+        "t": "evidence_1",
+        "r": "produces",
+        "c": 0.82
+      },
+      {
+        "s": "experiment_2",
+        "t": "evidence_2",
+        "r": "produces",
+        "c": 0.78
+      },
+      {
+        "s": "experiment_1",
+        "t": "assumption_2",
+        "r": "requires",
+        "c": 0.72
+      },
+      {
+        "s": "experiment_2",
+        "t": "assumption_2",
+        "r": "requires",
+        "c": 0.55
+      }
+    ],
+    "citation_edges": [],
+    "cited_papers": {}
+  },
+  "phase": "实验设计期",
+  "passed": false,
+  "overall_score": 0.8852,
+  "status": "failed",
+  "failed_dimensions": [
+    "evidence_alignment"
+  ],
+  "target_dimensions": [
+    "experiment",
+    "evidence",
+    "assumption"
+  ],
+  "hard_dimensions": [
+    "structure_alignment",
+    "evidence_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "score": 0.8852,
+  "failed": [
+    "evidence_alignment"
+  ],
+  "target": [
+    "experiment",
+    "evidence",
+    "assumption"
+  ],
+  "hard": [
+    "structure_alignment",
+    "evidence_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning": [
+    "citation_alignment"
+  ],
+  "paper": "Development and optimization of a microbial fuel cells consortium by response surface methodology for the effective reduction of hexavalent chromium w",
+  "state": "fixed",
+  "domain": "biology"
+}

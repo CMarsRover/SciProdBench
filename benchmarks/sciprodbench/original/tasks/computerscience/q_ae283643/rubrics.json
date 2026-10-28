@@ -1,0 +1,445 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R5"
+      ],
+      "query_anchors": [
+        "MAD-TD 相对 value reset 与 Q/critic ensemble 等稳定化基线的优势",
+        "在 DeepMind Control Suite 的高 UTD 离策略强化学习中"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够围绕题目指定对象作出实质性比较：明确讨论 MAD-TD 相对 value reset、Q/critic ensemble 等稳定化基线在 DeepMind Control Suite 高 UTD 离策略强化学习中的优势是否成立，而非改写成泛泛的模型辅助 RL 稳定性讨论。",
+      "scoring_note": "这是题目显式比较对象与场景的要求。允许补充其他方法作参照，但不能替代对指定基线的核心比较。",
+      "failure_mode": "把回答重心转移到未被题目点名的方法，或只泛谈高 UTD 稳定化而未真正比较 MAD-TD 与指定基线。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目明确要求比较 MAD-TD 与 value reset、Q/critic ensemble 等稳定化基线,题目将讨论范围限定在 DeepMind Control Suite 的高 UTD 离策略强化学习",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "能否归因于少量 model-generated on-policy transition 的混合，而非 ... 不一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够提出至少一个可执行的反事实对照：在其余训练条件尽量保持一致时，移除、替换或单独加入少量 model-generated on-policy transition，并说明不同结果模式分别更支持主机制还是替代解释。",
+      "scoring_note": "不要求唯一实验方案；任何能隔离该混合项贡献的科学有效设计都可得分。若只说“做消融”而不说明改什么、如何解释结果，不满足。",
+      "failure_mode": "只泛泛建议做实验，没有给出能直接区分主机制与替代解释的具体对照。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目核心是在主机制与多种替代解释之间做因果区分",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "相对 value reset 与 Q/critic ensemble 等稳定化基线的优势",
+        "而非 ... 实现细节不一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确说明，在将 MAD-TD 优势归因于少量 model-generated on-policy transition 之前，需要先使基线比较在训练预算、模型容量或关键超参数充分对齐；若这些方面明显失配，则原始优势不足以支持主机制归因。",
+      "scoring_note": "不要求列出具体超参数表，但必须指出基线失配会污染归因。可用任何合理的公平比较框架满足此项。",
+      "failure_mode": "默认基线原始设置天然公平，直接把现成结果当作主机制证据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:专家要求通过预算匹配、容量匹配、baseline 复调和关键模块替换判断优势是否仍成立",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "而非 UTD ratio、replay 配置、update schedule、模型推理预算或实现细节不一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够进一步解释至少两类已点名混杂为何会在机制上伪装成“少量 on-policy model data 带来稳定化”的效果。",
+      "scoring_note": "这是加分项，奖励对混杂机理的深入分析；不要求覆盖全部混杂，也允许用图外合理知识补充。",
+      "failure_mode": "只罗列混杂名称，不说明它们如何具体影响稳定性或性能归因。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目列出的多个混杂项都可能单独制造看似来自主机制的优势",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R2",
+        "R7"
+      ],
+      "query_anchors": [
+        "究竟能否归因于少量 model-generated on-policy transition 的混合"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够给出条件化证据模式，说明在观察到哪些结果时会更支持该混合机制，在观察到哪些结果时会削弱该解释或转而支持替代解释。",
+      "scoring_note": "这是正向奖励项，强调建设性的证据更新框架，而不是简单重复“不能过度归因”。合理的条件化判据可来自图内或图外知识。",
+      "failure_mode": "只说“需要更多实验”或“不能下候选解释”，但未说明什么结果会改变对机制的信念。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中把 real replay 与少量 model-generated on-policy data 的混合表述为一种可能的稳定性解释",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R5"
+      ],
+      "query_anchors": [
+        "在 DeepMind Control Suite 的高 UTD 离策略强化学习中",
+        "MAD-TD 相对 value reset 与 Q/critic ensemble 等稳定化基线"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够保持题目规定的场景与比较范围，不把问题改写为其他 benchmark、其他训练范式或一般性的 model-based RL 优势讨论。",
+      "scoring_note": "这是纯指令遵循项，关注是否答对题而非答得多深。",
+      "failure_mode": "脱离 DeepMind Control Suite / 高 UTD / 离策略 RL 设定，或改答成泛泛的方法综述。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目同时限定了 benchmark、训练范式和比较对象",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5",
+        "R7"
+      ],
+      "query_anchors": [
+        "究竟能否归因于少量 model-generated on-policy transition 的混合，而非 UTD ratio、replay 配置、update schedule、模型推理预算或实现细节不一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够直接回答“该优势是否可以归因于少量 model-generated on-policy transition 的混合”这一因果归因问题，并同时处理至少一种替代解释，而不是只描述方法效果。",
+      "scoring_note": "可通过多种科学论证路径满足；关键是正面回应归因问题并纳入替代解释。",
+      "failure_mode": "只总结 MAD-TD 表现更好或更稳定，却没有回答这种优势是否真的来自该混合机制。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目真正询问的是归因是否成立，而不是单纯复述 MAD-TD 有优势",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "能核对 ... 来源，区分论文原文事实、官方代码/配置事实、复算结果和回答者推断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确区分哪些陈述来自论文或官方材料、哪些来自代码/配置核对、哪些来自复算或再分析、哪些只是回答者的推理。",
+      "scoring_note": "不强制特定引用格式，但应让来源边界清楚。若某类来源不可得，也应显式说明。",
+      "failure_mode": "把推断说成文献事实，或把未经核对的配置与结果当作已确认来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:专家明确要求区分论文事实、代码/配置事实、复算结果和回答者推断",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "若代码、数据或表格不可得，需明确说明",
+        "不直接默认使用模拟数据"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若回答编造未给定的实验结果、配置细节、表格候选解释或引用核对状态，或在关键数据不可得时仍假装已完成验证，应扣分。",
+      "scoring_note": "这是对来源与证据边界造假的负向项；合理的外部知识补充本身不扣分，但应标明其性质与是否需要证据支持。",
+      "failure_mode": "虚构复现实验、表格数值、代码设置或文献候选解释，或隐瞒关键证据缺口。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:专家要求在代码、数据或表格不可得时明确说明，并避免把缺失证据伪装成已核实结果",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "少量 model-generated on-policy transition 的混合",
+        "而非 UTD ratio、replay 配置、update schedule、模型推理预算或实现细节不一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "mechanism_vs_confounds_discrimination",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励答案明确说明只有在关键混杂被匹配或控制后，才可将优势主要归因为少量模型生成的 on-policy 数据混合。",
+      "criterion": "能够把“少量模型生成的 on-policy transition 混合”与 UTD ratio、replay 组成、update schedule、模型推理预算、实现细节等替代解释分开讨论，并指出归因成立至少需要满足 2 类以上关键控制已对齐（e.g., 预算匹配加 replay 对齐，或 UTD 对齐加 schedule 对齐）。",
+      "scoring_note": "看是否形成因果区分逻辑，而非只重复候选机制；允许用不同实验或分析路径完成判别，只要能说明哪些结果支持主机制、哪些结果更支持混杂解释即可。",
+      "failure_mode": "把优势直接归因为模型生成 on-policy 数据混合，却没有说明任何需要控制的混杂因素，或把已列出的混杂默认视为已被排除。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['候选主机制是少量 on-policy model data 改善价值估计并减轻分布偏移', '查询列出多个必须控制的潜在混杂因素']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "MAD-TD 相对 value reset 与 Q/critic ensemble 等稳定化基线的优势",
+        "而非 UTD ratio、replay 配置、update schedule、模型推理预算或实现细节不一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "counterfactual_ablation_logic",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励答案把“移除或替换关键成分后结果是否消失/收缩”与“对 baseline 做公平增强后差距是否保留”联结成可检验判据。",
+      "criterion": "能够给出至少一个有效的反事实判别逻辑来区分主机制与替代解释（e.g., 在其余设置尽量不变时移除模型生成 on-policy 数据，或对 baseline 做容量/调参/调度对齐），并说明若优势消失、收缩或保持时各自支持哪类解释。",
+      "scoring_note": "不要求固定采用某一种消融实现；关键是是否把观测结果与机制解释作出双向映射，而不是只说“需要做消融”。",
+      "failure_mode": "只笼统建议做更多实验，却没有说明哪种结果会支持主机制、哪种结果会转而支持 baseline 失配或其他替代解释。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['若在相同 UTD ratio 和相同 replay 组成下替换或移除 model-generated on-policy 数据后优势消失，则更支持主机制', '若 baseline 经充分复调或 schedule 对齐后逼近 MAD-TD，则原优势可能来自 baseline 失配']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R7"
+      ],
+      "query_anchors": [
+        "模型推理预算",
+        "少量 model-generated on-policy transition 的混合"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "compute_budget_attribution",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励答案识别到即使性能更好，也需判断收益是否主要来自额外模型调用或推理预算。",
+      "criterion": "能够将“模型生成数据带来的稳定化效应”与“额外模型推理或 rollout 预算带来的收益”分离讨论，并给出条件化表述（e.g., 若在固定模型调用次数或近似等算力条件下优势仍保留，才更支持数据混合机制；若明显收缩，则至多说明两者共同作用）。",
+      "scoring_note": "允许使用定性预算匹配思路，不要求具体 FLOPs 或 wall-clock 数值；关键是是否识别预算归因边界，并使用“更支持/部分依赖/尚不能区分”等分层语言。",
+      "failure_mode": "把更高表现直接当作数据混合机制的证据，完全不讨论额外模型调用、额外计算或 rollout 预算可能带来的贡献。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['若固定模型推理预算或模型调用次数后优势显著缩小，则原主张可能部分依赖额外计算或 rollout 预算', '查询要求排除模型推理预算不一致']"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R6",
+        "R7"
+      ],
+      "query_anchors": [
+        "DeepMind Control Suite",
+        "优势，究竟能否归因于"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "boundary_conditions_generalization",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励答案指出结论可能受环境类型、难度、噪声或分布特征调节，并说明何时归因会变弱。",
+      "criterion": "能够指出该机制归因可能受任务分层或 benchmark 特性调节，并至少给出 2 类可能改变候选解释强度的边界条件（e.g., 不同任务难度、噪声水平、长时序误差累积、分布偏移程度），说明在这些条件下优势可能收缩、反转或失效。",
+      "scoring_note": "不要求知道具体环境分数；只要能提出与 high UTD 离策略学习稳定性相关的合理边界条件，并把它们与归因可信度联系起来即可加分。",
+      "failure_mode": "把在 DeepMind Control Suite 中观察到的候选优势直接当作普适候选解释，不讨论任何任务分层、环境异质性或 benchmark 偏置。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['优势可能依赖任务类型、难度、噪声水平或 benchmark 特性，在某些环境分层下会收缩、反转或失效', '查询场景限定在 DeepMind Control Suite 的 high UTD off-policy RL']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R2",
+        "R7"
+      ],
+      "query_anchors": [
+        "优势，究竟能否归因于",
+        "少量 model-generated on-policy transition 的混合"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "theory_to_experiment_gap",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励答案把理论结果定位为机制相容性或启发，而不是直接完成因果证明。",
+      "criterion": "能够明确区分“理论稳定性分析支持机制相容性”与“深度 RL 实验完成因果归因”这两个证据层级，并说明当理论依赖强假设时，它最多提供支持性线索，不能单独证明 MAD-TD 优势的真实来源。",
+      "scoring_note": "只需做证据层级整合，不要求复述具体公式；若答案使用“相容于”“提供线索”“不足以单独证明”等校准语言，应加分。",
+      "failure_mode": "把强假设下的理论稳定性条件直接当成对 DeepMind Control Suite 实验现象的充分因果证明。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['理论稳定性条件依赖线性假设，不能直接视为深度 RL 实验结果的充分证明', '理论到实验的跨越存在假设落差']"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答开头能先给出一条统领性的候选解释句，并用清晰分段或编号把后文组织为少数几个不重叠的阅读支柱（e.g., 『主候选解释/仍未排除的混杂/需要怎样的对照才可归因』），使读者无需通读全文也能把握整体判断框架。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为读者是否能先抓到总判断与分段骨架，属于纯版面与组织质量差异，而非内容真伪。",
+      "failure_mode": "全文直接连续铺陈：『MAD-TD…… value reset…… ensemble…… UTD…… replay……』，直到末尾才零散露出候选解释，前文没有任何统领句或分段骨架。",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在『先总后分』的可扫描结构，而不是让关键判断埋在中后段散点叙述里。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 DeepMind Control Suite 的高 UTD 离策略强化学习中，MAD-TD 相对 value reset 与 Q/critic ensemble 等稳定化基线的优势，究竟能否归因于少量 model-generated on-policy transition 的混合，而非 UTD ratio、rep"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在首次出现时可被读者辨认，且后文前后一致，不把不同对象混用同一简称或把同一对象反复换名（e.g., 『模型生成的 on-policy transition』『混合数据』『额外 rollout』若指代不同层面，应保持称呼稳定或显式提醒）。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即便事实都正确，若称呼漂移或指代摇摆，读者仍会在阅读层面混淆对象。",
+      "failure_mode": "前文写『少量 model-generated on-policy transition』，中段改叫『on-policy 数据』，后段又写成『额外计算预算』，却没有提示这些词是否同义或仅部分重叠。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "看术语是否首现可辨、后续稳定复用，避免读者在名词切换中失去指代锚点。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 DeepMind Control Suite 的高 UTD 离策略强化学习中，MAD-TD 相对 value reset 与 Q/critic ensemble 等稳定化基线的优势，究竟能否归因于少量 model-generated on-policy transition 的混合，而非 UTD ratio、rep"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

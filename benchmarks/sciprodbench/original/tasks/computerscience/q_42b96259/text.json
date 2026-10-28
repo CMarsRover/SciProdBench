@@ -1,0 +1,160 @@
+{
+  "question_id": "q_42b96259",
+  "phase": "实验分析期",
+  "query": "在 PushT 任务上，DINO-WM 以\"最终时刻 latent 与 goal latent 的 MSE\"作为规划目标取得的 zero-shot success rate 提升，究竟主要来自 DINO 预训练视觉表征的语义对齐优势，还是来自 latent-MSE 目标相较像素终点误差、动作空间目标在优化景观上更易收敛？\n分析须覆盖以下三层：\n（1）表征与目标的解耦：以相同架构但从头训练的 world model（scratch-WM）搭配相同 latent-MSE 规划目标，与 DINO-WM 比较 success rate——若差距显著，则语义对齐是主因；若差距小，则优化易性是主因。请给出在此对照下 DINO latent 的 goal-reachability landscape 与 scratch latent 的理论差异预测。\n（2）规划轨迹的收敛特征：在 MPPI/CEM 等规划算法下，DINO-WM 的 action sequence 在迭代过程中的 objective 下降曲线是否比 pixel-MSE 或 action-space 目标更平滑——这是优化易性假设的直接可量化预测，请说明如何从公开代码中验证或证伪。\n（3）跨任务泛化的结构性预测：若语义对齐是主因，则 DINO-WM 的优势应在视觉特征更复杂（纹理丰富、视角变化大）的任务上更显著；若优化易性是主因，则优势应随规划步数增加而扩大（更长 horizon 的优化更难）——PushT 之外的任何公开结果是否可用于区分这两种预测？",
+  "rubrics": "能核对 DINO-WM、PushT、相关 baseline 与指标口径的来源，区分论文原文事实、官方代码/配置事实、复算结果和回答者推断；若代码、数据或表格不可得，需明确说明。;能围绕 DINO-WM、PushT、latent MSE、zero-shot planning、success rate、planning budget 建立清晰机制图谱，区分题目中的主张机制、替代解释和评测/实现混杂，避免把总体 success rate、误差 的相关性直接写成因果。;能给出可执行的复现实验矩阵：固定 模型容量、数据切分/环境版本、baseline 调参、随机种子与评测脚本，并额外固定 prompt 模板、shot 数、解码参数、sample 数、token budget 与 pass@k 口径；报告代码仓库/commit、依赖版本、硬件或运行资源、日志字段和失败条件。;能优先使用官方代码、benchmark 数据、论文补充材料或可数字化表格重算 success rate、误差；至少报告均值、标准差/置信区间、多随机种子结果和关键曲线/表格，不直接默认使用模拟数据。;能通过预算匹配、容量匹配、baseline 复调、关键模块替换/移除和消融实验判断 DINO-WM 的优势是否仍成立，并明确哪些结果支持主机制、哪些结果更支持替代解释。;能分析任务分层、难度、数据分布、指标离散化、采样噪声、实现细节或 benchmark 偏置等边界条件；说明在什么条件下题目中的机制归因会收缩、反转或失效。;能用“相容”“支持”“较强支持”“尚不足以排除”等分层语言表达结论，不使用“证明了”“唯一解释”“彻底排除”等过度断言；对缺失数据、低统计功效或不可复现实验明确降级。",
+  "source_subgraph": {
+    "seed_node": "formulation_1",
+    "sampling_strategy": "entropy_driven",
+    "depth": 2,
+    "node_count": 4,
+    "edge_count": 3,
+    "dimensions_present": [
+      "claim",
+      "experiment",
+      "formulation"
+    ],
+    "nodes": {
+      "claim_1": {
+        "dimension": "claim",
+        "text": "DINO-WM achieves zero-shot behavioral solutions at test time on six environments without expert demonstrations, reward modeling, or prelearned inverse models, outperforming prior state-of-the-art work.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "other",
+          "accession_id": "PushT",
+          "url_hint": "",
+          "computable_type": "benchmark"
+        }
+      },
+      "formulation_1": {
+        "dimension": "formulation",
+        "text": "The parameters θ of the decoder are optimized with a simple reconstruction loss defined as: L_rec = ||o - q_θ(z)||^2.",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "formula",
+          "algorithm_name": "Decoder Reconstruction Loss",
+          "implementation_scope": "toy_reimplementation",
+          "required_inputs": [
+            "latent embeddings",
+            "target images"
+          ],
+          "expected_outputs": [
+            "MSE loss"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "formulation_2": {
+        "dimension": "formulation",
+        "text": "The planning cost is defined as the mean squared error (MSE) between the predicted latent state at the final timestep T and the goal latent state.",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "formula",
+          "algorithm_name": "Planning MSE Objective",
+          "implementation_scope": "toy_reimplementation",
+          "required_inputs": [
+            "predicted latent state",
+            "goal latent state"
+          ],
+          "expected_outputs": [
+            "MSE cost"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "Training world models and performing planning using datasets of varying sizes, ranging from 200 to 18500 trajectories on the PushT environment.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "other",
+          "accession_id": "PushT",
+          "url_hint": "",
+          "computable_type": "benchmark"
+        }
+      }
+    },
+    "edges": [
+      {
+        "source": "formulation_2",
+        "target": "claim_1",
+        "relation_type": "derives",
+        "confidence": 0.9
+      },
+      {
+        "source": "formulation_2",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.88
+      },
+      {
+        "source": "formulation_1",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.85
+      }
+    ]
+  },
+  "passed": true,
+  "status": "done",
+  "original_question": "我想知道，在 PushT 上把 DINO-WM 的规划目标固定为“最终时刻 latent 与 goal latent 的 MSE”后，zero-shot success rate 的提升到底更像是目标 latent 的语义对齐更好，还是仅仅因为这个代价函数更容易优化？如果和公开的像素空间终点误差或动作空间目标在相同规划预算下比较？",
+  "source_set": "rl_2025_current_skill_processed_50",
+  "paper_dir": "31_2025_ICML_DINO_WM_World_Models_on_Pre_trained_Visual_Features_enable_Zero_shot_Planning",
+  "export_group": "rl2025_skill50_passed40",
+  "eval_metrics": {
+    "error_count": 0,
+    "warning_count": 11,
+    "final_rubric_count": 17
+  },
+  "overall_score": 0.8373,
+  "score": 0.8373,
+  "target": [
+    "formulation",
+    "claim",
+    "experiment"
+  ],
+  "scores": {
+    "structure_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "结构对齐评估: 11/11 通过"
+    },
+    "citation_alignment": {
+      "score": 0.7833,
+      "passed": true,
+      "applicable": true,
+      "details": "引用对齐评估: 5/5 通过 (cite_edges=3, papers=3)"
+    },
+    "deepresearch_alignment": {
+      "score": 0.9,
+      "passed": true,
+      "applicable": true,
+      "details": "通过 DeepResearch 题面门禁"
+    },
+    "evidence_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 evidence 节点，跳过证据对齐检查"
+    },
+    "mechanism_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 mechanism 节点，跳过机制对齐检查"
+    },
+    "boundary_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 boundary 节点，跳过边界对齐检查"
+    },
+    "counterfactual_robustness": {
+      "score": 0.925,
+      "passed": true,
+      "applicable": true,
+      "details": "反事实评估 (LLM): 4/5 通过"
+    }
+  }
+}

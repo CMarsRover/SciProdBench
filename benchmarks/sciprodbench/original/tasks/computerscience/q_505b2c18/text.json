@@ -1,0 +1,76 @@
+{
+  "question_id": "q_505b2c18",
+  "phase": "实验分析期",
+  "query": "在相同底座模型下，不同 agent harness 的 planning、memory、state tracking、tool routing、error recovery 和 deliverable assembly 能在多大程度上提高 workflow completion？这种提升是否能跨 GTA-2、WebArena、OSWorld、τ-bench 等环境泛化？",
+  "rubrics": "相同底座模型下 harness 贡献与模型能力的归因边界;planning、memory、state tracking 对 workflow completion 的机制作用;tool routing、error recovery、deliverable assembly 的失败恢复效应;GTA-2、WebArena、OSWorld、τ-bench 的跨环境泛化证据;task B 0.00% failure 与 checkpoint 偏置的替代解释",
+  "source_subgraph": {
+    "seed_node": "claim_1",
+    "sampling_strategy": "dimension_cover",
+    "depth": 2,
+    "node_count": 6,
+    "edge_count": 2,
+    "dimensions_present": [
+      "boundary",
+      "claim",
+      "evidence",
+      "experiment",
+      "open"
+    ],
+    "nodes": {
+      "claim_1": {
+        "dimension": "claim",
+        "text": "The paper presents GTA-2, a hierarchical benchmark designed to span atomic tasks and long-horizon workflows for evaluating general tool agents.",
+        "confidence": 0.0
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "For GTA-Atomic, we present 8 representative LLMs to assess foundational tool-use precision in short-horizon settings.",
+        "confidence": 0.0
+      },
+      "experiment_2": {
+        "dimension": "experiment",
+        "text": "For GTA-Workflow, we evaluate 13 frontier models to study agent performance in long-horizon scenarios.",
+        "confidence": 0.0
+      },
+      "evidence_3": {
+        "dimension": "evidence",
+        "text": "Both OpenClaw and Manus achieve 0.00% failure in B.",
+        "confidence": 0.0
+      },
+      "boundary_3": {
+        "dimension": "boundary",
+        "text": "Workflow tasks are partially constructed via LLM-based reformulation of real-world cases, which may introduce benchmark construction bias in task formulation and checkpoint design.",
+        "confidence": 0.0
+      },
+      "open_1": {
+        "dimension": "open",
+        "text": "Future work will focus on addressing the identified limitations of the benchmark along several directions.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_2",
+        "target": "evidence_3",
+        "relation_type": "produces",
+        "confidence": 0.95
+      },
+      {
+        "source": "boundary_3",
+        "target": "experiment_2",
+        "relation_type": "limits",
+        "confidence": 0.8
+      }
+    ]
+  },
+  "passed": false,
+  "status": "done",
+  "original_question": "为什么 GTA-Workflow 里 OpenClaw 和 Manus 在任务 B 上出现 0.00% failure，这个现象更像是 agent 规划与工具调用真的稳定，还是任务 B 的通过标准和 checkpoint 设计更容易被 benchmark construction bias 影响？",
+  "source_set": "cs50_selected_18",
+  "paper_dir": "03_2604.15715_GTA-2_ Benchmarking General Tool Agents from Atomic Tool-Use to Open-Ended Workflows",
+  "export_group": "cs50_selected_18",
+  "eval_metrics": {
+    "error_count": 1,
+    "warning_count": 14
+  }
+}

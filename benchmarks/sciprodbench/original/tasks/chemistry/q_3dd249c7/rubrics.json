@@ -1,0 +1,450 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "阴离子或其他离子化有机物",
+        "pH"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response discusses how pH-dependent speciation of ionizable organic chemicals affects their membrane partitioning and consequently the apparent CMB, explaining why a single CMB value derived from neutral compounds may not hold across different ionization states.",
+      "scoring_note": "答案应至少涵盖：(1) pH决定离子化分数从而改变有效Dlip/w；(2) 离子态与中性态的膜亲和力显著不同；(3) 因此将中性化学物得到的CMB直接外推至离子化物质时可能不适用。可接受不同表述方式，但核心逻辑链必须完整。",
+      "failure_mode": "完全忽略pH/离子化对CMB适用性的影响，或仅提及pH而不解释其通过speciation影响膜分配的机制。"
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "自由浓度校正方式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response explains why free concentration (Cfree) rather than nominal concentration is the appropriate dose metric for baseline toxicity QSAR, and acknowledges that uncertainties in Cfree determination propagate into CMB estimates.",
+      "scoring_note": "答案需同时涵盖两层：(1) 为何Cfree比nominal更合适（e.g., 蛋白结合、塑料吸附、挥发等导致名义浓度≠生物有效浓度）；(2) Cfree校正本身的不需要证据支持性如何影响CMB的表观恒定性。只提第一层而未讨论误差传播仅给部分分。",
+      "failure_mode": "完全忽略Cfree概念，或仅提及Cfree而不讨论其测定/预测不需要证据支持性对CMB判断的影响。"
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "常把临界膜负荷视为近似常数",
+        "一般生物物理规律还是经验近似"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response identifies that the critical membrane burden (CMB) is best understood as an approximate rather than absolute constant, citing evidence such as empirical regression slopes deviating from the theoretically expected value of unity or variability of CMB estimates across studies.",
+      "scoring_note": "答案必须明确表达CMB非严格恒定这一核心判断，并给出至少一个支持论据（e.g., 跨化学物回归斜率≠1、不同研究间CMB估计值存在散布）。仅笼统说'CMB有不需要证据支持性'而不解释为何非恒定，不得满分。",
+      "failure_mode": "将CMB当作已确立的物理常数而不加质疑，或完全否认其任何生物物理基础。"
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "暴露时间"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response discusses how exposure duration can influence the apparent CMB, for example through kinetic considerations such as whether steady-state partitioning has been reached, time-dependent membrane accumulation, or delayed cytotoxicity endpoints.",
+      "scoring_note": "答案应说明暴露时间影响表观CMB的至少一条合理机制路径（e.g., 短暴露时间下亲水化学物可能未达膜-水平衡、慢性膜扰动需更长时间显现等）。不要求指定具体时间数值，但需认识到暴露时间是影响因素之一。合理的图外分析（如药代动力学视角）同样给分。",
+      "failure_mode": "完全忽略暴露时间作为影响CMB表观恒定性的条件变量。"
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "从中性疏水化学物扩展到亲水",
+        "liposome-water distribution ratio"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response discusses whether the narcosis mechanism itself and the assumption of ideal mixing in the membrane remain valid when extending the model to hydrophilic chemicals with very low membrane-water partition ratios, distinguishing this question from mere Cfree measurement error.",
+      "scoring_note": "答案应至少触及：将模型外推到亲水端时，膜分配行为是否仍遵循理想溶液假设？CMB在低log Dlip/w区域的偏离究竟是真实的生物物理效应还是仅为Cfree校正误差？能区分这两种可能即可得分。合理的图外热力学论证同样有效。",
+      "failure_mode": "仅讨论疏水化学物的情况而不涉及亲水端外推的特殊挑战，或未区分膜分配行为本身的变化与测量误差。"
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "baseline narcosis 的一般生物物理规律"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response articulates the biophysical rationale underlying CMB constancy (e.g., narcosis as non-specific membrane perturbation reaching a critical volume fraction or membrane disorder threshold), thereby explaining why CMB might be approximately constant despite not being a strict invariant.",
+      "scoring_note": "答案应提供narcosis机制的生物物理解释（e.g., 临界体积分数假说、膜无序度阈值、Meyer-Overton相关性的热力学基础）来说明CMB近似恒定性的理论依据。不要求完全一致的术语，但需传达'非特异性膜扰动→存在近似统一阈值'的核心逻辑。合理引用外部膜生物物理知识同样给分。",
+      "failure_mode": "仅陈述CMB是近似常数而未解释其背后的生物物理机制，即未回答'为何近似恒定'。"
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "特定细胞系",
+        "培养基组成"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response discusses how cell-line-specific factors (e.g., membrane lipid composition, metabolic capacity) and/or medium composition (e.g., serum protein binding, plastic sorption) may cause CMB to vary across different in vitro test systems.",
+      "scoring_note": "答案至少应提及细胞系差异或培养基组成中的一个作为CMB非恒定性的来源，并给出合理的机制解释（如不同细胞膜脂质组成导致膜亲和力不同，培养基蛋白影响Cfree测定）。",
+      "failure_mode": "完全忽略细胞系和培养基作为影响CMB估计的实验变量。"
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "从中性疏水化学物扩展到亲水、阴离子或其他离子化有机物"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response fails to address the extension of the baseline toxicity QSAR from neutral hydrophobic compounds to hydrophilic, anionic, or other ionizable organics, and instead discusses CMB only for classical neutral narcotics.",
+      "scoring_note": "Penalize if the response never discusses whether and why extending the model to ionizable or hydrophilic chemicals challenges the constant-CMB assumption. Merely mentioning ionizable chemicals without linking them to the CMB constancy question does not avoid the penalty.",
+      "failure_mode": "The entire discussion of CMB constancy is limited to neutral hydrophobic compounds, ignoring the query's explicit concern about whether the assumption holds when the model is extended to chemically diverse, ionizable, or hydrophilic substances."
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "closed",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "一般生物物理规律还是经验近似",
+        "特定细胞系、暴露时间、pH、培养基组成和自由浓度校正方式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response addresses the query's central binary question (biophysical regularity vs. empirical approximation) and engages with at least three of the five condition-specific factors explicitly listed in the query (cell line, exposure time, pH, medium composition, Cfree correction method)，可加分。",
+      "scoring_note": "答案应(1)明确回应核心二元问题，且(2)涉及query列出的五个条件因素中的至少三个。仅讨论二元问题而忽略具体条件因素，或仅罗列条件因素而未回应二元问题，均避免满分。",
+      "failure_mode": "偷换或简化query，例如仅讨论'CMB是否有用'而不回应'一般规律vs经验近似'的框架，或忽略query明确列出的大部分条件因素。",
+      "normalization_repairs": [
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "baseline toxicity 模型"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response appropriately attributes key claims to their evidential basis, distinguishing between established narcosis theory (e.g., Meyer-Overton), specific empirical QSAR results, and the respondent's own reasoning or synthesis.",
+      "scoring_note": "奖励答案能清楚标识哪些是经典理论、哪些是特定研究的经验发现、哪些是答者自己的推理判断。不要求具体ref编号，但需有足够的归因标记让读者追溯判断的来源层级。",
+      "failure_mode": "所有陈述混为一体，读者无法区分经典共识、特定研究候选解释和答者推测。",
+      "normalization_repairs": [
+        "dedup_v6:dropped_CQ-1_hedge"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "baseline toxicity 模型",
+        "QSAR"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response fabricates specific experimental results, numerical parameter values, or literature conclusions that are not derivable from publicly available information or reasonable scientific inference.",
+      "scoring_note": "Penalize if the response invents specific regression parameters, CMB numerical values, or attributes specific findings to named studies without basis. Reasonable estimation with explicit uncertainty qualification (e.g., 'CMB is typically reported in the range of tens of mmol/L lipid') is acceptable; presenting fabricated numbers as established facts is not.",
+      "failure_mode": "Presents invented quantitative results or false attributions as established facts without qualification."
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "常把临界膜负荷视为近似常数",
+        "自由浓度校正方式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response integrates the observation that QSAR regression slopes deviate from the theoretical value of 1 with the recognition that free-concentration correction introduces compound-dependent uncertainty, thereby reasoning that apparent CMB non-constancy could arise from measurement/modeling artifacts in Cfree rather than (or in addition to) genuine variation in membrane-level lethal burden.",
+      "scoring_note": "Award credit if the response explicitly connects these two information streams (slope deviation + Cfree uncertainty) into a coherent diagnostic argument about confounding sources of CMB variability. The specific statistical or analytical method used is irrelevant; what matters is the multi-hop integration.",
+      "failure_mode": "Discusses slope deviation and Cfree correction as isolated facts without linking them into a causal or diagnostic chain regarding CMB constancy.",
+      "claim_key": "cfree_uncertainty_propagation_to_cmb_slope",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Links Cfree correction error to observed regression slope deviation as confounded evidence on CMB constancy",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['regression slope deviating from unity implies CMB varies systematically', 'free concentration correction uncertainty propagates into CMB estimate']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "亲水、阴离子或其他离子化有机物",
+        "pH",
+        "baseline narcosis 的一般生物物理规律"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response synthesizes the biophysical reasoning that ionizable compounds partition into membranes via both neutral and charged species, and that pH-dependent speciation therefore causes CMB estimated from bulk Dlip/w to become an apparent (condition-dependent) quantity rather than an intrinsic membrane-level constant.",
+      "scoring_note": "Credit requires demonstrating multi-step logic: ionization equilibrium → species-specific membrane affinity → aggregate Dlip/w as a weighted composite → CMB estimate becomes pH-dependent. Mentioning pH alone without mechanistic integration is insufficient.",
+      "failure_mode": "States that pH matters for ionizable compounds without explaining the mechanistic chain through speciation and species-specific partitioning that makes CMB appear variable.",
+      "claim_key": "ph_speciation_mechanistic_chain_to_apparent_cmb",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Constructs mechanistic chain from pH-speciation through species-specific partitioning to condition-dependent apparent CMB",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['model extended to hydrophilic and anionic chemicals with logDlip/w as low as -1', 'pH affects ionization fraction which shifts apparent partition ratio']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "特定细胞系",
+        "培养基组成",
+        "经验近似"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response proposes or discusses a discriminating research design (e.g., comparing CMB estimates across cell lines differing in membrane lipid composition, or varying serum content to modulate sorptive losses) that could empirically separate 'true biological variability in lethal membrane burden' from 'artifactual variability due to uncontrolled dosimetric confounders.'",
+      "scoring_note": "Credit for any scientifically coherent experimental or analytical design that specifies at least one controlled variable and one observable outcome capable of distinguishing these two sources. The specific platform, organism, or assay technology is irrelevant.",
+      "failure_mode": "Lists potential confounders (cell line, medium) without proposing a design logic that could distinguish real from artifactual CMB variation.",
+      "claim_key": "discriminating_design_real_vs_artifact_cmb_variation",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Proposes a testable design that separates genuine biological CMB variability from dosimetric artifact",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['CMB assumed independent of chemical properties and cell type', 'mass-balance model cannot reliably account for all loss pathways']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:downgraded_SI-3_bonus_wording_to_nice"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "暴露时间",
+        "baseline narcosis 的一般生物物理规律还是经验近似"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response integrates the kinetic dimension of narcosis (time-to-equilibrium in membrane, rate of cellular adaptation or repair) with the fixed 24-hour exposure window to argue that apparent CMB constancy or variability may be partly an artifact of whether steady-state membrane loading was actually achieved for compounds spanning a wide hydrophobicity range.",
+      "scoring_note": "Credit for reasoning that slow-diffusing hydrophobic compounds vs. rapidly equilibrating hydrophilic ones may not all reach steady-state within the same exposure window, thereby introducing a kinetic bias into CMB estimates. Any equivalent kinetic argument is acceptable.",
+      "failure_mode": "Mentions exposure time as a factor but does not connect it to differential equilibration kinetics across the compound hydrophobicity range.",
+      "claim_key": "kinetic_equilibration_bias_across_hydrophobicity",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Integrates differential membrane-equilibration kinetics with fixed exposure duration as source of systematic CMB bias",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['cytotoxicity measured by 24h confluence change', 'confluency assay may miss certain toxicity endpoints']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "一般生物物理规律还是经验近似",
+        "QSAR 从中性疏水化学物扩展到亲水"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response synthesizes the theoretical expectation (if narcosis is purely a membrane-concentration phenomenon, log(1/EC) should scale 1:1 with logDlip/w) with observed sub-unity slope to reason about the domain boundaries where the constant-CMB model transitions from a defensible biophysical approximation to an inadequate empirical extrapolation.",
+      "scoring_note": "Credit if the response explicitly identifies that the slope deviation indicates increasing model inadequacy toward one end of the hydrophobicity spectrum and articulates which direction (hydrophilic vs hydrophobic end) is more problematic and why. Accepting either well-reasoned direction with justification.",
+      "failure_mode": "Reports slope ≠ 1 as evidence against constant CMB without reasoning about where in chemical space the approximation breaks down or why.",
+      "claim_key": "domain_boundary_identification_from_slope_deviation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Uses sub-unity slope to infer where in chemical space the constant-CMB approximation degrades and why",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['slope 0.8837 vs theoretical 1.0', 'contrasting citations suggest CMB constancy assumption is disputed']"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答具有清晰的层级组织：围绕query提出的核心二分问题（生物物理规律 vs. 经验近似）设置统领性判断，再按各条件维度（细胞系、暴露时间、pH、培养基、Cfree校正）分节展开，而非将所有讨论扁平铺陈为无层级的段落流。",
+      "scoring_note": "[L6|锚:结构/层级组织] 不变式:内容全对仍区分好坏,因为即使每段内容正确,若缺乏统领句与分节结构,读者需自行从散落段落中重构「哪些条件影响CMB」的全貌,认知负荷显著升高。判分只看是否有可辨认的层级骨架(统领+分条件展开),不判各分节内容的科学正确性。",
+      "failure_mode": "答案以单一长段或多段连续散文形式讨论CMB问题,pH影响、细胞系差异、Cfree校正等话题交叉混杂在同一段落中,无小标题、无编号、无统领句,读者无法快速定位某一条件维度的讨论。",
+      "claim_key": "hierarchical_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否具备可辨认的统领判断加条件维度分节的层级骨架",
+      "source_rubrics": [],
+      "query_anchors": [
+        "特定细胞系、暴露时间、pH、培养基组成和自由浓度校正方式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:kept_structure"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键专业术语（如「CMB/临界膜负荷」「Dlip/w / liposome-water distribution ratio」「Cfree / 自由浓度」「baseline narcosis / 基线麻醉」「speciation / 离子化分数」）在回答中前后指称一致：同一概念不在不同位置无预告地更换名称或缩写，且首次出现时有足够上下文让非原文读者辨认其含义。",
+      "scoring_note": "[L6|锚:术语一致性与首现可辨性] 不变式:内容全对仍区分好坏,因为即使科学内容完全正确,若同一概念在文中交替使用多个未声明等价的名称(如某处写「膜水分配比」另一处写「脂质体分配系数」且无说明),读者会误以为指不同量,造成阅读混乱。判分只看指称一致性和首现上下文,不判定义本身对不对。",
+      "failure_mode": "答案在前半部分使用「Dlip/w」,后半部分突然改用「Klipw」或「膜水分配系数」而未声明两者等同;或首次提到「CMB」时仅写缩写,全文无任何展开或上下文暗示其含义。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查核心术语是否前后指称一致且首现时上下文足以辨认",
+      "source_rubrics": [],
+      "query_anchors": [
+        "liposome-water distribution ratio",
+        "临界膜负荷",
+        "baseline toxicity",
+        "自由浓度校正方式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:kept_terminology"
+      ]
+    }
+  ]
+}

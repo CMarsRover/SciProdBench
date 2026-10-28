@@ -1,0 +1,554 @@
+{
+  "rank": null,
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "expert_coverage"
+      ],
+      "query_anchors": [
+        "平衡态牛顿引力势的空间分布是否出现系统性偏差，还是收敛结果对 κ 不敏感"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案将各 κ 值收敛后的势场结果（如 phi_min 或代表性势场值）与精确 Poisson 解进行定量比较，报告相对偏差数值，并明确说明 converged runs 之间的相对差异是否在数值精度范围内（例如 <2%，仅作示例参考，答案可采用其他合理的定量收敛标准）。",
+      "scoring_note": "答案可使用任何合理的定量收敛判据（如残差阈值、相对误差百分比等），但必须给出具体数值而非仅作定性描述；<2% 为专家给出的参考示例值，不作为唯一标准。",
+      "failure_mode": "未能提供与精确 Poisson 解的定量比较，或仅给出定性描述（如「结果相近」）而无具体偏差数值，或将未收敛 run 的结果纳入比较而不加区分。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:弛豫方程在弱引力极限下描述引力势的时间演化，平衡态对应 Poisson 方程的解",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "expert_coverage"
+      ],
+      "query_anchors": [
+        "区分 κ 仅影响收敛速率与数值稳定性、而不改变 Poisson 不动点解的情形"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案通过数值结果（如不同 κ 值下达到收敛所需的迭代步数、收敛曲线或残差下降速度）展示 κ 影响弛豫收敛速率。",
+      "scoring_note": "收敛速率的展示方式可灵活（迭代步数、收敛曲线、残差下降速度等），但必须有实际数值支撑，不得仅作理论声明。",
+      "failure_mode": "仅从理论上声称 κ 影响收敛速率而未提供任何数值证据，或未区分收敛速率与不动点解的差异。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:κ 在弛豫方程中作为预因子出现，类比于扩散方程中的扩散系数，影响弛豫速率但不改变稳态解",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "expert_coverage"
+      ],
+      "query_anchors": [
+        "区分 κ 仅影响收敛速率与数值稳定性、而不改变 Poisson 不动点解的情形"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案通过定量比较展示不同 κ 值收敛后的势场空间分布在数值精度范围内一致，从而验证不动点解对 κ 不敏感。",
+      "scoring_note": "需要提供至少两个不同 κ 值的收敛结果并进行数值比较；仅口头声称不动点解不变而无数值支撑不得满分。",
+      "failure_mode": "仅从理论上声称不动点解不变而未提供不同 κ 值收敛结果的定量比较，或将收敛速率差异误解为不动点解的物理偏差。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:弛豫方程平衡态条件下 κ 从方程中消失，不动点解与 κ 取值无关",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "expert_coverage"
+      ],
+      "query_anchors": [
+        "弛豫方程 ∂Φ(∂τ)=κ·[∇²Φ−4πGρ]",
+        "平衡态牛顿引力势的空间分布是否出现系统性偏差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案明确推导出平衡态条件 ∂Φ/∂τ=0 下弛豫方程退化为 Poisson 方程 ∇²Φ=4πGρ，并指出 κ 作为预因子在不动点方程中完全消失，因此不动点解与 κ 的具体取值无关。",
+      "scoring_note": "必须包含代数推导步骤（即将 ∂Φ/∂τ=0 代入弛豫方程），仅口头声称「κ 不影响结果」而不给出推导过程不得满分。",
+      "failure_mode": "未能写出平衡态条件的代数推导，或错误声称 κ 仍出现在不动点方程中，或将 κ 解释为具有物理意义的引力耦合常数。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:弛豫方程在弱引力极限下描述引力势演化；平衡态条件 ∂Φ/∂τ=0 使方程退化为 Poisson 方程，κ 作为预因子消失",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "用高斯密度分布描述静态质量时空弛豫",
+        "平衡态牛顿引力势的空间分布"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案在沙盒代码中正确实现高斯型密度分布 ρ（例如 ρ∝exp(-r²/2σ²) 或等效形式），并建立独立的精确 Poisson 参考解（可为解析解或独立高精度数值解），用于与弛豫结果进行定量比较。",
+      "scoring_note": "参考解的具体形式可灵活（解析解、谱方法数值解、直接求解 Poisson 方程等），但必须与所用高斯密度参数一致，且独立于弛豫过程本身；答案若使用其他合理的参考解构造方式亦可接受。",
+      "failure_mode": "未能建立独立的精确 Poisson 参考解，或将弛豫结果自身作为参考基准，或密度分布实现与高斯形式不符。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:数值模拟使用高斯密度分布描述静态质量；高斯密度分布对应的 Poisson 方程存在解析或高精度数值参考解",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "expert_coverage"
+      ],
+      "query_anchors": [
+        "在沙盒编程环境中以可复核的方式检验",
+        "将 κ 改变一个数量级后"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案在沙盒中实际运行弛豫模拟，覆盖至少两个相差一个数量级的 κ 值（e.g., κ=0.1 与 κ=0.01，或 κ=1.0 与 κ=0.1），并输出每次运行的收敛结果（如 phi_min 或势场空间分布），代码可被独立复现。",
+      "scoring_note": "κ 值的具体选取可灵活，但必须跨越至少一个数量级；仅描述实验设计而未提供实际运行输出不得满分。",
+      "failure_mode": "未能提供实际运行的代码或数值输出，或所有测试的 κ 值均在同一数量级内，或声称已运行但未展示可复核的输出结果。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务要求在沙盒中以可复核方式实现，需要实际代码运行和数值比较；需要比较多个 κ 值（至少跨一个数量级）的收敛结果",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "区分 κ 仅影响收敛速率与数值稳定性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案识别出数值稳定性约束（例如存在使弛豫发散或振荡的 κ 上限），并明确将未收敛或不稳定的 run 排除在物理偏差分析之外，说明此类情形属于数值不稳定而非物理机制导致的势场变化。",
+      "scoring_note": "答案可通过实际运行发散 run 来展示阈值，也可通过理论分析（类比 CFL 条件或扩散方程稳定性条件）给出估计，两种方式均可接受。",
+      "failure_mode": "将数值不稳定导致的发散结果误作物理偏差的证据，或未能识别存在稳定性阈值，或将所有 κ 值的 run 不加筛选地纳入比较。"
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "平衡态牛顿引力势的空间分布是否出现系统性偏差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案声称 κ 改变一个数量级后收敛后的平衡态引力势空间分布出现系统性物理偏差，而未说明此类偏差（若存在）来自数值不稳定或未收敛，而非 Poisson 不动点本身的变化。",
+      "scoring_note": "若答案明确区分「数值不稳定导致的表观偏差」与「物理不动点的系统性偏差」，则不触发此负向 rubric；仅当答案将两者混淆或直接声称物理偏差时扣分。",
+      "failure_mode": "答案将 κ 解释为影响平衡态引力势物理值的参数，或声称不同 κ 值的收敛结果之间存在系统性物理差异，而未提供数值不稳定的解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:弛豫方程不动点为 Poisson 方程，κ 不出现在不动点中；κ 改变不应导致平衡态引力势物理值的系统性变化",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "expert_coverage"
+      ],
+      "query_anchors": [
+        "区分 κ 仅影响收敛速率与数值稳定性、而不改变 Poisson 不动点解的情形"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案将理论推导（κ 在不动点方程中消失）与数值实验结果（不同 κ 值收敛后势场一致）整合为一致的诊断逻辑，说明两者相互印证，而非仅分别陈述。",
+      "scoring_note": "整合质量体现在：答案能够用理论预测解释数值观测，或用数值结果验证理论推导；若两部分相互孤立则不得满分。",
+      "failure_mode": "理论推导与数值实验结果相互孤立，答案未能说明两者如何共同支持「κ 不影响不动点解」的候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:κ 在弛豫方程中作为预因子出现，类比于扩散方程中的扩散系数；平衡态条件使 κ 从方程中消失",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "expert_coverage"
+      ],
+      "query_anchors": [
+        "区分未收敛/不稳定 run 与真实物理偏差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案建立明确的收敛判断标准（例如残差低于某阈值、势场不再随迭代步数变化等），并将未满足该标准的 run 明确标记为未收敛或不稳定，从物理比较中排除。",
+      "scoring_note": "收敛判断标准的具体形式可灵活（残差阈值、迭代步数上限、势场变化率等），关键是标准明确且一致地应用于所有 run；不要求特定数值阈值。",
+      "failure_mode": "未建立明确的收敛判断标准，或将未收敛 run 的结果与收敛 run 混合比较，或未能识别数值不稳定情形。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:弛豫模拟中存在未收敛或数值不稳定的 run，需与真实物理偏差区分",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "五维经典框架弱引力极限数值模拟",
+        "平衡态牛顿引力势的空间分布"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案将五维经典框架的弱引力极限背景与标准牛顿引力 Poisson 方程联系起来，说明为何在此极限下弛豫结果应收敛至标准牛顿引力势，而非将两者视为独立框架。",
+      "scoring_note": "答案不需要深入讨论五维框架的完整理论，但应说明弱引力极限下的物理预期（即恢复牛顿引力）如何为数值验证提供理论基准；合理引用通用物理知识可接受。",
+      "failure_mode": "完全忽略五维框架背景，将问题简化为纯粹的数值方法练习，未说明为何 Poisson 方程是正确的比较基准。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:在弱引力极限下理论恢复牛顿引力；弛豫方程在平衡态退化为标准 Poisson 方程",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "区分 κ 仅影响收敛速率与数值稳定性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案通过类比（如热传导方程中扩散系数的角色、迭代求解器的松弛参数等）或理论分析，解释为何 κ 作为弛豫速率参数在数学结构上不能改变稳态解，从而为数值观测提供更深层的机制理解。",
+      "scoring_note": "类比或理论分析的具体形式开放，只要能够清晰说明 κ 的数学角色即可；此为加分项，不要求特定类比方式。",
+      "failure_mode": "仅报告数值结果而未提供任何机制层面的解释，或类比在数学上不成立。"
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "平衡态牛顿引力势的空间分布是否出现系统性偏差，还是收敛结果对 κ 不敏感"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案提出额外的验证或对照方案（例如：改变网格分辨率检验数值收敛性、使用不同初始条件检验解的唯一性、或对比不同数值格式的结果），用于区分数值误差来源与 κ 效应。",
+      "scoring_note": "额外验证方案的具体形式开放，只要科学合理且与任务目标相关即可；此为加分项，奖励具有深度研究设计能力的回答。",
+      "failure_mode": "仅完成最低要求的 κ 扫描，未提出任何可进一步区分误差来源或验证结果鲁棒性的补充方案。"
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "区分 κ 仅影响收敛速率与数值稳定性、而不改变 Poisson 不动点解的情形"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案在未提供代数推导或数值证据的情况下，直接断言 κ 改变一个数量级后收敛结果不变（或发生偏差），将候选解释作为显然事实而非需要验证的命题。",
+      "scoring_note": "若答案同时提供了理论推导和数值验证，则不触发此负向 rubric；仅当答案跳过验证步骤直接给出候选解释时扣分。",
+      "failure_mode": "答案直接声称「κ 不影响结果，这是显然的」或「κ 改变导致偏差，这是预期的」，而未通过推导或数值实验支撑该候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:κ 在弛豫方程中作为预因子出现；平衡态条件使 κ 从不动点方程中消失",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "expert_coverage"
+      ],
+      "query_anchors": [
+        "在沙盒编程环境中以可复核的方式检验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案的代码结构清晰，关键步骤（密度分布设置、弛豫迭代、收敛判断、结果比较）有明确的组织，使读者能够追踪从输入参数到最终比较候选解释的完整计算路径。",
+      "scoring_note": "代码组织方式可灵活（函数化、注释、分段等），关键是逻辑流程可追踪；不要求特定编程风格。",
+      "failure_mode": "代码结构混乱，关键步骤（如收敛判断、参考解计算）与其他代码混杂，读者无法追踪计算逻辑，或候选解释与代码输出之间缺乏明确对应。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "平衡态牛顿引力势的空间分布是否出现系统性偏差，还是收敛结果对 κ 不敏感"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案对数值结果的解释清晰区分三类情形：（1）收敛且一致（支持 κ 不影响不动点）；（2）收敛但偏差超出数值精度（需解释原因）；（3）未收敛或不稳定（排除在物理比较之外），并对每类情形给出明确说明。",
+      "scoring_note": "三类情形的区分可通过表格、分段说明或代码注释实现，形式灵活；关键是读者能够清楚理解每个 run 属于哪类情形及其含义。",
+      "failure_mode": "答案将所有 run 的结果混合呈现，未区分收敛状态，或对偏差来源（数值误差 vs. 物理效应）的解释含糊不清。"
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在沙盒编程环境中以可复核的方式检验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案通过可视化输出（如势场空间分布图、收敛曲线图、不同 κ 值结果的对比图）使数值结果直观可复核，辅助读者验证收敛性和一致性候选解释。",
+      "scoring_note": "可视化形式开放（matplotlib 图、ASCII 图、数值表格等），只要能够直观展示关键比较结果即可；此为加分项。",
+      "failure_mode": "答案仅输出单一数值（如 phi_min 的标量值）而无任何空间分布或收敛过程的可视化，使结果难以独立验证。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-4",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "平衡态牛顿引力势的空间分布是否出现系统性偏差，还是收敛结果对 κ 不敏感"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案在候选解释部分明确总结：（1）κ 对收敛速率的影响（定量）；（2）κ 对不动点解的影响（定量）；（3）数值稳定性约束（若有），使读者无需阅读全部代码即可理解核心发现。",
+      "scoring_note": "总结可以是简短的段落或列表，形式灵活；关键是三个核心发现均有明确的定量支撑，而非仅作定性陈述。",
+      "failure_mode": "答案缺乏结构化总结，核心发现（κ 对收敛速率的影响、对不动点解的影响）散落在代码注释或中间输出中，读者难以提取。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "expert_coverage"
+      ],
+      "query_anchors": [
+        "在沙盒编程环境中以可复核的方式检验",
+        "将 κ 改变一个数量级后"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案在沙盒编程环境中实际执行代码，覆盖至少两个相差一个数量级的 κ 值，并展示实际运行输出（数值结果、收敛状态），而非仅提供代码框架或伪代码。",
+      "scoring_note": "必须有实际运行输出；仅提供代码而无运行结果不满足此条件。",
+      "failure_mode": "答案仅提供代码框架、伪代码或理论分析，未在沙盒中实际运行并展示数值输出。"
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "expert_coverage"
+      ],
+      "query_anchors": [
+        "区分 κ 仅影响收敛速率与数值稳定性、而不改变 Poisson 不动点解的情形"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案明确回应 query 的核心区分任务：κ 是否仅影响收敛速率与数值稳定性而不改变 Poisson 不动点解，并给出明确的是/否判断及支撑证据。",
+      "scoring_note": "判断必须明确（不得仅给出「可能」或「取决于情况」等模糊回答），且必须有理论推导或数值证据支撑。",
+      "failure_mode": "答案回避核心区分任务，未给出明确判断，或仅讨论 κ 的某一方面效应而忽略另一方面。"
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在沙盒编程环境中以可复核的方式检验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案给出具体的数值结果（如 phi_min 的精确值、收敛所需迭代步数、相对误差百分比）但未提供产生这些数值的可运行代码，或声称已在沙盒中完成验证但实际未展示任何代码运行输出。",
+      "scoring_note": "若答案提供了完整可运行代码且数值结果来自实际运行输出，则不触发此负向 rubric；仅当数值结果无代码支撑时扣分。此条与 EC-9 惩罚不同失败模式：EC-9 惩罚物理解释错误，本条惩罚未完成沙盒执行任务。",
+      "failure_mode": "答案直接给出 phi_min 数值或误差百分比等具体结果，但代码缺失、不可运行或结果无法从所给代码中复现。"
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "弛豫方程 ∂Φ(∂τ)=κ·[∇²Φ−4πGρ]",
+        "五维经典框架弱引力极限数值模拟"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案在使用弛豫方程、Poisson 方程或五维框架相关公式时，明确将其归因于 query 给定的方程形式，而非将其作为无来源的假设引入。",
+      "scoring_note": "归因方式可以是直接引用 query 中的方程，或在代码注释中注明方程来源；关键是读者能够追踪公式来源。",
+      "failure_mode": "答案使用与 query 给定方程不同的弛豫方程形式而未说明原因，或将 query 给定的方程形式作为自己的推导结果呈现。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:弛豫方程在弱引力极限下描述引力势演化；该方程形式由任务 query 明确给出",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "平衡态牛顿引力势的空间分布是否出现系统性偏差，还是收敛结果对 κ 不敏感"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案明确区分以下三类信息来源：（1）query 给定的方程和框架；（2）标准物理知识（如 Poisson 方程的性质、数值稳定性条件）；（3）模型自身的推理或假设；不将三类信息混淆或将推理伪装为给定事实。",
+      "scoring_note": "区分方式可以是明确的语言标注（如「由 query 给定」、「根据标准数值方法」、「我们假设」），形式灵活；关键是读者能够识别每类信息的来源。",
+      "failure_mode": "答案将模型推理或假设伪装为 query 给定事实，或将外部物理知识（如稳定性条件的具体形式）作为 query 中已给定的内容引用。"
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "五维经典框架弱引力极限数值模拟"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案在引用外部物理知识（如数值稳定性条件、Poisson 方程解析解的性质、弱引力极限的标准结果）时，明确标注这些知识来自通用物理或数值方法背景，而非来自 query 或图中的特定节点，并说明其适用性。",
+      "scoring_note": "不要求正式文献引用格式；只需在行文中清楚区分「通用物理知识」与「任务特定信息」即可；此为加分项。",
+      "failure_mode": "答案引用外部物理知识时未说明其来源类型，使读者无法判断该知识是否来自 query、图节点或通用背景，降低了候选解释的可追溯性。",
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    }
+  ],
+  "question_id": "q_d7ad3072",
+  "text": "在这个五维经典框架的弱引力极限数值模拟中，用高斯密度分布描述静态质量的时空弛豫——如果把弛豫方程 ∂Φ(τ)/∂τ = κ·[...] 中的弛豫系数 κ 改变一个数量级，平衡态下恢复的牛顿引力势在空间分布上会出现什么系统性偏差，还是说收敛结果对 κ 的具体取值不敏感？"
+}

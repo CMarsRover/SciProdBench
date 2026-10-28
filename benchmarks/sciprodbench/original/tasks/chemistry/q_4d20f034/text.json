@@ -1,0 +1,342 @@
+{
+  "question_id": "q_4d20f034",
+  "phase": "实验设计期",
+  "query": "在 MEN 预测 CYP450 抑制剂时，模型同时使用 PubChem SMILES/分子图和 5 个 CYP450 亚型的 42 个底物结合位点伪序列。如何判断预测性能究竟来自 42 位点伪序列保留的 CYP 亚型特异性结合口袋信息，而不是主要由分子端 ReMLA/AHGIN 对局部子结构和全局分子图模式的强表征能力驱动？具体而言，是否应设计只替换蛋白表示、而保持分子输入、训练集划分、模型容量和训练流程不变的对照，例如：全长 CYP 序列、随机 42 位点、口袋外 42 位点、打乱顺序的 42 位点、同一 CYP 标签 one-hot、无蛋白输入，以及结构口袋描述符？若 42 位点伪序列真的提供了抑制相关信息，它应在 scaffold-split、leave-one-CYP-out、低相似度药物外部集和 15 个 TDM 药物验证中，稳定优于这些蛋白表示对照。",
+  "rubrics": "42 位点伪序列到底保留了什么信息;区分“蛋白信息贡献”与“CYP 标签代理;可行对照实验，要判断 42 位点伪序列是否有效，必须保持分子输入、模型架构、训练集划分、训练流程、超参数、随机种子范围基本一致，只替换蛋白表示区分;ReMLA/AHGIN 的分子端贡献",
+  "source_subgraph": {
+    "seed_node": "assumption_1",
+    "sampling_strategy": "bfs",
+    "depth": 4,
+    "node_count": 6,
+    "edge_count": 5,
+    "citation_edge_count": 19,
+    "cited_paper_count": 19,
+    "dimensions_present": [
+      "assumption",
+      "claim",
+      "evidence",
+      "experiment",
+      "formulation",
+      "mechanism"
+    ],
+    "nodes": {
+      "assumption_1": {
+        "dimension": "assumption",
+        "text": "The isoforms are encoded using pseudo sequences of 42 significant substrate-binding residues, and all sub-models were well-trained using ablation studies.",
+        "confidence": 0.0
+      },
+      "claim_1": {
+        "dimension": "claim",
+        "text": "Overall, MEN outperformed state-of-the-art models.",
+        "confidence": 0.0
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "We used two input datasets to train, evaluate, and adjust the proposed AI-based MEN framework: Drug ligands or substances (1) SMILES strings gathered from the PubChem repository [46] and (2) target protein sequences retrieved from the PDB database [47].",
+        "confidence": 0.0,
+        "citations": [
+          "46",
+          "47"
+        ]
+      },
+      "formulation_1": {
+        "dimension": "formulation",
+        "text": "PEN uses patterns learned from the amino acid sequence to predict properties like function, structure, and interactions with compounds.",
+        "confidence": 0.0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "Among the 15 drugs, MEN successfully identified Fluoxetine (Prozac), Diltiazem, Verapamil, Ketoconazole, Amiodarone and Ritonavir as CYP450 inhibitors, with accuracy ranging from 51 to 80%.",
+        "confidence": 0.0
+      },
+      "mechanism_2": {
+        "dimension": "mechanism",
+        "text": "The Residual Multi-Local Attention (ReMLA) approach prioritized significant local interactions, whereas the AHGIN proposal coupled self-attention with Graph Isomorphism Networks (GIN) to enhance molecular graph representations.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_1",
+        "target": "assumption_1",
+        "relation_type": "requires",
+        "confidence": 0.79
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.63
+      },
+      {
+        "source": "assumption_1",
+        "target": "claim_1",
+        "relation_type": "entails",
+        "confidence": 0.58
+      },
+      {
+        "source": "formulation_1",
+        "target": "claim_1",
+        "relation_type": "derives",
+        "confidence": 0.55
+      },
+      {
+        "source": "mechanism_2",
+        "target": "claim_1",
+        "relation_type": "explains",
+        "confidence": 0.72
+      }
+    ],
+    "citation_edges": [
+      {
+        "source_node": "formulation_1",
+        "target_paper": "ref_1",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "three Protein Encoder Networks (PEN)",
+        "confidence": 0.75
+      },
+      {
+        "source_node": "formulation_1",
+        "target_paper": "ref_2",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "three Protein Encoder Networks (PEN)",
+        "confidence": 0.75
+      },
+      {
+        "source_node": "formulation_1",
+        "target_paper": "ref_3",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "three Protein Encoder Networks (PEN) which are AAC, PseAAC, and DDE",
+        "confidence": 0.82
+      },
+      {
+        "source_node": "formulation_1",
+        "target_paper": "ref_4",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "three Protein Encoder Networks (PEN) which are AAC, PseAAC, and DDE",
+        "confidence": 0.82
+      },
+      {
+        "source_node": "formulation_1",
+        "target_paper": "ref_5",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "three Protein Encoder Networks (PEN) which are AAC, PseAAC, and DDE",
+        "confidence": 0.82
+      },
+      {
+        "source_node": "mechanism_2",
+        "target_paper": "ref_15",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "self-attention",
+        "confidence": 0.72
+      },
+      {
+        "source_node": "formulation_1",
+        "target_paper": "ref_26",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "Protein sequences of P450 enzymes were encoded using a pre-trained language model",
+        "confidence": 0.75
+      },
+      {
+        "source_node": "claim_1",
+        "target_paper": "ref_27",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "Their model outperformed earlier DL techniques",
+        "confidence": 0.85
+      },
+      {
+        "source_node": "mechanism_2",
+        "target_paper": "ref_29",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "use graph-based representations and molecular descriptors",
+        "confidence": 0.82
+      },
+      {
+        "source_node": "experiment_1",
+        "target_paper": "ref_32",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "trained using a dataset of known CYP inhibitors and non-inhibitors",
+        "confidence": 0.7
+      },
+      {
+        "source_node": "mechanism_2",
+        "target_paper": "ref_33",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "graph convolutional neural networks (GCNNs) with an attention mechanism",
+        "confidence": 0.75
+      },
+      {
+        "source_node": "mechanism_2",
+        "target_paper": "ref_37",
+        "relation_type": "CITED_DERIVATIVE",
+        "anchor_text": "Multi-Local Attention (ReMLA) approach prioritized significant local interactions",
+        "confidence": 0.7
+      },
+      {
+        "source_node": "claim_1",
+        "target_paper": "ref_38",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "predicting CYP450 enzyme inhibitors is beneficial",
+        "confidence": 0.65
+      },
+      {
+        "source_node": "experiment_1",
+        "target_paper": "ref_46",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "SMILES strings gathered from the PubChem repository [46]",
+        "confidence": 0.95
+      },
+      {
+        "source_node": "experiment_1",
+        "target_paper": "ref_47",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "target protein sequences retrieved from the PDB database [47]",
+        "confidence": 0.95
+      },
+      {
+        "source_node": "claim_1",
+        "target_paper": "ref_51",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "MEN exhibit exceptional performance",
+        "confidence": 0.85
+      },
+      {
+        "source_node": "experiment_1",
+        "target_paper": "ref_52",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "PubChem: integrated platform",
+        "confidence": 0.8
+      },
+      {
+        "source_node": "experiment_1",
+        "target_paper": "ref_53",
+        "relation_type": "CITED_DERIVATIVE",
+        "anchor_text": "used to validate these SMILES and convert them into molecular objects",
+        "confidence": 0.88
+      },
+      {
+        "source_node": "evidence_1",
+        "target_paper": "ref_55",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "impaired CYP450 2C9 metabolism may be more prone to bleeding",
+        "confidence": 0.82
+      }
+    ],
+    "cited_papers": {
+      "ref_1": {
+        "ref_num": 1,
+        "title": "Prediction of human cytochrome P450 inhibition using a multitask deep autoencoder neural network",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_2": {
+        "ref_num": 2,
+        "title": "Computational models for predicting interactions with cytochrome p450 enzyme",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_3": {
+        "ref_num": 3,
+        "title": "Cytochrome P450s and other enzymes in drug metabolism and toxicity",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_4": {
+        "ref_num": 4,
+        "title": "Pharmacogenetics of cytochrome P450 and its applications in drug therapy: the past, present and future",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_5": {
+        "ref_num": 5,
+        "title": "Polymorphism of human cytochrome P450 enzymes and its clinical impact",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_15": {
+        "ref_num": 15,
+        "title": "Multi-view self-attention for interpretable drug-target interaction prediction",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_26": {
+        "ref_num": 26,
+        "title": "DeepP450: predicting human P450 activities of small molecules by integrating pretrained protein language model and molecular representation",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_27": {
+        "ref_num": 27,
+        "title": "Prediction of cytochrome P450 inhibition using a deep learning approach and substructure pattern recognition",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_29": {
+        "ref_num": 29,
+        "title": "DEEPCYPs: A deep learning platform for enhanced cytochrome P450 activity prediction",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_32": {
+        "ref_num": 32,
+        "title": "Machine learning-augmented docking. 1. CYP inhibition prediction",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_33": {
+        "ref_num": 33,
+        "title": "A unified GCNN model for predicting CYP450 inhibitors by using graph convolutional neural networks with attention mechanism",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_37": {
+        "ref_num": 37,
+        "title": "Attention is all you need",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_38": {
+        "ref_num": 38,
+        "title": "GTransCYPs: an improved graph transformer neural network with attention pooling for reliably predicting CYP450 inhibitors",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_46": {
+        "ref_num": 46,
+        "title": "PubChem 2023 update",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_47": {
+        "ref_num": 47,
+        "title": "The protein data bank",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_51": {
+        "ref_num": 51,
+        "title": "ErG: 2D pharmacophore descriptions for scaffold hopping",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_52": {
+        "ref_num": 52,
+        "title": "Chapter 12-PubChem: integrated platform of small molecules and biological activities",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_53": {
+        "ref_num": 53,
+        "title": "RDKit: Open-source cheminformatics",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_55": {
+        "ref_num": 55,
+        "title": "Drug interactions with amiodarone",
+        "citation_type": "supportive",
+        "citation_context": ""
+      }
+    }
+  }
+}

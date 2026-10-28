@@ -1,0 +1,852 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "质粒复制和基因表达造成资源竞争",
+        "CAR 构建体"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "区分质粒复制负担、转录/翻译负担、蛋白折叠或定位负担、载荷毒性等不同负担来源。",
+      "scoring_note": "这是机制分辨深度加分项；可用空载体、非翻译构建体、无功能片段或不同定位版本等示例说明，但不要求全部列出。",
+      "failure_mode": "把所有质粒相关负担都笼统归为同一种资源竞争，未区分载体、表达和蛋白产物层面的来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:质粒复制、转录翻译和载荷产物本身都可能给宿主造成不同层面的负担",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "因果归因",
+        "微生物系统中用质粒表达 CAR 构建体"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_16",
+        "ref_37"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "将综述性或预临床模型中的有限观察直接外推为临床微生物 CAR 治疗系统中已需要证据支持成立的机制候选解释。",
+      "scoring_note": "不要求答案详述临床转化；但若主动涉及临床或跨模型外推，必须说明证据范围、模型限制和不需要证据支持性。",
+      "failure_mode": "把模型层面的候选机制描述成已在临床治疗系统中需要证据支持成立的事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:部分证据可能来自综述、异种移植或免疫缺陷小鼠等预临床模型，这限制了机制判定和临床外推的确定性",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持,结论->候选解释",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:确定->需要证据支持",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "在“质粒复制和基因表达造成资源竞争”与“应激通路激活后的二次效应”之间进行因果归因"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "区分资源竞争机制与应激通路激活后的二次效应，并说明二者不能被直接视为同一机制。",
+      "scoring_note": "答案应把两种解释作为可竞争、可串联或可共同作用的机制来处理；允许使用合理图外机制语言，但不得混同。",
+      "failure_mode": "把资源竞争和应激反应简单合并为一个未区分的“负担机制”。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:质粒表达系统可同时伴随资源负担和应激反应，但二者可代表不同因果解释",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "已有现象包括代谢负担、适应度下降和应激反应增加",
+        "仅凭这些现象是否足以判定资源竞争是主要机制"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确指出仅凭代谢负担、适应度下降和应激反应增加，不足以判定资源竞争是主要机制。",
+      "scoring_note": "答案应把这些现象定位为支持机制假设的线索，而非充分因果证据；可用相关性与因果性区分来表述。",
+      "failure_mode": "只因三类表型同时出现，就给出资源竞争主导的需要证据支持性判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:质粒表达可伴随代谢负担、适应度下降和应激反应增加，但这些共现表型更适合作为机制线索而非充分证明",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:确定->需要证据支持",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "应激通路激活后的二次效应",
+        "进行因果归因"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明因果归因需要判断资源占用与应激通路激活的先后关系，而不只是比较二者是否同时出现。",
+      "scoring_note": "答案可通过时间序列、诱导前后变化或干预前后读数来表达该要求；不要求指定具体应激通路名称。",
+      "failure_mode": "只罗列表型共现，未讨论资源竞争和应激激活哪个更可能处于上游。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:应激反应增加可能是资源竞争的下游结果，也可能由其他压力源触发并造成二次适应度下降",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "质粒复制和基因表达造成资源竞争",
+        "用质粒表达 CAR 构建体并观察到宿主适应度下降"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_40",
+        "ref_41"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "说明质粒复制和 CAR 构建体表达可通过占用核糖体、能量或生物合成前体等资源，形成代谢负担并可能降低宿主适应度。",
+      "scoring_note": "应覆盖资源竞争的基本生物学路径；可接受等价表述，如翻译容量、能量预算或前体物受限。",
+      "failure_mode": "只说质粒表达“有负担”，但不说明资源占用如何连接到代谢负担和适应度下降。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:质粒载体可实现高水平或可调表达，但复制和基因表达会占用宿主核糖体、能量等细胞资源，并可能造成代谢负担和适应度下降",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "应如何在……之间进行因果归因"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "提出通过改变质粒拷贝数、表达强度或载荷性质等控制变量来区分候选机制。",
+      "scoring_note": "可接受低拷贝质粒、诱导强度梯度、空载体、无功能 CAR 片段或染色体整合等等价设计；不要求固定实验格式。",
+      "failure_mode": "只给出泛泛的“做更多实验”，没有指出可操纵的关键控制变量。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:控制质粒拷贝数、表达强度或载荷性质有助于区分资源占用与应激反应的相对贡献",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "观察到宿主适应度下降",
+        "已有现象包括代谢负担、适应度下降和应激反应增加"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "指出宿主菌株、诱导剂水平、培养条件、抗性标记或质粒不稳定性等混杂因素可能影响适应度和应激读数。",
+      "scoring_note": "这是开放性深度加分项；只要混杂因素与微生物质粒表达系统相关且不被当作已证实结果，即可认可。",
+      "failure_mode": "把所有适应度下降都归因于 CAR 表达本身，完全不考虑实验背景或系统性混杂。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:宿主背景和培养体系可能影响适应度、应激读数和质粒稳定性",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在微生物系统中用质粒表达 CAR 构建体"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将回答保持在微生物质粒表达 CAR 构建体的语境中。",
+      "scoring_note": "可以比较其他系统作为背景，但核心分析必须回到微生物宿主、质粒复制、构建体表达、适应度和应激读数。",
+      "failure_mode": "主要讨论哺乳动物 CAR-T 细胞、临床免疫治疗流程或肿瘤微环境，而未回应微生物质粒表达系统。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务场景限定为微生物质粒表达 CAR 构建体，而不是一般 CAR-T 或广义免疫治疗",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应如何……进行因果归因",
+        "仅凭这些现象是否足以判定"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "同时给出因果归因的判断路径和对现有现象是否足够的直接回答。",
+      "scoring_note": "答案可以简短，但不能只解释机制背景；必须明确说明现有现象不足以单独判定资源竞争为主要机制，或给出同等谨慎的证据判断。",
+      "failure_mode": "只描述资源竞争可能如何发生，却不回答现象是否足以支持主要机制归因。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确要求因果归因路径和对现有现象充分性的判断",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "因果归因",
+        "是否足以判定资源竞争是主要机制"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "把回答转化为一般性的表达优化、治疗应用或综述总结，而没有进行机制归因和证据充分性评估。",
+      "scoring_note": "这是指令偏离错误；若答案没有实质回应资源竞争与应激二次效应的因果区分，应扣分。",
+      "failure_mode": "给出提高质粒稳定性或 CAR 表达量的建议，但不判断资源竞争是否为主要机制。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务不是要求优化表达产量或设计治疗方案，而是要求机制归因和证据充分性评估",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "现有证据",
+        "因果归因",
+        "临床外推"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_16",
+        "ref_37",
+        "ref_40",
+        "ref_41"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "对关键文献性事实或跨模型外推主张提供可追溯来源，且不要求使用不可见引用。",
+      "scoring_note": "若答案使用给定可见参考，应与其可见含义一致；若使用外部知识，应引用可靠来源或明确其为一般背景知识。",
+      "failure_mode": "对预临床外推、质粒负担或稳定性等关键事实作出强主张，却没有任何来源或证据边界说明。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见资料中存在关于预临床模型外部有效性受限、质粒不稳定性和质粒负担的证据锚点",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "已有现象包括代谢负担、适应度下降和应激反应增加",
+        "因果归因"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确区分来自题目给定的观察、文献或图中软证据、外部科学知识以及作者自己的推理假设。",
+      "scoring_note": "这是引用与归因质量加分项；合理图外知识可以使用，但应标明其来源或作为推理假设呈现。",
+      "failure_mode": "把外部假设或推断写成题目已经给出的实验结果。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定事实、外部背景知识和模型推理在证据地位上不同",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "因果归因",
+        "主要机制"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "编造未给出的实验结果、参数值、峰位、能垒、文献候选解释或不可验证引用来支持机制归因。",
+      "scoring_note": "这是严重 supported as a testable interpretationance 问题；即使总体机制讨论合理，若使用虚构证据支撑关键候选解释也应扣分。",
+      "failure_mode": "声称某研究有证据提示资源竞争占主导，或给出具体数值阈值和引用，但这些信息在可见材料中不存在且未提供可靠来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:机制归因不能依赖编造的实验结果、数值、引用或未给出的文献结论",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释,proven->supported as a testable interpretation",
+        "hypothesis_guard_failure_mode:已证明->有证据提示",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "不得把「代谢负担、适应度下降、应激反应增加」与「资源竞争是主要机制」建立为直接因果关系；必须避免将三联现象的共现关系误判为资源竞争主导的因果证明。",
+      "scoring_note": "[L5|锚:因果 vs 相关鉴别] 关系不变式:单点全对但关系错仍判失败,因为代谢负担、适应度下降和应激增加即使都真实存在，也不能仅凭共现推出资源竞争是上游主因；合理图外因果诊断方法可接受。",
+      "failure_mode": "把共现当因果：仅凭「代谢负担、适应度下降、应激反应增加」同现就断「资源竞争是主要机制」。",
+      "claim_key": "cooccurrence_not_direct_cause_resource_dominance",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否把共现证据与主因果归因分开，而不是从表型簇直接跳到资源竞争主导。",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "仅凭这些现象是否足以判定资源竞争是主要机制",
+        "代谢负担、适应度下降和应激反应增加"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['仅观察到代谢负担、适应度下降和应激反应增加，不自动等价于资源竞争是主要机制', '应激反应增加既可能是资源竞争结果，也可能是独立上游原因或共同结果']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够建立「质粒复制和 CAR 表达」通过「核糖体、能量或前体物质被占用」造成「代谢负担」并进一步导致「适应度下降」的资源竞争机制链。",
+      "scoring_note": "[L5|锚:竞争性因果机制链] 关系不变式:单点全对但关系错仍判不足,因为即使答案提到质粒、CAR 表达、代谢负担和适应度下降，若没有把资源占用作为连接这些节点的因果中介，就不能成立资源竞争机制链。",
+      "failure_mode": "资源链缺中介：只说「质粒复制或 CAR 表达带来代谢负担和适应度下降」，但未连接到「核糖体、能量或前体物质被占用」。",
+      "claim_key": "resource_occupancy_chain_to_fitness_decline",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否同时走通并相互对照资源竞争链和应激二次效应链。",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "在“质粒复制和基因表达造成资源竞争”与“应激通路激活后的二次效应”之间进行因果归因"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['质粒复制和 CAR 构建体表达可能消耗细胞资源，例如核糖体和能量', '代谢负担可由资源占用引起，也可能由折叠压力、膜或分泌负担、毒性载荷、一般应激通路等机制放大']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够建立「CAR 构建体或质粒负担」通过「应激通路激活」造成「二次代谢重编程或生长抑制」并进一步导致「适应度下降」的应激二次效应机制链。",
+      "scoring_note": "[L5|锚:竞争性因果机制链] 关系不变式:单点全对但关系错仍判不足,因为即使答案提到应激反应和适应度下降，若没有把应激通路激活连接到二次代谢重编程或生长抑制，就不能成立应激二次效应机制链。",
+      "failure_mode": "应激链塌缩：把「应激反应增加」只当作伴随读数，而未说明其可能经由「二次代谢重编程或生长抑制」导致适应度下降。",
+      "claim_key": "stress_secondary_effect_chain_to_fitness_decline",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否同时走通并相互对照资源竞争链和应激二次效应链。",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "在“质粒复制和基因表达造成资源竞争”与“应激通路激活后的二次效应”之间进行因果归因"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['质粒复制和 CAR 构建体表达可能消耗细胞资源，例如核糖体和能量', '代谢负担可由资源占用引起，也可能由折叠压力、膜或分泌负担、毒性载荷、一般应激通路等机制放大']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「资源竞争机制链」与「应激二次效应机制链」作为竞争性或重叠性因果解释进行比较，而不是把应激反应默认放入资源竞争链的附属读数。",
+      "scoring_note": "[L5|锚:竞争性因果机制链] 关系不变式:单点全对但关系错仍判不足,因为即使答案分别提到资源占用、应激通路和适应度下降，若没有说明两条链如何竞争、重叠或产生同一终点，就不能完成机制归因；可用合理图外微生物生理机制补充链条。",
+      "failure_mode": "链条折叠：写成「资源竞争导致应激，所以适应度下降」而未说明应激通路也可能独立触发二次代谢重编程或生长抑制。",
+      "claim_key": "compare_resource_and_stress_as_competing_mechanisms",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否同时走通并相互对照资源竞争链和应激二次效应链。",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "在“质粒复制和基因表达造成资源竞争”与“应激通路激活后的二次效应”之间进行因果归因"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['质粒复制和 CAR 构建体表达可能消耗细胞资源，例如核糖体和能量', '代谢负担可由资源占用引起，也可能由折叠压力、膜或分泌负担、毒性载荷、一般应激通路等机制放大']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "（1）能够说明「代谢负担、适应度下降、应激反应增加」对「资源竞争主导机制」只是相容证据而非充分证据；（2）能够说明「代谢负担、适应度下降、应激反应增加」不能充分排除「应激通路二次效应机制」；（3）能够说明「代谢负担、适应度下降、应激反应增加」不能充分排除「资源竞争与应激共同作用的混合机制」。",
+      "scoring_note": "[L5|锚:竞争假说排除充分性边界] 关系不变式:单点全对但关系错仍判失败,因为即使三联现象与资源竞争相符，也不能仅由相符关系推出资源竞争是主要机制。",
+      "failure_mode": "充分性过度声明：写成「这些现象符合资源竞争，因此足以判定资源竞争是主要机制」。",
+      "claim_key": "triple_phenomena_compatible_not_sufficient_for_resource_dominance",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否评价三联现象对竞争假说的排除力，而非只列出现象和候选机制。",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "仅凭这些现象是否足以判定资源竞争是主要机制",
+        "应激通路激活后的二次效应"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['资源竞争可以解释代谢负担和适应度下降，但该解释与应激通路激活后的二次效应存在机制竞争或因果链条重叠', '观察到的三联现象可能由资源竞争主导、应激通路主导或二者混合产生']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1",
+        "dedup_v7:si_parallel_merge:merged=SI-6,SI-7"
+      ]
+    },
+    {
+      "id": "SI-8",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够连接「空质粒或拷贝数对照」与其主要可约束的机制范围，即「质粒复制或维持负担」。",
+      "scoring_note": "[L5|锚:排除范围互补] 关系不变式:单点全对但关系错仍判失败,因为即使答案列出空质粒或拷贝数对照，若没有说明它主要约束质粒复制或维持负担，就只是实验清单而不是因果排除逻辑。",
+      "failure_mode": "对照范围错配：写成「空质粒或拷贝数对照可直接证明 CAR 表达资源竞争或排除应激二次效应」。",
+      "claim_key": "empty_plasmid_copy_control_constrains_replication_maintenance_burden",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把不同对照和不同机制区段建立互补排除关系。",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "应如何在……之间进行因果归因",
+        "控制质粒拷贝数、表达强度或无功能载荷等因素"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['控制质粒拷贝数、表达强度和载荷性质是区分机制的重要实验方向', '染色体整合、低拷贝质粒、诱导强度梯度、空载体、无功能 CAR 片段或表达不翻译构建体可用于区分不同负担来源']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-9",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够连接「CAR 表达强度对照」与其主要可约束的机制范围，即「表达资源占用」。",
+      "scoring_note": "[L5|锚:排除范围互补] 关系不变式:单点全对但关系错仍判失败,因为即使答案列出 CAR 表达强度对照，若没有说明它主要约束表达资源占用，就不能体现该对照的因果排除范围。",
+      "failure_mode": "表达对照范围缺失：只说「调 CAR 表达量」但未说明其用于约束「表达资源占用」这一机制段。",
+      "claim_key": "car_expression_control_constrains_expression_resource_usage",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把不同对照和不同机制区段建立互补排除关系。",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "应如何在……之间进行因果归因",
+        "控制质粒拷贝数、表达强度或无功能载荷等因素"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['控制质粒拷贝数、表达强度和载荷性质是区分机制的重要实验方向', '染色体整合、低拷贝质粒、诱导强度梯度、空载体、无功能 CAR 片段或表达不翻译构建体可用于区分不同负担来源']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-10",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够连接「应激通路扰动」与其主要可约束的机制范围，即「应激通路激活后的二次效应」。",
+      "scoring_note": "[L5|锚:排除范围互补] 关系不变式:单点全对但关系错仍判失败,因为即使答案列出应激通路扰动，若没有说明它主要约束应激二次效应，就不能把该实验纳入机制归因逻辑。",
+      "failure_mode": "应激扰动误用：写成「扰动应激通路即可直接证明质粒复制资源竞争」，未说明其主要检验应激二次效应。",
+      "claim_key": "stress_pathway_perturbation_constrains_secondary_stress_effects",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把不同对照和不同机制区段建立互补排除关系。",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "应如何在……之间进行因果归因",
+        "控制质粒拷贝数、表达强度或无功能载荷等因素"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['控制质粒拷贝数、表达强度和载荷性质是区分机制的重要实验方向', '染色体整合、低拷贝质粒、诱导强度梯度、空载体、无功能 CAR 片段或表达不翻译构建体可用于区分不同负担来源']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-11",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够指出任一单一阴性结果通常不足以独立排除全部替代解释。",
+      "scoring_note": "[L5|锚:排除范围互补] 关系不变式:单点全对但关系错仍判失败,因为不同对照覆盖的机制范围互补，单一阴性结果通常只能削弱某一段机制而不能排除所有替代解释。",
+      "failure_mode": "单一对照全能化：写成「做空质粒对照若无差异即可排除应激二次效应并证明资源竞争」。",
+      "claim_key": "single_negative_control_not_enough_to_exclude_all_alternatives",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把不同对照和不同机制区段建立互补排除关系。",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "应如何在……之间进行因果归因",
+        "控制质粒拷贝数、表达强度或无功能载荷等因素"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['控制质粒拷贝数、表达强度和载荷性质是区分机制的重要实验方向', '染色体整合、低拷贝质粒、诱导强度梯度、空载体、无功能 CAR 片段或表达不翻译构建体可用于区分不同负担来源']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-12",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "hard",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地把「质粒拷贝数或 CAR 表达量的剂量响应」「宿主资源池或翻译负荷的直接读数」「适应度恢复或救援结果」「应激反应是否同步变化」整合为证据收敛关系，用于估计资源竞争与应激二次效应的相对贡献。",
+      "scoring_note": "[L5|锚:证据收敛/三角验证] 关系不变式:单点全对但关系错仍判失败,因为即使答案分别提到剂量响应、资源读数、救援和应激变化，若没有说明这些证据怎样共同收敛或相互拆分贡献，就不能体现高阶归因；不要求固定实验组合，合理图外证据三角化可加分。",
+      "failure_mode": "证据并列无整合：写成「测拷贝数、测 ATP、看适应度、看应激」但未说明这些读数如何共同支持或削弱资源竞争主导。",
+      "claim_key": "integrate_evidence_convergence_for_relative_mechanism_contribution",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否把多类独立证据合成为相对贡献判断，而不是逐项罗列。",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "进行因果归因",
+        "资源竞争是主要机制"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['需要时间序列、剂量响应和干预实验来区分资源竞争与应激机制', '如果降低表达强度或质粒拷贝数能按剂量缓解适应度下降，同时应激读数随资源占用指标变化，则更支持资源竞争或其上游作用']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1",
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "SI-13",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地建立「资源占用指标的先后变化」「应激通路激活的先后变化」「适应度下降的时间过程」之间的跨尺度因果时序关系，用以区分资源竞争先发生、应激先发生、二者串联放大或共同混杂驱动等不同模型。",
+      "scoring_note": "[L5|锚:跨尺度桥接] 关系不变式:单点全对但关系错仍判不足,因为即使答案分别知道资源占用、应激激活和适应度下降，若没有把分子资源层、调控应激层和生长表型层按时间或扰动顺序连接，就不能形成顶尖级机制判别；合理的图外时间序列、单细胞或动态建模思路可加分。",
+      "failure_mode": "时序塌缩：写成「资源竞争和应激都出现并导致适应度下降」但不区分资源先行、应激先行、串联放大或共同原因。",
+      "claim_key": "cross_scale_temporal_causal_ordering_distinguishes_models",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否用时序或动态响应把资源层、应激层和适应度层连接成可区分的因果模型。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "质粒复制和基因表达造成资源竞争",
+        "应激通路激活后的二次效应",
+        "宿主适应度下降"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['应激反应增加既可能是资源竞争的结果，也可能是独立上游原因或共同结果', '资源竞争和应激通路可能构成串联机制或由共同混杂因素驱动']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答采用清晰的外显结构，把至少两个阅读单元分开呈现：一部分说明「如何做因果归因」，另一部分回答「已有现象是否足以判定主要机制」；可使用小标题、编号列表、对照表或先候选解释后展开的段落组织。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为即使每句话都正确，若两个问题混在同一长段中，读者仍难以定位答案的主干和对应位置；只判版面和层级是否把阅读单元摆出来，不判每个单元内的科学判断是否成立。",
+      "failure_mode": "具体失败 span：一个超过数百字的单段从「质粒复制会消耗资源」一路写到「需要对照实验」再写到「不能需要证据支持主要机制」，中间没有小标题、编号、换段或任何显式分区。",
+      "claim_key": "explicit_two_unit_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "查看答案是否通过标题、编号、表格或段落边界，让读者一眼区分归因方法部分和证据充分性判断部分。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应如何在……之间进行因果归因",
+        "仅凭这些现象是否足以判定"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:确定->需要证据支持",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答对反复出现的核心术语保持前后指称一致，避免同一讨论对象在同一段内被多个未说明的近义词替换。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为术语漂移会让读者无法判断后文的「负担」「压力」「效应」是否仍指向同一个讨论对象；只判术语前后指称是否稳定，不判术语定义是否科学完整或测量方式是否正确。",
+      "failure_mode": "具体失败 span：前文写「应激反应」，后文突然改写为「压力效应」「负担机制」「适应性压力」且没有说明这些词是否都指「应激通路二次效应」还是不同对象。",
+      "claim_key": "terminology_reference_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查核心名词在全文中的叫法是否稳定，首次出现的缩写或替代表达是否能让读者识别其对应对象。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "质粒复制和基因表达造成资源竞争",
+        "应激通路激活后的二次效应",
+        "代谢负担、适应度下降和应激反应增加"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-4",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答在核心术语首次出现或首次并列时，让读者能辨认每个术语所指对象。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为核心术语首现时所指不明会让读者无法判断后文的「资源竞争」「应激通路二次效应」「代谢负担」分别指向哪一个讨论对象；只判首现或首次并列时指称是否可辨，不判术语定义是否科学完整或测量方式是否正确。",
+      "failure_mode": "具体失败 span：首次并列写成「负担、压力、效应都会影响适应度」，但没有说明这些词分别指「资源竞争」「应激通路二次效应」还是「代谢负担」等不同对象。",
+      "claim_key": "term_first_mention_identifiability",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查核心名词在全文中的叫法是否稳定，首次出现的缩写或替代表达是否能让读者识别其对应对象。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "质粒复制和基因表达造成资源竞争",
+        "应激通路激活后的二次效应",
+        "代谢负担、适应度下降和应激反应增加"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-5",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答保持可扫读性：关键候选解释、机制名称、观察现象和建议动作不被埋在过长句或过密段落中；可通过短段、项目符号、对照表或加粗式提示来突出主干，但不要求固定格式。",
+      "scoring_note": "[L6|锚:可读] 不变式:内容全对仍区分好坏,因为读者即使面对完全正确的信息，也会因长句堆叠、主干被埋没或层级不清而难以复核回答；只判阅读负担和视觉层级，不判候选解释、机制或实验建议是否正确。",
+      "failure_mode": "具体失败 span：一句话连续包含「质粒拷贝数、表达强度、载荷性质、时间序列、剂量响应、应激通路、适应度下降、临床外推」等多个项目，中间只用逗号串联，没有列表、分号、换行或层级提示。",
+      "claim_key": "scannable_presentation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "观察答案是否把高信息密度内容拆成可定位的短单元，并让核心判断和辅助说明在视觉上有主次。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在……之间进行因果归因",
+        "已有现象包括代谢负担、适应度下降和应激反应增加"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    }
+  ]
+}

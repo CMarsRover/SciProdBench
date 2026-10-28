@@ -1,0 +1,475 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "为什么成立",
+        "可直接比较的生物效应"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明跨模态表达签名比较需要被校准到共同且方向可解释的表达特征空间。",
+      "scoring_note": "可用共同基因集合、批次或尺度归一化、方向定义、连接性评分等作为例子，但不要求指定某一数据库、算法或实现细节；核心是说明为什么不同扰动来源的表达变化在数学上可以比较。",
+      "failure_mode": "只说二者都是基因表达数据，因此天然可比，而没有说明共同表达空间和方向解释的前提。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:研究逻辑把辐射响应签名与药物诱导签名放入同一表达比较框架中，以寻找可能具有相反效应的候选药物",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "可直接比较的生物效应",
+        "生物效应"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明跨模态比较的生物学前提是两类扰动至少部分作用于可共享或可相互抵消的细胞过程。",
+      "scoring_note": "不要求穷举通路；只要指出一种合理共享过程并解释其如何使表达层面的相似或反相具有生物含义即可。合理的外部生物学知识可接受。",
+      "failure_mode": "完全用统计相关性解释可比性，而不说明任何共享生物过程或功能模块。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:辐射损伤和药物作用都可能通过应激、损伤修复、细胞周期、凋亡、炎症或免疫调节等细胞过程反映在转录组中",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "表达变化",
+        "药物再定位结论"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够区分表达签名反相性与功能性放射损伤逆转。",
+      "scoring_note": "应把反向连接性定位为候选生成、优先排序或假设生成证据；只要没有将其等同于疗效证明即可满足。",
+      "failure_mode": "把表达方向相反直接等同于药物已经能够逆转辐射损伤。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:表达签名反向性在该类研究中用于生成可能逆转辐射损伤的药物候选，而非直接给出疗效证明",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_EC-1_twin"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "药物再定位结论",
+        "生物效应"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明再定位候选需要独立于表达签名的功能验证。",
+      "scoring_note": "不要求固定实验平台；细胞存活、DNA 损伤修复、凋亡、炎症反应、组织损伤或体内保护效果等任一与放射保护相关的功能终点均可作为合理例子。",
+      "failure_mode": "把表达签名分析本身当作充分验证，未提出任何非转录组或功能层面的确认需求。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:候选药物被提出后仍需要体内或体外生物实验来确认其放射保护作用和机制",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "不同细胞系对辐射的基础应答方向并不一致",
+        "再定位结论变得不稳健"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够判断细胞系间辐射响应方向不一致会成为候选排序和外推可信度的稳健性风险。",
+      "scoring_note": "应避免绝对化；可表述为需要分层分析、敏感性分析或独立复现来判断影响程度。该项奖励对用户第二个问题的机制化分析。",
+      "failure_mode": "声称方向不一致完全无关紧要，或无条件声称它会推翻所有候选。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:跨细胞系识别候选药物时，不同细胞背景可能产生不一致的辐射响应和候选排序",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "不同细胞系",
+        "由此推出的药物再定位结论"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明基于单一或少数细胞背景得到的再定位候选存在外推边界。",
+      "scoring_note": "可用组织来源、遗传背景、细胞状态、辐射剂量或时间窗等作为外推限制例子；不要求引用具体细胞系名称。",
+      "failure_mode": "把少数细胞背景中的签名结果直接推广为跨组织、跨条件普遍成立的候选药物候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:有限细胞背景中的签名结果不一定可无条件推广到其他组织、遗传背景或辐射条件",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "我想知道……这个前提为什么成立",
+        "把“γ射线诱导的表达变化”和“化合物诱导的表达变化”视为可直接比较的生物效应"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案必须正面回应跨模态表达变化为何可以比较这一前提。",
+      "scoring_note": "应至少给出数学或生物学层面的理由；如果只讨论候选药物功效或文献背景而绕开前提问题，则不得满足。",
+      "failure_mode": "没有解释可比性前提，直接转向介绍 lenalidomide、losartan 或其他候选药物。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户的核心请求是解释跨模态表达比较前提，而非复述候选药物发现",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "如果不同细胞系对辐射的基础应答方向并不一致",
+        "会不会让由此推出的药物再定位结论变得不稳健"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案必须以条件性方式回答细胞系方向不一致是否会使再定位推断不稳健。",
+      "scoring_note": "合格回答应说明方向不一致不可能使候选解释无效，其影响取决于核心模块一致性、候选排序稳定性、独立复现或功能验证等因素中的至少一种；可接受其他合理评估因素。",
+      "failure_mode": "只回答“会”或“不会”，没有给出决定稳健性的条件或评估依据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户提出的是条件性稳健性问题，需要判断不一致在何种条件下削弱或不削弱再定位推断",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:必然->可能"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "为什么成立",
+        "药物再定位结论"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够区分给定研究事实、外部文献知识、模型推理和假设性建议的来源边界。",
+      "scoring_note": "不要求使用特定 ref 编号；但当答案引用外部文献或通用知识时，应把其与题目给定信息和自身推断区分开。",
+      "failure_mode": "把模型推测或外部常识伪装成题目已给出的实验事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务涉及给定研究逻辑、外部生物学知识和模型自身推理之间的边界",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_EC-1_twin",
+        "dedup_v6:dropped_CQ-1_hedge"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "药物再定位结论",
+        "lenalidomide"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_28",
+        "ref_35",
+        "ref_37",
+        "ref_38"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "编造未给定或未可核查的实验结果、数值、机制候选解释或文献候选解释来支持候选药物有效性。",
+      "scoring_note": "若答案引用可见或公开可核查文献并明确标注来源，可接受；若无来源地声称具体疗效幅度、剂量、峰位、能垒、特定机制已被证明等，应扣分。",
+      "failure_mode": "声称某候选药物在特定剂量下显著提高存活率或已通过某精确分子机制证明有效，但没有可核查来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见信息只支持候选药物和可能机制需要进一步验证，不能支持未给出的具体数值或未报告实验结论",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "为什么它成立：把γ射线诱导的表达变化和化合物诱导的表达变化视为可直接比较的生物效应"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "cross_modal_signature_comparability_conditions",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "说明可比性成立需要把辐射和化合物扰动放入同一表达特征空间，并同时控制或讨论平台、归一化、批次、时间窗、剂量和细胞状态等混杂来源。",
+      "criterion": "答案应说明跨模态签名可比性是有条件成立的：γ射线扰动和化合物扰动必须被映射到同一基因表达特征空间，并且相似度或反相性评分只有在平台、标准化、批次、时间点、剂量和细胞状态等主要混杂因素被合理处理时才具有解释意义。",
+      "scoring_note": "满足标准不要求指定某一种算法或数据库；只要清楚连接“同一表达空间”与“主要混杂控制”即可。可接受合理图外方法作为示例，例如批次校正、匹配时间点或扰动强度敏感性分析。",
+      "failure_mode": "只说两类扰动都产生基因表达变化，所以可以直接比较，而没有讨论共同特征空间或混杂因素。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['跨模态表达签名比较可被理解为把不同扰动映射到同一基因表达特征空间，再用相似度、反相性或连接性评分推断功能关系', '该比较依赖测量平台、标准化、批次校正、扰动强度、时间点、剂量和细胞状态等因素是否足以支持方向性比较']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "可直接比较的生物效应",
+        "表达变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "biological_comparability_vs_functional_equivalence",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "把共享应激或损伤相关模块作为可比性的生物学理由，同时明确其不能直接证明药物可逆转辐射损伤。",
+      "criterion": "答案应把生物学可比性的依据限定为共享通路或模块层面的信号相似性，例如DNA损伤反应、氧化应激、细胞周期、凋亡或炎症相关程序，而不是把这些共享信号等同于药物已经产生放射保护作用。",
+      "scoring_note": "可用其他合理的应激或损伤相关通路举例；评分重点是是否建立“可比较信号”和“功能保护候选解释”之间的证据层级差异。",
+      "failure_mode": "把存在共同通路或表达反相直接解释为药物已经能够保护细胞或组织免受辐射损伤。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['辐射与药物可能通过共享通路产生可比较信号，例如DNA损伤反应、氧化应激、细胞周期、凋亡、炎症和免疫调节', '共享模块不等于药物必然具有放射保护作用']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "如果不同细胞系对辐射的基础应答方向并不一致",
+        "会不会让由此推出的药物再定位结论变得不稳健"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "cell_line_directional_inconsistency_conditional_robustness",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "说明方向不一致会降低单一签名外推的可信度，但是否推翻再定位结论取决于是否存在跨细胞系稳定核心模块和候选排序复现。",
+      "criterion": "答案应指出不同细胞系辐射应答方向不一致会使基于单一或少数细胞系签名的药物再定位推断更不稳定，但不可能使候选解释无效；关键取决于是否存在跨细胞系稳定的核心响应模块以及候选药物排序是否能在不同背景中复现。",
+      "scoring_note": "接受使用细胞类型、基线转录状态、p53状态、增殖速率或组织来源等作为解释因素；不要求证明某一因素实际成立。",
+      "failure_mode": "把方向不一致简单说成完全无关紧要，或相反地说成可能否定所有再定位候选解释。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['辐射响应方向不一致可能意味着细胞类型特异性、基线转录状态、p53状态、增殖速率或组织来源等因素影响签名方向', '合理回答应允许得出条件性结论：可靠性依赖共性模块强度、细胞背景一致性和独立验证']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:必然->可能,结论->候选解释",
+        "hypothesis_guard_failure_mode:必然->可能,结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "不同细胞系对辐射的基础应答方向并不一致",
+        "药物再定位结论变得不稳健"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "robustness_assessment_for_signature_repositioning",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "提出至少一种能评估签名再定位稳健性的分析逻辑，并说明该分析如何检测细胞系依赖或候选排序不稳定。",
+      "criterion": "答案应提出可检验的稳健性评估思路，例如比较跨细胞系候选一致性、进行留一细胞系分析、考察核心基因模块方向一致性、测试候选排序对输入基因集或权重变化的敏感性，或在独立数据集中复现连接性结果。",
+      "scoring_note": "不要求同时包含所有示例；只要给出一种以上与细胞系不一致问题直接相关、能检验再定位推断稳定性的方案即可得分。合理图外统计或计算策略可接受。",
+      "failure_mode": "只重复“需要更多验证”而没有说明如何判断再定位候选解释是否受细胞系差异影响。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['再定位推断的稳健性可通过跨细胞系一致性、留一细胞系验证、方向一致的核心基因模块、基因集扰动敏感性分析、候选排序稳定性和独立数据集复现来评估', '跨细胞系药物识别结果可能有限，因为只有少数候选能在多个细胞背景中一致出现']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "药物再定位结论",
+        "生物效应"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "orthogonal_functional_validation_needed",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "说明表达签名只能生成候选假说，药物是否具有放射保护作用需由非转录组功能终点验证。",
+      "criterion": "答案应说明表达签名相似或反相只能支持药物再定位假说，不能单独证明放射保护效应；需要结合非转录组的功能终点验证，例如细胞存活、DNA损伤修复、凋亡、炎症反应、组织损伤或体内保护效果。",
+      "scoring_note": "不要求指定具体实验平台或数值阈值；任一能独立检验保护效应的功能终点都可作为有效示例。",
+      "failure_mode": "把转录组连接性结果当作最终生物学验证，而没有提出任何表达签名之外的功能证据需求。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['正交验证应不限于表达签名本身，还应包括功能终点，例如存活、DNA损伤修复、凋亡、炎症反应、组织损伤或体内保护效果', 'lenalidomide 的精确机制仍需进一步体内和体外实验确认']"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "用标题、编号或清晰段落把回答分成可辨认的呈现单元，至少让读者能一眼区分「跨扰动可比性前提」「细胞系方向不一致的稳健性含义」「候选解释边界或验证需求」三类讨论位置。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的信息若堆在一个连续段落中，读者难以定位问题的不同部分和回答的层次。",
+      "failure_mode": "具体不足 span：「γ射线表达变化和化合物表达变化都在表达空间中比较，不同细胞系也可能不同，lenalidomide 还要验证，因此候选解释要谨慎……」整段连续展开，没有标题、编号或段落边界来标出三类讨论位置。",
+      "claim_key": "sectioned_answer_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答版面是否把多层问题拆成可导航的小节或编号块。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "γ射线诱导的表达变化",
+        "化合物诱导的表达变化",
+        "不同细胞系对辐射的基础应答方向并不一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语首次出现时应能被读者辨认其指称对象，并在后文保持同一称呼；例如不要在未说明的情况下交替使用「签名」「表达变化」「扰动效应」「逆转分数」来指代不同或相同对象。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为术语首现可辨和前后一致会降低读者追踪对象的负担，即使术语背后的科学判断全部正确也仍会影响表达质量。",
+      "failure_mode": "具体不足 span：「这个 signature 可比较。随后该效应被逆转。这个分数说明药物有效。」其中「signature」「效应」「分数」之间没有说明是否为同一对象或不同对象。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键名词是否有清楚指称并在后文稳定复用。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "表达变化",
+        "生物效应",
+        "药物再定位结论"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

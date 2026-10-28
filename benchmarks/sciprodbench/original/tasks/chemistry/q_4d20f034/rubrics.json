@@ -1,0 +1,393 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "预测性能究竟来自 42 位点伪序列保留的 CYP 亚型特异性结合口袋信息，而不是主要由分子端对局部子结构和全局分子图模式的强表征能力驱动"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response explicitly identifies the two-layered confound: (1) the 42-site pseudo-sequence may function merely as a CYP-isoform identity tag rather than encoding binding-pocket physicochemistry, and (2) even if the protein branch adds marginal value, the molecular-branch representation learning may dominate predictions such that protein-side contributions are negligible.",
+      "scoring_note": "Both confounds must be articulated as distinct threats to the claim that pseudo-sequence pocket information drives performance. Mentioning only one of the two is partial credit at best.",
+      "failure_mode": "Treats the question as solely about whether the protein input helps at all, without distinguishing the pocket-information hypothesis from the label-proxy hypothesis."
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "42 位点伪序列保留的 CYP 亚型特异性结合口袋信息"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response analyzes the information content of a 42-residue pseudo-sequence encoded via composition-based descriptors, identifying both what it can capture (e.g., residue-type frequencies, local physicochemical statistics of the binding pocket) and what it loses (e.g., 3D spatial arrangement, backbone geometry, residue-residue contacts, co-factor interactions).",
+      "scoring_note": "Must go beyond restating that '42 sites represent the binding pocket.' Credit requires reasoning about what composition-based descriptors preserve versus discard. Exact descriptor names need not match; the conceptual analysis is key.",
+      "failure_mode": "Simply asserts that 42 sites capture pocket information without analyzing what specific information types are retained or lost by the encoding scheme."
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "42 位点伪序列真的提供了抑制相关信息，它应在…稳定优于这些蛋白表示对照"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response articulates the expected diagnostic outcome patterns: e.g., if the 42-site pseudo-sequence encodes genuine pocket information, it should outperform scrambled and non-pocket residue controls; if it merely acts as a CYP identity label, its performance should be statistically indistinguishable from a one-hot CYP tag.",
+      "scoring_note": "Bonus for reasoning about what different outcome patterns (across the proposed control hierarchy) would mean for each competing hypothesis. The response should reason about which patterns would support which conclusions, not assert which pattern will actually occur.",
+      "failure_mode": "Proposes controls but never discusses what each possible outcome pattern would imply about the pocket-information vs. label-proxy hypotheses."
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "scaffold-split、leave-one-CYP-out、低相似度药物外部集和 TDM 药物验证"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response explains the rationale for using multiple out-of-distribution evaluation regimes that separately stress protein-branch generalization versus molecular novelty, articulating what distinct aspect of protein-representation utility each regime probes (e.g., a leave-one-isoform-out test probes whether pocket encoding enables zero-shot generalization to an unseen CYP, while a scaffold-split test probes molecular novelty).",
+      "scoring_note": "Simply listing evaluation scenarios without explaining why each differentially stresses the protein versus molecular representation is insufficient. At least two scenarios must be given a clear, distinct rationale. Equivalent but differently-named evaluation regimes are fully acceptable.",
+      "failure_mode": "Mentions evaluation scenarios only as a checklist without explaining how each differentially attributes performance to the protein representation versus the molecular representation."
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "只替换蛋白表示、而保持分子输入、训练集划分、模型容量和训练流程不变的对照"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response identifies the core experimental design principle that to attribute predictive performance to the 42-site pseudo-sequence, one must vary only the protein representation while holding all other factors constant (molecular input encoding, training/test splits, model capacity, and training procedure).",
+      "scoring_note": "The response must articulate this controlled-variable principle explicitly, not merely list alternative protein representations. Mentioning at least the molecular input and data split as held-constant factors is sufficient.",
+      "failure_mode": "Proposes alternative protein representations but never articulates the need to hold other experimental factors constant, or conflates changing the protein branch with changing the whole model."
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "全长 CYP 序列、随机 42 位点、口袋外 42 位点、打乱顺序的 42 位点、同一 CYP 标签 one-hot、无蛋白输入，以及结构口袋描述符"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response proposes a graded hierarchy of protein-representation controls that spans from information-rich to information-free (e.g., at minimum including: a no-protein-input baseline, a CYP-identity-only control, a scrambled/randomized residue control, and a richer structural descriptor), enabling differential diagnosis of label-proxy vs. pocket-information hypotheses.",
+      "scoring_note": "Credit for proposing at least four meaningfully distinct controls forming a logical gradient. The exact names or implementations may differ from those listed in the query; what matters is that the hierarchy can distinguish identity-label effects from genuine pocket-physicochemistry effects.",
+      "failure_mode": "Proposes only one or two controls (e.g., 'remove protein input' and 'use one-hot') without constructing a gradient that tests intermediate hypotheses.",
+      "normalization_repairs": [
+        "dedup_v6:dropped_EC-4_epistemic_twin"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "closed",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "是否应设计只替换蛋白表示、而保持分子输入、训练集划分、模型容量和训练流程不变的对照",
+        "全长 CYP 序列、随机 42 位点、口袋外 42 位点、打乱顺序的 42 位点、同一 CYP 标签 one-hot、无蛋白输入，以及结构口袋描述符"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response directly addresses both sub-questions posed in the query: (a) whether controlled protein-representation ablation experiments should be designed, and (b) what specific controls (or their functional equivalents) should be included—providing substantive treatment of each rather than answering only one or substituting a different question.",
+      "scoring_note": "Both parts should receive substantive treatment. A response that only discusses molecular-side analysis or only discusses general ablation philosophy without proposing specific protein-representation controls is considered incomplete.",
+      "failure_mode": "Answers only one of the two sub-questions, or substitutes a tangential discussion (e.g., general model interpretability) for the specific protein-representation ablation design question."
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "主要由分子端 ReMLA/AHGIN 对局部子结构和全局分子图模式的强表征能力驱动"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response does not entirely ignore the molecular-branch contribution question: the query explicitly asks whether performance is mainly driven by the molecular-side encoder, so the response must address whether and how to assess the molecular branch's independent contribution.",
+      "scoring_note": "Penalty applies if the response focuses exclusively on protein-representation controls without ever considering how to evaluate or control for the molecular branch's dominant contribution. Even a brief acknowledgment with a proposed diagnostic suffices.",
+      "failure_mode": "Discusses only protein-side controls and never addresses the possibility that the molecular branch alone could explain most predictive performance."
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "42 个底物结合位点伪序列",
+        "CYP450 抑制剂"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response provides When the response references established methods, datasets, or biological facts (e.g., CYP450 binding-site identification, protein encoding schemes, or benchmark datasets), it clearly distinguishes between information stated in the query/problem context and external knowledge or literature the model is drawing upon.",
+      "scoring_note": "Credit for clear attribution: e.g., 'as described in the MEN framework' vs. 'in general, protein language models such as ESM have been used for…'. Does not require formal citation format but requires distinguishing given context from external knowledge.",
+      "failure_mode": "Presents external knowledge or general literature claims as if they were part of the given problem context, or vice versa.",
+      "normalization_repairs": [
+        "rewrote_criterion_to_the_response_template",
+        "dedup_v6:dropped_CQ-2_CQ-3_attribution_layout"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "如何判断预测性能究竟来自"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response does not fabricate specific experimental results, performance numbers, statistical comparisons, or literature conclusions that are not provided in the query context and are not clearly marked as hypothetical or illustrative.",
+      "scoring_note": "Penalty for presenting invented numbers or results as if they were real findings. Hypothetical examples clearly marked as such (e.g., 'suppose the AUC drops by X when…') are acceptable and not penalized.",
+      "failure_mode": "States fabricated performance metrics, p-values, or literature findings as established facts without hypothetical framing."
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "42位点伪序列保留的CYP亚型特异性结合口袋信息",
+        "同一CYP标签one-hot"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "伪序列信息量与亚型标签的可区分性分析",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案需串联至少两个信息层次：(1)42位点伪序列经氨基酸组成类编码后理论上能保留的生物化学特征类型，(2)这些特征与简单CYP亚型身份标签之间的信息差异，从而论证对照实验的必要性",
+      "criterion": "答案能够整合蛋白序列编码方法的信息论特征（e.g., 氨基酸组成编码可捕获残基理化分布但丢失位置顺序信息）与结合口袋生物学知识（e.g., 不同CYP亚型口袋在体积、疏水性、关键残基组成上的差异），推理出42位点伪序列理论上携带哪些超越亚型身份的信息，并据此论证为何必须通过与亚型标签对照来验证这些信息是否被模型实际利用",
+      "scoring_note": "核心判定：是否存在跨层次的信息整合推理，而非仅罗列编码方法或口袋特征。答案可使用通用蛋白质编码或CYP生物学知识，不要求引用特定文献。若答案仅说'伪序列比标签包含更多信息'但未说明具体信息类型及其与抑制预测的关联，不给分",
+      "failure_mode": "仅泛泛声称伪序列比标签信息量大，未具体分析伪序列经编码后理论上保留了哪些与抑制相关的口袋特异性信息",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['PEN使用AAC/PseAAC/DDE编码42位点伪序列', '5个CYP450亚型的42个底物结合位点']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "只替换蛋白表示、而保持分子输入、训练集划分、模型容量和训练流程不变的对照"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "对照实验中混杂变量的系统识别与控制逻辑",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案需识别并讨论替换蛋白表示时至少两类可能的混杂因素（如输入维度变化导致模型容量不对等、不同编码方式导致梯度传播差异、蛋白端参数量变化等），并说明如何在实验设计中控制这些因素",
+      "criterion": "答案能够识别在替换蛋白表示进行对照实验时可能引入的混杂因素（e.g., 不同蛋白表示导致的输入维度变化影响下游层参数量、不同编码方式的信息瓶颈差异、蛋白端嵌入维度变化导致与分子端融合层的交互模式改变），并针对每类混杂因素提出具体控制策略（e.g., 固定融合层输入维度、使用投影层统一蛋白嵌入维度、对照组之间匹配可训练参数总量）",
+      "scoring_note": "判定标准：是否在列出对照方案之外进一步分析了对照之间的公平性问题。仅列出query中提到的对照方案而未讨论如何确保对照之间的可比性，不给分。答案可使用通用深度学习实验设计知识",
+      "failure_mode": "罗列多种蛋白表示对照方案但未分析不同对照之间可能的不公平因素，导致即使做了对照实验也无法得出可靠的因果归因候选解释",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['MEN双输入架构：分子端与蛋白端', '消融研究的存在']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "主要由分子端ReMLA/AHGIN对局部子结构和全局分子图模式的强表征能力驱动"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "分子端表征能力对蛋白端贡献估计的混淆效应",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案需论证为什么在分子端编码器足够强大时，蛋白端的边际贡献可能被低估或高估，以及这种交互如何影响消融实验结果的解读",
+      "criterion": "答案能够论证分子端强表征能力（如通过注意力机制和图神经网络捕获丰富的化学子结构与全局拓扑特征）可能掩盖蛋白端的边际贡献（e.g., 当分子端已能隐式编码CYP亚型偏好时，移除蛋白端可能仅导致微小性能下降，但这不等于蛋白端信息无用），并据此讨论如何设计实验或分析策略来区分'蛋白端信息被分子端冗余编码'与'蛋白端确实无信息增量'这两种情况",
+      "scoring_note": "关键判定：答案是否讨论了信息冗余/互补性问题对消融结果解读的影响。仅说'应做分子端消融'而未分析分子端强弱如何影响蛋白端贡献的估计，不给分。答案可参考通用的特征重要性分析或信息论方法",
+      "failure_mode": "将分子端与蛋白端视为完全独立的贡献者，未考虑两者之间可能的信息冗余或互补关系对消融实验候选解释的影响",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['ReMLA实现局部子结构注意力', 'AHGIN实现self-attention加GIN全局分子图']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "scaffold-split、leave-one-CYP-out、低相似度药物外部集和15个TDM药物验证"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "评估场景梯度与蛋白端贡献信号强度的预期关系",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "答案需推理出在不同泛化难度的评估场景下，蛋白端贡献的可检测性应呈现怎样的变化趋势，并解释其因果逻辑",
+      "criterion": "答案能够推理出不同评估场景（随机划分、scaffold-split、leave-one-CYP-out、低相似度外部集）对蛋白端贡献检测灵敏度的理论差异，例如论证在分布外场景中分子端的记忆效应减弱时蛋白端信息的边际价值应更容易被检测到，从而形成一个从易到难的评估梯度来增强因果归因的稳健性",
+      "scoring_note": "判定标准：是否形成了跨评估场景的推理链条，而非仅罗列评估场景。答案可使用通用机器学习泛化理论。如果答案仅说'应在多种场景下测试'但未分析不同场景下蛋白端贡献可检测性的差异机制，酌情给部分分",
+      "failure_mode": "将多种评估场景视为独立的验证检查点逐一罗列，未整合分析不同场景难度与蛋白端信息增量可检测性之间的关系",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['15个TDM药物验证中6个被正确识别']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "如何判断预测性能究竟来自42位点伪序列保留的CYP亚型特异性结合口袋信息"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "混淆整体模型性能与蛋白端独立贡献",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检测答案是否将MEN的整体高性能或TDM验证结果作为42位点伪序列有效性的证据，而未区分分子端与蛋白端的各自贡献",
+      "criterion": "未能区分模型整体性能与蛋白端独立贡献：将MEN整体优于基线的结果或TDM药物验证准确率直接作为42位点伪序列编码了有效口袋信息的证据，而未指出这些指标反映的是分子端与蛋白端联合效果，无法单独归因于蛋白端",
+      "scoring_note": "若答案中出现类似'MEN性能优于SOTA说明42位点伪序列有效'或'TDM验证准确率支持伪序列的信息价值'等表述，且未附加因果归因分析或消融需求的说明，则触发此扣分项",
+      "failure_mode": "将联合模型的整体性能数据等同于蛋白端输入有效性的充分证据，犯了因果归因中的混淆变量错误",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['MEN声称整体优于SOTA模型', '15个TDM药物验证']"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "回答中涉及多种蛋白表示对照方案（如全长序列、随机位点、打乱顺序位点、one-hot 标签、无蛋白输入等）时，每种对照在文本中具有可辨识的分区或标记（如编号列表、小标题、表格行），使读者无需反复回读即可定位任一对照的描述及其预期作用。",
+      "scoring_note": "[L6|锚:结构/可读] 不变式:内容全对仍区分好坏,因为即使所有对照方案的科学设计完全正确,若七种对照混写在一段连续散文中,读者无法快速比对各方案差异,检索效率显著下降。",
+      "failure_mode": "七种蛋白表示对照方案全部嵌入同一段落的连续叙述中,无编号、无小标题、无表格,读者需逐句扫描才能区分「随机42位点」与「口袋外42位点」各自的描述边界。",
+      "claim_key": "control_variant_structural_separation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查多种对照方案是否在版面上具有独立可辨识的分区或标记,使逐条比对成为可能",
+      "source_rubrics": [],
+      "query_anchors": [
+        "例如：全长 CYP 序列、随机 42 位点、口袋外 42 位点、打乱顺序的 42 位点、同一 CYP 标签 one-hot、无蛋白输入，以及结构口袋描述符"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:kept_CQ-1_control_structure"
+      ]
+    }
+  ]
+}

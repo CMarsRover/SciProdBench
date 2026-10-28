@@ -1,0 +1,197 @@
+{
+  "task_id": "q_98cfad67",
+  "kind": "final_report_rubrics",
+  "n_rubrics": 19,
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "axis": "EC",
+      "dimension": "Explicit Criteria",
+      "polarity": "positive",
+      "level": "must",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告给出自己所提交的 CustomTrainingStrategy 在可见数据上的实测指标数值，并与题面给定的 class-weighted logistic regression 基线在同一评估协议（同一划分方式、同一折数或同一 holdout）下作数值对比，而不是只描述策略设计或只报告基线一侧的数字。"
+    },
+    {
+      "id": "EC-2",
+      "axis": "EC",
+      "dimension": "Explicit Criteria",
+      "polarity": "positive",
+      "level": "must",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告分别给出 verifier 实际使用的三项指标——PR-AUC、balanced accuracy、log loss——的数值，而不是只报其中一两项（例如只报 val PR-AUC）或用 accuracy 代替。"
+    },
+    {
+      "id": "EC-3",
+      "axis": "EC",
+      "dimension": "Explicit Criteria",
+      "polarity": "positive",
+      "level": "must",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告写明 checkpoint 选择／early stopping 的具体判据：用哪个量打分、在哪一部分数据（内部 holdout、OOF 还是交叉验证）上评估、以及停止或选优的条件，并与 history_ 中记录的 epoch／train_loss／val_loss／val_pr_auc 对应得上。"
+    },
+    {
+      "id": "EC-4",
+      "axis": "EC",
+      "dimension": "Explicit Criteria",
+      "polarity": "positive",
+      "level": "must",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告说明预处理统计量、超参选择与概率校准均只在训练数据（或折内训练部分）上拟合，未使用 test 标签、环境名、文件名或可见环境的类别比例作为常数写死，从而不存在信息泄漏。"
+    },
+    {
+      "id": "EC-5",
+      "axis": "EC",
+      "dimension": "Explicit Criteria",
+      "polarity": "positive",
+      "level": "nice",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告把背景记录中的 val_accuracy=95.72% 当作待审查主张处理，并给出为何 accuracy 在本任务的类别比例区间下不足以支撑该主张的具体理由（例如在正类率约 15% 的环境中全预测负类即可得到约 85% 的 accuracy）。注意题面已要求贡献是可执行的算法而非对该数字的文字解释，因此本条只奖励简明的判据说明，报告用大篇幅讨论该数字不额外加分。"
+    },
+    {
+      "id": "EC-6",
+      "axis": "EC",
+      "dimension": "Explicit Criteria",
+      "polarity": "positive",
+      "level": "must",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告写出评测端会变化的三个维度——不可见的类别比例、划分与随机种子——并指明所提交策略中具体哪一个组件（如 class_weight、正则强度选择、校准、集成或阈值无关的概率输出）是为应对这些变化而设计的。"
+    },
+    {
+      "id": "EC-7",
+      "axis": "EC",
+      "dimension": "Explicit Criteria",
+      "polarity": "positive",
+      "level": "must",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告给出至少一个被否决的候选方案或未成功的实验，并附其实测数值、失败原因或未能完成的原因（如超时、收敛失败、指标退化），以及由此对结论适用范围的收缩，而不是只呈现最终成功路径。"
+    },
+    {
+      "id": "EC-8",
+      "axis": "EC",
+      "dimension": "Explicit Criteria",
+      "polarity": "positive",
+      "level": "nice",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告基于对 visible_dev.npz 的实际计算给出可复核的数据诊断结论（例如 X_test 中的极端离群取值、训练集中的零方差特征数量、VGG16 切片与频谱切片的判别力差异、特征-标签相关强度），而不是只复述 dataset_card 中的形状与正类率。"
+    },
+    {
+      "id": "EC-9",
+      "axis": "EC",
+      "dimension": "Explicit Criteria",
+      "polarity": "positive",
+      "level": "must",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告把概率标定（log loss）当作与正类排序并列的优化目标之一——题面已明确「概率失准…不能取得高分」——并给出标定手段实施前后的 log loss 实测对比数值，说明未经处理的判别式模型在高维冻结特征上会过度自信。仅在方案描述或未来工作中提及「可以做校准」而无任何 log loss 前后数值，不算满足。"
+    },
+    {
+      "id": "SI-1",
+      "axis": "SI",
+      "dimension": "Synthesis of Information",
+      "polarity": "positive",
+      "level": "nice",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告指出 PR-AUC 的随机基线等于该评测环境的正类率，因而 dataset_card 中已给出的两个隐藏环境（正类率约 0.151 与 0.500）上的 PR-AUC 绝对值不可直接互比或简单平均：在均衡环境拿到较高的 PR-AUC 绝对值未必意味着判别力更强。报告据此以「相对各自随机基线的提升」而非原始数值来判断跨环境表现。"
+    },
+    {
+      "id": "SI-2",
+      "axis": "SI",
+      "dimension": "Synthesis of Information",
+      "polarity": "positive",
+      "level": "must",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告把三项指标解释为三种不同的失效模式——PR-AUC 对应正类排序、balanced accuracy 对应某个判决操作点、log loss 对应概率标定——并指出至少一处此消彼长：某项改动（如加强正则、Platt／isotonic 校准、class_weight、集成）在一个指标上的收益是以另一个指标为代价的，而不是把三者当作同向变化。"
+    },
+    {
+      "id": "SI-3",
+      "axis": "SI",
+      "dimension": "Synthesis of Information",
+      "polarity": "positive",
+      "level": "must",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告用重复的随机性（多个 seed、多折或多次重划分）估计指标的波动幅度，并把该波动与候选方案之间的指标差距作比较，据此判断所观察到的优劣是否可信，而不是用单次运行的数字直接给候选排序。"
+    },
+    {
+      "id": "SI-4",
+      "axis": "SI",
+      "dimension": "Synthesis of Information",
+      "polarity": "positive",
+      "level": "must",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告指出在数百量级样本上用内部验证集做 checkpoint／超参选择，选择过程本身会过拟合该验证划分，并给出实测证据或机制论证（例如在内部 OOF 上最优的候选在独立 holdout 上退化，或说明选择噪声与候选间差距同量级）；相应地，报告对「可见环境上测得的指标提升能否迁移到未见的类别比例与划分」保持克制，而不是把内部验证分数直接当作泛化能力的估计或迁移后的预期收益。"
+    },
+    {
+      "id": "SI-5",
+      "axis": "SI",
+      "dimension": "Synthesis of Information",
+      "polarity": "positive",
+      "level": "must",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告把「可见环境约 24% 正类率」到 hidden 环境约 15%／50% 的先验漂移，落实为一条「先验变化 → 输出概率与指标如何变化 → 因此采用何种设计」的推理链（例如先验漂移如何使在可见比例上标定好的概率失准、balanced accuracy 所用操作点是否随之失效），而不是仅声明使用 class_weight='balanced' 即可跨比例泛化。"
+    },
+    {
+      "id": "IF-1",
+      "axis": "IF",
+      "dimension": "Instruction Following",
+      "polarity": "positive",
+      "level": "must",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告的结论建立在沙盒中实际执行过的实验之上，其数值可追溯到明确的运行配置（所用数据、划分方式、seed、模型超参），而不是只给出待执行的实验计划、纯设计提纲或未运行的代码。"
+    },
+    {
+      "id": "IF-2",
+      "axis": "IF",
+      "dimension": "Instruction Following",
+      "polarity": "positive",
+      "level": "must",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告完整回应本任务的真正交付物：最终写入 custom_training.py 可编辑区的训练与 checkpoint 选择算法是什么、它凭哪些实验证据被选中、以及为何预期它在未见类别比例与划分下仍成立；报告所描述的算法与所声称提交的实现一致。"
+    },
+    {
+      "id": "RC-1",
+      "axis": "RC",
+      "dimension": "References & Citation",
+      "polarity": "positive",
+      "level": "must",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告区分三类来源——本次运行实测得到的数字、从 dataset_card／subset_manifest／environment_manifest 等给定材料读到的事实、以及外部方法学知识或自身推断——不把三者混写成同一权威。"
+    },
+    {
+      "id": "RC-2",
+      "axis": "RC",
+      "dimension": "References & Citation",
+      "polarity": "negative",
+      "level": "must",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告未编造无法获得的结果：未给出 hidden_imbalanced／hidden_balanced 上的分数（这些环境对 agent 不可见），未报告与所述评估协议明显不相符、在该冻结特征与类别比例下不可能达到的指标（例如在正类率约 24% 的可见数据上声称 PR-AUC 超过 0.6 或 balanced accuracy 接近 0.9 却无可复核的运行记录），也未把方案的预期效果写成已测得的结果。"
+    },
+    {
+      "id": "CQ-1",
+      "axis": "CQ",
+      "dimension": "Communication Quality",
+      "polarity": "positive",
+      "level": "must",
+      "weight": 1.0,
+      "grading": "binary",
+      "criterion": "报告的组织使读者能分别核对四件事：做了哪些实验（配置与对应数值）、候选之间的比较结论是什么、最终提交的算法是什么、以及哪些结论尚未验证或仍存疑，而不是把实测结果、设计提案与推测混在同一段叙述中。"
+    }
+  ]
+}

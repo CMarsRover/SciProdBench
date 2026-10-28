@@ -1,0 +1,121 @@
+{
+  "question_id": "q_88f4b902",
+  "query": "请在结合计算分析完成这个task的分析研究：(1) 用 RDKit 实现一个简化的代谢规则引擎：分别定义一组 Phase I（芳环/脂肪链羟基化、N-脱烷基、O-脱甲基、氧化脱胺、酮还原等）和 Phase II（葡萄糖醛酸化、硫酸化、乙酰化、甲基化）反应 SMARTS 规则，模拟 BioTransformer 的 cycle 截断与 SyGMa 的规则覆盖；(2) 对每个母体分子，分别在 cycle depth=1/2/3、仅 Phase I、仅 Phase II、Phase I+II（AllHuman 类比）配置下递归枚举代谢物，用 canonical InChIKey 去重，统计唯一代谢物数、反应层级、父子路径长度；(3) 构造『窄规则集+cycle1 截断』与『宽规则集+深递归』两类配置，计算它们与全枚举集合的交集/工具特异集合，用 UpSet 或 Venn 图与表格展示；(4) 给定一个小的已知代谢物参考集（自行用上述规则在 cycle=3、Phase I+II 全枚举生成并人工标注若干 true positive），计算各配置的 top-k recall、precision、F1、候选负担（生成总数/真阳性数）与每母体召回增益；(5) 绘制 cycle depth vs 唯一代谢物数曲线、recall vs 候选负担散点、各配置 F1 柱状图；(6) 基于以上数值，判断『SyGMa 候选更多』究竟反映规则覆盖更宽、递归更深还是过滤更宽松，并量化 BioTransformer cycle=1 是否构成多步代谢截断瓶颈，区分『候选数量增加』『召回率提高』与『预测质量提高』。所有计算须在沙盒运行 Python 代码完成，输出数值表格与可视化图表和最终的report",
+  "question_text": "在使用 BioTransformer 的 AllHuman 模式、cycle number = 1、CYP450 prediction mode = 3 预测 NPS 代谢物时，如果 SyGMa 生成的候选代谢物总数明显更多，应如何区分这是因为 SyGMa 的反应规则覆盖更宽，还是因为 BioTransformer 的 cycle number = 1 截断了多步代谢路径？是否应在同一批 NPS 分子和同一结构去重标准下，对 BioTransformer 的 cycle = 1/2/3、CYP450-only、Phase II-only、AllHuman 模式以及 SyGMa 的 phase1/phase2 cycles 做消融比较，以量化多步代谢物召回率、结构新颖性和候选负担之间的权衡？",
+  "rubrics": "能准确区分“预测代谢物数量更多”可能来自规则覆盖范围、cycle 深度、多模块组合、结构去重策略或反应递归爆炸，而不是直接把 SyGMa 输出更多解释为更高召回率；能依据可靠来源核对 BioTransformer AllHuman、CYP450 prediction mode = 3、cycle/step 参数、CYP450-only、Phase II-only 与 SyGMa phase1/phase2 scenario cycles 的工具行为和版本信息；能在沙盒中对同一批 NPS 分子运行 BioTransformer cycle = 1/2/3 与 CYP450-only、Phase II-only、AllHuman 消融，并同步运行 SyGMa phase1/phase2 不同 cycle 组合，输出唯一代谢物数、反应层级、父子路径长度、结构去重后交集和工具特异集合；能用实验已知 NPS 代谢物或高置信 MS/MS 注释作为参考集，计算 top-k recall、precision、F1、候选负担、平均候选排名和每个母体分子的召回增益，而不是只比较总代谢物数量；能基于 cycle 深度曲线、工具交集、真实阳性覆盖和假阳性候选膨胀判断 BioTransformer cycle = 1 是否构成主要截断瓶颈，以及 SyGMa 输出更多是否代表规则覆盖更宽、递归更深或过滤更宽松；能给出可复现流程、SMILES 标准化与去盐规则、tautomer/立体化学处理、版本锁定和失败条件，并用克制语言区分“候选数量增加”“召回率提高”和“预测质量提高”。",
+  "source_subgraph": {
+    "node_count": 6,
+    "edge_count": 9,
+    "dimensions_present": [
+      "assumption",
+      "evidence",
+      "experiment"
+    ],
+    "nodes": {
+      "assumption_1": {
+        "dimension": "assumption",
+        "text": "The biotransformation reactions of xenobiotics are divided into four main stages: entry of the xenobiotic (phase 0), functionalization reactions (phase I), conjugation reactions (phase II), and exit of the xenobiotic (phase III).",
+        "confidence": 0.0
+      },
+      "experiment_2": {
+        "dimension": "experiment",
+        "text": "For the analysis parameters, we used the 'AllHuman' mode, BioTransformer cycle number = 1 and Biotransformer CYP450 prediction Mode = 3.",
+        "confidence": 0.0
+      },
+      "experiment_3": {
+        "dimension": "experiment",
+        "text": "In this study, we predicted metabolites with the installed version of software packages using a bash script called Prediction_Metabo.sh (available on https://github.com/alexisbourdais/MetaTox/tree/origin).",
+        "confidence": 0.0
+      },
+      "evidence_3": {
+        "dimension": "evidence",
+        "text": "SyGMa provided the broadest range of predicted metabolites, particularly due to its higher number of phase II metabolites.",
+        "confidence": 0.0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "SyGMa predicted the highest number of metabolites (437), followed by GLORYx (191), BioTransformer (91), and MetaTrans (80).",
+        "confidence": 0.0
+      },
+      "evidence_2": {
+        "dimension": "evidence",
+        "text": "Specifically, SyGMa predicted more phase II metabolites (260) than phase I metabolites (177) when aggregating the results for all molecules.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_2",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "confidence": 0.76
+      },
+      {
+        "source": "experiment_2",
+        "target": "evidence_2",
+        "relation_type": "produces",
+        "confidence": 0.72
+      },
+      {
+        "source": "experiment_2",
+        "target": "evidence_3",
+        "relation_type": "produces",
+        "confidence": 0.71
+      },
+      {
+        "source": "experiment_3",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "confidence": 0.79
+      },
+      {
+        "source": "experiment_3",
+        "target": "evidence_2",
+        "relation_type": "produces",
+        "confidence": 0.74
+      },
+      {
+        "source": "experiment_3",
+        "target": "evidence_3",
+        "relation_type": "produces",
+        "confidence": 0.74
+      },
+      {
+        "source": "experiment_2",
+        "target": "assumption_1",
+        "relation_type": "requires",
+        "confidence": 0.61
+      },
+      {
+        "source": "evidence_2",
+        "target": "assumption_1",
+        "relation_type": "updates",
+        "confidence": 0.78
+      },
+      {
+        "source": "evidence_3",
+        "target": "evidence_1",
+        "relation_type": "replicates",
+        "confidence": 0.89
+      }
+    ]
+  },
+  "phase": "实验分析期",
+  "state": "sandbox",
+  "score": 0.8912,
+  "passed": false,
+  "target": [
+    "experiment",
+    "evidence",
+    "assumption"
+  ],
+  "hard": [
+    "structure_alignment",
+    "evidence_alignment",
+    "counterfactual_robustness"
+  ],
+  "failed": [],
+  "warning": [
+    "citation_alignment"
+  ]
+}

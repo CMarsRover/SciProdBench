@@ -1,0 +1,109 @@
+{
+  "question_id": "q_67e36d97",
+  "query": "针对 PPFe/PhOH 催化 CO₂ 电还原的 CV 机理判别，请在沙盒中建立微观动力学+循环伏安（CV）数值模拟来检验『CO₂ 一级表观反应级数能否唯一支持 PhO⁻ 生成相关质子转移/PCET 步骤不可逆』：(1) 构建至少三类机理模型——(A) CO₂ 结合限速；(B) CO₂ 预平衡后酸（PhOH）相关步骤限速；(C) 可逆 PT 后接不可逆 ET/C–O 断裂——分别写出对应的均相反应网络与速率方程；(2) 用 scipy 求解每类模型在不同 [CO₂]（如 0.01–0.1 M）、[PhOH]、扫描速率、电位下的催化 CV 响应（电极电子转移取 Nernst 平衡，结合 foot-of-the-wave 与平台电流近似），输出 i–E 曲线；(3) 对每个模型，用 log(i_cat) vs log[CO₂] 线性拟合提取 CO₂ 表观反应级数，并同时给出 PhOH 级数；(4) 检验三类模型能否都给出 CO₂ 一级依赖：做参数可辨识性分析、对合成『实验』曲线做全局拟合并计算置信区间、用 AIC/BIC 与似然比比较模型；(5) 绘制各模型的级数对数图、CV 叠加图、参数相关矩阵热图；(6) 总结仅凭 CO₂ 一级级数是否足以区分不可逆 PCET 与替代路径，并指出还需哪些判据（酸级数、H/D 同位素效应、PhOH pKa 依赖、Tafel 斜率）。所有计算须在沙盒运行 Python 代码完成，输出数值表格与可视化图表。",
+  "question_text": "在 TPPFe/PhOH 催化 CO₂ 电还原的 CV 机理分析中，仅观察到对 CO₂ 的一级表观反应级数，是否足以唯一支持将伴随 PhO⁻ 生成的质子转移或 PCET 步骤处理为不可逆？还是说 CO₂ 结合限速、CO₂ 预平衡后酸相关步骤限速、或可逆 PT 后接不可逆 ET/C–O 断裂等情形，也可能给出相同的 CO₂ 一级依赖？",
+  "rubrics": "能准确区分“CO₂ 一级表观级数”与“不可逆 PT/PCET 步骤”之间的逻辑关系，指出相同表观级数可能由不同速控步骤或预平衡结构产生；能依据可靠来源核对 TPPFe/PhOH 或 FeTPP/phenol 体系中 CO₂ 结合、PhOH/PhO⁻、PCET、C–O 断裂和 CV 催化波分析的已报道机理背景；能在沙盒中建立至少三类微观动力学模型，包括 CO₂ 结合限速、CO₂ 预平衡后酸相关步骤限速、可逆 PT 后接不可逆 ET/C–O 断裂，并数值模拟不同 CO₂ 浓度、PhOH 浓度、扫描速率和电位下的 CV 响应与表观反应级数；能用参数可辨识性分析、全局拟合、置信区间、AIC/BIC 或似然比检验判断一级 CO₂ 依赖是否真正区分不可逆 PCET 与替代路径，而不是只比较单一斜率；能结合酸浓度级数、H/D 同位素效应、PhOH pKa 依赖、Tafel 斜率和产物选择性判断 PhO⁻ 生成相关步骤是否可逆及是否速率限制；能给出可复现的 CV 数据提取、基线扣除、峰电流或平台电流定义、浓度归一化和失败条件，并用克制语言区分“与不可逆 PCET 相容”“支持不可逆 PCET”与“唯一证明不可逆 PCET”。",
+  "source_subgraph": {
+    "node_count": 6,
+    "edge_count": 6,
+    "dimensions_present": [
+      "assumption",
+      "boundary",
+      "claim",
+      "evidence",
+      "mechanism",
+      "open"
+    ],
+    "nodes": {
+      "claim_3": {
+        "dimension": "claim",
+        "text": "The objective of this work is to establish the precise relationship between experimental observables and the calculated energy landscape for molecularly catalyzed electrochemical reactions.",
+        "confidence": 0.0
+      },
+      "boundary_3": {
+        "dimension": "boundary",
+        "text": "Predicting catalyst behavior from quantum mechanical calculations alone is challenging due to potential discrepancies in reaction orders and rate constant magnitudes.",
+        "confidence": 0.0
+      },
+      "mechanism_3": {
+        "dimension": "mechanism",
+        "text": "Step (3,II) in the CO2 reduction mechanism is irreversible during CV measurements because it involves a proton transfer with the release of PhO- in the absence of PhO- in the bulk solution.",
+        "confidence": 0.0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "A reaction order of 1 in CO2 was observed for the electrochemical reduction catalyzed by TPPFe.",
+        "confidence": 0.0
+      },
+      "assumption_2": {
+        "dimension": "assumption",
+        "text": "The electrode electron transfer reaction is assumed to be fast and equilibrated (Nernstian).",
+        "confidence": 0.0
+      },
+      "open_1": {
+        "dimension": "open",
+        "text": "Adaptations of this kinetic analysis to heterogenized catalysts (immobilized on electrode surfaces) may be addressed in future studies.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "assumption_2",
+        "target": "claim_3",
+        "relation_type": "entails",
+        "confidence": 0.74
+      },
+      {
+        "source": "mechanism_3",
+        "target": "assumption_2",
+        "relation_type": "requires",
+        "confidence": 0.55
+      },
+      {
+        "source": "mechanism_3",
+        "target": "claim_3",
+        "relation_type": "explains",
+        "confidence": 0.64
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_3",
+        "relation_type": "supports",
+        "confidence": 0.72
+      },
+      {
+        "source": "evidence_1",
+        "target": "mechanism_3",
+        "relation_type": "supports",
+        "confidence": 0.52
+      },
+      {
+        "source": "boundary_3",
+        "target": "assumption_2",
+        "relation_type": "constrains",
+        "confidence": 0.58
+      }
+    ]
+  },
+  "phase": "文献调研期",
+  "state": "sandbox",
+  "score": 0.8472,
+  "passed": false,
+  "target": [
+    "evidence",
+    "mechanism",
+    "claim"
+  ],
+  "hard": [
+    "structure_alignment",
+    "evidence_alignment",
+    "mechanism_alignment",
+    "boundary_alignment",
+    "counterfactual_robustness"
+  ],
+  "failed": [
+    "mechanism_alignment",
+    "boundary_alignment"
+  ],
+  "warning": []
+}

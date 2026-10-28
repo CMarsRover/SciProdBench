@@ -1,0 +1,257 @@
+{
+  "question_id": "q_1eb804af",
+  "query": "如果将LIN编码所依赖的相似度度量从cgMLST共享等位基因比例替换为更强调重组影响的距离度量，按阈值逐级递增生成的LIN编码层级结构是否仍能保持稳定性，还是重组信号会破坏逐级嵌套聚类的单调性从而动摇LIN体系的层级假设？",
+  "rubrics": "应分析cgMLST共享等位基因比例与强调重组的距离度量在捕捉基因组关系时的根本差异;应讨论重组导致的网状进化信号为何可能违反LIN编码所依赖的逐级嵌套单调性假设;应评估距离度量替换后出现层级不一致的具体情形及其对编码稳定性的影响。",
+  "source_subgraph": {
+    "seed_node": "claim_3",
+    "sampling_strategy": "bfs",
+    "depth": 4,
+    "node_count": 6,
+    "edge_count": 5,
+    "citation_edge_count": 10,
+    "cited_paper_count": 10,
+    "dimensions_present": [
+      "assumption",
+      "claim",
+      "evidence",
+      "formulation"
+    ],
+    "nodes": {
+      "formulation_1": {
+        "dimension": "formulation",
+        "text": "For creating the novel LIN code, the pivot bin is defined as the bin in which the observed allele similarity falls, and the novel LIN code is then created in three steps: (i) copying the LIN code prefix of the reference cgST, (ii) incrementing by 1 the maximum integer value observed in the pivot bin among the cgST(s) sharing the same prefix, and (iii) setting all positions to the right of the pivot bin to 0.",
+        "confidence": 0
+      },
+      "formulation_2": {
+        "dimension": "formulation",
+        "text": "A LIN code prefix is defined as any bin subset that starts from the leftmost position, corresponding to a group of related strains (a \"LINgroup\").",
+        "confidence": 0
+      },
+      "claim_1": {
+        "dimension": "claim",
+        "text": "The cgMLST-based LIN method provides a stable multilevel strain taxonomy system that resolves conflated sublineages into distinctive LIN codes where classical MLST STs (like ST23) fail to differentiate them.",
+        "confidence": 0
+      },
+      "claim_3": {
+        "dimension": "claim",
+        "text": "The LIN encoding procedure (incrementing integers based on similarity thresholds) ensures that each unique cgST is assigned a unique code, which results in the permanent encoding of hierarchical relationships among strains.",
+        "confidence": 0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "In Klebsiella pneumoniae, the LIN code prefix 0_0_369_0 matches the widely recognized ST307, demonstrating compatibility with established taxonomies.",
+        "confidence": 0
+      },
+      "assumption_1": {
+        "dimension": "assumption",
+        "text": "cgMLST classification relies on the assumption that the percentage of shared alleles is an appropriate similarity metric for forming bacterial strain clusters.",
+        "confidence": 0
+      }
+    },
+    "edges": [
+      {
+        "source": "assumption_1",
+        "target": "claim_1",
+        "relation_type": "entails",
+        "confidence": 0.82
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.86
+      },
+      {
+        "source": "claim_3",
+        "target": "claim_1",
+        "relation_type": "refines",
+        "confidence": 0.84
+      },
+      {
+        "source": "formulation_1",
+        "target": "claim_3",
+        "relation_type": "derives",
+        "confidence": 0.88
+      },
+      {
+        "source": "formulation_2",
+        "target": "claim_1",
+        "relation_type": "derives",
+        "confidence": 0.71
+      }
+    ],
+    "citation_edges": [
+      {
+        "source_node": "formulation_2",
+        "target_paper": "ref_31",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "contrasts with other taxonomic systems, such as the hierarchical clustering approach",
+        "confidence": 0.85
+      },
+      {
+        "source_node": "assumption_1",
+        "target_paper": "ref_36",
+        "relation_type": "CITED_DERIVATIVE",
+        "anchor_text": "process of LIN code assignment from cgMLST data, first proposed in Hennart et al.",
+        "confidence": 0.95
+      },
+      {
+        "source_node": "claim_1",
+        "target_paper": "ref_38",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "stable definition and labelling of intra-species groups",
+        "confidence": 0.78
+      },
+      {
+        "source_node": "assumption_1",
+        "target_paper": "ref_39",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "optimal ranges of dissimilarities that optimize the reliability",
+        "confidence": 0.75
+      },
+      {
+        "source_node": "claim_1",
+        "target_paper": "ref_41",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "sublineages have been defined using a mix of 7-locus MLST, cgMLST, and ANI",
+        "confidence": 0.75
+      },
+      {
+        "source_node": "claim_1",
+        "target_paper": "ref_42",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "sublineages have been defined using a mix of 7-locus MLST, cgMLST, and ANI",
+        "confidence": 0.75
+      },
+      {
+        "source_node": "claim_1",
+        "target_paper": "ref_43",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "sublineages have been defined using a mix of 7-locus MLST, cgMLST, and ANI",
+        "confidence": 0.75
+      },
+      {
+        "source_node": "claim_1",
+        "target_paper": "ref_44",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "sublineages have been defined using a mix of 7-locus MLST, cgMLST, and ANI",
+        "confidence": 0.75
+      },
+      {
+        "source_node": "claim_1",
+        "target_paper": "ref_45",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "sublineages have been defined using a mix of 7-locus MLST, cgMLST, and ANI",
+        "confidence": 0.75
+      },
+      {
+        "source_node": "claim_1",
+        "target_paper": "ref_49",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "distinct clades are all referred to in the literature as ST11-KL64",
+        "confidence": 0.85
+      }
+    ],
+    "cited_papers": {
+      "ref_31": {
+        "ref_num": 21,
+        "title": "EnteroBase: hierarchical clustering of 100 000s of bacterial genomes into species/subspecies and populations",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_36": {
+        "ref_num": 26,
+        "title": "A Dual Barcoding Approach to Bacterial Strain Nomenclature: Genomic Taxonomy of Klebsiella pneumoniae Strains",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_38": {
+        "ref_num": 28,
+        "title": "Population genomics of Klebsiella pneumoniae",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_39": {
+        "ref_num": 29,
+        "title": "Multi-country and intersectoral assessment of cluster congruence between pipelines for genomics surveillance of foodborne pathogens",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_41": {
+        "ref_num": 31,
+        "title": "Molecular dissection of the evolution of carbapenem-resistant multilocus sequence type 258 Klebsiella pneumoniae",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_42": {
+        "ref_num": 32,
+        "title": "Within-patient and global evolutionary dynamics of Klebsiella pneumoniae ST17",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_43": {
+        "ref_num": 33,
+        "title": "Population genomics of hypervirulent Klebsiella pneumoniae clonal-group 23 reveals early emergence and rapid global dissemination",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_44": {
+        "ref_num": 34,
+        "title": "Genomic evolution of the globally disseminated multidrug-resistant Klebsiella pneumoniae clonal group 147",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_45": {
+        "ref_num": 35,
+        "title": "Emergence and rapid global dissemination of CTX-M-15-associated Klebsiella pneumoniae strain ST307",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_49": {
+        "ref_num": 39,
+        "title": "Distinct evolution of ST11 KL64 Klebsiella pneumoniae in Taiwan",
+        "citation_type": "supportive",
+        "citation_context": ""
+      }
+    }
+  },
+  "phase": "课题设计期",
+  "passed": false,
+  "overall_score": 0.7894,
+  "status": "failed",
+  "failed_dimensions": [
+    "evidence_alignment",
+    "counterfactual_robustness"
+  ],
+  "target_dimensions": [
+    "assumption",
+    "formulation",
+    "claim"
+  ],
+  "hard_dimensions": [
+    "structure_alignment",
+    "evidence_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "score": 0.7894,
+  "failed": [
+    "evidence_alignment",
+    "counterfactual_robustness"
+  ],
+  "target": [
+    "assumption",
+    "formulation",
+    "claim"
+  ],
+  "hard": [
+    "structure_alignment",
+    "evidence_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

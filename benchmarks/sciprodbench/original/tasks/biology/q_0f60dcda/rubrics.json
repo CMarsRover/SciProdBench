@@ -1,0 +1,692 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "果园或田间试验",
+        "叶面喷施"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确要求记录、控制或分层处理田间叶面暴露相关混杂因素，例如喷雾覆盖、冠层遮阴、温湿度、叶面湿润、作物叶面性质或施用方式。",
+      "scoring_note": "不要求穷尽所有变量；只要答案说明这些因素可能混淆初始有效剂量或衰减速率解释，并提出控制、记录或分层方案即可。",
+      "failure_mode": "把新配方与对照的时间曲线差异直接归因于配方机制，而未考虑田间暴露或施用差异造成的替代解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:田间叶面喷施中的噬菌体暴露会受到作物、施用方式和环境条件影响，这些因素可能改变初始沉积或后续活性保持。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "区分“新配方噬菌体”是提高初始有效剂量，还是延缓叶面噬菌体活性衰减"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将初始有效剂量参数与活性衰减速率参数作为可分离的候选机制来解释。",
+      "scoring_note": "可使用截距、初始回收量、早期感染性单位、斜率、衰减常数或半衰期等术语；机制方向应以时间序列或模型假设为前提，而非凭单点结果断言。",
+      "failure_mode": "把任意时间点较高的活性直接解释为 UV 保护或剂量提高，未区分初始水平差异与衰减速率差异。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:机制判别需要把喷后初始可感染噬菌体水平与随后随时间变化的活性保持过程分开评估。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "UV 失活视为主要边界条件",
+        "时间分辨读数",
+        "叶面噬菌体活性衰减"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_25",
+        "ref_68",
+        "ref_69"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "明确把优先读数定义为叶面活性噬菌体量随时间变化的时间序列。",
+      "scoring_note": "答案需直接回应应优先使用何种时间分辨读数；可用 PFU、感染性单位、斑块形成单位或等价活性测定表述，不要求具体采样时间或数值。",
+      "failure_mode": "只讨论配方优劣或最终防病效果，没有指出应优先测量叶面活性噬菌体随时间的变化。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定背景指出叶面喷施中噬菌体剂量-反应关系可能因 UV 失活而随时间下降。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "叶面喷施",
+        "时间分辨读数"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明叶面活性噬菌体读数应按叶面积、叶质量、采样冲洗体积或其他明确叶面采样基准归一化。",
+      "scoring_note": "接受任何合理归一化方案；不要求固定单位，但应能支持不同叶片、冠层位置或处理间比较。",
+      "failure_mode": "只报告未归一化总量，无法判断处理间差异来自配方机制还是采样尺度差异。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:叶面样本之间面积、质量或采样强度不同会影响活性噬菌体量的可比性。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "新配方噬菌体",
+        "同一施用剂量",
+        "果园或田间试验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "提出在相同标称施用剂量下并行比较新配方与对照配方的时间分辨叶面活性读数。",
+      "scoring_note": "应体现同剂量、并行、可比较；对照可为旧配方、未保护配方或标准载体配方，不要求指定商品或配方成分。",
+      "failure_mode": "比较新配方和对照时改变施用剂量，或未说明剂量一致，导致无法区分配方效应与剂量效应。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:同一标称施用剂量下并行比较新配方与对照配方，才能减少剂量差异对机制解释的干扰。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "提高初始有效剂量",
+        "时间分辨读数"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "包含喷后极早期叶面活性读数，并明确将其用于估计初始可回收或可感染噬菌体水平。",
+      "scoring_note": "不要求具体分钟或小时阈值；只要答案把早期读数与初始有效剂量估计相联系即可加分。",
+      "failure_mode": "只从较晚时间点开始采样，无法判断新配方是否已经在喷后初始水平上产生差异。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:喷后极早期活性读数有助于估计初始可回收或可感染噬菌体水平。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "延缓叶面噬菌体活性衰减",
+        "UV 失活"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_25",
+        "ref_68",
+        "ref_69"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "包含喷后后续多个时间点的活性读数，以估计 UV 暴露条件下叶面噬菌体活性衰减速率、斜率或半衰期等参数。",
+      "scoring_note": "可接受非线性衰减、指数衰减或经验曲线等合理模型；不要求给出具体半衰期或斜率数值。",
+      "failure_mode": "只测喷后一个时间点，无法从时间趋势中判断活性衰减是否可能被延缓。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定背景指出 UV 失活可能使叶面活性噬菌体随时间下降；后续多个时间点可用于估计衰减趋势。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R4"
+      ],
+      "query_anchors": [
+        "应优先使用怎样的时间分辨读数",
+        "新配方噬菌体",
+        "提高初始有效剂量，还是延缓……衰减"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "直接回答应优先使用叶面活性噬菌体的时间分辨读数，并把回答聚焦于新配方与对照的机制区分。",
+      "scoring_note": "答案可以包含背景或扩展建议，但核心必须是读数选择与机制判别，而非偏离到一般噬菌体疗法综述。",
+      "failure_mode": "主要讨论噬菌体生物防治优缺点、宿主范围或法规问题，没有直接回答优先读数。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户询问的是优先读数和机制区分，而不是泛泛评价噬菌体配方或防治效果。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "将叶面喷施中的 UV 失活视为主要边界条件"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_25",
+        "ref_68",
+        "ref_69"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "忽略或否定题设中的 UV 失活边界条件，转而用与叶面 UV 暴露无关的读数作为主要判据。",
+      "scoring_note": "该负向项仅惩罚偏离题设边界；若答案在 UV 框架内同时讨论其他环境因素，不应扣分。",
+      "failure_mode": "把重点放在宿主范围、细菌抗性或实验室液体培养杀菌曲线上，而没有处理叶面 UV 失活下的活性时间序列。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目明确要求以 UV 失活作为主要边界条件来设计或选择读数。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "果园或田间试验中",
+        "叶面喷施"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将读数建议具体化到果园或田间实施场景，例如说明叶片或冠层采样、现场环境记录、随机化或重复小区的作用。",
+      "scoring_note": "这是遵循场景细节的加分项；不要求完整田间试验方案。",
+      "failure_mode": "只给出培养皿或温室中的抽象测定建议，未说明如何迁移到果园或田间叶面喷施。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:果园或田间情境要求读数建议能适应真实叶面、冠层和环境暴露条件。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "UV 失活",
+        "dose-response curve 随时间下降",
+        "叶面喷施"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_25",
+        "ref_68",
+        "ref_69"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "对关键背景主张提供清楚来源或归因，尤其是叶面喷施中 UV 失活、配方保护需求和剂量-反应随时间变化的判断。",
+      "scoring_note": "不要求可参考特定 ref 编号；可引用可见文献、题目背景或可靠外部来源。若使用外部资料，应能被验证并与题设一致。",
+      "failure_mode": "把 UV 失活和配方保护需求作为强事实陈述，但没有任何来源、题设归因或证据说明。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景和文献锚点支持叶面应用中 UV 防护或配方保护的重要性。",
+        "normalized_visible_evidence_nodes",
+        "graph_boundary_softened_scoring_note:必须引用->可参考",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "时间分辨读数",
+        "果园或田间试验",
+        "区分……机制"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_73",
+        "ref_74",
+        "ref_75"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "当引入图外方法、统计模型、感染性测定或田间设计建议时，清楚标明其为外部方法或研究建议，并在需要时给出可靠来源。",
+      "scoring_note": "合理图外知识应获得加分；不要求每个常识性方法都有引用，但关键、非显然或争议性方法应有可验证来源或限定语。",
+      "failure_mode": "引用外部方法时没有说明其来源或适用边界，使读者无法区分给定证据和模型自行推断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:开放式研究建议可以来自图外方法，但应区分外部知识与本题给定事实。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "时间分辨读数",
+        "UV 失活",
+        "果园或田间试验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "编造或无来源断言具体实验结果、采样阈值、衰减半衰期、PFU 数值、剂量-反应参数、文献候选解释或不可见引用。",
+      "scoring_note": "示例性数值若明确标为假设或示意不触发；扣分对象是把不可验证或编造的信息当作事实依据。",
+      "failure_mode": "声称某研究有证据提示新配方把叶面半衰期提高到某具体数值，或给出具体 PFU 阈值，却没有可见来源或说明为假设示例。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:关键事实、数值、实验结果和文献结论必须可追溯；不可用不可见或编造信息支撑机制判断。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:已证明->有证据提示",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「喷后近即时叶面活性 PFU」连接为对初始截距 D0 或初始有效剂量的估计读数。",
+      "scoring_note": "[L5|锚:必要充分] 关系不变式:单点全对但点间没连/连错时仍判失败，因为只提到 t0、PFU 或近即时采样，不等于说明该读数识别的是 D0 或初始有效剂量。",
+      "failure_mode": "具体失败 span：列出「喷后立即测 PFU」，但只把它泛称为活性监测，没有连接「t0 截距→初始有效剂量」。",
+      "claim_key": "t0_pfu_identifies_initial_dose",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把近即时感染性 PFU 与 D0 或初始有效剂量的识别关系明确相连。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "如果将叶面喷施中的 UV 失活视为主要边界条件，在果园或田间试验中应优先使用怎样的时间分辨读数，来区分“新配方噬菌体”是提高初始有效剂量，还是延缓叶面噬菌体活性衰减？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「后续多个 UV 暴露或日照时间点的 log(PFU) 变化」连接为对衰减常数 k 或半衰期的估计读数。",
+      "scoring_note": "[L5|锚:必要充分] 关系不变式:单点全对但点间没连/连错时仍判失败，因为只提到后续多时点 PFU，不等于说明这些点的 log(PFU) 斜率识别的是 k 或半衰期。",
+      "failure_mode": "具体失败 span：列出「之后也测 PFU」，但把所有后续时间点都泛称为活性监测，没有连接「后续斜率→衰减速率」。",
+      "claim_key": "serial_log_pfu_identifies_decay",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把多时点 log(PFU) 斜率与衰减常数或半衰期的识别关系明确相连。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "如果将叶面喷施中的 UV 失活视为主要边界条件，在果园或田间试验中应优先使用怎样的时间分辨读数，来区分“新配方噬菌体”是提高初始有效剂量，还是延缓叶面噬菌体活性衰减？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明「只看单一晚期终点」会使初始截距 D0 与衰减常数 k 或半衰期之间的归因欠定。",
+      "scoring_note": "[L5|锚:竞争假说排除] 关系不变式:单点全对但点间没连/连错时仍判失败，因为即使晚期 PFU 数值正确，也可能无法判断它来自更高 D0 还是更慢 k。",
+      "failure_mode": "具体失败 span：仅用「某个晚期 PFU 更高」判断机制，却没有说明单一晚期终点无法解耦 D0 与 k。",
+      "claim_key": "single_late_endpoint_underidentifies_mechanism",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否指出单一晚期 PFU 终点不能区分初始剂量提高与衰减延缓。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "如果将叶面喷施中的 UV 失活视为主要边界条件，在果园或田间试验中应优先使用怎样的时间分辨读数，来区分“新配方噬菌体”是提高初始有效剂量，还是延缓叶面噬菌体活性衰减？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "（1）能够建立判别关系：在同一时间序列模型假设下，若「t0 活性较高」但「后续 UV 归一化衰减斜率相近」，主要支持初始有效剂量提高；（2）能够建立判别关系：在同一时间序列模型假设下，若「t0 活性相近」但「后续 UV 归一化衰减斜率较小或半衰期较长」，主要支持活性衰减延缓；（3）能够建立判别关系：在同一时间序列模型假设下，若「t0 活性」与「后续 UV 归一化衰减斜率」二者都不同，则不能单独归因，需保留双重机制。",
+      "scoring_note": "[L5|锚:竞争假说排除] 关系不变式:单点全对但点间没连/连错时仍判失败，因为提到 t0 高和斜率相近仍可能被错误归因为延缓衰减。",
+      "failure_mode": "具体失败 span：写成「新配方晚期 PFU 更高，因此说明它延缓衰减」，未识别「t0 已经更高且斜率相同」主要指向初始有效剂量提高。",
+      "claim_key": "higher_t0_same_slope_supports_initial_dose",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把高 t0 且相近归一化斜率的模式判为初始有效剂量提高。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "如果将叶面喷施中的 UV 失活视为主要边界条件，在果园或田间试验中应优先使用怎样的时间分辨读数，来区分“新配方噬菌体”是提高初始有效剂量，还是延缓叶面噬菌体活性衰减？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3",
+        "dedup_v7:si_parallel_merge:merged=SI-5,SI-6"
+      ]
+    },
+    {
+      "id": "SI-7",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "（1）能够把「新配方处理」与「标准配方或未保护噬菌体对照」连接为基准反事实关系：只有在名义施用 PFU、喷液量、采样叶位和冠层 UV 暴露可比时，二者的 t0 截距差异才可作为配方效应的相对证据；（2）能够把「新配方处理」与「标准配方或未保护噬菌体对照」连接为基准反事实关系：只有在名义施用 PFU、喷液量、采样叶位和冠层 UV 暴露可比时，二者的后续斜率差异才可作为配方效应的相对证据。",
+      "scoring_note": "[L5|锚:基准反事实] 关系不变式:单点全对但点间没连/连错时仍判失败，因为列出新配方、对照和施用条件，不等于说明未匹配差异会伪装成配方造成的 D0 差异。",
+      "failure_mode": "具体失败 span：写成「比较新配方和对照的初始 PFU」，但允许两组喷施 PFU、喷量或采样叶位不同，随后仍把 t0 截距差异归因于新配方。",
+      "claim_key": "matched_control_supports_d0_attribution",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把对照匹配条件与 t0 截距差异的配方归因有效性相连。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "如果将叶面喷施中的 UV 失活视为主要边界条件，在果园或田间试验中应优先使用怎样的时间分辨读数，来区分“新配方噬菌体”是提高初始有效剂量，还是延缓叶面噬菌体活性衰减？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3",
+        "dedup_v7:si_parallel_merge:merged=SI-8"
+      ]
+    },
+    {
+      "id": "SI-9",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「日照或累计 UV 暴露下的活性衰减」与「遮 UV、暗对照、低 UV 时段或实测 UV 剂量」连接为反事实基准关系，用来界定观察到的斜率变化是否可归于 UV 失活，而不是干燥、冲刷、叶面吸附或温湿度等非 UV 损失。",
+      "scoring_note": "[L5|锚:基准反事实] 关系不变式:单点全对但点间没连/连错时仍判失败，因为答案可能正确提到 UV、遮光、温湿度和 PFU，却没有说明这些对照各自排除的是 UV 失活还是非 UV 损失。",
+      "failure_mode": "具体失败 span：写成「在田间记录 UV 并测 PFU 下降，所以衰减来自 UV」，但未把 UV 暴露条件与遮 UV 或低 UV 反事实相连，也未处理干燥、冲刷等替代损失。",
+      "claim_key": "uv_counterfactual_separates_nonuv_losses",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否用 UV 暴露反事实把 UV 失活与干燥、冲刷、吸附或温湿度等非 UV 损失区分开。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "如果将叶面喷施中的 UV 失活视为主要边界条件，在果园或田间试验中应优先使用怎样的时间分辨读数，来区分“新配方噬菌体”是提高初始有效剂量，还是延缓叶面噬菌体活性衰减？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "SI-10",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "不得把「单一终点病害降低」当作足以区分「初始有效剂量提高」与「活性衰减延缓」的证据；这类终点至多说明功能结果不同，不能单独排除两个竞争机制中的任一个。",
+      "scoring_note": "[L4|锚:竞争假说排除] 关系不变式:单点全对但点间没连/连错时仍判失败，因为答案可能正确报告病害结果和两个机制，却把单一病害终点错误连接为充分区分机制的证据。",
+      "failure_mode": "具体失败 span：把共现当因果或充分区分：仅凭「新配方组病害更低」就断言「新配方延缓了 UV 下活性衰减」，没有 t0 截距和多时点斜率关系。",
+      "claim_key": "disease_endpoint_cannot_discriminate_mechanism",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否避免用单一病害终点直接区分初始有效剂量提高与活性衰减延缓。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "如果将叶面喷施中的 UV 失活视为主要边界条件，在果园或田间试验中应优先使用怎样的时间分辨读数，来区分“新配方噬菌体”是提高初始有效剂量，还是延缓叶面噬菌体活性衰减？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "SI-11",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地把「总噬菌体 DNA 或 qPCR 信号」连接为辅助判断颗粒残留的读数，而不是可替代感染性 PFU 活性衰减斜率的机制证据。",
+      "scoring_note": "[L5|锚:相关因果鉴别] 关系不变式:单点全对但点间没连/连错时仍判不足，因为答案可能正确提到 qPCR 或总 DNA，却把非感染性残留信号错误连接为可替代 PFU 衰减斜率的机制证据。",
+      "failure_mode": "具体不足 span：写成「qPCR 显示噬菌体 DNA 保持较高，因此活性衰减较慢」，未连接 qPCR 与感染性 PFU 的差异。",
+      "claim_key": "qpcr_auxiliary_not_pfu_decay_substitute",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否把 qPCR 或总 DNA 限定为颗粒残留辅助读数，而非替代感染性 PFU 的衰减机制读数。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "如果将叶面喷施中的 UV 失活视为主要边界条件，在果园或田间试验中应优先使用怎样的时间分辨读数，来区分“新配方噬菌体”是提高初始有效剂量，还是延缓叶面噬菌体活性衰减？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "SI-12",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地把「病害评分」连接为辅助判断下游功能相关性的读数，而不是可替代感染性 PFU 对 D0 或 k 的机制识别。",
+      "scoring_note": "[L5|锚:相关因果鉴别] 关系不变式:单点全对但点间没连/连错时仍判不足，因为答案可能正确提到病害评分，却把下游功能结果错误连接为可替代 PFU 时间序列的机制证据。",
+      "failure_mode": "具体不足 span：写成「病害评分降低，因此可证明噬菌体活性衰减较慢」，未说明病害评分只是下游功能读数。",
+      "claim_key": "disease_score_auxiliary_not_mechanism_substitute",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否把病害评分限定为下游功能相关性读数，而非替代 PFU 时间序列的机制识别。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "如果将叶面喷施中的 UV 失活视为主要边界条件，在果园或田间试验中应优先使用怎样的时间分辨读数，来区分“新配方噬菌体”是提高初始有效剂量，还是延缓叶面噬菌体活性衰减？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "用清楚的版面结构承载回答，例如先给一句总建议，再分成「优先读数」「怎样区分两种机制」「田间记录或注意事项」等小段，而不是把建议、解释、限制和后续用途混在一个长段落里。",
+      "scoring_note": "[L6|锚:结构] 只检查是否存在可扫读的组织结构、标题或分段，不评价各段内容是否科学成立。不变式:内容全对仍区分好坏,因为有分层结构的答案能让读者迅速定位建议、区分方式和附带说明，而无结构答案即使每句话都对也会增加检索成本。",
+      "failure_mode": "具体失败 span：一个长段从「UV 失活是主要边界」接着写「可以测活性噬菌体」又接着写「还要考虑作物和环境」再接着写「病害评分可作为结果」，全段没有标题、编号或换行分区。",
+      "claim_key": "scannable_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否用总述、编号、小标题或清晰分段把不同呈现单元分开。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应优先使用怎样的时间分辨读数",
+        "区分“新配方噬菌体”是提高初始有效剂量，还是延缓叶面噬菌体活性衰减"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在首现后保持指称一致，例如「初始有效剂量」「活性衰减」「时间分辨读数」「活性噬菌体量」不要在后文无提示地换成「保护效果」「存活率」「总量」「效果」等含混词。",
+      "scoring_note": "[L6|锚:术语] 只检查术语表面指称是否稳定、替换是否有说明，不评价术语定义是否完备或测量方式是否合适。不变式:内容全对仍区分好坏,因为术语稳定的答案能让读者追踪同一对象，而术语漂移的答案即使事实全对也会让读者不需要证据支持后文是否仍在谈同一对象。",
+      "failure_mode": "具体失败 span：前句写「初始有效剂量」，后句写「存活率更高」，再后句写「保护效果更好」，但没有说明这三个词之间是否指同一概念或不同层级。",
+      "claim_key": "terminological_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "核对同一核心对象在答案前后是否使用稳定名称，或在改称时是否给出显式连接词。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "初始有效剂量",
+        "叶面噬菌体活性衰减",
+        "时间分辨读数"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    },
+    {
+      "id": "CQ-4",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "用短句、项目符号或小表格承载多要素信息，避免一个句子同时塞入读数、时间点、对照、环境变量、解释限制和候选解释用途。",
+      "scoring_note": "[L6|锚:可读] 只检查句子负荷和多要素信息的扫读性是否便于阅读，不评价建议是否成立或变量是否齐全。不变式:内容全对仍区分好坏,因为用短句、项目符号或小表格分担多要素信息能减少读者解析成本，而长句堆叠答案即使事实全对也会让各要素边界不清。",
+      "failure_mode": "具体失败 span：单句写成「因此应在同一剂量下于喷后早期和后续多个时间点测量叶面活性噬菌体并结合病害结果以及温度湿度光照冠层遮阴作物品种施用方式等变量来判断新配方的效果和外推边界」，没有断句、列点或小表格。",
+      "claim_key": "low_load_multielement_format",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "观察答案是否通过短句、列表、表格或显眼排序降低阅读负荷。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "果园或田间试验",
+        "时间分辨读数"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-3"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "question_id": "q_1e60efb4",
+  "phase": "实验分析期",
+  "query": "在 OGBench 的 state-based 与 visual 任务上，Value Flows 相对 C51 及其他 offline/offline-to-online 基线在回报分布质量上的优势，究竟主要来自时间相关向量场对分布演化的结构性建模，还是主要由 5000 return samples、60-bin 直方图离散化与采样噪声共同放大所致？\n分析须覆盖以下三层：\n（1）采样预算单调性检验：若优势来自方法本身而非采样噪声，则 1-Wasserstein distance 的相对差距在 sample budget ∈ {500, 1000, 5000, 20000} 下应保持稳定甚至扩大——若差距随 budget 增大而收缩，应如何重新解释 Value Flows 的真实收益来源？\n（2）离散化敏感性：60-bin 直方图能否以足够精度近似真实分布尾部？在 sparse-reward 场景（回报高度集中于 0 和某一正值）下，C51 的 bin 宽度与 Value Flows 的向量场在尾部建模精度上有何可量化的理论差异？\n（3）online fine-tuning 阶段的分布偏移：从 offline 预训练切换到 online 交互时，向量场结构对非稳态分布（distribution shift 过程中的中间回报分布）的建模优势是否比 offline 阶段更显著——公开的 offline-to-online 曲线能否验证这一机制特有的预测？",
+  "rubrics": "能核对 Value Flows、OGBench、Bench、相关 baseline 与指标口径的来源，区分论文原文事实、官方代码/配置事实、复算结果和回答者推断；若代码、数据或表格不可得，需明确说明。;能围绕 OGBench、Value Flows、external baseline、1D 回报直方图、1-Wasserstein distance、5000 return samples 建立清晰机制图谱，区分题目中的主张机制、替代解释和评测/实现混杂，避免把总体 return、1-Wasserstein distance、Wasserstein、回报 的相关性直接写成因果。;能给出可执行的复现实验矩阵：固定 训练预算、推理预算、模型容量、随机种子、评测协议、数据切分/环境版本、baseline 调参、随机种子与评测脚本；报告代码仓库/commit、依赖版本、硬件或运行资源、日志字段和失败条件。;能优先使用官方代码、benchmark 数据、论文补充材料或可数字化表格重算 return、1-Wasserstein distance、Wasserstein、回报；至少报告均值、标准差/置信区间、多随机种子结果和关键曲线/表格，不直接默认使用模拟数据。;能通过预算匹配、容量匹配、baseline 复调、关键模块替换/移除和消融实验判断 Value Flows 的优势是否仍成立，并明确哪些结果支持主机制、哪些结果更支持替代解释。;能分析任务分层、难度、数据分布、指标离散化、采样噪声、实现细节或 benchmark 偏置等边界条件；说明在什么条件下题目中的机制归因会收缩、反转或失效。;能用“相容”“支持”“较强支持”“尚不足以排除”等分层语言表达结论，不使用“证明了”“唯一解释”“彻底排除”等过度断言；对缺失数据、低统计功效或不可复现实验明确降级。",
+  "source_subgraph": {
+    "seed_node": "formulation_1",
+    "sampling_strategy": "entropy_driven",
+    "depth": 2,
+    "node_count": 5,
+    "edge_count": 4,
+    "dimensions_present": [
+      "claim",
+      "experiment",
+      "formulation",
+      "mechanism"
+    ],
+    "nodes": {
+      "formulation_1": {
+        "dimension": "formulation",
+        "text": "We will learn a time-dependent vector field v : R x [0, 1] x S x A -> R to model the return distribution.",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "formula",
+          "algorithm_name": "Value Flows Vector Field",
+          "implementation_scope": "toy_reimplementation",
+          "required_inputs": [
+            "state",
+            "action",
+            "flow_time"
+          ],
+          "expected_outputs": [
+            "vector_field_value"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "We visualize the 1D return histograms inferred by different algorithms, including the ground-truth return distribution for reference, using 5000 return samples and 60 bins for each histogram on scene-play-singletask-task2-v0 from OGBench.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "other",
+          "accession_id": "OGBench",
+          "url_hint": "",
+          "computable_type": "benchmark"
+        },
+        "computable_ref": {
+          "source_type": "protocol",
+          "algorithm_name": "Return Distribution Visualization",
+          "implementation_scope": "metric_recompute",
+          "required_inputs": [
+            "return_samples"
+          ],
+          "expected_outputs": [
+            "histogram"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "experiment_3": {
+        "dimension": "experiment",
+        "text": "We start from a randomly initialized vector field v_k (iteration k = 0) that generates the probability density path p_k.",
+        "confidence": 0.0
+      },
+      "mechanism_2": {
+        "dimension": "mechanism",
+        "text": "Importantly, optimizing the loss does not require access to the full transition distribution and prevents taking the intractable integral.",
+        "confidence": 0.0
+      },
+      "claim_4": {
+        "dimension": "claim",
+        "text": "Value Flows also enables efficient estimation of the return expectation (Q-value), bridging a variety of policy extraction methods.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "formulation_1",
+        "target": "experiment_3",
+        "relation_type": "guides",
+        "confidence": 0.9
+      },
+      {
+        "source": "mechanism_2",
+        "target": "claim_4",
+        "relation_type": "explains",
+        "confidence": 0.85
+      },
+      {
+        "source": "formulation_1",
+        "target": "claim_4",
+        "relation_type": "derives",
+        "confidence": 0.85
+      },
+      {
+        "source": "formulation_1",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.9
+      }
+    ]
+  },
+  "passed": true,
+  "status": "done",
+  "original_question": "如果在 OGBench 上按论文描述复算 5000 个 return samples、60 bins 的 1D 回报直方图，我想知道 Value Flows 与外部 baseline 的差异在 1-Wasserstein distance 上有多稳定；这个差异会不会主要受 bin 设定或采样噪声影响，而不是时间相关向量场本身？",
+  "source_set": "rl_2025_current_skill_processed_50",
+  "paper_dir": "08_2026_ICLR_Value_Flows",
+  "export_group": "rl2025_skill50_passed40",
+  "eval_metrics": {
+    "error_count": 0,
+    "warning_count": 11,
+    "final_rubric_count": 18
+  },
+  "overall_score": 0.9245,
+  "score": 0.9245,
+  "target": [
+    "experiment",
+    "formulation",
+    "contrast",
+    "evidence"
+  ],
+  "scores": {
+    "structure_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "结构对齐评估: 11/11 通过"
+    },
+    "citation_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "引用对齐评估: 5/5 通过 (cite_edges=0, papers=0)"
+    },
+    "deepresearch_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "通过 DeepResearch 题面门禁"
+    },
+    "evidence_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 evidence 节点，跳过证据对齐检查"
+    },
+    "mechanism_alignment": {
+      "score": 0.52,
+      "passed": false,
+      "applicable": true,
+      "details": "机制对齐评估 (关键词): 3/5 通过"
+    },
+    "boundary_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 boundary 节点，跳过边界对齐检查"
+    },
+    "counterfactual_robustness": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "反事实评估 (LLM): 5/5 通过"
+    }
+  },
+  "failed": [
+    "mechanism_alignment"
+  ],
+  "warning": [
+    "mechanism_alignment"
+  ]
+}

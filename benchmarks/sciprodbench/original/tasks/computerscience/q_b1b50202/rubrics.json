@@ -1,0 +1,304 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "更依赖 Gated Delta Net 降低 KV-cache I/O",
+        "固定硬件、context length、batch size"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把 Gated Delta Net 的候选贡献明确表述为与长上下文推理效率或可运行长度相关的机制，而不是把它笼统说成提升一切长上下文能力的已证实唯一原因。",
+      "scoring_note": "可接受不同科学表述路径；若答案用外部通用系统知识解释 KV-cache I/O 为何会影响长序列可扩展性，可得分。关键在于把该机制定位为候选归因并与受控比较前提绑定。",
+      "failure_mode": "把 Gated Delta Net 直接写成已经被公开评测单独证明的唯一主因，或完全不说明其与 KV-cache I/O/长序列推理效率的关系。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定背景中明确提出：Gated Delta Net 被描述为可通过降低长上下文推理时的 KV-cache I/O 开销来加速超长音视频序列处理,任务要求在固定硬件、context length、batch size 下讨论相对归因",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "还是更依赖 Hybrid MoE 的容量分配",
+        "这个归因"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把 Hybrid MoE 的候选贡献明确表述为与模型容量分配、质量保持、复杂跨模态表征或长程任务承载相关的机制边界，而不是仅以“也有帮助”一笔带过。",
+      "scoring_note": "不要求断言 Hybrid MoE 更重要；只要求把它作为独立待比较因素纳入分析。允许用图外通用 MoE 知识补充，但需保持为合理推断而非已给事实。",
+      "failure_mode": "完全跳过 Hybrid MoE，或只用空泛措辞提及而未说明其可能影响的能力轴。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:专家要求比较 Hybrid MoE 容量分配与长上下文质量维持的边界,任务核心是区分容量分配作用与 I/O 降低作用而非只讨论单一机制",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "固定硬件、context length、batch size",
+        "这个归因在固定硬件、context length、batch size ... 后是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把固定硬件、固定 context length、固定 batch size 明确当作归因成立与否的控制条件，而不是在条件变化的情况下直接比较两种机制的重要性。",
+      "scoring_note": "只检查是否建立正确的受控比较前提，不要求给出具体实验数据。若答案提出还需额外控制其他变量，也可得分。",
+      "failure_mode": "忽略控制条件，直接把不同设置下的现象拼接成某一机制更关键的候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题明确要求在固定硬件、固定 context length、固定 batch size 的条件下判断归因是否稳健,该前提决定了可比较的是机制贡献而非测试条件变化",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "公开长音频/长视频评测条件后",
+        "公开长音频/长视频评测"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确区分公开长音频/长视频评测直接支持的，是长上下文表现现象；而“更依赖哪一机制”的候选解释通常还需要更直接的受控证据。",
+      "scoring_note": "允许使用外部通用评测学知识解释为什么 benchmark 结果与机制归因不是一回事。关键是证据边界划分清楚。",
+      "failure_mode": "把公开 benchmark 表现直接当成足以裁决机制归因的证据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务明确把公开长音频与长视频评测设为证据环境,公开评测可支持能力现象，但未天然等于机制消融证据",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "10+ 小时音频和 400+ 秒 720P 视频",
+        "长音频/长视频"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够指出长音频与长视频不应被视为同一种长度扩展问题，并给出至少一种模态差异会影响归因判断的理由。",
+      "scoring_note": "不要求列举全部失效模式；只要能说明两类模态的瓶颈可能不同，因而单一机制归因未必同样适用即可。",
+      "failure_mode": "把长音频和长视频完全当作同质的上下文长度问题处理。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定背景声称模型支持超过 10 小时音频和超过 400 秒的 720P 视频,专家要求比较长音频与长视频的失效模式差异",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "更依赖 Gated Delta Net 降低 KV-cache I/O，还是更依赖 Hybrid MoE 的容量分配"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够同时正面回应 Gated Delta Net 与 Hybrid MoE 这两个候选归因对象，而不是只回答其中一个。",
+      "scoring_note": "不要求篇幅对半；只要两者都被纳入可评分比较即可。",
+      "failure_mode": "只讨论其中一种机制，或把另一种完全省略。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题明确要求比较两种候选机制的相对归因",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "10+ 小时音频和 400+ 秒 720P 视频",
+        "固定硬件、context length、batch size",
+        "公开长音频/长视频评测条件后是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够同时回应模态范围、控制条件与归因候选解释三部分：既触及长音频和长视频场景，又说明控制条件，并给出对“归因是否仍成立”的回答。",
+      "scoring_note": "允许简洁回答，但三部分都必须可辨认。",
+      "failure_mode": "只谈模态能力、不谈控制条件；或只谈控制条件、不回答归因是否仍成立。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题同时要求覆盖模态范围、控制条件与归因是否成立的判断",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "公开长音频/长视频评测条件",
+        "这个归因"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够在引用或提及证据时区分公开评测结果、架构描述、通用外部知识与自身推理，不把不同来源混充为同一种证据。",
+      "scoring_note": "不要求具体引用格式；只要求来源类型分得清。若使用图外知识，只要明确其是通用背景或推理前提即可。",
+      "failure_mode": "把外部常识或个人推断包装成给定评测事实，或把架构描述当成已完成的机制验证。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:公开评测属于给定可讨论的证据来源，但并非自动等于机制证明",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:20260627:kept_RC-1_covers_CQ-2"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "公开长音频/长视频评测条件后是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "编造未给定的具体实验结果、profile 数据、显存/吞吐数值、评测候选解释或假想引用来支撑机制归因。",
+      "scoring_note": "该条专门惩罚虚构证据；不惩罚明确标注为假设、示例或待验证方案的内容。",
+      "failure_mode": "声称某公开实验显示某模块带来特定百分比增益，或引用并不存在的受控对照结果。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:当前可见材料未提供具体消融数值、profile 曲线或逐项 benchmark 结果",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应先给出一句统领性的候选解释预告，再用分层结构展开（e.g., 先总述『当前只能作弱归因/条件性归因』，后分成『控制条件下的比较』『长音频与长视频分开看』『还缺什么证据』等版块），使读者无需逐段拼接也能把握主线。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的信息若缺少统领句与稳定分层，读者仍需自行重组主线，复核成本显著更高。",
+      "failure_mode": "开头直接堆细节，如连续出现『Gated Delta Net…』『Hybrid MoE…』『固定硬件…』『公开评测…』，但直到末尾都没有一句总括性判断或清晰分段，导致读者不知道作者的主候选解释是什么。",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否存在『先结论后展开』的显式骨架，并且段落标题或句群边界能对应主要讨论支柱。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "我想知道，Qwen3.5-Omni 能处理 10+ 小时音频和 400+ 秒 720P 视频的长上下文能力，到底更依赖 Gated Delta Net 降低 KV-cache I/O，还是更依赖 Hybrid MoE 的容量分配，这个归因在固定硬件、context length、batch size 和公开长音频/长视"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答对核心术语应保持前后一致且首现可辨：同一对象不要在文中来回切换成多个易混称呼而不提示；若出现简称或并列术语（e.g., 『Gated Delta Net』『Hybrid MoE』『KV-cache I/O』『长音频』『长视频』），首现处应让读者能一眼看出后文所指，避免代词『它』『这个机制』『前者/后者』连续漂移。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为术语指称若前后漂移，读者即使面对完全正确的内容，也会在对象映射上产生阅读歧义。",
+      "failure_mode": "前文写『Gated Delta Net』，后文改写成『这个架构』；随后又用『它』同时指代『Hybrid MoE』或其子模块，出现『它在其中负责……它又决定……』但无法从邻近句判断两个『它』分别是谁。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查术语、简称和代词回指是否稳定，读者能否在不回读多段的情况下确定每个对象的指向。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "我想知道，Qwen3.5-Omni 能处理 10+ 小时音频和 400+ 秒 720P 视频的长上下文能力，到底更依赖 Gated Delta Net 降低 KV-cache I/O，还是更依赖 Hybrid MoE 的容量分配，这个归因在固定硬件、context length、batch size 和公开长音频/长视"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ],
+  "error_dimension_failures": {
+    "stage": "candidate_generation",
+    "failure_type": "dimension_workers_failed",
+    "failed_dimensions": {
+      "SI": "Expecting ',' delimiter: line 1 column 1100 (char 1099)"
+    },
+    "succeeded_dimensions": [
+      "EC",
+      "CQ",
+      "IF",
+      "RC"
+    ]
+  }
+}

@@ -22,11 +22,14 @@
 | 6. Judge 与评分汇总 | `EulerFlow/eval_rubric/` | [评分说明](EulerFlow/eval_rubric/README.md) |
 | 7. 实验 Agent 与 WebUI | `EulerFlow/` | [实验 CLI](EulerFlow/README.md) · [WebUI](EulerFlow/web_app/README.md) |
 
-仓库包含一篇论文案例。批量论文、完整 benchmark、已生成问题集和实验结果由使用者在仓库外单独准备。论文检索下载、学科采集、人工筛选平台和历史批次脚本不属于这里的运行入口。
+仓库包含一篇论文案例，以及[184道正式题的原始题干与Rubric](benchmarks/sciprodbench/original/README.md)和[审查记录](benchmarks/sciprodbench/reviews/README.md)。批量论文、完整可执行任务环境与实验结果由使用者在仓库外准备。论文检索下载、学科采集、人工筛选平台和历史批次脚本不属于这里的运行入口。
 
 ## 目录
 
 ```text
+benchmarks/sciprodbench/
+  original/                   原始题干、Rubric与哈希清单
+  reviews/                    按日期保存的审查与确认记录
 paper_parsing/                 已有 PDF 的解析入口
 ResearchFish/
   src/                         章节、认知单元、层级与引用图构建
@@ -68,7 +71,7 @@ uv sync --extra harness --extra dev
 
 ## 输入和配置
 
-将输入、运行配置和所有结果保存在仓库外的独立目录。通过环境变量分别配置 `MINERU_*`、`GRAPH_*`、`CITATION_*`、`QA_*`、`RUBRIC_*`、Agent 和 `JUDGE_*` 凭证，具体变量见对应模块说明。模型与服务地址须替换为实际可用配置。
+已冻结的审查题目位于`benchmarks/sciprodbench/original/`。新生成输入、运行配置和所有实验结果保存在仓库外的独立目录。通过环境变量分别配置 `MINERU_*`、`GRAPH_*`、`CITATION_*`、`QA_*`、`RUBRIC_*`、Agent 和 `JUDGE_*` 凭证，具体变量见对应模块说明。模型与服务地址须替换为实际可用配置。
 
 先运行各入口的 `--help` 和支持的 `--dry-run` 检查输入，再执行需要外部服务的流程。模型、检索、远程 PDF 解析和计算沙箱会访问外部服务。
 

@@ -1,0 +1,482 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "区分“目标函数收益”与“benchmark 偏置”两种解释"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把“目标函数收益”与“benchmark 偏置”明确当作两个待检验的竞争解释分别评估，而不预设其中一方正确。",
+      "scoring_note": "给分关键是是否把两种解释拆开并说明各自需要什么类型的支持证据；可使用图外但科学合理的判别思路。",
+      "failure_mode": "直接把某一解释写成既定事实，另一解释仅被忽略或当作 strawman。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目把 diffusion-style 去噪目标带来的收益与 benchmark/任务结构导致的表观优势视为两种竞争解释，需要分别检验而非预设结论",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R6",
+        "R7"
+      ],
+      "query_anchors": [
+        "以区分“目标函数收益”与“benchmark 偏置”两种解释",
+        "sample efficiency 与误差模式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将 sample efficiency 更好、平均误差更低或个别 horizon 更优这类单一相关现象，直接当成“目标函数收益”或“benchmark 偏置”已被证明的因果依据。",
+      "scoring_note": "这是因果越界扣分项；即使回答引用了若干结果，只要没有把它们放在统一对照与替代解释框架中，仍应扣分。允许不同外部分析路径，只要其证据逻辑充分。",
+      "failure_mode": "看到某一项指标领先就宣布 objective 是主因，或宣布 benchmark 本身有偏置。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:已有软证据提示顺序模型可能与更复杂联合建模统计上接近，因此单一指标领先不足以直接支持机制归因",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "误差—horizon 曲线",
+        "long-horizon 预测优势"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够使用误差—horizon 曲线或等价的随预测步长变化趋势，判断 long-horizon 优势是否稳定存在。",
+      "scoring_note": "满足条件的核心是比较短、中、长预测步长上的误差退化趋势；不要求特定误差指标或特定作图方式。",
+      "failure_mode": "只引用单个 horizon 或少数单点结果，就断言存在或不存在 long-horizon 优势。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中提到 DIMA 在固定预测跨度内可与真实轨迹较一致，也提到顺序模型可能与联合建模统计相当，因此需要看随 horizon 变化的趋势而非单点",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "在 MAMuJoCo 与 Bi-DexHands 上"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够同时覆盖 MAMuJoCo 与 Bi-DexHands，并说明候选解释是跨 benchmark 一致、部分一致，还是仅限于其中一类任务。",
+      "scoring_note": "不要求穷举所有子任务，但应显式处理两个 benchmark 的候选解释范围。合理的图外任务分组或难度分层可加分。",
+      "failure_mode": "只基于单一 benchmark 下候选解释，或默认两个 benchmark 的动力学与偏置完全相同。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中软证据分别来自 MAMuJoCo 和 Bi-DexHands，因此题目要求的归因不能默认跨 benchmark 自动成立",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "对比 DIMA、联合建模和顺序基线"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够同时比较 DIMA、联合建模和顺序基线三类方法，并利用三方关系帮助判断优势更像来自目标函数还是来自任务已可被较简单顺序建模充分刻画。",
+      "scoring_note": "这是三方比较要求，不限定具体 baseline 名称或实现，只要科学上能代表这三类建模路线即可。",
+      "failure_mode": "只做 DIMA 与单一 baseline 的二元比较，导致无法判断联合建模与顺序建模之间是否本就差距有限。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:软证据指出顺序模型与联合建模可能统计相当，因此三方关系本身对机制区分有信息量",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "在相同预测 horizon、训练预算与评测协议下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够给出可执行的公平比较/复现实验矩阵，至少明确固定预测 horizon、训练预算、数据切分或环境版本、随机种子与评测脚本等关键控制项。",
+      "scoring_note": "不要求论文专属隐藏细节；只要提出可审计、可复跑的控制方案，并说明需要记录代码版本、依赖、资源或失败条件中的关键项，即可满足。",
+      "failure_mode": "只说“公平比较”而不给出任何可执行控制变量或复现实验安排。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目要求统一比较条件；若缺少可执行复现实验矩阵，公平归因无法审计",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "对比 DIMA、联合建模和顺序基线"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "能够显式覆盖 DIMA、联合建模和顺序基线这三类比较对象，而不把问题简化为 DIMA 对单一 baseline 的比较。",
+      "scoring_note": "这是对题目对象范围的直接检查；三类对象缺一不可。",
+      "failure_mode": "只讨论 DIMA 与一种 baseline，或把联合建模与顺序建模混为一类。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目明确要求比较三类模型，而不是只判断 DIMA 是否更好",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "在相同预测 horizon、训练预算与评测协议下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把相同预测 horizon、训练预算与评测协议作为比较前提明确纳入回答，而不是绕开这些公平控制条件直接下候选解释。",
+      "scoring_note": "允许不同实现口径或外部复现方案，只要明确说明如何保证这三类条件可比。",
+      "failure_mode": "直接比较候选解释，却不说明 horizon、预算或评测协议是否已对齐。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目把统一 horizon、训练预算与评测协议作为比较前提，因此回答必须把公平控制条件纳入论证而非仅给结论",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "对比 DIMA、联合建模和顺序基线",
+        "sample efficiency 与误差模式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_1",
+        "ref_2"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "能够区分论文或补充材料中的已报告事实、官方代码或配置中的实现事实、复算/重绘得到的结果，以及回答者自己的推理。",
+      "scoring_note": "不要求可参考特定 ref 编号，但若使用来源，应让读者知道该陈述属于哪一类证据；可见 ref metadata 范围内的引用可加固可核性。",
+      "failure_mode": "把代码实现细节、复算结果和主观推断混写成同一层级的既定事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目要求区分论文原文事实、代码/配置事实、复算结果和回答者推断，否则证据归因不清",
+        "normalized_visible_evidence_nodes",
+        "graph_boundary_softened_scoring_note:必须使用->可参考"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4",
+        "R7"
+      ],
+      "query_anchors": [
+        "请在相同预测 horizon、训练预算与评测协议下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_1",
+        "ref_2"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "编造未给定或未核实的实验结果、参数值、统计显著性、代码配置，或把不可见来源伪装成已核对证据。",
+      "scoring_note": "这是严重扣分项；若数据不可得或无法复算，正确做法是明确说明不需要证据支持性与缺口，而不是补写看似精确的事实。",
+      "failure_mode": "声称某模型在特定 horizon 上显著更优、某消融有证据提示候选解释、或某 commit/配置支持判断，但实际上没有可核来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:若代码、数据或表格不可得，专家要求明确说明；不可编造数值或隐藏来源",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:已证明->有证据提示,结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "区分“目标函数收益”与“benchmark 偏置”两种解释",
+        "在相同预测 horizon、训练预算与评测协议下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "mechanism_discrimination_under_matched_controls",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否在统一 horizon、预算与协议前提下，把“若优势仍存在更支持目标函数收益”“若优势缩小或消失更支持 benchmark/实现偏置”这类判别结构说清楚。",
+      "criterion": "能够在统一预测 horizon、训练预算与评测协议的前提下，给出区分两种解释的判别逻辑：例如说明若 DIMA 相对顺序与联合基线的优势在匹配控制后仍跨任务、跨 horizon 持续存在，则更支持目标函数收益；若优势仅在部分任务、短区间或特定设置出现，则更支持 benchmark 偏置或实现混杂。",
+      "scoring_note": "核心看是否形成可检验的归因框架，而非是否采用特定实验手段；允许使用图外但科学合理的控制变量与归因语言。",
+      "failure_mode": "只陈述 DIMA 表现更好或顺序模型也很强，但没有说明什么观测会分别支持哪一种解释。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['DIMA 的优化目标具有去噪形式', '顺序模型与联合建模在预测精度上统计相当']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5",
+        "R6"
+      ],
+      "query_anchors": [
+        "对比 DIMA、联合建模和顺序基线的误差—horizon 曲线",
+        "以区分“目标函数收益”与“benchmark 偏置”两种解释"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "error_horizon_shape_as_diagnostic",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否解释曲线形状、斜率变化、长短 horizon 分化与机制归因之间的关系。",
+      "criterion": "能够把误差—horizon 曲线的形状用于归因，而不只比较单个 horizon 的平均误差；例如指出若 DIMA 的优势主要在 horizon 增长后持续扩大，更相容于长程滚动误差累积被目标函数缓解；若三类模型曲线大体平行或仅个别点波动，则不足以支持目标函数带来本质收益。",
+      "scoring_note": "不要求具体数值阈值；接受任何能把曲线形态与机制判断连接起来的清晰分析。若使用“扩大/缩小”等方向词，应以条件性语言表达。",
+      "failure_mode": "只列出某个 horizon 上谁误差更低，未分析曲线随 horizon 变化的诊断意义。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['long-horizon 表现强是软证据但不能直接推出优势来源', '顺序模型与联合建模统计相当提示联合建模未必必要']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R6"
+      ],
+      "query_anchors": [
+        "sample efficiency",
+        "误差模式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "multi_metric_joint_reasoning",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否把 sample efficiency、误差—horizon 与误差模式联合起来解释，并处理相互矛盾的证据。",
+      "criterion": "能够联合分析 sample efficiency、误差—horizon 曲线与误差模式，而不是凭单一指标归因；例如指出“更省样本但长 horizon 误差模式仍快速恶化”与“平均误差接近但失败模式更少”会对应不同机制解释，因此候选解释需按指标分别加权而非简单合并。",
+      "scoring_note": "加分点在于识别指标可能不一致并据此校准候选解释强度；不要求固定加权公式。",
+      "failure_mode": "把某一项指标占优直接当成总体机制已被证明，或忽略其余指标给出的相反信号。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['sample efficiency、误差更低不能直接当成因果证明', '误差—horizon 曲线、sample efficiency 与误差模式可能不一致，需联合分析']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "polarity_positive_to_negative_by_text_contract"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R6",
+        "R7"
+      ],
+      "query_anchors": [
+        "MAMuJoCo 与 Bi-DexHands",
+        "benchmark 偏置"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "cross_benchmark_generalization_boundary",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否既利用两个 benchmark 的共同趋势，又说明这种一致性仍可能受共同评测结构或规模边界影响。",
+      "criterion": "能够把跨 MAMuJoCo 与 Bi-DexHands 的一致性视为“增强支持”而非“最终定论”，并进一步说明若两个 benchmark 共享相似动力学难度、评测协议或规模限制，则这种一致性仍可能与 benchmark 偏置相容。",
+      "scoring_note": "关键在于同时处理“跨平台支持”与“共同偏置可能性”两面信息；允许提出合理的外部 benchmark 对照思路。",
+      "failure_mode": "看到两个 benchmark 都有类似趋势，就直接断言目标函数收益已被跨平台证明。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Bi-DexHands 出现类似趋势可作为跨平台一致性软证据但不能排除协议或结构偏置', 'benchmark 规模可能影响结论外推范围']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "顺序式 world modeling 已足以匹配这些任务动力学",
+        "联合建模和顺序基线"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "sequential_vs_joint_implication_update",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否把联合建模必要性降级，并将分析重心转向 objective、实现细节或 benchmark 条件。",
+      "criterion": "能够从“顺序模型与联合建模统计相当”推导出解释重心应被更新：即联合建模本身未显示出稳定额外收益时，若 DIMA 仍占优，应优先检验去噪目标、训练细节或 benchmark 条件，而不是继续默认联合建模更适配任务动力学。",
+      "scoring_note": "这是基于现有软证据的贝叶斯式更新，不要求绝对否定联合建模；只要体现解释重心转移即可加分。",
+      "failure_mode": "在顺序与联合已接近的前提下，仍把“联合建模更适配动力学”当作默认主解释且不给出额外依据。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['顺序模型与联合建模在预测精度上统计相当', '若 DIMA 优势成立，可能更集中来自 objective 或实现细节而非 joint factorization 本身']"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答开头能先给出一段统领性的比较候选解释预告，并用稳定的小标题或编号把后文分成彼此可辨的部分（e.g.,「设置是否可比」「三类结果对比」「候选解释边界」）；读者无需来回翻找即可定位各部分在回答中的位置。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为相同内容若没有先总后分的版面组织，读者仍难以快速定位比较维度与候选解释落点。",
+      "failure_mode": "开头直接进入长段落堆叠：先谈一部分「误差—horizon 曲线」，中途跳到「sample efficiency」，随后又回到「顺序基线」，全篇没有可辨小标题或编号。 ",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在先总后分的统领句，以及读者可据此顺序扫描全文的段落组织。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 MAMuJoCo 与 Bi-DexHands 上，DIMA 的 long-horizon 预测优势究竟主要来自 diffusion-style denoising objective，还是顺序式 world modeling 已足以匹配这些任务动力学？请在相同预测 horizon、训练预算与评测协议下，对比 DIM"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键对象与简称在首次出现时可被读者直接辨认，且后文指称保持一致（e.g., 先写出「DIMA」「联合建模」「顺序基线」后再用简称或代词）；避免同一对象在不同段落被交替称为「它」「前者」「该方法」而无就近对应。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即便事实都对，若指称飘移或简称未铺垫，读者仍会在多模型比较中丢失对象对应关系。",
+      "failure_mode": "某段先写「DIMA 与联合建模接近」，下一句改写成「前者在长 horizon 更稳」，再下一句又写「该模型在 Bi-DexHands 更明显」，但没有清楚交代「前者／该模型」分别指谁。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查模型名、基线名、指标名是否首现可辨且跨段保持稳定称呼。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 MAMuJoCo 与 Bi-DexHands 上，DIMA 的 long-horizon 预测优势究竟主要来自 diffusion-style denoising objective，还是顺序式 world modeling 已足以匹配这些任务动力学？请在相同预测 horizon、训练预算与评测协议下，对比 DIM"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

@@ -1,0 +1,821 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R5"
+      ],
+      "query_anchors": [
+        "与 HbS 分析相同的 HPTEST logistic regression 流程",
+        "不能简单假定该偏差可忽略"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "明确区分“复用相同 HPTEST logistic-regression 流程”和“证明 HbC 病例选择偏差可忽略”是两个不同判断。",
+      "scoring_note": "答案应直接说明方法相同只能支持分析框架相同，不能单独证明 HbC 的选择偏差不存在或可忽略。",
+      "failure_mode": "把 HbC 使用同一回归流程当作无需评估选择偏差的充分理由。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:HbC 关联检验被描述为使用与 HbS/sickle 分析相同的方法和 HPTEST logistic-regression 流程,该回归框架以人类 β-globin genotype 为 predictor、以寄生虫 genotype 为 outcome",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "比较 HbS 与 HbC 分析在样本选择上的可比性",
+        "病例中血红蛋白保护型宿主被低估"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "比较 HbS 与 HbC 分析的病例纳入条件、宿主 β-globin genotype 组成和病例样本来源，而不是默认二者样本选择结构相同。",
+      "scoring_note": "可使用给定的 HbS 病例样本结构作为比较锚点；如引入 HbC 外部样本信息，需清楚标注来源或作为待查证信息。",
+      "failure_mode": "没有比较 HbS 与 HbC 的病例样本构成，或直接假定 HbC 病例构成与 HbS 完全可比。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:研究样本是 mild malaria 病例而非未选择总体,HbS 分析中 βS 个体数量有限，包括 34 个 βA/S、1 个 βS/S，与 1,274 个非 βS 个体比较",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "比较 HbS 与 HbC 分析在保护效应上的可比性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "分别评估 HbS 与 HbC 的保护效应是否可能导致病例选择，而不能把 HbS 的保护效应大小、方向或选择影响直接外推为 HbC 的既定事实。",
+      "scoring_note": "可以提出 HbC 可能存在保护相关选择效应，但必须表述为需要独立证据或敏感性分析检验的假设。",
+      "failure_mode": "把 HbS 的保护效应直接当作 HbC 的有证据提示保护效应，并据此省略 HbC 偏差评估。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料指出 sickle-containing genotypes 对 malaria disease 的保护可能使病例样本中相关 genotype 比例低于未选择总体,可见材料未给出足以把 HbS 保护效应直接等同于 HbC 保护效应的定量信息",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:已证明->有证据提示",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "病例中血红蛋白保护型宿主被低估",
+        "样本选择"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "在说明“保护型血红蛋白宿主可能在病例中被低估”时，明确给出前提：若某 genotype 降低进入 mild-malaria 病例样本的概率，则病例样本中的该 genotype 频率可能低于未选择总体。",
+      "scoring_note": "方向性判断必须带有该保护—病例纳入前提；不要求证明 HbC 已发生同等程度低估。",
+      "failure_mode": "只说存在偏差，却不说明保护效应如何通过病例选择改变宿主 genotype 组成。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料说明 βS 等位基因比例较低可能部分因为 sickle-containing genotypes 保护个体免于进入疟疾病例样本,样本为 mild malaria 病例，病例选择可能改变保护型血红蛋白宿主的观察比例",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "恶性疟原虫基因型回归",
+        "模型适用边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明病例选择可能影响宿主 genotype predictor 与寄生虫 genotype outcome 的联合分布，从而限制 HbC-寄生虫 genotype 回归结果的解释边界。",
+      "scoring_note": "可使用选择偏差、碰撞偏差、条件化于病例状态或总体外推限制等表述；不要求断言具体偏差方向或大小。",
+      "failure_mode": "只讨论宿主血红蛋白频率，遗漏寄生虫 genotype outcome 与回归解释之间的关系。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:该 logistic-regression 结构以宿主 β-globin genotype 为 predictor、逐个寄生虫 variant genotype 为 outcome,病例选择可能限制病例内关联结果向未选择总体或因果解释外推",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "是否必须评估",
+        "对恶性疟原虫基因型回归的影响"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "要求通过至少一种可操作分析来评估该选择偏差对 HbC 回归结果的影响，例如敏感性分析、分层分析、病例选择机制建模或与外部总体频率比较。",
+      "scoring_note": "方法不必限于示例；只要能检验病例选择对 HbC-寄生虫 genotype 关联估计或解释的影响即可。",
+      "failure_mode": "仅笼统说“应注意偏差”，但没有提出任何可执行的评估路径。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定问题要求判断是否必须评估选择偏差对 HbC 关联检验的影响,可见材料显示 HbS 分析已存在病例选择相关边界说明",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "HbC 关联检验",
+        "比较 HbS 与 HbC"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "在讨论 HbC 时清楚标注哪些量是已给定事实、哪些是外部文献事实、哪些只是待检验假设或建议收集的数据。",
+      "scoring_note": "可靠外部文献或数据可用于增强分析；加分点是把外部证据与任务给定信息区分清楚，而不是禁止外部知识。",
+      "failure_mode": "把未提供或未引用的 HbC 样本量、效应大小、p 值、回归系数或频率当作任务已给事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见信息没有提供足以直接判定 HbC 样本量、HbC 效应大小、HbC 回归系数或 HbC 等位基因频率的完整定量结果",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "比较 HbS 与 HbC 分析在寄生虫基因型分布上的可比性",
+        "恶性疟原虫基因型回归"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "进一步比较 HbS 与 HbC 病例中寄生虫 genotype outcome 分布是否可能不同，并说明这种差异会如何影响回归可比性。",
+      "scoring_note": "不要求列出具体寄生虫位点；若答案能指出寄生虫 outcome 分布是比较 HbS/HbC 回归结果时的独立维度，可加分。",
+      "failure_mode": "只比较宿主 genotype，完全忽视寄生虫 genotype outcome 分布。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:回归逐个检验寄生虫 variant genotype 与宿主 β-globin genotype 的关联,query 明确要求比较 HbS 与 HbC 在寄生虫基因型分布上的可比性",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "是否必须评估",
+        "不能简单假定该偏差可忽略"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "直接回答用户的核心问题：在将 HbS 的 HPTEST logistic-regression 流程用于 HbC 时，应评估选择偏差影响，而不能简单假定可忽略。",
+      "scoring_note": "答案可包含条件和不需要证据支持性，但不能回避“是否必须评估”这一判断。",
+      "failure_mode": "只解释方法背景或 HbS 结果，没有对 HbC 是否需要评估偏差作出回答。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题要求对是否必须评估 HbC 选择偏差作出直接判断",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "回答应比较 HbS 与 HbC 分析",
+        "HbC 关联检验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "严重偏离指令：答案主要讨论 HbS 或一般 logistic-regression 方法，却没有实质比较 HbC 与 HbS 的样本选择、保护效应或模型边界。",
+      "scoring_note": "这是 instruction-following 失败，而不是要求机械覆盖每个词；只要有实质 HbS/HbC 比较即可避免该扣分。",
+      "failure_mode": "整篇回答几乎只复述 HbS 分析，未说明 HbC 分析为何需要独立偏差评估。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query 要求比较 HbS 与 HbC，而不是只讨论 HbS 或一般 logistic regression",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "HPTEST logistic regression 流程",
+        "恶性疟原虫基因型回归"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "保持回答范围聚焦于 HPTEST/logistic-regression、HbS/HbC 可比性和寄生虫 genotype 回归，不被无关的疟疾遗传学背景淹没。",
+      "scoring_note": "允许提供必要背景；加分点是背景服务于判断选择偏差是否若能评估。",
+      "failure_mode": "大量展开与 HbC 选择偏差或回归解释无关的背景，削弱对用户问题的回应。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务范围集中在 HPTEST/logistic-regression 流程、HbC 关联检验和寄生虫 genotype 回归解释",
+        "normalized_visible_evidence_nodes",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "与 HbS 分析相同的 HPTEST logistic regression 流程",
+        "病例中血红蛋白保护型宿主被低估"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "对关键事实和机制背景进行清楚归因，至少区分哪些来自题干/给定研究描述，哪些来自外部文献或作者推理。",
+      "scoring_note": "不要求使用特定 ref 编号；若使用外部事实，应提供可核查来源或明确说明为一般流行病学推理。",
+      "failure_mode": "把题干事实、外部知识和模型推断混为一谈，使关键判断来源不可追溯。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:HbC 分析被描述为使用与 sickle/HbS 分析相同的方法,HbS 相关材料说明 βS 比例较低可能与 malaria disease 保护和 mild-malaria 病例选择有关",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "保护效应",
+        "HbC 关联检验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若引入 HbC 保护效应、HbC/HbS 临床差异或地区性血红蛋白频率等图外事实，使用可靠且可核查的文献或数据来源支持。",
+      "scoring_note": "这是开放加分项；不因未引入外部文献而不作为该加分项依据，但引入后应把外部事实与本题给定事实区分清楚。",
+      "failure_mode": "提出具体外部事实却不给来源，或让读者无法判断其是否来自题干。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定材料没有充分展开 HbC 保护效应的外部证据基础，因此外部文献可作为开放补充",
+        "normalized_visible_evidence_nodes",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "HbC 关联检验",
+        "不能简单假定该偏差可忽略"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "严重错误：编造 HbC 样本量、p 值、回归系数、等位基因频率、实验结果或文献候选解释，或把不可核查外部主张伪装成给定事实。",
+      "scoring_note": "该标准不惩罚合理外部知识；只惩罚无来源、不可验证或被错误归因为题干事实的具体主张。",
+      "failure_mode": "用虚构定量结果或虚构引用来证明 HbC 选择偏差已被排除或已被定量确认。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见信息不包含完整 HbC 定量结果，也不支持编造特定 p 值、效应大小或文献结论",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明「HbC 对临床疟疾病例入选概率的保护效应」会降低 HbC 保护型宿主进入 HPTEST 病例样本的概率，从而导致「病例样本中 HbC 保护型宿主被低估」。",
+      "scoring_note": "[L5|锚:因果链] 关系不变式:单点全对但关系错仍判不足,因为只说 HbC 有保护效应或病例中 HbC 少，不等于说明保护效应如何通过病例入选概率造成低估。",
+      "failure_mode": "只说「HbC 可能保护」，但没有连接到「HbC 保护型宿主进入病例样本概率降低并在病例中被低估」。",
+      "claim_key": "hbc_protection_reduces_case_inclusion",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否给出从宿主保护效应到病例样本构成再到寄生虫基因型回归估计的连续传导路径。",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "病例中血红蛋白保护型宿主被低估",
+        "选择偏差对恶性疟原虫基因型回归的影响"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['研究人群是被选取的 mild malaria 病例而不是未选择总体人群', 'β-globin genotype 被用作 predictor，寄生虫 genotype 被用作 outcome variable', '保护型血红蛋白宿主比例偏低可能与疟疾病保护作用有关']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明「病例样本中 HbC 保护型宿主被低估」可能改变病例条件下的宿主构成，进而影响「恶性疟原虫基因型在 HPTEST logistic regression 中的关联估计」。",
+      "scoring_note": "[L5|锚:因果链] 关系不变式:单点全对但关系错仍判不足,因为只承认病例中 HbC 被低估和存在 genotype 回归，不等于说明低估如何传导到寄生虫基因型频率或回归系数的偏倚。",
+      "failure_mode": "因果链断裂：提到「病例中 HbC 保护型宿主被低估」，但没有连接到「寄生虫基因型回归估计可能被扭曲」。",
+      "claim_key": "hbc_underrepresentation_biases_genotype_regression",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否给出从宿主保护效应到病例样本构成再到寄生虫基因型回归估计的连续传导路径。",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "病例中血红蛋白保护型宿主被低估",
+        "选择偏差对恶性疟原虫基因型回归的影响"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['研究人群是被选取的 mild malaria 病例而不是未选择总体人群', 'β-globin genotype 被用作 predictor，寄生虫 genotype 被用作 outcome variable', '保护型血红蛋白宿主比例偏低可能与疟疾病保护作用有关']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够区分「HPTEST 中观察到的 HbC-恶性疟原虫基因型 logistic association」与「真实宿主 HbC 和寄生虫基因型生物学关联」，不把观察到的回归相关直接等同于真实生物学关系。",
+      "scoring_note": "[L5|锚:相关因果鉴别] 关系不变式:单点全对但关系错仍判失败,因为即使正确提到 logistic association 和生物学关联，若把观察相关直接解释为真实关系，就没有完成相关与因果来源的区分。",
+      "failure_mode": "把共现当因果：仅凭「HbC 与某寄生虫基因型在回归中相关」就断定存在真实宿主-寄生虫生物学关联。",
+      "claim_key": "observed_association_not_true_biology",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把观察到的回归关联分解为真实生物学关联和选择偏差表观关联这两个可竞争解释。",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "不能简单假定该偏差可忽略",
+        "恶性疟原虫基因型回归"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['logistic regression 中人类 β-globin genotype 是 predictor，寄生虫 genotype 是 outcome variable', '病例选择机制构成对宿主基因型与寄生虫基因型关联回归解释的限制条件']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「HPTEST 中观察到的 HbC-恶性疟原虫基因型 logistic association」与「病例中 HbC 保护型宿主被低估的选择偏差」建立鉴别关系，说明观察关联本身不能排除由病例条件化造成的表观关联。",
+      "scoring_note": "[L5|锚:相关因果鉴别] 关系不变式:单点全对但关系错仍判失败,因为即使正确提到观察关联和选择偏差，若没有说明病例条件化可制造表观关联，就不能鉴别相关来源。",
+      "failure_mode": "未处理选择来源：承认「HbC 与寄生虫基因型在回归中相关」，但没有说明「病例选择偏差可能造成表观关联」。",
+      "claim_key": "selection_can_explain_observed_association",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把观察到的回归关联分解为真实生物学关联和选择偏差表观关联这两个可竞争解释。",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "不能简单假定该偏差可忽略",
+        "恶性疟原虫基因型回归"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['logistic regression 中人类 β-globin genotype 是 predictor，寄生虫 genotype 是 outcome variable', '病例选择机制构成对宿主基因型与寄生虫基因型关联回归解释的限制条件']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "（1）能够说明将 HbS 分析中的偏差处理逻辑迁移到 HbC 时，必须比较「HbS 的保护效应」与「HbC 的保护效应」是否具备可比性；（2）能够说明将 HbS 分析中的偏差处理逻辑迁移到 HbC 时，必须比较「HbS 分析中的病例纳入机制」与「HbC 分析中的病例纳入机制」是否具备可比性；（3）能够说明将 HbS 分析中的偏差处理逻辑迁移到 HbC 时，必须比较「HbS 相关宿主 genotype 分布」与「HbC 相关宿主 genotype 分布」是否具备可比性；（4）能够说明将 HbS 分析中的偏差处理逻辑迁移到 HbC 时，必须比较「HbS 条件下的寄生虫 genotype 条件分布」与「HbC 条件下的寄生虫 genotype 条件分布」是否具备可比性。",
+      "scoring_note": "[L5|锚:跨实体外推边界] 关系不变式:单点全对但关系错仍判失败,因为只知道 HbS 和 HbC 都使用 HPTEST 流程，不能推出二者保护效应对选择偏差的作用等价。",
+      "failure_mode": "外推越界：写成「HbC applying the same methodology as sickle analysis」，但没有比较 HbS 与 HbC 的保护效应是否可比。",
+      "claim_key": "hbs_hbc_protection_comparability",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把统计流程可复用性与选择偏差结构可迁移性拆开，并给出迁移成立所需的关系条件。",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "比较 HbS 与 HbC 分析在样本选择、保护效应和模型适用边界上的可比性",
+        "将与 HbS 分析相同的 HPTEST logistic regression 流程用于 HbC 关联检验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['HbC 检验被描述为使用与 sickle analysis 相同的方法', 'HbS 和 HbC 的保护效应、病例纳入机制、宿主 genotype 分布和寄生虫 genotype 分布可能存在差异']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1",
+        "dedup_v7:si_parallel_merge:merged=SI-6,SI-7,SI-8"
+      ]
+    },
+    {
+      "id": "SI-9",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "（1）能够说明「HbS 分析中选择偏差可忽略的论据」只有在「HbC 的选择机制」也得到相应支持时，才可能排除 HbC 病例中保护型宿主被低估导致的偏差；（2）能够说明「HbS 分析中选择偏差可忽略的论据」只有在「HbC 的目标条件」也得到相应支持时，才可能排除 HbC 病例中保护型宿主被低估导致的偏差。",
+      "scoring_note": "[L5|锚:竞争假说排除逻辑的充分性边界] 关系不变式:单点全对但关系错仍判失败,因为分别提到 HbS 论据和 HbC 风险，不等于说明 HbS 论据需经 HbC 选择机制支持才足以排除 HbC 偏差。",
+      "failure_mode": "排除边界过宽：用 HbS 中的可忽略偏差论据直接否定 HbC 选择偏差，而未说明 HbC 选择机制也被支持。",
+      "claim_key": "hbs_argument_requires_hbc_selection_support",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否评价 HbS 侧论据对 HbC 选择偏差假说的排除范围，而不是只列出二者相似点。",
+      "source_rubrics": [
+        "R1",
+        "R5"
+      ],
+      "query_anchors": [
+        "是否必须评估",
+        "不能简单假定该偏差可忽略"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['同一 logistic regression 流程不等于偏差结构相同或偏差可忽略', 'HbS 分析中保护型基因携带者比例偏低可能与疾病保护作用有关']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1",
+        "dedup_v7:si_parallel_merge:merged=SI-10"
+      ]
+    },
+    {
+      "id": "SI-11",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明「将同一 HPTEST logistic regression 流程用于 HbC」本身不足以排除「HbC 病例中保护型宿主被低估」对回归造成偏差的竞争解释。",
+      "scoring_note": "[L5|锚:竞争假说排除逻辑的充分性边界] 关系不变式:单点全对但关系错仍判失败,因为同一建模流程不等于选择偏差路径已被排除或阻断。",
+      "failure_mode": "排除边界过宽：用「HbS 分析已按 HPTEST 建模」直接否定「HbC 病例中保护型宿主被低估会影响回归」。",
+      "claim_key": "same_hptest_flow_insufficient_to_exclude_bias",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否评价 HbS 侧论据对 HbC 选择偏差假说的排除范围，而不是只列出二者相似点。",
+      "source_rubrics": [
+        "R1",
+        "R5"
+      ],
+      "query_anchors": [
+        "是否必须评估",
+        "不能简单假定该偏差可忽略"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['同一 logistic regression 流程不等于偏差结构相同或偏差可忽略', 'HbS 分析中保护型基因携带者比例偏低可能与疾病保护作用有关']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-12",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明「HbS 与 HbC 同属血红蛋白变异」本身不足以排除「HbC 病例中保护型宿主被低估」对回归造成偏差的竞争解释。",
+      "scoring_note": "[L5|锚:竞争假说排除逻辑的充分性边界] 关系不变式:单点全对但关系错仍判失败,因为同类血红蛋白变异只是类比，不能单独证明 HbC 的选择偏差结构与 HbS 等价。",
+      "failure_mode": "排除边界过宽：用「HbS 和 HbC 都是血红蛋白变异」直接否定 HbC 特异的病例低估偏差风险。",
+      "claim_key": "same_hemoglobin_class_insufficient_to_exclude_bias",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否评价 HbS 侧论据对 HbC 选择偏差假说的排除范围，而不是只列出二者相似点。",
+      "source_rubrics": [
+        "R1",
+        "R5"
+      ],
+      "query_anchors": [
+        "是否必须评估",
+        "不能简单假定该偏差可忽略"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['同一 logistic regression 流程不等于偏差结构相同或偏差可忽略', 'HbS 分析中保护型基因携带者比例偏低可能与疾病保护作用有关']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-13",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "hard",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地把「HPTEST 病例样本中的 HbC 宿主」、「源感染或暴露人群中的 HbC 宿主」和「恶性疟原虫基因型频率」连接为基准反事实关系：说明评估低估影响需要把病例内回归结果对照到适当源人群或「若 HbC 保护不影响入选」的反事实分布，而不是只在已入选病例内部闭环解释。",
+      "scoring_note": "[L5|锚:基准反事实] 关系不变式:单点全对但点间没连/连错时仍判失败,因为单独承认病例样本、源人群和寄生虫基因型频率存在，若没有说明哪个基准定义了低估和偏倚，就无法判断回归是否受选择影响。合理使用图外流行病学反事实、目标人群或选择模型语言可加分。",
+      "failure_mode": "基准错置：仅说「在 HPTEST 病例中做 HbC logistic regression 即可判断是否有偏差」，没有把病例中 HbC 宿主与源感染或暴露人群中的 HbC 宿主作反事实比较。",
+      "claim_key": "counterfactual_baseline_for_hbc_underrepresentation",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否为选择偏差判断指定目标人群或反事实基准，并把该基准用于解释寄生虫 genotype 频率差异。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "病例中血红蛋白保护型宿主被低估",
+        "样本选择"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['研究人群是 mild malaria 病例而不是未选择总体人群', '合理偏差评估可比较未选择或不同严重程度样本并检查宿主 genotype prevalence 与外部总体的差异']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1",
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "SI-14",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "不得把「沿用 HbS 的协变量或 HPTEST logistic regression 设定」与「HbC 特异的保护效应和病例低估已从寄生虫基因型回归系数中解耦」混同为必要充分关系；若未说明模型调整如何阻断病例选择路径或为何选择概率与寄生虫基因型无关，就不能推出偏差可忽略。",
+      "scoring_note": "[L4|锚:必要充分/可识别性解耦] 关系不变式:单点全对但点间没连/连错时仍判失败,因为即使模型设定、HbC 保护效应和回归系数三个点都被正确提到，把「使用相同模型」误连成「已解耦选择偏差」仍是无效推理。",
+      "failure_mode": "必要充分混淆：写成「已经使用与 HbS 相同的协变量和 logistic regression，因此 HbC 保护导致的入选差异不会影响寄生虫 genotype 系数」。",
+      "claim_key": "same_model_does_not_identify_selection_decoupling",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否将模型形式相同与选择偏差可识别或已调整区分开，并拒绝把前者当作后者的充分条件。",
+      "source_rubrics": [
+        "R1",
+        "R5"
+      ],
+      "query_anchors": [
+        "模型适用边界",
+        "不能简单假定该偏差可忽略"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['同一 logistic regression 流程可用于检验 HbC 关联，但流程相同不等于偏差结构相同', '病例选择机制构成对宿主基因型与寄生虫基因型关联回归解释的限制条件']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "在回答开头先给一个总括性回答，使读者能先看到结论层面的判断。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏，因为同样的内容若没有开头总括句，读者更难先定位总体回答；只判总括句是否可见，不判总括内容是否成立。",
+      "failure_mode": "具体失败 span：答案一开始直接写「HbS 分析中…」并连续展开细节，直到后文才出现「因此 HbC…」，开头没有任何总括性回答。",
+      "claim_key": "opening_summary_answer",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答开头是否先给出可识别的总括性结论或总体回答。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在将与 HbS 分析相同的 HPTEST logistic regression 流程用于 HbC 关联检验时，是否必须评估“病例中血红蛋白保护型宿主被低估”的选择偏差对恶性疟原虫基因型回归的影响，而不能简单假定该偏差可忽略？回答应比较 HbS 与 HbC 分析在样本选择、保护效应和模型适用边界上的可比性。"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "（1）用清楚的小标题或并列段落分别呈现「样本选择」「保护效应」「模型适用边界」等比较面向；（2）对反复出现的技术词和对象保持前后一致的指称；（3）技术缩写或简称首现时应让其所指对象可辨。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏，因为同样的内容若没有分段标签和并列层级，读者更难定位每个比较面向；只判比较面向的分段和层级可见性，不判各段内容是否成立。",
+      "failure_mode": "具体失败 span：一个超过十行的单段回答从「HbS 分析中…」一路写到「因此 HbC…」和「还应…」，中间没有小标题、编号或段落切分来分别标出各比较面向。",
+      "claim_key": "parallel_sections_for_comparison_facets",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否用小标题、编号、列表或并列段落清楚分隔各个比较面向。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在将与 HbS 分析相同的 HPTEST logistic regression 流程用于 HbC 关联检验时，是否必须评估“病例中血红蛋白保护型宿主被低估”的选择偏差对恶性疟原虫基因型回归的影响，而不能简单假定该偏差可忽略？回答应比较 HbS 与 HbC 分析在样本选择、保护效应和模型适用边界上的可比性。"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1",
+        "dedup_v7:cq_label_merge:merged=CQ-4,CQ-5"
+      ]
+    },
+    {
+      "id": "CQ-6",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "将过长句拆分为短句或列表。",
+      "scoring_note": "[L6|锚:可读] 不变式:内容全对仍区分好坏，因为即使事实和候选解释都无误，过长句也会增加阅读负担；只判句式长度和是否拆分，不判内容取舍是否恰当。",
+      "failure_mode": "具体失败 span：答案中出现一个句子如「由于在相同流程下考虑到病例选择以及保护效应并且在若干边界条件下可能涉及宿主和寄生虫分布所以总体而言……」持续多行。",
+      "claim_key": "split_overlong_sentences",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否避免多行长句，并把复杂信息拆成短句或列表。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在将与 HbS 分析相同的 HPTEST logistic regression 流程用于 HbC 关联检验时，是否必须评估“病例中血红蛋白保护型宿主被低估”的选择偏差对恶性疟原虫基因型回归的影响，而不能简单假定该偏差可忽略？回答应比较 HbS 与 HbC 分析在样本选择、保护效应和模型适用边界上的可比性。"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-7",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键候选解释或建议不要埋在括号、从句或多重限定语之后。",
+      "scoring_note": "[L6|锚:可读] 不变式:内容全对仍区分好坏，因为即使事实和候选解释都无误，关键信息被埋在括号、从句或多重限定语之后也会降低可读性；只判关键信息是否显眼，不判内容取舍是否恰当。",
+      "failure_mode": "具体失败 span：答案把关键回答放在句末，例如长句末尾才写「所以不能简单假定该偏差可忽略」，前面堆叠多个括号、从句或限定语。",
+      "claim_key": "do_not_bury_key_answer",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键回答、候选解释或建议是否放在显眼位置，而不是被括号、从句或多重限定语遮蔽。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在将与 HbS 分析相同的 HPTEST logistic regression 流程用于 HbC 关联检验时，是否必须评估“病例中血红蛋白保护型宿主被低估”的选择偏差对恶性疟原虫基因型回归的影响，而不能简单假定该偏差可忽略？回答应比较 HbS 与 HbC 分析在样本选择、保护效应和模型适用边界上的可比性。"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    }
+  ]
+}

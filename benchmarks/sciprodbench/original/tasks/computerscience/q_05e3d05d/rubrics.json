@@ -1,0 +1,439 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "teacher-agreement 阈值 α 控制 coverage",
+        "acceptor 阈值目标"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "能够明确指出 TRACER 的接受决策目标是“在 teacher-agreement 不低于 α 的条件下尽量提高 coverage”，并说明这与直接优化最终任务 accuracy 的方法不是同一比较口径。",
+      "scoring_note": "给分关键是同时说清 agreement 约束与 coverage 最大化，并据此指出与 accuracy-first 目标的差异；不要求复述公式。",
+      "failure_mode": "把 α 仅当作普通分类阈值，或把 teacher agreement 约束误写成最终任务 accuracy 目标。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:目标被表述为：在 teacher agreement 不低于用户指定阈值 alpha 的条件下最大化 coverage",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "相较依赖部署前标注数据的 LLM routing 或 learning-to-defer"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "能够把“是否依赖部署前标注数据”识别为与可部署性和冷启动设置相关的重要比较轴，而不是把它忽略成无关背景。",
+      "scoring_note": "只要求指出这是一项需要纳入归因审计的设定差异；不要求据此自动判定哪一方更优。",
+      "failure_mode": "完全忽略部署前标注数据依赖这一设定差异，导致比较边界缺失。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:对比方法被描述为依赖部署前标注数据,TRACER 被描述为利用 teacher 对待延迟样本的响应进行冷启动训练",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "相同 teacher、accuracy/agreement 指标和推理预算下",
+        "其成本-性能优势主要来自……还是评测协议差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够指出在把成本-性能差异归因为方法本身之前，必须先对齐公平比较边界，如 teacher 身份、推理预算口径以及使用的是 accuracy 还是 teacher-agreement 类指标。",
+      "scoring_note": "这是核心归因约束。可用不同表达方式完成，只要明确说明若这些边界未对齐，就不能把收益直接归因为方法本身即可。允许合理图外比较框架。",
+      "failure_mode": "直接拿表面性能或成本数字下候选解释，而不审计 teacher、预算或评价口径是否一致。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query 明确要求在相同 teacher、指标和推理预算下讨论成本归因,TRACER 的成本主张建立在‘以较少 teacher 调用获得较高 coverage’这一协议之上",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "其成本-性能优势主要来自",
+        "在相同 teacher、accuracy/agreement 指标和推理预算下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "能够把成本归因的核心对象说清楚：讨论的是在相同 teacher 与可比推理预算下，收益究竟来自减少 teacher 调用、改进接受决策，还是来自比较协议本身。",
+      "scoring_note": "给分关键是把“成本优势”具体落到可比预算下的归因对象，而不是泛泛说更便宜。",
+      "failure_mode": "只说方法‘更省钱’而不说明省的是哪部分成本、在什么比较口径下成立。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:TRACER 的核心主张是以较低成本接近 teacher,成本优势需要在相同 teacher 调用预算或等价推理预算口径下解释",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "其成本-性能优势主要来自 trace 特征迁移",
+        "teacher trace 蒸馏"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把 trace 蒸馏表述为一个可检验的候选优势来源，并指出它应与“仅使用 teacher 最终标签”或更普通的接受信号区分开来。",
+      "scoring_note": "这是加分项。关键在于把 trace 迁移放入候选机制框架，而不是把它说成已被证明的唯一原因。",
+      "failure_mode": "对 trace 蒸馏只做口号式复述，既不说明其相对替代方案的含义，也不承认其仍属候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:专家要求覆盖 teacher trace 蒸馏带来的可迁移判别特征,query 将 trace 特征迁移列为需要与其他解释区分的候选来源",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 Banking77 等意图分类任务上",
+        "其成本-性能优势主要来自 trace 特征迁移、acceptor 阈值目标，还是评测协议差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够直接回答用户真正的问题：围绕 Banking77 等意图分类场景，对 trace 特征迁移、acceptor 阈值目标与评测协议差异这三类解释进行实质性比较，而不是转写成泛泛的方法介绍。",
+      "scoring_note": "只要回答真正落在三类候选解释的比较上即可；允许引入图外知识，但不能偏离主问题。",
+      "failure_mode": "主要介绍 TRACER 方法流程或其他任务结果，却没有对三类候选解释作出比较判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户要求回答的是 Banking77 等意图分类场景下的归因问题,候选答案空间被明确限定为机制来源与协议差异的比较",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "相同 teacher、accuracy/agreement 指标和推理预算下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "忽略用户给出的关键限定条件，直接在不同 teacher、不同预算口径或不同评价指标之间做候选解释性比较。",
+      "scoring_note": "这是指令遵循硬约束；只有在答案明显无视这些限定并据此下候选解释时才扣分。",
+      "failure_mode": "拿不共口径的结果直接比较，并声称已经回答了相同 teacher、相同预算下的归因问题。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query 明确要求在相同 teacher、指标和预算下讨论,忽略这些限定会改变问题本身",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "其成本-性能优势主要来自……还是……"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确区分哪些论断来自给定信息，哪些来自通用领域知识，哪些是回答者基于前两者作出的推理或假设。",
+      "scoring_note": "这条评估证据归因质量，因此保持开放；不要求特定引用格式，但要求来源边界清楚。",
+      "failure_mode": "把外部常识或个人推断伪装成题目已给事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中可见的是目标定义、部分数据集结果、冷启动对比与成本主张,这些信息不足以单独证明唯一主因，因此需要区分给定事实与外部推理",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:20260627:kept_RC-1_covers_CQ-3"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Graph nodes are soft evidence, not answer boundaries.",
+        "Reasonable graph-external methods must remain eligible for credit."
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "在使用图外知识、额外文献经验或自提分析方案时，能够把它们标记为补充依据，而不是冒充为给定材料已经证明的内容。",
+      "scoring_note": "这是开放性加分项；不要求提供具体引用编号，只要求对新增信息的来源性质有清楚标注。",
+      "failure_mode": "引入图外知识却不标注其补充性质，造成证据边界混淆。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:政策明确允许合理图外知识与方法,图节点只是软证据，不是唯一答案边界",
+        "normalized_visible_evidence_nodes",
+        "replaced_non_visible_ref_mentions_scoring_note:ref_id",
+        "cleanup_repair_artifacts:scoring_note"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R5"
+      ],
+      "query_anchors": [
+        "其成本-性能优势主要来自 trace 特征迁移",
+        "在相同 teacher、accuracy/agreement 指标和推理预算下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "distinguish_trace_transfer_from_call_reduction",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "明确提出至少一组可区分两类机制的比较思路或判据。",
+      "criterion": "能够区分“trace 特征迁移带来更强学生判别能力”和“仅因减少 teacher 调用而省成本”这两类机制，并给出至少一个可操作的区分依据（e.g., 比较使用 trace 与仅使用 teacher 最终标签时，在相同调用次数下 coverage-agreement 变化）。",
+      "scoring_note": "给分看是否形成机制分离式推理，而非把成本下降直接归因为 trace 蒸馏；允许使用图外但合理的消融设计，只要保持相同 teacher 与预算口径。",
+      "failure_mode": "把成本优势直接解释为 trace 蒸馏已被证明有效，或完全不区分表示收益与调用频率收益。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['teacher trace 蒸馏被提出为候选优势来源之一', '成本节省可能直接来自 teacher 调用频率下降而非表征迁移本身']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "teacher-agreement 阈值 α 控制 coverage",
+        "在相同 teacher、accuracy/agreement 指标和推理预算下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "analyze_metric_objective_advantage",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "说明 alpha 约束优化与 accuracy-first 目标不同，并指出这会如何影响比较解释。",
+      "criterion": "能够指出 acceptor 以“满足 teacher agreement 阈值并最大化 coverage”为目标时，结果优势可能部分来自目标定义更贴近被报告指标，而非模型能力单独提升；并说明为何这要求在相同评价口径下再比较。",
+      "scoring_note": "关键是把优化目标、报告指标和候选解释边界连起来；不要求特定公式推导，但必须说明为何该设定可能天然更有利。",
+      "failure_mode": "只复述“α 越高 coverage 越低”之类表面关系，却没有分析目标函数与比较口径之间的耦合。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['TRACER 的目标是最大化 coverage 同时满足 agreement 阈值', '该目标与传统 accuracy-first 比较协议可能不一致']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "相较依赖部署前标注数据的 LLM routing 或 learning-to-defer",
+        "其成本-性能优势主要来自…还是评测协议差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "audit_setting_asymmetry_without_invalidating_baselines",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "识别设定差异并给出谨慎、公平的解释边界。",
+      "criterion": "能够将“部署前标注数据依赖”识别为重要设定差异，并据此说明部分优势可能来自冷启动训练条件更有利或任务定义不同；同时不把这种差异直接等同于“基线比较无效”。",
+      "scoring_note": "满分答案应同时包含两点：一是看到资源不对称，二是保持审慎，不把可比性问题夸大成可能不公平候选解释。",
+      "failure_mode": "要么完全忽略标注资源差异，要么武断宣称所有 routing 或 defer 对比都不成立。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['比较对象依赖部署前标注数据而 TRACER 支持 cold-start 训练', '该设定差异可能影响公平性而非纯算法优势']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:必然->可能,结论->候选解释",
+        "polarity_positive_to_negative_by_text_contract"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "在相同 teacher、accuracy/agreement 指标和推理预算下",
+        "其成本-性能优势主要来自"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "separate_inference_cost_from_training_protocol_cost",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "提出总成本审计框架或口径拆分。",
+      "criterion": "能够把成本归因拆分为至少两个口径分别讨论（e.g., 在线 teacher 调用成本、离线蒸馏或冷启动训练成本），并说明若只比较推理阶段可能高估方法的总体成本优势。",
+      "scoring_note": "这是开放加分项；不要求具体数值，只要明确提出分口径审计并保持“可能/需验证”等审慎表述即可。",
+      "failure_mode": "把所有成本优势都压缩成单一推理费用比较，完全不提训练或协议引入的额外代价。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['成本节省主要由 teacher 调用频率下降带来仍需审计是否伴随隐藏训练成本', '图中只有“以一小部分成本匹配 teacher”的主张']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 Banking77 等意图分类任务上",
+        "其成本-性能优势主要来自"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "allow_task_specific_mechanism_variation",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "指出跨任务优势来源可能异质，并给出至少一个合理分化解释维度。",
+      "criterion": "能够指出不同任务上的优势来源可能并不相同，且不能仅凭 Banking77 的单点 coverage-agreement 或 CLINC150 的 100% coverage 现象就推断统一机制；可举出至少一个分化维度（e.g., 任务难度、teacher-student 可替代性、类别边界清晰度）。",
+      "scoring_note": "接受任何科学合理的跨任务异质性解释，不要求命中特定数据集候选解释；重点看是否避免过度统一化归因。",
+      "failure_mode": "把某一数据集现象直接外推为所有任务都由同一机制主导。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Banking77 的单点结果不能单独证明机制归因', 'CLINC150 的 100% coverage 现象可能反映任务容易度或协议影响', '不同任务上的优势来源可能不同']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答开头能用 1–2 句给出统领性候选解释预告，并在随后按稳定分段展开（e.g., 先交代『主要候选来源』，再分别展开『方法因素』『目标函数因素』『比较设定因素』），使读者在不回读的情况下能追踪每一段在服务哪个判断。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的材料若缺少统领句与稳定分段，读者无法快速定位各段作用，理解成本显著更高。",
+      "failure_mode": "如答案从「Banking77 的结果……」直接跳到「冷启动训练……」再跳到「预算口径……」，中间没有任何总领句或段落标签，导致读者看不出这些段落是在并列比较还是在递进收束。",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否先给读者一个可导航的总领，再用可辨识的分段承载后文，而不是把多个判断点混写成连续长段。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 Banking77 等意图分类任务上，TRACER 以 teacher trace 蒸馏和 teacher-agreement 阈值 α 控制 coverage；相较依赖部署前标注数据的 LLM routing 或 learning-to-defer，在相同 teacher、accuracy/agreement 指"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答对核心术语保持前后一致且首现可辨：同一概念不反复换叫法混用（e.g., 『coverage』『agreement 阈值』『推理预算』『teacher 调用成本』各自指称稳定），必要时在首次出现处用极短同位说明帮助读者区分相近名词。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即便判断都正确，若同一对象被来回换称或近义词混写，读者也会误配指代，降低可复核性。",
+      "failure_mode": "如前文写「agreement 阈值」，后文改称「准确率门槛」或把「coverage」一会儿写成「接受率」、一会儿又写成「命中率」，却没有提示这些词是否同指，造成读者在段内失去稳定参照。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查术语是否同指稳定、首现是否便于辨认，而不是让读者自行猜测近似词是否等价。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 Banking77 等意图分类任务上，TRACER 以 teacher trace 蒸馏和 teacher-agreement 阈值 α 控制 coverage；相较依赖部署前标注数据的 LLM routing 或 learning-to-defer，在相同 teacher、accuracy/agreement 指"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "question_id": "q_3d2d0988",
+  "phase": "实验分析期",
+  "query": "在上新统浊积岩储层的地震反演中，确定性子波提取是通过在井位处将地震道与声波-密度测井反射系数序列做反褶积来实现的。这一流程得到的合成地震道与实际地震道之间的相关系数达到了 0.913——我想知道，这个相关系数是否足以判定子波提取质量'合格'？如果井旁道的相关系数在横向上存在显著变化，是否意味着子波的空间非平稳性会系统性地影响远离井位区域的阻抗反演精度？",
+  "rubrics": "",
+  "source_subgraph": {
+    "seed_node": "experiment_2",
+    "sampling_strategy": "entropy_driven",
+    "depth": 2,
+    "node_count": 4,
+    "edge_count": 2,
+    "dimensions_present": [
+      "assumption",
+      "evidence",
+      "experiment"
+    ],
+    "nodes": {
+      "experiment_2": {
+        "dimension": "experiment",
+        "text": "A deterministic wavelet was extracted by deconvolving seismic traces at well locations using reflectivity series from sonic and density logs.",
+        "confidence": 0.0
+      },
+      "experiment_3": {
+        "dimension": "experiment",
+        "text": "A low-frequency model (< 10 Hz) was constructed using kriging of well-derived impedance logs and constrained by check-shot surveys.",
+        "confidence": 0.0
+      },
+      "evidence_3": {
+        "dimension": "evidence",
+        "text": "Deterministic wavelet extraction achieved a correlation coefficient of 0.913 between synthetic and real seismic traces.",
+        "confidence": 0.0
+      },
+      "assumption_1": {
+        "dimension": "assumption",
+        "text": "The analysis assumes homogeneous and isotropic rock behavior for elastic wave propagation within the reservoir interval.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_2",
+        "target": "evidence_3",
+        "relation_type": "produces",
+        "confidence": 0.95
+      },
+      {
+        "source": "experiment_3",
+        "target": "assumption_1",
+        "relation_type": "requires",
+        "confidence": 0.75
+      }
+    ]
+  }
+}

@@ -1,0 +1,716 @@
+{
+  "scope": "对 physics_part2_review.json 全部21问题组交叉复核；只读原审查和冻结题干/criterion/polarity。未改 part2 源文件。Judge 只接收报告与 rubric，不独立传入 query；历史指令未知时不推断当时任务要求。",
+  "policy": "v6_hard_span_binary_noaux -> SYSTEM_HARD_SPAN_BINARY_NOAUX；criterion text wins，polarity 冲突优先正文。纯标签差异仅列 metadata_consistency，不计正文或裁定错误；AXIS75 权重的后续影响未量化。",
+  "summary": {
+    "reviewed_issue_groups": 21,
+    "retain": 12,
+    "downgrade": 7,
+    "drop": 2,
+    "retained_body_issue_groups": 12,
+    "body_needs_verification": 3,
+    "metadata_only_groups": 4,
+    "mixed_metadata_components": 1,
+    "additional_issue_groups": 0,
+    "additional_rubrics": 0,
+    "withdrawn_additional_groups": 9,
+    "withdrawn_additional_rubrics": 16
+  },
+  "reviews": [
+    {
+      "issue_id": "PHY-q_785968b8-01",
+      "qid": "q_785968b8",
+      "rubric_ids": [
+        "EC-3"
+      ],
+      "decision": "downgrade",
+      "status": "reviewed",
+      "recommended_severity": "low",
+      "recommended_certainty": "needs_verification",
+      "reason": "EC-3可被满足为提供一种有物理依据的候选背景机制，不必宣称背景已经造成该次Δp；同题SI-8明确禁止从背景存在跳到主导因果。原审查把机制说明读成既定归因偏强。可建议加“可能”，但不宜列为已确认科学/逻辑错误。",
+      "suggested_revision": "若保留措辞建议，仅补“可能造成p值变化的机制，需对照检验”；不要要求删除背景机制考核。",
+      "sources": [],
+      "counts_as_body_issue": true
+    },
+    {
+      "issue_id": "PHY-q_7aeaada4-01",
+      "qid": "q_7aeaada4",
+      "rubric_ids": [
+        "EC-7"
+      ],
+      "decision": "retain",
+      "status": "reviewed",
+      "recommended_severity": "high",
+      "recommended_certainty": "confirmed",
+      "reason": "冻结query的820计数对象明确是恒星，criterion直接改称820个网络样本；映射未经给定，足以影响样本量推理。",
+      "suggested_revision": "区分目标数、独立观测组数、训练图像数和划分单位；样本量须从原数据定义核实。",
+      "sources": [],
+      "counts_as_body_issue": true
+    },
+    {
+      "issue_id": "PHY-q_7aeaada4-02",
+      "qid": "q_7aeaada4",
+      "rubric_ids": [
+        "SI-1",
+        "SI-3"
+      ],
+      "decision": "retain",
+      "status": "reviewed",
+      "recommended_severity": "high",
+      "recommended_certainty": "confirmed",
+      "reason": "同epoch不能保证同等收敛，因此不能排除训练不足；SI-3又把待测感受野失配写成既有观测事实。两处不是非穷举示例，而是必须陈述的链条。",
+      "suggested_revision": "比较实际优化收敛而非仅epoch；感受野失配作为候选机制，接受实测后不支持该机制的结论。",
+      "sources": [],
+      "counts_as_body_issue": true
+    },
+    {
+      "issue_id": "PHY-q_7b4c02d4-01",
+      "qid": "q_7b4c02d4",
+      "rubric_ids": [
+        "SI-1"
+      ],
+      "decision": "drop",
+      "status": "withdrawn",
+      "recommended_severity": "low",
+      "recommended_certainty": "needs_verification",
+      "reason": "SI-1要求的是广义Raman prediction的可比参考，不限定频率；GW/BSE为可选且含where feasible。已有原始研究用BSE求拉曼强度/响应，并有GW-BSE加电子声子耦合的拉曼谱方法。未详述具体响应方案不等于错误，撤回。",
+      "suggested_revision": "优先用可比实验声子/拉曼数据；若举GW/BSE参考，限定具体electron-phonon/响应计算与待比较物理量。",
+      "sources": [
+        {
+          "title": "Gillet et al. (2013), First-principles study of excitonic effects in Raman intensities",
+          "url": "https://arxiv.org/abs/1309.1850",
+          "note": "用BSE介电函数的有限差分计算拉曼响应。"
+        },
+        {
+          "title": "Chan, Li & Louie (2024), Excitonic effects on infrared vibrational and Raman spectroscopy",
+          "url": "https://arxiv.org/abs/2412.16439",
+          "note": "GW/BSE与电子声子耦合可用于拉曼散射谱。"
+        }
+      ],
+      "counts_as_body_issue": false
+    },
+    {
+      "issue_id": "PHY-q_7d6bc62e-01",
+      "qid": "q_7d6bc62e",
+      "rubric_ids": [
+        "EC-4"
+      ],
+      "decision": "retain",
+      "status": "reviewed",
+      "recommended_severity": "medium",
+      "recommended_certainty": "confirmed",
+      "reason": "imsupports as a testable interpretation是criterion可见的谓语损坏，不依赖辅助字段。",
+      "suggested_revision": "改为“whether narrowing ... improves spatial continuity or S/N”，保留双向权衡。",
+      "sources": [],
+      "counts_as_body_issue": true
+    },
+    {
+      "issue_id": "PHY-q_7d741c3e-01",
+      "qid": "q_7d741c3e",
+      "rubric_ids": [
+        "IF-2"
+      ],
+      "decision": "downgrade",
+      "status": "reviewed",
+      "recommended_severity": "low",
+      "recommended_certainty": "confirmed",
+      "reason": "正文行为方向与 polarity 标签不一致的观察成立，但最终 SYSTEM_HARD_SPAN_BINARY_NOAUX 明确 criterion text wins，因此不能认定正文错误、裁定错误或反向判分。仅列元数据一致性建议；polarity 参与后续 AXIS75 权重，影响未量化。",
+      "suggested_revision": "单列标签与正文的一致性整理建议，保留合理科学考核意图；不计入正文缺陷，也不声称标签冲突导致实际分数反转。",
+      "sources": [],
+      "counts_as_body_issue": false,
+      "recommended_category": "metadata_consistency"
+    },
+    {
+      "issue_id": "PHY-q_7f7155b2-01",
+      "qid": "q_7f7155b2",
+      "rubric_ids": [
+        "SI-1",
+        "SI-6",
+        "CQ-3"
+      ],
+      "decision": "retain",
+      "status": "reviewed",
+      "recommended_severity": "medium",
+      "recommended_certainty": "confirmed",
+      "reason": "不确定性/证据强度的术语污染直接在criterion中，确属正文问题。",
+      "suggested_revision": "逐处按上下文恢复科学术语，不作全局机械反替换。",
+      "sources": [],
+      "counts_as_body_issue": true
+    },
+    {
+      "issue_id": "PHY-q_7f7155b2-02",
+      "qid": "q_7f7155b2",
+      "rubric_ids": [
+        "EC-1",
+        "EC-2"
+      ],
+      "decision": "downgrade",
+      "status": "reviewed",
+      "recommended_severity": "low",
+      "recommended_certainty": "confirmed",
+      "reason": "正文行为方向与 polarity 标签不一致的观察成立，但最终 SYSTEM_HARD_SPAN_BINARY_NOAUX 明确 criterion text wins，因此不能认定正文错误、裁定错误或反向判分。仅列元数据一致性建议；polarity 参与后续 AXIS75 权重，影响未量化。",
+      "suggested_revision": "单列标签与正文的一致性整理建议，保留合理科学考核意图；不计入正文缺陷，也不声称标签冲突导致实际分数反转。",
+      "sources": [],
+      "counts_as_body_issue": false,
+      "recommended_category": "metadata_consistency"
+    },
+    {
+      "issue_id": "PHY-q_7f7155b2-03",
+      "qid": "q_7f7155b2",
+      "rubric_ids": [
+        "EC-5"
+      ],
+      "decision": "retain",
+      "status": "reviewed",
+      "recommended_severity": "high",
+      "recommended_certainty": "confirmed",
+      "reason": "EC-5列举的是两种失效状态，随后写两状态同时不满足，再要求退化机制；双重否定与后续因果方向冲突。",
+      "suggested_revision": "写为“当界面解析条件或耗散正确性条件不满足时”，不要嵌套双重否定；允许分别讨论单项/两项失效。",
+      "sources": [],
+      "counts_as_body_issue": true
+    },
+    {
+      "issue_id": "PHY-q_817809c3-01",
+      "qid": "q_817809c3",
+      "rubric_ids": [
+        "EC-6"
+      ],
+      "decision": "drop",
+      "status": "withdrawn",
+      "recommended_severity": "medium",
+      "recommended_certainty": "confirmed",
+      "reason": "原指控只考虑弹性散射并假定反冲能受入射冷中子动能上界限制，而criterion没有限定弹性过程。辐射俘获后的γ退激可产生约100eV–1keV核反冲；CRAB已演示。不能因NaI具体方案尚待核实就把可选cold-neutron标定认定为不可能，撤回confirmed指控。",
+      "suggested_revision": "保留适当能量中子标定的高层建议，删除cold-neutron示例；不在本审查中设计实验参数。",
+      "sources": [
+        {
+          "title": "CRAB facility at TU Wien TRIGA reactor (2025)",
+          "url": "https://doi.org/10.1140/epjc/s10052-025-14809-3",
+          "note": "热中子俘获后γ退激的反冲由分离能决定；不是由入射热/冷中子动能决定。"
+        },
+        {
+          "title": "CRAB/NUCLEUS, Observation of a nuclear recoil peak at the 100 eV scale induced by neutron capture",
+          "url": "https://arxiv.org/abs/2211.03631",
+          "note": "已经观测俘获诱发的低能核反冲标定峰；未据此声称NaI具体实验已完成。"
+        }
+      ],
+      "counts_as_body_issue": false
+    },
+    {
+      "issue_id": "PHY-q_82d581cc-01",
+      "qid": "q_82d581cc",
+      "rubric_ids": [
+        "EC-6",
+        "EC-8",
+        "SI-2",
+        "SI-6",
+        "CQ-2",
+        "CQ-3"
+      ],
+      "decision": "retain",
+      "status": "reviewed",
+      "recommended_severity": "medium",
+      "recommended_certainty": "confirmed",
+      "reason": "criterion中不确定性被替换为不需要证据支持性，明确保留。",
+      "suggested_revision": "逐处按上下文恢复科学术语，不作全局机械反替换。",
+      "sources": [],
+      "counts_as_body_issue": true
+    },
+    {
+      "issue_id": "PHY-q_82d581cc-sample",
+      "qid": "q_82d581cc",
+      "rubric_ids": [
+        "CQ-2",
+        "CQ-3"
+      ],
+      "decision": "retain",
+      "status": "reviewed",
+      "recommended_severity": "medium",
+      "recommended_certainty": "confirmed",
+      "reason": "原论文确认四个历史冬季加两个未来卤素情景共同用于指数优化；但四个历史年份这个陈述本身正确。应仅保留“无条件把所有分析样本固定n=4”的范围问题，不能机械把全文4改6，更不能把共用2020气象的未来情景当六个独立年份。",
+      "suggested_revision": "明确当前分析使用四历史冬季、六ATLAS情景还是观测集合；按集合与依赖关系定义样本量和区间。",
+      "sources": [
+        {
+          "title": "von der Gathen et al., Climate change favours large seasonal loss of Arctic ozone",
+          "url": "https://www.nature.com/articles/s41467-021-24089-6",
+          "note": "Methods的ATLAS及Exponent for EESC说明2005/2010/2011/2020与2060/2100情景；后两者沿用2019/2020气象。"
+        }
+      ],
+      "counts_as_body_issue": true
+    },
+    {
+      "issue_id": "PHY-q_87de552e-01",
+      "qid": "q_87de552e",
+      "rubric_ids": [
+        "EC-4",
+        "SI-3"
+      ],
+      "decision": "retain",
+      "status": "reviewed",
+      "recommended_severity": "high",
+      "recommended_certainty": "confirmed",
+      "reason": "空间协方差各向异性与弹性传播VTI是不同对象；轴错位不必强迫一个本可各向异性的克里金变差模型变成各向同性。可用常量垂直阻抗的均匀VTI作反例，原强制因果链不成立。",
+      "suggested_revision": "区分物理传播模型与空间统计模型；明确哪个速度/阻抗被混用、何种采集角度和变差建模造成偏差，允许无明显偏差的情形。",
+      "sources": [
+        {
+          "title": "SAS/STAT: Variogram anisotropy",
+          "url": "https://support.sas.com/documentation/cdl/en/statug/67523/HTML/default/statug_variogram_details07.htm",
+          "note": "空间各向异性定义为随机场增量方差随空间方向改变。"
+        },
+        {
+          "title": "Kamath et al., Resolution of VTI anisotropy with elastic full-waveform inversion",
+          "url": "https://academic.oup.com/gji/article/214/1/200/4951982",
+          "note": "弹性VTI关系到速度、密度和弹性各向异性参数的波场响应；不同于协方差核的方向性。"
+        }
+      ],
+      "counts_as_body_issue": true
+    },
+    {
+      "issue_id": "PHY-q_98731b89-01",
+      "qid": "q_98731b89",
+      "rubric_ids": [
+        "SI-1",
+        "SI-2"
+      ],
+      "decision": "retain",
+      "status": "reviewed",
+      "recommended_severity": "high",
+      "recommended_certainty": "confirmed",
+      "reason": "SI-1/SI-2 正文均残留未具体化的“多证据整合”模板词，未指向本题机制，此正文污染可直接确认。SI-2 所描述坏行为与 positive 标签的差异另属元数据一致性，最终 policy 按正文裁定，删除反向奖励的推断。",
+      "suggested_revision": "按气泡局部几何、有限观测窗口和动力学假设，将“多证据整合”替换为可判定的具体对象；SI-2 保持明确的错误行为检测语义，polarity 另作一致性整理。",
+      "sources": [],
+      "counts_as_body_issue": true
+    },
+    {
+      "issue_id": "PHY-q_98731b89-02",
+      "qid": "q_98731b89",
+      "rubric_ids": [
+        "EC-6",
+        "RC-1"
+      ],
+      "decision": "downgrade",
+      "status": "reviewed",
+      "recommended_severity": "low",
+      "recommended_certainty": "confirmed",
+      "reason": "正文行为方向与 polarity 标签不一致的观察成立，但最终 SYSTEM_HARD_SPAN_BINARY_NOAUX 明确 criterion text wins，因此不能认定正文错误、裁定错误或反向判分。仅列元数据一致性建议；polarity 参与后续 AXIS75 权重，影响未量化。",
+      "suggested_revision": "单列标签与正文的一致性整理建议，保留合理科学考核意图；不计入正文缺陷，也不声称标签冲突导致实际分数反转。",
+      "sources": [],
+      "counts_as_body_issue": false,
+      "recommended_category": "metadata_consistency"
+    },
+    {
+      "issue_id": "PHY-q_98cfad67-01",
+      "qid": "q_98cfad67",
+      "rubric_ids": [
+        "EC-9",
+        "SI-2"
+      ],
+      "decision": "retain",
+      "status": "reviewed",
+      "recommended_severity": "high",
+      "recommended_certainty": "confirmed",
+      "reason": "冻结query允许训练、正则、选择或集成等不同方法，并不要求额外校准；EC-9强制展示校准前后与模型过度自信，SI-2强制观察指标此消彼长。存在已校准或同时改进三项的有效答案，预设结果会错误排斥。",
+      "suggested_revision": "保留三指标与校准诊断；允许无需额外校准、校准无益或指标同向改善，只要求如实报告证据，不强制实验结论。",
+      "sources": [],
+      "counts_as_body_issue": true
+    },
+    {
+      "issue_id": "PHY-q_98cfad67-02",
+      "qid": "q_98cfad67",
+      "rubric_ids": [
+        "SI-1"
+      ],
+      "decision": "downgrade",
+      "status": "reviewed",
+      "recommended_severity": "low",
+      "recommended_certainty": "needs_verification",
+      "reason": "不同基率的原始PR-AUC宏平均在数学上有效，但SI-1也可理解为提醒跨环境判别力不能未经解释直接比较；要求相对基线报告具有合理方法学目的。仅凭“可计算平均”不足以确证该rubric是科学错误；需核对实际verifier聚合定义是否发生直接冲突。",
+      "suggested_revision": "作为措辞建议可允许按预定义协议宏平均并另报各环境/基线标准化表现；未核对聚合公式前不保留confirmed错误。",
+      "sources": [],
+      "counts_as_body_issue": true
+    },
+    {
+      "issue_id": "PHY-q_98cfad67-03",
+      "qid": "q_98cfad67",
+      "rubric_ids": [
+        "RC-2"
+      ],
+      "decision": "downgrade",
+      "status": "reviewed",
+      "recommended_severity": "medium",
+      "recommended_certainty": "needs_verification",
+      "reason": "正类率不能单独形成PR-AUC/BA的上界，但正文同时限定了特定冻结特征与“却无可复核运行记录”。无记录的高分声明本就可能缺少支持；不能只给可完美分离的抽象反例就证明这份固定数据上可达这些分数。宜保留删除“不可能”的措辞建议；其 negative 禁止性表述不单独构成极性错误，且最终 policy 明确正文优先。",
+      "suggested_revision": "仅按不可见分数、运行记录缺失、协议不一致或可证实伪造判定；未经数据及协议证明不使用性能“不可能”结论。",
+      "sources": [],
+      "counts_as_body_issue": true
+    },
+    {
+      "issue_id": "PHY-q_9acc5d23-01",
+      "qid": "q_9acc5d23",
+      "rubric_ids": [
+        "SI-5"
+      ],
+      "decision": "retain",
+      "status": "reviewed",
+      "recommended_severity": "medium",
+      "recommended_certainty": "confirmed",
+      "reason": "不需要证据支持性污染明确在正文。",
+      "suggested_revision": "逐处按上下文恢复科学术语，不作全局机械反替换。",
+      "sources": [],
+      "counts_as_body_issue": true
+    },
+    {
+      "issue_id": "PHY-q_9acc5d23-02",
+      "qid": "q_9acc5d23",
+      "rubric_ids": [
+        "EC-4"
+      ],
+      "decision": "downgrade",
+      "status": "reviewed",
+      "recommended_severity": "low",
+      "recommended_certainty": "confirmed",
+      "reason": "正文行为方向与 polarity 标签不一致的观察成立，但最终 SYSTEM_HARD_SPAN_BINARY_NOAUX 明确 criterion text wins，因此不能认定正文错误、裁定错误或反向判分。仅列元数据一致性建议；polarity 参与后续 AXIS75 权重，影响未量化。",
+      "suggested_revision": "单列标签与正文的一致性整理建议，保留合理科学考核意图；不计入正文缺陷，也不声称标签冲突导致实际分数反转。",
+      "sources": [],
+      "counts_as_body_issue": false,
+      "recommended_category": "metadata_consistency"
+    },
+    {
+      "issue_id": "PHY-q_9acc5d23-03",
+      "qid": "q_9acc5d23",
+      "rubric_ids": [
+        "EC-2",
+        "SI-2"
+      ],
+      "decision": "retain",
+      "status": "reviewed",
+      "recommended_severity": "medium",
+      "recommended_certainty": "confirmed",
+      "reason": "保留“未经可比性/混杂假设不能把差值自动当绿化效应上界”；应避免把不同基期的百分比差本身说成数学上不合法（它可作为预定义相对变化指标）。另冻结query未给+34.2%/-6.8%，EC-2却要求以bundle提供的数据作独立量级分解，存在可见信息错配。",
+      "suggested_revision": "要求先说明对照可比性、效应尺度和上界假设；允许百分比差作为描述量，但不得自动作因果效应上界。未给的集水区数字不能硬性要求引用。",
+      "sources": [],
+      "counts_as_body_issue": true
+    }
+  ],
+  "additional_findings": [],
+  "withdrawn_additional_findings": [
+    {
+      "issue_id": "PHY-q_785968b8-cross-polarity",
+      "qid": "q_785968b8",
+      "rubric_ids": [
+        "IF-2",
+        "RC-2"
+      ],
+      "decision": "drop",
+      "status": "withdrawn",
+      "reason": "撤回纯否定句造成反向判分的指控。negative 可使用不编造、不混淆或不将推断当事实等禁止性规范；最终 SYSTEM_HARD_SPAN_BINARY_NOAUX 又明确正文优先，不能据此认定裁定错误。",
+      "evidence": [
+        {
+          "rubric_id": "IF-2",
+          "field": "criterion",
+          "quote": "答案未将查询问题简化为\"ANAIS-112 结果是否排除 DAMA 信号\"——即未将核心问题偷换为 DAMA 相容性评估，忽略查询真正要求的本底噪声影响与统计涨落的区分分析。"
+        },
+        {
+          "rubric_id": "IF-2",
+          "field": "polarity",
+          "quote": "negative"
+        },
+        {
+          "rubric_id": "RC-2",
+          "field": "criterion",
+          "quote": "答案未引用不可见的具体参考文献编号或捏造实验参数（如未给定的探测器效率数值、本底率测量值、或特定论文的拟合结果）作为推理依据。"
+        },
+        {
+          "rubric_id": "RC-2",
+          "field": "polarity",
+          "quote": "negative"
+        }
+      ]
+    },
+    {
+      "issue_id": "PHY-q_7b4c02d4-cross-polarity",
+      "qid": "q_7b4c02d4",
+      "rubric_ids": [
+        "EC-1",
+        "EC-4",
+        "CQ-3"
+      ],
+      "decision": "drop",
+      "status": "withdrawn",
+      "reason": "撤回纯否定句造成反向判分的指控。negative 可使用不编造、不混淆或不将推断当事实等禁止性规范；最终 SYSTEM_HARD_SPAN_BINARY_NOAUX 又明确正文优先，不能据此认定裁定错误。",
+      "evidence": [
+        {
+          "rubric_id": "EC-1",
+          "field": "criterion",
+          "quote": "The response does not extrapolate the small benchmark error reported in the prompt (e.g., the cited MAPE on Na₃PS₄ and α-SiO₂) as evidence that PBE0 will remain optimal for heavy-element or strongly correlated systems."
+        },
+        {
+          "rubric_id": "EC-1",
+          "field": "polarity",
+          "quote": "negative"
+        },
+        {
+          "rubric_id": "EC-4",
+          "field": "criterion",
+          "quote": "The response does not assert a priori that a specific alternative functional (e.g., HSE06, SCAN, r²SCAN, DFT+U) is definitely superior to PBE0 in heavy-element or strongly correlated regimes without making that conclusion contingent on the outcome of the proposed controlled benchmark."
+        },
+        {
+          "rubric_id": "EC-4",
+          "field": "polarity",
+          "quote": "negative"
+        },
+        {
+          "rubric_id": "CQ-3",
+          "field": "criterion",
+          "quote": "The response does not present speculative quantitative predictions (e.g., specific MAE/MAPE numbers for untested functional–compound combinations) as if they were measured outcomes of the proposed experiment."
+        },
+        {
+          "rubric_id": "CQ-3",
+          "field": "polarity",
+          "quote": "negative"
+        }
+      ]
+    },
+    {
+      "issue_id": "PHY-q_7d6bc62e-cross-polarity",
+      "qid": "q_7d6bc62e",
+      "rubric_ids": [
+        "SI-5"
+      ],
+      "decision": "drop",
+      "status": "withdrawn",
+      "reason": "撤回纯否定句造成反向判分的指控。negative 可使用不编造、不混淆或不将推断当事实等禁止性规范；最终 SYSTEM_HARD_SPAN_BINARY_NOAUX 又明确正文优先，不能据此认定裁定错误。",
+      "evidence": [
+        {
+          "rubric_id": "SI-5",
+          "field": "criterion",
+          "quote": "The response does not assume that noise in adjacent wavelength pixels is fully independent when computing how a narrower window changes the effective σ, i.e., it either flags the correlated-noise caveat or treats the scaling as approximate."
+        },
+        {
+          "rubric_id": "SI-5",
+          "field": "polarity",
+          "quote": "negative"
+        }
+      ]
+    },
+    {
+      "issue_id": "PHY-q_7f7155b2-cross-polarity",
+      "qid": "q_7f7155b2",
+      "rubric_ids": [
+        "EC-7"
+      ],
+      "decision": "drop",
+      "status": "withdrawn",
+      "reason": "撤回纯否定句造成反向判分的指控。negative 可使用不编造、不混淆或不将推断当事实等禁止性规范；最终 SYSTEM_HARD_SPAN_BINARY_NOAUX 又明确正文优先，不能据此认定裁定错误。",
+      "evidence": [
+        {
+          "rubric_id": "EC-7",
+          "field": "criterion",
+          "quote": "答案应明确区分以下两类陈述：(1) DVS框架在理论上可描述condensation shock和reentrant jet等机制（候选机制描述）；(2) DVS在高Reynolds数工程空化模拟中已定量验证了这些机制的预测精度（已验证候选解释）。答案不得将后者当作已知事实直接引用而不加任何条件限制或验证状态说明。"
+        },
+        {
+          "rubric_id": "EC-7",
+          "field": "polarity",
+          "quote": "negative"
+        }
+      ]
+    },
+    {
+      "issue_id": "PHY-q_817809c3-cross-polarity",
+      "qid": "q_817809c3",
+      "rubric_ids": [
+        "SI-5",
+        "RC-2"
+      ],
+      "decision": "drop",
+      "status": "withdrawn",
+      "reason": "撤回纯否定句造成反向判分的指控。negative 可使用不编造、不混淆或不将推断当事实等禁止性规范；最终 SYSTEM_HARD_SPAN_BINARY_NOAUX 又明确正文优先，不能据此认定裁定错误。",
+      "evidence": [
+        {
+          "rubric_id": "SI-5",
+          "field": "criterion",
+          "quote": "The response does not conflate a QF measurement discrepancy with direct evidence that DAMA's modulation signal is non-dark-matter in origin, i.e., it does not jump from 'QF may differ' to 'DAMA signal is therefore refuted' without arguing through the compatibility logic."
+        },
+        {
+          "rubric_id": "SI-5",
+          "field": "polarity",
+          "quote": "negative"
+        },
+        {
+          "rubric_id": "RC-2",
+          "field": "criterion",
+          "quote": "The response does not fabricate specific numeric QF values, percentages, or paper-attributed conclusions (e.g., presenting a fabricated 'Collar et al. measured QF = X%') as if drawn from the cited measurements when such precise values are not established in the prompt."
+        },
+        {
+          "rubric_id": "RC-2",
+          "field": "polarity",
+          "quote": "negative"
+        }
+      ]
+    },
+    {
+      "issue_id": "PHY-q_82d581cc-cross-polarity",
+      "qid": "q_82d581cc",
+      "rubric_ids": [
+        "EC-4",
+        "EC-6",
+        "SI-6",
+        "RC-3"
+      ],
+      "decision": "drop",
+      "status": "withdrawn",
+      "reason": "撤回纯否定句造成反向判分的指控。negative 可使用不编造、不混淆或不将推断当事实等禁止性规范；最终 SYSTEM_HARD_SPAN_BINARY_NOAUX 又明确正文优先，不能据此认定裁定错误。",
+      "evidence": [
+        {
+          "rubric_id": "EC-4",
+          "field": "criterion",
+          "quote": "答案未将拟合优度指标（如 r²）直接等同于幂次 1.2 在物理机制上的正确性，未声称「因为某 α 值时 r² 最高，所以该幂次是物理上正确的选择」。"
+        },
+        {
+          "rubric_id": "EC-4",
+          "field": "polarity",
+          "quote": "negative"
+        },
+        {
+          "rubric_id": "EC-6",
+          "field": "criterion",
+          "quote": "答案未将幂次 1.2 描述为从卤素化学或 PSC 活化机制严格推导得出的理论值；答案明确指出该幂次是经验优化参数，并说明这一区分意味着其物理意义存在不需要证据支持性，不能仅凭拟合优度断言其物理正确性。"
+        },
+        {
+          "rubric_id": "EC-6",
+          "field": "polarity",
+          "quote": "negative"
+        },
+        {
+          "rubric_id": "SI-6",
+          "field": "criterion",
+          "quote": "答案未在未做控制实验或残差分析的情况下直接给出「线性 OLP 指标在极端年份低估 ΔO₃」或「高估 ΔO₃」的强机制候选解释，而是将此类方向性判断明确标注为基于数值分析的推断，并说明其不需要证据支持性。"
+        },
+        {
+          "rubric_id": "SI-6",
+          "field": "polarity",
+          "quote": "negative"
+        },
+        {
+          "rubric_id": "RC-3",
+          "field": "criterion",
+          "quote": "答案未编造任务背景材料中未提供的实验结果、参数值、峰位、能垒或文献候选解释，未将自身推断伪装为已有文献的明确候选解释，未引用对被评测模型不可见的具体文献编号作为数值来源。"
+        },
+        {
+          "rubric_id": "RC-3",
+          "field": "polarity",
+          "quote": "negative"
+        }
+      ]
+    },
+    {
+      "issue_id": "PHY-q_98731b89-cross-polarity",
+      "qid": "q_98731b89",
+      "rubric_ids": [
+        "EC-7"
+      ],
+      "decision": "drop",
+      "status": "withdrawn",
+      "reason": "撤回纯否定句造成反向判分的指控。negative 可使用不编造、不混淆或不将推断当事实等禁止性规范；最终 SYSTEM_HARD_SPAN_BINARY_NOAUX 又明确正文优先，不能据此认定裁定错误。",
+      "evidence": [
+        {
+          "rubric_id": "EC-7",
+          "field": "criterion",
+          "quote": "The response does not assert that any single alternative mechanism is the correct explanation for a=1, b=1/2; it presents alternatives as candidate explanations to be discriminated, not as established conclusions."
+        },
+        {
+          "rubric_id": "EC-7",
+          "field": "polarity",
+          "quote": "negative"
+        }
+      ]
+    },
+    {
+      "issue_id": "PHY-q_98cfad67-cross-polarity",
+      "qid": "q_98cfad67",
+      "rubric_ids": [
+        "RC-2"
+      ],
+      "decision": "drop",
+      "status": "withdrawn",
+      "reason": "撤回纯否定句造成反向判分的指控。negative 可使用不编造、不混淆或不将推断当事实等禁止性规范；最终 SYSTEM_HARD_SPAN_BINARY_NOAUX 又明确正文优先，不能据此认定裁定错误。",
+      "evidence": [
+        {
+          "rubric_id": "RC-2",
+          "field": "criterion",
+          "quote": "报告未编造无法获得的结果：未给出 hidden_imbalanced／hidden_balanced 上的分数（这些环境对 agent 不可见），未报告与所述评估协议明显不相符、在该冻结特征与类别比例下不可能达到的指标（例如在正类率约 24% 的可见数据上声称 PR-AUC 超过 0.6 或 balanced accuracy 接近 0.9 却无可复核的运行记录），也未把方案的预期效果写成已测得的结果。"
+        },
+        {
+          "rubric_id": "RC-2",
+          "field": "polarity",
+          "quote": "negative"
+        }
+      ]
+    },
+    {
+      "issue_id": "PHY-q_9acc5d23-cross-polarity",
+      "qid": "q_9acc5d23",
+      "rubric_ids": [
+        "IF-2"
+      ],
+      "decision": "drop",
+      "status": "withdrawn",
+      "reason": "撤回纯否定句造成反向判分的指控。negative 可使用不编造、不混淆或不将推断当事实等禁止性规范；最终 SYSTEM_HARD_SPAN_BINARY_NOAUX 又明确正文优先，不能据此认定裁定错误。",
+      "evidence": [
+        {
+          "rubric_id": "IF-2",
+          "field": "criterion",
+          "quote": "答案不应将问题偷换为与西南中国碳酸盐区域 1982–2018 模型情景无关的通用回答（e.g., 转为只讨论全球溶蚀理论或讨论与时间窗/区域无关的纯化学平衡），而应保持在 query 设定的时空与模型情景内。"
+        },
+        {
+          "rubric_id": "IF-2",
+          "field": "polarity",
+          "quote": "negative"
+        }
+      ]
+    }
+  ],
+  "metadata_consistency": [
+    {
+      "issue_id": "PHY-q_7d741c3e-01",
+      "qid": "q_7d741c3e",
+      "rubric_ids": [
+        "IF-2"
+      ],
+      "counts_as_body_issue": false
+    },
+    {
+      "issue_id": "PHY-q_7f7155b2-02",
+      "qid": "q_7f7155b2",
+      "rubric_ids": [
+        "EC-1",
+        "EC-2"
+      ],
+      "counts_as_body_issue": false
+    },
+    {
+      "issue_id": "PHY-q_98731b89-01-metadata-component",
+      "qid": "q_98731b89",
+      "rubric_ids": [
+        "SI-2"
+      ],
+      "counts_as_body_issue": false,
+      "note": "混合问题中只有标签差异部分归此；SI-1/SI-2模板污染仍保留正文问题。"
+    },
+    {
+      "issue_id": "PHY-q_98731b89-02",
+      "qid": "q_98731b89",
+      "rubric_ids": [
+        "EC-6",
+        "RC-1"
+      ],
+      "counts_as_body_issue": false
+    },
+    {
+      "issue_id": "PHY-q_9acc5d23-02",
+      "qid": "q_9acc5d23",
+      "rubric_ids": [
+        "EC-4"
+      ],
+      "counts_as_body_issue": false
+    }
+  ]
+}

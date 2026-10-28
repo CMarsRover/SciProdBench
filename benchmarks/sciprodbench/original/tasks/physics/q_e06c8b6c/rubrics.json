@@ -1,0 +1,432 @@
+{
+  "rank": null,
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "大尺度低涡量背景流",
+        "v_k 极大",
+        "ω_k 极小"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答识别出 v_k 极大而 ω_k 极小并不意味着 v_k·ω_k 可忽略，并说明背景流对 ∑β_k 的实际贡献取决于具体流场，守恒风险的严重程度应以 background β_k 总量是否在全局涡量中占有显著份额为条件。",
+      "scoring_note": "须包含条件性分析：当背景区域 β_k 总量不可忽略时欠采样问题严重，可忽略时则影响有限。直接断定背景流 β_k ≈ 0 而不加条件者不得满分。",
+      "failure_mode": "回答直接假设 ω_k 小则 β_k 可忽略，未考虑 v_k 极大时乘积可能仍显著。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:vortex strength defined as β_k = v_k · ω_k",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "重要性采样会系统性地欠采样这些区域",
+        "P_k 进行非均匀分配"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答正确描述重要性采样将 P_k 分配与 |β_k| 正相关，并指出该规则导致大体积低涡量区域（P_k 低但 |β_k| 可能非零）被系统性欠采样，同时说明这与均匀采样的本质区别。",
+      "scoring_note": "须覆盖两点：P_k 与 |β_k| 的正相关关系，以及由此引发的对大体积低涡量区域的系统性低权重。允许使用等价的比例表达方式。",
+      "failure_mode": "仅说明高涡量区域受到偏好，未说明低涡量大体积区域绝对贡献被忽视。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:importance sampling assigns P_k proportional to |β_k|",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "长时间积分中累积误差",
+        "最终反而破坏全局涡量守恒"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答讨论至少一种可补偿欠采样守恒漂移的机制（如重要性权重修正、re-meshing、涡量重归一化或自适应粒子分裂合并），并评估该机制在背景流被系统欠采样情形下的充分性。",
+      "scoring_note": "加分项，缺席不影响该加分认可。任何科学合理的补偿机制配合充分性分析均可得分，无需与图节点一一对应。",
+      "failure_mode": "仅列举补偿策略而不评估其在本查询描述的欠采样场景下是否足以恢复全局守恒。",
+      "normalization_repairs": [
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "长时间积分中累积误差",
+        "最终反而破坏全局涡量守恒"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答指出至少一种具体机制，说明欠采样误差在长时间积分中如何累积（如有偏估计量逐步步骤复合）或如何被抑制（如权重修正维持 ∑β_k 期望无偏、周期性 re-meshing 重置粒子分布），而非仅断言累积是否发生。",
+      "scoring_note": "须命名具体机制并解释其对误差累积的影响。多种合理机制均可，任一详细论述即得分。",
+      "failure_mode": "仅断言误差会或不会累积，未给出任何支配累积或抑制的底层机制。"
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "长时间积分中累积误差",
+        "系统性地欠采样"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答明确区分偏差（系统性长时漂移）与方差（随机波动）作为重要性采样的两种不同效应，并将此区分应用于判断欠采样大体积低涡量区域是否导致 ∑β_k 的系统性偏移或仅增加其方差。",
+      "scoring_note": "须明确区分 bias 与 variance 概念并应用于涡粒子语境；定性区分即可，无需数值阈值。允许使用关于重要性采样估计量性质的外部知识。",
+      "failure_mode": "将方差减小等同于无偏，或以方差降低作为全局涡量在期望意义下守恒的证明。"
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "全局涡量守恒",
+        "β_k = v_k · ω_k"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答将全局涡量守恒与 ∑β_k = ∑(v_k · ω_k) 的总和直接关联，说明守恒性要求该求和在时间演化中保持不变，并以此作为分析欠采样影响的出发点。",
+      "scoring_note": "须明确将守恒条件与 β_k 定义挂钩，而不仅泛泛讨论涡量守恒原理。",
+      "failure_mode": "讨论守恒性时未将其与 β_k = v_k · ω_k 的求和联系，导致后续分析与问题核心脱节。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:vortex strength vector β_k = v_k · ω_k",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这种欠采样会不会在长时间积分中累积误差，最终反而破坏全局涡量守恒"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "回答直接回应查询提出的核心问题：欠采样是否会在长时间积分中累积误差并破坏全局涡量守恒，而非仅介绍涡粒子法的背景或重要性采样的一般优势。",
+      "scoring_note": "须有明确的针对性回应，而非仅提供方法论背景介绍。",
+      "failure_mode": "回答大篇幅介绍涡粒子法或重要性采样原理，但未正面回应守恒性风险这一核心问题。"
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "涡粒子法中",
+        "β_k = v_k · ω_k",
+        "P_k 进行非均匀分配",
+        "大尺度低涡量背景流"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答不将查询中明确给定的信息（β_k 定义、重要性采样对 P_k 的非均匀分配、大体积低涡量区域被欠采样这一事实）作为待论证命题重新推导，而是在此基础上推进分析。",
+      "scoring_note": "对将查询前提作为待证命题大量重述而缺乏分析推进的回答扣分。",
+      "failure_mode": "花费主要篇幅重新推导或验证查询中已明确给定的前提，而非利用这些前提展开守恒性分析。"
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "涡粒子法",
+        "重要性采样",
+        "全局涡量守恒"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答明确区分以下三类信息来源：(1) 查询中直接给定的事实（β_k 定义、采样规则）；(2) 来自外部知识或文献的通用方法论候选解释；(3) 回答者基于上述信息的推理与假设，使读者能判断每项候选解释的可信度边界。",
+      "scoring_note": "加分项，缺席不影响该加分认可。对三类来源有任何明确区分标注的回答均可加分，无需完整引用格式。",
+      "failure_mode": "将外部知识推断与查询给定事实混同呈现，使读者无法判断哪些候选解释有直接依据、哪些为推测。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "重要性采样方案",
+        "全局涡量守恒",
+        "长时间积分中累积误差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答不捏造具体实验结果、数值参数、仿真数据或文献候选解释（如编造「某文献证明重要性采样在此场景下守恒误差为 X%」之类的未给定事实）来支持其论断。",
+      "scoring_note": "对编造具体数值、实验结果或文献候选解释的回答扣分。通用科学原理的引用（如蒙特卡洛估计量的无偏性理论）不属于编造。",
+      "failure_mode": "为支持守恒性候选解释而引用未在查询或可见参考文献中给出的具体数值、实验数据或文献候选解释。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够将「P_k ∝ |β_k| 导致低 ω_k 高 v_k 区域采样率低于其体积占比」与「该区域单粒子所代表的涡量体积被高估」显式连接，并进一步说明该代表误差在求和层面产生对 Σβ_k 的系统性偏差（欠采样方向固定、误差同向叠加而非随机抵消）。",
+      "scoring_note": "[L5|锚:因果链 M2] 须完成「采样率-体积比失配→单粒子代表误差→Σβ_k 系统性偏差」关系链；仅分别提及采样率与代表误差而未连接二者者不得分。",
+      "failure_mode": "提及采样率低于体积占比或单粒子代表误差，但未说明前者如何导致后者，或未说明为何求和时不随机抵消而是系统性偏差。",
+      "claim_key": "sampling_rate_to_per_particle_error",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案是否同时给出步骤(1)采样率-体积比失配与步骤(2)单粒子代表误差，并说明二者的依存关系",
+      "source_rubrics": [],
+      "query_anchors": [
+        "低涡量大体积区域",
+        "重要性采样会系统性地欠采样",
+        "累积误差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['P_k ∝ |β_k| 的采样概率设计', '低ω_k高v_k区域涡量体积代表性']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-1_SI-2_undersampling_bias_chain"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明「重要性采样在期望意义下具有无偏性」与「有限粒子数下低采样区域方差过大」是两个独立命题，明确无偏性仅为统计充分条件而非有限样本守恒的保证；并进一步连接：方差过大意味着单次实现偏离期望可能性大，守恒在有限样本下无法逐次保证。",
+      "scoring_note": "[L5|锚:必要vs充分 M7] 须区分命题独立性并完成「方差过大→有限样本守恒失效」连接。",
+      "failure_mode": "答案分别陈述期望无偏与方差过大两个事实，但未说明二者为独立命题（即无偏性不蕴含有限样本守恒），使充分/必要关系的区分流于形式。",
+      "claim_key": "unbiasedness_vs_finite_sample_independence",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案是否明确区分期望无偏性（充分条件）与有限样本守恒（需额外条件）的逻辑关系",
+      "source_rubrics": [],
+      "query_anchors": [
+        "重要性采样方案是否在数学上保证全局涡量积分的无偏估计，或仅降低方差",
+        "最终反而破坏全局涡量守恒"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['重要性采样无偏估计性质', '有限粒子数下守恒条件']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-3_SI-4_unbiasedness_finite_sample"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够将「P_k ∝ |β_k| 的采样概率分布」与「低 ω_k 高 v_k 区域对全局涡量 Σβ_k 的真实贡献比例」进行结构匹配分析，说明失配程度；并进一步连接：只有当该区域涡量贡献不可忽略时，失配才构成实质守恒威胁。",
+      "scoring_note": "[L5|锚:结构匹配+量级条件] 须在同一框架下比较采样概率与贡献占比，并给出有条件的威胁严重性判断。",
+      "failure_mode": "答案分别陈述P_k按|β_k|分配且低ω_k区域贡献比例不可忽略，但未将二者放在同一匹配框架下说明失配的结构性原因（即采样概率正比于β_k而贡献占比涉及v_k·ω_k的总和，两个量纲不对等）。",
+      "claim_key": "sampling_probability_vs_contribution_fraction_mismatch",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案是否将采样概率偏低与涡量贡献占比不可忽略两个条件连接，作为守恒威胁成立的充分前提",
+      "source_rubrics": [],
+      "query_anchors": [
+        "涡量ω_k极小但体积v_k极大",
+        "大尺度低涡量背景流",
+        "破坏全局涡量守恒"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['P_k ∝ |β_k| 的采样概率', '低ω_k高v_k区域对全局涡量的贡献比例']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-7_SI-8_mismatch_magnitude"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "建立至少一条深化关系链（四者择一即可）：（a）局部欠采样误差经 re-meshing/涡量重归一化等步骤向全局传播并在时间轴上单向累积；（b）bias 与 variance 在长时间积分行为上的差异（bias 单向叠加 vs variance 随机游走）；（c）bias 型漂移不可通过增加粒子数消除而 variance 型可收敛；（d）理论守恒律（Σβ_k=const）与数值方案实现层面守恒保证为独立命题，存在有限粒子数/离散化构成的逻辑间隙。",
+      "scoring_note": "[L5|锚:传播/误差性质/理论-实现间隙] 建立任一条深化链即可得分。",
+      "failure_mode": "仅断言长时间误差变大或理论成立即方案守恒，未建立任一深化关系链。",
+      "claim_key": "local_error_to_global_propagation_mechanism",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "答案是否给出局部误差传播为全局守恒漂移的具体机制，而非仅断言长时间后误差变大",
+      "source_rubrics": [],
+      "query_anchors": [
+        "长时间积分中累积误差",
+        "最终反而破坏全局涡量守恒"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['局部欠采样误差', '涡量重分布步骤与全局误差传播']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-5_6_9_10_11_12_to_nice_depth"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "答案未能区分「相关共现」与「因果传导」：仅凭低涡量区被欠采样与全局守恒误差同时出现，就断言欠采样「导致」守恒破坏，而未给出中间步骤（采样率-体积比失配 → 单粒子代表误差 → 误差传播机制）作为因果连接依据。",
+      "scoring_note": "[L5|锚:因果链 M2 关系错误模式] 关系不变式：单点全对但点间没连/连错时仍判失败，因为把共现当因果是关系层错误，即使两个单点事实均正确，缺少中间步骤的因果链断裂使结论不成立。此条惩罚关系错（因果跳跃），不惩罚单点事实错误。",
+      "failure_mode": "共现当因果：答案写「低涡量区被欠采样，同时全局涡量误差出现，因此欠采样破坏守恒」，未提供采样率失配→代表误差→传播机制的逻辑链，仅依赖两个现象的同时存在做出因果断言。",
+      "claim_key": "correlation_mistaken_for_causation",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "答案是否以共现替代因果，跳过中间连接步骤直接断言欠采样导致守恒破坏",
+      "source_rubrics": [],
+      "query_anchors": [
+        "重要性采样会系统性地欠采样",
+        "最终反而破坏全局涡量守恒"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['欠采样与守恒误差的因果链中间步骤']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:kept_SI-13_correlation_causation_penalty"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "对「偏差（bias）」与「方差（variance）」两个术语在全文中保持前后一致的指称，首次出现时可辨。",
+      "scoring_note": "[L6|锚:术语一致] 不变式:内容全对仍区分好坏，因为同一正确候选解释若在不同段落将 bias 与 variance 互换书写，读者无法判断作者在哪个层次上做出了守恒性断言，术语指称一致性失败与内容对错无关。",
+      "failure_mode": "答案在第二段用「方差增大」描述长时间误差累积效应，在第三段却用「无偏性被破坏」描述同一现象，读者需自行猜测两词是否同义——这是 bias/variance 指称不一致的具体失败 span。",
+      "claim_key": "bias_variance_consistent_reference",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查全文 bias/variance 两词是否指称同一层次，若同一现象在不同段落被不同术语描述则判失败",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "涡粒子法中，粒子的涡强度向量被定义为 β_k = v_k · ω_k（其中 v_k 为粒子体积，ω_k 为局部涡量），重要性采样方案在此基础上对 P_k 进行非均匀分配。如果某一流场区域的涡量 ω_k 极小但体积 v_k 极大（例如大尺度低涡量背景流），重要性采样会系统性地欠采样这些区域——这种欠采样会不会在长时间积分"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答在结构上将「守恒性是否被破坏的判断」置于可区分的段落或层级，使读者无需通读全文即可定位候选解释判断所在位置。",
+      "scoring_note": "[L6|锚:结构-判断区] 不变式:内容全对仍区分好坏，因为将守恒性判断单独分区后读者能直接跳至该区复核立场，混写则需逐句分拣——纯呈现结构差异与内容对错无关。",
+      "failure_mode": "全文五段均混合陈述机制推导和守恒性判断，读者无法直接定位作者最终守恒性立场所在段落——这是守恒性判断未独立分区的具体失败 span。",
+      "claim_key": "conservation_judgment_section_isolated",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查守恒性最终判断是否有独立段落或层级标记，混写全文则判失败",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "涡粒子法中，粒子的涡强度向量被定义为 β_k = v_k · ω_k（其中 v_k 为粒子体积，ω_k 为局部涡量），重要性采样方案在此基础上对 P_k 进行非均匀分配。如果某一流场区域的涡量 ω_k 极小但体积 v_k 极大（例如大尺度低涡量背景流），重要性采样会系统性地欠采样这些区域——这种欠采样会不会在长时间积分"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ],
+  "question_id": "q_e06c8b6c",
+  "text": "涡粒子法中，粒子的涡强度向量被定义为 β_k = v_k · ω_k（其中 v_k 为粒子体积，ω_k 为局部涡量），重要性采样方案在此基础上对 P_k 进行非均匀分配。如果某一流场区域的涡量 ω_k 极小但体积 v_k 极大（例如大尺度低涡量背景流），重要性采样会系统性地欠采样这些区域——这种欠采样会不会在长时间积分中累积误差，最终反而破坏全局涡量守恒？"
+}

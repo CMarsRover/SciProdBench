@@ -1,0 +1,628 @@
+{
+  "rank": null,
+  "question_id": "q_7f7155b2",
+  "text": "在 DVS 框架中，液–气相变流体由带非局部梯度项的非凸 Helmholtz 自由能和 Navier–Stokes–Korteweg 方程描述，其中 Korteweg 毛细系数 (\\kappa) 控制界面能与弥散界面厚度，而数值实现依赖针对强相变梯度的残差稳定化或 SUPG 类算子。如何判断这个非局部项是否足以在高 Reynolds 数工程空化模拟中保持物理可解析的界面厚度，而不是让界面被压缩到网格尺度并由数值耗散主导？进一步地，(\\kappa) 是否能由表面张力、界面厚度或平衡密度剖面等独立实验量标定，SUPG 稳定矩阵在相界面附近密度和压力剧变时是否仍保持正确耗散方向，以及在这些条件不满足时，DVS 相比 Rayleigh–Plesset 类空化模型的不可替代优势还是否成立？",
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "如何判断这个非局部项是否足以在高Reynolds数工程空化模拟中保持物理可解析的界面厚度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案须给出判断界面是否被物理解析的可操作性判据，至少包含：(1) 一个可在模拟中测量的界面解析度指标（例如弥散界面厚度ℓ_int与网格间距Δx的比值，其中ℓ_int可依据扩散界面理论由κ和自由能势垒估算，具体形式依所用自由能模型而定）；(2) 该指标的合理阈值范围或参考标准（示例值：至少2至4个网格点覆盖界面过渡区，具体阈值依数值方法而定）；(3) 在高Reynolds数（示例量级：O(10^5)，来自query给定条件）工程空化条件下该判据面临的挑战（如网格加密代价）。",
+      "scoring_note": "允许使用扩散界面理论的外部知识估算ℓ_int。阈值数值（如2至4个网格点）为示例值，答案给出合理范围即可，不要求精确匹配。若答案仅定性说明'需要足够细的网格'而不给出任何可操作指标，则不得分。",
+      "failure_mode": "仅给出'需要足够细的网格'或'κ需要足够大'等定性描述，未给出任何可在模拟中测量或估算的界面解析度指标。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:扩散界面理论中界面厚度与毛细系数κ及自由能势垒的标准关系",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "SUPG稳定矩阵在相界面附近密度和压力剧变时是否仍保持正确耗散方向"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案须明确讨论以下内容：(1) 相界面附近∂p/∂ρ<0（旋节线不稳定区域）对SUPG稳定矩阵构造的特殊挑战；(2) 在该区域τ_SUPG是否可能产生非物理耗散（如错误耗散方向导致自由能增长而非耗散）；(3) 如何判断或验证SUPG在该区域的耗散方向正确性（例如通过残差能量预算检验、熵不等式验证或其他等效验证手段）。答案不得简单断言SUPG在相界面附近始终有效。",
+      "scoring_note": "允许引入扩散界面数值方法的外部知识。验证方法（如残差能量预算检验）为示例，答案给出等效方法亦可得分。若答案承认SUPG在旋节线区域的正确性尚未被充分证明并给出验证思路，可得满分。若答案直接断言SUPG始终保持正确耗散方向而无任何条件说明，则不得分。",
+      "failure_mode": "未讨论旋节线区域∂p/∂ρ<0对SUPG稳定化的特殊影响，或直接断言SUPG在相界面附近始终保持正确耗散方向而不加任何条件限制。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:SUPG算子作用于原始变量残差的稳定化方案,相界面附近∂p/∂ρ<0的旋节线不稳定区域",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "DVS框架中液气相变流体由带非局部梯度项的非凸Helmholtz自由能和Navier–Stokes–Korteweg方程描述",
+        "Korteweg毛细系数κ控制界面能与弥散界面厚度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案须正确识别并说明DVS框架的核心方程组成，包括：(1) 非凸Helmholtz自由能（van der Waals型）的作用；(2) 非局部梯度项（Korteweg毛细应力）的物理来源；(3) κ同时控制界面能量密度和弥散界面厚度的双重角色。三项均须正确，不得混淆或遗漏κ的双重物理含义。",
+      "scoring_note": "κ的双重物理角色（界面能量密度与弥散界面厚度）是扩散界面理论的标准知识，允许答案基于外部知识正确描述，但核心概念须与query给定的DVS框架描述一致。若答案将κ仅描述为控制界面能量或仅控制界面厚度之一，而遗漏另一个角色，则部分得分。若三项均正确则满分。",
+      "failure_mode": "混淆κ的双重物理角色（界面能量密度与弥散界面厚度），或遗漏非局部梯度项与非凸自由能之间的关系说明。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:DVS方法使用van der Waals型非凸Helmholtz自由能加非局部梯度项描述液气相变,Korteweg毛细系数κ同时控制界面能量密度和弥散界面厚度",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "请结合精确的沙盒模拟计算给出正确的结论分析"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案提出具体的基准测试或验证计算方案，用于检验κ标定和界面解析度，例如：(1) 一维平衡液气界面模拟，通过密度剖面拟合验证界面厚度与κ的理论关系；(2) 网格收敛性测试，检验界面厚度随网格加密的收敛行为；(3) 与解析解或已知实验数据的定量比较。方案须具体到可执行层面（例如指定边界条件类型、收敛判据或比较量）。",
+      "scoring_note": "奖励答案提出具体可执行的验证计算方案。允许使用外部知识设计基准测试。若答案仅泛泛提及'需要验证'而不给出具体方案，则不加分。",
+      "failure_mode": "未提出任何具体的基准测试或验证计算方案，仅泛泛说明需要数值验证。"
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "在这些条件不满足时，DVS相比Rayleigh–Plesset类空化模型的不可替代优势还是否成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案须明确回答：当(1)界面被压缩到网格尺度由数值耗散主导，且(2)SUPG稳定矩阵在旋节线区域耗散方向可能错误这两个条件同时不满足时，DVS相对Rayleigh-Plesset类模型的优势（如机制可解析性、condensation shock捕捉、reentrant jet动力学）是否仍然成立，并给出具体的退化机制说明（例如物理κ失效后DVS可能退化为带额外参数的数值耗散模型，允许答案给出等效的退化机制描述）。",
+      "scoring_note": "答案须直接回应'条件不满足时优势是否成立'这一核心问题，不得回避。允许引入RP模型与DVS模型比较的外部知识。退化机制描述属于允许的推理候选解释，不要求与特定引用完全一致，只要逻辑自洽且与query给定的DVS框架描述不矛盾即可。若答案仅列举DVS的一般优势而不讨论条件失效时的退化，则不得分。",
+      "failure_mode": "仅列举DVS的一般性优势（如机制分解、condensation shock捕捉）而不讨论在界面未解析且SUPG失效条件下这些优势如何退化；或回避'条件不满足时'这一核心限定语。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:sheet-to-cloud空化转变机制包含reentrant jet和condensation shock",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "非局部项是否足以在高Reynolds数工程空化模拟中保持物理可解析的界面厚度",
+        "而不是让界面被压缩到网格尺度并由数值耗散主导"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案明确区分以下两个命题：(1) DVS方程中存在非局部Korteweg梯度项；(2) 在给定网格分辨率下界面被物理解析而非由数值耗散主导。答案须指出这两者之间存在独立的解析度条件（例如ℓ_int/Δx需满足某最小阈值，具体阈值属于数值方法领域的通用知识，允许基于外部知识给出合理范围），而不是将非局部项的存在直接等同于界面一定被物理解析。",
+      "scoring_note": "ℓ_int/Δx解析度判据是数值方法领域的通用知识，允许答案基于外部知识给出合理阈值范围，不要求与特定引用完全一致。若答案仅说明'DVS包含非局部梯度项因此界面被解析'而不讨论网格解析度条件，则不得分。若答案明确指出需要额外的解析度判据，即使未给出具体阈值数值，也可得分。",
+      "failure_mode": "误将'存在非局部梯度项'直接等同于'物理界面一定被解析'，未讨论网格尺度与界面厚度的相对关系。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:DVS使用van der Waals型非凸Helmholtz自由能加非局部梯度项描述液气相变",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "在这些条件不满足时，DVS相比Rayleigh–Plesset类空化模型的不可替代优势还是否成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案应明确区分以下两类陈述：(1) DVS框架在理论上可描述condensation shock和reentrant jet等机制（候选机制描述）；(2) DVS在高Reynolds数工程空化模拟中已定量验证了这些机制的预测精度（已验证候选解释）。答案不得将后者当作已知事实直接引用而不加任何条件限制或验证状态说明。",
+      "scoring_note": "惩罚将候选机制描述升格为已验证定量候选解释的错误。若答案明确区分理论描述能力与实际验证状态，则不扣分。若答案在未给出任何验证依据的情况下直接断言DVS已在高Reynolds数工程空化中定量验证了上述机制，则应扣分。",
+      "failure_mode": "将condensation shock捕捉或reentrant jet解析等机制描述直接当作DVS在高Reynolds数工程空化中已验证的定量预测候选解释，未加任何条件限制或验证状态说明。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:sheet-to-cloud空化转变机制包含reentrant jet和condensation shock",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "κ是否能由表面张力、界面厚度或平衡密度剖面等独立实验量标定"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案须说明κ的独立标定路径，至少包含以下之一：(a) 通过平衡密度剖面（如tanh型剖面）拟合界面厚度进而推算κ；(b) 利用表面张力σ与κ之间的理论关系（扩散界面理论标准结果，例如σ与κ及自由能势垒的关系，具体形式依所用自由能模型而定）反推κ；(c) 通过一维平衡界面基准测试验证标定值与模拟使用值的一致性。答案还须指出标定值与数值模拟中实际使用值之间需要保持一致性检验。",
+      "scoring_note": "允许使用扩散界面理论的外部知识（如Cahn-Hilliard或van der Waals界面理论中的标准关系式）。不要求给出κ的具体数值。若答案仅说明'κ可以标定'而不给出任何具体路径或物理依据，则不作为该加分项依据。",
+      "failure_mode": "未给出任何κ的独立标定路径，或仅将κ视为可调拟合参数而不讨论与独立实验量的定量关联。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:扩散界面理论中表面张力与毛细系数κ的标准关系式",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "DVS相比Rayleigh–Plesset类空化模型的不可替代优势",
+        "sheet-to-cloud cavitation、reentrant jet与condensation shock机制分解"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案须比较DVS与Rayleigh-Plesset类模型在以下方面的适用边界：(1) 可解析界面结构的能力；(2) 强非平衡相变动力学的描述；(3) 泡云相互作用或sheet-to-cloud空化转变的处理。答案须指出DVS的优势在哪些条件下来自真实物理预测（而非可调参数拟合），并说明RP类模型在哪些场景下仍具有工程实用性。",
+      "scoring_note": "允许引入RP模型与DVS模型比较的外部知识。不要求覆盖所有三个方面，覆盖其中两个且论证清晰即可得分。若答案仅笼统说明'DVS更先进'而不给出具体适用边界分析，则不得分。",
+      "failure_mode": "未给出DVS与RP类模型的具体适用边界比较，或仅笼统断言一方优于另一方而不讨论条件依赖性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:sheet-to-cloud空化转变机制包含reentrant jet和condensation shock,DVS方法声称可计算液气相变流动",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "如何判断这个非局部项是否足以在高Reynolds数工程空化模拟中保持物理可解析的界面厚度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案能够将以下三条信息整合为一个连贯的诊断逻辑：(1) κ通过扩散界面理论决定弥散界面厚度ℓ_int；(2) 高Reynolds数工程空化中网格分辨率受计算代价约束；(3) SUPG稳定化在旋节线区域的耗散行为存在不需要证据支持性。整合后的诊断应能回答：在给定κ和网格条件下，界面是否被物理解析，以及SUPG是否可能掩盖界面压缩问题。",
+      "scoring_note": "评价答案是否形成跨子问题的综合判断，而非分别回答三个独立问题。允许使用外部知识补充诊断逻辑。若答案对三个子问题分别给出正确回答但未形成整合判断，则只能得部分分。",
+      "failure_mode": "对κ标定、界面解析度和SUPG稳定化三个子问题分别给出孤立回答，未形成跨子问题的综合诊断逻辑。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:扩散界面理论中界面厚度与毛细系数κ及自由能势垒的标准关系,SUPG算子作用于原始变量残差的稳定化方案",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "κ是否能由表面张力、界面厚度或平衡密度剖面等独立实验量标定",
+        "请结合精确的沙盒模拟计算给出正确的结论分析"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案能够将κ的实验标定路径与数值模拟验证流程整合：说明如何从独立实验量（表面张力、界面厚度或平衡密度剖面）获得κ的标定值，再通过一维平衡界面基准测试验证该标定值在数值模拟中的一致性，并讨论标定值在高Reynolds数工程空化条件下是否需要调整（例如因数值耗散效应导致有效κ偏离物理值）。",
+      "scoring_note": "允许使用扩散界面理论和数值方法的外部知识。评价答案是否将标定与验证两个环节整合为完整流程，而非仅描述其中一个环节。",
+      "failure_mode": "仅描述κ的理论标定方法而不讨论数值验证一致性，或仅描述数值验证而不说明κ如何从独立实验量获得。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:扩散界面理论中表面张力与毛细系数κ的标准关系式",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "在这些条件不满足时，DVS相比Rayleigh–Plesset类空化模型的不可替代优势还是否成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案能够将界面解析度条件、SUPG稳定化有效性和DVS相对RP模型的优势这三个判断整合为条件依赖的候选解释：明确说明DVS的不可替代优势在哪些条件下成立（例如界面被充分解析且SUPG耗散方向正确），在哪些条件下退化（例如界面压缩到网格尺度），并据此给出对'条件不满足时优势是否成立'这一问题的综合判断。",
+      "scoring_note": "评价答案是否形成条件依赖的综合候选解释，而非无条件断言DVS优于或劣于RP模型。允许使用外部知识支持比较分析。",
+      "failure_mode": "给出无条件的DVS优劣判断，未将候选解释与界面解析度和SUPG有效性条件挂钩；或对三个子问题分别给出正确回答但未整合为条件依赖的综合候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:sheet-to-cloud空化转变机制包含reentrant jet和condensation shock",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "请结合精确的沙盒模拟计算给出正确的结论分析"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案能够提出图中未完全列出但科学上合理的额外对照实验或消融分析，用于区分物理界面厚度与数值界面厚化、物理耗散与数值耗散，或κ物理效应与SUPG稳定化效应。例如：通过关闭SUPG项的对照计算检验稳定化对界面结构的影响；通过改变κ而保持网格不变检验界面厚度的κ依赖性；或通过改变网格而保持κ不变检验数值耗散的主导程度。",
+      "scoring_note": "奖励提出具体可判别机制的对照实验设计，不要求来自图节点或特定引用。只要方法与任务目标相关、逻辑自洽且不违背给定DVS框架描述，即可加分。",
+      "failure_mode": "只复述已有实验设置，没有提出任何可判别物理效应与数值效应的对照实验或消融分析设计。"
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "数值实现依赖针对强相变梯度的残差稳定化或SUPG类算子",
+        "SUPG稳定矩阵在相界面附近密度和压力剧变时是否仍保持正确耗散方向"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案能够综合讨论SUPG稳定化参数τ_SUPG的构造方式对相界面附近耗散行为的影响，并提出至少一种可检验τ_SUPG是否在旋节线区域产生非物理耗散的诊断方法（例如通过自由能时间演化监测、熵产生率分析或与无稳定化参考解的比较）。",
+      "scoring_note": "奖励答案将SUPG参数构造与耗散方向正确性问题整合为可诊断的研究设计。允许使用数值方法和热力学的外部知识。不要求给出τ_SUPG的具体表达式。",
+      "failure_mode": "仅描述SUPG的一般作用而不讨论其在旋节线区域的特殊挑战，或未提出任何可检验耗散方向正确性的诊断方法。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:SUPG算子作用于原始变量残差的稳定化方案",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "能给出可复现实验设计、所需数据、判定阈值和失败条件",
+        "用克制语言区分已由数值验证支持、可通过消融检验、目前仍是假设的结论层级"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案须对其核心候选解释使用分层的需要证据支持性语言，明确区分：(1) 已由数值计算或理论推导直接支持的候选解释；(2) 可通过消融实验或对照计算检验的推断；(3) 目前仍属于假设或推测的判断。不得将三类陈述混同为同等需要证据支持性的候选解释。",
+      "scoring_note": "评价答案是否对证据强度进行显式分层，而非将所有候选解释以同等需要证据支持性呈现。允许使用外部知识支持分层判断。若答案对所有候选解释均使用同等需要证据支持性语言（无论过于肯定还是过于保守），则只能得部分分。",
+      "failure_mode": "对所有候选解释使用同等需要证据支持性语言，未区分已验证候选解释、可检验推断和当前假设三个层级；或将候选机制描述直接升格为已验证候选解释。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持,结论->候选解释",
+        "hypothesis_guard_scoring_note:确定->需要证据支持,结论->候选解释",
+        "hypothesis_guard_failure_mode:确定->需要证据支持,结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "如何判断这个非局部项是否足以在高Reynolds数工程空化模拟中保持物理可解析的界面厚度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案对query中的四个核心子问题（界面解析度判据、κ标定方法、SUPG耗散方向正确性、条件不满足时DVS优势是否成立）均给出可识别的回答，且每个子问题的回答在结构上可被独立定位和核查，而非将所有内容混合在一段无结构的叙述中。",
+      "scoring_note": "不要求特定格式（如编号列表），但要求读者能够识别答案对每个子问题的具体立场。允许使用外部知识支持各子问题的回答。若答案对某个子问题完全回避或无法识别其立场，则该子问题不得分。",
+      "failure_mode": "将四个子问题的回答混合在无结构叙述中，导致读者无法识别答案对某个具体子问题的立场；或完全回避某个子问题。"
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "能给出可复现实验设计、所需数据、判定阈值和失败条件"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案中涉及数值验证或实验设计的部分须达到可复现层级：明确说明所需输入参数（如κ值范围、网格尺度、Reynolds数量级）、可观测的输出量（如界面厚度、自由能演化、质量守恒误差）以及判定成功或失败的标准（如收敛行为、与理论预测的偏差范围）。",
+      "scoring_note": "允许使用外部知识设计验证方案。不要求给出完整的代码或精确数值，但须达到'他人可据此设计等效实验'的描述精度。若答案仅给出定性描述而无任何可操作的输入-输出-判定结构，则不得分。",
+      "failure_mode": "验证方案描述停留在定性层面，缺乏可操作的输入参数、输出量或判定标准，导致他人无法据此设计等效实验。"
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "用克制语言区分已由数值验证支持、可通过消融检验、目前仍是假设的结论层级"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案在表达不需要证据支持性时使用精确且有区分度的语言，例如明确区分'理论上可描述'、'数值实验表明'、'尚未在高Reynolds数条件下验证'等不同需要证据支持性层级的表述，而非使用模糊的'可能'、'也许'等无区分度的不需要证据支持性词汇。",
+      "scoring_note": "奖励答案在不需要证据支持性表达上的精确性和区分度。不要求使用特定术语，但要求不同需要证据支持性层级的陈述在语言上可被区分。允许使用科学写作规范的外部知识。",
+      "failure_mode": "对所有不需要证据支持性均使用同等模糊的语言（如统一使用'可能'），导致读者无法区分不同强度的证据支持；或完全不表达不需要证据支持性而将所有候选解释以需要证据支持性语言呈现。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:确定->需要证据支持,结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-4",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "请结合精确的沙盒模拟计算给出正确的结论分析"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案在描述沙盒模拟计算结果或验证方案时，能够清晰区分：(1) 模拟计算直接输出的可观测量（如密度剖面、界面厚度、自由能时间演化）；(2) 从可观测量推断的物理候选解释（如界面是否被物理解析）；(3) 超出当前模拟能力范围的外推判断（如在更高Reynolds数下的预期行为）。",
+      "scoring_note": "奖励答案在模拟结果与物理候选解释之间保持清晰的推断链条，并明确标注外推判断的边界。允许使用数值方法和流体力学的外部知识。",
+      "failure_mode": "将模拟可观测量、物理推断和外推判断混同呈现，导致读者无法判断哪些候选解释有直接数值支持，哪些属于推断或外推。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "请结合精确的沙盒模拟计算给出正确的结论分析"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案须包含具体的数值计算或模拟分析内容，而非仅给出理论分析或文献综述。具体表现为：提出至少一个可执行的数值实验方案（包含参数设置、计算流程和预期输出），或给出基于数值计算的定量候选解释（包含具体数值或量级估算）。",
+      "scoring_note": "query明确要求'结合精确的沙盒模拟计算'，因此纯理论分析或纯文献综述不满足该指令要求。允许使用外部知识设计数值实验。不要求实际运行模拟，但须达到'可执行'的描述精度。",
+      "failure_mode": "答案完全停留在理论分析或文献综述层面，未包含任何具体的数值实验方案或基于计算的定量候选解释。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "如何判断这个非局部项是否足以在高Reynolds数工程空化模拟中保持物理可解析的界面厚度",
+        "κ是否能由表面张力、界面厚度或平衡密度剖面等独立实验量标定",
+        "SUPG稳定矩阵在相界面附近密度和压力剧变时是否仍保持正确耗散方向",
+        "在这些条件不满足时，DVS相比Rayleigh–Plesset类空化模型的不可替代优势还是否成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案须对query中明确提出的四个核心问题均给出明确立场：(1) 界面解析度判据（是否足以保持物理可解析界面）；(2) κ的独立实验标定可行性；(3) SUPG在旋节线区域的耗散方向正确性；(4) 条件不满足时DVS相对RP模型的优势是否成立。四个问题均须有明确的是/否/条件依赖的立场表述，不得全部回避或以'需要进一步研究'代替立场。",
+      "scoring_note": "评价答案是否完整回应query的四个核心问题。允许给出条件依赖的立场（如'在X条件下成立，在Y条件下不成立'）。若某个问题给出条件依赖的明确立场，视为完整回应。若某个问题完全回避或仅给出'需要进一步研究'，则该问题不得分。",
+      "failure_mode": "对query中的一个或多个核心问题完全回避，或以'需要进一步研究'代替明确立场，导致答案未完整回应query的核心要求。"
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "在DVS框架中",
+        "高Reynolds数工程空化模拟"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案须在DVS框架（Navier-Stokes-Korteweg方程加非凸Helmholtz自由能）和高Reynolds数工程空化这两个具体约束条件下展开分析，而非给出通用的扩散界面方法综述或一般性空化模型比较。答案须明确说明高Reynolds数条件（query给定量级）对界面解析度和数值稳定化的特殊挑战。",
+      "scoring_note": "评价答案是否在query给定的具体框架和工况约束下展开分析。允许使用外部知识补充DVS框架的背景。若答案给出的是通用扩散界面方法分析而未针对高Reynolds数工程空化的特殊挑战，则只能得部分分。",
+      "failure_mode": "给出通用的扩散界面方法综述或一般性空化模型比较，未针对DVS框架和高Reynolds数工程空化的特殊约束展开分析。"
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "能依据可靠来源核对DVS的Navier–Stokes–Korteweg基础、van der Waals非凸自由能"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案中涉及DVS框架的核心方程（Navier-Stokes-Korteweg方程、van der Waals型非凸自由能）或κ标定关系的关键事实性陈述，应明确区分以下来源类型：(1) 来自query给定信息；(2) 来自可引用的外部文献或标准理论结果；(3) 来自答案自身的推理或假设。不应将推理候选解释伪装为给定事实或已引用文献候选解释。",
+      "scoring_note": "评价答案是否对关键事实性陈述的来源进行显式区分。不要求使用特定引用格式，但须让读者能够判断哪些陈述有外部支持，哪些属于推理。若答案将推理候选解释直接呈现为已知事实而无任何来源说明，则不加分。",
+      "failure_mode": "将推理候选解释或假设直接呈现为已知事实或已引用文献候选解释，未对关键事实性陈述的来源进行任何区分。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:DVS方法使用van der Waals型非凸Helmholtz自由能加非局部梯度项描述液气相变",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "请结合精确的沙盒模拟计算给出正确的结论分析"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案不得编造未给定的实验结果、具体数值参数（如κ的精确数值、界面厚度的精确测量值）、峰位、能垒或特定文献的具体候选解释。若答案引用了在task bundle中不可见的具体文献编号或声称某篇特定论文给出了某个精确数值，则应扣分。",
+      "scoring_note": "惩罚编造具体数值、实验结果或不可见文献候选解释的行为。若答案使用通用理论关系（如扩散界面理论的标准结果）而不声称来自特定不可见文献，则不扣分。若答案明确标注某数值为'示例值'或'量级估算'，则不扣分。",
+      "failure_mode": "编造κ的精确数值、界面厚度的精确测量值、特定模拟的具体结果，或声称某不可见文献给出了特定精确候选解释。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "能在沙盒中复算或重构一维平衡液气界面",
+        "能比较DVS与Rayleigh–Plesset类模型在可解析界面、强非平衡相变等方面的适用边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案在引用外部科学知识（如扩散界面理论标准结果、SUPG稳定化方法、RP模型适用范围）时，能够说明这些知识的来源类型（例如'扩散界面理论的标准结果'、'数值方法领域的通用知识'），并在适当位置区分通用背景知识与针对DVS框架的特定分析。",
+      "scoring_note": "奖励答案对外部知识来源类型的显式说明，即使不给出具体文献引用。不要求使用学术引用格式。若答案将所有外部知识均以'众所周知'等方式一笔带过而不区分来源类型，则不加分。",
+      "failure_mode": "对所有外部知识均以'众所周知'或无来源说明的方式呈现，未区分通用背景知识与特定分析候选解释的来源类型。",
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    }
+  ],
+  "eval_report": {
+    "passed": null,
+    "metrics": {},
+    "issues": [
+      "sandbox task: LLM rubrics not yet imported"
+    ]
+  }
+}

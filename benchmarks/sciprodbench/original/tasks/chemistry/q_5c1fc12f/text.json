@@ -1,0 +1,114 @@
+{
+  "question_id": "q_5c1fc12f",
+  "query": "在同步化原代人肝细胞的高分辨率（3小时）时间序列 RNA-seq 分析中，传统基于 DESeq2 和 apeglm 的严格差异表达阈值（$|log_2FC| > 1$, $p_{adj} < 0.05$）是否会过度滤除低振幅的节律基因，进而系统性地低估“肝细胞自主生物钟”的网络规模及其对整体代谢的解释强度？",
+  "rubrics": "论证低振幅节律基因被常规阈值滤除的统计学机制;区分节律性检测方法与差异表达分析的适用边界;讨论采样分辨率与节律参数估计精度的关系;评估网络规模低估对下游代谢通路富集分析的级联影响;指出肝细胞自主钟与体内系统性信号解耦后振幅衰减的生物学预期。",
+  "source_subgraph": {
+    "node_count": 6,
+    "edge_count": 7,
+    "dimensions_present": [
+      "assumption",
+      "boundary",
+      "claim",
+      "evidence",
+      "experiment"
+    ],
+    "nodes": {
+      "assumption_3": {
+        "dimension": "assumption",
+        "text": "Separate runs were performed for 24- to 72-hour and the 24- to 48-hour time spans, and oscillating genes were defined as those having BHQ values less than 0.2, 0.1, or 0.05.",
+        "confidence": 0.0
+      },
+      "assumption_4": {
+        "dimension": "assumption",
+        "text": "Differentially expressed genes were defined as those having an absolute apeglm log_2 fold change greater than 1 and an adjusted P value less than 0.05 using DESeq2.",
+        "confidence": 0.0
+      },
+      "claim_2": {
+        "dimension": "claim",
+        "text": "The hepatocyte autonomous clock acts independently of external signals and exhibits gene expression patterns that have been previously documented in human livers.",
+        "confidence": 0.0
+      },
+      "experiment_5": {
+        "dimension": "experiment",
+        "text": "Time-series RNA-seq was performed on synchronized PHHs using 3-hour intervals for 17 time points and sequenced on a NovaSeq6000 platform.",
+        "confidence": 0.0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "388 oscillating genes were detected in synchronized PHHs during the first 24 hours post-synchronization at BHQ < 0.2, reduced to 156 or 86 at more stringent BHQ values of < 0.1 or < 0.05, respectively.",
+        "confidence": 0.0
+      },
+      "boundary_2": {
+        "dimension": "boundary",
+        "text": "A decrease in the number of detected oscillating genes after 24 hours in culture may result from gradual desynchronization of the PHH cultures.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_5",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "confidence": 0.92
+      },
+      {
+        "source": "experiment_5",
+        "target": "assumption_4",
+        "relation_type": "requires",
+        "confidence": 0.71
+      },
+      {
+        "source": "experiment_5",
+        "target": "assumption_3",
+        "relation_type": "requires",
+        "confidence": 0.87
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_2",
+        "relation_type": "supports",
+        "confidence": 0.78
+      },
+      {
+        "source": "boundary_2",
+        "target": "experiment_5",
+        "relation_type": "limits",
+        "confidence": 0.81
+      },
+      {
+        "source": "boundary_2",
+        "target": "assumption_3",
+        "relation_type": "constrains",
+        "confidence": 0.66
+      },
+      {
+        "source": "assumption_3",
+        "target": "claim_2",
+        "relation_type": "entails",
+        "confidence": 0.58
+      }
+    ]
+  },
+  "phase": "论文写作期",
+  "state": null,
+  "score": 0.884,
+  "passed": false,
+  "target": [
+    "assumption",
+    "experiment",
+    "evidence",
+    "claim"
+  ],
+  "hard": [
+    "structure_alignment",
+    "evidence_alignment",
+    "boundary_alignment",
+    "counterfactual_robustness"
+  ],
+  "failed": [
+    "boundary_alignment"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

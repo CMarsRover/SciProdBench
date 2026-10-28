@@ -1,0 +1,203 @@
+{
+  "question_id": "q_88affeee",
+  "phase": "实验分析期",
+  "query": "我想知道，把 LINCS 中4种造血淋巴细胞系的基因表达相似度当作“化合物可逆转辐射效应”的筛选依据，这个前提为什么成立；如果同一药物像 menadione 一样只是在4个细胞系里都被识别出来，但不同细胞系的富集分数方向或幅度并不稳定，会不会说明这个命中更像细胞系共性应激，而不是像那篇用 LINCS 表达签名寻找乳腺癌放疗增敏剂的研究所暗示的、真正可迁移的辐射反应对抗信号？ / I want to know why gene-expression similarity across four hematopoietic lymphoid cell lines in LINCS can be treated as a valid surrogate for “reversing radiation effects”; if a drug such as menadione is identified in all four cell lines but the direction or magnitude of its enrichment scores is unstable across lines, would that suggest a shared stress-response signal rather than a genuinely transferable anti-radiation signal, compared with the LINCS-signature study that identified a radiosensitizer in breast cancer cells?",
+  "rubrics": "论证多细胞系响应相似度作为筛选前提的生物学合理性与反例；区分跨细胞系一致性命中与非特异性应激响应的判别标准；解释富集分数方向与幅度异质性的来源及其对候选物可靠性的影响；评估整体表达签名策略在区分特异性抗辐射信号与通用毒性响应上的固有盲区；讨论从签名匹配范式向机制驱动筛选范式转变的必要性与路径。",
+  "source_subgraph": {
+    "seed_node": "experiment_3",
+    "sampling_strategy": "citation_anchored",
+    "depth": 3,
+    "node_count": 6,
+    "edge_count": 6,
+    "citation_edge_count": 8,
+    "cited_paper_count": 8,
+    "dimensions_present": [
+      "assumption",
+      "boundary",
+      "claim",
+      "evidence",
+      "experiment"
+    ],
+    "nodes": {
+      "assumption_1": {
+        "dimension": "assumption",
+        "text": "Comparison of biological effects between γ-ray irradiation and different chemical compounds bridged radiation response and established drugs. Opposite effects meant possibility of reversion of radiation damage, which implied the potential of repositioning to radioprotection of the corresponding known drugs.",
+        "confidence": 0
+      },
+      "experiment_3": {
+        "dimension": "experiment",
+        "text": "Gene expression signatures were compared across the 4 hematopoietic lymphoid cell lines in LINCS with R codes and ES between -1 and 1 were calculated, characterizing similarity of biological effects between γ-ray irradiation and different chemical perturbations of cells in hemopoietic system.",
+        "confidence": 0,
+        "citations": [
+          "22"
+        ]
+      },
+      "experiment_4": {
+        "dimension": "experiment",
+        "text": "We finally selected losartan and lenalidomide as candidates for the further validation in vivo.",
+        "confidence": 0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "We found that the only drug identified in all of the 4 cell lines was menadione.",
+        "confidence": 0
+      },
+      "boundary_1": {
+        "dimension": "boundary",
+        "text": "Nevertheless, the current predictive methods and models are in need of further optimization to enhance the accuracy and reliability.",
+        "confidence": 0
+      },
+      "claim_1": {
+        "dimension": "claim",
+        "text": "We found that lenalidomide represented a prospective radiation protector by inhibiting apoptosis, and improving immunoregulation and gastrointestinal reaction.",
+        "confidence": 0
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_3",
+        "target": "assumption_1",
+        "relation_type": "requires",
+        "confidence": 0.93
+      },
+      {
+        "source": "experiment_4",
+        "target": "assumption_1",
+        "relation_type": "requires",
+        "confidence": 0.78
+      },
+      {
+        "source": "assumption_1",
+        "target": "claim_1",
+        "relation_type": "entails",
+        "confidence": 0.84
+      },
+      {
+        "source": "boundary_1",
+        "target": "assumption_1",
+        "relation_type": "constrains",
+        "confidence": 0.81
+      },
+      {
+        "source": "boundary_1",
+        "target": "experiment_3",
+        "relation_type": "limits",
+        "confidence": 0.76
+      },
+      {
+        "source": "experiment_3",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "confidence": 0.87
+      }
+    ],
+    "citation_edges": [
+      {
+        "source_node": "boundary_1",
+        "target_paper": "ref_12",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "application has been largely limited by a lack of diversity, dissatisfactory availability, potential toxicity",
+        "confidence": 0.85
+      },
+      {
+        "source_node": "experiment_3",
+        "target_paper": "ref_22",
+        "relation_type": "CITED_DERIVATIVE",
+        "anchor_text": "compared across the 4 hematopoietic lymphoid cell lines in LINCS with R codes and ES",
+        "confidence": 0.98
+      },
+      {
+        "source_node": "evidence_1",
+        "target_paper": "ref_23",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "menadione and pimozide have been reported to be radiosensitizing",
+        "confidence": 0.85
+      },
+      {
+        "source_node": "evidence_1",
+        "target_paper": "ref_24",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "menadione and pimozide have been reported to be radiosensitizing",
+        "confidence": 0.85
+      },
+      {
+        "source_node": "experiment_4",
+        "target_paper": "ref_25",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "Losartan is an angiotensin receptor blocker used to treat hypertension",
+        "confidence": 0.85
+      },
+      {
+        "source_node": "experiment_4",
+        "target_paper": "ref_26",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "attenuate IR-induced testis and lung injury",
+        "confidence": 0.88
+      },
+      {
+        "source_node": "experiment_4",
+        "target_paper": "ref_27",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "attenuate IR-induced testis and lung injury",
+        "confidence": 0.88
+      },
+      {
+        "source_node": "experiment_4",
+        "target_paper": "ref_28",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "Lenalidomide has been approved by FDA",
+        "confidence": 0.92
+      }
+    ],
+    "cited_papers": {
+      "ref_12": {
+        "ref_num": 12,
+        "title": "Drug discovery targeting Post-Translational modifications in response to DNA damages induced by space radiation",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_22": {
+        "ref_num": 22,
+        "title": "LINCs gene expression signature analysis revealed bosutinib as a radiosensitizer of breast cancer cells by targeting eIF4G1",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_23": {
+        "ref_num": 23,
+        "title": "Repurposing FDA approved drugs as radiosensitizers for treating hypoxic prostate cancer",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_24": {
+        "ref_num": 24,
+        "title": "Glioblastoma radiosensitization by Pimozide",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_25": {
+        "ref_num": 25,
+        "title": "Clinical pharmacokinetics of Losartan",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_26": {
+        "ref_num": 26,
+        "title": "Noninvasive quantification of Radiation-Induced lung injury using a targeted molecular imaging probe",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_27": {
+        "ref_num": 27,
+        "title": "Losartan attenuates Radiation-Induced damage on testes and accelerates tubular regeneration",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_28": {
+        "ref_num": 28,
+        "title": "Efficacy and safety of Lenalidomide in the treatment of multiple myeloma: A systematic review and Meta-analysis of randomized controlled trials",
+        "citation_type": "supportive",
+        "citation_context": ""
+      }
+    }
+  }
+}

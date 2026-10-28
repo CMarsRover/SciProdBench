@@ -1,0 +1,158 @@
+{
+  "question_id": "q_49d771c9",
+  "query": "在 M4、ETT、NN5 等 22 个公开时序预测数据集上，如果统一 sMAPE/MASE/RMSE 等评价指标、训练/验证/测试切分、预测 horizon、候选算法与超参数搜索空间、HPO/硬件预算和重复实验随机种子，Auto-TSF 相对两阶段剪枝式 AutoTS 及异步并行 HPO 的 top-1 选模率、平均误差和运行时间优势是否仍能跨数据族稳定复现？这种优势能否主要归因于 proxy model 提供的元学习排序/性能预测能力，而不是指标选择、数据切分、搜索空间不对齐、预算分配不均、候选模型覆盖差异或硬件并行度造成的评估偏差？",
+  "rubrics": "能准确区分 Auto-TSF 的 proxy-model-based meta-learning、两阶段剪枝式 AutoTS、异步并行 HPO、普通 CASH/AutoML 搜索和后验 oracle 排序之间的机制差异，避免把最终误差更低直接等同于 proxy model 有效;能依据可靠来源核对 Auto-TSF、AutoTS、异步 HPO、M4、ETT、NN5、22 个公开数据集、sMAPE/MASE/RMSE、top-1 algorithm selection rate、forecasting horizon 和 TSF-CASH 搜索空间的实验设定;能在沙盒或可复现实验环境中统一数据预处理、切分、horizon、评价指标、候选算法池、超参数空间、HPO 时间/试验次数、CPU/GPU 资源和随机种子，重跑 Auto-TSF、AutoTS、异步 HPO、random search、Bayesian optimization 和 oracle baseline，并报告每个数据集的 top-1 选模率、rank regret、sMAPE/MASE/RMSE、运行时间和失败率;能做归因消融实验，例如移除或随机化 proxy features、替换 proxy model、冻结搜索空间、固定预算、统一候选模型覆盖、只改变 meta-learning 排序模块，并比较误差、选模率和搜索效率的变化;能按数据族分层评估稳定性，包括 M4 的不同频率、ETT 的多变量长序列、NN5 的零售/ATM 类序列、短序列/长序列、单变量/多变量、强季节性/弱季节性和小样本/大样本，并用 Friedman/Nemenyi、Wilcoxon-Holm、bootstrap 置信区间或 Bayesian hierarchical model 判断优势是否显著;能检查指标和搜索空间偏差，例如 sMAPE 对接近零值序列的敏感性、不同 horizon 下排名翻转、候选算法超参数池是否偏向 Auto-TSF、HPO 早停/失败处理是否一致、硬件并行度是否改变 wall-clock 公平性，并说明哪些偏差会推翻“proxy model 是主因”的结论;能给出可复现 benchmark 配置、数据版本、代码提交、随机种子、运行日志、环境依赖、统计检验脚本和失败条件，并用克制语言区分“Auto-TSF 在该基准上更优”“proxy model 对优势有显著贡献”和“足以排除指标/搜索空间不对齐为主因”",
+  "source_subgraph": {
+    "seed_node": "claim_1",
+    "sampling_strategy": "artifact_anchored",
+    "depth": 4,
+    "node_count": 6,
+    "edge_count": 5,
+    "dimensions_present": [
+      "claim",
+      "evidence"
+    ],
+    "nodes": {
+      "claim_1": {
+        "dimension": "claim",
+        "text": "Experimental results on 22 open-source datasets also demonstrate that Auto-TSF outperforms existing SOTA methods in terms of performance and efficiency.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "other",
+          "accession_id": "22 open-source datasets",
+          "url_hint": "",
+          "computable_type": "benchmark"
+        }
+      },
+      "claim_2": {
+        "dimension": "claim",
+        "text": "The introduction of the proxy model enhances the optimal algorithm selection rate.",
+        "confidence": 0.0
+      },
+      "claim_7": {
+        "dimension": "claim",
+        "text": "Although existing methods can select almost the top-5 algorithms for given data, the prediction gap is still large compared to the top-1 algorithms.",
+        "confidence": 0.0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "The experimental results show that on the SMAPE metric, Auto-TSF achieves top-1 performance on 77% (17 out of 22) of the datasets.",
+        "confidence": 0.0
+      },
+      "claim_3": {
+        "dimension": "claim",
+        "text": "The historical experience extracted in the offline phase significantly reduces the time consumption for algorithm selection.",
+        "confidence": 0.0
+      },
+      "claim_4": {
+        "dimension": "claim",
+        "text": "We propose an asynchronous parallel HPO method in the most time-consuming HPO stage, which further improves the efficiency of the whole TSF-CASH.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "evidence_1",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.95
+      },
+      {
+        "source": "claim_1",
+        "target": "claim_7",
+        "relation_type": "rebuts",
+        "confidence": 0.8
+      },
+      {
+        "source": "claim_4",
+        "target": "claim_1",
+        "relation_type": "refines",
+        "confidence": 0.85
+      },
+      {
+        "source": "claim_2",
+        "target": "claim_1",
+        "relation_type": "refines",
+        "confidence": 0.8
+      },
+      {
+        "source": "claim_3",
+        "target": "claim_1",
+        "relation_type": "refines",
+        "confidence": 0.8
+      }
+    ]
+  },
+  "phase": "实验分析期",
+  "passed": false,
+  "status": "done",
+  "original_question": "我想知道，在 M4、ETT、NN5 等 22 个开源时间序列预测数据集上，如果用 SMAPE 统一比较 Auto-TSF 与两阶段剪枝式 AutoTSF 这类已有自动选模方法，并固定相同候选算法池、HPO 预算和并行硬件，现有公开结果多大程度上支持“Auto-TSF 的优势主要来自代理模型提升 top-1 选模率”？",
+  "source_set": "paper_box_stage1_sandbox_20260613",
+  "paper_dir": "Auto-TSF_Towards_Proxy-Model-Based_Meta-Learning_for_Automatic_Time_Series_Forecasting_Algorithm_Selection",
+  "export_group": "paper_box_rewrite_13",
+  "eval_metrics": {
+    "error_count": 1,
+    "warning_count": 12
+  },
+  "state": "sandbox",
+  "overall_score": 0.9510869565217392,
+  "hard_dimensions": [
+    "structure_alignment",
+    "deepresearch_alignment"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "scores": {
+    "structure_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "结构对齐评估: 11/11 通过"
+    },
+    "citation_alignment": {
+      "score": 0.6321,
+      "passed": true,
+      "applicable": true,
+      "details": "引用对齐评估: 3/5 通过 (cite_edges=14, papers=14)"
+    },
+    "deepresearch_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "通过 DeepResearch 题面门禁"
+    },
+    "evidence_alignment": {
+      "score": 0.9,
+      "passed": true,
+      "applicable": true,
+      "details": "证据对齐评估 (LLM): 7/8 通过"
+    },
+    "mechanism_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 mechanism 节点，跳过机制对齐检查"
+    },
+    "boundary_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 boundary 节点，跳过边界对齐检查"
+    },
+    "counterfactual_robustness": {
+      "score": 0.895,
+      "passed": true,
+      "applicable": true,
+      "details": "反事实评估 (LLM): 4/5 通过"
+    }
+  },
+  "score": 0.9510869565217392,
+  "hard": [
+    "structure_alignment",
+    "deepresearch_alignment"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

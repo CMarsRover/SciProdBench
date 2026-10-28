@@ -1,0 +1,100 @@
+{
+  "question_id": "q_bb811280",
+  "phase": "实验设计期",
+  "query": "如果在这个技术特征搜索的CNN训练流程中，batch size从64换成更小的值（比如16或32），会不会改变目前观察到的'无过拟合'结论——毕竟关于图像尺寸对CNN准确率和泛化能力影响的研究（Cognitive Impact of image size on accuracy and generalization of CNNs）表明输入分辨率与batch size之间存在交互效应，那么224×224这个固定输入尺寸是否是当前无过拟合结果的必要条件？",
+  "rubrics": "",
+  "source_subgraph": {
+    "seed_node": "claim_1",
+    "sampling_strategy": "bfs",
+    "depth": 4,
+    "node_count": 6,
+    "edge_count": 8,
+    "dimensions_present": [
+      "claim",
+      "evidence",
+      "experiment"
+    ],
+    "nodes": {
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "The proposed model underwent multiple training iterations using the VGG16 CNN model with a dataset of images resized to 224 x 224.",
+        "confidence": 0.0
+      },
+      "experiment_3": {
+        "dimension": "experiment",
+        "text": "The second experiment applied the same image size as the other experiment, which is 224 x 224 on batch size 64.",
+        "confidence": 0.0
+      },
+      "claim_1": {
+        "dimension": "claim",
+        "text": "Therefore, we can conclude that our model is better than the VGG19 and ResNet50 models.",
+        "confidence": 0.0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "The second experiment applied the same image size as the other experiment, which is 224 x 224 on batch size 64, and the result was 95.72% accuracy.",
+        "confidence": 0.0
+      },
+      "evidence_2": {
+        "dimension": "evidence",
+        "text": "Furthermore, we conducted a comparison of this model with two different CNN models, VGG19 and ResNet50v2. From those models, we have got 94.72% and 69% of the total accuracy of the model, respectively.",
+        "confidence": 0.0
+      },
+      "evidence_3": {
+        "dimension": "evidence",
+        "text": "Whereas in experiments, the batch size of 64 x 64 is not an overfitting problem.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_3",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "confidence": 0.95
+      },
+      {
+        "source": "experiment_3",
+        "target": "evidence_3",
+        "relation_type": "produces",
+        "confidence": 0.9
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.9
+      },
+      {
+        "source": "evidence_2",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.95
+      },
+      {
+        "source": "experiment_1",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "confidence": 0.88
+      },
+      {
+        "source": "experiment_1",
+        "target": "evidence_2",
+        "relation_type": "produces",
+        "confidence": 0.85
+      },
+      {
+        "source": "experiment_1",
+        "target": "evidence_3",
+        "relation_type": "produces",
+        "confidence": 0.82
+      },
+      {
+        "source": "experiment_3",
+        "target": "evidence_2",
+        "relation_type": "produces",
+        "confidence": 0.92
+      }
+    ]
+  }
+}

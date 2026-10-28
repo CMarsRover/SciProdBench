@@ -1,0 +1,229 @@
+{
+  "question_id": "q_722fccea",
+  "phase": "实验设计期",
+  "query": "在公开代码可复现的实验中，若将 Single-Goal Contrastive RL 与 multi-goal CRL 置于统一的四类 perturbation、相同 success rate 协议与训练预算下比较，其鲁棒性差距究竟主要来自\"以单一终态 s_f 为优化目标\"的目标函数简化，还是来自 φ(s,a)^Tψ(s_f) 双塔参数化本身对 goal-conditioned Q 函数的结构性约束？\n分析须在以下三个层次展开：\n（1）判别实验设计：将 multi-goal CRL 的目标函数替换为仅对最终状态 s_f 进行对比（保留双塔参数化但退化为 single-goal 目标），与原始 Single-Goal CRL 比较鲁棒性——若差距消失，则归因于目标函数；若差距保留，则归因于参数化。请给出该实验预测并说明现有公开证据是否已覆盖此对照。\n（2）perturbation 类型的选择性：四类 perturbation 中（如 action noise、observation noise、goal perturbation、dynamics shift），\"单一终态目标\"与\"双塔参数化\"各应在哪类 perturbation 下表现出更大的归因贡献差异？给出理论推导支持。\n（3）泛化到非对比框架：若将 Single-Goal 的目标函数迁移到非双塔的 goal-conditioned 价值函数（如 GCBC 或 GCIVF）上，鲁棒性是否也应提升——若提升，则支持\"目标函数\"解释；若不提升，则需要哪种修正假设？",
+  "rubrics": "能核对 Single-Goal Contrastive RL、multi-goal CRL、扰动鲁棒性、single target goal objective、相关 baseline 与指标口径的来源，区分论文原文事实、官方代码/配置事实、复算结果和回答者推断；若代码、数据或表格不可得，需明确说明。;能围绕 单目标对比式强化学习、multi-goal CRL、扰动鲁棒性、single target goal objective、dot-product critic、success rate 建立清晰机制图谱，区分题目中的主张机制、替代解释和评测/实现混杂，避免把总体 success rate 的相关性直接写成因果。;能给出可执行的复现实验矩阵：固定 训练预算、数据切分/环境版本、baseline 调参、随机种子与评测脚本；报告代码仓库/commit、依赖版本、硬件或运行资源、日志字段和失败条件。;能优先使用官方代码、benchmark 数据、论文补充材料或可数字化表格重算 success rate；至少报告均值、标准差/置信区间、多随机种子结果和关键曲线/表格，不直接默认使用模拟数据。;能通过预算匹配、容量匹配、baseline 复调、关键模块替换/移除和消融实验判断 Single-Goal Contrastive RL 的优势是否仍成立，并明确哪些结果支持主机制、哪些结果更支持替代解释。;能分析任务分层、难度、数据分布、指标离散化、采样噪声、实现细节或 benchmark 偏置等边界条件；说明在什么条件下题目中的机制归因会收缩、反转或失效。;能用“相容”“支持”“较强支持”“尚不足以排除”等分层语言表达结论，不使用“证明了”“唯一解释”“彻底排除”等过度断言；对缺失数据、低统计功效或不可复现实验明确降级。",
+  "source_subgraph": {
+    "seed_node": "evidence_2",
+    "sampling_strategy": "artifact_anchored",
+    "depth": 4,
+    "node_count": 6,
+    "edge_count": 7,
+    "dimensions_present": [
+      "claim",
+      "evidence",
+      "experiment",
+      "formulation"
+    ],
+    "nodes": {
+      "formulation_1": {
+        "dimension": "formulation",
+        "text": "The objective is to find a policy that maximizes the likelihood of the single target goal under the discounted state occupancy measure: argmax_π p^π(s_f = s*).",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "formula",
+          "algorithm_name": "Single-Goal CRL Objective",
+          "implementation_scope": "toy_reimplementation",
+          "required_inputs": [
+            "target goal s*",
+            "occupancy measure p^π"
+          ],
+          "expected_outputs": [
+            "policy π"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "formulation_2": {
+        "dimension": "formulation",
+        "text": "The critic C(s, a, s_f) is parameterized as the dot product between two learned representations: φ(s, a)^T ψ(s_f).",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "formula",
+          "algorithm_name": "Contrastive Critic Parameterization",
+          "implementation_scope": "small_scale_simulation",
+          "required_inputs": [
+            "state s",
+            "action a",
+            "future state s_f"
+          ],
+          "expected_outputs": [
+            "critic value C"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "claim_1": {
+        "dimension": "claim",
+        "text": "Skills and directed exploration emerge from a simple RL algorithm long before any successful trials are observed.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "GitHub",
+          "accession_id": "graliuce/sgcrl",
+          "url_hint": "https://graliuce.github.io/sgcrl/",
+          "computable_type": "code_repo"
+        }
+      },
+      "claim_2": {
+        "dimension": "claim",
+        "text": "The proposed method significantly outperforms prior methods using manually-designed curricula, automatic subgoal proposal, or dense rewards.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "GitHub",
+          "accession_id": "graliuce/sgcrl",
+          "url_hint": "https://github.com/graliuce/sgcrl",
+          "computable_type": "code_repo"
+        }
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "The agent was evaluated on static perturbations (start of episode) and dynamic perturbations (t=20 for sawyer box, t=50 for sawyer peg).",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "GitHub",
+          "accession_id": "graliuce/sgcrl",
+          "url_hint": "",
+          "computable_type": "code_repo"
+        },
+        "computable_ref": {
+          "source_type": "protocol",
+          "algorithm_name": "Perturbation Robustness Protocol",
+          "implementation_scope": "ablation_protocol",
+          "required_inputs": [
+            "trained policy",
+            "perturbation noise"
+          ],
+          "expected_outputs": [
+            "success rate under perturbation"
+          ],
+          "sandbox_feasibility": "medium"
+        }
+      },
+      "evidence_2": {
+        "dimension": "evidence",
+        "text": "As shown in Fig. 8, single goal exploration is robust to static perturbations and somewhat robust to dynamic perturbations, notably outperforming multi-goal CRL in three out of four scenarios.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "GitHub",
+          "accession_id": "graliuce/sgcrl",
+          "url_hint": "https://github.com/graliuce/sgcrl",
+          "computable_type": "code_repo"
+        }
+      }
+    },
+    "edges": [
+      {
+        "source": "formulation_1",
+        "target": "claim_1",
+        "relation_type": "derives",
+        "confidence": 0.85
+      },
+      {
+        "source": "experiment_1",
+        "target": "evidence_2",
+        "relation_type": "produces",
+        "confidence": 0.95
+      },
+      {
+        "source": "evidence_2",
+        "target": "claim_2",
+        "relation_type": "supports",
+        "confidence": 0.88
+      },
+      {
+        "source": "formulation_1",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.8
+      },
+      {
+        "source": "formulation_2",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.8
+      },
+      {
+        "source": "evidence_2",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.82
+      },
+      {
+        "source": "formulation_2",
+        "target": "claim_1",
+        "relation_type": "derives",
+        "confidence": 0.85
+      }
+    ]
+  },
+  "passed": true,
+  "status": "done",
+  "original_question": "我想知道，在公开代码下把 single-goal contrastive RL 和 multi-goal CRL 放到同一四类扰动、同一 success rate 评测协议里重跑后，鲁棒性差距是否更应归因于“只学习单一终态目标”的训练目标，而不是 critic 的 φ(s,a)^Tψ(s_f) 双塔参数化？",
+  "source_set": "rl_2025_current_skill_processed_50",
+  "paper_dir": "11_2025_ICLR_Single_Goal_Contrastive_RL",
+  "export_group": "rl2025_skill50_passed40",
+  "eval_metrics": {
+    "error_count": 0,
+    "warning_count": 7,
+    "final_rubric_count": 19
+  },
+  "overall_score": 0.9852,
+  "score": 0.9852,
+  "target": [
+    "evidence",
+    "claim",
+    "formulation",
+    "contrast"
+  ],
+  "scores": {
+    "structure_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "结构对齐评估: 11/11 通过"
+    },
+    "citation_alignment": {
+      "score": 0.53,
+      "passed": false,
+      "applicable": true,
+      "details": "引用对齐评估: 3/5 通过 (cite_edges=10, papers=10)"
+    },
+    "deepresearch_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "通过 DeepResearch 题面门禁"
+    },
+    "evidence_alignment": {
+      "score": 0.68,
+      "passed": true,
+      "applicable": true,
+      "details": "证据对齐评估 (LLM): 6/8 通过"
+    },
+    "mechanism_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 mechanism 节点，跳过机制对齐检查"
+    },
+    "boundary_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 boundary 节点，跳过边界对齐检查"
+    },
+    "counterfactual_robustness": {
+      "score": 0.895,
+      "passed": true,
+      "applicable": true,
+      "details": "反事实评估 (LLM): 4/5 通过"
+    }
+  },
+  "failed": [
+    "citation_alignment"
+  ],
+  "warning": [
+    "citation_alignment",
+    "evidence_alignment"
+  ]
+}

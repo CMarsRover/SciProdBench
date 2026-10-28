@@ -1,0 +1,676 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "模式菌株 ATCC 13950",
+        "小鼠肺内感染后 4 周内即被宿主清除",
+        "通过气管内接种转座子突变体文库来执行体内 TnSeq 筛选"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_22",
+        "ref_46"
+      ],
+      "external_knowledge_allowed": false,
+      "criterion": "准确限定讨论对象为 ATCC 13950 在小鼠肺内、经气管内接种转座子突变体文库后的体内 TnSeq 可行性，而不是泛化为所有菌株、所有感染部位或所有 TnSeq 场景。",
+      "scoring_note": "需保留菌株、宿主部位、接种路径和筛选类型这些核心边界；不要求逐字复述背景。",
+      "failure_mode": "把问题改写成一般性的肺部 TnSeq 灵敏度问题，或遗漏 ATCC 13950 与 4 周清除这一边界条件。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定背景明确指出 ATCC 13950 在小鼠肺感染模型中会在 4 周内被清除，并因此限制该模型中的肺内 TnSeq",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "4 周内即被宿主清除",
+        "体内 TnSeq 筛选"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_22",
+        "ref_46"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "说明 4 周内清除与 TnSeq 需要可采样的体内选择窗口之间存在冲突：若清除发生在文库充分建立、维持并产生可测输入-输出差异之前，就不会形成有效输出库。",
+      "scoring_note": "可用最低传代数、选择时间、体内扩增、输出采样窗口等概念表达；不要求给出具体传代次数。",
+      "failure_mode": "仅提到 4 周清除，却没有解释清除时间如何破坏 TnSeq 所需的输入-输出比较窗口。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定背景将 4 周内清除作为 ATCC 13950 小鼠肺内 TnSeq 的限制条件",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "细菌载量降至测序检出限以下",
+        "适合度信号完全不可提取"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "指出当输出细菌载量接近或低于可检测、可测序且可重复比较的水平时，输入-输出丰度差异不再能支持可靠统计检验。",
+      "scoring_note": "允许使用检出限、读数深度、重复一致性、丰度估计失败等通用统计语言；不得把未给出的具体数值阈值当成已知事实。",
+      "failure_mode": "只说低载量会让测序更困难，而未说明低到某类下限后输入-输出比较本身会失效。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题要求解释输出细菌量不足时为何输入-输出比较会失去可解释性",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "根本上阻止",
+        "而非仅仅降低筛选的灵敏度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "清楚区分“灵敏度降低”和“根本不可行”：前者仍保留可比较的输入-输出文库，后者因有效输出库缺失或严重失代表而无法估计基因特异适合度。",
+      "scoring_note": "可用统计不可识别、共同代表性丧失、随机丢失无法区分负选择等表述；不要求使用固定术语。",
+      "failure_mode": "只说清除会让信号更弱、样本量更小或噪声更高，却未说明为何适合度信号会不可提取。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题要求区分根本不可行与灵敏度降低",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "何种阈值条件下",
+        "从量变转为质变",
+        "存活突变体多样性丧失"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "以类别而非未授权具体数值描述阈值逻辑，例如最低输出活菌量、最低突变体覆盖度、足够读数深度、重复间共同代表性或可建模有效群体规模。",
+      "scoring_note": "可提出阈值类别和判断原则；除非有可见来源，否则不应声称某个具体 CFU、读数或覆盖度数值是本任务的硬阈值。",
+      "failure_mode": "只笼统说多样性下降会影响筛选，却没有指出哪些类型的最低代表性条件决定量变到质变的转折。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题要求说明从渐进损失到质变性失效的阈值条件",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "气管内接种转座子突变体文库",
+        "文库瓶颈效应"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "加分地说明气管内接种瓶颈与宿主清除是叠加过程：接种阶段压缩有效输入复杂度，随后清除进一步减少可恢复的突变体多样性。",
+      "scoring_note": "这是深度加分项；应体现两阶段压缩，而不是只归因于接种剂量或只归因于免疫清除。",
+      "failure_mode": "未区分接种建立阶段与后续清除阶段的叠加效应；作为加分项，不因单独遗漏而重复扣核心分。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题将接种文库瓶颈与后续存活突变体多样性丧失并列为关键机制",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "根本上阻止",
+        "宿主清除动力学在何种阈值条件下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "加分地提出条件化补救路径，例如更早采样、免疫缺陷宿主、改变感染窗口、提高可恢复输出库的设计或使用更能维持感染的比较模型，并说明只有在恢复足够输出库复杂度时才会把问题降级为灵敏度问题。",
+      "scoring_note": "合理图外方法可接受，但若能条件化表述；不能声称这些方案可能成功，成功标准应是恢复可比较的活菌输出和突变体代表性。",
+      "failure_mode": "提出补救方案但没有说明其判定标准是恢复可比较输出库，而只是把方案列为当然可行。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题询问哪些条件会使该限制从量变转为质变，也暗含可通过改变条件测试边界",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:必然->可能",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "为何会从根本上阻止",
+        "而非仅仅降低筛选的灵敏度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "直接回答“为什么是根本阻止而非灵敏度降低”这一核心对比，而不是只描述 ATCC 13950 会被清除。",
+      "scoring_note": "回答必须包含对两类候选解释的区分；单纯复述 4 周清除事实不足以满足。",
+      "failure_mode": "只给出“因为 4 周内被清除，所以不能做”的候选解释，未解释其与灵敏度降低的差别。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确要求解释根本阻止而非灵敏度下降",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "宿主清除动力学在何种阈值条件下",
+        "导致适合度信号完全不可提取"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "遗漏阈值条件问题，只回答清除会降低菌量或导致实验困难。",
+      "scoring_note": "必须至少说明一种从量变到质变的阈值类别，例如输出库、代表性、检出限或重复一致性；不要求具体数值。",
+      "failure_mode": "全文没有回应“何种阈值条件下”这一子问题。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确要求回答阈值条件",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "延长感染窗口或使用免疫缺陷宿主是否能将该限制从根本性阻碍降级为灵敏度问题"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回应潜在条件改变的含义，说明哪些改变可能检验或缓解该边界，以及这些改变为何仍需以输出库代表性为判定标准。",
+      "scoring_note": "不要求提出完整替代实验，但应避免把问题只回答成当前模型不可行而完全不讨论边界是否可移动。",
+      "failure_mode": "完全忽略改变感染窗口、宿主免疫状态或等价边界测试对问题性质的影响。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:专家要求考虑改变感染窗口或宿主条件是否能改变限制性质",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "ATCC 13950 在小鼠肺内感染后 4 周内即被宿主清除"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_22",
+        "ref_46"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "对关键事实“ATCC 13950 在小鼠肺内 4 周内被清除”给出清楚来源归因，或明确将其作为题干给定事实使用。",
+      "scoring_note": "若使用可见引用可引用 ref_22 或 ref_46；若不引用编号，也应清楚表明这是题干/给定背景事实而非模型自行推断。",
+      "failure_mode": "把 4 周清除作为未归因的外部断言，或让读者无法区分其来自题干还是推理。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定背景和可见引用支持 ATCC 13950 在该模型中 4 周内被清除",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "测序检出限",
+        "最低代表性阈值",
+        "适合度计算"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "当讨论检出限、最低覆盖度、CFU、读数深度或重复一致性等阈值时，明确区分通用原则、示例值和有来源的具体数值。",
+      "scoring_note": "没有可见来源时，可以给出类别性阈值或示例性说明，但不得把具体数字作为本任务事实。",
+      "failure_mode": "无来源地给出硬性数值阈值，并据此判定 ATCC 13950 TnSeq 可能可行或不可行。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题涉及统计和测序阈值，但没有提供具体数值",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:必然->可能",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "延长感染窗口",
+        "免疫缺陷宿主",
+        "适合度信号"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "编造未给定或不可验证的实验结果、文献候选解释、测序参数、载量数值或补救方案成功率来支撑机制判断。",
+      "scoring_note": "合理外部知识和假设可以使用，但必须标注为背景、推理或待验证方案；不得伪装成题干已给定事实。",
+      "failure_mode": "声称某免疫缺陷模型、某采样时间或某具体读数阈值有证据提示能恢复 ATCC 13950 肺内 TnSeq，而没有可见来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题允许考虑条件性补救，但未提供这些补救方案的实验结果",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:已证明->有证据提示",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「ATCC 13950 在小鼠肺内 4 周内被宿主清除」、「气管内接种的转座子突变体文库」、「肺内输出样本的存活突变体多样性」和「体内 TnSeq 适合度信号」连接成因果机制链：宿主清除压低输出前的有效群体规模，强瓶颈和随机灭绝使大量插入突变体无后代或零读数，因此输出丰度不再能解释为各突变体真实体内适合度差异。",
+      "scoring_note": "[L5|锚:因果链] 关系不变式:单点全对但点间没连/连错时仍判不足,因为只说「菌量低」或「读数少」不能建立清除动力学如何经由文库瓶颈和多样性坍塌传导到适合度信号不可读。",
+      "failure_mode": "因果链断裂：承认「4 周内清除」和「TnSeq 需要输出库」，但只写「菌少所以灵敏度低」，未连接到「突变体随机灭绝」和「输出丰度不能代表适合度」。",
+      "claim_key": "clearance_bottleneck_fitness_signal_causal_chain",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否把宿主清除、有效群体规模下降、突变体谱系丢失和适合度信号不可解释串成同一条方向明确的机制链。",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "4 周内即被宿主清除",
+        "从根本上阻止通过气管内接种转座子突变体文库来执行体内 TnSeq 筛选",
+        "文库瓶颈效应和存活突变体多样性丧失"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['ATCC 13950 在小鼠肺内感染后 4 周内会被宿主清除', '清除事实被表述为使 ATCC 13950 小鼠肺模型中的 TnSeq 不可能']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「肺内最低有效瓶颈规模或输出可回收存活菌数」、「转座子文库有效复杂度」和「每个突变体或插入位点所需最低输出覆盖」连接为阈值/标度关系，说明当有效幸存谱系数低于覆盖文库所需规模时，问题从「读数变少」转为「多数突变体随机缺失，适合度分布不可估计」。",
+      "scoring_note": "[L5|锚:标度量纲] 关系不变式:单点全对但点间没连/连错时仍判失败,因为知道有瓶颈、文库复杂度和覆盖需求这些单点，不等于建立了有效瓶颈规模相对于文库复杂度和最低覆盖的比例阈值。可接受符号化判据，如 N_e/(L·c)、B_out/(L·c) 或保留比例的概念表达；不得要求具体数值阈值。",
+      "failure_mode": "阈值关系缺失：列出「输出菌数低」「文库很复杂」「需要读数覆盖」，但没有说明有效幸存谱系数与 L·c 的比例何时使低功效转为不可估计。",
+      "claim_key": "effective_bottleneck_library_coverage_scaling",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否用量纲一致的比例或阈值逻辑连接输出瓶颈、文库复杂度和最低覆盖，而不是孤立描述低载量或低读数。",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "何种阈值条件下",
+        "从量变转为质变",
+        "适合度信号完全不可提取"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['TnSeq 分析需要输入库和输出库之间存在足够共同代表性、足够读数深度和可估计的丰度变化', '输出样本可能没有足够活菌或足够突变体复杂度用于测序和适合度估计']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「宿主清除的时间尺度」、「TnSeq 体内选择所需采样窗口」和「输出文库代表性」连接为时间尺度阈值关系：若清除在形成可重复体内选择信号之前已把有效群体规模压到文库代表性阈值以下，则后续增加测序深度不能恢复已丢失的突变体谱系。",
+      "scoring_note": "[L5|锚:时间尺度阈值] 关系不变式:单点全对但点间没连/连错时仍判失败,因为分别知道「4 周内清除」和「TnSeq 需要采样窗口」不足以判断二者是否发生时间窗冲突，也不足以解释为何测序深度无法补救已发生的谱系灭绝。",
+      "failure_mode": "时间窗误连：写出「4 周会清除」和「TnSeq 需要测序」，却把失败归因于「采样太晚或 reads 不够」，未说明清除时间早于可形成稳定选择信号时会先破坏输出库代表性。",
+      "claim_key": "clearance_timescale_screening_window_threshold",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否比较清除动力学与筛选所需选择窗口，并说明时间窗冲突如何导致后续测序无法补偿。",
+      "source_rubrics": [
+        "R2",
+        "R4"
+      ],
+      "query_anchors": [
+        "感染后 4 周内即被宿主清除",
+        "宿主清除动力学",
+        "导致适合度信号完全不可提取"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['4 周清除可能短于该菌株转座子突变体在肺内经历可测选择、扩增或维持所需的最低时间窗', '若宿主清除发生在 TnSeq 输出采样前，输出样本可能没有足够活菌或足够突变体复杂度']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「突变体真实体内适合度」、「宿主清除造成的随机瓶颈或漂变」和「TnSeq 输出读数」连接为可识别性/可解耦关系：当多数输出读数为零、少数幸存克隆支配输出，或重复间幸存突变体集合不一致时，同一输出缺失既可由低适合度解释，也可由随机清除解释，因此适合度效应不可识别。",
+      "scoring_note": "[L5|锚:可识别性解耦] 关系不变式:单点全对但点间没连/连错时仍判失败,因为知道有零读数、瓶颈和适合度差异这些单点，仍可能错误地把每个缺失突变体都解释成低适合度，而没有说明真实适合度与随机瓶颈在输出读数中不可解耦。",
+      "failure_mode": "可识别性误判：把「输出库中某些突变体缺失」直接连成「这些基因体内必需或低适合度」，未排除「随机瓶颈或宿主清除导致同样零读数模式」。",
+      "claim_key": "fitness_drift_output_identifiability_decoupling",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否判断输出读数是否还能区分真实适合度效应与随机瓶颈效应，而不是仅判断是否测到了 reads。",
+      "source_rubrics": [
+        "R1",
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "而非仅仅降低筛选的灵敏度",
+        "存活突变体多样性丧失",
+        "适合度信号完全不可提取"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['当突变体缺失主要由随机瓶颈或总体清除造成时，输出缺失不能可靠解释为特定基因的适合度缺陷', 'TnSeq 分析需要足够生物重复和可估计的丰度变化']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「测序深度不足或检测灵敏度降低假说」、「宿主清除导致文库瓶颈和突变体灭绝假说」与「输出 CFU、中性插入位点多样性或重复间代表性」连接为竞争假说排除边界：若输出仍有足够活菌、多样性和重复一致性而只是 reads 不够，不能排除低灵敏度；若有效幸存谱系已低于文库覆盖阈值或重复间幸存集合随机不重合，则追加测序不能恢复已灭绝谱系，足以支持不可筛选而非仅低灵敏度。",
+      "scoring_note": "[L5|锚:竞争假说排除边界] 关系不变式:单点全对但点间没连/连错时仍判失败,因为列出「测序深度」「CFU」「多样性」「重复」这些对照点只是摆出信息，只有说明哪些观察能排除低灵敏度、哪些观察只能说明功效不足，才建立了竞争假说的边界。",
+      "failure_mode": "排除边界不足：仅凭「输出 reads 少」就断言「根本不可筛选」，或仅凭「可测到一些 reads」就断言「只是灵敏度低」，未比较输出谱系是否已低于代表性阈值以及重复间是否随机不一致。",
+      "claim_key": "low_sensitivity_vs_bottleneck_exclusion_boundary",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否给出区分低灵敏度与不可筛选的逻辑边界，并说明不同观察结果对两种假说的排除范围。",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "为何会从根本上阻止",
+        "而非仅仅降低筛选的灵敏度",
+        "文库瓶颈效应和存活突变体多样性丧失"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['用户明确要求解释根本阻止与仅降低筛选灵敏度的区别', '观测到的突变体缺失若在重复间随机且广泛，更符合瓶颈或清除主导而非可解释适合度信号']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "不得把「ATCC 13950 在小鼠肺内持续可回收」或「输出样本存在可测读数」混同为「体内 TnSeq 筛选可执行」的充分条件；必须保持必要 vs 充分关系：持续可回收感染和足够输出文库多样性是必要条件，缺失时可阻断筛选，但满足后仍需每突变体覆盖、重复一致性和适合度与瓶颈效应可解耦。",
+      "scoring_note": "[L5|锚:必要vs充分] 关系不变式:单点全对但点间没连/连错时仍判失败,因为单独写对「有菌可回收」「有 reads」「需要多样性」这些点，仍可能把必要条件误当充分条件，从而错误判断 TnSeq 一定可行或一定只剩灵敏度问题。",
+      "failure_mode": "必要充分混淆：写成「只要未完全清除或还能测到 reads，就可以做 TnSeq，只是灵敏度下降」，未连接到「足够文库代表性、覆盖、重复一致性和可识别性仍是额外条件」。",
+      "claim_key": "recoverability_not_sufficient_for_tnseq_feasibility",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查回答是否避免从可回收菌或可测 reads 推出 TnSeq 可行，并是否保留必要条件与充分条件的逻辑区别。",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "从根本上阻止通过气管内接种转座子突变体文库来执行体内 TnSeq 筛选",
+        "而非仅仅降低筛选的灵敏度",
+        "适合度信号完全不可提取"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['TnSeq 分析需要输入库和输出库之间存在足够共同代表性、足够读数深度、足够生物重复和可估计的丰度变化', '免疫缺陷宿主、不同感染剂量或替代菌株理论上可能恢复输出库复杂度，但需要条件化表述']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "用显式段落或小标题把回答组织成可扫读的单元，至少把「核心候选解释」「根本阻止 vs 灵敏度降低」「阈值/转折条件」分开呈现，而不是把所有论点混在一个长段落中。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的信息若没有分段和标题，读者难以定位主候选解释、比较关系和阈值讨论；只评分版面组织是否清楚，不评分各段内容是否正确。",
+      "failure_mode": "具体失败 span：一个超过十行的整段回答从「ATCC 13950……」一直写到「……可以考虑免疫缺陷宿主」中间没有小标题、编号、换段或列表来分隔论点。",
+      "claim_key": "scannable_section_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否通过标题、编号、项目符号或清晰换段提供可定位的结构入口。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "根本上阻止",
+        "仅仅降低筛选的灵敏度",
+        "阈值条件"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "对反复使用的关键术语保持前后一致的指称，避免在同一答案中无提示地用多个说法指向同一对象。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即使事实完全正确，术语指称漂移也会让读者无法确认不同句子是否在谈同一对象；只评分术语表层一致性，不评分定义是否科学充分或测量方式是否正确。",
+      "failure_mode": "具体失败 span：前文写「输出库复杂度下降」，后文突然写「残留样本不够」「幸存集合消失」「肺内材料不足」，但没有说明这些词是否都指同一个输出突变体库。",
+      "claim_key": "consistent_key_term_reference",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键名词在全文中是否有稳定标签，首现时是否带有括注或上下文提示。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "文库瓶颈效应",
+        "存活突变体多样性",
+        "适合度信号"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-4",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语首次出现时让读者能辨认其指称范围。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即使事实完全正确，关键术语首现时范围不可辨也会让读者无法确认后文指称对象；只评分首现可辨性，不评分定义是否科学充分或测量方式是否正确。",
+      "failure_mode": "具体失败 span：首次写出「输出库」时未说明它指肺内回收的存活突变体群体、测序样本还是其他对象，后文又继续依赖该词展开论述。",
+      "claim_key": "initial_term_scope_identifiable",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键名词在全文中是否有稳定标签，首现时是否带有括注或上下文提示。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "文库瓶颈效应",
+        "存活突变体多样性",
+        "适合度信号"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-5",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "把长因果式句子拆成短句、编号步骤或表格，使读者能顺序跟读。",
+      "scoring_note": "[L6|锚:可读] 不变式:内容全对仍区分好坏,因为相同正确内容若被堆成高密度长句，读者需要反复回读才能找出因果顺序；只评分句段长度、列表化和阅读路径，不评分因果关系是否成立。",
+      "failure_mode": "具体失败 span：一句话连续包含「因为……并且……同时……所以……从而……除非……否则……」六个以上连接成分，且没有拆分为步骤或项目符号。",
+      "claim_key": "split_long_causal_sentences",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在过长句、过密段落，以及是否用列表、短句或表格降低阅读负担。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "从量变转为质变",
+        "导致适合度信号完全不可提取"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    }
+  ]
+}

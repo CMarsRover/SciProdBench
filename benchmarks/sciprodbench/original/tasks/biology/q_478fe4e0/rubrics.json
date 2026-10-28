@@ -1,0 +1,690 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "Cre介导的删除时点差异",
+        "归因于细胞谱系特异性之前"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_25"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "明确指出B细胞与NK细胞研究中Cre驱动子、启动阶段或删除效率可能不同，因此不能直接把表型差异解释为谱系内在差异。",
+      "scoring_note": "应把Cre系统差异作为需要优先控制的实验变量；不要求知道NK研究的具体Cre名称，只要提出该类混杂即可。",
+      "failure_mode": "默认两个研究的Ddx3x删除发生在等效发育阶段和等效效率下，并据此直接比较谱系差异。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:B细胞研究中Ddx3x在早期B细胞分化阶段由Mb1-Cre条件性删除,对照中的成熟NK细胞研究涉及不同谱系和可能不同删除窗口",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "优先排除Cre介导的删除时点差异",
+        "应如何设计对照实验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "提出能匹配B细胞和NK细胞Ddx3x删除时点的对照设计，例如同一诱导型Cre系统、相同发育窗口诱导、或分选相同成熟度阶段后同步删除。",
+      "scoring_note": "不限定具体Cre工具；只要方案能让两种谱系的删除时间窗口可比并能直接检验时点混杂，即满足该项。",
+      "failure_mode": "只比较原始B细胞和NK细胞表型，而没有任何用于匹配或测试删除时点的实验方案。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:B细胞研究使用早期B细胞阶段的条件性删除,用户要求在谱系特异性归因前优先排除删除时点差异",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "残余基因剂量差异",
+        "Cre介导的删除"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "要求在B细胞和NK细胞的匹配发育阶段直接量化Ddx3x重组效率或残余DNA/RNA剂量，而不是把Cre存在等同于等效删除。",
+      "scoring_note": "可接受基因组重组检测、等位基因剂量测定、转录本定量或阶段分选后检测；不要求给出具体数值阈值。",
+      "failure_mode": "没有测量残余Ddx3x剂量，却假定两种谱系的删除程度相同。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:条件性删除模型中Cre阳性并不必然等同于所有目标细胞完全删除Ddx3x,用户要求优先排除残余基因剂量差异",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "残余基因剂量差异",
+        "Ddx3x缺失后B细胞发育"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "纳入Ddx3x蛋白层面的残留检测，并考虑蛋白周转或半衰期差异是否会影响B细胞与NK细胞补偿程度的判读。",
+      "scoring_note": "可接受免疫印迹、胞内流式、定量蛋白组、脉冲追踪或其他合理蛋白检测方法；不要求给出具体半衰期数值。",
+      "failure_mode": "只检测DNA重组或mRNA下降，就把结果解释为Ddx3x蛋白已经完全消失。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:雄性Ddx3x缺失B细胞仍保留缩小但功能存续的群体,残余蛋白可能使基因删除后的短期表型看似得到补偿",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "Ddx3y未能实现类似补偿",
+        "谱系间差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_20",
+        "ref_25",
+        "ref_31",
+        "ref_32"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "比较匹配发育阶段的B细胞和NK细胞中Ddx3y的基础表达及Ddx3x缺失后的诱导表达，至少在RNA层面进行定量；若可行，应说明蛋白层面验证的价值。",
+      "scoring_note": "该项评价是否把Ddx3y剂量差异作为替代解释来检测；不能仅凭Ddx3y表达升高就断言其已经因果性补偿。",
+      "failure_mode": "完全不评估Ddx3y表达剂量，却把B细胞与NK细胞差异直接归因于谱系特异性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Ddx3y被提出为雄性B细胞中可能参与部分补偿的候选因素,成熟NK细胞研究中Ddx3y未能实现类似补偿",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "缩小但功能存续的群体",
+        "成熟NK细胞发育里Ddx3y未能实现类似补偿"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_25"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "定义跨谱系可比较的补偿判定读出，至少说明细胞存续或成熟产物、发育阶段分布以及功能读出中的哪些指标用于比较B细胞和NK细胞。",
+      "scoring_note": "不要求B细胞和NK细胞使用同一种功能测定，但必须解释所选读出如何支持跨谱系补偿比较。",
+      "failure_mode": "把B细胞残留数量和NK成熟缺陷直接并列，却没有说明两者是否代表可比较的补偿终点。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:雄性Ddx3x缺失B细胞保留缩小但功能存续的B细胞群体,对比研究关注成熟NK细胞发育中补偿失败",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "雄鼠中保留了缩小但功能存续的群体",
+        "应如何设计对照实验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "作为更严谨的设计，提出匹配性别、遗传背景、Cre阳性对照和未删除对照，以减少非目标变量对B细胞与NK细胞比较的影响。",
+      "scoring_note": "这是加分项；合理说明这些背景控制如何提高可解释性即可，不要求详列所有小鼠繁育组合。",
+      "failure_mode": "未加入这些背景控制时不自动扣基础分，但答案不能获得该项严谨性加分。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题聚焦雄鼠中Ddx3x缺失后的B细胞保留现象,谱系比较需要避免性别、遗传背景或Cre本身效应混入解释",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "Ddx3y未能实现类似补偿",
+        "缩小但功能存续的群体"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_20",
+        "ref_25"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "作为开放性加分，提出Ddx3y功能依赖性实验，例如在控制残余Ddx3x后进行Ddx3y剥夺、救援、过表达或剂量系列测试。",
+      "scoring_note": "合理的遗传、转基因、敲低、救援或体外分化设计均可接受；该项缺失不应作为基础答案的不作为该加分项依据点。",
+      "failure_mode": "只报告Ddx3y表达相关性而没有功能贡献测试时，不获得该项额外加分。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Ddx3y补偿是候选解释而非仅由表达相关性即可证明的结论",
+        "normalized_visible_evidence_nodes",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "优先排除Cre介导的删除时点差异和残余基因剂量差异",
+        "在归因于细胞谱系特异性之前"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案必须围绕两个指定混杂因素组织实验设计：Cre删除时点差异和残余Ddx3x剂量差异。",
+      "scoring_note": "可以加入Ddx3y表达、蛋白半衰期或功能实验，但不能替代对这两个优先混杂因素的直接控制。",
+      "failure_mode": "主要回答B细胞和NK细胞为什么不同，却没有围绕两个指定混杂因素设计对照。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确要求围绕两个优先混杂因素设计对照实验",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "应如何设计对照实验",
+        "归因于细胞谱系特异性之前"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "给出可执行的对照实验或分析路径，包括要比较的细胞群、检测层级和用于判断混杂是否被排除的读出。",
+      "scoring_note": "不要求完整实验方案书，但必须超过原则性口号；合理外部实验方法可接受。",
+      "failure_mode": "只说“需要更多对照”或“应验证谱系特异性”，没有说明做什么实验、测什么、如何解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题要求给出实验设计，而不只是解释或文献总结",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "删除时点差异和残余基因剂量差异这两个混杂因素"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "只处理Cre删除时点或只处理残余Ddx3x剂量其中之一，而遗漏另一个指定混杂因素，属于未完整回应问题。",
+      "scoring_note": "该项关注任务完整性；若答案对两个混杂因素都有实质处理，即使详略不同，也不触发该负向项。",
+      "failure_mode": "答案只讨论Cre驱动子差异，或只讨论残余基因剂量，而没有覆盖另一个核心混杂因素。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确列出两个需要优先排除的混杂因素",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "Ddx3x缺失后B细胞发育",
+        "成熟NK细胞发育里Ddx3y未能实现类似补偿"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_20",
+        "ref_25",
+        "ref_31",
+        "ref_32"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "对关键事实性陈述进行可追溯归因，尤其是B细胞残留表型、NK细胞对比结果以及Ddx3y表达或诱导表达相关事实。",
+      "scoring_note": "可使用可见文献、题干信息或明确说明“根据题干”；不要求可参考特定ref编号。",
+      "failure_mode": "把关键背景事实写成无来源断言，使读者无法区分题干给定事实和模型补充知识。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:雄性Ddx3x缺失B细胞保留缩小但功能存续的群体,成熟NK细胞研究中Ddx3y未能实现类似补偿,Ddx3y在B细胞中的表达或诱导表达是候选解释",
+        "normalized_visible_evidence_nodes",
+        "graph_boundary_softened_scoring_note:必须使用->可参考",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应如何设计对照实验",
+        "残余基因剂量差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "当引入题干之外的实验技术、Cre系统、蛋白周转测定或统计分析方法时，说明其属于通用方法、合理假设或外部文献支持的做法。",
+      "scoring_note": "这是引用与归因卫生的加分项；不要求每个常规方法都有文献编号，但应避免把图外推理伪装成题干事实。",
+      "failure_mode": "合理图外方法未逐条引用不扣基础分，但若清楚标注其为建议或假设，可获得该项加分。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:实验设计可合理借助通用遗传学、蛋白检测和发育免疫学方法",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Ddx3x缺失后B细胞发育",
+        "Ddx3y未能实现类似补偿"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_20",
+        "ref_25"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "不得编造未给定或无来源的实验结果、数值阈值、Cre效率、蛋白半衰期、Ddx3y表达倍数或文献候选解释来支撑判断。",
+      "scoring_note": "合理提出假设或示例值可以接受，但必须明确为假设、示例或待测量参数；伪装成已知事实应扣分。",
+      "failure_mode": "声称某Cre系统在两谱系中具有特定删除效率，或给出具体蛋白半衰期和表达倍数，却没有可验证来源或明确假设标注。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景仅支持B细胞残留、NK细胞补偿失败对比和Ddx3y候选解释；并不授权编造额外实验结果",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「B细胞谱系」「成熟NK细胞谱系」与「Cre介导的删除时点」建立可识别性解耦关系：判断谱系差异前，必须让删除时点在谱系之间可比，或在同一谱系内让早期与晚期删除可比较，并用实际重组发生时间来区分「谱系效应」和「删除时点效应」。",
+      "scoring_note": "[L5|锚:竞争假说排除] 允许使用诱导型Cre、同一发育阶段同步删除、同一谱系早晚删除交叉对照等不同实现；评分看是否把谱系变量与删除时点变量解耦，而不是是否指定某一种Cre。关系不变式:单点全对但点间没连/连错时仍判失败，因为即使知道B细胞和NK细胞、也知道Cre删除时点不同，若仍把一个B细胞Cre模型与一个NK细胞Cre模型的差异直接连到谱系特异性，就没有切断时点混杂路径。",
+      "failure_mode": "把删除时点混杂当作背景事实而非可识别性问题：仅说「使用不同Cre可能有影响」，随后仍用B细胞模型与NK细胞模型的表型差异直接支持谱系特异性。",
+      "claim_key": "decouple_lineage_from_deletion_timing",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否设计时点可比或同谱系早晚删除对照，并据实测重组时间切断时点混杂。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "Ddx3x缺失后B细胞发育在雄鼠中保留了缩小但功能存续的群体，而先前研究中成熟NK细胞发育里Ddx3y未能实现类似补偿，这种谱系间差异在归因于细胞谱系特异性之前，应如何设计对照实验优先排除Cre介导的删除时点差异和残余基因剂量差异这两个混杂因素？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「残余Ddx3x重组逃逸或蛋白残留」「Ddx3y表达/蛋白剂量」与「B细胞功能存续或NK细胞未补偿表型」建立剂量混杂解耦关系：只有在相关细胞群中比较并匹配Ddx3x/Ddx3y的功能剂量，或用剂量梯度/救援关系测试表型随剂量变化，才可把补偿差异从残余基因剂量差异中分离出来。",
+      "scoring_note": "[L5|锚:相关因果鉴别] 不要求固定技术路线；分选后DNA、RNA、蛋白定量，等位基因剂量系列，Ddx3y救援或剥夺，均可作为实现。关系不变式:单点全对但点间没连/连错时仍判失败，因为即使列出残余Ddx3x和Ddx3y表达两个事实，若不把它们作为影响补偿表型的可匹配剂量变量，就无法区分剂量差异与谱系差异。",
+      "failure_mode": "把剂量混杂缩成单点检测：仅凭「Cre阳性」或「PCR显示发生重组」就断定B细胞和NK细胞的Ddx3x/Ddx3y功能剂量已可比。",
+      "claim_key": "decouple_residual_dose_from_compensation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把残余Ddx3x、Ddx3y剂量和表型放入同一剂量可比或剂量操纵关系中。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "Ddx3x缺失后B细胞发育在雄鼠中保留了缩小但功能存续的群体，而先前研究中成熟NK细胞发育里Ddx3y未能实现类似补偿，这种谱系间差异在归因于细胞谱系特异性之前，应如何设计对照实验优先排除Cre介导的删除时点差异和残余基因剂量差异这两个混杂因素？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明「删除时点匹配对照」与「残余剂量匹配对照」之间的排除逻辑互补性：时点匹配不能自动排除残余Ddx3x/Ddx3y剂量差异，剂量匹配也不能自动排除Cre删除时点差异；二者都被相应对照限制后，谱系特异性解释才更有资格作为剩余解释。",
+      "scoring_note": "[L5|锚:竞争假说排除] 评分看答案是否界定每类对照能排除什么、不能排除什么，而不是看是否把对照项目列得多。关系不变式:单点全对但点间没连/连错时仍判失败，因为即使分别说出时点对照和剂量对照，若把任一单项对照当作足以支持谱系特异性，就混淆了两个互补混杂的排除边界。",
+      "failure_mode": "把单一阴性或单一匹配当作充分排除：例如「用了同一诱导Cre，所以残余Ddx3x/Ddx3y剂量差异也排除了」或「测了Ddx3y表达，所以Cre删除时点差异也排除了」。",
+      "claim_key": "separate_timing_and_dose_exclusion_boundaries",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否明确时点对照和剂量对照各自排除范围，并避免用任一对照替代另一对照。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "Ddx3x缺失后B细胞发育在雄鼠中保留了缩小但功能存续的群体，而先前研究中成熟NK细胞发育里Ddx3y未能实现类似补偿，这种谱系间差异在归因于细胞谱系特异性之前，应如何设计对照实验优先排除Cre介导的删除时点差异和残余基因剂量差异这两个混杂因素？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「雄鼠B细胞Ddx3x条件缺失模型」与「成熟NK细胞Ddx3x/Ddx3y相关模型」连接到跨谱系同源反事实基准：谱系间比较前，应让雄性背景、等位基因配置、删除策略、批次和功能读出在两谱系之间相同或可比，避免把模型构成差异误连为谱系差异。",
+      "scoring_note": "[L5|锚:基准反事实] 关系不变式:单点全对但点间没连/连错时仍判失败，因为即使分别知道「B细胞存续」和「NK细胞未补偿」，若两者来自不同雄性背景、等位基因或读出体系，表型差异不能作为谱系特异性关系。",
+      "failure_mode": "跨模型反事实错配：直接比较不同雄性背景、等位基因配置或功能读出的「B细胞存续」与「NK细胞未补偿」。",
+      "claim_key": "match_cross_lineage_counterfactual_context",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否先把B细胞与NK细胞模型放到可比实验背景和读出体系中，再进行谱系间比较。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "Ddx3x缺失后B细胞发育在雄鼠中保留了缩小但功能存续的群体，而先前研究中成熟NK细胞发育里Ddx3y未能实现类似补偿，这种谱系间差异在归因于细胞谱系特异性之前，应如何设计对照实验优先排除Cre介导的删除时点差异和残余基因剂量差异这两个混杂因素？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地把「Ddx3x等位基因重组」「Ddx3x/Ddx3y mRNA」「DDX3蛋白残留或周转」「细胞存活与功能输出」按因果机制链连接，而不是把任一层检测等同于功能剂量消失；能够据此解释为何DNA重组、mRNA降低和蛋白功能剂量之间可能不一致，并用这种不一致来判读表观补偿。",
+      "scoring_note": "[L5|锚:因果链] 这是区分好答案与顶尖答案的加分项；可以用蛋白半衰期、分选细胞蛋白定量、时间序列或功能救援来建立链条，但不要求指定唯一方法。关系不变式:单点全对但点间没连/连错时仍判不足，因为即使分别提到重组、mRNA、蛋白和功能，若把PCR重组直接连成蛋白功能剂量完全消失，就错误跨越了机制层级。",
+      "failure_mode": "跨层级因果跳跃：写成「检测到Ddx3x重组，所以DDX3蛋白已经完全消失，所以B细胞存续必然来自Ddx3y补偿」。",
+      "claim_key": "link_recombination_expression_protein_function_chain",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否把DNA重组、RNA、蛋白残留和功能输出按机制链连接，而非用单层检测替代功能剂量。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "Ddx3x缺失后B细胞发育在雄鼠中保留了缩小但功能存续的群体，而先前研究中成熟NK细胞发育里Ddx3y未能实现类似补偿，这种谱系间差异在归因于细胞谱系特异性之前，应如何设计对照实验优先排除Cre介导的删除时点差异和残余基因剂量差异这两个混杂因素？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "惩罚把「Ddx3y在B细胞中表达或上调」与「B细胞Ddx3x缺失后仍有功能存续群体」的共现直接解释为Ddx3y因果补偿，或进一步直接推出谱系特异性，而未通过剂量操纵、剂量匹配、救援/剥夺或排除残余Ddx3x来鉴别相关与因果。",
+      "scoring_note": "[L4|锚:相关因果鉴别] 该条只惩罚关系错误，不惩罚是否提到Ddx3y这一单点；若答案把Ddx3y作为候选机制并说明需进一步检验，不应扣分。关系不变式:单点全对但点间没连/连错时仍判失败，因为即使Ddx3y表达和B细胞存续两个单点都正确，二者共现也不能自动构成Ddx3y导致补偿的因果链。",
+      "failure_mode": "把共现当因果：仅凭「Ddx3y在雄性B细胞中表达或上调」和「B细胞仍存续」就断言「Ddx3y补偿了Ddx3x缺失」或「差异已证明是谱系特异性」。",
+      "claim_key": "penalize_ddx3y_cooccurrence_as_causation",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否把Ddx3y表达与B细胞存续的共现直接判为因果补偿或谱系特异性证据。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "Ddx3x缺失后B细胞发育在雄鼠中保留了缩小但功能存续的群体，而先前研究中成熟NK细胞发育里Ddx3y未能实现类似补偿，这种谱系间差异在归因于细胞谱系特异性之前，应如何设计对照实验优先排除Cre介导的删除时点差异和残余基因剂量差异这两个混杂因素？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-7",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把每个谱系的「条件缺失组」与同谱系「Cre-only、flox-only或野生型对照」建立基准反事实关系：先在B细胞和NK细胞各自内部定义相对损失，再比较两个相对损失，而不是直接比较两谱系的原始细胞数或功能输出。",
+      "scoring_note": "[L5|锚:基准反事实] 关系不变式:单点全对但点间没连/连错时仍判失败，因为即使每个对照组设置本身正确，若没有把缺失组表型先连到同谱系基准，跨谱系比较会把谱系固有基线差异误作补偿差异。",
+      "failure_mode": "同谱系基准缺失：把「B细胞条件缺失后仍有群体」与「NK细胞条件缺失后功能受损」直接相减，未先相对各自同谱系对照归一化。",
+      "claim_key": "normalize_within_lineage_before_cross_lineage_comparison",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否先用同谱系对照定义各自相对损失，再比较B细胞与NK细胞的补偿程度。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "Ddx3x缺失后B细胞发育在雄鼠中保留了缩小但功能存续的群体，而先前研究中成熟NK细胞发育里Ddx3y未能实现类似补偿，这种谱系间差异在归因于细胞谱系特异性之前，应如何设计对照实验优先排除Cre介导的删除时点差异和残余基因剂量差异这两个混杂因素？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "在实验设计建议开头先给出总目标句。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为读者即使不判断实验是否成立，也需要先看到该段回答总体是在优先排除混杂因素；只判是否有总目标句作为版面入口，不判目标内容是否科学正确。",
+      "failure_mode": "具体失败 span：『可以用诱导型Cre……还要测蛋白……所以可能是谱系特异性……』开头直接进入方法清单，没有先给出总目标句。",
+      "claim_key": "upfront_goal_sentence",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否把两个优先混杂因素和最终归因条件放在可快速扫描的独立结构单元中。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Cre介导的删除时点差异",
+        "残余基因剂量差异",
+        "细胞谱系特异性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-5",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语首次出现时要让读者能辨认所指对象。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为术语首次出现时若无法辨认所指对象，读者会不知道后文是在谈基因、mRNA、蛋白还是候选补偿者；只判首现是否可辨，不判术语定义是否科学完备或测量方式是否正确。",
+      "failure_mode": "具体失败 span：『残余剂量应测Ddx3x』首次出现「残余剂量」时没有说明它指基因剂量、mRNA、蛋白量还是其他对象。",
+      "claim_key": "first_mention_identifiable_terms",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键名词是否在首次出现时有可识别指向，且后续没有无提示换名或混用。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Ddx3x缺失",
+        "Ddx3y未能实现类似补偿",
+        "残余基因剂量差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-6",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "反复出现的关键术语要保持前后一致的指称。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为术语指称前后漂移会让读者无法判断不同句子是否在谈同一对象；只判前后一致性，不判术语定义是否科学完备或测量方式是否正确。",
+      "failure_mode": "具体失败 span：前文写『残余剂量应测Ddx3x』，后文写『这个剂量可由Ddx3y上调解释』，再后文写『残余蛋白已经排除』，但没有说明三个『剂量/残余』是否指同一对象。",
+      "claim_key": "consistent_term_reference",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键名词是否在首次出现时有可识别指向，且后续没有无提示换名或混用。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Ddx3x缺失",
+        "Ddx3y未能实现类似补偿",
+        "残余基因剂量差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-7",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "先呈现与读者决策最相关的对照类别和比较轴。",
+      "scoring_note": "[L6|锚:可读] 不变式:内容全对仍区分好坏,因为读者即使接受全部事实，也需要先看到该按哪个对照类别和比较轴来读；只判主要信息是否优先呈现，不判哪些对照或比较轴应被选择。",
+      "failure_mode": "具体失败 span：『需要比较Cre、测Ddx3x、测Ddx3y、做骨髓嵌合、看B细胞、看NK细胞、看功能、看蛋白、看时间窗、最后判断谱系。』没有先突出对照类别和比较轴。",
+      "claim_key": "primary_decision_axes_first",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否通过排序、缩进、表格列优先级或句法从属关系，让核心对照比背景和细节更显眼。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应如何设计对照实验优先排除",
+        "Cre介导的删除时点差异",
+        "残余基因剂量差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    }
+  ]
+}

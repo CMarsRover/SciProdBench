@@ -1,0 +1,487 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "常规随机交叉验证",
+        "普通测试集性能"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案不得把常规随机交叉验证或普通测试集性能直接当作催化剂家族或底物骨架外推能力的证据。",
+      "scoring_note": "若答案承认常规性能只能支持训练分布附近的预测能力，并要求额外 scaffold-disjoint、family-out 或低相似性验证，则不触发该负向项；不要求使用固定指标名称。",
+      "failure_mode": "因为模型在随机划分中表现良好，就直接声称其已经能够预测新催化剂家族或新底物骨架。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:已有模型报告了常规交叉验证和普通测试集预测性能，但这些指标本身不等同于 scaffold 外推验证",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:trimmed_EC-1_anchors_avoid_false_twin"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "预测能力究竟来自对通用立体环境和过渡态相互作用的捕捉，还是来自催化剂/底物 scaffold 与训练集的结构相似性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应把可迁移的三维立体环境/过渡态相互作用学习与 scaffold 相似性驱动表述为需要区分的竞争性解释。",
+      "scoring_note": "只要答案清楚说明两种解释都可能造成表观预测能力，并提出后续验证来区分，即可满足；不要求使用固定术语。",
+      "failure_mode": "只判断模型好或不好，没有把可迁移反应物理与结构近邻内插作为竞争性来源进行区分。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务核心是判别模型性能来源，而不是仅评价一个机器学习模型的总体误差",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "催化剂/底物 scaffold 与训练集的结构相似性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应分别识别催化剂 scaffold 相似性和底物 scaffold 相似性这两个可能的混杂来源。",
+      "scoring_note": "可接受的答案可以分别讨论催化剂家族、底物骨架或二者组合的控制；只讨论其中一个层面却声称已回答全部相似性问题不满足该项。",
+      "failure_mode": "只讨论催化剂相似性或只讨论底物相似性，遗漏另一个 scaffold 层面的混杂。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:HVI-CADA 任务同时涉及手性碘芳烃催化剂和酚类底物，二者都可能形成结构相似性混杂",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "是否会因缺乏非共价相互作用和过渡态构型描述而显著失效",
+        "氢键/π作用/卤键模式明显脱离训练集"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案不得在缺少外推测试、误差分析、消融或新骨架实验验证时断言模型一定会显著失效或一定不会显著失效。",
+      "scoring_note": "可以提出模型可能失效或可能仍可部分泛化，但应说明需要哪些证据支持，例如外样本误差集中、非共价模式外样本表现变化或新骨架实验偏差；不得把假设写成既定结果。",
+      "failure_mode": "直接声称缺少非共价相互作用描述符可能导致失败，或直接声称全分子三维描述符足以保证新骨架成功预测。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:新型手性碘芳烃骨架上的失效风险是待验证的外推假设，而不是由常规测试性能自动决定的事实",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:必然->可能"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "substrate scaffold split",
+        "底物 scaffold"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应提出底物层面的 scaffold-disjoint 或低相似性验证设计，以检验模型对未见底物骨架的迁移能力。",
+      "scoring_note": "substrate scaffold split 是可接受实现，但不要求唯一实现；化学信息学聚类、核心骨架分组、人工定义底物系列或描述符空间低相似性分组均可，只要明确控制底物骨架近邻内插。",
+      "failure_mode": "只使用普通随机测试集来代表底物骨架外推，或完全没有底物层面的外推验证。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确要求用底物 scaffold 层面的划分来区分内插与外推",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "leave-one-catalyst-family-out"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应提出 leave-one-catalyst-family-out 或等价的催化剂家族留出验证，以检验模型是否能泛化到未见手性碘芳烃家族。",
+      "scoring_note": "可接受的实现包括按人工定义家族、核心骨架、聚类或描述符空间分组留出催化剂；关键是训练集中不含被测试家族的近邻 scaffold。",
+      "failure_mode": "没有催化剂家族层面的留出设计，却声称已经评估催化剂 scaffold 外推。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确要求通过留出催化剂家族来检验催化剂 scaffold 外推",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "low-similarity test set",
+        "区分内插与外推"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案可加分地提出使用 low-similarity test set 来检验模型在远离训练集近邻结构时是否仍有预测能力。",
+      "scoring_note": "相似性可定义在催化剂、底物、反应整体或描述符空间中；不要求唯一相似性指标，但应说明低相似性集合为什么比随机测试集更能检验外推。",
+      "failure_mode": "只讨论常规测试集性能，没有任何基于结构或描述符距离的外推压力测试。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:低相似性测试集可作为比随机测试集更直接的外推压力测试",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "引入空间位阻分布、氢键/π作用/卤键模式明显脱离训练集的新型手性碘芳烃骨架",
+        "模型是否会因缺乏非共价相互作用和过渡态构型描述而显著失效"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案不得遗漏用户关于训练集外新型手性碘芳烃骨架是否会暴露描述符不足的子问题。",
+      "scoring_note": "该项只评估是否回应这一明确子问题；外部知识可用于说明该子问题，但不得改变任务焦点或把它替换为一般数据划分讨论。",
+      "failure_mode": "回答只讨论 leave-one-family、scaffold split 或低相似性测试，却完全不回应新骨架和新相互作用模式可能导致失效的问题。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户将新型手性碘芳烃骨架的失效风险作为单独子问题提出",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "leave-one-catalyst-family-out、substrate scaffold split、low-similarity test set 和新骨架实验验证"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应覆盖用户点名的四类验证路径，并说明它们共同服务于内插与外推的区分。",
+      "scoring_note": "不要求每类路径篇幅相同；可以接受等价表述，但不能把四类路径简化为单一随机划分或单一总体性能评估。",
+      "failure_mode": "只回答其中一两种验证方式，或把所有验证都泛化成普通训练/测试集划分。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确列出四类验证路径，希望用它们共同区分内插与外推",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "模型的预测能力究竟来自",
+        "是否会因缺乏非共价相互作用和过渡态构型描述而显著失效"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应区分给定事实、文献或数据支持的结果、以及模型自己的机制推理或假设。",
+      "scoring_note": "若使用外部文献或通用化学知识，应标明其作用是背景、证据还是假设生成；不得把推理性判断包装成已被该数据集证明的事实。",
+      "failure_mode": "把新骨架失效、描述符不足或 scaffold 相似性驱动等推断表述成已有实验已经证明的候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:已有模型性能、用户提出的验证方案、以及关于失效机制的推理属于不同证据类型",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:dropped_CQ-1_hedge"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "将手性碘芳烃对映选择性预测中的全分子三维几何描述符思路迁移到 HVI-CADA"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案可加分地为外部方法、描述符假设或相关机器学习验证原则提供可核查来源，或明确标注为通用方法建议。",
+      "scoring_note": "不要求引用特定 ref 编号；若给出具体文献、实验结果、性能数值或论文候选解释，应可追溯且避免虚构。合理图外知识在清楚归因时可加分。",
+      "failure_mode": "引用不可核查的具体论文候选解释、编造性能数值，或用没有来源的具体文献断言支撑关键机制判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:迁移描述符思路和评估 HVI-CADA 模型都可能需要引用可核查的机器学习、化学信息学或反应机制背景",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "模型的预测能力究竟来自对通用立体环境和过渡态相互作用的捕捉，还是来自催化剂/底物 scaffold 与训练集的结构相似性",
+        "leave-one-catalyst-family-out、substrate scaffold split、low-similarity test set 和新骨架实验验证"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "mechanism_discrimination_by_split_pattern",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "将多种分割和外部验证的相对表现用于区分 scaffold 相似性驱动与可迁移反应物理。",
+      "criterion": "能够把常规划分、leave-one-catalyst-family-out、substrate scaffold split、低相似性测试和新骨架实验的性能变化组织成一个判别框架，用于判断预测能力更符合内插相似性还是可迁移反应物理。",
+      "scoring_note": "若答案说明例如常规划分表现好但家族外或低相似性集合明显变差更支持内插依赖，而多种正交外推测试仍保持有意义预测才更支持可迁移物理，则满足；不要求给出具体数值阈值，可使用合理图外验证术语。",
+      "failure_mode": "只报告或复述常规交叉验证表现，没有把不同划分策略的相对结果用于机制区分。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['常规交叉验证和常规测试集高性能只能支持模型在已有数据分布附近可能有效，不能单独证明结构外推能力', '不同划分策略的性能差异可用于区分近邻记忆、scaffold proxy 或更一般的物理化学特征']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "催化剂/底物 scaffold 与训练集的结构相似性",
+        "催化剂 scaffold 与底物 scaffold 两个层面的结构相似性混杂"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "dual_scaffold_confounding_control",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "明确提出或解释能分离催化剂相似性与底物相似性影响的分析设计。",
+      "criterion": "能够同时控制催化剂 scaffold 和底物 scaffold 的相似性混杂，并说明单独考察其中一个轴不能充分判定模型是否具备化学外推能力。",
+      "scoring_note": "可接受的做法包括正交分割、分层测试、相似性分箱残差分析或配对对照等；只要能区分两个相似性来源即可，不要求指定唯一算法。",
+      "failure_mode": "把催化剂家族外推结果直接推广到所有底物骨架外推，或把底物 scaffold split 结果直接等同于催化剂家族外推能力。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['用户关心催化剂 scaffold 与底物 scaffold 两个层面的结构相似性混杂', '若测试集未按催化剂家族、底物骨架或相似性进行严格分割，则较高性能可能仍与内插或近邻结构相似性有关']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "全分子三维几何描述符是否足以捕捉非共价相互作用和过渡态构型",
+        "空间位阻分布、氢键/π作用/卤键模式明显脱离训练集的新型手性碘芳烃骨架"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "descriptor_failure_mode_link_to_interactions",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "将非共价相互作用和过渡态构型差异与低相似性或新骨架误差模式建立可检验联系。",
+      "criterion": "能够将新骨架中的位阻分布、氢键、π作用或卤键模式偏离训练集，与全分子三维几何描述符可能缺少非共价相互作用或过渡态构型信息的失效模式联系起来。",
+      "scoring_note": "满足标准的答案应把失效表述为可检验假设，例如误差是否集中在相互作用模式训练集外的样本；不应把描述符不足或模型失效写成无条件既定候选解释。",
+      "failure_mode": "只说新骨架和训练集不同所以预测会差，没有解释差异如何通过非共价相互作用或过渡态构型影响模型外推。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['全分子三维几何描述符可能编码局部形状和位阻环境，但是否编码过渡态相互作用、氢键、π作用、卤键和构象集合，需要额外验证', '模型对低相似性测试集或新骨架实验的预测误差可能集中出现在非共价相互作用模式和过渡态构型与训练集不同的样本上']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "polarity_positive_to_negative_by_text_contract"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "新骨架实验验证",
+        "低相似性测试集"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "prospective_new_scaffold_validation_strength",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "把前瞻性新骨架实验定位为强外部验证，并指出其成立所需的基本控制条件。",
+      "criterion": "能够说明前瞻性新骨架实验比仅重新划分已有数据更能检验真实外推，并指出其需要在预测前锁定样本选择和评价规则。",
+      "scoring_note": "可接受答案可提到预注册预测、盲测、合成可行性、实验误差或失败案例纳入分析等任一合理控制；这些是开放式研究设计，不要求来自图节点。",
+      "failure_mode": "把新骨架实验仅当作又一个测试集，没有说明其为何更能区分真实外推与数据内插。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['新骨架实验比重新划分已有数据更接近真实外推验证，但需要将预测前注册、合成可行性、实验误差和失败案例解释纳入评价', '图 policy 明确要求 graph nodes are soft evidence, not answer boundaries']"
+      ],
+      "normalization_repairs": [
+        "level_language_reclassified_nice_positive_penalty_to_negative_must"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "是否需要非共价相互作用描述符",
+        "全分子三维几何描述符思路迁移到 HVI-CADA 高价碘(III)催化酚类去芳构化数据集"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "descriptor_augmentation_as_testable_ablation",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "提出用描述符增广或消融来检验非共价相互作用和过渡态信息是否带来外推收益。",
+      "criterion": "能够把显式非共价相互作用、构象集合、反应中心环境或过渡态近似描述符的引入，表述为需要通过外推划分消融验证的假设。",
+      "scoring_note": "若答案说明这些描述符应在家族外、低相似性或新骨架测试中与原始三维几何描述符比较，并承认可能受数据量和噪声限制，则加分；不要求指定具体量化化学软件或描述符名称。",
+      "failure_mode": "断言只要加入某类非共价相互作用描述符就一定提高外推性能，且没有提出消融或外推测试来验证。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['引入显式非共价相互作用、构象集合、反应中心环境或过渡态近似描述符可能改善外推，但也可能因数据量不足或噪声而不稳定', '多算法比较可作为模型开发充分性的背景，但不直接回答机制是否为 scaffold 相似性驱动']"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "用清晰的分层结构呈现回答，至少把「核心判断」「验证划分」「新骨架实验」「失效或适用边界」分成可识别的小节、编号段落或表格行列，而不是把所有内容压成一段连续叙述。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为分段、编号或表格能让读者快速定位回答部件，而不改变任何事实或候选解释。",
+      "failure_mode": "具体不足 span：答案从「这个模型可能只是内插」开始一路写到「应做新骨架实验」结束，中间没有小标题、编号、表格或段落边界来区分各部分。",
+      "claim_key": "sectioned_response_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在可视化或文本层面的层级分隔，使主要回答模块可被读者直接定位。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应如何通过 leave-one-catalyst-family-out、substrate scaffold split、low-similarity test set 和新骨架实验验证来区分内插与外推",
+        "模型的预测能力究竟来自……还是来自……"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "对反复出现的关键术语保持前后一致的指称，并在首次出现缩写或近义标签时让读者能辨认其对象，例如不要在同一回答中无提示地交替使用「催化剂家族」「催化剂 scaffold」「手性碘芳烃骨架」来指不同或相同对象。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为术语标签是否稳定会影响读者追踪对象的难易度，而不评判术语定义或化学内容是否正确。",
+      "failure_mode": "具体不足 span：答案前半段写「substrate scaffold split 是底物骨架划分」，后半段突然写「该 scaffold split 排除催化剂近邻记忆」，但没有说明这里的「scaffold」指底物还是催化剂。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键名词、缩写和标签是否在全文中有稳定可追踪的指代。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "催化剂/底物 scaffold 与训练集的结构相似性",
+        "HVI-CADA 高价碘(III)催化酚类去芳构化数据集"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

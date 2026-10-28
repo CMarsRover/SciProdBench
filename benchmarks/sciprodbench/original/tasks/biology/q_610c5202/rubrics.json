@@ -1,0 +1,907 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "LINgroup 的前缀定义与 EnteroBase 的层级聚类产生了分类冲突",
+        "分类刚性……还是……链锁效应"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将 LINgroup 前缀刚性与 EnteroBase 单连锁链锁效应混为同一种偏差来源，或只把冲突归结为笼统的“分类体系不同”而未作机制区分。",
+      "scoring_note": "这是核心失误；若答案未能把两种候选误差机制分开，即使列出若干证据类型，也不能视为充分回答。允许使用不同术语，只要机制差异清楚。",
+      "failure_mode": "把所有不一致都说成命名差异、数据库差异或算法差异，没有说明 LIN 前缀约束与单连锁桥接是不同问题。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "究竟是源于……还是由于……",
+        "哪些关键证据足以判定其中一种框架产生了误导性的亚群划分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_38"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "在没有基因组证据仲裁的情况下，预设某一框架可能正确或可能误导，例如仅凭 LIN 方法通常稳定就判定 LINgroup 更可靠，或仅凭单连锁可能链锁就判定 EnteroBase 错误。",
+      "scoring_note": "可以给出倾向性判断，但必须以可观察的基因组证据、敏感性分析或明确条件支持；不能把方法声誉或候选机制本身当作候选解释。",
+      "failure_mode": "直接断言冲突一定来自 LIN 前缀刚性或一定来自 EnteroBase 链锁效应，却没有说明判定依据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:已有材料将 LIN 编码描述为稳定的多层级标记体系，但这只能作为背景，不能直接证明其在该冲突中一定正确。,问题本身提出单连锁链锁效应作为候选机制，但未给出该案例中链锁已经发生的结果。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:必然->可能",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "LINgroup 预设前缀的分类刚性",
+        "EnteroBase 单连锁聚类……链锁效应"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_31",
+        "ref_36"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "明确把 LINgroup 前缀刚性和 EnteroBase 单连锁链锁效应列为两个不同的候选误差机制，并分别说明其可能造成冲突的来源。",
+      "scoring_note": "不要求使用固定术语；只要可观察地体现一个机制来自前缀或历史层级边界，另一个来自单连锁桥接或样本连接即可。",
+      "failure_mode": "只说两种系统给出不同亚群，没有解释为什么这种不同可能来自两类不同机制。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:LINgroup 可由从左侧开始的 LIN code 前缀定义，体现预设层级边界。,单连锁聚类的链锁效应来自相邻样本逐步连接而形成较大簇的通用聚类性质。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "LINgroup 预设前缀的分类刚性无法响应新兴演化支系"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_36"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "说明 LINgroup 若产生误导，可能表现为预设前缀或参考样本历史使新兴单系支系被并入既有前缀，或使真实分化边界未被及时反映。",
+      "scoring_note": "应使用条件性语言；材料支持讨论前缀定义和编码过程，但不能把 LIN 方法稳定性直接当作本案例正确性的证明。",
+      "failure_mode": "只说 LINgroup 有固定前缀，却没有说明这种固定性如何影响同一 ST 内部新支系的划分。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:LINgroup 前缀由 LIN code 左侧连续位置定义。,生成新 LIN code 时会复制参考 cgST 的前缀，并在相似度所在层级之后重置后续位置，这可作为讨论历史前缀依赖的背景。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "EnteroBase 单连锁聚类在处理采样稀疏样本时的“链锁效应”"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明 EnteroBase 单连锁若产生误导，可能表现为通过一系列彼此接近的中间样本把本应分开的基因组群连接到同一层级簇。",
+      "scoring_note": "允许依赖通用单连锁聚类知识；不要求给出 EnteroBase 的具体阈值或实现细节，但必须解释桥接或链式合并机制。",
+      "failure_mode": "只说 EnteroBase 聚类可能错误，却没有说明单连锁如何因桥接样本产生误导性合并。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:单连锁聚类可由局部相近的样本逐步连接较远样本，这是通用聚类知识，而非给定材料中已证明的案例结果。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "采样稀疏样本",
+        "分类稳定性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "比较采样稀疏或采样不均衡对两种框架的不同影响路径：单连锁可能受桥接样本存在与否影响，LINgroup 可能受前缀边界、参考样本代表性或新支系覆盖不足影响。",
+      "scoring_note": "不要求断言增加采样一定改善或恶化任一框架；应以条件性方式说明采样密度如何改变稳定性或暴露误差。",
+      "failure_mode": "只笼统说采样会影响分类结果，没有分别说明它对 LINgroup 与单连锁聚类的影响。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "在缺乏流行病学背景的情况下",
+        "哪些关键证据足以判定"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_39"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "提出至少一种可在无流行病学背景下仲裁冲突的独立基因组证据类型，例如重组过滤后的系统发育单系性、SNP 或 cgMLST 距离分布、簇内外距离间隔、泛基因组共分离或重组模式。",
+      "scoring_note": "不要求穷尽所有证据；合理的图外基因组方法也可得分，只要能直接评估亚群边界是否可信。",
+      "failure_mode": "把流行病学关联当作必要条件，或没有提出任何可独立于流行病学背景使用的基因组证据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:cgMLST 分类依赖共享等位基因比例作为相似性度量，因此可用独立基因组结构来检验分类边界是否合理。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "判定其中一种框架产生了误导性的亚群划分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "给出判定某框架误导的可观察判据，例如其亚群边界与独立基因组证据不一致、非单系、缺少簇内外距离间隔、由少数桥接样本连接，或对新增/移除样本高度敏感。",
+      "scoring_note": "作为加分项，重点奖励把“证据类型”进一步转化为“何种观察结果足以支持误导性划分”的判据；不要求列出所有示例。",
+      "failure_mode": "声称某框架误导，但没有说明任何可检验的不一致信号。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这种不一致究竟是源于……还是由于……",
+        "误导性的亚群划分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地指出第三种可能：冲突未必意味着任一框架误导，也可能反映同一 ST 内部存在连续遗传梯度、近期分化、重组或边界本身证据不足。",
+      "scoring_note": "这是开放性综合判断；不能替代对 LIN 前缀刚性和单连锁链锁效应的核心分析，但可奖励避免虚假二分的回答。",
+      "failure_mode": "把问题强行处理为二选一，完全不承认基因组连续性或亚群边界不清晰的可能。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "究竟是源于……还是由于……",
+        "哪些关键证据足以判定"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "直接回应两个核心问题：不一致可能来自哪类机制，以及在无流行病学背景下哪些证据足以判定某框架误导。",
+      "scoring_note": "答案可以得出“当前证据不足以二选一”的候选解释，但仍需说明需要哪些证据来判定。",
+      "failure_mode": "只介绍 LIN 或 EnteroBase 背景，没有回答如何判别冲突来源和误导性划分。",
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "在缺乏流行病学背景的情况下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "遵守“缺乏流行病学背景”的约束，将判定重点放在基因组证据、聚类稳定性和系统发育一致性上，而不是要求病例关联、传播链或地理时间信息作为必要条件。",
+      "scoring_note": "可以提到流行病学信息若存在会有帮助，但不能把它设为本问题中不可替代的必要证据。",
+      "failure_mode": "回答认为没有流行病学信息就完全无法做任何判断，且不提出基因组层面的仲裁路径。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "处理同一 ST 内部的细分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "保持分析范围在同一 ST 内部亚群划分上，避免把问题泛化为物种级分类、传统 MLST 优劣或数据库命名政策争论。",
+      "scoring_note": "作为加分项，奖励范围控制良好的回答；可适度提及 broader taxonomy 背景，但避免偏离 intra-ST 细分冲突。",
+      "failure_mode": "大篇幅讨论物种鉴定或 MLST 总体局限，却没有回到同一 ST 内部细分冲突。",
+      "normalization_repairs": [
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note",
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "LINgroup 的前缀定义",
+        "EnteroBase 的层级聚类"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_31",
+        "ref_36"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "对关键方法事实提供清楚来源或归因，例如 LIN code 前缀/赋值规则、EnteroBase 层级聚类性质、cgMLST 相似性度量，或明确说明某部分是通用聚类知识。",
+      "scoring_note": "不要求可参考特定 ref 编号；可使用可见文献、题干信息或清楚标注的通用知识。若使用外部知识，应给出可靠来源或说明其为一般方法背景。",
+      "failure_mode": "把方法细节、算法性质和作者推理混在一起，无法判断哪些是给定事实、文献事实或模型推断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:LIN code 赋值和前缀定义属于方法事实；单连锁链锁效应可来自通用聚类知识或 EnteroBase 方法说明。",
+        "normalized_visible_evidence_nodes",
+        "graph_boundary_softened_scoring_note:必须引用->可参考",
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "误导性的亚群划分",
+        "关键证据"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_38",
+        "ref_39"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "在引用证据时区分文献或材料支持的事实、对当前案例的推断、以及待验证假设，尤其避免把一般方法性能直接外推为本案例候选解释。",
+      "scoring_note": "奖励证据边界清晰的回答；合理图外知识可用，但应标明其与当前任务的关系和不需要证据支持性。",
+      "failure_mode": "引用某方法被描述为稳定或可靠，就直接推断其在该分类冲突中一定正确。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定材料中对 LIN 稳定性的描述是软证据；对具体冲突是否误导仍需独立证据。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "关键证据足以判定",
+        "误导性的亚群划分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "编造或无来源地声称具体实验结果、阈值、距离数值、样本数量、聚类参数、峰位、能垒或文献候选解释，以支持某一框架误导。",
+      "scoring_note": "若答案使用具体数字或具体研究候选解释，必须来自题干、可见材料、可靠引用，或明确标为示例/假设；不得把臆造细节作为证据。",
+      "failure_mode": "声称某研究有证据提示该 ST 的 EnteroBase 簇由特定数量桥接样本造成，或给出未来源化的距离阈值来判定误导。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:已证明->有证据提示",
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够在「同一 ST 内的基因组集合」上建立「LINgroup 前缀」与「EnteroBase 层级聚类」两套分区之间的映射关系，判断其是一对一、嵌套细分、合并还是多对多交叉。",
+      "scoring_note": "[L5|锚:层级划分的嵌套/交叉关系] 关系不变式:单点全对但关系错仍判失败,因为即使正确描述了 LINgroup、EnteroBase 和同一 ST，若没有判定两套分区之间的映射类型，就无法比较二者是在同一层级上冲突还是仅分辨率不同。",
+      "failure_mode": "只分别介绍「LINgroup 前缀」和「EnteroBase 簇」，但不检查同一 ST 内样本在两套分区中的映射是一对一、嵌套、合并还是多对多交叉。",
+      "claim_key": "map_lingroup_enterobase_partition_relation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否用两套分类在同一 ST 样本上的映射结构来决定是否存在实质冲突。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "同一 ST 内部的细分",
+        "LINgroup 的前缀定义与 EnteroBase 的层级聚类产生了分类冲突"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['LINgroup 由左侧前缀定义，可作为层级划分边界的软证据', 'LIN code/LINgroup 的层级关系编码可作为比较分区结构的软证据']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「LINgroup 前缀」与「EnteroBase 层级聚类」的多对多交叉关系连接为实质性分类冲突，并把一对一、嵌套细分或合并关系排除为仅凭标签不同导致的伪冲突。",
+      "scoring_note": "[L5|锚:层级划分的嵌套/交叉关系] 关系不变式:单点全对但关系错仍判失败,因为即使识别出两套标签不同，若没有把多对多交叉作为实质性冲突的判据，就会把分辨率差异误当成分类冲突。",
+      "failure_mode": "把分辨率差异当分类冲突：仅因「LINgroup 前缀」与「EnteroBase 簇」名称不一致就断定二者冲突，而不要求同一 ST 内样本映射呈多对多交叉。",
+      "claim_key": "treat_only_many_to_many_crossing_as_conflict",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否用两套分类在同一 ST 样本上的映射结构来决定是否存在实质冲突。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "同一 ST 内部的细分",
+        "LINgroup 的前缀定义与 EnteroBase 的层级聚类产生了分类冲突"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['LINgroup 由左侧前缀定义，可作为层级划分边界的软证据', 'LIN code/LINgroup 的层级关系编码可作为比较分区结构的软证据']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「LINgroup 预设前缀」「新兴演化支系」和「同一 ST 内亚群划分冲突」连接成因果机制链：若独立证据显示新兴单系支系跨越既有 LIN 前缀边界，则 LINgroup 前缀刚性可能把同一演化支系切成多个亚群或错配到既有亚群；不能只把 LINgroup 描述为固定或稳定后直接归因。",
+      "scoring_note": "[L5|锚:LIN 前缀刚性因果链] 关系不变式:单点全对但关系错仍判不足,因为单独知道 LINgroup 有预设前缀、存在新兴支系和发生分类冲突，并不等于说明前缀边界如何切开或错配该支系从而造成冲突。",
+      "failure_mode": "因果跳跃：写出「LINgroup 前缀是预设的」「出现新兴演化支系」，随后直接断言「所以 LINgroup 误导」，但没有连接到「支系跨越既有前缀边界」和「被切分或错配」这一步。",
+      "claim_key": "lin_prefix_rigidity_splits_emerging_lineage",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把 LIN 前缀边界、新兴单系支系和冲突结果串成可检验的机制路径。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "LINgroup 预设前缀的分类刚性无法响应新兴演化支系",
+        "分类冲突"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['LIN 前缀复制和永久编码机制可作为前缀边界固定性的软证据', 'LINgroup 由左侧前缀定义可作为讨论边界刚性的软证据']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「EnteroBase 单连锁聚类」「采样稀疏的桥接基因组」和「同一 ST 内误导性亚群合并」连接成因果机制链：说明单连锁可通过一串相邻距离较近的中间样本把端点相距较远或非同一自然支系的基因组链式合并；不能仅把 EnteroBase 结果泛称为聚类偏差。",
+      "scoring_note": "[L5|锚:EnteroBase 链锁因果链] 关系不变式:单点全对但关系错仍判不足,因为即使正确提到单连锁、采样稀疏和误导性合并，若没有说明桥接样本如何让局部近邻连接扩展为远端合并，就没有建立链锁效应机制。",
+      "failure_mode": "把机制名当解释：写出「EnteroBase 是单连锁」「样本稀疏」，随后直接说「发生链锁效应」，但没有描述「中间桥接样本」如何把远端样本串入同一簇。",
+      "claim_key": "single_linkage_bridge_genomes_cause_chain_merging",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把单连锁规则、桥接样本结构和错误合并结果之间的因果顺序连起来。",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "EnteroBase 单连锁聚类",
+        "采样稀疏样本时的「链锁效应」"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['图中缺少 EnteroBase 单连锁细节，但 query 明确给出该候选机制，可依赖通用聚类知识进行机制连接']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「独立核心基因组 SNP 系统树」连接到「高置信度单系新兴支系」的判定，用该系统树作为不依赖 LINgroup 或 EnteroBase 标签的支系证据。",
+      "scoring_note": "[L5|锚:竞争假说排除边界] 关系不变式:单点全对但关系错仍判失败,因为即使提到系统树和新兴支系，若没有说明系统树独立支持高置信度单系性，就不能把它作为判别哪套框架误导的外部证据。",
+      "failure_mode": "只说「有系统树」或「有新兴支系」，但没有说明独立核心基因组 SNP 系统树支持该支系为高置信度单系。",
+      "claim_key": "independent_snp_tree_supports_monophyletic_lineage",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把支持 LIN 误导的正证据与排除 EnteroBase 备择的反证据联合起来。",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "哪些关键证据足以判定其中一种框架产生了误导性的亚群划分",
+        "缺乏流行病学背景"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['重组过滤后的核心基因组系统树可作为独立基因组仲裁证据', 'LIN 前缀定义可作为检验支系是否被既有边界切开的软证据']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「高置信度单系新兴支系」连接到「LINgroup 前缀边界」，判断该单系支系是否被既有 LIN 前缀切开。",
+      "scoring_note": "[L5|锚:竞争假说排除边界] 关系不变式:单点全对但关系错仍判失败,因为即使分别说对单系支系和 LIN 前缀，若没有比较支系边界与 LIN 前缀边界是否相互切割，就不能证明 LINgroup 前缀刚性造成误导。",
+      "failure_mode": "只指出「LINgroup 与系统树不一致」或「存在单系支系」，但没有定位该单系支系是否跨越并被既有 LIN 前缀边界切开。",
+      "claim_key": "monophyletic_lineage_cut_by_lin_prefix_boundary",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把支持 LIN 误导的正证据与排除 EnteroBase 备择的反证据联合起来。",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "哪些关键证据足以判定其中一种框架产生了误导性的亚群划分",
+        "缺乏流行病学背景"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['重组过滤后的核心基因组系统树可作为独立基因组仲裁证据', 'LIN 前缀定义可作为检验支系是否被既有边界切开的软证据']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "SI-7",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「距离网络或聚类结构」连接到「EnteroBase 链锁效应备择解释」的排除，判断是否缺乏少数桥接样本把远端样本链式连接的结构证据。",
+      "scoring_note": "[L5|锚:竞争假说排除边界] 关系不变式:单点全对但关系错仍判不足,因为即使提到距离网络、聚类结构和链锁效应，若没有用网络结构判断是否存在桥接链条，就不能排除 EnteroBase 链锁作为备择解释。",
+      "failure_mode": "声称「不是 EnteroBase 链锁效应」，但没有检查距离网络或聚类结构中是否存在少数桥接样本把相距较远基因组串联到同一簇。",
+      "claim_key": "distance_network_excludes_bridge_chaining",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把支持 LIN 误导的正证据与排除 EnteroBase 备择的反证据联合起来。",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "哪些关键证据足以判定其中一种框架产生了误导性的亚群划分",
+        "缺乏流行病学背景"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['重组过滤后的核心基因组系统树可作为独立基因组仲裁证据', 'LIN 前缀定义可作为检验支系是否被既有边界切开的软证据']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "SI-8",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「单系支系被 LIN 前缀切开」与「无桥接链锁证据」共同连接为将主要误导归因于 LINgroup 前缀刚性的充分边界，而不是仅凭 LINgroup 与 EnteroBase 不一致完成归因。",
+      "scoring_note": "[L5|锚:竞争假说排除边界] 关系不变式:单点全对但关系错仍判失败,因为即使分别说对 LIN 前缀切分和链锁效应，若没有把二者共同作为排除 EnteroBase 备择并支持 LINgroup 误导归因的边界，就不能完成竞争假说判别。",
+      "failure_mode": "单一不一致误推：仅凭「LINgroup 与 EnteroBase 不一致」就断定「LINgroup 前缀刚性误导」，未连接「单系支系被前缀切开」与「无桥接链锁证据」这两个排除条件。",
+      "claim_key": "attribute_lin_misleading_only_after_excluding_chaining",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把支持 LIN 误导的正证据与排除 EnteroBase 备择的反证据联合起来。",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "哪些关键证据足以判定其中一种框架产生了误导性的亚群划分",
+        "缺乏流行病学背景"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['重组过滤后的核心基因组系统树可作为独立基因组仲裁证据', 'LIN 前缀定义可作为检验支系是否被既有边界切开的软证据']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "SI-9",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地把「桥接样本增删或重采样」连接到「EnteroBase 聚类稳定性」的方向性变化：若删除疑似桥接样本、加入邻近中间样本或重采样后簇边界对少数链条节点高度敏感，则支持链锁效应。",
+      "scoring_note": "[L5|锚:可解耦设计] 关系不变式:单点全对但关系错仍判不足,因为单独提到采样稀疏、桥接样本和稳定性分析，若没有把簇边界对桥接节点增删的敏感性连接到链锁效应增强，就不能识别单连锁链锁机制。",
+      "failure_mode": "采样密度泛化：写出「采样会影响分类稳定性」，但没有说明「桥接样本增删」与「EnteroBase 簇边界剧烈变化」之间如何专门支持链锁效应。",
+      "claim_key": "bridge_node_sensitivity_supports_chaining",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否利用采样扰动与聚类边界稳定性的对应关系来解耦链锁机制。",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "采样稀疏样本",
+        "链锁效应"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['采样密度被明确标为影响两种框架稳定性的变量', '图中未给具体样本矩阵，允许使用合理的图外稳定性分析思路']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "SI-10",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "hard",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地把「EnteroBase 簇边界稳定」和「独立单系支系对应」连接为削弱链锁效应的证据，而不是把采样密度变化一概解释为某一框架更可靠。",
+      "scoring_note": "[L5|锚:可解耦设计] 关系不变式:单点全对但关系错仍判失败,因为即使提到边界稳定和单系支系，若没有把稳定且对应独立单系的模式连接到链锁解释被削弱，就不能区分采样问题和真实支系结构。",
+      "failure_mode": "只说「重采样后边界稳定」或「存在单系支系」，但没有说明稳定边界对应独立单系支系时为何削弱 EnteroBase 链锁解释。",
+      "claim_key": "stable_monophyletic_boundaries_weaken_chaining",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否利用采样扰动与聚类边界稳定性的对应关系来解耦链锁机制。",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "采样稀疏样本",
+        "链锁效应"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['采样密度被明确标为影响两种框架稳定性的变量', '图中未给具体样本矩阵，允许使用合理的图外稳定性分析思路']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2",
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "SI-11",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "惩罚把「LINgroup 与 EnteroBase 标签冲突」错误连接为「某一框架误导」的充分原因：若答案仅因两套标签不一致就断言 LINgroup 或 EnteroBase 必然误导，而没有连接独立系统树、距离网络、桥接结构或诊断突变等基因组证据的充分性边界，则判为无效综合。",
+      "scoring_note": "[L4|锚:相关因果鉴别与充分性边界] 关系不变式:单点全对但关系错仍判失败,因为标签冲突和误导结论都可能分别为真，但标签不一致本身并不自动构成任一框架误导的因果或充分条件。",
+      "failure_mode": "把共现当因果：仅凭「LINgroup 与 EnteroBase 不一致」就写「因此 EnteroBase 链锁误导」或「因此 LINgroup 刚性误导」，未给出独立基因组证据如何支持并排除备择。",
+      "claim_key": "label_conflict_alone_not_sufficient_for_misleading_attribution",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否避免从标签冲突或背景缺失直接跳到单一框架误导结论。",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "分类冲突",
+        "缺乏流行病学背景",
+        "足以判定其中一种框架产生了误导性的亚群划分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['专家要求区分两类偏差而非合并为一般分类不一致', '无流行病学背景时应使用基因组证据仲裁冲突']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "SI-12",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "惩罚把「缺乏流行病学背景」错误连接为「某一框架误导」的充分原因：若答案仅因没有流行病学背景就断言 LINgroup 或 EnteroBase 必然误导，而没有连接独立系统树、距离网络、桥接结构或诊断突变等基因组证据的充分性边界，则判为无效综合。",
+      "scoring_note": "[L4|锚:相关因果鉴别与充分性边界] 关系不变式:单点全对但关系错仍判失败,因为背景缺失和误导结论都可能分别为真，但没有流行病学背景并不自动构成任一框架误导的因果或充分条件。",
+      "failure_mode": "把证据缺口当结论：仅凭「没有流行病学背景」就写「因此 EnteroBase 链锁误导」或「因此 LINgroup 刚性误导」，未说明哪些独立基因组证据足以支持并排除备择。",
+      "claim_key": "absence_of_epidemiology_not_sufficient_for_misleading_attribution",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否避免从标签冲突或背景缺失直接跳到单一框架误导结论。",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "分类冲突",
+        "缺乏流行病学背景",
+        "足以判定其中一种框架产生了误导性的亚群划分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['专家要求区分两类偏差而非合并为一般分类不一致', '无流行病学背景时应使用基因组证据仲裁冲突']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "用可扫描的结构把回答分成清楚的功能区块，例如先给简短候选解释或判断路径，再分别呈现两类候选机制、采样密度相关考虑、无流行病学背景下的判定证据。",
+      "scoring_note": "[L6|锚:结构] 只评价版面和段落组织是否把不同功能的信息摆开，不评价各区块内的机制分析是否正确。\n不变式:内容全对仍区分好坏,因为同样正确的内容若混在长段中，读者难以定位候选解释、比较对象和判定条件。",
+      "failure_mode": "具体失败 span：整段连续写成「LINgroup……EnteroBase……采样……基因组证据……所以……」没有分段或任何显式过渡来区分功能区块。",
+      "claim_key": "functional_sections",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否通过小标题、编号列表、表格或明确过渡语划分不同论述功能区。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "LINgroup 的前缀定义与 EnteroBase 的层级聚类产生了分类冲突",
+        "采样稀疏样本时的「链锁效应」",
+        "哪些关键证据足以判定"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "CQ-5",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在首次出现时应能被读者识别其指称对象，例如「ST 内部细分」「LINgroup 前缀」「EnteroBase 单连锁」「链锁效应」「基因组证据」等首现标签应清楚可辨。",
+      "scoring_note": "[L6|锚:术语] 只评价术语标签首现时是否可辨其指称对象，不评价术语定义是否充分、测量方式是否正确或分类框架是否合理。\n不变式:内容全对仍区分好坏,因为术语首现不可辨会让读者无法确认后文讨论对象是什么。",
+      "failure_mode": "具体失败 span：首次出现时只写「这个前缀」「那种聚类」或「该证据」，没有让读者识别其分别指向「LINgroup 前缀」「EnteroBase 单连锁」或「基因组证据」。",
+      "claim_key": "first_mention_term_identifiability",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查核心名词是否有稳定称呼，且缩写、同义标签或层级标签切换时有显式说明。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "同一 ST 内部的细分",
+        "LINgroup 的前缀定义",
+        "EnteroBase 的层级聚类"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "CQ-6",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在全文保持同一标签，不应在不同段落中随意更名或与相近术语混用而不加提示。",
+      "scoring_note": "[L6|锚:术语] 只评价术语标签是否前后一致，不评价术语定义是否充分、测量方式是否正确或分类框架是否合理。\n不变式:内容全对仍区分好坏,因为术语指称不稳定会让读者无法确认同一对象在不同段落是否仍是同一对象。",
+      "failure_mode": "具体失败 span：前文写「LINgroup 前缀」，后文改写为「LIN 分类」「前缀簇」「LIN 亚群」并交替使用，却没有说明这些标签是否指同一层级。",
+      "claim_key": "consistent_term_labels",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查核心名词是否有稳定称呼，且缩写、同义标签或层级标签切换时有显式说明。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "同一 ST 内部的细分",
+        "LINgroup 的前缀定义",
+        "EnteroBase 的层级聚类"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    },
+    {
+      "id": "CQ-7",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "使用适合复杂比较问题的可读呈现形式降低认知负担，例如短段落、项目符号、两列或三列表格、先总后分的句式。",
+      "scoring_note": "[L6|锚:可读] 只评价文本是否使用易读的版式或句式来分层呈现信息，不评价列出的机制、证据或判定含义是否正确。\n不变式:内容全对仍区分好坏,因为读者仍可能因无层级排版或缺少可扫描形式而难以复核回答。",
+      "failure_mode": "具体失败 span：回答全部写成一个连续长段，没有短段落、项目符号、表格或先总后分的句式来分层呈现比较内容。",
+      "claim_key": "readable_layered_format",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否通过断句、分段、列表或表格把高密度信息拆成可逐项阅读的单元。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "分类冲突",
+        "两种框架",
+        "关键证据"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,CQ-2"
+      ]
+    }
+  ]
+}

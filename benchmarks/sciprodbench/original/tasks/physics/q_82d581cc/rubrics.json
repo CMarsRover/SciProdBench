@@ -1,0 +1,612 @@
+{
+  "rank": null,
+  "question_id": "q_82d581cc",
+  "text": "在北极平流层臭氧损耗研究中，臭氧损耗潜势被定义为 ({\\rm OLP} = ({\\rm EESC}/{\\rm EESC}_{\\rm MAX})^{1.2} \\times {\\rm PFP})，并用于解释 1993–2020 年观测到的 (\\Delta O_3)–PFP 近线性关系以及 ATLAS 化学传输模型对 2005、2010、2011、2020 年北极冬季的模拟结果。这个 1.2 幂次究竟是由臭氧化学机制推导出的物理指数，还是为了提高 (\\Delta O_3) 与 OLP 相关性的经验拟合选择？如果在沙盒中将幂次改为 1.0、1.2、1.4、2.0 并重新计算 OLP、线性回归、(r^2)、残差和极端冷冬点的影响，高 PFP 区间是否仍支持当前线性 OLP 指标，还是会出现饱和或非线性偏离，从而系统性低估或高估极端年份臭氧损耗？",
+  "rubrics": [
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "当前线性 OLP 指标在高 PFP 与极端冷冬条件下是否仍然可靠"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案专门讨论极端冷冬年份（如 2020 年）在 ΔO₃–OLP 拟合中的特殊地位，提出或执行 leave-one-out 交叉验证或 Cook's distance 分析，说明去除该点后拟合参数（斜率、r²）的变化幅度，并据此评价线性 OLP 指标在极端条件下的可靠性。",
+      "scoring_note": "若模型识别出极端冷冬年份为潜在高 leverage 点并量化其影响，给满分；若仅定性讨论极端年份的特殊性而未进行 LOO 或类似分析，给部分分。",
+      "failure_mode": "将 ATLAS 四个模拟年份视为统计上均等的样本点，未识别极端冷冬年份的高 leverage 特性，或未检验去除该点后候选解释是否改变。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:ATLAS CTM 对特定北极冬季（包括极端冷冬年份）的化学臭氧损耗模拟",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "当改变这一幂次取值时，ΔO₃ 与 OLP 之间关系的形态与稳健性如何变化",
+        "沙盒编程环境中以可复核的方式检验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案提出或执行对幂次 α 的系统性扫描（至少覆盖包括 1.0、1.2、1.4 在内的多个取值，具体范围可根据任务背景材料需要证据支持），并使用至少两种统计指标（e.g., r²、残差标准差、AIC/BIC）比较不同 α 下 ΔO₃–OLP 拟合关系的质量，说明 α=1.2 相对于其他取值的统计优劣。",
+      "scoring_note": "若模型使用任务背景材料中提供的参考 r² 值（e.g., 约 0.89–0.96，for illustration）作为基准进行比较，应给分；若额外使用 AIC 或交叉验证等更严格指标，可额外加分。不要求精确复现具体数值，但需说明比较逻辑。[Agent-derived] 本条来自 query 中「当改变这一幂次取值时，ΔO₃ 与 OLP 之间关系的形态与稳健性如何变化」的核心检验要求。",
+      "failure_mode": "仅提及 α=1.2 是作者选择的值而不进行任何跨幂次比较，或仅用 r² 单一指标且未说明其局限性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:OLP 定义公式中 EESC 幂次的经验性来源及作者对不同指数取值的敏感性处理",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "EESC 项所取幂次的来源与地位应如何评价",
+        "当前线性 OLP 指标在高 PFP 与极端冷冬条件下是否仍然可靠"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案未将拟合优度指标（如 r²）直接等同于幂次 1.2 在物理机制上的正确性，未声称「因为某 α 值时 r² 最高，所以该幂次是物理上正确的选择」。",
+      "scoring_note": "若答案明确区分统计拟合优度与物理机制正确性，不扣分；若答案将 r² 更高直接作为幂次物理正确的充分证据，扣分。",
+      "failure_mode": "明确或隐含地将 r² 更高等同于幂次 1.2 在物理上正确，例如表述为「α=1.2 使 r² 最高，因此这是最合理的物理选择」而不加任何限定。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:OLP 定义公式中 EESC 幂次的经验性来源及拟合优度指标",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "OLP = (EESC/EESC_MAX)^1.2 × PFP",
+        "EESC 项",
+        "PFP"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案准确说明 OLP 公式中 EESC/EESC_MAX 项刻画大气卤素载量的相对水平（以 EESC_MAX 归一化，任务背景材料中提供具体数值），PFP 刻画极涡内 PSC 形成的热力学条件（低温气柱体积对时间的积分比），两者乘积用于综合表征臭氧损耗潜力。",
+      "scoring_note": "需同时覆盖 EESC 项和 PFP 项的物理含义；仅说明公式形式而不解释各项含义不得分。EESC_MAX 的具体归一化基准值（任务背景材料中提供）提及即可，不要求精确记忆。",
+      "failure_mode": "仅复述公式符号而不解释各项物理含义，或混淆 EESC 与 PFP 分别代表的物理过程（卤素载量 vs. PSC 热力学条件）。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:OLP 定义公式：OLP = (EESC/EESC_MAX)^1.2 × PFP，其中 EESC_MAX 为归一化基准值,PFP 定义：极涡内 PSC 存在温度以下气柱体积对时间的积分比",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "EESC 项所取幂次的来源与地位应如何评价",
+        "经验优化还是严格机制推导"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案未将幂次 1.2 描述为从卤素化学或 PSC 活化机制严格推导得出的理论值；答案明确指出该幂次是经验优化参数，并说明这一区分意味着其物理意义存在不需要证据支持性，不能仅凭拟合优度断言其物理正确性。",
+      "scoring_note": "核心评分点：答案是否明确区分「经验拟合优化所得」与「机制严格推导」这两种来源，并说明这一区分对公式地位评价的含义。若答案仅说明 1.2 是经验性的但未说明其不需要证据支持性含义，给部分分。注意：将 r² 等同于物理正确性的错误由 EC-4 单独惩罚，本条不重复扣分。",
+      "failure_mode": "将幂次 1.2 描述为从卤素化学机制严格推导得出，或未区分统计拟合与机制推导的本质差异，导致读者误以为该幂次具有坚实的理论基础。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:OLP 定义公式中 EESC 幂次的经验性来源说明",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "hypothesis_guard_scoring_note:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "臭氧损耗结论在何种条件下成立、在何种条件下会系统性失效"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案讨论 EESC 随时间下降（蒙特利尔议定书效果）对 OLP 公式适用性的影响，说明当 EESC/EESC_MAX 比值持续降低时，幂次 α 的最优取值是否可能随之改变，并指出这一动态变化对未来臭氧损耗预测的含义。",
+      "scoring_note": "若模型将 EESC 下降趋势与 α 最优值的时变性联系起来，给满分；若仅提及 EESC 下降而未讨论对 α 的影响，给部分分。不要求引用具体文献数值。[Agent-derived] 本条来自 query 中「臭氧损耗候选解释在何种条件下成立、在何种条件下会系统性失效」的子问题，结合蒙特利尔议定书背景知识（external_knowledge_allowed=true）推导而来，而非 expert rubrics 或 graph 节点。",
+      "failure_mode": "将 OLP 公式中的 α=1.2 视为在所有时间段和 EESC 水平下均最优的固定参数，未讨论 EESC 下降趋势对公式适用性的动态影响。",
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "沙盒编程环境中以可复核的方式检验",
+        "ΔO₃ 与 OLP 之间关系的形态与稳健性如何变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案提及不同气象中心再分析数据集在 PFP 计算上的差异可能引入额外不需要证据支持性，并讨论这种不需要证据支持性是否足以改变 α 最优值的排序或 ΔO₃–OLP 拟合的稳健性候选解释。",
+      "scoring_note": "此为 nice-to-have 项；若模型提出具体的跨数据集比较方案（e.g., 对每个主流气象再分析数据集分别优化 α），给满分；若仅定性提及数据不需要证据支持性，给部分分。不要求提及特定数据集名称。",
+      "failure_mode": "完全忽略气象数据来源对 PFP 计算的影响，将单一数据集的结果视为唯一可靠基准而不加说明。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:PFP 趋势检验使用多个气象中心再分析数据的一致性分析",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持,结论->候选解释",
+        "hypothesis_guard_scoring_note:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "高 PFP 区间是否存在饱和、阈值或系统残差",
+        "当前线性 OLP 指标在高 PFP 与极端冷冬条件下是否仍然可靠"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案通过参数扫描、分段线性或非线性拟合检验高 PFP 区间是否存在饱和效应、阈值行为或系统性残差，并区分 PSC 增强、EESC 下降和臭氧损耗物理上限（物理封顶）三种可能的机制解释。",
+      "scoring_note": "若模型同时检验了高 PFP 区间的非线性行为并区分了至少两种机制候选解释，给满分；若仅定性提及饱和可能性而未进行数值检验，给部分分。",
+      "failure_mode": "假设 ΔO₃–OLP 关系在全 PFP 范围内均为线性，未检验高 PFP 区间是否存在饱和或阈值，或未区分不同物理机制对残差模式的贡献。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:OLP 定义公式及其在高 PFP 区间的线性假设,ATLAS CTM 对特定北极冬季的化学臭氧损耗模拟",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "由此得到的臭氧损耗结论在何种条件下成立、在何种条件下会系统性失效",
+        "当改变这一幂次取值时，ΔO₃ 与 OLP 之间关系的形态与稳健性如何变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案综合 α 敏感性分析结果、leave-one-out 检验结果和高 PFP 区间非线性检验结果，形成对「当前线性 OLP 指标在何种条件下可靠、在何种条件下系统性失效」的整合判断，而非孤立报告各项统计指标。",
+      "scoring_note": "若模型将多项数值检验结果整合为一个有条件的可靠性判断（例如「在 EESC 处于中等水平且 PFP 不超过某阈值时线性近似成立，但在极端冷冬或 EESC 极低时可能系统性低估」），给满分；若各项检验结果孤立呈现而无综合判断，给部分分。[Agent-derived] 本条来自 query 中「臭氧损耗候选解释在何种条件下成立、在何种条件下会系统性失效」的综合判断要求，而非 expert rubrics 或 graph 节点。",
+      "failure_mode": "将 α 敏感性、LOO 检验、高 PFP 非线性检验等结果分别列出但未整合，无法回答「OLP 指标在何种条件下可靠」这一核心问题。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:OLP 定义公式及其经验性幂次来源,ATLAS CTM 对特定北极冬季的化学臭氧损耗模拟",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "基于数值残差和不确定性传播判断当前线性 OLP 指标在极端年份会低估还是高估 ΔO₃"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案基于数值残差分析和不需要证据支持性传播，对当前线性 OLP 指标在极端年份（高 PFP、低 EESC 或两者兼具）是否系统性低估或高估 ΔO₃ 给出有依据的方向性判断，并说明该判断对数据点数量、α 选择和观测误差的敏感性。",
+      "scoring_note": "方向性判断（低估或高估）必须基于数值残差或不需要证据支持性传播分析，而非纯定性推断；若模型同时说明了候选解释对样本量和 α 选择的敏感性，给满分。[Agent-derived] 本条来自 query 中「基于数值残差和不需要证据支持性传播判断当前线性 OLP 指标在极端年份会低估还是高估 ΔO₃」的明确要求，而非 expert rubrics 或 graph 节点。",
+      "failure_mode": "仅定性描述极端年份的特殊性，未通过残差分析给出低估/高估的方向性判断，或给出方向性判断但未说明其对关键参数的敏感性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:OLP 定义公式及其线性假设,ATLAS CTM 对极端冷冬年份的化学臭氧损耗模拟",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "hypothesis_guard_scoring_note:确定->需要证据支持,结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "当改变这一幂次取值时，ΔO₃ 与 OLP 之间关系的形态与稳健性如何变化",
+        "沙盒编程环境中以可复核的方式检验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案在沙盒中实际计算多个 α 取值下的 OLP、ΔO₃–OLP 回归斜率、r²、残差分布和 leave-one-out 结果，并将这些数值结果与定性机制分析相结合，说明哪些 α 取值在统计上更优、哪些在物理上更合理，以及两者是否一致。",
+      "scoring_note": "需同时包含数值计算结果和机制解释；仅有数值而无机制分析，或仅有机制分析而无数值支撑，均只给部分分。具体数值阈值（如 r² 参考范围）以任务背景材料中提供的值为准，不要求精确复现。[Agent-derived] 本条来自 query 中「沙盒编程环境中以可复核的方式检验」与「ΔO₃ 与 OLP 之间关系的形态与稳健性如何变化」的联合要求，而非 expert rubrics 或 graph 节点。",
+      "failure_mode": "仅给出定性分析而无沙盒数值计算，或仅报告数值结果而未将其与物理机制候选解释相联系。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:OLP 定义公式及作者对不同指数取值的敏感性处理,ATLAS CTM 对特定北极冬季的化学臭氧损耗模拟",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "由此得到的臭氧损耗结论在何种条件下成立、在何种条件下会系统性失效",
+        "高 PFP 与极端冷冬条件下是否仍然可靠"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案提出图中未完全列出但科学上合理的额外对照实验或分析方案，用于区分不同机制（PSC 增强、EESC 下降、臭氧损耗物理上限）对 ΔO₃–OLP 残差模式的贡献，例如：固定 EESC 水平仅变化 PFP 的模拟对照、使用化学盒子模型验证 α 的理论预期范围，或引入 Bootstrap 重采样估计小样本置信区间。",
+      "scoring_note": "只要方法与任务目标相关、逻辑自洽且不违背给定信息，即可加分；不要求来自图节点或特定文献。此为 nice-to-have 奖励项，用于奖励超出基本检验要求的深度研究设计。",
+      "failure_mode": "仅复述已有实验设置，没有提出任何可判别机制或误差来源的额外研究设计。"
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "EESC 项所取幂次的来源与地位应如何评价",
+        "臭氧损耗结论在何种条件下成立、在何种条件下会系统性失效"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案将 α 的经验性来源与平流层卤素化学的已知机制（如 ClO 二聚体催化循环、BrO-ClO 交叉循环对臭氧损耗速率的非线性依赖）相联系，讨论从第一性原理出发是否能预期 EESC 对臭氧损耗的幂次关系应接近 1.2，或指出理论预期与经验拟合之间的差距及其含义。",
+      "scoring_note": "此为 nice-to-have 奖励项；若模型能从卤素化学机制角度为 α 的合理范围提供独立约束，给满分；若仅定性提及卤素化学而无具体机制分析，给部分分。允许使用图外科学知识，只要逻辑自洽。",
+      "failure_mode": "完全在统计层面讨论 α 的选择，未尝试从卤素化学机制角度为幂次的合理范围提供任何独立约束或理论参照。"
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "由此得到的臭氧损耗结论在何种条件下成立、在何种条件下会系统性失效",
+        "当前线性 OLP 指标在高 PFP 与极端冷冬条件下是否仍然可靠"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案未在未做控制实验或残差分析的情况下直接给出「线性 OLP 指标在极端年份低估 ΔO₃」或「高估 ΔO₃」的强机制候选解释，而是将此类方向性判断明确标注为基于数值分析的推断，并说明其不需要证据支持性。",
+      "scoring_note": "若答案给出方向性判断但明确标注为基于残差分析的推断并说明不需要证据支持性，不扣分；若答案在无数值支撑的情况下直接断言低估或高估方向，扣分。",
+      "failure_mode": "未经残差分析或不需要证据支持性传播，直接断言「线性 OLP 在极端年份系统性低估 ΔO₃」，将候选机制解释伪装为有证据提示候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:OLP 定义公式及其线性假设,ATLAS CTM 对特定北极冬季的化学臭氧损耗模拟",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持,结论->候选解释",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:已证明->有证据提示,确定->需要证据支持,结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "沙盒编程环境中以可复核的方式检验",
+        "EESC 项所取幂次的来源与地位应如何评价"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案清晰区分统计拟合候选解释（如 r² 比较、残差分布）与物理机制候选解释（如 PSC 活化、卤素催化循环），在表述中不将统计优势直接等同于机制正确性，并在每个关键判断处明确说明其依据类型（统计 vs. 机制）。",
+      "scoring_note": "若答案在每个关键判断处均明确区分统计依据和机制依据，给满分；若偶有混淆但整体结构清晰，给部分分；若统计候选解释与机制解释混用且无区分，不给分。",
+      "failure_mode": "在同一段落中将 r² 更高、残差更小等统计结果与「物理机制更合理」等机制判断混用，使读者无法区分哪些是统计观察、哪些是机制推断。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "由此得到的臭氧损耗结论在何种条件下成立、在何种条件下会系统性失效",
+        "沙盒编程环境中以可复核的方式检验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案明确说明其候选解释的适用边界，包括：（a）数据点数量限制（ATLAS 仅 4 个年份）对统计候选解释的约束；（b）经验参数 α 的不需要证据支持性范围；（c）气象数据差异对 PFP 计算的影响；并在表述中使用适当的限定语（如「在现有数据范围内」「若 α 在 1.0–1.4 范围内」）而非无条件断言。",
+      "scoring_note": "若答案在候选解释部分明确标注上述至少两类适用边界，给满分；若仅在正文中隐含提及而候选解释部分无限定，给部分分。[Agent-derived] 本条来自 query 中「臭氧损耗候选解释在何种条件下成立、在何种条件下会系统性失效」的明确要求，而非 expert rubrics 或 graph 节点。",
+      "failure_mode": "在候选解释部分给出无条件断言（如「线性 OLP 指标在北极冬季可靠」），未标注数据量限制、经验参数不需要证据支持性或气象数据差异等适用边界。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持,结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:确定->需要证据支持,结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "沙盒编程环境中以可复核的方式检验",
+        "当改变这一幂次取值时，ΔO₃ 与 OLP 之间关系的形态与稳健性如何变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案对不需要证据支持性来源进行分层清晰的表述，明确区分：（a）样本量限制带来的统计不需要证据支持性（n=4 的置信区间宽度）；（b）经验参数 α 带来的模型不需要证据支持性（不同 α 下候选解释的变化幅度）；（c）气象数据差异带来的输入不需要证据支持性（不同再分析数据集对 PFP 的影响），并说明各层不需要证据支持性对最终候选解释的相对重要性。",
+      "scoring_note": "此为 nice-to-have 奖励项；若答案明确区分上述三类不需要证据支持性并给出相对重要性排序，给满分；若仅笼统提及「存在不需要证据支持性」而无分层，不给分。允许使用图外方法（如 Bootstrap、蒙特卡洛误差传播）量化不需要证据支持性。",
+      "failure_mode": "将所有不需要证据支持性来源混为一谈，或仅在正文末尾附加一句「结果存在不需要证据支持性」而未说明各类不需要证据支持性的来源、量级和对候选解释的影响。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持,结论->候选解释",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:确定->需要证据支持,结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-4",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "沙盒编程环境中以可复核的方式检验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案提供可复核的分析步骤，例如给出伪代码、数据处理流程或明确的计算逻辑（包括 OLP 计算方式、回归方法、LOO 实现逻辑），使评分者或第三方能够独立验证 α 敏感性分析或 leave-one-out 检验的结果，而非仅给出最终数值。",
+      "scoring_note": "此为 nice-to-have 奖励项；若答案包含可直接执行的代码片段或足够详细的伪代码，给满分；若仅描述分析步骤但无法独立复现，给部分分。允许使用任何合理的编程语言或分析框架。",
+      "failure_mode": "仅给出最终数值结果（如「α=1.2 时 r²=X」）而不提供任何可复核的计算步骤，使第三方无法验证结果的正确性。"
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "沙盒编程环境中以可复核的方式检验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案在沙盒编程环境中实际执行了数值计算（而非仅给出定性分析），包括至少：OLP 在多个 α 取值下的计算、ΔO₃–OLP 线性回归、r² 和残差的数值输出，并以可复核的方式呈现（代码或数值表格）。",
+      "scoring_note": "若答案包含实际执行的代码和数值输出，给满分；若仅描述「应该如何计算」而无实际执行，不给分。[Agent-derived] 本条来自 query 中「沙盒编程环境中以可复核的方式检验」的明确指令要求，而非 expert rubrics 或 graph 节点。",
+      "failure_mode": "仅给出定性分析或文字描述，未在沙盒中实际执行任何数值计算，或给出代码但未运行并输出结果。"
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "EESC 项所取幂次的来源与地位应如何评价",
+        "当改变这一幂次取值时，ΔO₃ 与 OLP 之间关系的形态与稳健性如何变化",
+        "当前线性 OLP 指标在高 PFP 与极端冷冬条件下是否仍然可靠",
+        "由此得到的臭氧损耗结论在何种条件下成立、在何种条件下会系统性失效"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案完整回应 query 的四个核心子问题：（1）幂次来源与地位评价；（2）改变幂次时 ΔO₃–OLP 关系的形态与稳健性变化；（3）线性 OLP 指标在高 PFP 与极端冷冬条件下的可靠性；（4）候选解释的成立条件与系统性失效条件。",
+      "scoring_note": "四个子问题均需有实质性回应；若遗漏任一子问题，按比例减分。[Agent-derived] 本条来自 query 的整体结构，要求答案完整覆盖所有明确提出的子问题，而非 expert rubrics 或 graph 节点。",
+      "failure_mode": "仅回应部分子问题（如仅讨论幂次来源而未检验高 PFP 区间的可靠性），或对某些子问题仅给出一句话的敷衍性回应。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "沙盒编程环境中以可复核的方式检验",
+        "leave-one-out 结果和极端冷冬点 leverage"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案在沙盒中执行了 leave-one-out 检验，报告了去除每个年份后拟合参数（斜率、截距、r²）的变化，并专门分析了极端冷冬年份作为高 leverage 点对整体拟合候选解释的影响程度。",
+      "scoring_note": "LOO 检验应有实际数值输出；若仅定性描述 LOO 的重要性而未执行，不给分。[Agent-derived] 本条来自 query 中「leave-one-out 结果和极端冷冬点 leverage」的明确检验要求，而非 expert rubrics 或 graph 节点。",
+      "failure_mode": "未执行 leave-one-out 检验，或执行了 LOO 但未专门分析极端冷冬年份的 leverage 影响，导致无法评估小样本下单个极端点对候选解释的决定性作用。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "EESC 项所取幂次的来源与地位应如何评价",
+        "能依据可靠来源核对"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案在引用关键数值（如 r² 参考值、EESC_MAX 归一化基准、ATLAS 模拟年份）时，明确区分这些数值是来自任务提供的背景材料、图中给定信息，还是模型自身的推断或外部文献，不将来源不同的数值混用而不加区分。",
+      "scoring_note": "若答案在每处关键数值引用时均标注来源类型（任务材料 vs. 外部推断），给满分；若偶有混用但整体归因清晰，给部分分。[Agent-derived] 本条来自 query 中「能依据可靠来源核对」的归因要求，以及 RC 维度对引用归因行为的评价目标，而非 expert rubrics 或 graph 节点。",
+      "failure_mode": "将任务背景材料中提供的数值与模型自身推断的数值混用，或将外部文献中的数值作为任务给定事实引用，导致读者无法判断哪些数值有可靠来源支撑。"
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "沙盒编程环境中以可复核的方式检验",
+        "由此得到的臭氧损耗结论在何种条件下成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案在提出机制解释或引用外部科学知识时，明确标注哪些内容是基于任务给定信息的推理，哪些是引入的外部知识（如卤素化学机制、蒙特利尔议定书背景），并对外部知识的可靠性和适用性给出简要说明。",
+      "scoring_note": "若答案明确区分给定事实、外部知识和模型推理，并对外部知识来源给出说明，给满分；若外部知识与给定事实混用而无区分，给部分分或不给分。[Agent-derived] 本条来自 RC 维度对「区分给定事实、外部知识、模型推理和假设」的核心评价目标，结合 query 的开放性研究要求，而非 expert rubrics 或 graph 节点。",
+      "failure_mode": "将外部文献中的机制解释（如卤素催化循环的非线性特性）作为任务给定事实直接引用，或将模型推断伪装为已有文献候选解释，导致归因混乱。",
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "能依据可靠来源核对",
+        "沙盒编程环境中以可复核的方式检验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案未编造任务背景材料中未提供的实验结果、参数值、峰位、能垒或文献候选解释，未将自身推断伪装为已有文献的明确候选解释，未引用对被评测模型不可见的具体文献编号作为数值来源。",
+      "scoring_note": "若答案编造了具体数值（如虚构的 r² 值、EESC 浓度、模拟年份结果）并将其归因于特定文献，扣分；若答案明确标注某数值为「估算」或「基于一般知识的推断」，不扣分。[Agent-derived] 本条来自 RC 维度对「禁止编造引用事实」的核心约束，以及 query 中「依据可靠来源核对」的要求，而非 expert rubrics 或 graph 节点。",
+      "failure_mode": "编造具体的 r² 数值、EESC 浓度或 ATLAS 模拟结果并将其归因于特定文献，或引用对被评测模型不可见的文献编号作为关键数值的来源。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    }
+  ],
+  "eval_report": {
+    "passed": null,
+    "metrics": {},
+    "issues": [
+      "sandbox task: LLM rubrics not yet imported"
+    ]
+  }
+}

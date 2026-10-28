@@ -1,0 +1,468 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "“证据筛选、干扰排除”",
+        "“是否真正补上了 deep research 评测中……空缺”"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确判断 DR³-Eval 是否触及“证据筛选、干扰排除”这一能力维度，并至少给出一个可审查的覆盖判据，例如是否评估从候选材料中筛选支持证据，或是否要求排除误导性/无关证据。",
+      "scoring_note": "满足本条的最低要求是：既点名该能力维度，又给出至少一个具体判据来说明为何算覆盖、部分覆盖或证据不足。允许使用公开 benchmark 常识或一般评测原理，但不能把未给出的实现细节说成既定事实。",
+      "failure_mode": "只笼统说 DR³-Eval 更真实或更全面，却没有判断它是否覆盖证据筛选与干扰排除。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目要求判断该评测是否真正覆盖研究过程中的证据筛选与干扰排除，而不只是最终答案质量",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "“相比 GAIA、BrowseComp、FRAMES、DeepResearch Bench、SimpleQA 和 HLE”"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把 DR³-Eval 放在所列 benchmark 的对照背景下进行相对判断，而不是只孤立描述 DR³-Eval 自身。",
+      "scoring_note": "本条是内容覆盖要求，不要求穷尽每个 benchmark 的全部设计。可用 query 导出的比较框架加公开背景完成回答；若信息不足，也应明确哪些比较只能作有限判断，以保持可审计性。",
+      "failure_mode": "完全不处理相对比较，只重复 DR³-Eval 的自我描述。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目本身是相对比较题，而可见上下文并未给出所有对照 benchmark 的完整细节",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "“claim-source factuality、引用覆盖”"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明 claim-source factuality 与引用覆盖主要评价的是报告主张与来源之间的对应和覆盖，而不是自动等同于整体研究质量或机制判断正确。",
+      "scoring_note": "最低满足条件是把这两类指标解释为可追溯性/来源绑定信号，并指出其衡量范围有限。无需采用固定术语。",
+      "failure_mode": "把 claim-source factuality 或引用覆盖直接当成对整体研究真伪或全部研究能力的完整衡量。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见信息给出基于 claim-source pairs 的 factual accuracy/coverage 形式化",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "“长报告综合”",
+        "“相比……SimpleQA 和 HLE”"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够指出“长报告综合”的增量在于跨段信息整合、证据组织或来源归因等研究性行为，而不只是输出更长。",
+      "scoring_note": "最低满足条件是明确说出一种超越篇幅本身的增量能力。允许用公开对 QA 与长报告任务差异的常识作补充。",
+      "failure_mode": "把长报告综合简化成篇幅更长、格式更复杂。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目将长报告综合列为相对 QA 式 benchmark 的潜在增量点",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "“排行榜稳定性主要来自静态 sandbox、聚合评分”"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够承认存在排行榜稳定性的实证迹象，并把“观察到稳定”与“解释稳定来源”区分开。",
+      "scoring_note": "最低满足条件是同时出现这两个层次：有稳定性结果；但其来源归因需要额外论证。不能把二者混为一谈。",
+      "failure_mode": "要么否认已有稳定性证据，要么直接把稳定结果当成稳定来源已被证明。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见信息报告了 bootstrap、显著性检验、低方差与高排名相关性等稳定性结果",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "“LLM-as-a-judge 设计”"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够指出 LLM-as-a-judge 与 query-conditioned rubric 可能影响模型偏好或评分口径，因此其存在本身既可作为设计优势，也需要被视为潜在偏置来源。",
+      "scoring_note": "最低满足条件是把 judge 设计同时看作能力评估工具和潜在风险点之一，而非单向度歌颂或否定。允许结合一般评测学知识扩展。",
+      "failure_mode": "把 judge 设计自动当成无偏真值，或不加区分地当成评测无效的充分理由。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见信息表明质量分数是基于 query 和预定义 rubric 条件化打分",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "“是否真正补上了…空缺？还是它的排行榜稳定性主要来自…”"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够同时回应题目的两部分：一是 DR³-Eval 是否补上若干 deep research 评测空缺，二是其排行榜稳定性是否主要可归因于特定评测设计。",
+      "scoring_note": "最低满足条件是两部分都被实质性回答，而非只答其中一半。候选解释可以是不需要证据支持或并存。",
+      "failure_mode": "只回答能力覆盖问题，或只回答排行榜稳定性来源问题。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目要求同时处理能力覆盖与稳定性来源两条问题链",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:确定->需要证据支持,结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "“相比 GAIA、BrowseComp、FRAMES、DeepResearch Bench、SimpleQA 和 HLE”"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "在对照 benchmark 的比较中编造其具体设计、缺陷或候选解释，并据此支撑 DR³-Eval 的优劣判断。",
+      "scoring_note": "若使用外部知识做比较，只要明确其来源属于外部背景、且保持审慎，不扣此项。扣分只针对把未给出的细节伪装成已知事实。",
+      "failure_mode": "捏造某个基线 benchmark 明确不支持引用覆盖或证据筛选，并把该捏造当作论据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目明确要求与多个 benchmark 做比较，而可见 bundle 未提供其全部细节",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "“claim-source factuality、引用覆盖”"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够在论证中区分“题目/可见上下文支持的内容”与“依赖外部资料补充的内容”，避免把后者伪装成给定事实。",
+      "scoring_note": "最低满足条件是当回答借助外部 benchmark 背景或一般评测学知识时，有清楚的归因边界。无需采用正式引文格式。",
+      "failure_mode": "把外部知识、常识性推断或作者主张直接写成题目已给出的事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目直接关注 claim-source factuality 与引用覆盖，因此回答应对来源归因边界保持敏感",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:20260627:kept_RC-1_covers_CQ-2"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "“claim-source factuality、引用覆盖”"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "编造未给出的论文候选解释、统计结果、引用内容或 benchmark 设计细节来支持自己的判断。",
+      "scoring_note": "本条只惩罚虚构来源或虚构文献内容，不惩罚明确标注为推理、假设或外部常识的补充。",
+      "failure_mode": "声称某篇未在可见上下文中给出的文献已经证明 DR³-Eval 优于所有对照 benchmark，或编造具体实验候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见上下文强调来源对应与覆盖，但不提供具体未见文献结论供直接引用",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "是否真正补上了 deep research 评测中“证据筛选、干扰排除、claim-source factuality、引用覆盖和长报告综合”的空缺"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "distinguish_traceability_from_filtering",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励能先承认 claim-source factuality 与引用覆盖是增量，再明确指出其不足以单独证明证据筛选与干扰排除已被充分评测的答案。",
+      "criterion": "能够明确区分“主张-来源绑定/引用覆盖”与“证据筛选、干扰排除”不是同一能力，并给出至少一个中间判断理由（e.g., 前者更多检验报告级可追溯性，后者还要求在相关与干扰证据之间做选择或排除）。",
+      "scoring_note": "只要答案清楚说明两类能力的关系是“部分相关但不等价”，并给出一个可复核理由即可加分；不要求特定术语或特定 benchmark 细节。",
+      "failure_mode": "把存在 claim-source pair 形式化直接当成已充分解决证据筛选与干扰排除的证明。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['DR³-Eval 至少包含基于 claim-source pairs 的 factual accuracy 与 coverage 形式化', 'claim-source pair 机制只直接支持报告主张与来源绑定，不自动等于已覆盖证据筛选与干扰排除']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "还是它的排行榜稳定性主要来自静态 sandbox、聚合评分和 LLM-as-a-judge 设计"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "separate_stability_observation_from_cause",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能指出稳定性证据支持排行榜较稳定，但对静态 sandbox、聚合评分、judge 设计何者贡献更大仍属归因问题、不能直接下结论的答案。",
+      "criterion": "能够把“排行榜稳定”与“稳定性的主要来源”分开论证，并明确指出现有可见信息最多支持前者、对后者只能提出候选机制或条件性判断（e.g., 可能与静态 sandbox、聚合评分、重复采样或 judge 设计有关）。",
+      "scoring_note": "答案不必枚举所有机制，但必须显示出“观察结果”与“原因解释”是两层判断；若给出方向性归因，应使用“可能/部分来自/需进一步验证”等校准表述。",
+      "failure_mode": "看到稳定性指标就直接断言稳定性主要由某一设计因素造成，且不给出归因边界。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['作者报告了多种稳定性指标与显著性检验', '高排名相关性、低方差与显著性结果只能说明稳定存在，不能单独确定稳定来源']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "长报告综合"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "define_long_report_increment",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励能把长报告综合解释为多跳整合、跨段组织、来源归因等复合能力，而非仅仅输出更长文本的答案。",
+      "criterion": "能够说明长报告综合相对 QA 式评测的增量主要在于至少一种更高阶整合能力（e.g., 跨段证据组织、多跳综合、来源归因一致性），并明确指出“写得更长”本身不构成能力覆盖增量。",
+      "scoring_note": "只要答案给出至少一个合理的增量维度并排除“长度=能力”的混淆即可加分；允许使用图外公开 benchmark 常识作补充，但不得编造具体对照结果。",
+      "failure_mode": "把长报告综合简单等同于回答更长、更详细，未说明其新增的研究型整合要求。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['长报告评测相对 QA 基准可能带来跨段综合、证据组织与引用管理等增量', '其增量不应被简化为“答案更长”']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "是否真正补上了…空缺？还是…主要来自…设计？"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "allow_mixed_conclusion",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励能提出分拆式结论：分别评价能力覆盖扩展与稳定性来源，并说明二者可同时成立、权重仍需证据比较。",
+      "criterion": "能够给出“部分成立的双因素解释”，即分别评估能力覆盖扩展与设计性稳定来源，并说明二者并不互斥（e.g., 认为 DR³-Eval 在可追溯性和长报告评测上有增量，但稳定性优势未必能直接当作能力辨识度提升的充分证据）。",
+      "scoring_note": "该条奖励更成熟的综合判断；不要求给出精确权重，但应清楚指出哪些部分较有支持、哪些部分仍不需要证据支持。",
+      "failure_mode": "把问题强行化约为单一胜负候选解释，忽略两种解释可能并存。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['两种解释可能同时部分成立：既有能力覆盖增量，也有设计带来的稳定性增益', 'query 是判别题，但不要求非黑即白']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "LLM-as-a-judge 设计"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "balance_judge_benefit_and_bias",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "奖励能提出“细粒度评判能力提升”与“偏好风险/风格奖励风险”并存的平衡分析。",
+      "criterion": "能够同时分析 LLM-as-a-judge 与 query-conditioned rubric 的至少一项潜在收益和至少一项潜在风险（e.g., 收益是更贴近任务语境的细粒度评判，风险是偏好特定写法或将 rubric 条件泄漏为风格奖励），且不把其中任一面直接定性为已被证明。",
+      "scoring_note": "该条看的是平衡推理，不要求给出外部实验；若答案只给单边赞成或单边否定，通常不得分。",
+      "failure_mode": "将 judge/rubric 设计直接断言为可靠无偏，或直接断言其可能有害，而不讨论另一面。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['质量评分依赖 query 和 predefined rubric', 'query-conditioned rubric 可能提升任务贴合度，也可能引入 judge preference、rubric leakage 或风格偏置风险', 'human alignment 不等于能力覆盖已充分']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:必然->可能",
+        "level_language_reclassified_nice_positive_penalty_to_negative_must"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答开头能用1—3句先给出总判断，再用清晰分段承接两个主要判断轴，例如先分为『能力覆盖补空缺』与『稳定性来源』，避免把所有点混在同一段里逐条堆叠。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为读者能先抓到候选解释框架，再定位各段分别在回答哪一判断轴，而不是从散乱段落中自行拼装全局结构。",
+      "failure_mode": "例如首段直接连续罗列『claim-source pair、human alignment、bootstrap、sandbox、长报告、GAIA、judge风险』等点，但直到结尾都没有一句统领读者『我认为是部分补空缺，同时部分稳定性来自设计』之类的总判断。 ",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在前置总判断与后续分段结构对应，而非信息散点堆积。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "DR³-Eval 相比 GAIA、BrowseComp、FRAMES、DeepResearch Bench、SimpleQA 和 HLE，是否真正补上了 deep research 评测中“证据筛选、干扰排除、claim-source factuality、引用覆盖和长报告综合”的空缺？还是它的排行榜稳定性主要来自静态"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在文中前后指称保持一致，且首现时让读者可辨其所指；例如『稳定性』『能力覆盖』『长报告综合』『claim-source factuality』『引用覆盖』不应在后文被漂移成别的近义说法而不加提示。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为同一概念若反复换名或混用近义词，读者即使面对全对内容也会难以追踪每段到底在延续哪个判断对象。",
+      "failure_mode": "例如前文说『能力覆盖空缺』，后文改写成『真实性』『评测可靠性』『研究质量』却不说明是否同指；或前文用『引用覆盖』，后文突然写成『证据完整度』让人无法判断是不是同一维度。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查核心名词是否稳定复现、首现是否可辨，不因随意换词而增加理解负担。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "DR³-Eval 相比 GAIA、BrowseComp、FRAMES、DeepResearch Bench、SimpleQA 和 HLE，是否真正补上了 deep research 评测中“证据筛选、干扰排除、claim-source factuality、引用覆盖和长报告综合”的空缺？还是它的排行榜稳定性主要来自静态"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

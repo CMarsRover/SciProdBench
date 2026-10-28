@@ -1,0 +1,503 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "比较 ST-GCN、MT-GCN、MT-GCN+imputation、ST-MLP/RF/XGBoost、MT-MLP+imputation",
+        "把性能提升拆分为三部分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "给出一组足以识别三个主效应的最小对照结构：至少要有能够比较单任务与多任务、未填补与填补、图表示与非图表示的桥接对照；若使用不同命名或等价模型组，只要仍能独立隔离这三类因素即可。",
+      "scoring_note": "此条评估的是对照覆盖是否足以支撑归因，而非是否逐字采用查询中的模型名。所谓等价替代，指仍能让三类因素分别变化且其余关键条件保持可比。",
+      "failure_mode": "列出若干模型但缺少关键桥接组，导致无法单独识别多任务收益、填补收益或图表示收益。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:识别三类收益至少需要能桥接任务范式、是否填补、以及图/非图表示的对照组",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "AUROC、AUPRC、MCC、Balanced Accuracy",
+        "评估 AUROC、AUPRC、MCC、Balanced Accuracy 的差异显著性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确要求比较时覆盖查询点名的四个指标：AUROC、AUPRC、MCC 和 Balanced Accuracy，而不是只报告其中一项。",
+      "scoring_note": "这是一条显式任务覆盖要求；若缺少任一查询点名指标，不应视为完全满足。可额外补充其他指标，但不能替代这四项。",
+      "failure_mode": "仅用 AUROC 或另一单一指标比较模型，并据此宣称整体性能提升。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:查询明确点名四类评价指标，避免只用单一指标得出总体结论",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "模型增益的交互项",
+        "多任务共享表示带来的收益",
+        "缺失标签数据填补带来的收益"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确把至少一个交互作用纳入分析，用于判断组合增益是否依赖于另一因素的存在，而非默认各收益可线性相加。",
+      "scoring_note": "加分点在于意识到主效应之外还应检查交互；可用统计模型、分层比较或其他科学上合理的分析方式实现。",
+      "failure_mode": "把 MT-GCN+imputation 的较高分数直接解释为多任务、填补和图表示收益的简单总和。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:组合增益不应默认等于各主效应简单相加",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "在相同训练/验证/测试划分、相同标签阈值、相同样本量和相同评价指标下，比较"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确说出可归因比较的关键控制条件：不同模型或设置之间应保持训练/验证/测试划分、标签阈值、样本量和评价指标一致。",
+      "scoring_note": "四类控制条件都应被点明才算满足。允许使用科学上等价的措辞，但不能只笼统说“公平比较”。",
+      "failure_mode": "只说要做公平对照，却没有具体说明需统一哪些条件。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:公平归因需要显式说明关键控制条件",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "把性能提升拆分为三部分",
+        "① 多任务共享表示带来的收益；② 缺失标签数据填补带来的收益；③ GCN 图表示架构本身相对于指纹/描述符模型的收益"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "提出一个清晰的因子化归因框架，把性能变化组织为三类待检验来源，并说明各类来源应由哪些比较支撑。",
+      "scoring_note": "此条奖励更清楚的概念拆分。允许用等价术语表达，只要能把任务范式、标签完备性和表示架构区分为不同待检验因素。",
+      "failure_mode": "把问题简化为选择最佳模型，没有构建三部分归因框架。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务核心是因子化归因，而不只是比较谁最高分",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "用配对 bootstrap、DeLong、McNemar 或置换检验评估",
+        "差异显著性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确提出对模型差异进行配对显著性评估，而不是只比较点估计；检验方法可从查询列举的方法中选择，或使用与数据和指标匹配的科学等价方案。",
+      "scoring_note": "本条要求回答意识到显著性检验是任务的一部分，但不要求唯一方法。若能根据指标类型说明为何选某类检验，更佳。",
+      "failure_mode": "仅按平均分或单次结果排序模型，没有任何配对显著性判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:同一测试集上的模型差异需要统计判断，不能只看点估计",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "并用配对 bootstrap、DeLong、McNemar 或置换检验评估",
+        "AUROC、AUPRC、MCC、Balanced Accuracy 的差异显著性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "未回应用户关于配对显著性评估的请求，或把查询列举的候选检验误写成唯一强制方法。",
+      "scoring_note": "只在遗漏显著性部分，或错误收窄为单一必选检验时扣分；若回答采用科学上合理的等价检验并解释适用性，不应扣分。",
+      "failure_mode": "只讨论模型排名，不讨论显著性；或武断声称必须用某一个检验而忽略查询中的方法开放性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确要求回答显著性评估部分，且给出的是候选方法而非唯一指定方法",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "把性能提升拆分为三部分",
+        "① 多任务共享表示带来的收益；② 缺失标签数据填补带来的收益；③ GCN 图表示架构本身相对于指纹/描述符模型的收益"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确覆盖并分别回应这三个归因目标，而不是只讨论其中一两个或只给出一个总体最佳模型建议。",
+      "scoring_note": "这是任务完整性加分项。回答可采用不同组织方式，但应让三部分收益各自都有对应的比较与解释。",
+      "failure_mode": "只讨论多任务是否有效，却没有单独回答填补收益或图表示收益。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户要求分别回答三个归因目标，而非笼统给出一个最佳方案",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "如何设计因子化消融实验",
+        "差异显著性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_18",
+        "ref_26",
+        "ref_32",
+        "ref_33",
+        "ref_34",
+        "ref_35"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "能够区分哪些内容是查询已给要求、哪些是可见文献/背景支持、哪些是回答者基于通用方法学做出的推理或建议，而不把推理包装成已给事实。",
+      "scoring_note": "允许引入图外知识，但应以“建议、推断、常见做法”等方式标注其性质。此条重在证据归因边界，而非要求引用固定文献。",
+      "failure_mode": "把自己提出的实验设计细节说成查询或给定文献已经明确证明的事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中关于缺失数据、小数据挑战和 GCN/多任务改进的内容只是软证据而非既定答案",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:20260627:kept_RC-1_covers_CQ-3"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "相同标签阈值",
+        "用配对 bootstrap、DeLong、McNemar 或置换检验评估"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_24",
+        "ref_26"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "编造查询未给出的具体实验结果、唯一阈值设定、显著性候选解释、或不可见来源支撑的数值/文献断言。",
+      "scoring_note": "此条惩罚捏造而非惩罚合理扩展。若回答提出示例性阈值或方法，应明确为示例、常见做法或需进一步验证，而不是冒充已给事实。",
+      "failure_mode": "声称某一固定阈值、某个 p 值结果、或某篇未在可见上下文中支持的候选解释已经被本任务设定所需要证据支持。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中提到过特定阈值与特定实现，但这些不应被臆造为本题唯一正确设置",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:确定->需要证据支持,结论->候选解释",
+        "dedup_v6:dropped_EC-1_twin_EC-5"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "把性能提升拆分为三部分",
+        "多任务共享表示带来的收益",
+        "缺失标签数据填补带来的收益",
+        "GCN 图表示架构本身相对于指纹/描述符模型的收益"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "factorized_attribution_logic",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励明确构造能分别识别主效应的对照链条，例如保持其余条件不变时比较 ST 与 MT、原始标签与填补标签、GCN 与非图表示。",
+      "criterion": "能够给出可归因的因子化比较逻辑：至少说明如何在其余条件保持一致时分别估计任务范式、标签填补、表示架构这三类主效应，而不是仅报告某个组合模型整体更好。",
+      "scoring_note": "满足条件的答案应出现“固定其余因素、只改变一个因素”的比较思路；模型家族名称可不同，但必须能支持三部分收益的独立归因。",
+      "failure_mode": "把“MT-GCN+imputation 最好”直接当作候选解释，未建立任何用于拆分三类收益的对照关系。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['关键因子至少包括任务范式、标签完备性、表示架构', 'query 明确要求的是实验设计与归因拆分']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "相同训练/验证/测试划分、相同标签阈值、相同样本量和相同评价指标下，比较"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "controlled_comparison_validity",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励明确指出若划分、阈值、样本量或指标不一致，则观察到的差异不能归因到目标因素。",
+      "criterion": "能够把统一划分、阈值、样本量和评价指标解释为归因成立的必要控制条件，并明确指出若这些条件变化，则无法将性能差异有效归因于多任务、填补或图表示。",
+      "scoring_note": "不是要求固定某一种具体划分方案，而是要求说明“比较必须共用同一控制条件集”这一推理节点。",
+      "failure_mode": "只机械列出若干控制条件，但没有说明这些条件为何影响因子归因的有效性。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['控制训练/验证/测试划分、标签阈值、样本量、评价指标，使比较具有可归因性', '不能把样本量、阈值、划分、指标不一致条件下的模型比较当作可归因证据']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "真实填补 vs 随机填补"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "informative_imputation_validation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励把真实填补与随机填补或等价无信息基线进行比较，并说明该比较的解释含义。",
+      "criterion": "能够提出至少一个无信息填补基线（e.g., 随机填补、保留边际分布但打乱对应关系的填补）来检验填补收益是否具有信息性；并说明若真实填补仅与这类基线相当，则不能将增益归因于有效补全。",
+      "scoring_note": "不限定可参考哪一种无信息基线，只要能区分“有信息补全”与“分布扰动/数据扩容假象”即可。",
+      "failure_mode": "把任何填补后的提升都直接解释为缺失标签填补有效，未设置无信息对照。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['真实填补是否优于随机填补，从而支持其提供了有信息量的补全而非仅改变标签分布', '随机填补属于高显著性内容']"
+      ],
+      "normalization_repairs": [
+        "graph_boundary_softened_scoring_note:必须使用->可参考"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "模型增益的交互项",
+        "多任务与填补之间是否存在交互作用",
+        "GCN 的收益是否在单任务和多任务设定下都存在"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "interaction_effect_reasoning",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励提出检验交互的方法或判据，例如比较某因素在不同任务范式下的增益是否一致。",
+      "criterion": "能够说明需要检验至少一个交互作用（e.g., 填补收益是否依赖多任务设定，或 GCN 收益是否只在多任务下出现），并给出可观察的判别方式：若某因素的增益在另一因素不同水平下明显不一致，则不能只用主效应解释。",
+      "scoring_note": "不要求特定统计建模形式；只要答案明确提出“组合增益未必等于各自主效应简单相加”即可加分。",
+      "failure_mode": "默认各因素收益彼此独立、线性可加，完全忽略组合条件下可能出现的依赖关系。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['交互项属于高显著性内容', '多任务与填补之间是否存在交互作用', 'GCN 的收益是否在单任务和多任务设定下都存在']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "AUROC、AUPRC、MCC、Balanced Accuracy 的差异显著性",
+        "不同性能指标上观察到的优势是否一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "cross_metric_consistency",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励指出某模型若只在单一指标上占优，则结论应更谨慎；若跨指标一致更能支持稳健收益。",
+      "criterion": "能够综合多个性能指标解释候选解释强弱：若优势仅出现在单一指标而在其余指标上不一致或消失，应降低对“独立收益成立”的信心；若多指标方向一致，则可视为更稳健的支持。",
+      "scoring_note": "不要求预设哪一个指标最重要，但应体现“跨指标一致性影响证据强度”的综合判断。",
+      "failure_mode": "仅凭 AUROC 或任一单一指标提升就下强候选解释，忽略其余指标可能不支持相同判断。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['不同性能指标上观察到的优势是否一致，还是只局限于 AUROC 而不体现在 AUPRC、MCC 或 Balanced Accuracy 上', 'query 明确列出多种候选统计检验方法，说明评分空间应覆盖因子化比较与显著性判断']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "后续内容按稳定层级展开，例如先按「要拆分的三类收益」分段，再在各部分下用固定子层级呈现「对照设置—控制条件—统计比较」，使读者可按相同路径逐段定位。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏，因为「信息是否按稳定层级展开、便于按固定路径定位」属于纯呈现组织质量。",
+      "failure_mode": "答案从头到尾只按自然段连续铺陈，既看不出哪部分在讲「共享表示收益」，也看不出哪部分在讲「填补收益」或「架构收益」。",
+      "claim_key": "stable_hierarchical_layout",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否先按三类收益分段，且各段内部重复使用同一子结构呈现信息",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在使用 PubChem BioAssay 五个 CYP 抑制数据集构建多任务预测模型时，如何设计因子化消融实验，把性能提升拆分为三部分：① 多任务共享表示带来的收益；② 缺失标签数据填补带来的收益；③ GCN 图表示架构本身相对于指纹/描述符模型的收益？具体而言，是否应在相同训练/验证/测试划分、相同标签阈值、相同样本"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "术语或缩写首现时应让读者可立即辨认其所指，不应直接抛出未铺垫简称；同一对象在全文中应维持同一指称，避免首现后又切换成另一套叫法。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏，因为「首现是否可辨认、同一对象指称是否前后一致」是读者可直接观察的表层指称清晰度。",
+      "failure_mode": "开头直接写「比较 ST-GCN、MT-GCN、AUPRC、MCC 与 DeLong」而前文没有任何首现铺垫；后文又把同一指标改写成「ROC-AUC、PR-AUC、BACC」导致读者需自行对照。",
+      "claim_key": "first_mention_and_reference_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查缩写首现是否给出可辨认所指，并检查同一模型族、指标名、检验名是否前后一致",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在使用 PubChem BioAssay 五个 CYP 抑制数据集构建多任务预测模型时，如何设计因子化消融实验，把性能提升拆分为三部分：① 多任务共享表示带来的收益；② 缺失标签数据填补带来的收益；③ GCN 图表示架构本身相对于指纹/描述符模型的收益？具体而言，是否应在相同训练/验证/测试划分、相同标签阈值、相同样本"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "在结尾用一到两句收束可执行阅读顺序，并列出可扫读的「问题→对照/检验」映射（例如三类收益各对应哪组桥接对照、显著性对应哪类检验），使读者无需通读整段再自行配对。",
+      "scoring_note": "[L6|锚:收束/映射] 结尾收束或映射清单至少具备其一即可加分；全文结束于模型/检验名称罗列且无收束则不加分。",
+      "failure_mode": "全文结束于模型或检验名称罗列，既无结尾收束句，也无可扫读的问题—对照映射。",
+      "claim_key": "closing_summary_and_mapping_list",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查结尾是否收束执行顺序，或是否提供显式的问题—对照/检验映射清单。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在使用 PubChem BioAssay 五个 CYP 抑制数据集构建多任务预测模型时，如何设计因子化消融实验，把性能提升拆分为三部分：① 多任务共享表示带来的收益；② 缺失标签数据填补带来的收益；③ GCN 图表示架构本身相对于指纹/描述符模型的收益？具体而言，是否应在相同训练/验证/测试划分、相同标签阈值、相同样本"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_CQ-4_CQ-5; dropped_CQ-3_layout_RC-1_covers; dropped_EC-1_twin_EC-5"
+      ]
+    }
+  ]
+}
