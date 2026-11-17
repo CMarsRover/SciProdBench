@@ -80,8 +80,8 @@ The [original task package](benchmarks/sciprodbench/original/README.md) contains
 Requires Python 3.11–3.13 and uv.
 
 ```bash
-git clone --branch release/sciprodbench-clean https://github.com/CMarsRover/EulerMind.git
-cd EulerMind
+git clone --branch release/sciprodbench-clean https://github.com/CMarsRover/SciProdBench.git
+cd SciProdBench
 uv sync --project EulerFlow
 ```
 
