@@ -1,0 +1,73 @@
+# @package _global_
+# Baseline cell D — search + code — pinned to qwen36-sft.
+# Identical to agent_baseline_search_code.yaml except:
+#   - llm._base_ points at the local qwen36-sft vLLM deployment
+#   - prompt uses the Claude-Code <invoke>/<parameter> tool-call dialect
+#     qwen36-sft was actually SFT'd on, instead of this repo's <use_mcp_tool>
+#     XML (see prompt_baseline_search_code_claude_fmt.yaml and
+#     miroflow/utils/parsing_utils.py's _parse_claude_invoke_calls).
+# Kept as its own file rather than editing agent_baseline_search_code.yaml in
+# place, since that file is the shared 2x2-ablation baseline for every other
+# model (llm/prompt there must stay deepseek/<use_mcp_tool> for the ablation
+# to remain comparable across cells).
+#   - SandboxAutofillMiddleware added: the Claude-Code habit treats the shell
+#     session as implicit (no id to pass), but this repo's sandbox MCP tools
+#     require an explicit sandbox_id — this middleware remembers the id
+#     returned by create_sandbox and fills it into calls that omit it.
+defaults:
+  - /benchmark/example_dataset
+  - _self_
+
+entrypoint: main_agent
+
+main_agent:
+  name: main_agent
+  type: IterativeAgentWithToolAndRollback
+  max_turns: 100
+  # Advisory only: log a warning at 100, do not stop or force a summary.
+  # Natural stop is "no tool calls" or context budget via ensure_summary_context.
+  stop_on_max_turns: false
+  verbose: true
+
+  middleware:
+    - type: QuotaGuardMiddleware
+    - type: RollbackMiddleware
+      max_consecutive: 5
+    - type: StallGuardMiddleware
+      max_stall_retries: 2
+      sandbox_idle_turns: 2
+      max_sandbox_stall_retries: 2
+    - type: SandboxAutofillMiddleware
+
+  llm:
+    _base_: config/llm/base_qwen36_sft.yaml
+
+  prompt: config/prompts/prompt_baseline_search_code_claude_fmt.yaml
+
+  tools:
+    - config/tool/tool-serper-search.yaml
+    - config/tool/tool-jina-scrape.yaml
+    - config/tool/tool-reading.yaml
+    - config/tool/tool-code-sandbox-docker.yaml
+
+  input_processor:
+    - ${input-message-generator}
+
+  output_processor:
+    - ${output-summary}
+
+input-message-generator:
+  type: InputMessageGenerator
+
+output-summary:
+  type: SummaryGenerator
+
+output_dir: logs
+data_dir: "${oc.env:DATA_DIR,data}"
+
+benchmark:
+  exceed_max_turn_summary: false
+  execution:
+    max_tasks: null
+    max_concurrent: 1
+    pass_at_k: 1

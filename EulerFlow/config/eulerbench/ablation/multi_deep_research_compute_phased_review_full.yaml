@@ -1,0 +1,15 @@
+# @package _global_
+# Review ablation on the review harness (agent_multi_deep_research_compute_harbor_review.yaml) — arm `full`.
+# Every review layer on: file check, independent reviewer, coordinator REVIEW/REVISE.
+# Identical to agent_multi_deep_research_compute_harbor_review.yaml; it exists so each
+# arm of the experiment names its own config.
+defaults:
+  - /eulerbench/agent_multi_deep_research_compute_harbor_review
+  - _self_
+
+review_layers:
+  file_check: harbor
+  file_check_resume: 1
+  independent: true
+  coordinator: true
+  revision: true

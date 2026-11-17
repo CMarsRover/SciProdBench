@@ -2,23 +2,22 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""EulerFlow Web API - FastAPI application entry point."""
+"""MiroFlow Web API - FastAPI application entry point."""
 
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 import dotenv
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-# Add parent directory for EulerFlow imports
+# Add parent directory for MiroFlow imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 # Load environment variables
-dotenv.load_dotenv(Path(__file__).resolve().parents[1] / '.env')
+dotenv.load_dotenv()
 
 from .api.dependencies import init_dependencies  # noqa: E402
 from .api.routes import configs, health, tasks, uploads  # noqa: E402
@@ -54,38 +53,22 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="EulerFlow API",
-    description="Local EulerFlow research workspace",
+    title="MiroFlow API",
+    description="REST API for MiroFlow AI Research Agent",
     version="1.0.0",
     lifespan=lifespan,
 )
-
-@app.middleware('http')
-async def local_requests(request: Request, call_next):
-    host = request.url.hostname
-    origin = request.headers.get('origin')
-    allowed = {'http://localhost:5173', 'http://127.0.0.1:5173',
-               f'http://localhost:{config.port}', f'http://127.0.0.1:{config.port}'}
-    if (host not in {'localhost', '127.0.0.1'}
-            or (origin is not None and origin not in allowed)
-            or request.headers.get('sec-fetch-site') == 'cross-site'):
-        return JSONResponse({'detail': 'Local workspace requests only'}, status_code=403)
-    return await call_next(request)
-
-
-@app.exception_handler(ValueError)
-async def invalid_resource(request: Request, error: ValueError):
-    return JSONResponse({'detail': 'Resource unavailable'}, status_code=404)
-
 
 # CORS middleware for frontend development
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",  # Vite dev server
+        "http://localhost:3000",
         "http://127.0.0.1:5173",
+        "http://127.0.0.1:3000",
     ],
-    allow_credentials=False,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -97,7 +80,7 @@ app.include_router(configs.router)
 app.include_router(uploads.router)
 
 # Serve static files (built frontend) if directory exists
-static_dir = Path(__file__).parent / "frontend" / "dist"
+static_dir = Path(__file__).parent / "static"
 if static_dir.exists() and any(static_dir.iterdir()):
     app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")
 
@@ -106,7 +89,7 @@ if static_dir.exists() and any(static_dir.iterdir()):
 async def root():
     """Root endpoint - returns API info or redirects to frontend."""
     return {
-        "name": "EulerFlow API",
+        "name": "MiroFlow API",
         "version": "1.0.0",
         "docs": "/docs",
         "health": "/api/health",

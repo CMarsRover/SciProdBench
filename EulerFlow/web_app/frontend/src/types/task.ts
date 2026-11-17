@@ -79,3 +79,37 @@ export interface UploadResponse {
   absolute_file_path: string;
 }
 
+// Tracer log structures (returned by GET /api/tasks/{id}/logs)
+export interface StepLog {
+  seq: number;
+  ts: string;
+  type: string;
+  [key: string]: unknown;
+}
+
+export interface AgentStateEntry {
+  updated_at: string;
+  state: {
+    message_history?: Array<{ role: string; content: unknown }>;
+    [key: string]: unknown;
+  };
+}
+
+export interface TaskLogMeta {
+  task_id: string;
+  attempt_id: number;
+  retry_id: number;
+  task_description: string;
+  status: string;
+  start_time?: string;
+  end_time?: string;
+  final_boxed_answer?: string;
+  error?: string;
+  [key: string]: unknown;
+}
+
+export interface TaskLogData {
+  task_meta: TaskLogMeta;
+  agent_states: Record<string, AgentStateEntry>;
+  step_logs: StepLog[];
+}

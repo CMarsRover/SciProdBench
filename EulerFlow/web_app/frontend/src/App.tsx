@@ -111,7 +111,7 @@ export default function App() {
     if (!inputValue.trim() || createMutation.isPending || isAnyTaskRunning || isUploading) return;
     createMutation.mutate({
       task_description: inputValue,
-      config_path: configPath || configData?.default || 'config/agent_multi_deep_research.yaml',
+      config_path: configPath || configData?.default || 'config/agent_review_harness.yaml',
       file_id: uploadedFile?.file_id,
     });
   };
@@ -197,7 +197,7 @@ export default function App() {
 
   return (
     <div className="flex h-screen overflow-hidden bg-[var(--euler-paper)] text-[var(--euler-ink)]">
-
+      {/* Left sidebar */}
       <div
         style={{ width: sidebarOpen ? 256 : 0 }}
         className="flex-shrink-0 overflow-hidden border-r border-[#ded4c6] bg-[#fbf7ef]/95 shadow-[0_10px_30px_rgba(39,35,31,0.08)] backdrop-blur transition-[width] duration-200"
@@ -212,7 +212,7 @@ export default function App() {
         />
       </div>
 
-
+      {/* Main column */}
       <div className="flex min-w-0 flex-1 flex-col">
         <Header
           sidebarOpen={sidebarOpen}

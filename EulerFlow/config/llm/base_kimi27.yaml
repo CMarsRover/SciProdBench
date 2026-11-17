@@ -1,0 +1,31 @@
+# config/llm/base_kimi25.yaml — kimi-k2.5 via relay endpoint (OPENAI_BASE_URL).
+# Distinct from base_kimi_k25.yaml (which targets OpenRouter); this one reuses
+# the same OPENAI_* credentials as deepseek/gpt55 so no OpenRouter key is needed.
+provider_class: "GPT5OpenAIClient"
+model_name: "kimi-k2.7-code"
+
+api_key: ${oc.env:OPENAI_API_KEY,???}
+base_url: ${oc.env:OPENAI_BASE_URL,http://35.220.164.252:3888/v1}
+
+temperature: 1.0
+top_p: 0.95
+min_p: 0.0
+top_k: -1
+
+max_tokens: 32768
+max_context_length: -1
+async_client: true
+
+reasoning_effort: null
+repetition_penalty: 1.0
+
+disable_cache_control: true
+keep_tool_result: 5
+
+use_tool_calls: false
+oai_tool_thinking: false
+
+billing_enabled: true
+billing_price_input: 0.584496
+billing_price_cached_input: 0.102287
+billing_price_output: 3.0686

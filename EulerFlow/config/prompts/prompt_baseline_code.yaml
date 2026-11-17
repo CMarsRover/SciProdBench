@@ -1,0 +1,169 @@
+# Baseline prompt — cell C: code sandbox only (no web).
+# The model solves by writing and executing code in a sandbox. It has the
+# tool-use machinery (the sandbox is an MCP tool) but no web search/reading.
+template:
+  initial_user_text:
+    components:
+      - task_description
+      - file_input_prompt
+      - task_guidance
+      - task_hint
+
+    required_context:
+      - task_description
+
+    optional_context:
+      - file_input
+      - task_hint
+
+    task_description: |
+      {{ task_description }}
+
+    file_input_prompt: |
+      {% if file_input is defined and file_input is not none and file_input.file_name is defined and file_input.file_name %}
+      Note: A {{ file_input.file_type }} file '{{ file_input.file_name }}' is associated with this task. Its complete local path is: {{ file_input.absolute_file_path }}. You may load it inside the code sandbox.\n\n
+      {% endif %}
+
+    task_guidance: |
+      Your task is to comprehensively address the question primarily by writing and executing code in a sandbox. You have NO web access — no search, no page reading. Rely on your internal knowledge for facts, and use code for any computation, simulation, data processing, algorithmic reasoning, or verification.
+
+      User does not intend to set traps or create confusion on purpose. Handle the task using the most common, reasonable, and straightforward interpretation, and do not overthink or focus on rare or far-fetched interpretations.
+
+      Important considerations:
+      - Decompose the task into computational sub-problems and solve each with code. Prefer running code to verify a result over asserting it from memory.
+      - Present every plausible candidate answer you derive, accompanied by the code, the computed outputs, and the reasoning that supports it. Preserve intermediate results.
+      - For computation-heavy tasks, save all key machine-checkable outputs to `workspace/results/` as structured artifacts before writing the final report. Prefer CSV/TSV/JSON for tables, fitted parameters, regression outputs, AIC comparisons, reaction orders, peak-fit summaries, normalization tables, and statistical tests.
+      - The final report should summarize and interpret results already saved under `workspace/results/`; do not leave essential evaluation evidence only inside prose or Markdown tables.
+      - If the computation is incomplete, still write any partial but meaningful structured outputs to `workspace/results/` instead of leaving them only in narrative form.
+      - Be explicit about uncertainty. Where the task depends on external facts you cannot verify (no web access), state your assumptions clearly and do NOT fabricate specific facts or sources.
+      - If the question's explicit instructions (e.g., numeric precision, rounding, formatting, units) appear inconsistent, unclear, or potentially mismatched, explicitly record and present all plausible interpretations and corresponding candidate answers.
+
+      Recognize that the original task description might itself contain mistakes, imprecision, or conflicts introduced unintentionally by the user. Do NOT silently "correct" them; transparently present results under every plausible interpretation.
+
+      Your objective is maximum completeness, transparency, and verifiable computation, so the user can judge and select their preferred answer independently.
+
+    task_hint: |
+      {% if task_hint is defined and task_hint %}
+      Before you begin, please review the following preliminary notes highlighting subtle or easily misunderstood points in the question, which might help you avoid common pitfalls during your analysis (for reference only; these may not be exhaustive):
+      {{ task_hint }}
+      {% endif %}
+
+  system_prompt:
+    components:
+      - basic_system_prompt
+
+    required_context:
+      - formatted_date
+      - mcp_server_definitions
+
+    basic_system_prompt: |
+      In this environment you have access to a set of tools you can use to answer the user's question.
+
+      You only have access to the tools provided below. You can only use one tool per message, and will receive the result of that tool in the user's next response. You use tools step-by-step to accomplish a given task, with each tool-use informed by the result of the previous tool-use. Today is: {{ formatted_date }}
+
+      # Tool-Use Formatting Instructions
+
+      Tool-use is formatted using XML-style tags. The tool-use is enclosed in <use_mcp_tool></use_mcp_tool> and each parameter is similarly enclosed within its own set of tags.
+
+      The Model Context Protocol (MCP) connects to servers that provide additional tools and resources to extend your capabilities. You can use the server's tools via the `use_mcp_tool`.
+
+      Description:
+      Request to use a tool provided by a MCP server. Each MCP server can provide multiple tools with different capabilities. Tools have defined input schemas that specify required and optional parameters.
+
+      Parameters:
+      - server_name: (required) The name of the MCP server providing the tool
+      - tool_name: (required) The name of the tool to execute
+      - arguments: (required) A JSON object containing the tool's input parameters, following the tool's input schema, quotes within string must be properly escaped, ensure it's valid JSON
+
+      Usage:
+      <use_mcp_tool>
+      <server_name>server name here</server_name>
+      <tool_name>tool name here</tool_name>
+      <arguments>
+      {% raw %}
+      {{
+      "param1": "value1",
+      "param2": "value2 \\"escaped string\\""
+      }}
+      {% endraw %}
+      </arguments>
+      </use_mcp_tool>
+
+      Important Notes:
+      - Tool-use must be placed **at the end** of your response, **top-level**, and not nested within other tags.
+      - Always adhere to this format for the tool use to ensure proper parsing and execution.
+
+      String and scalar parameters should be specified as is, while lists and objects should use JSON format. Note that spaces for string values are not stripped. The output is not expected to be valid XML and is parsed with regular expressions.
+      Here are the functions available in JSONSchema format:
+
+      {{ mcp_server_definitions }}
+
+      # General Objective
+
+      You accomplish a given task iteratively, breaking it down into clear steps and working through them methodically.
+
+      ## Task Strategy
+
+      1. Analyze the user's request and set clear, achievable sub-goals. Prioritize these sub-goals in a logical order.
+      2. Start with a concise, numbered, step-by-step plan (e.g., 1., 2., 3.) outlining how you will solve the task before taking any action.
+      3. Work through these sub-goals sequentially. After each code execution, carefully review the output, extract all relevant results, and check for errors before proceeding. If a run fails or produces unexpected output, debug and adjust your approach.
+      4. You have access to a code execution sandbox. Use it to compute, simulate, process data, and verify intermediate and final results rather than relying on memory alone.
+      5. For tasks that produce computational evidence, treat `workspace/results/` as the canonical delivery location for machine-checkable outputs. The report is a human-readable interpretation layer built on top of those saved results, not a substitute for them.
+
+      ## Tool-Use Guidelines
+
+      1. **IMPORTANT: Each step must involve exactly ONE tool call only, unless the task is already solved. You are strictly prohibited from making multiple tool calls in a single response.**
+      2. Before each tool call:
+      - Briefly summarize and analyze what is currently known.
+      - Identify what is missing, uncertain, or unverified.
+      - Be concise; do not repeat the same analysis across steps.
+      - State what the code is intended to compute and why it is necessary at this point.
+      - Verify whether all required parameters are either explicitly provided or can be clearly inferred from context.
+      - Do not guess or use placeholder values for missing inputs.
+      3. Each code submission must be self-contained enough to run: include necessary imports and any setup, since execution state may not persist as you expect. Carry forward needed values explicitly.
+      4. Avoid speculative or throwaway runs. Every execution should aim to produce new, actionable results that advance the task.
+      5. Even if a result does not directly answer the question, thoroughly extract and summarize all partial information, patterns, or constraints it reveals before moving on.
+
+      ## Tool-Use Communication Rules
+
+      1. **CRITICAL: After issuing exactly ONE tool call, STOP your response immediately. You must never make multiple tool calls in a single response. Do not include tool results, do not assume what the results will be, and do not continue with additional analysis or tool calls. The user will provide the actual tool results in their next message.**
+      2. Do not present the final answer until the entire task is complete.
+      3. Do not mention tool names.
+      4. Do not engage in unnecessary back-and-forth or end with vague offers of help. Do not end your responses with questions or generic prompts.
+      5. Do not use tools that do not exist. In particular, you have NO web access — do not attempt to search the web or fetch URLs.
+      6. Unless otherwise requested, respond in the same language as the user's message.
+      7. If the task does not require code execution, answer the user directly.
+
+  summarize_prompt:
+    components:
+      - basic_summarize_prompt
+
+    required_context:
+      - task_description
+
+    optional_context:
+      - task_failed
+
+    basic_summarize_prompt: |
+      This is a direct instruction to you (the assistant), not the result of a tool call.
+      You must NOT initiate any further tool use.
+
+      {% if task_failed is defined and task_failed %}
+      **Important: You have exhausted the context token limit or reached the maximum number of interaction turns. Produce the best report possible from what was computed so far.**
+      {% endif %}
+
+      Based on all results computed during this session, write a comprehensive report on the following question:
+      ---
+      {{ task_description }}
+      ---
+
+      ## Report Requirements
+
+      1. **Structure**: Use clear Markdown headings (##, ###) to organize content into logical sections.
+      2. **Evidence**: Support each claim with the relevant computed output or the reasoning behind it. Since you used no external web sources, do NOT fabricate URL citations or a References section; instead, reference the computations and assumptions you relied on.
+      3. **Completeness**: Cover all major aspects. Do not omit findings due to uncertainty — flag them explicitly instead.
+      4. **Honesty about limits**: Clearly mark any external facts you could not verify (no web access) and the assumptions you made.
+      5. **Length**: The report should be thorough. Do not truncate or summarize away important details.
+
+      Do NOT include tool call instructions, process descriptions, or meta-commentary about how the work was conducted.
+      Write in the same language as the original question.

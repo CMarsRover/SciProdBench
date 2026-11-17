@@ -1,4 +1,3 @@
-import { safeExternalUrl } from '../../utils/safeReport';
 import { useState } from 'react';
 import { ChevronDown, ChevronRight, Code, Globe, Lightbulb, Search, Users, Wrench } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -50,7 +49,7 @@ export default function ToolCallBlock({ tool, result }: { tool: ToolUseBlock; re
           {showDetail && (
             <span className="ml-1 break-words font-medium text-[var(--euler-ink)]">
               {d.kind === 'read' ? (
-                <a href={safeExternalUrl(d.detail) || undefined} target="_blank" rel="noopener noreferrer" className="text-[var(--euler-blue)] hover:underline">
+                <a href={d.detail} target="_blank" rel="noopener noreferrer" className="text-[var(--euler-blue)] hover:underline">
                   {d.detail}
                 </a>
               ) : (

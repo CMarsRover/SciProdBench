@@ -1,32 +1,52 @@
+# Baseline cell B — search: search + view, no code.
+# 2x2 tool ablation. The ONLY differences across the 4 agent_baseline_*.yaml
+# files are the `tools:` list and the `prompt:` path. Everything else
+# (llm, max_turns, benchmark, processors, middleware) is held constant.
 defaults:
-- benchmark: example_dataset
-- override hydra/job_logging: none
-- _self_
+  - benchmark: example_dataset
+  - override hydra/job_logging: none
+  - _self_
+
 entrypoint: main_agent
+
 main_agent:
   name: main_agent
   type: IterativeAgentWithToolAndRollback
   max_turns: 100
   verbose: true
+
+  # QuotaGuardMiddleware only — a pure safety net that stops the batch when a
+  # search/model quota is exhausted; it does NOT alter the research flow, so the
+  # 2x2 ablation's only independent variable is still tools/prompt. No Rollback /
+  # Duplicate / Metrics (backward-compat auto-inject only fires when key ABSENT).
   middleware:
-  - type: QuotaGuardMiddleware
+    - type: QuotaGuardMiddleware
+
   llm:
     _base_: config/llm/base_custom.yaml
+
   prompt: config/prompts/prompt_baseline_search.yaml
+
   tools:
-  - config/tool/tool-serper-search.yaml
-  - config/tool/tool-jina-scrape.yaml
-  - config/tool/tool-reading.yaml
+    - config/tool/tool-serper-search.yaml
+    - config/tool/tool-jina-scrape.yaml
+    - config/tool/tool-reading.yaml
+
   input_processor:
-  - ${input-message-generator}
+    - ${input-message-generator}
+
   output_processor:
-  - ${output-summary}
+    - ${output-summary}
+
 input-message-generator:
   type: InputMessageGenerator
+
 output-summary:
   type: SummaryGenerator
+
 output_dir: logs
-data_dir: ${oc.env:DATA_DIR,data}
+data_dir: "${oc.env:DATA_DIR,data}"
+
 benchmark:
   exceed_max_turn_summary: false
   execution:

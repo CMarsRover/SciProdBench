@@ -21,15 +21,15 @@ async def list_configs(
     configs = []
     config_dir = config.configs_dir
 
-    for name in ('agent_baseline_search.yaml', 'agent_multi_deep_research.yaml', 'agent_multi_deep_research_compute.yaml', 'euler_deep_research_compute_docker.yaml'):
-        f = config_dir / name
-        if not f.is_file():
-            continue
+    for f in config_dir.glob("agent*.yaml"):
         configs.append(str(f.relative_to(config.project_root)).replace("\\", "/"))
 
     # Sort but put default first
     configs = sorted(configs)
-    default = config.default_config
+    if config.web_configs:
+        # Only the configurations the page is meant to offer, in their given order.
+        configs = [c for c in config.web_configs if (config.project_root / c).is_file()]
+    default = config.default_config if config.default_config in configs else (configs[0] if configs else config.default_config)
     if default in configs:
         configs.remove(default)
         configs.insert(0, default)

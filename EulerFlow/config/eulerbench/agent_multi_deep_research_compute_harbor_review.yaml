@@ -1,0 +1,447 @@
+# @package _global_
+# EulerFlow multi-agent harness with artifact review — the reference configuration
+# for Harbor tasks. Manual: docs/architecture/phased_harness.md.
+#
+#   coordinator (main_agent)   plans, delegates, judges, writes /app/report.md
+#   agent-worker               literature search
+#   compute-worker             code in the task container (/app)
+#   reviewer                   fresh-context review of what a compute-worker delivered
+#
+# The orchestration protocol is run by the framework, not by the coordinator
+# prompt: PhaseMachineMiddleware owns the phases (plan → dispatch → review →
+# revise → synthesize), the worker budget, top-level plan status and the exit
+# gates. Delegation is typed (plan item, deliverables, acceptance criteria), and
+# a delivery passes through three review layers before it counts:
+#   1. file check      the framework checks the deliverables exist, and sends the
+#                      worker back once for missing files;
+#   2. independent     a reviewer with a fresh context judges the delivery against
+#                      the task; blocking findings go back to the same worker;
+#   3. coordinator     the coordinator reads the artifacts and gives a verdict
+#                      (REVIEW), and reassigns a failed item once (REVISE).
+#
+# Use with Harbor:
+#   EULERFLOW_HARBOR_CONFIG=config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml
+# Harbor --model retargets the coordinator and both workers (the adapter does this
+# for configs whose name contains `multi_deep_research_compute`); the reviewer's
+# model is pinned, see the `reviewer` block.
+#
+# This file is self-contained. The review ablation arms derive from it:
+# config/eulerbench/ablation/multi_deep_research_compute_phased_review_*.yaml.
+defaults:
+  - /benchmark/example_dataset
+  - _self_
+
+entrypoint: main_agent
+
+# ─────────────────────────────────────────────
+# How the coordinator and the two workers exchange tool calls with their model
+# (config/tool_protocol/<name>.yaml, see miroflow/llm/tool_protocol.py):
+#   text    the model writes <use_mcp_tool> blocks in its reply (works everywhere)
+#   native  tools are declared to the API, structured calls come back
+# It also decides the tool section of their system prompts. The value here wins
+# over the one in the model's config/llm/base_*.yaml. The reviewer is not
+# affected: it keeps the protocol of its own pinned LLM config (native).
+# ─────────────────────────────────────────────
+tool_protocol: ${oc.env:EULERFLOW_TOOL_PROTOCOL,text}
+
+# ─────────────────────────────────────────────
+# History trimming of the workers and the reviewer
+#
+# They keep the last `keep_tool_result` (15) tool results; older ones are replaced
+# by a placeholder. Dropping one per turn changes the request prefix on every call,
+# which defeats the provider's prompt cache. With a batch of 15 the cut-off moves
+# once every 15 results, so 15–29 results are kept and the prefix stays stable in
+# between. 1 restores the one-per-turn trimming of the runs before 2026-11-17.
+# ─────────────────────────────────────────────
+keep_tool_result_batch: ${oc.env:EULERFLOW_TRIM_BATCH,15}
+
+# ─────────────────────────────────────────────
+# Turn budget of the workers — told by the framework, not by the prompts
+#
+# max_turns is a hard stop a worker cannot see. The turn clock puts it into the
+# conversation (TurnClockMiddleware): `announce` after the first turn, a reminder
+# when `remind_at` turns are left, and in the last turn a tool call is refused so
+# the worker ends with its report instead of being cut off. A worker that is cut
+# off counts as "reached_limit", not "completed".
+# The notices are added to the tool results, so the system prompts are unchanged.
+# EULERFLOW_WORKER_TURN_CLOCK=false restores the runs before 2026-11-17.
+# ─────────────────────────────────────────────
+worker_turns:
+  clock: ${oc.env:EULERFLOW_WORKER_TURN_CLOCK,true}
+  remind_at: [25, 10, 4]
+  announce: |
+    [Turn clock — from the framework] You have {max_turns} turns for this subtask; {left} are left. One turn is one reply of yours, however many tool calls it contains. Tool calls issued in the same turn run concurrently, so put independent calls (several searches, several file inspections, several downloads) into one turn, and chain dependent steps inside one command or one script instead of spending a turn on each. Plan the work so that everything required is done and you deliver {deliverable} before the turns run out; you will be reminded when they run low.
+
+# ─────────────────────────────────────────────
+# Review switches, in one place so an ablation config only overrides this block.
+# Delegation — the typed contract, the sandbox hand-over, worker continuation —
+# and every budget stay the same whatever is set here.
+# ─────────────────────────────────────────────
+review_layers:
+  file_check: harbor          # harbor | local | none — framework checks deliverables exist
+  file_check_resume: 1        # times a worker is sent back for missing files
+  independent: true           # fresh-context reviewer inside dispatch, findings to the worker
+  independent_on_turn_limit: true   # ...also when the worker was stopped at max_turns with all files present
+  coordinator: true           # coordinator REVIEW phase (reads artifacts, gives verdicts)
+  revision: true              # coordinator REVISE phase after a failed verdict
+
+# ─────────────────────────────────────────────
+# Coordinator
+# ─────────────────────────────────────────────
+main_agent:
+  name: main_agent
+  type: IterativeAgentWithToolAndRollback
+  max_turns: 40
+  verbose: true
+  plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+
+  tool_execution:
+    parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}
+
+  llm:
+    _base_: config/llm/base_deepseek.yaml
+    tool_protocol: ${tool_protocol}
+
+  # Phase-independent knowledge only; the protocol is in the phase guidance below.
+  prompt: config/prompts/prompt_outer_deep_research_compute_harbor_phased.yaml
+
+  tools:
+    - config/tool/tool-plan-manager.yaml
+    - config/tool/tool-code-sandbox-harbor.yaml
+
+  # Hide what the coordinator must never call; the phase gate rejects the rest.
+  tool_blacklist:
+    - server: "tool-code-sandbox"
+      tool: "run_command"
+    - server: "tool-code-sandbox"
+      tool: "run_python_code"
+    - server: "tool-code-sandbox"
+      tool: "write_file"
+    - server: "tool-code-sandbox"
+      tool: "upload_file_from_local_to_sandbox"
+    - server: "tool-code-sandbox"
+      tool: "download_file_from_internet_to_sandbox"
+    - server: "tool-code-sandbox"
+      tool: "download_file_from_sandbox_to_local"
+
+  sub_agents:
+    agent-worker: ${agent-worker}
+    compute-worker: ${compute-worker}
+  # Expose <worker>::continue_subtask so a revision resumes the worker that made
+  # the submission (same conversation + files) instead of a fresh worker.
+  worker_continuation: true
+
+  # Typed delegation (miroflow/agents/subtask_contract.py): execute_subtask takes
+  # plan_item_id / deliverables / acceptance, the framework injects the sandbox,
+  # checks the deliverables after the worker ends and re-prompts the same worker
+  # about missing files before the coordinator sees the report.
+  subtask_contract:
+    workdir: /app               # relative deliverable paths resolve against it
+    roots: [/app, /workspace]
+    check: ${review_layers.file_check}        # existence check runs inside the Harbor container
+    auto_resume: ${review_layers.file_check_resume}
+    require_sandbox: [compute-worker]
+
+  # Independent review (miroflow/agents/subtask_review.py): after a worker's files
+  # pass the check above, a reviewer with a fresh context — briefed by the framework
+  # with the original task, these requirements, a frozen copy of the delivery and
+  # the worker report — judges the submission. Blocking findings go back to the same
+  # worker verbatim; the coordinator only receives the conclusion.
+  subtask_review:
+    enabled: ${review_layers.independent}
+    on_turn_limit: ${review_layers.independent_on_turn_limit}
+    agent: ${reviewer}
+    workers: [compute-worker]   # search reports leave no tool-layer records to review yet
+    rounds: 1                   # reviewer-driven fix rounds per submission
+    dirs: [/app/results, /app/coding, /app/logs/exec]
+    # Next to the tool layer's exec logs: exported with /app/logs, outside results/ and coding/.
+    snapshot_root: /app/logs/review_snapshots
+
+  # PhaseMachineMiddleware must stay last among the after_model middlewares.
+  middleware:
+    - type: PlanContextMiddleware
+      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+    - type: RollbackMiddleware
+      max_consecutive: 3
+    - type: DuplicateDetectionMiddleware
+      max_duplicate_rollbacks: 3
+    # Remembers the sandbox from create_sandbox and passes it to compute-worker calls.
+    - type: SandboxAutofillMiddleware
+      worker_servers: [compute-worker]
+    - type: PhaseMachineMiddleware
+      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+      workers: [agent-worker, compute-worker]
+      max_worker_calls: 4
+      revision_calls: 1       # reserved for REVISE, outside max_worker_calls
+      review: ${review_layers.coordinator}    # false: accept submissions, skip REVIEW/REVISE
+      revision: ${review_layers.revision}     # false: record deficiencies, never REVISE
+      required_workers: [compute-worker]
+      max_gate_retries: 3
+      phases:
+        plan:
+          tools:
+            - "tool-code-sandbox::create_sandbox"
+          guidance: |
+            Before the `edit_plan` call, write a short Pre-Plan Analysis as plain text in the same reply:
+            - **Task-required deliverables**, copied verbatim from the task: exact paths, required columns/keys, any mandated entry-point script with its exact command line. Never rename, merge or substitute them.
+            - **Requirement checklist**: one `REQ-k` line per "must / save / record / report / compare / at least / for every" clause, with the file + column/key where its evidence must appear. Do not merge distinct requirements.
+            - **Input data**: for each input, formula-derivable / downloadable (URL known?) / must-simulate.
+            - **Compute pipeline**: per compute item, INPUT → TRANSFORM → OUTPUT file(s); what search must return to unblock it; which items depend on which.
+            - **Back-trace**: every task-required deliverable and every REQ line is assigned to a plan item. Add the missing item if not.
+            Then create the plan: dedicated compute items for every quantitative dimension alongside the literature items. Independent items can be dispatched in parallel later, so keep them separate.
+        dispatch:
+          tools:
+            - "tool-code-sandbox::create_sandbox"
+          guidance: |
+            Independent open items may be dispatched in the same turn; they run in parallel. Create the sandbox (and wait for the result) before the first compute dispatch; the framework hands it to the worker, so never write a sandbox id yourself.
+            Fill the `execute_subtask` arguments as follows:
+            - `subtask`: the original research question verbatim, the specific scope of this call, and — for follow-ups — what earlier calls already produced (facts, files under `/app/results/` or `/app/coding/`), so search findings feed the compute work. Compute calls also say to save every key machine-checkable output under `/app/results/` (CSV/TSV/JSON; figures under `/app/results/figures/`) before the report, including partial ones.
+            - `plan_item_id`: the open item this call serves.
+            - `deliverables`: every task-required file this item owns, by the exact path the task names (plus any mandated entry-point script). The framework checks these paths itself, so list each file you will hold the worker to. `[]` for a search call whose result is its report.
+            - `acceptance`: every REQ line assigned to the item, verbatim, one per entry, each naming the file/column where its evidence must appear.
+        review:
+          tools:
+            - "tool-code-sandbox::review_bundle"
+            - "tool-code-sandbox::read_artifact"
+            - "tool-code-sandbox::list_artifacts"
+          guidance: |
+            Read the evidence with one `review_bundle` call per round: `paths` = the item's task-required deliverables + the files the report cites + the producing script when the method is in doubt, with `exec_logs` sized to the worker's runs. Use `read_artifact` only for something the bundle truncated. Search-only reports need no read.
+            A submission passes only if all three checks pass:
+            - **COV — coverage.** Tick every REQ line of the item: `REQ-k ✓ <file>:<column/rows>` or `REQ-k ✗ <what is missing>`. "The file exists" is not evidence for a requirement about its content — the framework has already checked existence (see the `[subtask_result]` block); your job is the content. A report whose block says `status: reached_limit` was cut short and fails. For search reports, list the quantitative claims that still need compute.
+            - **VAL — validity.** File contents satisfy the requested analysis: not empty or placeholder, right columns/units/variables/range, the analysis that was asked for, Sanity Checks passed.
+            - **CON — consistency.** Key numbers in the report match the cited files, and `/app/logs/exec/` shows the runs that produced them exited 0 with matching output. Search claims presented as established do not contradict the report's own Conflicting Information / Unverified Claims.
+            In a REVISE verdict, name the failed check and exactly what is wrong, e.g. `VERDICT[1]: REVISE - VAL: fit_summary.json has no uncertainty column`. Do not fail a submission over minor sharpening gaps. If the review reveals a dimension no item covers, add a top-level item for it.
+        revise:
+          guidance: |
+            Prefer `<worker>::continue_subtask` with the `worker_session_id` printed at the top of the failed report: the same worker resumes with its history and files. Use a fresh `execute_subtask` only when the original worker aborted without a session id. The instruction lists each deficiency, the exact file/column/rows to add or correct, and nothing else.
+        synthesize:
+          tools:
+            - "tool-code-sandbox::list_artifacts"
+            - "tool-code-sandbox::read_artifact"
+            - "tool-code-sandbox::write_report"
+          require_calls:
+            - "tool-code-sandbox::write_report"
+          guidance: |
+            Only `/app/report.md` is scored. Call `write_report` once with the **full** Markdown body; a chat reply is not the report. A short confirmation without tool calls may follow once it succeeds.
+            First `list_artifacts` on `/app/results` if you have not just reviewed it, so the report only cites files that exist.
+            The report must contain:
+            1. inline `[[n]]` citations on every literature claim, and a final `## References` section listing `n. [Title](URL)` with real URLs from the search workers;
+            2. every computed number traced to a file under `/app/results/`;
+            3. every plot under `/app/results/figures/` embedded as `![caption](results/figures/<file>.png)`;
+            4. a clear distinction between literature-established, independently computed, and uncertain;
+            5. an `## Unresolved Gaps` section listing every `DEFICIENCY` still recorded in the plan and every missing task-required deliverable ("None" if there are none);
+            6. no tool-call markup and no process commentary.
+    - type: ParallelWorkerMiddleware
+      max_concurrency: 4
+    - type: MetricsMiddleware
+      billing_log_path: ""
+
+  input_processor:
+    - ${input-message-generator}
+  output_processor:
+    - ${output-summary}
+
+# ─────────────────────────────────────────────
+# Search worker
+# ─────────────────────────────────────────────
+agent-worker:
+  name: agent-worker
+  type: IterativeAgentWithToolAndRollback
+  max_turns: 50
+  verbose: true
+  plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+
+  tool_execution:
+    parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}
+
+  middleware:
+    - type: PlanContextMiddleware
+      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+    - type: RollbackMiddleware
+      max_consecutive: 3
+    - type: DuplicateDetectionMiddleware
+      max_duplicate_rollbacks: 3
+    - type: ResultTruncationMiddleware
+      max_chars: 20000
+    - type: TurnClockMiddleware
+      enabled: ${worker_turns.clock}
+      max_turns: ${agent-worker.max_turns}
+      remind_at: ${worker_turns.remind_at}
+      announce: ${worker_turns.announce}
+      conclude_turns: 1
+      deliverable: "your final report in the required format"
+    - type: MetricsMiddleware
+      billing_log_path: ""
+
+  llm:
+    _base_: config/llm/base_deepseek.yaml
+    tool_protocol: ${tool_protocol}
+    keep_tool_result: 15
+    keep_tool_result_batch: ${keep_tool_result_batch}
+
+  prompt: config/prompts/prompt_worker_deep_research.yaml
+
+  tools:
+    - config/tool/tool-serper-search.yaml
+    - config/tool/tool-jina-scrape.yaml
+    - config/tool/tool-reading-harbor.yaml
+    - config/tool/tool-plan-manager-worker.yaml
+
+  input_processor:
+    - ${input-message-generator}
+  output_processor:
+    - ${output-worker-summary}
+
+# ─────────────────────────────────────────────
+# Compute worker — works in the Harbor task container under /app
+# ─────────────────────────────────────────────
+compute-worker:
+  name: compute-worker
+  type: IterativeAgentWithToolAndRollback
+  max_turns: 50
+  verbose: true
+  plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+
+  tool_execution:
+    parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}
+
+  middleware:
+    - type: PlanContextMiddleware
+      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+    - type: RollbackMiddleware
+      max_consecutive: 3
+    - type: DuplicateDetectionMiddleware
+      max_duplicate_rollbacks: 3
+    # A progressed compute worker must not end its run on a no-tool-call reply
+    # (e.g. a prose "next I will write analyze.py") while output files named in
+    # its subtask are still missing from the container.
+    - type: StallGuardMiddleware
+      max_stall_retries: 0
+      require_task_outputs_before_exit: true
+      max_missing_output_retries: 2
+    - type: ResultTruncationMiddleware
+      max_chars: 20000
+    - type: TurnClockMiddleware
+      enabled: ${worker_turns.clock}
+      max_turns: ${compute-worker.max_turns}
+      remind_at: ${worker_turns.remind_at}
+      announce: ${worker_turns.announce}
+      conclude_turns: 1
+      deliverable: "your final report in the required format, with every deliverable file already written"
+    - type: MetricsMiddleware
+      billing_log_path: ""
+
+  llm:
+    _base_: config/llm/base_deepseek.yaml
+    tool_protocol: ${tool_protocol}
+    keep_tool_result: 15
+    keep_tool_result_batch: ${keep_tool_result_batch}
+
+  prompt: config/prompts/prompt_compute_worker_harbor.yaml
+
+  tools:
+    - config/tool/tool-code-sandbox-harbor.yaml
+    - config/tool/tool-serper-search.yaml
+    - config/tool/tool-plan-manager-worker.yaml
+
+  tool_blacklist:
+    - server: "tool-code-sandbox"
+      tool: "create_sandbox"
+    # /app/report.md is the coordinator's scored report; workers return their
+    # report as the subtask result instead of overwriting it.
+    - server: "tool-code-sandbox"
+      tool: "write_report"
+
+  input_processor:
+    - ${input-message-generator}
+  output_processor:
+    - ${output-worker-summary}
+
+# ─────────────────────────────────────────────
+# Independent reviewer — started by the framework inside dispatch, never by the
+# coordinator. Its model is pinned: by default Claude reviews whatever model the
+# coordinator and workers run on. Point EULERFLOW_REVIEWER_LLM at another
+# config/llm/base_*.yaml to change it.
+# ─────────────────────────────────────────────
+reviewer:
+  name: reviewer
+  type: IterativeAgentWithToolAndRollback
+  max_turns: 40
+  verbose: true
+
+  tool_execution:
+    parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}
+
+  middleware:
+    - type: RollbackMiddleware
+      max_consecutive: 3
+    - type: DuplicateDetectionMiddleware
+      max_duplicate_rollbacks: 3
+    - type: ResultTruncationMiddleware
+      max_chars: 20000
+    # A reviewer that investigates until max_turns ends with no conclusion: remind
+    # it of the clock, and refuse tool calls in its last turn.
+    - type: TurnClockMiddleware
+      max_turns: ${reviewer.max_turns}
+      remind_at: [10, 4]
+      conclude_turns: 1
+      deliverable: "your review in the required <review> format"
+    - type: MetricsMiddleware
+      billing_log_path: ""
+
+  llm:
+    _base_: ${oc.env:EULERFLOW_REVIEWER_LLM,config/llm/base_claude48_anthropic.yaml}
+    pin_base: true            # ACTIVE_LLM_CONFIG (Harbor --model) must not retarget the reviewer
+    keep_tool_result: 15
+    keep_tool_result_batch: ${keep_tool_result_batch}
+
+  prompt: config/prompts/prompt_reviewer.yaml
+
+  tools:
+    - config/tool/tool-code-sandbox-harbor.yaml
+
+  # Read and execute only: the reviewer inspects and re-runs, the worker fixes.
+  tool_blacklist:
+    - server: "tool-code-sandbox"
+      tool: "create_sandbox"
+    - server: "tool-code-sandbox"
+      tool: "write_file"
+    - server: "tool-code-sandbox"
+      tool: "write_report"
+    - server: "tool-code-sandbox"
+      tool: "upload_file_from_local_to_sandbox"
+    - server: "tool-code-sandbox"
+      tool: "download_file_from_internet_to_sandbox"
+    - server: "tool-code-sandbox"
+      tool: "download_file_from_sandbox_to_local"
+
+  input_processor:
+    - ${input-message-generator}
+  output_processor:
+    - ${output-worker-summary}
+
+# ─────────────────────────────────────────────
+# Shared processors and run settings
+# ─────────────────────────────────────────────
+input-message-generator:
+  type: InputMessageGenerator
+  max_worker_calls: 4
+
+output-summary:
+  type: SummaryGenerator
+
+output-worker-last-message:
+  type: LastMessageExtractor
+
+output-worker-summary:
+  type: WorkerLastMessageExtractor
+
+output_dir: logs
+data_dir: "${oc.env:DATA_DIR,data}"
+
+benchmark:
+  exceed_max_turn_summary: false
+  execution:
+    max_tasks: null
+    max_concurrent: 1
+    pass_at_k: 1

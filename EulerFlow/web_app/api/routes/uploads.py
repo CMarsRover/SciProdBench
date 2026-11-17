@@ -24,6 +24,9 @@ FILE_TYPE_MAP = {
     ".docx": "Word",
     ".txt": "Text",
     ".json": "JSON",
+    ".zip": "Archive",
+    ".tsv": "TSV",
+    ".md": "Text",
     ".png": "Image",
     ".jpg": "Image",
     ".jpeg": "Image",
@@ -47,27 +50,24 @@ async def upload_file(
             detail=f"File type {ext} not allowed. Allowed: {', '.join(sorted(config.allowed_extensions))}",
         )
 
-    name = file.filename or 'uploaded_file'
-    if name in {'.', '..'} or Path(name).name != name or any(c in name for c in '/\\:\0') or name.startswith('.'):
-        raise HTTPException(status_code=400, detail='Invalid file name')
+    # Create upload directory
     file_id = uuid.uuid4().hex
     upload_dir = config.uploads_dir / file_id
-    upload_dir.mkdir(parents=True, exist_ok=False)
-    file_path = upload_dir / name
-    size = 0
-    try:
-        with file_path.open('xb') as output:
-            while chunk := await file.read(65536):
-                size += len(chunk)
-                if size > config.max_upload_size_mb * 1024 * 1024:
-                    raise HTTPException(status_code=413, detail='File too large')
-                output.write(chunk)
-    except BaseException:
-        file_path.unlink(missing_ok=True)
-        upload_dir.rmdir()
-        raise
-    finally:
-        await file.close()
+    upload_dir.mkdir(parents=True, exist_ok=True)
+
+    # Save file
+    file_path = upload_dir / (file.filename or "uploaded_file")
+    content = await file.read()
+
+    # Check file size
+    if len(content) > config.max_upload_size_mb * 1024 * 1024:
+        raise HTTPException(
+            status_code=400,
+            detail=f"File too large. Maximum size: {config.max_upload_size_mb}MB",
+        )
+
+    with open(file_path, "wb") as f:
+        f.write(content)
 
     return UploadResponse(
         file_id=file_id,

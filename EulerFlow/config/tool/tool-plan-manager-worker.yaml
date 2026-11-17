@@ -1,0 +1,9 @@
+name: "plan-manager-mcp-server"
+tool_command: "python"
+args:
+  - "-m"
+  - "miroflow.tool.mcp_servers.plan_manager_mcp_server"
+env:
+  PLAN_FILE_PATH: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+  # Workers may only add/update/delete sub-items of their assigned item.
+  PLAN_ROLE: "worker"

@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2025 MiromindAI
-
+#
 # SPDX-License-Identifier: Apache-2.0
 
 """Tests for QuotaGuardMiddleware.
@@ -14,8 +14,8 @@ from __future__ import annotations
 import pytest
 from omegaconf import OmegaConf
 
-from eulerflow.llm.base import QuotaExhaustedError
-from eulerflow.middleware.quota_guard import QuotaGuardMiddleware
+from miroflow.llm.base import QuotaExhaustedError
+from miroflow.middleware.quota_guard import QuotaGuardMiddleware
 
 
 def _mw(**overrides) -> QuotaGuardMiddleware:
@@ -53,7 +53,7 @@ async def test_normal_result_passes_through_unchanged():
     call = _call("tool-serper-search", "google_search")
     result = {"result": '{"organic": [{"title": "ok"}]}'}
     out = await mw.after_tool_call(call, result, {})
-    assert out is result
+    assert out is result  # returned unchanged, no raise
 
 
 @pytest.mark.asyncio
@@ -80,7 +80,7 @@ async def test_disabled_guard_never_raises():
     call = _call("tool-jina-scrape", "scrape")
     result = {"result": "Insufficient balance"}
     out = await mw.after_tool_call(call, result, {})
-    assert out is result
+    assert out is result  # disabled → pass through even on a quota error
 
 
 @pytest.mark.asyncio

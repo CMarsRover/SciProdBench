@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 MiromindAI
-
+#
 # SPDX-License-Identifier: Apache-2.0
 
 """Tests for ToolManager.execute_tool_calls_batch parallel vs sequential paths.
@@ -15,7 +15,7 @@ import time
 
 import pytest
 
-from eulerflow.tool.manager import ToolManager
+from miroflow.tool.manager import ToolManager
 
 
 def _make_calls(n: int) -> list[dict]:
@@ -36,11 +36,7 @@ def tm_parallel(monkeypatch):
 
     async def fake_execute(server_name, tool_name, arguments):
         await asyncio.sleep(0.5)
-        return {
-            "server_name": server_name,
-            "tool_name": tool_name,
-            "result": arguments["i"],
-        }
+        return {"server_name": server_name, "tool_name": tool_name, "result": arguments["i"]}
 
     monkeypatch.setattr(tm, "execute_tool_call", fake_execute)
     return tm
@@ -52,11 +48,7 @@ def tm_sequential(monkeypatch):
 
     async def fake_execute(server_name, tool_name, arguments):
         await asyncio.sleep(0.5)
-        return {
-            "server_name": server_name,
-            "tool_name": tool_name,
-            "result": arguments["i"],
-        }
+        return {"server_name": server_name, "tool_name": tool_name, "result": arguments["i"]}
 
     monkeypatch.setattr(tm, "execute_tool_call", fake_execute)
     return tm
@@ -72,7 +64,7 @@ async def test_parallel_path_is_concurrent(tm_parallel):
 
     assert not exceeded
     assert len(results) == 3
-
+    # Concurrent: should be well under sum (1.5s) — give generous 1.0s ceiling
     assert elapsed < 1.0, f"Expected concurrent execution (~0.5s), got {elapsed:.2f}s"
 
 
@@ -86,7 +78,7 @@ async def test_sequential_path_is_serial(tm_sequential):
 
     assert not exceeded
     assert len(results) == 3
-
+    # Sequential: should be at least near sum (1.5s) — accept >=1.3s for noise
     assert elapsed >= 1.3, f"Expected sequential execution (~1.5s), got {elapsed:.2f}s"
 
 
@@ -118,11 +110,7 @@ async def test_one_failure_does_not_break_other_calls(monkeypatch):
         if arguments["i"] == 1:
             raise RuntimeError("intentional failure")
         await asyncio.sleep(0.1)
-        return {
-            "server_name": server_name,
-            "tool_name": tool_name,
-            "result": arguments["i"],
-        }
+        return {"server_name": server_name, "tool_name": tool_name, "result": arguments["i"]}
 
     monkeypatch.setattr(tm, "execute_tool_call", fake_execute)
 
@@ -137,9 +125,7 @@ async def test_one_failure_does_not_break_other_calls(monkeypatch):
 @pytest.mark.asyncio
 async def test_max_tool_calls_truncates_before_execution(tm_parallel):
     calls = _make_calls(15)
-    results, exceeded = await tm_parallel.execute_tool_calls_batch(
-        calls, max_tool_calls=4
-    )
+    results, exceeded = await tm_parallel.execute_tool_calls_batch(calls, max_tool_calls=4)
     assert exceeded
     assert len(results) == 4
 
@@ -155,4 +141,4 @@ def test_env_var_default_when_no_explicit_flag(monkeypatch):
 
     monkeypatch.delenv("PARALLEL_TOOL_EXECUTION", raising=False)
     tm3 = ToolManager(server_configs=[])
-    assert tm3.parallel_execution is True
+    assert tm3.parallel_execution is True  # default true

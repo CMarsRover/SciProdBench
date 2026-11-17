@@ -1,0 +1,40 @@
+# Strategy evaluation queries for the deep research orchestrator prompt.
+#
+# Categories:
+#   simple_factual     — single lookup, answer is well-established
+#   specific_system    — narrow technical/scientific question tied to one paper or system
+#   multi_dimensional  — question with clearly independent sub-dimensions
+#   overview_deepdive  — broad topic with one area worth drilling into
+#   comparative        — two or more subjects to compare side-by-side
+#   contested          — multiple competing hypotheses / perspectives
+#   ambiguous          — strategy is genuinely debatable; no expected_strategy set
+#
+# expected_strategy:
+#   single_broad | dimension_decomposition | overview_deepdive | perspective_based | null
+
+queries:
+  # ── Simple / single-call expected ──────────────────────────────────────────
+  - id: S1
+    category: simple_factual
+    expected_strategy: single_broad
+    question: "How does the rapid clearance of the type strain ATCC13950 from mouse lungs within four weeks constrain the design of the intratracheal Tn mutant library infection experiment using M. intracellulare 198 or 27, and what kinds of in vivo fitness genes might therefore remain untestable in this system?"
+
+  - id: S2
+    category: simple_factual
+    expected_strategy: single_broad
+    question: "To what extent does using only the more persistent strains M.i.198 and M.i.27 for intratracheal TnSeq introduce a strain-specific boundary on the generalizability of genes identified as required for in vivo infection?"
+
+  - id: S3
+    category: specific_system
+    expected_strategy: single_broad
+    question: "If the inability to perform TnSeq in ATCC13950 is driven by its elimination before the required selection window, what alternative experimental timing or infection design would be needed to distinguish true loss of bacterial fitness from simple failure to maintain library complexity in the lung?"
+
+  - id: S4
+    category: specific_system
+    expected_strategy: single_broad
+    question: "Do the supporting citations on Mycobacterium intracellulare disease and clinical-strain virulence provide sufficient external evidence that the poor persistence of ATCC13950 reflects a biologically meaningful limitation rather than an artifact of the mouse infection model?"
+
+  - id: S5
+    category: specific_system
+    expected_strategy: single_broad
+    question: "Given that the Tn mutant library experiment is linked to a derivative citation on gene set enrichment analysis, how should enrichment-based interpretation be bounded when the underlying in vivo screen excludes the type strain ATCC13950 and relies only on strains 198 or 27?"

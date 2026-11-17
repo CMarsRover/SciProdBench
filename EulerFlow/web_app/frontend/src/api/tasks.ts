@@ -7,6 +7,7 @@ import type {
   ConfigListResponse,
   UploadResponse,
   PlanResponse,
+  TaskLogData,
 } from '../types/task';
 
 export async function createTask(data: TaskCreate): Promise<Task> {
@@ -66,3 +67,7 @@ export async function getTaskPlan(taskId: string): Promise<PlanResponse> {
   return response.data;
 }
 
+export async function getTaskLogs(taskId: string): Promise<TaskLogData> {
+  const response = await apiClient.get<TaskLogData>(`/api/tasks/${taskId}/logs`);
+  return response.data;
+}

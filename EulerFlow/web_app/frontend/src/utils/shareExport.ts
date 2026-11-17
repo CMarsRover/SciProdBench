@@ -1,9 +1,9 @@
-import DOMPurify from 'dompurify';
-import { sanitizeReportHtml } from './safeReport';
+import { marked } from 'marked';
 // KaTeX stylesheet inlined into the exported HTML so the file is self-contained offline.
 import katexCss from 'katex/dist/katex.min.css?inline';
 import type { Task } from '../types/task';
-import type { Block, ToolResultBlock, ToolUseBlock, Trajectory, WorkerRun } from '../types/trajectory';
+import type { Block, LiveContext, ToolResultBlock, ToolUseBlock, Trajectory, WorkerRun } from '../types/trajectory';
+import { prepareReportMarkdown } from './markdown';
 import {
   domainOf,
   faviconForUrl,
@@ -11,13 +11,23 @@ import {
   parseSearch,
   safeJson,
   stripThink,
+  tokenLabel,
   toolDisplay,
   toolResultText,
   type ScrapeParsed,
   type SearchParsed,
 } from './blocks';
 
-function md(text: string): string { return sanitizeReportHtml(text, 'shared-report'); }
+// Markdown links open in a new tab.
+const renderer = new marked.Renderer();
+renderer.link = ({ href, title, text }: { href: string; title?: string | null; text: string }) =>
+  `<a href="${href}"${title ? ` title="${title}"` : ''} target="_blank" rel="noopener noreferrer" style="color:#405b68">${text}</a>`;
+marked.setOptions({ renderer, gfm: true, breaks: true });
+
+function md(text: string): string {
+  // Same preprocessing as the live MarkdownRenderer: KaTeX math + citations.
+  return text ? String(marked.parse(prepareReportMarkdown(text))) : '';
+}
 
 function esc(s: string): string {
   return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
@@ -155,6 +165,25 @@ function renderPlan(plan: Trajectory['plan']): string {
   return `<details open class="section"><summary>研究计划</summary><ul class="plan">${top.map((p) => row(p, 0)).join('')}</ul></details>`;
 }
 
+function renderContexts(trajectory: Trajectory): string {
+  const contexts = trajectory.contexts;
+  if (!contexts.length) return '';
+  const byAgent = new Map<string, LiveContext>();
+  for (const c of contexts) {
+    const prev = byAgent.get(c.agent);
+    if (!prev || c.run_index >= prev.run_index) byAgent.set(c.agent, c);
+  }
+  const sections = [...byAgent.values()]
+    .map((c) => {
+      const msgs = c.messages
+        .map((m) => `<div class="ctx-msg"><span class="role">${esc(m.role)}</span>${renderBlocks(m.blocks)}</div>`)
+        .join('');
+      return `<details class="worker"><summary>${esc(c.agent)} #${c.run_index} <span class="badge">${tokenLabel(c.token_estimate)} tok</span></summary><div class="worker-body">${msgs}</div></details>`;
+    })
+    .join('');
+  return `<details class="section"><summary>上下文窗口 · ${tokenLabel(trajectory.context_tokens)} tokens（所有 LLM 已占用）</summary>${sections}</details>`;
+}
+
 const STATUS_LABEL: Record<string, string> = {
   completed: '已完成',
   running: '运行中',
@@ -174,7 +203,7 @@ export function generateShareHTML({ task, trajectory }: { task: Task; trajectory
     (showFinal ? `<div class="prose">${md(finalAnswer)}</div>` : '') +
     (summary ? `<div class="prose">${md(summary)}</div>` : '');
 
-  const html = `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html lang="zh">
 <head>
 <meta charset="utf-8"/>
@@ -245,11 +274,8 @@ ${katexCss}
 
     ${renderPlan(trajectory.plan)}
 
-
+    ${renderContexts(trajectory)}
   </div>
 </body>
 </html>`;
-  return DOMPurify.sanitize(html, { WHOLE_DOCUMENT: true, ADD_TAGS: ['style'],
-    FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form'], FORBID_ATTR: ['srcset'] })
-    .replace('<head>', `<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src https: data:; font-src data:">`);
 }

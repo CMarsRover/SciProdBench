@@ -1,0 +1,15 @@
+# @package _global_
+# Review ablation on the review harness (agent_multi_deep_research_compute_harbor_review.yaml) — arm `coordinator`.
+# The independent reviewer is off; submissions are judged by the coordinator alone
+# (REVIEW/REVISE phases), after the framework's file check. Delegation and budgets
+# are those of the full arm.
+defaults:
+  - /eulerbench/agent_multi_deep_research_compute_harbor_review
+  - _self_
+
+review_layers:
+  file_check: harbor
+  file_check_resume: 1
+  independent: false
+  coordinator: true
+  revision: true

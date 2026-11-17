@@ -1,0 +1,20 @@
+# Tool protocol `native` — the provider's own tool-calling interface.
+#
+# The request declares every tool (named `<server_name>__<tool_name>`); the model
+# returns structured calls and receives structured results. Needs a client that
+# implements it (ClaudeAnthropicClient, GPT5OpenAIClient) and an endpoint that
+# accepts tool declarations.
+#
+# Selected by `tool_protocol: native` in an LLM config. See miroflow/llm/tool_protocol.py.
+name: native
+native: true
+
+# Inserted into a system prompt by `{{ tool_use_instructions }}`.
+instructions: |
+  # Tool-Use Instructions
+
+  Call tools through the native tool-calling interface. Each tool is exposed under the name `<server_name>__<tool_name>`; elsewhere this prompt refers to the same tools as `<server_name>::<tool_name>` or by tool name alone. You may issue several tool calls in one turn. Do not write tool calls as XML or JSON text.
+
+  The available tools, grouped by server:
+
+  {{ mcp_server_definitions }}

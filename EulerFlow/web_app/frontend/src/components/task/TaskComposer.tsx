@@ -67,7 +67,7 @@ export default function TaskComposer(props: TaskComposerProps) {
             type="file"
             className="hidden"
             onChange={props.onFileSelect}
-            accept=".xlsx,.xls,.csv,.pdf,.doc,.docx,.txt,.json,.png,.jpg,.jpeg,.mp3,.wav,.mp4"
+            accept=".xlsx,.xls,.csv,.tsv,.zip,.pdf,.doc,.docx,.txt,.md,.json,.png,.jpg,.jpeg,.mp3,.wav,.mp4"
           />
           <button
             type="button"

@@ -10,7 +10,7 @@ persisted refresh view and the HTML export all call it, so running display,
 page refresh and export are guaranteed identical (root-cause fix for the
 "refresh loses trajectory" / "export differs" bugs).
 
-Event shapes (see ``eulerflow/logging/task_tracer.py``):
+Event shapes (see ``miroflow/logging/task_tracer.py``):
 
 - ``agent_run`` start ``{subtask}`` / end ``{status, summary, summary_prompt}``
 - ``message`` append ``{role, content}`` / pop ``{}``  (content = raw block list)
@@ -149,7 +149,7 @@ def _parse_assistant_tool_calls(text: str, seq: int) -> Optional[Tuple[List[dict
 
     tool_calls: List[dict] = []
     try:
-        from eulerflow.utils.parsing_utils import parse_llm_response_for_tool_calls
+        from miroflow.utils.parsing_utils import parse_llm_response_for_tool_calls
 
         tool_calls, _bad = parse_llm_response_for_tool_calls(text)
     except Exception:

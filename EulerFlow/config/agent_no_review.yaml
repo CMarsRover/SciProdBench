@@ -1,0 +1,21 @@
+# @package _global_
+# The review harness with every review layer switched off (the `none` arm of the
+# review ablation, config/eulerbench/ablation/multi_deep_research_compute_phased_review_none.yaml)
+# under a name the web app lists. Planning, typed delegation, parallel workers,
+# budgets and synthesis are those of config/agent_review_harness.yaml; there is no
+# file check, no independent reviewer and no coordinator REVIEW/REVISE.
+#
+# Started the same way: web_app/run_review_web.sh.
+defaults:
+  - /eulerbench/ablation/multi_deep_research_compute_phased_review_none
+  - _self_
+
+main_agent:
+  llm:
+    model_name: ${oc.env:EULERFLOW_WEB_MODEL,deepseek-v4-pro-0813}
+agent-worker:
+  llm:
+    model_name: ${oc.env:EULERFLOW_WEB_MODEL,deepseek-v4-pro-0813}
+compute-worker:
+  llm:
+    model_name: ${oc.env:EULERFLOW_WEB_MODEL,deepseek-v4-pro-0813}

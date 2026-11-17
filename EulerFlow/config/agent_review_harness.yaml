@@ -1,0 +1,25 @@
+# @package _global_
+# The review harness (config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml)
+# under a name the web app lists (it shows config/agent*.yaml). Nothing of the
+# harness is changed here; see docs/architecture/phased_harness.md.
+#
+# The harness works in a task container under /app. Outside Harbor that container
+# has to be provided: start the web app with web_app/run_review_web.sh, which
+# creates it from the local sandbox image and exports HARBOR_SANDBOX_CONTAINER and
+# the model credentials.
+#
+# Harbor's --model is not available here, so the model of the coordinator and the
+# two workers is named below (EULERFLOW_WEB_MODEL; the reviewer keeps its own).
+defaults:
+  - /eulerbench/agent_multi_deep_research_compute_harbor_review
+  - _self_
+
+main_agent:
+  llm:
+    model_name: ${oc.env:EULERFLOW_WEB_MODEL,deepseek-v4-pro-0813}
+agent-worker:
+  llm:
+    model_name: ${oc.env:EULERFLOW_WEB_MODEL,deepseek-v4-pro-0813}
+compute-worker:
+  llm:
+    model_name: ${oc.env:EULERFLOW_WEB_MODEL,deepseek-v4-pro-0813}

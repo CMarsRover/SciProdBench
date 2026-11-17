@@ -1,0 +1,12 @@
+name: "tool-code-sandbox"
+tool_command: "python"
+args:
+  - "-m"
+  - "miroflow.tool.mcp_servers.code_sandbox_harbor"
+env:
+  HARBOR_SANDBOX_CONTAINER: "${oc.env:HARBOR_SANDBOX_CONTAINER}"
+  HARBOR_SANDBOX_WORKDIR: "${oc.env:HARBOR_SANDBOX_WORKDIR,/app}"
+  HARBOR_SANDBOX_USER: "${oc.env:HARBOR_SANDBOX_USER,root}"
+  DEFAULT_TIMEOUT: "${oc.env:DEFAULT_TIMEOUT,600}"
+  LOGS_DIR: "./logs"
+  SANDBOX_TMPFILES_DIR: "${oc.env:SANDBOX_TMPFILES_DIR,''}"

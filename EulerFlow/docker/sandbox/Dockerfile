@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2025 MiromindAI
 # SPDX-License-Identifier: Apache-2.0
 #
-# EulerFlow local Docker sandbox image.
+# MiroFlow local Docker sandbox image.
 # Scope: data analysis + bioinformatics computation environment for compute-worker.
 # Mirrors the runtime contract of the E2B-backed sandbox so compute-worker prompts
 # do not change between backends.
@@ -9,7 +9,7 @@
 # Build:
 #   ./docker/sandbox/build.sh
 # Or:
-#   docker build -t eulerflow-sandbox:latest docker/sandbox
+#   docker build -t miroflow-sandbox:latest docker/sandbox
 
 FROM python:3.11-slim
 

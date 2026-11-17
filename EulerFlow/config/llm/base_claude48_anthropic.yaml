@@ -1,0 +1,37 @@
+# config/llm/base_claude48_anthropic.yaml — claude-opus-4-8 over the Anthropic-native
+# Messages API (ANTHROPIC_BASE_URL, e.g. https://api.tensoris.ai; the SDK appends /v1/messages).
+# Tools are declared natively (tool_protocol: native) because Claude does not reliably
+# follow the <use_mcp_tool> text protocol when the request declares no tools.
+provider_class: "ClaudeAnthropicClient"
+model_name: "claude-opus-4-8"
+
+api_key: ${oc.env:ANTHROPIC_API_KEY,${oc.env:OPENAI_API_KEY,???}}
+base_url: ${oc.env:ANTHROPIC_BASE_URL,https://api.anthropic.com}
+
+temperature: 1.0
+top_p: 1.0
+min_p: 0.0
+top_k: -1
+
+max_tokens: 32000
+max_context_length: -1
+async_client: true
+
+reasoning_effort: null
+repetition_penalty: 1.0
+
+disable_cache_control: false
+keep_tool_result: -1
+
+use_tool_calls: false
+oai_tool_thinking: false
+# Declare MCP tools / workers to the Messages API and exchange tool_use /
+# tool_result blocks instead of the <use_mcp_tool> text protocol
+# (config/tool_protocol/native.yaml).
+tool_protocol: native
+
+# Pricing (USD per million tokens), same as base_claude48.yaml.
+billing_enabled: true
+billing_price_input: 4.525
+billing_price_cached_input: 0.4525
+billing_price_output: 22.625

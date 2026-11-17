@@ -1,0 +1,60 @@
+# @package _global_
+# Baseline cell D — search + code: search + view + code sandbox.
+# 2x2 tool ablation. The ONLY differences across the 4 agent_baseline_*.yaml
+# files are the `tools:` list and the `prompt:` path. Everything else
+# (llm, max_turns, benchmark, processors, middleware) is held constant.
+defaults:
+  - /benchmark/example_dataset
+  - _self_
+
+entrypoint: main_agent
+
+main_agent:
+  name: main_agent
+  type: IterativeAgentWithToolAndRollback
+  max_turns: 100
+  verbose: true
+
+  # QuotaGuard is a safety net. Rollback sits before StallGuard so a truncated
+  # completion or unparsed tool call is retried instead of treated as done.
+  middleware:
+    - type: QuotaGuardMiddleware
+    - type: RollbackMiddleware
+      max_consecutive: 5
+    - type: StallGuardMiddleware
+      max_stall_retries: 2
+      sandbox_idle_turns: 2
+      max_sandbox_stall_retries: 2
+
+  llm:
+    _base_: config/llm/base_deepseek.yaml
+
+  prompt: config/prompts/prompt_baseline_search_code.yaml
+
+  tools:
+    - config/tool/tool-serper-search.yaml
+    - config/tool/tool-jina-scrape.yaml
+    - config/tool/tool-reading.yaml
+    - config/tool/tool-code-sandbox-docker.yaml
+
+  input_processor:
+    - ${input-message-generator}
+
+  output_processor:
+    - ${output-summary}
+
+input-message-generator:
+  type: InputMessageGenerator
+
+output-summary:
+  type: SummaryGenerator
+
+output_dir: logs
+data_dir: "${oc.env:DATA_DIR,data}"
+
+benchmark:
+  exceed_max_turn_summary: false
+  execution:
+    max_tasks: null
+    max_concurrent: 1
+    pass_at_k: 1

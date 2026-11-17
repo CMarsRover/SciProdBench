@@ -1,0 +1,70 @@
+# @package _global_
+# Harbor adapter of baseline cell D (search + code).
+# Same loop/tools as agent_baseline_search_code.yaml except:
+#   - LLM defaults to grok-4.6; Harbor --model maps to config/llm/base_*.yaml
+#   - code sandbox attaches to the existing Harbor task container
+#   - prompt uses /app paths; reading copies /app files out of the task container
+defaults:
+  - /benchmark/example_dataset
+  - _self_
+
+entrypoint: main_agent
+
+# How the agent exchanges tool calls with its model (config/tool_protocol/<name>.yaml):
+#   text_harbor  the model writes <use_mcp_tool> blocks; long files and the report
+#                go in XML child tags (the baseline's setting in every earlier run)
+#   native       tools are declared to the API, structured calls come back
+# It also provides the tool section of the system prompt.
+tool_protocol: ${oc.env:EULERFLOW_TOOL_PROTOCOL,text_harbor}
+
+main_agent:
+  name: main_agent
+  type: IterativeAgentWithToolAndRollback
+  max_turns: 100
+  verbose: true
+
+  middleware:
+    - type: QuotaGuardMiddleware
+    - type: RollbackMiddleware
+      max_consecutive: 5
+    - type: StallGuardMiddleware
+      max_stall_retries: 2
+      sandbox_idle_turns: 2
+      max_sandbox_stall_retries: 3
+      require_sandbox_before_exit: true
+      reject_script_dump_exit: true
+      require_write_report_before_exit: true
+
+  llm:
+    _base_: config/llm/base_grok46.yaml
+    tool_protocol: ${tool_protocol}
+
+  prompt: config/prompts/prompt_baseline_search_code_harbor.yaml
+
+  tools:
+    - config/tool/tool-serper-search.yaml
+    - config/tool/tool-jina-scrape.yaml
+    - config/tool/tool-reading-harbor.yaml
+    - config/tool/tool-code-sandbox-harbor.yaml
+
+  input_processor:
+    - ${input-message-generator}
+
+  output_processor:
+    - ${output-summary}
+
+input-message-generator:
+  type: InputMessageGenerator
+
+output-summary:
+  type: SummaryGenerator
+
+output_dir: logs
+data_dir: "${oc.env:DATA_DIR,data}"
+
+benchmark:
+  exceed_max_turn_summary: false
+  execution:
+    max_tasks: null
+    max_concurrent: 1
+    pass_at_k: 1

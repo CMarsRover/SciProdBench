@@ -11,10 +11,10 @@ from pathlib import Path
 
 @dataclass
 class AppConfig:
-    """Configuration for EulerFlow Web API."""
+    """Configuration for MiroFlow Web API."""
 
     # Server settings
-    host: str = "127.0.0.1"
+    host: str = "0.0.0.0"
     port: int = 8000
     debug: bool = False
 
@@ -38,10 +38,20 @@ class AppConfig:
     )
 
     # Default configuration
-    default_config: str = "config/agent_multi_deep_research.yaml"
+    default_config: str = "config/agent_review_harness.yaml"
+
+    # Configurations offered in the page's list, in this order. Empty: every
+    # config/agent*.yaml. MIROFLOW_WEB_CONFIGS overrides it (comma-separated
+    # paths, or "all").
+    web_configs: list[str] = field(
+        default_factory=lambda: [
+            "config/agent_review_harness.yaml",   # multi-agent with artifact review
+            "config/agent_no_review.yaml",        # the same, every review layer off
+        ]
+    )
 
     # Task settings
-    max_concurrent_tasks: int = 1
+    max_concurrent_tasks: int = 4
     default_poll_interval_ms: int = 2000
 
     # Upload settings
@@ -56,6 +66,9 @@ class AppConfig:
             ".docx",
             ".txt",
             ".json",
+            ".zip",
+            ".tsv",
+            ".md",
             ".png",
             ".jpg",
             ".jpeg",
@@ -67,10 +80,16 @@ class AppConfig:
 
     def __post_init__(self):
         """Load settings from environment variables."""
-        self.host = os.getenv("EULERFLOW_HOST", self.host)
-        self.port = int(os.getenv("EULERFLOW_PORT", self.port))
+        self.host = os.getenv("MIROFLOW_HOST", self.host)
+        self.default_config = os.getenv("MIROFLOW_DEFAULT_CONFIG", self.default_config)
+        listed = os.getenv("MIROFLOW_WEB_CONFIGS", "").strip()
+        if listed.lower() == "all":
+            self.web_configs = []
+        elif listed:
+            self.web_configs = [p.strip() for p in listed.split(",") if p.strip()]
+        self.port = int(os.getenv("MIROFLOW_PORT", self.port))
         self.debug = os.getenv(
-            "EULERFLOW_DEBUG", "").lower() in ("true", "1", "yes")
+            "MIROFLOW_DEBUG", "").lower() in ("true", "1", "yes")
 
 
 # Global config instance

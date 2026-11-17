@@ -1,4 +1,3 @@
-import { safeExternalUrl } from '../../utils/safeReport';
 import { ExternalLink, Sparkles } from 'lucide-react';
 import { domainOf, faviconForUrl, type SearchHit, type SearchParsed } from '../../utils/blocks';
 import MarkdownRenderer from '../common/MarkdownRenderer';
@@ -23,7 +22,7 @@ function HitRow({ hit }: { hit: SearchHit }) {
   const domain = domainOf(url);
   return (
     <a
-      href={safeExternalUrl(url) || undefined}
+      href={url}
       target="_blank"
       rel="noopener noreferrer"
       className="group block rounded-lg border border-[#e7ddcf] bg-white/60 px-3 py-2 transition-colors hover:border-[var(--euler-sage)] hover:bg-white"
@@ -57,7 +56,7 @@ export default function SearchResults({ data }: { data: SearchParsed }) {
             <MarkdownRenderer content={answer} />
           </div>
           {answerBox?.link && (
-            <a href={safeExternalUrl(answerBox.link) || undefined} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs text-[var(--euler-blue)] hover:underline">
+            <a href={answerBox.link} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs text-[var(--euler-blue)] hover:underline">
               <ExternalLink className="h-3 w-3" /> {domainOf(answerBox.link)}
             </a>
           )}

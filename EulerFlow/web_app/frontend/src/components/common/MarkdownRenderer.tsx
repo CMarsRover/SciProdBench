@@ -1,8 +1,21 @@
-import { useId, useMemo } from 'react';
-import { sanitizeReportHtml } from '../../utils/safeReport';
+import { useMemo } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import rehypeRaw from 'rehype-raw';
+import { prepareReportMarkdown } from '../../utils/markdown';
 
-export default function MarkdownRenderer({ content }: { content: string }) {
-  const scope = useId();
-  const html = useMemo(() => sanitizeReportHtml(content, scope), [content, scope]);
-  return <div className="markdown-content prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: html }} />;
+interface MarkdownRendererProps {
+  content: string;
+}
+
+export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
+  // Pre-render math to KaTeX HTML and rewrite citations before markdown parsing.
+  const prepared = useMemo(() => prepareReportMarkdown(content), [content]);
+  return (
+    <div className="markdown-content prose prose-sm max-w-none">
+      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+        {prepared}
+      </ReactMarkdown>
+    </div>
+  );
 }

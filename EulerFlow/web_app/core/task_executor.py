@@ -8,7 +8,9 @@ import asyncio
 import logging
 import os
 import threading
+import traceback
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
 CST = timezone(timedelta(hours=8))
@@ -17,9 +19,9 @@ from typing import Any
 from ..core.config import AppConfig
 from ..core.session_manager import SessionManager
 from ..models.task import FileInfo
-from .execution_scope import execution_slot
 
 logger = logging.getLogger(__name__)
+
 
 class TaskExecutor:
     """Executes agent tasks in background threads."""
@@ -27,7 +29,7 @@ class TaskExecutor:
     def __init__(self, config: AppConfig, session_manager: SessionManager):
         self.config = config
         self.session_manager = session_manager
-        self._control_lock = threading.RLock()
+        self.executor = ThreadPoolExecutor(max_workers=config.max_concurrent_tasks)
         self._running_tasks: dict[str, threading.Thread] = {}
         self._task_tracers: dict[str, Any] = {}
         # Maps task_id → (event_loop, asyncio.Task) for real cancellation
@@ -46,27 +48,10 @@ class TaskExecutor:
             args=(task_id, task_description, config_path, file_info),
             daemon=True,
         )
-        with self._control_lock:
-            previous = self._running_tasks.get(task_id)
-            if previous is not None and previous.is_alive():
-                raise RuntimeError('Task is still stopping')
-            self._running_tasks[task_id] = thread
-            thread.start()
+        self._running_tasks[task_id] = thread
+        thread.start()
 
-    def _run_task_sync(self, task_id, task_description, config_path, file_info):
-        def cancelled():
-            task = self.session_manager.get_task(task_id)
-            return task is None or task.status in ('cancelled', 'paused')
-        try:
-            with execution_slot(cancelled) as acquired:
-                if acquired:
-                    self._execute_task_sync(task_id, task_description, config_path, file_info)
-        finally:
-            with self._control_lock:
-                if self._running_tasks.get(task_id) is threading.current_thread():
-                    self._running_tasks.pop(task_id, None)
-
-    def _execute_task_sync(
+    def _run_task_sync(
         self,
         task_id: str,
         task_description: str,
@@ -87,9 +72,7 @@ class TaskExecutor:
         except Exception as e:
             logger.error("Task %s failed in sync wrapper: %s", task_id, e)
         finally:
-            with self._control_lock:
-                if self._task_loops.get(task_id, (None,))[0] is loop:
-                    self._task_loops.pop(task_id, None)
+            self._task_loops.pop(task_id, None)
             try:
                 loop.close()
             except Exception:
@@ -114,8 +97,8 @@ class TaskExecutor:
                 return
 
             from config import load_config
-            from eulerflow.agents import build_agent_from_config
-            from eulerflow.logging.task_tracer import get_tracer
+            from miroflow.agents import build_agent_from_config
+            from miroflow.logging.task_tracer import get_tracer
 
             self.session_manager.update_task(task_id, {"status": "running"})
 
@@ -124,18 +107,7 @@ class TaskExecutor:
             output_dir = self.config.logs_dir / f"{timestamp}_{run_id}"
             output_dir.mkdir(parents=True, exist_ok=True)
 
-            paths = {
-                'PLAN_FILE_PATH': output_dir / 'workspace' / 'plan' / 'plan.json',
-                'EULER_TRACES_DIR': output_dir / 'traces',
-                'EULER_SANDBOX_EXEC_JSONL': output_dir / 'traces' / 'sandbox_exec.jsonl',
-                'EULER_CONSOLE_MD': output_dir / 'workspace' / 'console' / 'console.md',
-                'SANDBOX_REGISTRY_DIR': output_dir / 'sandbox_registry',
-                'SANDBOX_ARCHIVE_DIR': output_dir / 'sandbox_archives',
-                'SANDBOX_TMPFILES_DIR': output_dir / 'tmpfiles',
-            }
-            for key, path in paths.items():
-                (path.parent if path.suffix else path).mkdir(parents=True, exist_ok=True)
-                os.environ[key] = str(path)
+            os.environ["PLAN_FILE_PATH"] = str(output_dir / "plan.json")
 
             cfg = load_config(config_path, f"output_dir={output_dir}")
 
@@ -155,10 +127,23 @@ class TaskExecutor:
             tracer.set_log_path(cfg.output_dir)
             self._task_tracers[task_id] = tracer
 
+            # Review harness on the web app's local task container: give the task
+            # a fresh /app with the uploaded data in /app/data (what Harbor does
+            # for a trial). The data is then in the container, not a local path.
+            from . import sandbox_prep
+
+            if sandbox_prep.enabled(cfg):
+                task_description = await asyncio.to_thread(
+                    sandbox_prep.prepare,
+                    task_description,
+                    file_info.absolute_file_path if file_info else None,
+                )
+                file_info = None
+
             agent = build_agent_from_config(cfg=cfg)
 
-            from eulerflow.benchmark.task_runner import run_single_task as _run_single_task
-            from eulerflow.benchmark.eval_utils import Task as BenchmarkTask
+            from miroflow.benchmark.task_runner import run_single_task as _run_single_task
+            from miroflow.benchmark.eval_utils import Task as BenchmarkTask
 
             task_obj = BenchmarkTask(
                 task_id=task_id,
@@ -203,7 +188,7 @@ class TaskExecutor:
                 llm_client = getattr(agent, "llm_client", None)
                 if llm_client and getattr(llm_client, "billing_enabled", False):
                     try:
-                        from eulerflow.billing.tracker import format_billing_summary
+                        from miroflow.billing.tracker import format_billing_summary
                         tool_calls = getattr(agent, "_tool_calls", {})
                         billing_summary = format_billing_summary(llm_client, tool_calls)
                         if billing_summary:
@@ -215,7 +200,7 @@ class TaskExecutor:
 
                 # Save markdown report
                 try:
-                    from eulerflow.utils.report_utils import save_task_report
+                    from miroflow.utils.report_utils import save_task_report
                     model_info = llm_client.model_name if llm_client else "unknown"
                     save_task_report(
                         output_dir=output_dir,
@@ -250,8 +235,7 @@ class TaskExecutor:
         except Exception as e:
             current = self.session_manager.get_task(task_id)
             if current and current.status not in ("cancelled", "paused"):
-                error_msg = "研究执行失败，请检查本机运行日志。"
-                logger.error("Task %s failed: %s", task_id, type(e).__name__)
+                error_msg = f"{e!s}\n{traceback.format_exc()}"
                 self.session_manager.update_task(
                     task_id,
                     {
@@ -266,41 +250,32 @@ class TaskExecutor:
                     pass
 
         finally:
-            cleanup = asyncio.create_task(self._finish_resources(
-                task_id, locals().get('agent'), locals().get('output_dir')))
-            while not cleanup.done():
-                try:
-                    await asyncio.shield(cleanup)
-                except asyncio.CancelledError:
-                    continue
-            cleanup.result()
-            self._task_tracers.pop(task_id, None)
-
-    async def _finish_resources(self, task_id, agent, run_dir):
-        if agent is not None and getattr(agent, 'aclose', None) is not None:
-            try:
-                await agent.aclose()
-            except Exception:
-                logger.warning('Agent cleanup failed for task %s', task_id)
-        if run_dir is not None:
-            registry = run_dir / 'sandbox_registry' / 'registry.json'
-            if registry.exists():
-                try:
-                    from eulerflow.workspace.backend import DockerBackend
-                    backend = DockerBackend(
-                        artifacts_dir=run_dir / 'workspace' / 'artifacts',
-                        traces_dir=run_dir / 'traces',
-                        plan_file=run_dir / 'workspace' / 'plan' / 'plan.json',
-                        registry_path=registry,
-                        pre_run_ids=set(),
-                    )
-                    await asyncio.to_thread(backend.finalize)
-                except Exception:
-                    logger.warning('Sandbox artifact collection failed for task %s', task_id)
+            # Tear down the agent's MCP session pool (no-op when
+            # MCP_USE_SESSION_POOL is off). Sub-agents close their own pools
+            # inside ``run_as_mcp_tool``; only the main agent's pool
+            # outlives ``_run_single_task`` here.
+            agent_local = locals().get("agent")
+            if agent_local is not None:
+                close = getattr(agent_local, "aclose", None)
+                if close is not None:
+                    try:
+                        await close()
+                    except Exception:
+                        logger.debug("agent.aclose failed", exc_info=True)
+            if task_id in self._running_tasks:
+                del self._running_tasks[task_id]
+            if task_id in self._task_tracers:
+                del self._task_tracers[task_id]
 
     @staticmethod
     def _iter_agent_states(log_file: Any) -> list[tuple[str, dict]]:
-        """Read saved agent states or derive them from canonical trace events."""
+        """Return [(agent_name, state_dict)] for a log file.
+
+        Uses the in-memory ``agent_states`` when present (P0/P1 dual-write —
+        zero overhead). Under event-sourced mode (P2) where ``agent_states`` is
+        no longer materialised, derives it from the event stream so the live
+        web view keeps working unchanged.
+        """
         agent_states = getattr(log_file, "agent_states", None)
         if agent_states:
             out = []
@@ -310,7 +285,7 @@ class TaskExecutor:
             return out
         events = getattr(log_file, "events", None)
         if events:
-            from eulerflow.logging.task_tracer import project_events
+            from miroflow.logging.task_tracer import project_events
             ev = [e.model_dump() if hasattr(e, "model_dump") else e for e in events]
             derived = project_events(ev, None)
             return [(name, entry["state"]) for name, entry in derived["agent_states"].items()]
@@ -338,28 +313,139 @@ class TaskExecutor:
                         continue
 
                     current_turn = 0
+                    messages = []
                     for agent_name, state_data in agent_state_pairs:
                         message_history = state_data.get("message_history", [])
                         current_turn = max(
                             current_turn, (len(message_history) + 1) // 2
                         )
+                        for msg in self._format_messages(message_history):
+                            msg["agent_name"] = agent_name
+                            messages.append(msg)
+
+                    recent_logs = (
+                        self._format_recent_logs(step_logs[-30:]) if step_logs else []
+                    )
 
                     return {
                         "current_turn": current_turn,
                         "step_count": len(step_logs),
-                        "recent_logs": [],
-                        "messages": [],
+                        "recent_logs": recent_logs,
+                        "messages": messages,
                     }
         except Exception:
             logger.debug("Failed to retrieve task progress", exc_info=True)
 
         return {"current_turn": 0, "step_count": 0, "recent_logs": [], "messages": []}
 
+    def _format_recent_logs(self, logs: list[dict]) -> list[dict]:
+        """Format and filter logs to show relevant tool call and LLM information."""
+        formatted = []
+        for log in logs:
+            log_type = log.get("type", "")
+
+            if (
+                "tool" in log_type.lower()
+                or log.get("tool_name")
+                or log.get("server_name")
+            ):
+                formatted.append(
+                    {
+                        "type": "tool_call",
+                        "tool_name": log.get("tool_name", ""),
+                        "server_name": log.get("server_name", ""),
+                        "input": self._truncate_output(
+                            log.get("input") or log.get("arguments") or log.get("args")
+                        ),
+                        "output": self._truncate_output(
+                            log.get("output") or log.get("result") or log.get("content")
+                        ),
+                    }
+                )
+            elif "llm" in log_type.lower() or log.get("model") or log.get("prompt"):
+                formatted.append(
+                    {
+                        "type": "llm_call",
+                        "model": log.get("model", ""),
+                        "input": self._truncate_output(
+                            log.get("prompt") or log.get("input") or log.get("messages")
+                        ),
+                        "output": self._truncate_output(
+                            log.get("response")
+                            or log.get("output")
+                            or log.get("content")
+                        ),
+                    }
+                )
+            elif log_type in ("span_start", "span_end"):
+                path = log.get("path", "")
+                if any(
+                    x in path.lower()
+                    for x in ["tool", "search", "read", "llm", "agent", "mcp"]
+                ):
+                    formatted.append(
+                        {
+                            "type": log_type,
+                            "path": path,
+                            "name": path.split("/")[-1] if path else "",
+                        }
+                    )
+            elif any(
+                key in log
+                for key in ["tool_name", "server_name", "tool_call", "model", "prompt"]
+            ):
+                formatted.append(log)
+
+        return formatted[-15:]
+
+    def _format_messages(self, messages: list[dict]) -> list[dict]:
+        """Format message history for display."""
+        formatted = []
+        for msg in messages:
+            role = msg.get("role", "unknown")
+            content = msg.get("content", "")
+
+            if isinstance(content, list):
+                text_parts = []
+                for item in content:
+                    if isinstance(item, dict):
+                        if item.get("type") == "text":
+                            text_parts.append(item.get("text", ""))
+                        elif item.get("type") == "thinking":
+                            thinking_text = item.get("thinking", "")
+                            if thinking_text:
+                                text_parts.append(f"<think>{thinking_text}</think>")
+                        elif item.get("type") == "tool_result":
+                            tool_content = item.get("content", "")
+                            if isinstance(tool_content, str):
+                                text_parts.append(tool_content)
+                            else:
+                                text_parts.append(str(tool_content))
+                        elif item.get("type") == "tool_use":
+                            text_parts.append(f"[Tool Call: {item.get('name', '')}]")
+                    elif isinstance(item, str):
+                        text_parts.append(item)
+                content = "\n".join(text_parts)
+            elif not isinstance(content, str):
+                content = str(content)
+
+            formatted.append({"role": role, "content": content})
+
+        return formatted
+
+    def _truncate_output(self, output: Any) -> Any:
+        """Truncate long output strings."""
+        if output is None:
+            return None
+        if isinstance(output, str) and len(output) > 1000:
+            return output[:1000] + "... (truncated)"
+        return output
+
     def get_task_events(self, task_id: str, since: int = 0) -> list[dict] | None:
         """Return canonical events (seq > ``since``) from the in-memory tracer.
 
         Picks the active-task entry that actually has content (the real task
-        entry, not the empty root-context one), for live trajectory rendering.
+        entry, not the empty root-context one), mirroring ``get_task_logs_data``.
         Returns ``None`` when the tracer is not in memory (caller falls back to
         disk). Used by ``GET /trajectory`` (since=0) and the ``/events`` SSE.
         """
@@ -389,53 +475,91 @@ class TaskExecutor:
             logger.debug("Failed to get in-memory events for task %s", task_id, exc_info=True)
         return None
 
+    def get_task_logs_data(self, task_id: str) -> dict | None:
+        """Return live tracer data from memory for the debug view.
+
+        Skips the root context entry (no agent_states) and returns the first
+        real task entry.  Returns None if the tracer is not in memory.
+        """
+        tracer = self._task_tracers.get(task_id)
+        if tracer is None:
+            return None
+        try:
+            from miroflow.logging.task_tracer import ensure_legacy_shape
+
+            with tracer._data_lock:
+                # Prefer the entry that has content (the real task entry), whether
+                # stored as legacy agent_states or as the canonical event stream.
+                # Fall back to the first entry with any step_logs.
+                fallback: dict | None = None
+                for log_file in tracer._active_tasks.values():
+                    if log_file.agent_states or log_file.events:
+                        return ensure_legacy_shape(log_file.model_dump())
+                    if log_file.step_logs and fallback is None:
+                        fallback = log_file.model_dump()
+                return ensure_legacy_shape(fallback) if fallback else None
+        except Exception:
+            logger.debug("Failed to get in-memory logs for task %s", task_id, exc_info=True)
+        return None
+
     def cancel_task(self, task_id: str) -> bool:
-        """Cancel once; cleanup retains the execution slot until it finishes."""
-        with self._control_lock:
-            session = self.session_manager.get_task(task_id)
-            if session is None:
-                return False
-            if session.status == 'cancelled':
-                return True
-            if session.status not in ('running', 'pending', 'paused'):
-                return False
-            self.session_manager.update_task(task_id, {
-                'status': 'cancelled', 'error_message': 'Task cancelled by user'})
-            active = self._task_loops.get(task_id)
-            if active is not None and session.status != 'paused':
-                loop, task = active
-                loop.call_soon_threadsafe(task.cancel)
+        """Cancel a running task via asyncio cancellation."""
+        in_loops = task_id in self._task_loops
+        in_threads = task_id in self._running_tasks
+
+        if in_loops or in_threads:
+            self.session_manager.update_task(
+                task_id,
+                {
+                    "status": "cancelled",
+                    "error_message": "Task cancelled by user",
+                },
+            )
+
+        if in_loops:
+            loop, task = self._task_loops[task_id]
+            loop.call_soon_threadsafe(task.cancel)
             return True
+
+        return bool(in_threads)
 
     def pause_task(self, task_id: str) -> bool:
-        """Stop the current attempt or prevent a queued attempt from starting."""
-        with self._control_lock:
-            session = self.session_manager.get_task(task_id)
-            if session is None or session.status not in ('running', 'pending', 'paused'):
-                return False
-            if session.status == 'paused':
-                return True
-            progress = self.get_task_progress(task_id)
-            self.session_manager.update_task(task_id, {
-                'status': 'paused', 'current_turn': progress.get('current_turn', 0),
-                'step_count': progress.get('step_count', 0)})
-            active = self._task_loops.get(task_id)
-            if active is not None:
-                loop, task = active
-                loop.call_soon_threadsafe(task.cancel)
-            return True
+        """Pause a running task: save current progress then cancel execution."""
+        if task_id not in self._task_loops:
+            return False
 
-    def resume_task(self, task_id: str, task_description: str, config_path: str,
-                    file_info: FileInfo | None = None) -> bool:
-        """Restart a paused task only after its previous attempt has cleaned up."""
-        with self._control_lock:
-            session = self.session_manager.get_task(task_id)
-            thread = self._running_tasks.get(task_id)
-            if session is None or session.status != 'paused' or (thread is not None and thread.is_alive()):
-                return False
-            self.session_manager.update_task(task_id, {'status': 'pending'})
-            self.submit_task(task_id, task_description, config_path, file_info)
-            return True
+        # Save current progress before cancelling (counters only; trajectory
+        # content is derived from the on-disk event stream, not the session).
+        progress = self.get_task_progress(task_id)
+        self.session_manager.update_task(
+            task_id,
+            {
+                "status": "paused",
+                "current_turn": progress.get("current_turn", 0),
+                "step_count": progress.get("step_count", 0),
+            },
+        )
+
+        # Send cancellation signal — _run_task will re-raise CancelledError
+        loop, task = self._task_loops[task_id]
+        loop.call_soon_threadsafe(task.cancel)
+        return True
+
+    def resume_task(
+        self,
+        task_id: str,
+        task_description: str,
+        config_path: str,
+        file_info: FileInfo | None = None,
+    ) -> bool:
+        """Resume a paused task by starting a new execution."""
+        session = self.session_manager.get_task(task_id)
+        if not session or session.status != "paused":
+            return False
+
+        self.session_manager.update_task(task_id, {"status": "pending"})
+        self.submit_task(task_id, task_description, config_path, file_info)
+        return True
 
     def is_task_running(self, task_id: str) -> bool:
         """Check if a task is currently running."""

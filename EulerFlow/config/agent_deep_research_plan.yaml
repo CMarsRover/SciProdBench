@@ -1,0 +1,71 @@
+defaults:
+  - benchmark: example_dataset
+  - override hydra/job_logging: none
+  - _self_
+
+entrypoint: main_agent
+
+# ─────────────────────────────────────────────
+# 单 Agent 深度研究 + Plan
+# 在 agent_deep_research.yaml 基础上接入 plan-manager 工具与 PlanContextMiddleware：
+# agent 自己用 init_plan 建立顶层研究维度，edit_plan 维护进度，plan 作为研究日志。
+# 与无 plan 版的唯一差异：plan 工具 + middleware 块 + plan 变体 prompt。
+# ─────────────────────────────────────────────
+main_agent:
+  name: main_agent
+  type: IterativeAgentWithToolAndRollback
+  max_turns: 100
+  verbose: true
+
+  # Tool execution policy — a plan-tracking edit_plan call for the previous result and the
+  # next independent search can run concurrently in one turn. Override at runtime with
+  # PARALLEL_TOOL_EXECUTION=false to fall back to sequential.
+  tool_execution:
+    parallel: ${oc.env:PARALLEL_TOOL_EXECUTION,true}
+
+  # Explicit middleware chain — auto-inject stops once this block is present, so the
+  # equivalents of the old max_consecutive_rollbacks default (RollbackMiddleware,
+  # DuplicateDetectionMiddleware) must be listed here, plus PlanContextMiddleware which
+  # backward-compat never injects.
+  middleware:
+    - type: PlanContextMiddleware
+      plan_file: "${oc.env:PLAN_FILE_PATH,./plan.json}"
+    - type: RollbackMiddleware
+      max_consecutive: 5
+    - type: DuplicateDetectionMiddleware
+      max_duplicate_rollbacks: 3
+    - type: MetricsMiddleware
+      billing_log_path: ""
+
+  llm:
+    _base_: config/llm/base_custom.yaml
+
+  prompt: config/prompts/prompt_deep_research_plan.yaml
+
+  tools:
+    - config/tool/tool-serper-search.yaml
+    - config/tool/tool-jina-scrape.yaml
+    - config/tool/tool-reading.yaml
+    - config/tool/tool-plan-manager.yaml
+
+  input_processor:
+    - ${input-message-generator}
+
+  output_processor:
+    - ${output-summary}
+
+input-message-generator:
+  type: InputMessageGenerator
+
+output-summary:
+  type: SummaryGenerator
+
+output_dir: logs
+data_dir: "${oc.env:DATA_DIR,data}"
+
+benchmark:
+  exceed_max_turn_summary: false
+  execution:
+    max_tasks: null
+    max_concurrent: 1
+    pass_at_k: 1

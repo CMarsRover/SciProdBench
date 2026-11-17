@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Build the EulerFlow local sandbox image.
+# Build the MiroFlow local sandbox image.
 #
 # Usage:
-#   ./docker/sandbox/build.sh                 # tag eulerflow-sandbox:latest
-#   ./docker/sandbox/build.sh my-tag          # tag eulerflow-sandbox:my-tag
+#   ./docker/sandbox/build.sh                 # tag miroflow-sandbox:latest
+#   ./docker/sandbox/build.sh my-tag          # tag miroflow-sandbox:my-tag
 set -euo pipefail
 
 TAG="${1:-latest}"
-IMAGE="eulerflow-sandbox:${TAG}"
+IMAGE="miroflow-sandbox:${TAG}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
