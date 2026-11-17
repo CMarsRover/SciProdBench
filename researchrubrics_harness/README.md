@@ -1,8 +1,10 @@
-# 五维 Rubric 生成
+# Five-Dimensional Rubric Generation
 
-输入为科学问题、可选专家种子标准、来源子图和可见引用。流程为任务分析 → 按需检索 → 五维候选生成 → 聚合去重与配额控制 → 检查与修订 → 固定标准导出。维度为 EC、SI、CQ、IF、RC；默认目标为 25 条标准。
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-从仓库根目录运行。任务目录包含同名配对 JSON：
+The pipeline takes scientific questions, optional expert seed criteria, source subgraphs, and citation metadata. It performs task analysis → retrieval as needed → candidate generation across five dimensions → aggregation, deduplication, and quota control → checking and revision → final rubric export. The dimensions are EC, SI, CQ, IF, and RC, with a default target of 25 criteria.
+
+See the [main README](../README.md#installation) for dependency installation. Run commands from the repository root. The task directory contains paired JSON files with matching names:
 
 ```text
 TASKS/
@@ -10,33 +12,33 @@ TASKS/
   citation/example.json
 ```
 
-`query_rubrics/example.json` 可使用以下格式；图节点与引用仅提供来源证据，不构成答案边界。
+The format of `query_rubrics/example.json` is:
 
 ```json
 {
   "task_id": "example",
   "query": "Your scientific research question",
   "rubrics": [{"id": "R1", "criterion": "Optional expert seed criterion"}],
-  "source_subgraph": {"nodes": {"evidence_1": {"text": "Visible soft evidence"}}}
+  "source_subgraph": {"nodes": {"evidence_1": {"text": "Source evidence text"}}}
 }
 ```
 
-`citation/example.json` 为引用 ID 到可见元数据的映射：
+`citation/example.json` maps citation IDs to metadata:
 
 ```json
-{"ref_1": {"title": "Visible reference title", "doi": ""}}
+{"ref_1": {"title": "Reference title", "doi": ""}}
 ```
 
-一个文件也可用 `records` 数组存放多个问题。`--record-index` 选取一条，`--all-records` 遍历全部。QaAgent 的 `questions.json`（含 `final_questions`）或直接问题列表可转换成配对格式：
+A file can also hold multiple questions in a `records` array. Use `--record-index` to select one record or `--all-records` to process all records. Convert QaAgent's `questions.json` (containing `final_questions`) or a direct list of questions into the paired format:
 
 ```bash
-python researchrubrics_harness/tools/convert_questions.py \
+uv run --project EulerFlow python researchrubrics_harness/tools/convert_questions.py \
   --input /absolute/path/to/questions.json --out-dir /absolute/path/to/TASKS
 ```
 
-转换保留已有来源子图与引用元数据；缺少可见引用时可另行补充对应的 citation 文件。没有有效问题时转换会报错。
+Conversion preserves source subgraphs and citation metadata. Additional citation information can be added to the corresponding citation file.
 
-将模型配置放在运行目录，设置 `RUBRIC_API_KEY`；自定义接口设置 `RUBRIC_API_BASE_URL`。配置文件仅需模型标识：
+Place the model configuration in the run directory and set `RUBRIC_API_KEY`. For a custom endpoint, set `RUBRIC_API_BASE_URL`. Example model configuration:
 
 ```yaml
 provider: openai
@@ -44,16 +46,16 @@ model_name: YOUR_MODEL
 ```
 
 ```bash
-python researchrubrics_harness/run_tasks.py --all --all-records \
+uv run --project EulerFlow python researchrubrics_harness/run_tasks.py --all --all-records \
   --task-root /absolute/path/to/TASKS --config /absolute/path/to/model.yaml \
   --traces-dir /absolute/path/to/runs --summary-file /absolute/path/to/summary.json
 ```
 
-生成流程会调用模型 API；按需搜索使用 `SERPER_API_KEY`，浏览可选 `JINA_API_KEY`。主结果为每次运行目录中的 `final_rubrics.json`、`eval_report.json` 和可追踪事件。检查报告中的失败或降级状态再采用标准。
+Search uses `SERPER_API_KEY`; web page reading can use `JINA_API_KEY`. Each run produces `final_rubrics.json`, `eval_report.json`, and event records.
 
-离线检查不会调用模型或检索服务：
+Run tests and view command options:
 
 ```bash
-python -m unittest discover -s researchrubrics_harness/tests -v
-python researchrubrics_harness/run_tasks.py --help
+uv run --project EulerFlow python -m unittest discover -s researchrubrics_harness/tests -v
+uv run --project EulerFlow python researchrubrics_harness/run_tasks.py --help
 ```

@@ -1,82 +1,115 @@
 # SciProdBench
 
-本仓库提供从已有论文构建图谱、生成科学问题与评估标准，以及使用 EulerFlow 执行任务和评分的代码。
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-## 流程
+**Evaluating and Improving Scientific Research by AI Agents**
 
-```text
-已有论文 PDF
-  → PDF 解析 → 论文图谱 → 单篇问题生成
-  → 五维 Rubric 生成 → 固定任务与评估标准
-  → EulerFlow single / multi 执行 → 报告及计算结果
-  → Rubric Judge → RR / RRE / Overall 汇总
-```
+[Benchmark](#sciprodbench-benchmark) · [EulerFlow](#eulerflow) · [Results](#results) · [Quick Start](#quick-start) · [Dataset](benchmarks/sciprodbench/original/README.md)
 
-图谱与问题生成使用论文内容；执行研究任务时仅向 Agent 提供题目及允许的附件。来源图谱、Rubric 和 Judge 结果只供生成或评估阶段使用。
+## Overview
 
-| 部分 | 目录 | 使用说明 |
+AI agents can retrieve literature, design experiments, and write research reports. Whether their conclusions are supported by evidence synthesis and correct computation remains difficult to assess.
+
+**SciProdBench** contains **184 research tasks** across Biology, Chemistry, Computer Science, and Physics, covering problem formulation, literature research, experiment design, analysis, and reporting. Report rubrics assess evidence synthesis and scientific reasoning, while hidden executable tests verify computational artifacts. Tasks and scoring criteria are derived from the same scientific evidence subgraph.
+
+The paper makes three contributions:
+
+- **SciProdBench:** report rubrics and executable tests separately assess evidence synthesis and computational correctness on the same tasks that require computation.
+- **Joint task–verifier construction:** tasks and traceable verifiers are derived from shared scientific evidence graphs and refined through auditing, independent solver attempts, and expert review.
+- **EulerFlow:** a research harness that delegates work by deliverable and checks artifacts and execution records before accepting findings, improving mean RR and RRE performance on two backbone models.
+
+![SciProdBench overview](benchmarks/sciprodbench/assets/overview.png)
+
+## SciProdBench Benchmark
+
+### Task Overview
+
+The benchmark contains **153 RR tasks** and **31 RRE tasks**, spanning **23 subdomains**.
+
+| Mode | Task requirements | Evaluation targets |
 |---|---|---|
-| 1. PDF 解析与完整图谱 | `paper_parsing/`、`ResearchFish/src/` | [构图说明](ResearchFish/README.md#构图) |
-| 2. 单篇图谱出题 | `ResearchFish/QaAgent/` | [出题说明](ResearchFish/README.md#单篇图谱出题) |
-| 4. 五维 Rubric 生成 | `researchrubrics_harness/` | [Rubric 说明](researchrubrics_harness/README.md) |
-| 6. Judge 与评分汇总 | `EulerFlow/eval_rubric/` | [评分说明](EulerFlow/eval_rubric/README.md) |
-| 7. 实验 Agent 与 WebUI | `EulerFlow/` | [实验 CLI](EulerFlow/README.md) · [WebUI](EulerFlow/web_app/README.md) |
+| Retrieval and Reasoning (RR) | Retrieve evidence, synthesize findings, and produce a research report | Scientific reasoning and evidence support in the report |
+| Retrieval, Reasoning, and Execution (RRE) | In addition to RR, perform scientific computation, submit code and verifiable artifacts, and incorporate the results into the report | The report and the correctness of computational artifacts |
 
-仓库包含一篇论文案例，以及[184道正式题的原始题干与Rubric](benchmarks/sciprodbench/original/README.md)和[审查记录](benchmarks/sciprodbench/reviews/README.md)。批量论文、完整可执行任务环境与实验结果由使用者在仓库外准备。论文检索下载、学科采集、人工筛选平台和历史批次脚本不属于这里的运行入口。
+Tasks in the paper use the Harbor format, with containerized environments, working directories, and hidden verifiers.
 
-## 目录
+### Scientific Evidence Graphs
 
-```text
-benchmarks/sciprodbench/
-  original/                   原始题干、Rubric与哈希清单
-  reviews/                    按日期保存的审查与确认记录
-paper_parsing/                 已有 PDF 的解析入口
-ResearchFish/
-  src/                         章节、认知单元、层级与引用图构建
-  prompts/                     构图运行提示词
-  examples/paper/              单篇论文案例
-  QaAgent/                     通用单篇图谱出题
-researchrubrics_harness/
-  harnessruntime/              五维标准生成与任务输入契约
-  evaluators/                  生成标准的质量检查
-  tools/                       工具映射及出题结果转换
-  agentmake/、prompts/          生成步骤配方与提示词
-  hook/、memory/               运行轨迹与记忆
-  tests/                       生成与转换接口测试
-EulerFlow/
-  eulerflow/                   Agent、工具、计划与执行核心
-  config/、scripts/            实验配置与命令行入口
-  web_app/                    WebUI 前后端
-  eval_rubric/                 独立 Judge 与最终评分
-  docker/、tests/              计算镜像与核心测试
-```
+The source corpus contains **868 papers**, including 139 with associated code repositories, along with 1,048 data artifacts. The pipeline extracts experiments, evidence, claims, mechanisms, assumptions, boundaries, formulations, contrasts with prior work, and open questions. These are organized into scientific evidence graphs with source attribution and enriched through retrieval.
 
-`ResearchFish/QaAgent/rubrics/` 检查生成问题的质量，`researchrubrics_harness/evaluators/` 检查生成标准的质量，`EulerFlow/eval_rubric/` 对研究报告进行最终评分。三者分别服务于不同阶段。提示词目录中的 Markdown 是运行资源。
+Node attributes in each evidence subgraph are divided into exposed and withheld views. For example, experiment setups and input data are exposed to the agent, while reference outcomes are withheld for verifier construction.
 
-## 安装
+[Graph Construction and Question Generation](ResearchFish/README.md) · [Rubric Generation](researchrubrics_harness/README.md)
 
-使用 Python 3.11–3.13 与 uv。在仓库根目录执行：
+### Dataset Composition
+
+| Discipline | Tasks |
+|---|---:|
+| Biology | 45 |
+| Chemistry | 45 |
+| Computer Science | 50 |
+| Physics | 44 |
+| **Total** | **184** |
+
+Each subdomain contains 3–15 tasks. The 31 RRE tasks cover 11 subdomains whose source papers provide runnable code and reference results for checking computational outputs.
+
+## EulerFlow
+
+**EulerFlow** is the multi-agent research harness introduced in the paper.
+
+- **Architecture:** a Coordinator delegates evidence retrieval and synthesis to Research Agents and sandboxed computation to Coding Agents. Workers of the same type can run concurrently, return structured reports, and save artifacts to a shared filesystem.
+- **Shared plan:** the plan records task scopes, expected artifacts, statuses, and delivery notes. Workers report progress; the Coordinator decides whether to accept their submissions.
+- **Review and revision:** the Coordinator opens submitted files and checks reported values and conclusions against saved results and execution logs. Submissions with missing evidence or inconsistent results are returned for revision.
+
+## Results
+
+The paper evaluates nine models under a shared base harness and compares Claude Code, Codex, and EulerFlow. Claude Code uses Claude-Opus-4.8, Codex uses GPT-5.5, and EulerFlow is evaluated with both Claude-Opus-4.8 and DeepSeek-V4-Pro.
+
+Results from the paper's main table.
+
+![SciProdBench main results](benchmarks/sciprodbench/assets/main-results.png)
+
+## Data
+
+The [original task package](benchmarks/sciprodbench/original/README.md) contains instructions for 184 tasks and 3,595 rubric items. File paths and hashes are listed in the [task manifest](benchmarks/sciprodbench/original/manifest.json).
+
+**To be added:** complete execution environments, task attachments, and hidden verifiers.
+
+## Installation
+
+Requires Python 3.11–3.13 and uv.
 
 ```bash
-uv sync
+git clone --branch release/sciprodbench-clean https://github.com/CMarsRover/EulerMind.git
+cd EulerMind
+uv sync --project EulerFlow
 ```
 
-运行生成模块时，在下述命令前加 `uv run`。需要 EulerFlow 和 Judge 时安装可选依赖：
+For the Docker backend, add `--extra sandbox-docker`. E2B is included in the standard dependencies. See the [EulerFlow guide](EulerFlow/README.md#一安装) for backend configuration.
+
+## Quick Start
+
+Set `model_name` in [the model configuration](EulerFlow/config/llm/base_custom.yaml), then configure the model endpoint and retrieval services. Replace the credentials and output path below with your settings; use an output directory outside the repository.
 
 ```bash
-uv sync --extra harness --extra dev
+export OPENAI_API_KEY="your-api-key"
+export OPENAI_BASE_URL="https://api.openai.com/v1"
+export SERPER_API_KEY="your-serper-key"
+export JINA_API_KEY="your-jina-key"
+
+cd EulerFlow
+uv run python scripts/run_single_task.py \
+  --config config/agent_multi_deep_research.yaml \
+  --task-question "Your research question" \
+  --output-dir /absolute/path/to/runs/eulerflow-example
 ```
 
-使用 Docker 或 E2B 计算后端时，再添加 `--extra sandbox-docker` 或 `--extra sandbox-e2b`。WebUI 前端依赖和 Docker 镜像按 EulerFlow 使用说明另行安装。各模块 README 中的 Python 命令均从注明的工作目录执行。
+Pass attachments with `--file-path`. For batch tasks, computation configurations, and the WebUI, see the [EulerFlow guide](EulerFlow/README.md) and [WebUI documentation](EulerFlow/docs/architecture/webapp.md).
 
-## 输入和配置
+## Evaluation
 
-已冻结的审查题目位于`benchmarks/sciprodbench/original/`。新生成输入、运行配置和所有实验结果保存在仓库外的独立目录。通过环境变量分别配置 `MINERU_*`、`GRAPH_*`、`CITATION_*`、`QA_*`、`RUBRIC_*`、Agent 和 `JUDGE_*` 凭证，具体变量见对应模块说明。模型与服务地址须替换为实际可用配置。
+**To be added:** the report rubric scoring entrypoint and usage instructions.
 
-先运行各入口的 `--help` 和支持的 `--dry-run` 检查输入，再执行需要外部服务的流程。模型、检索、远程 PDF 解析和计算沙箱会访问外部服务。
+## License and Acknowledgments
 
-Judge 采用固定的逐维二值标准，评分与 Agent 执行分离。重新运行时使用相同任务、模型、预算、Rubric 和同一次实验的 verifier。这里提供运行及评分程序；论文表格的逐项复核还需要相应的冻结输入、报告和 verifier 记录。
-
-## 许可证
-
-本项目采用 [Apache-2.0 许可证](LICENSE)。EulerFlow 在 MiroFlow 的基础上对核心组件进行了重构与扩展，上游来源及版权声明见 [NOTICE](NOTICE)。论文案例的来源与权利说明见案例目录。
+The code is licensed under [Apache-2.0](LICENSE). EulerFlow builds on and extends MiroFlow; see [NOTICE](NOTICE) for upstream attribution and copyright notices. Sources and rights information for the paper example are provided in the [example directory](ResearchFish/examples/paper/README.md). Dataset provenance and release scope are described in the [original task package](benchmarks/sciprodbench/original/README.md).
