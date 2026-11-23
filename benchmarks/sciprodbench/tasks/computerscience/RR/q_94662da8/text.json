@@ -1,0 +1,207 @@
+{
+  "question_id": "q_94662da8",
+  "phase": "实验分析期",
+  "query": "在 OGBench 的长时域稀疏奖励任务上，MAC 相对 MOPO、MOBILE 等 offline model-based RL 基线的 success rate 优势，究竟主要来自 action chunk 对 rollout compounding error 的抑制，还是来自规划深度更浅、inference/planning budget 不对等或模型容量差异带来的系统性偏置？\n分析须覆盖以下三个层次：\n（1）等效展望距离控制：MAC 以 k 步 chunk 规划 H 步 horizon 时，等效前瞻步数为 H/k；若与 baseline 对齐等效前瞻步数（而非表面 planning steps），优势是否仍稳健？给出在此对照下 success rate 差距的量化预测。\n（2）误差累积验证：若 action chunk 确实抑制 compounding error，则随着任务 horizon 增长，MAC 相对基线的误差增长斜率应更低——请结合公开 rollout 曲线或误差分解数据检验此预测，并说明在哪类任务分布下该机制失效。\n（3）chunk size 消融的判别力：在 chunk size ∈ {1, 2, 4, 8} 下，若 chunk=1 退化为单步规划后性能显著下降，且下降幅度在长 horizon 任务更大，这是否能排除\"浅规划深度\"这一替代解释？请给出能区分两种假设的最小判别实验设计。",
+  "rubrics": "能核对 MAC、OGBench、Bench、相关 baseline 与指标口径的来源，区分论文原文事实、官方代码/配置事实、复算结果和回答者推断；若代码、数据或表格不可得，需明确说明。;能围绕 OGBench、MAC、offline model-based RL、action chunk、compounding error、inference budget 建立清晰机制图谱，区分题目中的主张机制、替代解释和评测/实现混杂，避免把总体 题目中的主报告指标、机制相关中间指标、效率/预算指标 的相关性直接写成因果。;能给出可执行的复现实验矩阵：固定 planning budget、模型容量、数据切分/环境版本、baseline 调参、随机种子与评测脚本；报告代码仓库/commit、依赖版本、硬件或运行资源、日志字段和失败条件。;能优先使用官方代码、benchmark 数据、论文补充材料或可数字化表格重算 题目中的主报告指标、机制相关中间指标、效率/预算指标；至少报告均值、标准差/置信区间、多随机种子结果和关键曲线/表格，不直接默认使用模拟数据。;能通过预算匹配、容量匹配、baseline 复调、关键模块替换/移除和消融实验判断 MAC 的优势是否仍成立，并明确哪些结果支持主机制、哪些结果更支持替代解释。;能分析任务分层、难度、数据分布、指标离散化、采样噪声、实现细节或 benchmark 偏置等边界条件；说明在什么条件下题目中的机制归因会收缩、反转或失效。;能用“相容”“支持”“较强支持”“尚不足以排除”等分层语言表达结论，不使用“证明了”“唯一解释”“彻底排除”等过度断言；对缺失数据、低统计功效或不可复现实验明确降级。",
+  "source_subgraph": {
+    "seed_node": "formulation_1",
+    "sampling_strategy": "artifact_anchored",
+    "depth": 4,
+    "node_count": 8,
+    "edge_count": 7,
+    "dimensions_present": [
+      "claim",
+      "experiment",
+      "formulation",
+      "mechanism"
+    ],
+    "nodes": {
+      "formulation_1": {
+        "dimension": "formulation",
+        "text": "We consider a Markov decision process (MDP) defined as \\boldsymbol { \\mathcal { M } } = ( \\boldsymbol { \\mathcal { S } } , \\boldsymbol { \\mathcal { A } } , \\boldsymbol { r } , \\mu , \\boldsymbol { p } )where is the state space, \\mathcal { A } = \\mathbb { R } ^ { d }is the action space, r ( s , a ) : \\mathcal { S } \\times \\mathcal { A } <sup>R</sup> is the reward function, \\mu ( s ) \\in \\Delta ( \\bar { s } )is the initial state distribution, and p ( s ^ { \\prime } \\mid s , a ) : s \\times { \\mathcal { A } } \\to \\Delta ( S )is the transition dynamics kernel.",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "formula",
+          "algorithm_name": "MDP",
+          "implementation_scope": "toy_reimplementation",
+          "required_inputs": [
+            "states",
+            "actions",
+            "rewards"
+          ],
+          "expected_outputs": [
+            "trajectories"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "claim_1": {
+        "dimension": "claim",
+        "text": "Through experiments on highly challenging tasks with largescale datasets of up to 100M transitions, we show that MAC achieves the best performance among offline model-based RL algorithms, especially on challenging long-horizon tasks.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "other",
+          "accession_id": "OGBench",
+          "url_hint": "",
+          "computable_type": "benchmark"
+        }
+      },
+      "claim_2": {
+        "dimension": "claim",
+        "text": "Experimentally, we show that MAC vastly improves the horizon scalability of offline model-based RL.",
+        "confidence": 0.0
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "For dynamics modeling, we minimize the following losses to train a deterministic action-chunk dynamics model p_ψ and an action-chunk reward model r_ψ.",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "protocol",
+          "algorithm_name": "MAC dynamics modeling",
+          "implementation_scope": "toy_reimplementation",
+          "required_inputs": [
+            "state",
+            "action chunk"
+          ],
+          "expected_outputs": [
+            "next state"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "mechanism_1": {
+        "dimension": "mechanism",
+        "text": "This is likely because they either use single-step models, which suffer from error accumulation (see Figure 2), or are based on planning, which is insufficient to perform full-fledged long-horizon dynamic programming.",
+        "confidence": 0.0
+      },
+      "mechanism_3": {
+        "dimension": "mechanism",
+        "text": "However, Figure 3 also shows that too long action chunks can degrade performance, mainly due to the difficulty of open-loop multi-step future prediction.",
+        "confidence": 0.0
+      },
+      "formulation_2": {
+        "dimension": "formulation",
+        "text": "For dynamics modeling, we minimize the following losses to train a deterministic action-chunk dynamics model p_ψ and an action-chunk reward model r_ψ.",
+        "confidence": 0.0
+      },
+      "claim_5": {
+        "dimension": "claim",
+        "text": "We address this trade-off with an action-chunk model that predicts a future state from a sequence of actions instead of a single action, which reduces compounding errors.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "formulation_1",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.85
+      },
+      {
+        "source": "formulation_2",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.95
+      },
+      {
+        "source": "formulation_2",
+        "target": "claim_5",
+        "relation_type": "derives",
+        "confidence": 0.8
+      },
+      {
+        "source": "mechanism_1",
+        "target": "claim_5",
+        "relation_type": "explains",
+        "confidence": 0.85
+      },
+      {
+        "source": "claim_5",
+        "target": "claim_2",
+        "relation_type": "refines",
+        "confidence": 0.8
+      },
+      {
+        "source": "mechanism_3",
+        "target": "claim_5",
+        "relation_type": "explains",
+        "confidence": 0.8
+      },
+      {
+        "source": "claim_5",
+        "target": "claim_1",
+        "relation_type": "refines",
+        "confidence": 0.88
+      }
+    ]
+  },
+  "passed": true,
+  "status": "done",
+  "original_question": "我想知道，在 OGBench 上比较 MAC 和其他 offline model-based RL 方法时，长时域增益到底多大程度上来自 action chunk 减少了单步模型的 compounding error，而不是仅仅来自更大的推理规划步长或更匹配的模型容量？",
+  "source_set": "rl_2025_current_skill_processed_50",
+  "paper_dir": "06_2026_ICLR_Scalable_Offline_Model_Based_RL_with_Action_Chunks",
+  "export_group": "rl2025_skill50_passed40",
+  "eval_metrics": {
+    "error_count": 0,
+    "warning_count": 11,
+    "final_rubric_count": 18
+  },
+  "overall_score": 0.8864,
+  "score": 0.8864,
+  "target": [
+    "mechanism",
+    "claim",
+    "experiment",
+    "contrast"
+  ],
+  "scores": {
+    "structure_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "结构对齐评估: 11/11 通过"
+    },
+    "citation_alignment": {
+      "score": 0.775,
+      "passed": true,
+      "applicable": true,
+      "details": "引用对齐评估: 5/5 通过 (cite_edges=4, papers=4)"
+    },
+    "deepresearch_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "通过 DeepResearch 题面门禁"
+    },
+    "evidence_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 evidence 节点，跳过证据对齐检查"
+    },
+    "mechanism_alignment": {
+      "score": 0.39,
+      "passed": false,
+      "applicable": true,
+      "details": "机制对齐评估 (关键词): 2/5 通过"
+    },
+    "boundary_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 boundary 节点，跳过边界对齐检查"
+    },
+    "counterfactual_robustness": {
+      "score": 0.925,
+      "passed": true,
+      "applicable": true,
+      "details": "反事实评估 (LLM): 4/5 通过"
+    }
+  },
+  "failed": [
+    "mechanism_alignment"
+  ],
+  "warning": [
+    "mechanism_alignment"
+  ]
+}

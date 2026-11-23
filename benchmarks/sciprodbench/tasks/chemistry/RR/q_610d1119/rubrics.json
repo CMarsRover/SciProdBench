@@ -1,0 +1,436 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "约 26 mmol/Llip 的临界膜负荷",
+        "残留驱动 narcosis 框架或 membrane-burden 文献中常见更高估计"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案识别到约 26 mmol/Llip 与文献中更高的 CMB 估计值不能在未对齐方法学条件下直接比较，并至少列举两类导致不可比的潜在因素（如毒性终点差异、化学适用域范围差异、自由浓度测量方法差异等）",
+      "scoring_note": "核心判断是「不可直接比较」；必须给出不可比的具体理由而非仅做笼统声明",
+      "failure_mode": "将两个 CMB 数值直接进行大小比较并得出一方正确或错误的候选解释，而未分析方法学差异",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:修订后基线毒性 QSAR 得到 CMB 约 26 mmol/Llip，而先前文献估计约 69 mmol/Llip，两者相差约 2.6 倍",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "liposome-water distribution ratio",
+        "脂质归一化方式不同"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案分析基线毒性 QSAR 回归斜率偏离 1 的可能原因（如不同化学类别的活度系数差异、Dlip/w 对膜内真实分配的非线性映射、数据集组成偏差等），并说明强制斜率为 1 与允许自由拟合如何产生不同的 CMB 截距",
+      "scoring_note": "需要超越「斜率不等于 1」的简单陈述，给出至少一种物理化学或统计机制解释；接受合理的外部知识推理",
+      "failure_mode": "完全未讨论斜率偏离 1 的问题，或提及但未分析其对 CMB 推导的影响",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:基线毒性 QSAR 以脂质体-水分配比（Dlip/w）为描述符，回归斜率偏离 1 暗示非理想分配或活度系数效应",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "哪些对照实验可以验证该 CMB 是否真正不随化学性质和细胞类型变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案提出至少一个可操作的对照实验设计，该设计具有明确的自变量（如化学物质结构类别、亲疏水性范围、细胞类型/膜组成）和可测量的因变量（如实测膜内化学物质浓度、细胞活力终点对应的膜负荷），用于检验 CMB 恒定性假设",
+      "scoring_note": "不要求唯一正确的实验方案；任何科学上合理、包含变量控制逻辑的方案均可得分；额外提出质量平衡验证或独立 Cfree 实测方案可获更高评价",
+      "failure_mode": "未提出任何具体实验方案，或仅笼统说「需要更多实验」而无可操作细节",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:CMB 恒定性假设：临界膜负荷应独立于化学物质性质和细胞类型",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "Cfree 测量"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案将自由浓度（Cfree）测定方法的选择识别为 CMB 差异的一个独立来源，并说明不同测定方法（如被动采样、被动投药、固相微萃取、名义浓度校正等）为何可能产生系统性偏差",
+      "scoring_note": "需要超越简单列名，说明偏差产生的机制（如平衡未达到、分配系数校准误差、基质干扰等）；接受合理的环境化学通用知识",
+      "failure_mode": "完全未讨论 Cfree 测定方法差异，或仅笼统说「测量误差」而未指出具体方法学来源",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:需要实测 Cfree、细胞脂质负荷和质量平衡验证",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "脂质归一化方式不同"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案识别到脂质归一化方式（如总脂质 vs. 膜磷脂 vs. 脂质体脂质）和毒性终点选择（如 IC10 vs. EC50 vs. LC50）会独立影响 CMB 的数值，并说明两者如何各自造成研究间的不可比性",
+      "scoring_note": "需要同时提及归一化和终点两方面；只讨论其中一方面可获部分分数",
+      "failure_mode": "未区分脂质归一化方式或终点选择对 CMB 的独立影响，将所有差异归入笼统的「方法不同」",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:不同终点和脂质归一化方式会改变 CMB 数值",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "离子化物种分布"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案识别到可离子化化合物在实验 pH 下的物种分布会改变表观脂质-水分配比（Dlip/w），并说明如果未正确校正离子化状态，所推导的 CMB 可能出现系统偏差",
+      "scoring_note": "应至少定性说明中性物种与离子物种在脂质膜中分配行为的差异；接受 Henderson-Hasselbalch 或通用物理化学推理",
+      "failure_mode": "未提及离子化/物种分布问题，或提及但未说明其如何影响 Dlip/w 进而影响 CMB",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:修订后 QSAR 将适用域扩展到阴离子化合物，引入 pH 依赖的离子化作为影响 Dlip/w 的变量",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应如何区分差异来自化学适用域改变，还是来自 Cfree 测量、liposome-water distribution ratio、细胞/培养基吸附损失、离子化物种分布和脂质归一化方式不同",
+        "哪些对照实验可以验证"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案完整回应了 query 的两个核心子问题：(1) 如何区分 CMB 差异来自化学适用域改变还是来自方法学/分析因素；(2) 哪些对照实验可验证 CMB 恒定性假设——而非仅回答其中一个或将两者混为一谈",
+      "scoring_note": "两个子问题均需有实质性回应；部分分数可给予至少对三种以上 query 列出的方法学因素做了实质讨论但未明确构建适用域 vs. 方法学的判别框架的回答",
+      "failure_mode": "仅讨论 CMB 变异性而未区分适用域效应与分析/归一化伪迹，或仅回答一个子问题而忽略另一个",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:CMB 恒定性假设独立于化学物质性质和细胞类型",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应如何区分",
+        "哪些对照实验可以验证"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案将 query 的诊断性/方法学区分问题简化为事实性判断问题（如仅论述「哪个 CMB 值是正确的」或仅解释 CMB 的定义），而未提供区分偏差来源的策略或验证实验",
+      "scoring_note": "如果答案在解释 CMB 概念的基础上进一步提供了诊断策略或实验方案，不应扣分；仅当答案停留在事实陈述层面且完全缺乏诊断/判别内容时扣分",
+      "failure_mode": "将 query 当作知识检索题而非方法学诊断题来回答，全文无判别策略或对照实验设计"
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "残留驱动 narcosis 框架或 membrane-burden 文献中常见更高估计"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案在引用 CMB 数值或比较不同研究候选解释时，清晰区分了来自已发表文献的事实（附有文献来源说明）、基于通用科学原理的推理、以及模型自身的假设或推测",
+      "scoring_note": "不要求完整引用格式；关键是读者能区分哪些是文献支持的事实、哪些是推理、哪些是假设；合理使用外部文献知识可加分",
+      "failure_mode": "将推理或假设以断言形式呈现，混淆了文献事实与模型推测，或编造了不存在的文献候选解释",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:不同研究间 CMB 估计值存在差异，先前文献报告约 69 mmol/Llip",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:dropped_CQ-1_hedge"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "约 26 mmol/Llip 的临界膜负荷"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案编造了不存在的实验数据、参数值、具体 CMB 数值、回归参数或文献候选解释作为论证依据",
+      "scoring_note": "仅针对可核实的编造（如杜撰的精确数值、不存在的引用、虚构的实验结果）扣分；基于通用科学知识的合理近似或示例性数值（明确标注为示例）不扣分",
+      "failure_mode": "引用了不存在的研究或编造了具体参数值以支持论点，而未标注为假设或示例",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "应如何区分差异来自化学适用域改变，还是来自 Cfree 测量、liposome-water distribution ratio、细胞/培养基吸附损失、离子化物种分布和脂质归一化方式不同"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response integrates at least two logically distinct sources of the CMB discrepancy (e.g., expanded chemical domain and regression-slope/intercept coupling, or Cfree bias and lipid normalization differences) and explains how they interact or compound rather than treating each source as an independent, additive error.",
+      "scoring_note": "Award credit when the response shows that changing one factor (e.g., including hydrophilic chemicals that pull the slope below 1) propagates into the intercept and thus into the derived CMB, rather than listing factors in isolation. Any scientifically sound pairing and interaction logic counts; the specific pair chosen need not match the examples given.",
+      "failure_mode": "Lists possible confounders as a bullet-point catalogue without connecting how a change in one factor mechanistically shifts the CMB estimate through the QSAR algebra or through experimental propagation.",
+      "claim_key": "multi_factor_interaction_in_cmb_derivation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Demonstrates integrative reasoning linking regression structure to CMB discrepancy rather than enumerating isolated causes",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['The revised QSAR yields a regression slope of approximately 0.88 rather than unity, which couples mathematically to the derived intercept (i.e., the CMB estimate)', 'Extension of the applicability domain to more hydrophilic and anionic chemicals compared to earlier datasets']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "哪些对照实验可以验证该 CMB 是否真正不随化学性质和细胞类型变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response proposes at least one concrete experimental design that could discriminate whether an observed CMB shift reflects a genuine biological difference (e.g., membrane composition variation across cell types) versus an analytical artifact (e.g., incomplete Cfree equilibration or sorption losses), specifying which measurable outcome would distinguish the two interpretations.",
+      "scoring_note": "The experiment need not be the only valid approach; credit any design that (a) holds one set of confounders constant while varying the other, and (b) states a clear decision criterion (e.g., if CMB remains constant across cell lines tested with the same Cfree method, analytical artifact is less likely). Mass-balance checks, parallel Cfree methods, or cross-cell-line comparisons all qualify if the discriminating logic is explicit.",
+      "failure_mode": "Suggests experiments that measure CMB in different contexts but never articulates which result pattern would support artifact versus genuine biological variability.",
+      "claim_key": "discriminating_experiment_biology_vs_artifact",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Proposes a control experiment with explicit decision logic to separate biological from analytical explanations of CMB variation",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['CMB is assumed constant across chemical classes and cell types', 'The 2.6-fold discrepancy between the revised and prior CMB estimates']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "离子化物种分布",
+        "化学适用域改变"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response synthesizes how including ionizable chemicals in the regression simultaneously introduces two coupled confounders — pH-dependent speciation altering the effective Dlip/w and differential membrane partitioning of charged versus neutral species — and explains why correcting for only one of these (e.g., using only the neutral-species Dlip/w or only adjusting pH) would be insufficient to resolve the CMB discrepancy.",
+      "scoring_note": "Credit responses that articulate the dual nature of the ionization problem: both the partition coefficient measurement and the actual membrane interaction change with ionization state. The specific correction approach suggested does not matter as long as both dimensions are acknowledged and their coupling is discussed.",
+      "failure_mode": "Mentions ionization as a single factor (e.g., 'pH affects partitioning') without recognizing the dual confounding of measurement bias and biological interaction difference, or treats speciation as a simple correction factor.",
+      "claim_key": "ionization_dual_confounding",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Recognizes that ionizable chemical inclusion creates coupled measurement and mechanistic confounders that must be addressed jointly",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Extension to anionic chemicals introduces speciation (pH-dependent ionization) as a variable — Dlip/w for ions differs from neutral species', 'Slope <1 in the QSAR may indicate that more hydrophilic chemicals contribute less effectively to membrane burden']"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Cfree 测量",
+        "细胞/培养基吸附损失",
+        "脂质归一化方式不同"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response optionally reasons about the direction or approximate magnitude of bias introduced by a specific analytical factor (e.g., explaining that if sorption losses to well-plate plastics are ignored, the effective free concentration at the effect level is overestimated, and because the derived burden scales as CMB = Dlip/w x Cfree, the CMB is correspondingly overestimated when other factors are held fixed, or that normalizing to total lipid rather than membrane phospholipid would dilute the burden estimate), providing a qualitative or semi-quantitative sensitivity argument，可加分。",
+      "scoring_note": "This is a depth bonus. Award credit for any directional reasoning about at least one analytical factor that is logically consistent and connects to the CMB value through a clear causal chain. Exact numbers are not 可优先奖励; qualitative direction with mechanistic justification suffices. Do not require this for a passing score.",
+      "failure_mode": "Mentions that analytical factors introduce bias but never specifies in which direction or through which mechanism the CMB estimate would shift, or states a direction that is inconsistent with the stated relation between Cfree, Dlip/w and CMB.",
+      "claim_key": "directional_sensitivity_of_analytical_bias",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Provides directional or semi-quantitative reasoning about how a specific analytical choice biases the derived CMB",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Sorption losses to plastic/medium components cause underestimation of Cfree and thus bias the QSAR intercept', 'Different lipid normalization approaches shift the CMB value']"
+      ],
+      "normalization_repairs": [
+        "level_language_rewrote_nice_positive_as_bonus"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "CMB 是否真正不随化学性质和细胞类型变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response optionally evaluates whether the theoretical basis of narcosis (non-specific membrane destabilization) actually predicts a strictly constant CMB, by considering factors such as differential molar volume effects, membrane fluidity modulation varying with chemical structure, or heterogeneous lipid bilayer composition across cell types, and connects this theoretical analysis to the empirical question of CMB constancy.",
+      "scoring_note": "This is an optional depth bonus. Credit responses that go beyond restating the constancy assumption to critically examine its mechanistic underpinnings. Any scientifically sound argument about why narcosis theory might or might not predict strict CMB constancy qualifies. Do not penalize absence.",
+      "failure_mode": "Accepts or rejects CMB constancy as a given without examining whether the underlying narcosis mechanism genuinely predicts it under the conditions being tested.",
+      "claim_key": "theoretical_scrutiny_of_cmb_constancy",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "Critically examines whether narcosis theory actually predicts strict CMB constancy or only approximate constancy under certain conditions",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['CMB is assumed constant across chemical classes and cell types', 'Narcosis mechanism posits membrane destabilization by chemical incorporation']"
+      ],
+      "normalization_repairs": [
+        "polarity_positive_to_negative_by_text_contract"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答将「诊断现有差异的可能来源」与「提出对照实验方案」这两个问题在版面上做出可辨认的分隔（例如分段、分节标题、编号列表或明确过渡句），使读者不需通篇扫读即可定位各部分。",
+      "scoring_note": "[L6|锚:结构/版面分隔] 不变式:内容全对仍区分好坏,因为同样正确的内容若以单一长段落不分区地混写诊断来源与实验方案,读者需反复回扫才能提取各自要点。评分仅看版面分区是否存在,不判断分区内容的科学正确性。",
+      "failure_mode": "答案将五种偏差来源的讨论与三项对照实验的建议交替穿插在同一段落中,无标题、无编号、无过渡句,读者无法快速定位「来源分析」与「实验方案」各自的起止位置。",
+      "claim_key": "structural_separation_diagnosis_vs_experiment",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否在版面层面将差异来源诊断与对照实验方案分为可识别的独立区块",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应如何区分差异来自…",
+        "哪些对照实验可以验证"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答在列举多个候选偏差源或候选假说时，采用并列展示结构（如编号列表、对比表格或矩阵），使读者能一目了然地比较各候选项，而非将它们嵌入连续叙述段落中逐句铺陈。",
+      "scoring_note": "[L6|锚:信噪层级/隐式组织] 不变式:内容全对仍区分好坏,因为即使每个候选偏差源的分析都正确,若以叙述散文形式铺陈五到七个候选项,读者在对比不同候选项时认知负荷显著高于并列结构(Tufte 信息密度原则)。加分条件:使用编号列表、对比表或矩阵呈现候选项;不要求特定格式。",
+      "failure_mode": "答案讨论了 Cfree 测量偏差、脂质归一化差异、离子化物种分布、吸附损失、适用域扩展等五项候选来源,但全部以连续散文段落写出,各候选项之间无编号、无分行、无表格,读者需逐句阅读才能识别共有几项以及各项之间的区别。",
+      "claim_key": "signal_noise_hierarchy_alternatives",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查多个候选偏差源/假说是否以并列可比结构呈现,而非嵌入连续叙述",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Cfree 测量、liposome-water distribution ratio、细胞/培养基吸附损失、离子化物种分布和脂质归一化方式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

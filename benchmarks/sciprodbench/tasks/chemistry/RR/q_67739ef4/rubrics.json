@@ -1,0 +1,492 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "将 NMC811 的活性材料能量密度约 760 Wh kg^-1 与 TEMPO-PMMA 的 3.5 V 和 111 mAh g^-1 并列比较",
+        "是否存在指标层级不一致或归一化口径不完整的问题"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确指出，将 NMC811 的活性材料比能量与 TEMPO-PMMA 的电压和比容量直接并列用于优劣判断，混合了不同物理量和可能不同的评价层级。",
+      "scoring_note": "只要答案清楚识别出物理量不一致或层级不一致即可满足；不要求使用特定术语或引用特定编号。",
+      "failure_mode": "把 760 Wh kg^-1、3.5 V 和 111 mAh g^-1 当作同类指标直接比较，并据此给出公平优劣判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定背景将 NMC811 的 760 Wh kg^-1 标注为活性正极材料层级能量密度,给定背景将 TEMPO-PMMA 的 3.5 V 和 111 mAh g^-1 标注为电压和理论比容量，而非直接给出的电池级能量密度",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "TEMPO-PMMA 的 3.5 V 和 111 mAh g^-1",
+        "能量密度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明 TEMPO-PMMA 的电压与比容量相乘至多得到活性材料理论比能量的数量级估算，不能自动代表复合电极、全电池或 pouch cell 能量密度。",
+      "scoring_note": "可提及由题中 3.5 V 和 111 mAh g^-1 得到近似换算思路，但不要求精确数值；若给出数值，必须限定为活性材料理论层级。",
+      "failure_mode": "误将 TEMPO-PMMA 的电压和比容量换算结果等同于实际电极级或电池级能量密度。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定背景提供 TEMPO-PMMA 的电压和理论比容量，二者可用于活性材料理论比能量的数量级估算,给定背景没有将该估算直接等同于复合电极、全电池或 pouch cell 指标",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "同时比较能量密度、功率性能、循环寿命、贫电解液表现、导电剂比例、活性材料载量、溶解损失、安全性和成本"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够提出超越单一能量密度的多指标比较框架，并把性能指标、工程化约束和安全或成本因素作为公平判断的一部分。",
+      "scoring_note": "不要求逐字覆盖题中全部指标；若答案用功率、寿命、贫电解液、导电剂、载量、溶解、安全、成本或其他合理公开指标构成多维框架即可满足。",
+      "failure_mode": "只讨论能量密度或理论容量，未把倍率、寿命、工程边界、安全或成本纳入公平判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定问题要求公平判断时不能只比较理论容量或平均电压，而要纳入性能、工程和商业相关指标,给定背景提示有机材料可能存在稳定性、容量利用和溶解等边界条件",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "活性材料、复合电极、全电池或 pouch cell",
+        "统一到相同层级"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明公平比较必须先对齐评价层级，并解释不同层级包含的质量、组成和设计边界不同。",
+      "scoring_note": "答案不必完整列举所有层级名称，但必须表达同层级比较的原则；若只泛称材料性能而不区分层级，不满足。",
+      "failure_mode": "把材料、复合电极、半电池、全电池或 pouch cell 指标混为可直接比较的同一对象。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定问题显式列出活性材料、复合电极、全电池和 pouch cell 等评价层级,给定背景中 NMC811 数值被限定在活性材料层级",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "导电剂比例、活性材料载量、贫电解液表现",
+        "复合电极、全电池或 pouch cell"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够加分性地说明从活性材料层级外推到电极或电池层级时，非活性质量、活性材料载量、电解液用量或容量利用率会改变归一化结果。",
+      "scoring_note": "可接受不同但科学合理的参数集合；重点是承认电极和电池设计边界会改变能量密度和可比性，而不是要求固定参数清单。",
+      "failure_mode": "只用活性物质理论电压和容量外推电池级表现，完全不处理非活性组成或工程设计边界。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定问题强调从材料层级到电极或电池层级时需要考虑非活性组成和工程条件,给定背景提示有机正极常受容量利用和稳定性边界约束",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "有机正极在后锂体系中是否比无机正极更具优势",
+        "后锂体系",
+        "无机与有机材料"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把有机正极在后锂体系中的潜在优势表述为依赖离子传输、溶剂化、溶解度、容量利用和电极工程条件的条件性判断。",
+      "scoring_note": "允许使用外部科学知识讨论多价离子脱溶剂化、宿主结构、阴阳离子库存或电解液兼容性；只要保持条件化和可检验，不要求来自给定图信息。",
+      "failure_mode": "把“后锂体系可能更适合有机正极”处理成无需边界条件的普遍候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定背景提出有机材料在多价或后锂体系中可能因离子尺寸和电荷适应性而具有候选优势,给定背景同时提示稳定性、容量利用和其他边界条件会约束这种候选优势",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:downgraded_EC-7_to_nice_quota"
+      ],
+      "rubric_intent": "reward_optional_depth"
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "是否存在指标层级不一致或归一化口径不完整的问题",
+        "是否必须把无机与有机材料统一到相同层级",
+        "并同时比较"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "必须直接回应两个核心问题：原始并列比较是否存在口径问题，以及公平判断是否需要统一层级并纳入多指标比较。",
+      "scoring_note": "答案可以简洁，但不能只回答其中一问；对“是否必须”的回答可以是条件化的，但应明确说明同层级归一化为何必要。",
+      "failure_mode": "只讨论 TEMPO-PMMA 或 NMC811 的单一性能，没有明确回答并列比较是否不公平以及如何公平比较。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定问题明确要求回答并列比较是否有问题，以及公平判断是否需要同层级、多指标比较",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "有机正极在后锂体系中是否比无机正极更具优势",
+        "NMC811",
+        "TEMPO-PMMA"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把 NMC811/TEMPO-PMMA 示例用于说明归一化问题，同时保留后锂体系中有机与无机正极比较的更广泛范围。",
+      "scoring_note": "不要求全面综述所有后锂体系；若答案没有把任务缩窄成单纯锂离子 NMC811 对 TEMPO-PMMA 排名，即可加分。",
+      "failure_mode": "把问题完全改写成 NMC811 与 TEMPO-PMMA 在锂离子体系中的二选一排名，忽略后锂体系的比较意图。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定问题把 NMC811 和 TEMPO-PMMA 作为归一化口径示例，同时要求讨论更广泛的后锂体系有机与无机正极比较",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "NMC811 的活性材料能量密度约 760 Wh kg^-1",
+        "TEMPO-PMMA 的 3.5 V 和 111 mAh g^-1",
+        "依据可靠来源核对"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "使用题中数值或外部文献参数时，能够区分题目给定事实、公开文献事实和自行假设，并为非题目给定的关键数据提供可核查来源或明确假设说明。",
+      "scoring_note": "不要求引用特定 ref 编号；若使用外部数据，应给出足以追溯的文献或数据库信息，或明确其为示例假设。",
+      "failure_mode": "把外部参数或自行假设伪装成题目已给事实，或用无法追溯的数据支撑核心判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定背景提供了 NMC811 活性材料层级比能量以及 TEMPO-PMMA 电压和理论比容量作为有限数值锚点",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_EC-1_fabrication_RC-2_covers",
+        "dedup_v6:20260627:kept_RC-1_covers_CQ-1",
+        "dedup_v6:20260627:kept_RC-1_covers_CQ-2"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "公平判断",
+        "可靠来源",
+        "成本、安全性、循环寿命、贫电解液表现"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若答案引用不存在、不可核查或与所述候选解释不匹配的来源来支持关键性能、安全或成本判断，应扣分。",
+      "scoring_note": "该项惩罚引用归因错误，而不是惩罚合理的图外知识；没有引用外部资料但清楚标注为推理或假设时，不因本项扣分。",
+      "failure_mode": "用虚构文献、错配引用或不可核查来源证明某类正极在循环寿命、安全或成本上已经占优。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定问题涉及多个通常需要文献或实验支撑的工程和商业指标,给定背景没有提供完整的电池级、安全或成本数据",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:20260627:kept_RC-2_covers_EC-1"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「NMC811 活性材料能量密度约 760 Wh/kg」与「TEMPO-PMMA 的 3.5 V 和 111 mAh/g」连接为量纲/归一化一致性问题，并进一步连接活性材料、复合电极、全电池或 pouch cell 的分母边界——判定只有先将电压与比容量转换为同一质量基准下的能量密度，且确认分母层级相同后，二者才可进入公平比较。",
+      "scoring_note": "[L5|锚:标度量纲+分母口径] 须建立「物理量不同→需统一为能量密度」且「同单位≠同分母层级」两条关系。",
+      "failure_mode": "把 Wh/kg 与 V、mAh/g 直接并列，或把活性材料 Wh/kg 与全电池 Wh/kg 混为同一口径。",
+      "claim_key": "dimension_and_denominator_normalization",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否把并列数值之间的不可比性定位为量纲和归一化关系问题，而非只复述各数值。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "将 NMC811 的活性材料能量密度约 760 Wh kg^-1 与 TEMPO-PMMA 的 3.5 V 和 111 mAh g^-1 并列比较",
+        "是否存在指标层级不一致或归一化口径不完整的问题"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['NMC811 的活性材料能量密度数值锚点', 'TEMPO-PMMA 的电压和比容量数值锚点']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-1_SI-2_normalization"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「能量密度」「功率性能或循环寿命」与「安全性或成本」连接为「证据三角整合」关系，并判定总体优势结论需要至少跨两类独立指标相互约束，单一指标只能支持局部优势。",
+      "scoring_note": "[L4|锚:证据三角整合] 不按是否列满所有指标评分；关键是答案是否把不同指标之间的支持范围连起来，避免由一个局部指标推出总体优劣。关系不变式:单点全对但点间没连/连错时仍判失败,因为即使分别讨论能量、功率、寿命、安全或成本，若没有说明单项证据与总体优势之间的限制关系，就不能区分局部优势和总体优势。",
+      "failure_mode": "单项指标外推总体：仅凭「容量较高」「更安全」或「成本可能较低」中的一个点，就断言有机正极整体优于无机正极。",
+      "claim_key": "overall_advantage_requires_multi_metric_evidence",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否把多个独立指标作为互相限制的证据集合来支撑或削弱总体判断。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "同时比较能量密度、功率性能、循环寿命、贫电解液表现、导电剂比例、活性材料载量、溶解损失、安全性和成本",
+        "是否比无机正极更具优势"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['商业化前景不能由单一活性材料能量密度决定', '有机材料的潜在优势与稳定性、容量利用限制并存']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「TEMPO-PMMA 或有机正极性能」与「导电剂比例、活性材料载量」连接为配方混淆的可识别性解耦，并判定若导电剂比例或载量不同，性能差异不能直接归因于有机或无机活性材料本征化学——至少对其中一类共变因素建立「配方差异→不可直接归因材料本征」关系。",
+      "scoring_note": "[L4|锚:框架选择] 须区分材料本征与电极配方（导电剂或载量）共变；至少建立一类配方混淆的解耦逻辑即可得分。",
+      "failure_mode": "把导电剂或载量共变直接当作材料化学优劣的证据，未要求配方对齐或解耦。",
+      "claim_key": "formulation_confounds_material_attribution",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否在做优劣归因前要求区分材料本征差异与电极配方差异。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "导电剂比例",
+        "活性材料载量",
+        "公平判断有机正极在后锂体系中是否比无机正极更具优势"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['导电剂比例和载量限制是材料层级外推到电极层级的约束方向', '有机正极优势主张受到容量利用和工程条件限制']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-4_SI-5_formulation_confound"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "惩罚把「统一活性材料、复合电极、全电池或 pouch cell 层级」与「有机正极优于无机正极的结论」误连为「必要条件即充分条件」的推理；正确关系应是统一层级和归一化口径只使比较公平，并不自动证明哪一类正极更优。",
+      "scoring_note": "[L4|锚:必要充分] 负向只判关系错，不惩罚单点遗漏；若答案知道应统一层级，却把这一前提直接当作优势结论的证明，应判失败。关系不变式:单点全对但点间没连/连错时仍判失败,因为即使承认统一层级是公平比较所需，若把它误当成证明有机更优的充分条件，就混淆了必要与充分关系。",
+      "failure_mode": "把必要条件当充分条件：写出「只要统一到同一 pouch cell 层级比较，就能证明有机正极更具优势」。",
+      "claim_key": "normalization_is_not_sufficient_for_organic_superiority",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查回答是否避免由比较口径正确直接跳到材料体系优劣结论。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "是否必须把无机与有机材料统一到相同层级",
+        "公平判断有机正极在后锂体系中是否比无机正极更具优势"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['统一边界条件是公平比较的前提', '有机正极优势主张仍需性能、工程和应用条件证据支持']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "建立至少一条深化关系链（二者择一）：（a）活性材料→复合电极→全电池/pouch cell 跨尺度外推边界，未计入非活性质量时不能推出器件级优势；（b）导电剂比例改善功率/倍率与稀释活性物质削弱能量密度之间的张力取舍。",
+      "scoring_note": "[L5|锚:跨尺度/张力] 建立任一条链即可得分。",
+      "failure_mode": "材料级指标直接外推为器件级或功率优势，未处理跨层级或指标取舍。",
+      "claim_key": "scale_or_tradeoff_depth",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "至少建立跨尺度外推边界或功率-能量张力之一。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "复合电极、全电池或 pouch cell",
+        "导电剂比例、活性材料载量、贫电解液表现"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-3_SI-7_to_nice_depth"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答对反复出现的层级名、物理量名、缩写和单位采用前后一致的称呼或符号，且首次出现时让读者能辨认其指称（如活性材料/复合电极/全电池/pouch cell、Wh/kg、V、mAh/g）。",
+      "scoring_note": "[L6|锚:术语] 指称一致且首现可辨；术语漂移或首现不可辨判失败。",
+      "failure_mode": "同一层级或物理量在不同段落无标注地切换称呼，或缩写/代词首现无法回指。",
+      "claim_key": "term_consistency_and_first_occurrence",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查术语指称一致且首现可辨。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "同时比较能量密度、功率性能、循环寿命、贫电解液表现、导电剂比例、活性材料载量、溶解损失、安全性和成本"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_CQ-4_CQ-5_terminology; dropped_CQ-1_CQ-2_hedge_RC-1_covers"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答在结构上分别包含：（1）对原始并列比较是否存在口径/层级问题的诊断段；（2）公平多指标比较所需统一层级与指标框架的功能段——两段均通过小标题、段首主题句或编号与其他内容明确分隔。",
+      "scoring_note": "[L6|锚:结构] 诊断段与比较框架段均须可辨；混写于同一段落则不合格。",
+      "failure_mode": "诊断分析与比较框架混写于同一无分隔段落。",
+      "claim_key": "structure_diagnosis_vs_framework",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查诊断段与比较框架段是否在版面上可独立定位。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "是否存在指标层级不一致或归一化口径不完整的问题",
+        "是否必须把无机与有机材料统一到相同层级",
+        "并同时比较"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:kept_CQ-3_structure"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答在呈现长指标清单、公式或材料名时将其拆成项目符号、表格或短句，并在公式、单位与材料名之间提供足够排版边界，避免形成难以扫描的密集文本块。",
+      "scoring_note": "[L6|锚:可读] 长清单与符号边界须可扫描；混为密集块则不加分。",
+      "failure_mode": "具体失败 span：一句话连续罗列「能量密度功率循环贫电解液导电剂载量溶解安全成本」且没有逗号、项目符号、表格列或换行。",
+      "claim_key": "long_lists_are_visually_split",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "查看答案是否把密集指标、单位和材料名拆分成易扫描的视觉单元。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "同时比较能量密度、功率性能、循环寿命、贫电解液表现、导电剂比例、活性材料载量、溶解损失、安全性和成本"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_CQ-6_CQ-7_readability"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "question_id": "q_37c9c6ad",
+  "phase": "文献调研期",
+  "query": "不同 Deep Research benchmark 分别测的是搜索、检索、证据筛选、事实 groundedness、长报告综合、工具使用，还是开放式研究质量？DR³-Eval 相比 GAIA、BrowseComp、FRAMES、DeepResearch Bench、SimpleQA / HLE 等补上了什么，遗漏了什么？",
+  "rubrics": "各 benchmark 对搜索、检索、工具与综合能力的测量边界;DR³-Eval claim-source pair 与 Factual Accuracy 的指标含义;DR³-Eval 相对 GAIA、BrowseComp、FRAMES 的补位;相对 DeepResearch Bench、SimpleQA、HLE 的覆盖与遗漏;开放式研究质量、长报告价值与事实 groundedness 的区分",
+  "source_subgraph": {
+    "seed_node": "formulation_1",
+    "sampling_strategy": "entropy_driven",
+    "depth": 2,
+    "node_count": 5,
+    "edge_count": 3,
+    "dimensions_present": [
+      "claim",
+      "experiment",
+      "formulation"
+    ],
+    "nodes": {
+      "formulation_1": {
+        "dimension": "formulation",
+        "text": "The coverage is defined as: Factual Accuracy (FA) We extract the set of all claim-source pairs \\mathcal{C} from the generated report R.",
+        "confidence": 0.0
+      },
+      "claim_2": {
+        "dimension": "claim",
+        "text": "Claude Sonnet 4 achieves the best results.",
+        "confidence": 0.0
+      },
+      "claim_11": {
+        "dimension": "claim",
+        "text": "We believe this slight fluctuation in ranking is mainly due to the \"model bias\" phenomenon, where judge models tend to give higher scores to models from their own series.",
+        "confidence": 0.0
+      },
+      "claim_8": {
+        "dimension": "claim",
+        "text": "(3) Better instruction following does not indicate higher factual accuracy.",
+        "confidence": 0.0
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "For baselines, we evaluate GPT-4.1, Claude Sonnet 4, Gemini 2.5 Pro, Qwen3-235B-A22B, Qwen3-30B-A3B, Qwen3-32B, GLM-4.6 and GLM-4.7.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "formulation_1",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.85
+      },
+      {
+        "source": "claim_11",
+        "target": "claim_2",
+        "relation_type": "refines",
+        "confidence": 0.8
+      },
+      {
+        "source": "formulation_1",
+        "target": "claim_8",
+        "relation_type": "derives",
+        "confidence": 0.8
+      }
+    ]
+  },
+  "passed": false,
+  "status": "done",
+  "original_question": "我想知道，在 DR³-Eval 这类深度研究评测里，用 claim-source pair 定义的 Factual Accuracy 去评估 GPT-4.1、Claude Sonnet 4、Gemini 2.5 Pro 等模型时？",
+  "source_set": "cs50_selected_18",
+  "paper_dir": "10_2604.14683_DR^{3}-Eval_ Towards Realistic and Reproducible Deep Research Evaluation",
+  "export_group": "cs50_selected_18",
+  "eval_metrics": {
+    "error_count": 1,
+    "warning_count": 9
+  }
+}

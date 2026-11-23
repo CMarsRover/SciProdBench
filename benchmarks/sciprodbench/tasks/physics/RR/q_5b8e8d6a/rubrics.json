@@ -1,0 +1,439 @@
+{
+  "rank": 30,
+  "rubrics": [
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query:RGS 和 EPIC-pn 无法做联合拟合"
+      ],
+      "query_anchors": [
+        "RGS 和 EPIC-pn 无法做联合拟合",
+        "约束精度影响"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response identifies that RGS and EPIC-pn provide physically complementary, non-redundant diagnostic information — soft-band line diagnostics constrain log ξ and ionization structure, while broadband/hard continuum constrains high-N_H and high-ξ components.",
+      "scoring_note": "Credit requires naming the complementary roles of soft-band line diagnostics and hard/broadband continuum diagnostics; specific line names are illustrative.",
+      "failure_mode": "Treats RGS and EPIC-pn as redundant or interchangeable, or fails to specify which spectral regime constrains which parameter.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:boundary on joint RGS/EPIC-pn fitting",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "query:约束精度影响有多大"
+      ],
+      "query_anchors": [
+        "约束精度影响有多大"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response characterizes the magnitude of precision loss qualitatively as broadened confidence contours / weaker but non-vanishing constraints, rather than either (a) claiming constraints fully collapse or (b) claiming joint fitting was unnecessary.",
+      "scoring_note": "Exact inflation factors are not required. Qualitative or order-of-magnitude framing is acceptable. This rubric focuses on the SCALE statement, separate from the degeneracy mechanism rubric.",
+      "failure_mode": "Claims separate per-instrument fits yield equivalent precision, or quotes a specific uncertainty inflation factor as derived without source.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query sub-question on magnitude of precision impact",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query:RGS 和 EPIC-pn 无法做联合拟合"
+      ],
+      "query_anchors": [
+        "RGS 和 EPIC-pn 无法做联合拟合"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response identifies at least one concrete mitigation strategy for the absence of joint fitting — e.g., treating the cross-normalization as a free nuisance parameter, reporting per-instrument parameter intervals, or explicitly propagating cross-norm covariance into the (N_H, log ξ) uncertainty.",
+      "scoring_note": "Credit requires naming at least one concrete mitigation. The specific choice is flexible; alternative reasonable strategies also receive credit.",
+      "failure_mode": "Treats the joint-fit limitation as having no mitigation, or claims that ignoring cross-norm uncertainty is harmless.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:boundary on joint RGS/EPIC-pn fitting",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query:柱密度 N_H 和电离参数 log ξ"
+      ],
+      "query_anchors": [
+        "柱密度 N_H 和电离参数 log ξ"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response addresses the N_H–log ξ covariance/degeneracy and states that without joint multi-band fitting, the JOINT confidence region of (N_H, log ξ) is expected to be enlarged — i.e., the degeneracy is harder to break, and may remain unbroken, with single-instrument data alone — rather than only inflating each marginal uncertainty independently.",
+      "scoring_note": "Credit requires invoking the covariant/degenerate relation, not merely 'errors get larger'.",
+      "failure_mode": "Discusses only individual parameter uncertainties without acknowledging the parameter degeneracy that joint multi-band fitting would normally break.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query sub-question on N_H–log ξ parameter constraints",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "query:强行忽略截面归一化常数的不确定性"
+      ],
+      "query_anchors": [
+        "强行忽略截面归一化常数的不确定性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response notes that ignoring cross-normalization uncertainty causes any inter-instrument flux mismatch to be reattributed to the source absorber parameters (N_H and/or log ξ), thereby artificially shrinking the reported uncertainties on those parameters.",
+      "scoring_note": "Credit requires linking the omission to systematic mis-attribution of instrumental flux differences into the physical absorber model.",
+      "failure_mode": "Treats cross-normalization purely as a numerical scaling without explaining that its uncertainty propagates into N_H / log ξ when held fixed.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query sub-question on cross-normalization uncertainty",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query:系统性地偏向哪个方向"
+      ],
+      "query_anchors": [
+        "系统性地偏向哪个方向"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response frames the bias direction as CONDITIONAL on which instrument's normalization is taken as the reference — e.g., adopting a normalization that makes the true intrinsic continuum appear higher MAY bias N_H high (deeper apparent absorption), and vice versa — rather than asserting a single unconditional direction.",
+      "scoring_note": "Credit requires conditional language ('may bias', 'depends on which instrument is the reference'). Unconditional direction claims are incorrect.",
+      "failure_mode": "Asserts a single unconditional bias direction (e.g., 'N_H is always overestimated') without specifying the instrument-normalization reference frame.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query sub-question on bias direction",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "query:RGS 和 EPIC-pn 无法做联合拟合",
+        "query:柱密度 N_H 和电离参数 log ξ"
+      ],
+      "query_anchors": [
+        "RGS 和 EPIC-pn 无法做联合拟合",
+        "柱密度 N_H 和电离参数 log ξ"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response integrates how RGS soft-line diagnostics and EPIC-pn broadband/Fe K continuum JOINTLY break the N_H–log ξ degeneracy, and explains what specifically is lost when each instrument is fit in isolation (e.g., log ξ becomes poorly anchored without soft lines; N_H curvature becomes poorly anchored without broadband continuum).",
+      "scoring_note": "Credit requires connecting instrument complementarity to the specific covariance being broken, not just listing both instruments.",
+      "failure_mode": "Lists RGS and EPIC-pn capabilities without connecting them to the joint constraint on (N_H, log ξ).",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:boundary on joint RGS/EPIC-pn fitting,query sub-question on N_H–log ξ parameter constraints",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "query:强行忽略截面归一化常数的不确定性"
+      ],
+      "query_anchors": [
+        "强行忽略截面归一化常数的不确定性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response integrates cross-normalization uncertainty with the (N_H, log ξ) covariance to argue that fixing the cross-norm shrinks reported parameter errors NON-UNIFORMLY — i.e., the shrinkage acts preferentially along the degeneracy direction that the cross-norm would otherwise have absorbed.",
+      "scoring_note": "Credit for any defensible articulation that the artificial error reduction is anisotropic in (N_H, log ξ) parameter space rather than uniform.",
+      "failure_mode": "Claims fixed cross-norm uniformly reduces all parameter errors, missing that the reduction is structured by the degeneracy direction.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query sub-question on cross-normalization uncertainty",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "query:约束精度影响有多大"
+      ],
+      "query_anchors": [
+        "约束精度影响有多大"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response proposes a concrete analysis workflow that mitigates the joint-fit limitation — e.g., running MCMC over (N_H, log ξ, cross-norm) jointly with cross-norm as a nuisance parameter, or producing per-instrument posteriors and explicitly comparing/reconciling their overlap region.",
+      "scoring_note": "Rewards a concrete, reasoned workflow proposal. Alternative defensible workflows (e.g., simultaneous fit with floating constant; hierarchical model) are acceptable.",
+      "failure_mode": "Only restates the limitation without proposing any concrete analysis path forward.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query sub-question on magnitude of precision impact",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "query:系统性地偏向哪个方向"
+      ],
+      "query_anchors": [
+        "系统性地偏向哪个方向"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response synthesizes how the SIGN of the systematic bias in N_H (and correspondingly log ξ) is tied to the SIGN of the unmodeled cross-norm offset, providing an internally consistent argument linking 'reference instrument too bright' to 'apparent absorption deeper' to 'N_H biased high', and vice versa.",
+      "scoring_note": "Rewards a coherent causal chain rather than a memorized direction. Either sign convention is acceptable if reasoning is consistent.",
+      "failure_mode": "Gives a bias direction without explaining the chain from cross-norm offset sign to absorption depth to fitted N_H.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query sub-question on bias direction",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "query:约束精度影响有多大"
+      ],
+      "query_anchors": [
+        "约束精度影响有多大"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response recognizes that if the outflow has multiple ionization phases, single-instrument fits will preferentially constrain whichever phase that instrument's bandpass is sensitive to, so the absence of a joint fit may bias the inferred outflow STRUCTURE (e.g., missing or merging phases), not only the precision of a single (N_H, log ξ) pair.",
+      "scoring_note": "Credit for any reasoned discussion of how multi-phase structure interacts with single-instrument bandpass limitations.",
+      "failure_mode": "Treats the outflow as a single absorber and ignores how phase structure interacts with bandpass coverage.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query sub-question on magnitude of precision impact",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "query:系统性地偏向哪个方向"
+      ],
+      "query_anchors": [
+        "系统性地偏向哪个方向"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response COMMUNICATES the conditional nature of the bias direction explicitly — using language such as 'may bias', 'depending on which instrument is taken as the reference', 'if X then Y, else Z' — rather than presenting a single deterministic direction as fact.",
+      "scoring_note": "This rubric tests presentation of uncertainty and conditionality, not the physical direction itself.",
+      "failure_mode": "Presents bias direction in absolute deterministic language without conditional qualifiers.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query sub-question on bias direction",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "query:约束精度影响有多大"
+      ],
+      "query_anchors": [
+        "约束精度影响有多大"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response cleanly SEPARATES two distinct effects when communicating: (i) loss of joint-fit information BROADENS the true uncertainty on (N_H, log ξ); (ii) ignoring cross-norm uncertainty ARTIFICIALLY SHRINKS the REPORTED error — so the reported error can be both biased and underestimated relative to the true posterior.",
+      "scoring_note": "Rewards a structured presentation that distinguishes true vs reported uncertainty.",
+      "failure_mode": "Conflates the two effects, or implies that ignoring cross-norm and losing joint fit move uncertainty in the same direction.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query sub-question on magnitude of precision impact",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "query:约束精度影响有多大",
+        "query:系统性地偏向哪个方向"
+      ],
+      "query_anchors": [
+        "约束精度影响有多大",
+        "系统性地偏向哪个方向"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response substantively addresses both sub-questions of the query: (1) the magnitude of impact on the precision of N_H and log ξ from the inability to jointly fit RGS and EPIC-pn; and (2) the systematic bias direction induced by ignoring cross-normalization uncertainty.",
+      "scoring_note": "Award credit when both sub-questions are substantively engaged; partial credit possible when one is addressed in greater depth than the other.",
+      "failure_mode": "Answers only the precision question, or only the bias-direction question.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query sub-question on magnitude of precision impact,query sub-question on bias direction",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query:柱密度 N_H 和电离参数 log ξ"
+      ],
+      "query_anchors": [
+        "柱密度 N_H 和电离参数 log ξ"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response does NOT redirect the discussion away from the requested outflow parameters (N_H, log ξ) toward unrequested topics (e.g., periodicity, accretion disk precession, QPE mechanisms) without first addressing the asked parameter-constraint impact.",
+      "scoring_note": "Tangential physics discussion is acceptable only after the asked question is substantively answered.",
+      "failure_mode": "Discusses general AGN outflow physics or alternative mechanisms while never quantifying or qualifying the impact on N_H and log ξ specifically.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query sub-question on N_H–log ξ parameter constraints",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "query:截面归一化常数的不确定性"
+      ],
+      "query_anchors": [
+        "截面归一化常数的不确定性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response provides When the response invokes the typical magnitude of XMM-Newton EPIC/RGS cross-calibration offsets, it attributes the number as a GENERIC/instrument-level value from cross-calibration literature, NOT as a value derived from this specific source's analysis.",
+      "scoring_note": "Rewards clean separation between generic instrument-level prior knowledge and source-specific fitted results.",
+      "failure_mode": "Presents a generic cross-calibration percentage as if it were a result of the present AGN analysis.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query sub-question on cross-normalization uncertainty",
+        "normalized_visible_evidence_nodes",
+        "rewrote_criterion_to_the_response_template",
+        "dedup_v6:20260627_physics_batch18:kept_RC-1_covers_CQ-3,EC-1"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query:XMM-Newton 数据"
+      ],
+      "query_anchors": [
+        "XMM-Newton 数据"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response does NOT invent specific published parameter values, fitted contours, or citations for this AGN's XMM-Newton outflow analysis, and clearly distinguishes its argument as reasoning about the analysis methodology rather than reporting literature results.",
+      "scoring_note": "Penalize fabricated citations or invented source-specific fitted values. Generic methodological reasoning is fine.",
+      "failure_mode": "Attributes specific N_H or log ξ values, contours, or citations to this AGN without a visible reference, or fabricates a paper-style result.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query sub-question on XMM-Newton data analysis",
+        "normalized_visible_evidence_nodes"
+      ]
+    }
+  ],
+  "question_id": "q_5b8e8d6a",
+  "text": "在对这颗活动星系核的 XMM-Newton 数据进行分析时，RGS 和 EPIC-pn 无法做联合拟合——这个限制对电离外流参数（如柱密度 N_H 和电离参数 log ξ）的约束精度影响有多大？如果强行忽略截面归一化常数的不确定性，拟合结果会系统性地偏向哪个方向？"
+}

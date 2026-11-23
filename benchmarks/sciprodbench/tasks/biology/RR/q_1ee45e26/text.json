@@ -1,0 +1,193 @@
+{
+  "question_id": "q_1ee45e26",
+  "query": "在硅藻生物监测中，metabarcoding和eDNA方法相比传统显微镜通常多检出15–35%的分类单元，这一增量究竟更应被理解为传统方法遗漏的真实多样性被补回，还是更可能是引物偏好性扩增和参考序列库不完整共同造成的表观多样性膨胀？现有方法学证据是否足以在这两种解释之间做出可靠区分？",
+  "rubrics": "应区分真实多样性补回与表观多样性膨胀在验证逻辑上的不同证据需求，并说明15–35%的检出增量在两种解释下的预期含义差异;应讨论引物偏好性如何同时造成某些类群的过度检出和另一些类群的漏检;应评估参考序列库缺口导致的分类注释错误或冗余OTU拆分对增量幅度的贡献;应指出区分两种解释所需的独立验证策略。",
+  "source_subgraph": {
+    "seed_node": "evidence_1",
+    "sampling_strategy": "dimension_cover",
+    "depth": 2,
+    "node_count": 7,
+    "edge_count": 4,
+    "citation_edge_count": 4,
+    "cited_paper_count": 3,
+    "dimensions_present": [
+      "assumption",
+      "boundary",
+      "claim",
+      "contrast",
+      "evidence"
+    ],
+    "nodes": {
+      "claim_1": {
+        "dimension": "claim",
+        "text": "Molecular-based diatomic indices are set to supersede traditional indices due to their improved sensitivity.",
+        "confidence": 0,
+        "citations": [
+          "Carvalho et al. 2011"
+        ]
+      },
+      "claim_2": {
+        "dimension": "claim",
+        "text": "Machine-learning tools, notably convolutional neural networks (CNNs), exhibit proficiency in recognizing frustule morphology with accuracy that rivals seasoned taxonomists.",
+        "confidence": 0,
+        "citations": [
+          "Keck et al. 2023"
+        ]
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "Metabarcoding and eDNA approaches generally detected 15–35% more taxa than traditional microscopy.",
+        "confidence": 0,
+        "citations": [
+          "Apotheloz-Perret-Gentil et al. 2021",
+          "Vlaovic et al. 2025"
+        ]
+      },
+      "evidence_2": {
+        "dimension": "evidence",
+        "text": "Automated image analysis and machine-learning-assisted taxonomy achieved classification accuracies of 85–95% compared with expert taxonomists.",
+        "confidence": 0,
+        "citations": [
+          "Keck et al. 2023"
+        ]
+      },
+      "assumption_1": {
+        "dimension": "assumption",
+        "text": "Traditional diatom biomonitoring assumes that diatoms are cosmopolitan with uniform ecological tolerances across different regions.",
+        "confidence": 0
+      },
+      "boundary_2": {
+        "dimension": "boundary",
+        "text": "Primer bias, incomplete reference databases, and discrepancies between morphological and molecular identifications limit the accuracy of metabarcoding and eDNA approaches.",
+        "confidence": 0,
+        "citations": [
+          "Apotheloz-Perret-Gentil et al. 2021",
+          "Vasselon et al. 2025"
+        ]
+      },
+      "contrast_1": {
+        "dimension": "contrast",
+        "text": "eDNA-based diatom indices reliably correlate with environmental quality in contrast to traditional methods which might be less sensitive or taxonomically limited.",
+        "confidence": 0,
+        "citations": [
+          "Vasselon et al. 2025"
+        ]
+      }
+    },
+    "edges": [
+      {
+        "source": "evidence_1",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.88
+      },
+      {
+        "source": "evidence_2",
+        "target": "claim_2",
+        "relation_type": "supports",
+        "confidence": 0.97
+      },
+      {
+        "source": "evidence_1",
+        "target": "assumption_1",
+        "relation_type": "updates",
+        "confidence": 0.56
+      },
+      {
+        "source": "claim_1",
+        "target": "contrast_1",
+        "relation_type": "contradicts",
+        "confidence": 0.74
+      }
+    ],
+    "citation_edges": [
+      {
+        "source_node": "contrast_1",
+        "target_paper": "ref_68",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "",
+        "confidence": 0.76
+      },
+      {
+        "source_node": "claim_1",
+        "target_paper": "ref_68",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "",
+        "confidence": 0.72
+      },
+      {
+        "source_node": "boundary_2",
+        "target_paper": "ref_77",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "",
+        "confidence": 0.61
+      },
+      {
+        "source_node": "claim_2",
+        "target_paper": "ref_100",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "",
+        "confidence": 0.64
+      }
+    ],
+    "cited_papers": {
+      "ref_68": {
+        "ref_num": 68,
+        "title": "Evaluation of a diatom eDNA-based technique for assessing water quality variations in tropical lakes and reservoirs",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_77": {
+        "ref_num": 77,
+        "title": "Morphology and metabarcoding: a test with stream diatoms from Mexico highlights the complementarity of identification methods",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_100": {
+        "ref_num": 100,
+        "title": "A low-cost automated digital microscopy platform for automatic identification of diatoms",
+        "citation_type": "supportive",
+        "citation_context": ""
+      }
+    }
+  },
+  "phase": "课题设计期",
+  "passed": false,
+  "overall_score": 0.73,
+  "status": "failed",
+  "failed_dimensions": [
+    "boundary_alignment"
+  ],
+  "target_dimensions": [
+    "evidence",
+    "claim",
+    "boundary"
+  ],
+  "hard_dimensions": [
+    "structure_alignment",
+    "evidence_alignment",
+    "boundary_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "score": 0.73,
+  "failed": [
+    "boundary_alignment"
+  ],
+  "target": [
+    "evidence",
+    "claim",
+    "boundary"
+  ],
+  "hard": [
+    "structure_alignment",
+    "evidence_alignment",
+    "boundary_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

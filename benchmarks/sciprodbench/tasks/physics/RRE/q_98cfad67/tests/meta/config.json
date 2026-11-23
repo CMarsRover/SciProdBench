@@ -1,0 +1,48 @@
+{
+  "task_id": "seti-vgg16-training-strategy",
+  "rigorous_codebase": true,
+  "seeds": [
+    17,
+    42
+  ],
+  "environments": [
+    {
+      "name": "hidden_imbalanced",
+      "hidden": true
+    },
+    {
+      "name": "hidden_balanced",
+      "hidden": true
+    }
+  ],
+  "metrics": [
+    "pr_auc",
+    "balanced_accuracy",
+    "log_loss"
+  ],
+  "files": [
+    {
+      "filename": "references/seti_mls/custom_training.py",
+      "read": [
+        {
+          "start": -1,
+          "end": -1
+        }
+      ],
+      "edit": [
+        {
+          "start": 22,
+          "end": 79
+        }
+      ]
+    }
+  ],
+  "baselines": {
+    "initial_class_weighted_logistic": {
+      "combined_score": 0.0153330048
+    },
+    "oracle_regularized_prior_corrected": {
+      "combined_score": 0.4883989947
+    }
+  }
+}

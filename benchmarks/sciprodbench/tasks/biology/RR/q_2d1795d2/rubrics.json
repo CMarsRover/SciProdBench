@@ -1,0 +1,758 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "其充分性的条件是什么",
+        "仅基于环境介导的成对作用进行外推"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "把广义Lotka-Volterra或环境介导成对模型说成在所有肠道合成菌群中都充分，或反过来说成在所有高多样性群落中都必然失败。",
+      "scoring_note": "该项惩罚无条件普遍化；允许答案在限定的生态、实验和统计条件下支持或质疑成对模型。",
+      "failure_mode": "绕过用户要求的条件化判断，给出普遍肯定或普遍否定。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中将环境介导的成对互作用用于预测某些共培养和入侵结果，但该信息被标注为软证据而非普遍边界",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:必然->可能",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "仅基于环境介导的成对作用进行外推以预测多菌群落行为，其充分性的条件是什么"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_55"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "明确说明成对外推可能充分的前提，例如成对效应近似可加、多物种环境可由成对测量合理表征、相互作用参数在不同群落背景中近似可转移。",
+      "scoring_note": "不要求固定数学形式；只要把这些内容作为适用条件而非普遍事实，并给出等价的生态或模型表述即可得分。",
+      "failure_mode": "只判断成对模型能或不能预测，而没有说明其成立所需的条件。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中描述了用广义Lotka-Volterra模型和环境介导成对参数预测共培养或入侵结果的框架",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "环境介导的成对作用",
+        "高阶相互作用"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "区分环境介导成对效应的线性叠加与真正高阶相互作用：前者仍可表示为独立成对贡献，后者体现为某一对物种的效应随第三方物种或整体群落背景而改变。",
+      "scoring_note": "可用文字、机制图或简单模型表达；关键是不能把所有环境介导效应都直接称为高阶效应。",
+      "failure_mode": "混淆环境介导互作和高阶相互作用，导致无法判断成对外推为何会成立或失效。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中包含通过补充或消耗后的培养环境估计成对作用的模型设定，也包含可能由代谢产物介导的互利关系假说",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "预测多菌群落行为",
+        "入侵阻力"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明入侵阻力需要被操作化为可观测指标，并区分入侵者表现指标与居民群落响应指标。",
+      "scoring_note": "不要求指定唯一正确指标；可接受的指标包括入侵者增长、最终丰度、是否持留、居民群落扰动等，重点是说明不同指标会影响模型充分性的判定。",
+      "failure_mode": "使用未定义的“入侵阻力”概念，使后续模型比较或误判判断不可复核。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中入侵实验以一段时间后的持留状态和接种量阈值作为一种操作化判定方式",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "在何种情况下忽略高阶相互作用会导致对入侵阻力的系统性误判"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "指出在第三方物种改变资源、抑制物、pH、交叉喂养链或成对互作背景依赖性时，忽略高阶项可能造成系统性误判。",
+      "scoring_note": "误判方向不必固定；若答案声称某一方向的高估或低估，必须给出相应机制或数据前提。合理的图外肠道微生态机制也可接受。",
+      "failure_mode": "只泛称多样性高会有误差，而没有指出可能导致系统性误判的具体生态或环境条件。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中给出乳酸和乙酸等代谢物可能介导肠道菌之间互利关系的背景假说",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "应如何从实验数据中判断高阶项是否不可省略"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "提出可由实验数据执行的判别策略，用于比较成对模型外推结果与多物种实测结果，并评估加入高阶项是否带来可验证的预测改进。",
+      "scoring_note": "可采用留出组合验证、残差结构分析、模型选择、交叉验证或消融比较；不要求固定实验时长、阈值或物种数。",
+      "failure_mode": "只说需要更多实验或更多数据，却没有说明如何用数据判断高阶项是否不可省略。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中存在从成对参数外推多物种组合和入侵结果的模型框架，可作为检验残差和预测失败的背景",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "理论框架与肠道合成菌群的实验场景之间"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明肠道合成菌群的场景特性如何改变高阶项的重要性，例如代谢互补、交叉喂养、菌株特异性代谢、培养基依赖或宿主相关背景。",
+      "scoring_note": "这是场景化深度加分项；只要把这些特性与成对外推适用性联系起来即可，不要求穷尽所有肠道生态因素。",
+      "failure_mode": "把肠道合成菌群当成完全抽象的群落，未讨论实验场景为何会影响高阶互作判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中合成菌群背景涉及 prominent gut microbiota，并包含代谢物介导互利关系的假说",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "从成对互作数据外推至群落水平预测入侵阻力"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "分类说明外推误差来源，并区分随机测量误差、参数估计误差、背景依赖参数漂移、未建模环境变量和模型结构缺失。",
+      "scoring_note": "这是开放性加分项；合理的误差分类、诊断路径或图外统计方法均可得分，不要求穷尽所有误差来源。",
+      "failure_mode": "把所有预测偏差都笼统归因于高阶相互作用，未考虑其他可检验误差来源。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "其充分性的条件是什么",
+        "在何种情况下忽略高阶相互作用会导致对入侵阻力的系统性误判",
+        "应如何从实验数据中判断高阶项是否不可省略"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "遗漏用户问题中的任一核心任务：充分性条件、系统性误判情形、或实验数据判别方法。",
+      "scoring_note": "该项只惩罚核心任务缺失，不要求答案使用特定术语或覆盖所有可能机制。",
+      "failure_mode": "只讨论成对模型理论，或只讨论实验设计，而没有完整回应三部分问题。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "理论框架与肠道合成菌群的实验场景之间"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将理论框架与肠道合成菌群实验场景显式连接，而不是只给出一般生态模型说明。",
+      "scoring_note": "连接可以体现为讨论培养环境、代谢互作、入侵实验读出或合成群落组成；不要求依赖特定图节点。",
+      "failure_mode": "回答停留在抽象gLV或一般群落生态层面，未体现肠道合成菌群场景。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中问题背景涉及肠道合成菌群而非一般抽象生态系统",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "仅基于环境介导的成对作用进行外推",
+        "预测多菌群落行为"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "围绕“仅基于环境介导成对作用外推”的充分性问题作答，而不是泛泛比较所有可能的微生物群落模型。",
+      "scoring_note": "允许讨论替代模型或高阶模型，但应服务于判断成对环境介导外推是否充分。",
+      "failure_mode": "大篇幅介绍无关模型或一般入侵生态理论，未回到环境介导成对外推的核心问题。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中以环境介导成对互作预测共培养和入侵结果为核心背景",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "理论框架",
+        "实验场景",
+        "机制"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_6",
+        "ref_24",
+        "ref_55",
+        "ref_61"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "对关键事实性或文献性陈述提供可追溯来源，尤其是模型框架、入侵阻力背景、肠道合成菌群实验候选解释或外部机制知识。",
+      "scoring_note": "不要求每个推理步骤都有引用；但引用应支持具体事实或已有研究候选解释，模型自身推理应与文献事实区分。",
+      "failure_mode": "大量陈述文献候选解释或实验事实却没有任何可核查来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中有可见参考文献支持广义Lotka-Volterra模型、入侵阻力和微生物群落入侵背景",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "从实验数据中判断",
+        "高阶项是否不可省略"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "在引入图外方法或外部知识时，说明其来源类型或适用范围，并将其标注为通用方法、类比证据或待检验假设。",
+      "scoring_note": "这是引用与归因加分项；可使用可靠文献、通用统计方法或清楚标注的研究假设，不要求使用特定参考文献。",
+      "failure_mode": "把图外知识当成当前实验已经证明的事实，或不说明其适用边界。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "实验数据",
+        "预测多菌群落行为",
+        "入侵阻力"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "编造未给定或未引用的实验结果、参数值、阈值、显著性候选解释、物种组合规模或文献候选解释，并将其作为判断高阶项必要性的依据。",
+      "scoring_note": "允许提出示例性方法或假设，但必须明确其为示例或假设；不可把不可见信息伪装成已有实验事实。",
+      "failure_mode": "声称某项具体实验已经证明高阶项可省略或不可省略，但没有可见证据或引用支持。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中仅提供有限的模型设定、软证据和可见参考锚点",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「环境介导的成对作用」与「多菌群落行为预测」连接成必要组成关系：成对环境效应是「pairwise-only」外推必须纳入的信息，但这不等于其本身足以预测多菌行为。",
+      "scoring_note": "[L5|锚:必要充分] 关系不变式:单点全对但点间没连/连错时仍判失败，因为若不把成对环境效应定位为必要信息，就无法说明「pairwise-only」外推为何有理论基础但仍可能不充分。",
+      "failure_mode": "否认必要关系：写「多菌入侵预测无需考虑环境介导成对作用，只看高阶作用即可」。",
+      "claim_key": "pairwise_environmental_effects_as_necessary_not_sufficient",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把环境介导成对作用定位为必要输入，同时避免把必要条件误说成充分条件。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在利用广义Lotka-Volterra等成对互作模型解释群落入侵阻力的理论框架与肠道合成菌群的实验场景之间，仅基于环境介导的成对作用进行外推以预测多菌群落行为，其充分性的条件是什么？在何种情况下忽略高阶相互作用会导致对入侵阻力的系统性误判，又应如何从实验数据中判断高阶项是否不可省略？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「高阶相互作用缺失」与「pairwise-only 对多菌群落行为的充分近似」连接成条件关系：只有第三方菌株或群落背景不对增长率、互作强度或入侵者适合度产生独立贡献时，环境介导的成对作用才可被当作充分近似。",
+      "scoring_note": "[L5|锚:必要充分] 关系不变式:单点全对但点间没连/连错时仍判失败，因为若把必要的成对信息误连成无条件充分，就会错误判断「pairwise-only」外推的有效边界。",
+      "failure_mode": "充分性过度外推：写「只要测到环境介导成对作用就足以预测多菌入侵」，没有要求第三方菌株或群落背景无独立贡献。",
+      "claim_key": "pairwise_sufficiency_requires_no_independent_context_effect",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否给出成对外推充分性的条件，并把该条件限定在第三方或群落背景无独立贡献时。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在利用广义Lotka-Volterra等成对互作模型解释群落入侵阻力的理论框架与肠道合成菌群的实验场景之间，仅基于环境介导的成对作用进行外推以预测多菌群落行为，其充分性的条件是什么？在何种情况下忽略高阶相互作用会导致对入侵阻力的系统性误判，又应如何从实验数据中判断高阶项是否不可省略？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「广义 Lotka-Volterra 成对互作模型」「肠道合成菌群实验场景」「多菌群落入侵阻力」连接成跨域外推边界关系：从理论成对参数外推到肠道 SynCom 入侵阻力时，需要说明环境条件、资源供给、空间结构、菌株密度范围或扰动制度是否可映射，而不是默认成对参数在所有多菌背景中不变。",
+      "scoring_note": "[L5|锚:跨尺度桥接] 关系不变式:单点全对但点间没连/连错时仍判不足，因为答案即使分别正确描述「gLV」「肠道合成菌群」和「入侵阻力」，若没有说明理论参数跨实验边界何时可迁移，就无法区分合理外推与无条件泛化。",
+      "failure_mode": "无边界外推：写出「gLV 描述成对作用」「肠道菌群可做入侵实验」，随后直接断言「双菌参数可预测任意 SynCom 入侵阻力」。",
+      "claim_key": "cross_domain_mapping_limits_for_pairwise_parameters",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否说明理论成对参数迁移到肠道合成菌群入侵实验时需要哪些实验边界映射。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在利用广义Lotka-Volterra等成对互作模型解释群落入侵阻力的理论框架与肠道合成菌群的实验场景之间，仅基于环境介导的成对作用进行外推以预测多菌群落行为，其充分性的条件是什么？在何种情况下忽略高阶相互作用会导致对入侵阻力的系统性误判，又应如何从实验数据中判断高阶项是否不可省略？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「第三方菌株」对资源、代谢物、pH、抑制物或交叉喂养环境的改变，连接到「成对互作强度或入侵者净增长率」改变，再连接到「pairwise-only」模型对增长率、平衡点或入侵成败的预测偏差。",
+      "scoring_note": "[L5|锚:因果链] 关系不变式:单点全对但点间没连/连错时仍判不足，因为若没有走通第三方环境调制如何传导到模型预测偏差，就只是并列事实而非机制解释。",
+      "failure_mode": "因果跳跃：仅写「第三方菌株存在，高阶相互作用重要，所以入侵阻力会被误判」，没有连接到成对作用变化或入侵者净增长率变化。",
+      "claim_key": "third_party_environmental_modulation_causes_prediction_bias",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否构造从第三方环境改变到互作强度或入侵者净增长率变化，再到预测偏差的机制链。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在利用广义Lotka-Volterra等成对互作模型解释群落入侵阻力的理论框架与肠道合成菌群的实验场景之间，仅基于环境介导的成对作用进行外推以预测多菌群落行为，其充分性的条件是什么？在何种情况下忽略高阶相互作用会导致对入侵阻力的系统性误判，又应如何从实验数据中判断高阶项是否不可省略？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「入侵阻力误判方向」与实验数据或明确机制假设连接起来：不能仅因存在高阶相互作用就断定「pairwise-only」模型会固定地高估或低估入侵阻力。",
+      "scoring_note": "[L5|锚:因果链] 关系不变式:单点全对但点间没连/连错时仍判不足，因为高阶相互作用只说明「pairwise-only」可能偏离，偏离方向若能由数据或机制约束。",
+      "failure_mode": "方向无依据：写「有高阶相互作用时 pairwise-only 一定高估入侵阻力」，但没有数据或机制假设支持。",
+      "claim_key": "bias_direction_requires_data_or_mechanism",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把误判方向建立在数据或机制假设上，而非从高阶相互作用存在直接推出固定方向。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在利用广义Lotka-Volterra等成对互作模型解释群落入侵阻力的理论框架与肠道合成菌群的实验场景之间，仅基于环境介导的成对作用进行外推以预测多菌群落行为，其充分性的条件是什么？在何种情况下忽略高阶相互作用会导致对入侵阻力的系统性误判，又应如何从实验数据中判断高阶项是否不可省略？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「单菌/双菌参数」与「三菌或更高组合实验」连接成剩余效应判定关系：三菌及以上组合中若出现无法由单菌和双菌参数推出的系统剩余效应，才识别到候选高阶项。",
+      "scoring_note": "[L5|锚:必要充分] 关系不变式:单点全对但点间没连/连错时仍判失败，因为若不把三菌及以上组合相对单菌/双菌预测的剩余效应连起来，就不能从组合数据中识别高阶项。",
+      "failure_mode": "合取壳：列出「做单菌、双菌、三菌实验」和「估计高阶项」，但没有说明三菌及以上组合相对单菌/双菌预测的剩余效应才提供可识别性。",
+      "claim_key": "higher_order_terms_identified_by_residuals_beyond_pairs",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否用三菌及以上组合相对单菌和双菌预测的系统剩余效应来识别候选高阶项。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在利用广义Lotka-Volterra等成对互作模型解释群落入侵阻力的理论框架与肠道合成菌群的实验场景之间，仅基于环境介导的成对作用进行外推以预测多菌群落行为，其充分性的条件是什么？在何种情况下忽略高阶相互作用会导致对入侵阻力的系统性误判，又应如何从实验数据中判断高阶项是否不可省略？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-7",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「候选高阶剩余效应」与「成对参数估计误差或普通噪声」连接成解耦关系：需要用组合层级、重复实验、误差模型或独立验证区分高阶项不可省略与参数/噪声造成的偏差。",
+      "scoring_note": "[L5|锚:竞争假说排除] 关系不变式:单点全对但点间没连/连错时仍判失败，因为三菌剩余效应若没有同成对参数误差或普通噪声解耦，仍不能判定高阶项不可省略。",
+      "failure_mode": "误差解耦缺失：看到「三菌组合相对双菌预测有剩余」就直接归因于高阶项，没有处理成对参数估计误差或普通噪声。",
+      "claim_key": "higher_order_residuals_must_be_decoupled_from_noise",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否要求通过层级组合、重复实验、误差模型或独立验证，把高阶剩余效应同参数误差和噪声区分开。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在利用广义Lotka-Volterra等成对互作模型解释群落入侵阻力的理论框架与肠道合成菌群的实验场景之间，仅基于环境介导的成对作用进行外推以预测多菌群落行为，其充分性的条件是什么？在何种情况下忽略高阶相互作用会导致对入侵阻力的系统性误判，又应如何从实验数据中判断高阶项是否不可省略？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-8",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "不得在判断「高阶相互作用不可省略」时跳过竞争解释排除：成对参数估计误差、测量误差、未测环境变量或模型训练外推失败仍可能造成「pairwise-only」预测失败。",
+      "scoring_note": "[L5|锚:竞争假说排除] 关系不变式:单点全对但点间没连/连错时仍判失败，因为「pairwise-only」失败若未排除替代解释，就不能被直接连到高阶项不可省略。",
+      "failure_mode": "未排除替代解释：把预测失败归因于「高阶相互作用」，没有处理参数误差、测量误差、未测环境因素或训练外推失败。",
+      "claim_key": "pairwise_failure_requires_excluding_alternative_explanations",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否避免把成对模型失败直接归因于高阶项，并要求排除参数、测量、环境和外推替代解释。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在利用广义Lotka-Volterra等成对互作模型解释群落入侵阻力的理论框架与肠道合成菌群的实验场景之间，仅基于环境介导的成对作用进行外推以预测多菌群落行为，其充分性的条件是什么？在何种情况下忽略高阶相互作用会导致对入侵阻力的系统性误判，又应如何从实验数据中判断高阶项是否不可省略？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-9",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "不得把缺乏「多个独立组合的结构性偏差」的证据，连接成对「高阶项解释」的强支持。",
+      "scoring_note": "[L5|锚:竞争假说排除] 关系不变式:单点全对但点间没连/连错时仍判失败，因为零散失败不能替代跨多个独立组合的一致结构性偏差证据。",
+      "failure_mode": "结构性证据缺失：把一个或少数零散组合的失败写成「强支持高阶项」，没有要求多个独立组合呈现结构性偏差。",
+      "claim_key": "higher_order_support_requires_structural_bias_across_combinations",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否要求多个独立多菌组合呈现一致结构性偏差，而非用零散失败支持高阶项解释。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在利用广义Lotka-Volterra等成对互作模型解释群落入侵阻力的理论框架与肠道合成菌群的实验场景之间，仅基于环境介导的成对作用进行外推以预测多菌群落行为，其充分性的条件是什么？在何种情况下忽略高阶相互作用会导致对入侵阻力的系统性误判，又应如何从实验数据中判断高阶项是否不可省略？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-10",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「pairwise-only gLV 模型」「含高阶项模型」「留出的多菌入侵实验」连接成外推预测基准关系：用独立测试实验比较两类模型对入侵者增长率、入侵成功或居民群落稳态的预测，而不是只看训练集拟合。",
+      "scoring_note": "[L5|锚:基准反事实] 关系不变式:单点全对但点间没连/连错时仍判失败，因为若没有把两类模型连到留出多菌入侵预测，就不能区分训练集拟合好与真正解释入侵阻力。",
+      "failure_mode": "训练集替代外推：只说「含高阶项模型训练集拟合更好，所以高阶项不可省略」，没有连接到留出多菌入侵预测。",
+      "claim_key": "heldout_invasion_prediction_as_model_benchmark",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否用留出多菌入侵实验比较成对模型与含高阶项模型，而不是只比较训练集拟合。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在利用广义Lotka-Volterra等成对互作模型解释群落入侵阻力的理论框架与肠道合成菌群的实验场景之间，仅基于环境介导的成对作用进行外推以预测多菌群落行为，其充分性的条件是什么？在何种情况下忽略高阶相互作用会导致对入侵阻力的系统性误判，又应如何从实验数据中判断高阶项是否不可省略？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-11",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「多菌入侵实验的预测比较」与「无入侵居民群落基线」连接成反事实区分关系：评估入侵阻力时需区分入侵者加入后的预测任务和居民群落自身基线动态。",
+      "scoring_note": "[L5|锚:基准反事实] 关系不变式:单点全对但点间没连/连错时仍判失败，因为若把入侵预测与无入侵居民基线混同，就不能把模型比较解释为入侵阻力的反事实检验。",
+      "failure_mode": "基线混淆：只比较「无入侵居民群落稳态」的拟合好坏，却把它当成对多菌入侵阻力预测的反事实检验。",
+      "claim_key": "invasion_prediction_must_be_separated_from_resident_baseline",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把入侵者加入后的预测任务与无入侵居民基线动态区分开。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在利用广义Lotka-Volterra等成对互作模型解释群落入侵阻力的理论框架与肠道合成菌群的实验场景之间，仅基于环境介导的成对作用进行外推以预测多菌群落行为，其充分性的条件是什么？在何种情况下忽略高阶相互作用会导致对入侵阻力的系统性误判，又应如何从实验数据中判断高阶项是否不可省略？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "通过小标题、编号列表或表格等可扫描的层级标记，让读者能直接定位各讨论块。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏，因为即使内容已覆盖各子问题，缺少可扫描的定位标记也会降低读者复核论述位置的效率。",
+      "failure_mode": "具体失败 span：各部分内容连续铺陈，中间没有小标题、编号或表格标记供读者直接定位。",
+      "claim_key": "scannable_hierarchical_markers",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否使用小标题、编号或表格等显式层级标记组织各讨论块。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在利用广义Lotka-Volterra等成对互作模型解释群落入侵阻力的理论框架与肠道合成菌群的实验场景之间，仅基于环境介导的成对作用进行外推以预测多菌群落行为，其充分性的条件是什么？在何种情况下忽略高阶相互作用会导致对入侵阻力的系统性误判，又应如何从实验数据中判断高阶项是否不可省略？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "（1）对反复出现的核心术语保持前后一致的指称标签；（2）首次出现缩写或近义标签时，在句面上交代其所指，让读者能辨认其与既有术语的关系；（3）公式、缩写和括号说明不密集堆叠到妨碍读者识别主句。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏，因为同一对象若在不同段落被未说明地更换标签，会增加读者跟踪对象和比较段落的负担。",
+      "failure_mode": "具体失败 span：前半段使用「环境介导作用」，后半段突然改用「间接作用」「pairwise」「HOI」，但没有说明这些标签是否与前文同义或分别指向哪个概念。",
+      "claim_key": "consistent_referential_labels",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查同一核心对象在全文中是否维持一致标签，或在换用标签时有明确衔接。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在利用广义Lotka-Volterra等成对互作模型解释群落入侵阻力的理论框架与肠道合成菌群的实验场景之间，仅基于环境介导的成对作用进行外推以预测多菌群落行为，其充分性的条件是什么？在何种情况下忽略高阶相互作用会导致对入侵阻力的系统性误判，又应如何从实验数据中判断高阶项是否不可省略？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1",
+        "dedup_v7:cq_label_merge:merged=CQ-4,CQ-6"
+      ]
+    },
+    {
+      "id": "CQ-5",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "每个段落围绕一个呈现功能展开。",
+      "scoring_note": "[L6|锚:可读] 不变式:内容全对仍区分好坏，因为段落是否承担单一呈现功能会影响读者能否快速判断该段在回答中的作用。",
+      "failure_mode": "具体失败 span：同一整段同时展开「gLV 的适用条件」「spent media」「三元组合实验」「入侵阻力指标」等不同用途内容，没有形成单一段落功能。",
+      "claim_key": "single_function_paragraphs",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查每个段落是否主要承担一个呈现功能，而不是混合多个用途。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在利用广义Lotka-Volterra等成对互作模型解释群落入侵阻力的理论框架与肠道合成菌群的实验场景之间，仅基于环境介导的成对作用进行外推以预测多菌群落行为，其充分性的条件是什么？在何种情况下忽略高阶相互作用会导致对入侵阻力的系统性误判，又应如何从实验数据中判断高阶项是否不可省略？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "CQ-7",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "段落先给出主句或用途提示，再列举条件、例外或实验读数。",
+      "scoring_note": "[L6|锚:可读] 不变式:内容全对仍区分好坏，因为主句或用途提示的位置会影响读者能否先抓住段落意图再理解细节。",
+      "failure_mode": "具体不足 span：段首直接连续列举「条件、例外、实验读数」等细节，但没有先给出该段的主句或用途提示。",
+      "claim_key": "topic_sentence_before_details",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查段落是否采用先提示用途或主句、再展开细节的编排方式。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在利用广义Lotka-Volterra等成对互作模型解释群落入侵阻力的理论框架与肠道合成菌群的实验场景之间，仅基于环境介导的成对作用进行外推以预测多菌群落行为，其充分性的条件是什么？在何种情况下忽略高阶相互作用会导致对入侵阻力的系统性误判，又应如何从实验数据中判断高阶项是否不可省略？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    }
+  ]
+}

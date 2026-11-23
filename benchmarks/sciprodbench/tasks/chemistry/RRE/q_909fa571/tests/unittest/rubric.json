@@ -1,0 +1,16 @@
+{
+  "task_id": "q_909fa571",
+  "title": "Hard carbon Raman/DFT — Na-intercalation stage assignment and adsorption site ranking",
+  "checks": [
+    {"name": "DIM-1-raman_features_file","layer": 1, "weight": 1.0, "type": "file_exists", "file": "raman_fit_features.csv", "expected": "Fitted Raman features per sample and stage", "citation": ""},
+    {"name": "DIM-2-stage_summary_file", "layer": 1, "weight": 1.0, "type": "file_exists", "file": "stage_raman_summary.csv", "expected": "Stage-averaged G-peak and ID/IG present", "citation": ""},
+    {"name": "DIM-3-dft_ranking_file",   "layer": 1, "weight": 1.0, "type": "file_exists", "file": "dft_site_ranking.csv", "expected": "DFT adsorption sites ranked by thermodynamic stability", "citation": ""},
+    {"name": "DIM-4-g_peak_col",         "layer": 1, "weight": 1.0, "type": "column_exists", "file": "raman_fit_features.csv", "column": "G_peak_cm_parabolic", "expected": "G-band peak position (parabolic fit) computed", "citation": ""},
+    {"name": "DIM-5-id_ig_col",          "layer": 1, "weight": 1.0, "type": "column_exists", "file": "raman_fit_features.csv", "column": "ID_IG", "expected": "D/G intensity ratio computed per sample", "citation": ""},
+    {"name": "DIM-6-stage_coverage",     "layer": 1, "weight": 1.0, "type": "unique_count", "file": "raman_fit_features.csv", "column": "stage", "min_count": 2, "expected": "At least 2 stages covered (slope and plateau)", "citation": ""},
+    {"name": "DIM-7-thermo_rank_col",    "layer": 1, "weight": 1.0, "type": "column_exists", "file": "dft_site_ranking.csv", "column": "thermo_rank", "expected": "DFT sites thermodynamically ranked", "citation": ""},
+    {"name": "DIM-8-data_source_col",    "layer": 1, "weight": 1.0, "type": "column_exists", "file": "dft_site_ranking.csv", "column": "data_source", "expected": "DFT data provenance documented (illustrative vs extracted)", "citation": ""},
+    {"name": "NUM-3-dft_adsorption_plausible","layer": 2, "weight": 1.0, "type": "numeric_agg", "file": "dft_site_ranking.csv", "column": "adsorption_eV", "aggregate": "min", "max": -0.3, "expected": "Most stable DFT site has adsorption_eV < -0.3 eV", "citation": "Liu 2019 ACS Nano 13:2033 (Na adsorption at defect sites typically -0.5 to -2.0 eV)"},
+    {"name": "NUM-5-dft_competing_sites","layer": 2, "weight": 2.0, "type": "custom", "fn": "raman_dft_competing_sites", "expected": "At least 2 DFT site types within 0.5 eV of most stable site (thermodynamic competition, ambiguous dominant site)", "citation": "Liu 2019 ACS Nano 13:2033 (multiple adsorption sites compete; defect density controls which dominates)"}
+  ]
+}

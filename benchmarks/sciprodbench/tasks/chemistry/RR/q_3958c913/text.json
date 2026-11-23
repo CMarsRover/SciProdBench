@@ -1,0 +1,117 @@
+{
+  "question_id": "q_3958c913",
+  "query": "3.21 Å 的 Pd–Au 距离只能证明 Pd 与 Au 形成结构上相邻的二聚体，还是也能支持 Au/S 参与 H₂ 解离的功能协同？若要从“结构邻近”推进到“功能协同”，应优先比较哪些反应路径量：H₂ 吸附能、H–H 解离过渡态能垒、Pd/Au/S 对过渡态的相互作用能、Bader 电荷转移、H–H 键长伸长或 COHP/EDA 轨道相互作用？",
+  "rubrics": "解释距离是必要结构证据，不是机制因果证据;;优先比较H–H 解离过渡态能垒;;证明 H₂ 解离协同;;补充实验判据比如表观活化能与 H₂ 解离能垒是否一致;",
+  "source_subgraph": {
+    "node_count": 7,
+    "edge_count": 7,
+    "dimensions_present": [
+      "claim",
+      "evidence",
+      "experiment",
+      "mechanism"
+    ],
+    "nodes": {
+      "experiment_2": {
+        "dimension": "experiment",
+        "text": "The crystal structure of Pd1Au1@1 was determined using Single-crystal X-ray diffraction (SCXRD) at 296(2)K.",
+        "confidence": 0.0
+      },
+      "claim_2": {
+        "dimension": "claim",
+        "text": "The catalytic reaction occurs with an outstandingly low activation energy of approximately 1 kcal/mol.",
+        "confidence": 0.0
+      },
+      "mechanism_1": {
+        "dimension": "mechanism",
+        "text": "Palladium atoms are stabilized by thioether chains through Pd-S bonds (2.41 Å), while gold atoms are stabilized by oxamate oxygens and weak Au...S interactions (3.66 Å) within the MOF channels.",
+        "confidence": 0.0
+      },
+      "mechanism_2": {
+        "dimension": "mechanism",
+        "text": "The palladium atom acts as the primary catalytic site while the gold atom and thioether groups facilitate H2 dissociation.",
+        "confidence": 0.0
+      },
+      "mechanism_3": {
+        "dimension": "mechanism",
+        "text": "H2 dissociation following pathway B leads to an easier rupture of the H-H bond due to the specific interaction geometry with palladium.",
+        "confidence": 0.0
+      },
+      "evidence_2": {
+        "dimension": "evidence",
+        "text": "A very mild primary KIE (kH/kD = 1.15) was recorded when Pd₁Au₁@1 was used as a catalyst, implying that H-H splitting is not the rate-limiting step. In contrast, a mild primary KIE (kH/kD = 1.40) was measured for Pd₁@1, indicating that the presence of gold facilitates H₂ dissociation.",
+        "confidence": 0.0
+      },
+      "evidence_3": {
+        "dimension": "evidence",
+        "text": "SCXRD analysis shows the Pd-Au interatomic distance is 3.21 Å, which is shorter than the sum of van der Waals radii.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_2",
+        "target": "evidence_3",
+        "relation_type": "produces",
+        "confidence": 0.97
+      },
+      {
+        "source": "evidence_2",
+        "target": "mechanism_2",
+        "relation_type": "supports",
+        "confidence": 0.91
+      },
+      {
+        "source": "evidence_3",
+        "target": "mechanism_1",
+        "relation_type": "supports",
+        "confidence": 0.95
+      },
+      {
+        "source": "mechanism_2",
+        "target": "claim_2",
+        "relation_type": "explains",
+        "confidence": 0.88
+      },
+      {
+        "source": "mechanism_3",
+        "target": "claim_2",
+        "relation_type": "explains",
+        "confidence": 0.9
+      },
+      {
+        "source": "mechanism_1",
+        "target": "mechanism_2",
+        "relation_type": "composes",
+        "confidence": 0.83
+      },
+      {
+        "source": "mechanism_3",
+        "target": "mechanism_2",
+        "relation_type": "composes",
+        "confidence": 0.84
+      }
+    ]
+  },
+  "phase": "实验分析期",
+  "state": null,
+  "score": 0.8397,
+  "passed": false,
+  "target": [
+    "evidence",
+    "mechanism",
+    "contrast"
+  ],
+  "hard": [
+    "structure_alignment",
+    "evidence_alignment",
+    "mechanism_alignment",
+    "counterfactual_robustness"
+  ],
+  "failed": [
+    "mechanism_alignment"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

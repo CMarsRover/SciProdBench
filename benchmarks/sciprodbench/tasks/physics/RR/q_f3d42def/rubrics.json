@@ -1,0 +1,295 @@
+{
+  "rank": null,
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "VGG16优于VGG19的结论",
+        "两个数字在统计意义上根本没有显著差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "区分VGG16与VGG19之间约1个百分点（题干称0.9pp，按95.72%−94.72%计算为1.00pp，两种表述均可接受）的微小差距与模型间数十个百分点量级的巨大差距（例如与性能明显更差的其他架构相比；题干未给出此类对比的具体数值，答案不必引用）背后可能存在不同的机制解释，并说明为何两种量级差距需要分开讨论而不能用同一逻辑解释。",
+      "scoring_note": "答案能区分两种量级差距的不同解读框架即可得分；不要求深入第三个模型的架构分析，但须说明量级差异对候选解释有效性的影响。",
+      "failure_mode": "将0.9pp差距与约25pp差距等同对待，或未说明量级差异暗示不同的解释机制。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:两类模型对比的准确率差距在量级上存在显著差异",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:downgraded_EC-1_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query_derived"
+      ],
+      "query_anchors": [
+        "820颗近邻恒星",
+        "统计意义上根本没有显著差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "识别出样本规模对统计功效的约束：在与820颗恒星相关的测试集规模下（题干未给出独立测试样本数，答案应说明所采用的样本量假设），约1个百分点（题干称0.9pp，按95.72%−94.72%计算为1.00pp，两种表述均可接受）的差距是否超过该样本量所能可靠区分的最小可检测差距，并给出合理的量级估算或方向性推理（e.g., 对约数百个测试样本，二项比例置信区间半径约为±1.5pp，仅供量级参考）。",
+      "scoring_note": "答案不必给出精确p值，但须基于样本量做出有理有据的功效分析方向性判断；答案无需命中示例数字，给出量级合理的方向性估算即可；允许使用通用统计方法，不要求引用特定文献。",
+      "failure_mode": "完全忽略样本量对统计功效的限制，或未将数据集规模与0.9pp差距的可检测性联系起来。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:实验样本来自820颗近邻恒星的图像数据集",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_EC-7_depth_covered_by_EC-2"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query_derived"
+      ],
+      "query_anchors": [
+        "VGG16模型在batch size 64、图像尺寸224×224的配置下达到了95.72%的准确率"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "明确指出题干所给信息中未报告重复测量或随机性控制（e.g., 未见多次运行、交叉验证、置信区间或随机种子控制），并说明在缺少这些信息的情况下，这是限制候选解释可靠性的关键约束。",
+      "scoring_note": "答案使用等义表述（如无重复实验、无随机种子控制、无交叉验证）均同样得分，不要求使用特定措辞；若答案仅提统计显著性而未指出单次测量的随机性问题，部分得分。",
+      "failure_mode": "未识别缺乏重复测量或随机性控制的方法论局限，或将单次测试结果等同于稳定可复现的性能估计。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:论文仅报告单一配置下的测试准确率，未提供多次运行或重复测量信息",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query_derived"
+      ],
+      "query_anchors": [
+        "VGG19仅达到94.72%",
+        "VGG16优于VGG19"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "识别出VGG19参数量更大但准确率更低这一现象背后的潜在混杂解释（e.g., 正则化不足、超参数未充分调优、训练数据量不足以支撑更深网络），并说明这些混杂因素如何削弱「架构本身劣于」的候选解释。",
+      "scoring_note": "答案给出至少一个合理的混杂解释，并将其与对架构优劣候选解释的削弱明确关联，即可得分；不要求穷举所有可能。",
+      "failure_mode": "将VGG19准确率低于VGG16直接归结为架构本身的劣势，未考虑超参调优或训练设置的混杂影响。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:VGG19参数量大于VGG16，但在该实验中准确率低于VGG16",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "820颗近邻恒星",
+        "技术特征深度学习搜索"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "识别出在检测目标稀少的技术特征搜索任务中，准确率（accuracy）可能因类别不平衡而失真，并指出至少一种替代评价指标（e.g., 召回率、F1分数、AUC）在该任务语境下的优势。",
+      "scoring_note": "答案提出任意合理的替代指标并说明其在不平衡分类任务中的优势即可得分；允许使用通用机器学习知识，无需原论文数据。",
+      "failure_mode": "将准确率视为该任务的唯一合适指标，未讨论类别不平衡对准确率可靠性的影响。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:该任务为天文技术特征搜索，目标类别在全量样本中占比可能极低",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query_derived"
+      ],
+      "query_anchors": [
+        "VGG16优于VGG19的结论",
+        "这项针对820颗近邻恒星的技术特征深度学习搜索"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案将原论文的「VGG16优于VGG19」声明作为已验证事实直接重述，而未将其作为query要求审视的待检验命题，从而跳过了query明确要求的统计审查。",
+      "scoring_note": "若答案将作者候选解释作为已证事实重述而未进行统计审视，则触发扣分；若答案明确将该声明置于质疑框架下讨论，则不触发此项。",
+      "failure_mode": "答案以「VGG16准确率95.72%高于VGG19的94.72%，因此VGG16更优」作为论证起点，未质疑该差距的统计合法性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:原论文作者声称VGG16优于对比模型，但未提供统计检验支撑",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query_derived"
+      ],
+      "query_anchors": [
+        "这0.9个百分点的差距是否足以支撑'VGG16优于VGG19'的结论",
+        "还是说这两个数字在统计意义上根本没有显著差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "完整回应query提出的两个并列子问题：（1）约1个百分点（题干称0.9pp，按95.72%−94.72%计算为1.00pp，两种表述均可接受）的差距是否足以支撑优劣候选解释；（2）两个数字在统计意义上是否有显著差异——两个子问题均需给出明确立场或论证，不得仅回答其中一个。",
+      "scoring_note": "答案须对两个子问题均有实质性回应；若仅回答统计显著性而未回应「是否足以支撑候选解释」的实践判断，或反之，为部分得分。",
+      "failure_mode": "答案只讨论统计显著性检验而忽略「是否足以支撑优劣候选解释」的实践判断，或只给出定性评价而回避统计意义的讨论。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这项针对820颗近邻恒星的技术特征深度学习搜索",
+        "VGG16模型在batch size 64、图像尺寸224×224的配置下达到了95.72%的准确率"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确区分「query给定的实验事实」（95.72%、94.72%、820颗恒星、batch size 64等）与「答案基于通用统计知识或外部文献做出的推理判断」，不将外部推理伪装为论文给定候选解释。",
+      "scoring_note": "答案引入任何外部统计方法或机器学习知识时，须通过措辞（如「根据一般统计原则」「通常认为」）与给定事实区分；不要求标准引用格式。",
+      "failure_mode": "将基于通用统计知识的推理判断表述为「该论文显示」或「实验证明」，混淆给定事实与外部推理来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:原论文报告的准确率数值和实验配置为给定事实",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query_derived"
+      ],
+      "query_anchors": [
+        "VGG16优于VGG19的结论",
+        "820颗近邻恒星"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案编造query或图中未给出的实验结果、参数值、统计检验结果或文献候选解释（e.g., 声称某检验p值为特定数字、引用未给定的论文候选解释作为依据）。",
+      "scoring_note": "任何无法从query给定信息或通用科学知识推导的具体数值或实验候选解释，若以需要证据支持性方式陈述，均触发此扣分项；合理的量级估算并标注为估算不触发此项。",
+      "failure_mode": "答案给出具体的p值、置信区间数值或引用特定论文候选解释，但这些信息并非query提供也非通用知识可推导。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:确定->需要证据支持,结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够将「对照等价性」与「差值可归因性」两点连接起来：VGG16与VGG19约1个百分点（题干称0.9pp，按95.72%−94.72%计算为1.00pp，两种表述均可接受）的差距，只有在训练/验证/测试划分可比、训练随机性得到控制（如配对的固定种子或多随机种子重复）、超参数与调参预算公平可比的前提下，才能归因于架构差异——若对照条件未明确，则差距来源不可辨别。",
+      "scoring_note": "[L5|锚:对照等价性→差值可归因] 关系不变式：单点全对但点间没连/连错时仍判失败，因为即便两个准确率数值各自正确，若未建立「对照等价性→差值可归因于架构」的充分性关系，则「VGG16优于VGG19」的因果归因不成立；仅列举超参数清单而不说明其与结论归因关系同样不合格。",
+      "failure_mode": "列出VGG16与VGG19的配置参数，但未推断「若划分或超参数不同则差值归因失效」，把共同配置项（batch size 64、224×224）等同于完整对照等价，把配置描述当作等价性证明。",
+      "claim_key": "control_equivalence_to_attribution",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "建立「对照等价性条件满足与否→0.9pp差距是否可归因于架构差异」的充分性关系，而非仅描述两模型配置参数",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在这项针对820颗近邻恒星的技术特征深度学习搜索中，VGG16模型在batch size 64、图像尺寸224×224的配置下达到了95.72%的准确率，而对照组VGG19仅达到94.72%——这0.9个百分点的差距是否足以支撑'VGG16优于VGG19'的结论，还是说这两个数字在统计意义上根本没有显著差异？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:dropped_EC-4_covered_by_IF-1"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "若回答引入任何统计检验或统计概念术语（如「统计显著性」「置信区间」「McNemar 检验」「p 值」等），则须在该术语首次出现时给出足以让非统计专业读者辨认其含义的上下文说明；同时全文须保持「显著性」等多义统计术语的指称一致，或在切换所指（如从 p 值显著性漂移至效应大小显著性）时给出显式区分标注。若回答全程未引入任何此类术语，则术语首现部分不适用，但指称一致性仍适用。",
+      "scoring_note": "[L6|锚:术语] 不变式：内容全对仍区分好坏。统计术语首现无说明，或「显著性」前后指称漂移且无区分标注，均独立构成呈现失败。",
+      "failure_mode": "引入 McNemar 检验等术语后全程无上下文说明；或前段写「不具统计显著性」、后段写「实践显著性很小」而两处「显著性」无区分标注。",
+      "claim_key": "stat_term_first_occurrence_and_consistency",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查统计术语首现可辨性及多义术语全文指称一致性",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在这项针对820颗近邻恒星的技术特征深度学习搜索中，VGG16模型在batch size 64、图像尺寸224×224的配置下达到了95.72%的准确率，而对照组VGG19仅达到94.72%——这0.9个百分点的差距是否足以支撑'VGG16优于VGG19'的结论，还是说这两个数字在统计意义上根本没有显著差异？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_CQ-3_CQ-4_terminology",
+        "dedup_v6:dropped_CQ-1_hedge_CQ-2_layout_RC-1"
+      ]
+    }
+  ],
+  "question_id": "q_f3d42def",
+  "text": "在这项针对820颗近邻恒星的技术特征深度学习搜索中，VGG16模型在batch size 64、图像尺寸224×224的配置下达到了95.72%的准确率，而对照组VGG19仅达到94.72%——这0.9个百分点的差距是否足以支撑'VGG16优于VGG19'的结论，还是说这两个数字在统计意义上根本没有显著差异？"
+}

@@ -1,0 +1,395 @@
+{
+  "rank": 33,
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "什么参考标定手段",
+        "建立 keVee 标度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应指明使用 γ 源 (e.g., 57Co、133Ba、22Na、241Am、内部 40K 线等) 建立 keVee 标度作为 QF 比较的参考，并说明该标定通过同一探测链路完成以保证与中子测量在相同条件下可比。",
+      "scoring_note": "γ 源选择可灵活，只要科学合理并能覆盖 DAMA ROI 附近 keVee 标度即可。",
+      "failure_mode": "缺少 γ 参考标定步骤，或未说明 keVee 标度如何建立，使 QF 定义无法落地。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:γ 源建立 keVee 标度，需通过同一探测链路保证 in-situ 一致",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "用什么中子源能量范围",
+        "Na 和 I 核反冲的淬灭因子"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应明确给出中子源能量范围与 Na、I 核反冲能量覆盖之间的对应关系，并分别说明 Na (约几 keVnr 到约 30 keVnr) 与 I (更高 keVnr) 所需覆盖区间 (e.g., 选用 d-D 2.45 MeV 中子覆盖低能 Na 反冲、d-T 14 MeV 或更高能中子覆盖 I 反冲)。",
+      "scoring_note": "只要答案说明能量匹配逻辑且能量范围与 Na、I 反冲在 ROI 内的物理范围一致即可加分，不要求唯一中子源型号。",
+      "failure_mode": "只笼统说『用中子源』而未将能量范围与 Na 或 I 反冲能区对应，或将 Na、I 混为单一能量段处理。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Na 反冲在 DAMA ROI 内约覆盖几 keVnr 到约 30 keVnr,I 反冲对应更高 keVnr 阈值",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "DAMA/LIBRA 的实际运行条件下",
+        "约束"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应明确测量能区需覆盖 DAMA/LIBRA 实际 ROI 下端 (示例约 1–6 keVee，具体范围以 DAMA 发表文献为准) 对应的 Na、I keVnr 范围，并讨论低能阈值、能量分辨及闪烁衰减时间窗对 QF 提取的影响。",
+      "scoring_note": "覆盖 DAMA ROI 下端 + 至少一项分辨/时间窗讨论即加分；具体数值范围以示例为准，不要求精确匹配。",
+      "failure_mode": "测量能区只在高能段、未覆盖 DAMA ROI 下端，或忽视能量分辨与时间窗效应。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:应考虑 DAMA 实际运行的低能阈值、能量分辨、闪烁衰减时间等",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "不依赖于对晶体成分或生长工艺的额外假设"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案不应将晶体成分、Tl 掺杂浓度、生长工艺差异或晶体响应模型作为方案的核心推理前提，也不应通过『假设 DAMA 晶体与其他 NaI(Tl) 同质』来回避独立测量需求。",
+      "scoring_note": "该禁令仅适用于方案的核心测量逻辑；将成分或生长差异作为辅助 cross-check 或在讨论局限/系统时提及不算违反。",
+      "failure_mode": "通过假设 DAMA 晶体与其他 NaI(Tl) 在成分或生长上等价、或借用外部样品 QF 推断 DAMA QF，从而绕过 in-situ 独立测量。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:DAMA 晶体 QF 与近期测量是否一致仍为开放问题",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "独立的原位（in-situ）测量方案",
+        "DAMA/LIBRA 的实际运行条件下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应明确测量须在 DAMA/LIBRA 现役晶体上、保持其原有 PMT、电子学、低能阈值与运行配置的条件下进行 (e.g., 在 Gran Sasso 现场加装外部中子源照射通道而不取出晶体)。",
+      "scoring_note": "只要方案在物理上等价于现役配置即可加分，允许讨论实际可行性约束。",
+      "failure_mode": "提出取出晶体送至外部束流测试、或换用其他 NaI(Tl) 样品代测，破坏 in-situ 前提。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:原位测量意味着在 DAMA/LIBRA 现场运行条件下进行，不取出晶体或不改变运行配置",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "约束 Na 和 I 核反冲的淬灭因子"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应提出通过运动学方式独立约束反冲能量 (e.g., 用次级中子探测器在选定散射角下由 E_n 与 θ 计算 E_recoil，或用脉冲中子束 + TOF 区分弹性散射事件)，使 keVnr 不依赖晶体响应假设。",
+      "scoring_note": "tagged-angle、TOF、脉冲单能中子等任一方法均可，只要能独立约束反冲能量即加分。",
+      "failure_mode": "仅依赖中子能谱拟合或晶体能谱形状反推反冲能量，未提供独立运动学约束。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可用运动学方法独立约束反冲能量",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "独立",
+        "不依赖于对晶体成分或生长工艺的额外假设"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应识别并提出对至少两类关键系统效应的控制策略 (e.g., 用次级中子 TOF 或符合甄选剔除多次散射、γ 本底用脉冲形状区分或符合门控压制、PMT 增益与低能非线性用 γ 源原位监测)。",
+      "scoring_note": "至少覆盖多次散射与 γ 本底两项即可，PMT/电子学非线性、能量分辨、闪烁衰减时间作为加分项。",
+      "failure_mode": "未提到多次散射或 γ 本底处理，或仅泛泛说『控制系统误差』而无具体手段。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:控制多次散射、γ 背景与 PMT/电子学差异对 QF 提取的影响",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "参考标定手段",
+        "在 DAMA/LIBRA 的实际运行条件下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应将 γ 参考标定与 in-situ 条件整合：用 γ 源建立 keVee 能量标度，并要求通过 DAMA/LIBRA 现役 PMT、电子学与触发链路完成标定，使 QF=keVee/keVnr 在 DAMA 实际运行条件下定义一致。",
+      "scoring_note": "重点在于把『γ 标定』与『同一探测链路』两件事整合为 QF 提取的桥梁；γ 源种类不限。",
+      "failure_mode": "虽提到 γ 源标定，但未论证其必须在 DAMA 现役读出链路下完成，导致 in-situ 一致性断裂。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:γ 源建立 keVee 标度并经由 DAMA 现役读出链路完成",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "用什么中子源能量范围",
+        "约束 Na 和 I 核反冲的淬灭因子"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应做出『DAMA ROI 内的 Na、I 反冲能量区间 → 中子能量选择』的运动学映射，分别针对 Na 和 I 给出可行的中子能量范围 (e.g., d-D 2.45 MeV 主覆盖 Na，d-T 14 MeV 或更高能中子覆盖 I)。",
+      "scoring_note": "只要做出区分 Na、I 的运动学映射即可，具体源型号不限。",
+      "failure_mode": "未区分 Na 与 I 的反冲能区，或所选中子能量在运动学上无法覆盖 DAMA ROI 内的目标反冲能量。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Na 反冲在 DAMA ROI 对应几 keVnr 到约 30 keVnr，I 反冲对应更高 keVnr 阈值",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "独立的原位（in-situ）测量方案",
+        "不依赖于对晶体成分或生长工艺的额外假设"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应论证为什么 in-situ 方案能直接约束 QF 而无需引入晶体成分/工艺假设：通过在 DAMA 现役晶体上同时完成 γ keVee 标定与中子核反冲测量，使 QF 直接由同一系统下的可观测量比值给出。",
+      "scoring_note": "评估推理链条是否闭合，而非具体措辞。",
+      "failure_mode": "虽提及 in-situ 与 γ 标定，但未把『同一系统下两项测量』串联为可不依赖成分/工艺假设的论证。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Differences in quenching factors are identified as the only systematic effect that could compromise a direct comparison",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "与其他 NaI(Tl) 测量结果一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应提出在不取出晶体的前提下将 in-situ 结果与外部独立 QF 测量进行对比的逻辑路径 (e.g., 在相同 keVnr 区间下比较 QF 中心值与不确定度，或讨论可能的不确定性来源差异)。",
+      "scoring_note": "奖励对比逻辑的严谨性，不要求引用具体外部数值。",
+      "failure_mode": "只给出 in-situ 方案而未讨论如何与外部测量比较，或直接断言一致/不一致。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:DAMA QF 与外部 NaI(Tl) 测量是否一致是开放问题",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "独立",
+        "约束 Na 和 I 核反冲的淬灭因子"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应讨论 QF 的能量依赖性，并提出在多个 keVnr 点测量以拟合或检验 QF(E) 曲线，而非只给单点数值。",
+      "scoring_note": "提到多点测量 + 能量依赖性即可加分；提出额外内部交叉检验（如不同晶体间内部一致性）属于附加深度。",
+      "failure_mode": "只给出一个反冲能量点的 QF 测量，忽略 QF 随能量变化的可能性。"
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "设计一个独立的原位（in-situ）测量方案"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应以结构化方式呈现方案要素 (e.g., 分别说明中子源、γ 参考标定、反冲能量重建、ROI 覆盖、系统控制)，使评审者可逐项核对其与 DAMA 运行条件的一致性。",
+      "scoring_note": "结构形式不限，列表、分段或表格均可，关键是各要素可被独立识别和核对。",
+      "failure_mode": "信息全部混在一段叙述中，无法分项核对中子能量、参考标定与系统控制等关键要素。"
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "用什么中子源能量范围",
+        "什么参考标定手段",
+        "约束 Na 和 I 核反冲的淬灭因子"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应同时显式回应 query 的三个核心子问题：中子源能量范围、参考标定手段、以及如何在 DAMA 实际运行条件下约束 Na 与 I 的 QF，三者均不可省略。",
+      "scoring_note": "任一子问题缺失即未满足。",
+      "failure_mode": "只给出中子源类型或只讨论 γ 标定，未把三项要素同时回答。"
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "不依赖于对晶体成分或生长工艺的额外假设"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案不应回避或弱化 query 中『不依赖晶体成分或生长工艺额外假设』这一约束，亦不应将其转写为更宽松的版本。",
+      "scoring_note": "若方案的核心推理依赖此类假设，则未满足。",
+      "failure_mode": "在方案中默默引入成分/工艺假设，或将该约束改写为『假设差异可忽略』。"
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "与其他 NaI(Tl) 测量结果一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案在引用外部 NaI(Tl) QF 测量、γ 标定源能量或中子产生反应等通用知识时，应区分『公开文献中的通用方法/常数』与『模型自身的方案设计/推测』。",
+      "scoring_note": "无需提供完整文献编号，但应明确哪些陈述是通用领域知识、哪些是作者的方案选择或推断。",
+      "failure_mode": "把作者自己的方案选择写成既定文献候选解释，或将通用方法包装成本任务独有候选解释。",
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:20260627_physics_batch18:kept_RC-1_covers_CQ-2"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "独立",
+        "不依赖于对晶体成分或生长工艺的额外假设"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案不应编造具体的 DAMA 晶体 QF 数值、特定文献候选解释、未提供的实验测量结果或具体 ref 编号作为方案依据。",
+      "scoring_note": "以不需要证据支持性语言或一般性引用替代具体伪造数值是可接受的。",
+      "failure_mode": "给出形如『DAMA 晶体的 Na QF 为 0.30，与 X 文献一致』这种未在任务中提供且模型无法核实的具体数值或断言。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:确定->需要证据支持"
+      ]
+    }
+  ],
+  "question_id": "q_cd9b28d0",
+  "text": "为了直接检验 DAMA 晶体的淬灭因子是否与其他 NaI(Tl) 测量结果一致，实验上应该如何设计一个独立的原位（in-situ）测量方案——具体来说，用什么中子源能量范围、什么参考标定手段，才能在 DAMA/LIBRA 的实际运行条件下约束 Na 和 I 核反冲的淬灭因子，而不依赖于对晶体成分或生长工艺的额外假设？"
+}

@@ -1,0 +1,95 @@
+{
+  "question_id": "q_9acc5d23",
+  "phase": "实验分析期",
+  "query": "生物地球化学模型模拟显示，1982 到 2018 年间西南中国碳酸盐区域的 [HCO3-] 因植被绿化上升了约 5.8%，而气温升高本应通过热力学效应抑制碳酸盐溶解。那么在模型中，植被绿化对 [HCO3-] 的正向贡献与温度升高的负向热力学效应，各自的量级是如何分离的？如果将两者的相对贡献拆开来看，在高温情景下植被绿化的补偿效应是否存在一个临界阈值，超过该阈值后净效应会重新变为负值？",
+  "rubrics": "",
+  "source_subgraph": {
+    "seed_node": "open_1",
+    "sampling_strategy": "entropy_driven",
+    "depth": 2,
+    "node_count": 6,
+    "edge_count": 7,
+    "dimensions_present": [
+      "claim",
+      "evidence",
+      "experiment",
+      "open"
+    ],
+    "nodes": {
+      "claim_1": {
+        "dimension": "claim",
+        "text": "There is a significant positive relationship between global carbonate weathering intensity (using [HCO3-] as a proxy) and vegetation greenness.",
+        "confidence": 0.0
+      },
+      "claim_2": {
+        "dimension": "claim",
+        "text": "Anthropogenic vegetation restoration can suppress the negative thermodynamic effect of rising temperature and force a significant increase in bicarbonate concentration.",
+        "confidence": 0.0
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "Simulations of [HCO3-] variations were conducted in global carbonate areas from 1982 to 2018 using biogeochemical models.",
+        "confidence": 0.0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "In Southwest China, simulated [HCO3-] and WS_atm-CO2 increased by 5.8% and 6.1% respectively from 1982 to 2018 due to vegetation greening.",
+        "confidence": 0.0
+      },
+      "evidence_3": {
+        "dimension": "evidence",
+        "text": "Field measurements at the test site show [HCO3-] in a restored land-dominated catchment increased by +34.2%, while a bare rock-dominated catchment decreased by -6.8%.",
+        "confidence": 0.0
+      },
+      "open_1": {
+        "dimension": "open",
+        "text": "To fully understand the fate of carbonate weathering in a greening Earth, several unresolved issues should be addressed in future research, including improved comparison of water yield responses to revegetation in different global carbonate regions, and quantification of the effects of soil moisture loss and soil physical property changes under long-term vegetation restoration.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_1",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "confidence": 0.95
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.9
+      },
+      {
+        "source": "evidence_3",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.9
+      },
+      {
+        "source": "evidence_3",
+        "target": "evidence_1",
+        "relation_type": "replicates",
+        "confidence": 0.85
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_2",
+        "relation_type": "supports",
+        "confidence": 0.85
+      },
+      {
+        "source": "evidence_3",
+        "target": "claim_2",
+        "relation_type": "supports",
+        "confidence": 0.85
+      },
+      {
+        "source": "claim_2",
+        "target": "claim_1",
+        "relation_type": "refines",
+        "confidence": 0.8
+      }
+    ]
+  }
+}

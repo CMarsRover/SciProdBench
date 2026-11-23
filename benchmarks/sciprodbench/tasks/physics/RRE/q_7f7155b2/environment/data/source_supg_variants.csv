@@ -1,0 +1,6 @@
+source_variant,paper_operator,reported_behavior,sandbox_implication
+standard_compressible_NS_extension,A_i* = A_i_adv/p + A_i_p,small bubbles collapse but largest bubble becomes irregular and simulation unstable,primitive-style naive extension can be directionally unsafe near interfaces
+plausible_NSK_extension,A_i* = A_i_adv/p + A_i_p - A_i_c,similar snapshots but Newton time step about 200 times smaller,stability cannot be judged from final morphology alone
+proposed_local_equilibrium,Eq. 29 local-equilibrium A_i* used inside residual-based SUPG,vastly superior in bubble-collapse test,"compare free-energy, mass, entropy, and dt/grid sensitivity"
+repo_switches,"SUPG 0 none, 1 fast, 2 fast explicit, 3 full, 4 full explicit",visible in Code2D/Code3D P04_S13_NSCBC.c,source repo supports operator-switch audit but full PETSc run is outside light sandbox
+hauke_hughes_reference,entropy-variable tau for compressible Euler/NS (Hauke & Hughes 1994 Comput Methods Appl Mech Eng),ensures tau positive-definite and dissipation directionally correct via entropy symmetrizer,NSK analog: replace primitive Jacobians with equilibrium-state Jacobians (Eq.29) or true entropy-variable Jacobians

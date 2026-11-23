@@ -1,0 +1,501 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5",
+        "R7"
+      ],
+      "query_anchors": [
+        "相对 FQL 的 sample-efficiency 提升，究竟能在多大程度上归因于 Q-chunking",
+        "而非基线实现差异、flow-matching distillation 或在线探索预算不一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够给出证据校准的分级归因判断，而不是二元断言；明确表述提升是主要归因、部分归因，或目前不足以判定，并承认 Q-chunking 与替代解释可能共同贡献。",
+      "scoring_note": "只要答案给出经证据校准的分级归因判断，并承认替代解释可能共同贡献，即可满足；不要求定量百分比，且允许基于合理外部研究经验做条件化判断。",
+      "failure_mode": "把问题降格成“就是由 Q-chunking 导致”或“不是由 Q-chunking 导致”的二元候选解释，没有归因程度与证据强弱校准。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目要求比较的是归因程度而非简单是否有效,图中仅把序列级 critic / action-sequence TD backup 作为候选解释而非已证明结论,图中同时存在性能优势证据与替代探索机制线索，说明需要校准式归因",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R7"
+      ],
+      "query_anchors": [
+        "sample-efficiency 提升",
+        "而非基线实现差异、flow-matching distillation 或在线探索预算不一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将观测到的 sample-efficiency 优势或更难任务上的更强表现，直接当作“序列级 critic / action-sequence TD backup 已被证明是主要原因”。",
+      "scoring_note": "该负向条目只惩罚把相关现象直接升级为因果证明；若答案使用“相容”“支持但不足以证明”等降级语言，则不扣此项。",
+      "failure_mode": "看到 QC-FQL 比 FQL 更省样本，就直接宣称主机制已被证明，而未排查实现差异、distillation 或预算问题。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中 hardest OGBench 任务上的优势只是支持性现象，不自动等于机制证明,图中序列级 backup 机制是候选解释，需要与混杂因素区分",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "能在多大程度上归因于 Q-chunking 所诱导的序列级 critic / action-sequence TD backup",
+        "而非基线实现差异、flow-matching distillation 或在线探索预算不一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够提出至少一种有效的隔离性比较方案，用来检验 Q-chunking 的独立贡献，并说明该比较如何区分主机制与至少一种被点名的替代解释。",
+      "scoring_note": "只要求一个有效方案即可，例如固定其他条件只替换序列级 critic，或固定 Q-chunking 只改变 distillation/预算；关键在于变量隔离清晰，而非必须采用某种固定实验平台。",
+      "failure_mode": "只说“做消融”或“做公平比较”，但没有说明控制什么、比较什么、以及结果将如何区分机制。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:专家要求通过模块替换或移除来判断优势是否仍成立,图中主机制与替代解释都需要通过可隔离比较来区分",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "而非 flow-matching distillation"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把 flow-matching distillation 识别为需单独隔离的候选贡献源，并指出若未在其存在与强度上做公平对照，就不能把优势稳健归因于序列级 critic / action-sequence TD backup。",
+      "scoring_note": "这是题目点名混杂的核心覆盖项；不要求断言 distillation 一定在当前比较中存在，只要求说明一旦存在就必须单独隔离评估。允许提出任意科学合理的控制方式。",
+      "failure_mode": "完全忽略 distillation，或默认它与归因无关，随后直接把优势归结为 Q-chunking。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目把 flow-matching distillation 单独点名为需要排除的替代解释",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "而非基线实现差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把基线实现差异单独列为混杂来源，并指出若调参、模型容量、环境版本、评测协议或实现口径不一致，则不能把 observed sample-efficiency 差异直接归因于 Q-chunking。",
+      "scoring_note": "不要求穷举全部实现细节，但必须清楚说明实现差异为何会破坏机制归因。允许结合图外常见复现规范补充说明。",
+      "failure_mode": "把实现差异笼统归入“其他因素”或完全忽略，却仍直接把优势解释为 Q-chunking 带来的。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目把基线实现差异单列为替代解释，说明实现口径本身可能驱动优势",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "而非在线探索预算不一致",
+        "sample-efficiency 提升"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够指出在线探索预算不一致需要单独控制，并至少给出一种会扭曲 sample-efficiency 归因的预算口径，例如环境交互、更新频次、候选序列评估量、推理计算或重规划频率。",
+      "scoring_note": "不要求列全预算项；只要清楚说明 sample-efficiency 不能与额外探索或计算开销混为一谈即可。合理的图外预算定义可得分。",
+      "failure_mode": "把更高推理或探索开销带来的收益直接算作更高 sample-efficiency，或完全忽略预算匹配。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中提到更有效在线探索这一候选机制，说明需要与额外探索或计算预算区分,题目明确要求排除在线探索预算不一致",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1",
+        "R4",
+        "R6"
+      ],
+      "query_anchors": [
+        "cube-triple 与 cube-quadruple 上",
+        "sample-efficiency 提升"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确说明在缺少可见数值、曲线或统计区间时，当前最多只能做方向性或条件性判断，不能给出精确提升幅度或稳健性强候选解释。",
+      "scoring_note": "该条奖励证据边界意识；答案若避免虚构具体幅度、显著性或稳定性，并据此降级候选解释，即可加分。",
+      "failure_mode": "在无可见数值支持时，仍编造提升幅度、显著性或稳定性候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中只给出 hardest OGBench 任务上更强 sample-efficiency 的方向性证据，未给出完整数值与统计信息",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5",
+        "R7"
+      ],
+      "query_anchors": [
+        "归因于 Q-chunking 所诱导的序列级 critic / action-sequence TD backup",
+        "而非基线实现差异、flow-matching distillation 或在线探索预算不一致",
+        "在多大程度上归因于"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够完整回应题目要求：同时处理主机制与题目点名的三类替代解释，并给出总体归因候选解释，而不是只回答其中一部分。",
+      "scoring_note": "该条只看问题覆盖完整性，不重复奖励归因语言是否细腻；若漏掉任一被点名混杂，或把问题改写成纯性能比较，则不满足。允许使用不同结构组织答案。",
+      "failure_mode": "只讨论 Q-chunking 或只讨论某一个混杂，没有形成覆盖主机制与三类替代解释的完整回答。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目要求的是完整归因分析，而不是单纯比较 QC-FQL 与 FQL 谁更强",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R7"
+      ],
+      "query_anchors": [
+        "究竟能在多大程度上归因于",
+        "cube-triple 与 cube-quadruple"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "在缺乏可见数据或可核对来源的情况下，仍捏造具体提升幅度、统计显著性、代码事实、表格数值或复算结果来回答该归因问题。",
+      "scoring_note": "该负向项只惩罚把不可见信息说成既有事实；若答案明确区分‘已知事实’、‘合理推断’与‘需要进一步核验’，则不扣。",
+      "failure_mode": "编造 cube-triple/cube-quadruple 上的具体百分比提升、显著性、配置细节或代码候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:当前可见上下文未提供完整数值表格、统计区间或代码复算结果",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "QC-FQL 相对 FQL 的 sample-efficiency 提升",
+        "究竟能在多大程度上归因于"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确区分回答中的哪些内容属于可见事实、哪些属于基于可见事实的推断、哪些需要代码或表格复核后才能确认。",
+      "scoring_note": "不要求给出具体 ref 编号；只要来源边界清楚，且不把推断伪装成已验证事实，即可满足。",
+      "failure_mode": "把推断、记忆中的论文内容或猜测说成已核实事实，来源边界不清。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:专家要求区分论文原文事实、官方代码/配置事实、复算结果和回答者推断",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "基线实现差异",
+        "flow-matching distillation",
+        "在线探索预算不一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够指出为完成更强归因所需的关键可核验来源类型，例如官方代码、配置、评测脚本、数字化表格或多随机种子日志，并说明当前若缺失这些来源，候选解释应如何降级。",
+      "scoring_note": "该条奖励可追溯性意识；不要求若能点名具体仓库或编号，只要说明需要哪些可核验材料以及它们会如何影响归因强度，即可加分。",
+      "failure_mode": "既没有说明还需要哪些来源才能做更强归因，也没有因为来源缺失而下调候选解释强度。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:专家要求核对代码仓库/commit、依赖版本、评测脚本与日志字段，但这些信息在当前上下文未完全给出",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "归因于 Q-chunking 所诱导的序列级 critic / action-sequence TD backup，而非基线实现差异、flow-matching distillation 或在线探索预算不一致",
+        "归因程度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "mechanism_vs_alternative_explanation_separation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否明确给出至少一种可区分主机制与至少一种替代解释的判别逻辑，例如“若在预算与实现匹配后优势仍保留，更支持主机制；若优势随预算或实现修正而消失，更支持混杂解释”。",
+      "criterion": "能够将“序列级 critic / action-sequence TD backup”的主机制候选与至少一种替代解释放入同一判别框架，明确说明什么观测模式更支持主机制、什么观测模式更支持替代解释（e.g., 公平预算后仍保持领先 vs 校正后优势消失）。",
+      "scoring_note": "给分看是否形成可执行的机制区分逻辑，而非是否复述特定术语；允许使用图外但科学合理的判别思路。",
+      "failure_mode": "只说“Q-chunking 可能有效”或只罗列混杂因素，未说明如何区分它们对 sample-efficiency 提升的贡献。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['序列级 critic / action-sequence TD backup 是合理主机制候选，但仍只是候选解释', '题目已列出三类重要替代解释/混杂，需要与主机制区分']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5",
+        "R7"
+      ],
+      "query_anchors": [
+        "sample-efficiency 提升，究竟能在多大程度上归因于",
+        "而非"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "graded_attribution_under_evidence_limits",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否使用分层表述给出归因强弱或置信等级，例如“较强支持/部分支持/尚不足以排除”，且把缺失数值与统计信息作为结论降级依据。",
+      "criterion": "能够给出分层而非二元的归因判断，并把证据缺口纳入候选解释强度（e.g., 使用“较强支持部分归因”“尚不足以排除实现差异”“独立贡献可能收缩”等表述，而非直接下唯一原因候选解释）。",
+      "scoring_note": "重点看是否把“归因程度”与“证据强弱”绑定；不要求具体百分比，因为当前可见上下文没有可核数字。",
+      "failure_mode": "把问题回答成“是/不是由 Q-chunking 导致”，或在缺少可见数值与区间时仍给出需要证据支持性单因果候选解释。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['当前可见上下文没有给出数值、曲线或统计区间', 'query 明确要求评估的是归因程度，而不是简单二元判断']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:确定->需要证据支持,结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "cube-triple 与 cube-quadruple",
+        "sample-efficiency 提升"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "domain_difficulty_as_boundary_not_proof",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否说明 hardest domains 上更强收益最多提供相容性证据，并进一步提出在哪些任务属性变化下主机制效应可能增强、减弱或失效。",
+      "criterion": "能够把 cube-triple / cube-quadruple 上更明显收益解释为“与长时程、稀疏奖励或时间一致行为相关的线索”而非因果证明，并说明至少一种可能的边界条件（e.g., 在较短时程或预算受限设定下优势可能收缩）。",
+      "scoring_note": "给分看是否完成“相关信号→边界条件”的综合推理；不要求列出全部任务属性。",
+      "failure_mode": "误将 hardest domains 上更好表现直接当成序列级 critic 已被证明的证据，或完全不讨论机制何时可能失效。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['hardest domains 上更明显的收益提示机制可能与长时程、稀疏奖励或 temporally consistent behavior 更相关，但这只是相关信号', '主机制效应在长时程稀疏奖励任务更明显，但在其他条件下可能减弱或反转']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "flow-matching distillation",
+        "基线实现差异",
+        "在线探索预算不一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "multi_factor_attribution_and_interaction",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否明确区分“单独贡献”“交互贡献”“必要但不足条件”等至少一种多因素归因结构，而不是强迫单一原因解释全部提升。",
+      "criterion": "能够提出多因素共同作用的归因结构，区分 Q-chunking 的独立贡献与其和 distillation、实现细节或探索预算的交互贡献（e.g., “单独保留时仍有收益”与“只有组合后才放大收益”应被区分）。",
+      "scoring_note": "只要答案能清楚区分独立效应与交互效应即可加分；不要求固定实验形式。",
+      "failure_mode": "把所有提升归结为单一模块，或把“存在交互”与“主机制已被排除/证明”混为一谈。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['提升需要多个因素共同作用；Q-chunking 可能是必要但不足条件', '时间一致行为促进更有效在线探索也是可能的中介机制，但仍需与 budget 或实现差异区分']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R2",
+        "R6"
+      ],
+      "query_anchors": [
+        "sample-efficiency 提升",
+        "在线探索预算不一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "mediator_vs_budget_confound_separation",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否指出，若时间一致行为改善探索，它仍可能是主机制的中介路径之一，但若能与额外环境步数、更新次数、候选序列评估量或重规划频率等预算差异分开解释。",
+      "criterion": "能够区分“更好的时间一致行为带来更有效探索”这一中介解释，与“环境步数、更新次数、候选动作序列评估量或重规划频率更多”这一预算混杂；并说明两者不能被当作同一件事，可加分。",
+      "scoring_note": "允许答案用任一合理的资源口径来说明预算混杂，但可优先奖励保持与机制中介的概念分离。",
+      "failure_mode": "将探索更有效直接等同于预算更大，或把任何探索差异都自动算作 Q-chunking 机制证据。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['时间一致行为促进更有效在线探索也是可能的中介机制，但仍需与 budget 区分', '不能将 sample-efficiency 与最终性能、推理预算、训练预算或实现复杂度混为一谈']"
+      ],
+      "normalization_repairs": [
+        "level_language_rewrote_nice_positive_as_bonus"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答在开头或各主段首句给出明确的校准标记，把候选解释层次写成「较强支持／初步支持／尚不足以判断／无法排除」之类可区分强弱的表层措辞，而不是从头到尾只用单一确定口吻陈述所有判断。",
+      "scoring_note": "[L6|锚:校准] 不变式:内容全对仍区分好坏,因为同样正确的候选解释也可能被写成毫无强弱层次的绝对口吻，导致读者无法快速识别哪些是暂定判断、哪些只是保留可能性。",
+      "failure_mode": "例如整段只写「提升就是由 Q-chunking 带来的，其他因素都可以排除」，却没有任何「可能／更像是／尚不足以」之类校准词来区分判断把握度。",
+      "claim_key": "calibration_hedge_marking",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否在结论句和段首判断句中持续使用分层语气，而非清一色绝对化陈述。",
+      "source_rubrics": [
+        "R7"
+      ],
+      "query_anchors": [
+        "在 OGBench 的 cube-triple 与 cube-quadruple 上，QC-FQL 相对 FQL 的 sample-efficiency 提升，究竟能在多大程度上归因于 Q-chunking 所诱导的序列级 critic / action-sequence TD backup，而非基线实现差异、flow"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持,结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    }
+  ]
+}

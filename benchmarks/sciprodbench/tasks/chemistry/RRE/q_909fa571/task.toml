@@ -1,0 +1,51 @@
+schema_version = "1.4"
+
+[task]
+name = "sciprodbench/q_909fa571"
+version = "1.0.0"
+description = "硬碳储钠：G 带位移能否当机理"
+authors = [{ name = "SciProdBench", email = "unknown" }]
+keywords = ["chemistry", "scientific_reasoning", "hard_carbon_raman_dft", "pytest"]
+
+[metadata]
+difficulty = "hard"
+category = "scientific_reasoning"
+kind = "hard_carbon_raman_dft"
+source_sciprodbench_task_id = "q_909fa571"
+paper = "An_enhanced_three-stage_model_for_sodium_storage_in_hard_carbons"
+# Physics Harbor template paths (copy these keys on later tasks).
+workdir = "/app"
+data_dir = "/app/data"
+results_dir = "/app/results"
+report_path = "/app/report.md"
+tests_mount = "/tests"
+reward_path = "/logs/verifier/reward.txt"
+required_result_files = [
+    "raman_fit_features.csv",
+    "stage_raman_summary.csv",
+    "dft_site_ranking.csv",
+]
+gold_contract = "run_py_raman_dft"
+notes = """
+Environment: Linux python:3.12-slim base. Scientific packages are NOT preinstalled; the agent (and solve.sh) must pip install if needed.
+Data visible to the agent lives under /app (see data_dir). Hidden checks live in /tests and are mounted only at verify time.
+Do not use /app/result (singular). Only /app/results is scored.
+No rewrite field in task.json; instruction uses README/query scientific question aligned to data/run.py.
+Old unittest asked for raman_fit_results.csv / adsorption_energy_table.csv. Locked object is run.py raman_fit_features.csv + stage_raman_summary.csv + dft_site_ranking.csv.
+"""
+
+[agent]
+timeout_sec = 5400
+
+[verifier]
+timeout_sec = 180
+
+[environment]
+docker_image = "harbor-chemistry-slim:latest"
+os = "linux"
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+allow_internet = true

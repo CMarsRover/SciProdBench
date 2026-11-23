@@ -1,0 +1,132 @@
+{
+  "task_id": "q_c6104977",
+  "kind": "streptomyces_foraging",
+  "title": "Streptomyces foraging carbon depletion causality audit",
+  "checks": [
+    {
+      "name": "FOR-DIM-1",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "causality_decision_matrix.csv",
+      "expected": "direct carbon vs microenvironment vs developmental hypotheses compared"
+    },
+    {
+      "name": "FOR-COL-1",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "causality_decision_matrix.csv",
+      "column": "hypothesis",
+      "expected": "decision matrix records hypothesis"
+    },
+    {
+      "name": "FOR-COL-2",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "causality_decision_matrix.csv",
+      "column": "claim_strength",
+      "expected": "decision matrix records claim_strength"
+    },
+    {
+      "name": "FOR-DIM-3",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "unique_count",
+      "file": "carbon_rescue_tests.csv",
+      "column": "condition",
+      "min_count": 3,
+      "expected": "carbon add-back plus analog/control conditions required"
+    },
+    {
+      "name": "FOR-COL-3",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "carbon_rescue_tests.csv",
+      "column": "foraging_score",
+      "expected": "rescue table records foraging_score"
+    },
+    {
+      "name": "FOR-DIM-4",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "unique_count",
+      "file": "microenvironment_confound_checks.csv",
+      "column": "comparison",
+      "min_count": 3,
+      "expected": "pH/VOC/biomass confounds assessed"
+    },
+    {
+      "name": "FOR-COL-4",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "microenvironment_confound_checks.csv",
+      "column": "pearson_r",
+      "expected": "confound table records pearson_r"
+    },
+    {
+      "name": "FOR-DIM-5",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "unique_count",
+      "file": "pathway_mutant_epistasis.csv",
+      "column": "strain",
+      "min_count": 2,
+      "expected": "adpA/c-di-GMP pathway-mutant epistasis assessed"
+    },
+    {
+      "name": "FOR-COL-5",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "pathway_mutant_epistasis.csv",
+      "column": "developmental_program_required",
+      "expected": "epistasis table records developmental_program_required"
+    },
+    {
+      "name": "FOR-NUM-1",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "numeric_agg",
+      "file": "carbon_rescue_tests.csv",
+      "filter": {
+        "condition": "glucose_rescue"
+      },
+      "column": "foraging_score",
+      "aggregate": "max",
+      "max": 0.25,
+      "expected": "glucose add-back blocks foraging in rescue diagnostic",
+      "citation": "Tenconi et al. (2022) Nat. Microbiol. 7:689 — glucose/fructose depletion triggers foraging onset; carbon add-back restores growth preventing phenotypic transition; foraging_score <= 0.25 indicates block"
+    },
+    {
+      "name": "FOR-NUM-2",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "numeric_agg",
+      "file": "carbon_rescue_tests.csv",
+      "filter": {
+        "condition": "nonmetabolizable_analog"
+      },
+      "column": "foraging_score",
+      "aggregate": "min",
+      "min": 0.7,
+      "expected": "nonmetabolizable analog does not rescue by itself",
+      "citation": "Tenconi et al. (2022) Nat. Microbiol. 7:689 — nonmetabolizable carbon analogs (2-deoxyglucose, 3-O-methylglucose) cannot be catabolised; foraging_score >= 0.7 demonstrates sensing is insufficient without metabolism"
+    },
+    {
+      "name": "FOR-NUM-3",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "numeric_agg",
+      "file": "pathway_mutant_epistasis.csv",
+      "column": "developmental_program_required",
+      "aggregate": "max",
+      "min": 1,
+      "expected": "pathway mutant can block foraging despite carbon depletion",
+      "citation": "Tenconi et al. (2022) Nat. Microbiol. 7:689 — adpA null mutant cannot undergo developmental transition despite carbon depletion; c-di-GMP level gates the developmental switch independently of carbon status"
+    }
+  ]
+}

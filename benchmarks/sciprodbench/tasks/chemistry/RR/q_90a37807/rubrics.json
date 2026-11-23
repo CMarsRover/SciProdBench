@@ -1,0 +1,459 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "用 GEO 中人淋巴细胞的 γ 射线表达谱去筛选来那度胺和氯沙坦"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "指出评价反向映射时应检查辐射签名与药物签名的实验背景是否可比。",
+      "scoring_note": "该项直接锚定用户提出的筛选场景；可比性可从细胞类型、物种、处理时间、剂量、平台或基线状态等任一合理角度说明，不要求知道原研究的具体参数。",
+      "failure_mode": "默认任何来源的药物签名都可与人淋巴细胞辐射签名直接比较，而不讨论背景可比性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:辐射表达谱来自 GEO 数据集 GSE44245 的人淋巴细胞，并被用于筛选候选药物签名",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "转录响应方向相反",
+        "真实 radioprotective activity"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "区分“转录签名被逆转”和“辐射损伤被功能性缓解”这两个证据层级。",
+      "scoring_note": "应说明表达层面的反向变化需要功能终点验证才可支持抗辐射活性；功能终点可包括但不限于细胞存活、DNA 损伤、组织损伤、炎症或动物生存。",
+      "failure_mode": "把表达层面的反向变化直接当成组织损伤修复或生存获益的因果证据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见任务把转录反向匹配作为候选药物进入体内验证的前提之一",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "转录响应方向相反",
+        "筛选来那度胺和氯沙坦"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "指出反向签名需要有辐射相关生物过程的可解释性支撑，而不能只依赖表达向量的负相关。",
+      "scoring_note": "可接受的解释包括 DNA 损伤应答、炎症、细胞死亡、免疫调节或其他辐射相关通路；不要求列出固定通路。",
+      "failure_mode": "只说相似性分数或相关方向相反，因此候选药物合理，而没有讨论任何辐射相关生物过程。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:候选药物选择依赖于辐射响应与化合物响应的方向性比较",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "会不会把细胞类型差异误当成抗辐射效应"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确指出人淋巴细胞 γ 射线表达谱不能被默认视为全身多组织辐射防护效应的充分代表。",
+      "scoring_note": "答案不需要枚举具体器官；只要说明从淋巴细胞到体内防护存在组织特异性外推限制即可。",
+      "failure_mode": "声称人淋巴细胞表达谱足以代表全身辐射防护，或完全忽略组织特异性问题。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确关注从人淋巴细胞表达谱外推到体内辐射防护时的细胞类型差异问题",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_EC-5_neg_overlap"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "当作进入动物实验的前提",
+        "进入动物实验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明从计算候选进入动物实验前可设置中间验证层级来降低误判风险。",
+      "scoring_note": "中间验证路线开放，例如同一细胞类型复验、多细胞类型比较、辐射加药共处理、功能性损伤终点或机制通路验证；不要求指定唯一技术。",
+      "failure_mode": "把计算反向匹配直接作为充分的动物实验推进依据，而不提出任何中间验证需求。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见流程显示来那度胺和氯沙坦被选作进一步体内验证候选",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "为什么把“转录响应方向相反”当作进入动物实验的前提"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将“转录响应方向相反”解释为假设生成或优先级排序信号，而非有证据提示抗辐射活性的充分条件。",
+      "scoring_note": "该项评价决策逻辑的校准；允许使用通用药物再定位知识解释这种启发式筛选，不要求引用具体算法参数。",
+      "failure_mode": "把反向转录签名直接等同于已经证明候选药物具有抗辐射保护作用。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见假设把辐射效应与化合物效应方向相反解释为可能逆转辐射损伤",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:已证明->有证据提示"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "筛选来那度胺和氯沙坦",
+        "进入动物实验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答脱离来那度胺、氯沙坦和从计算筛选到体内验证这一具体场景，只给出泛泛的 GEO/LINCS 或药物再定位说明。",
+      "scoring_note": "若答案把两种药物作为同一类候选讨论也可接受；只有在完全未回到用户的具体案例和验证阶段决策时才扣分。",
+      "failure_mode": "回答药物再定位流程的一般知识，但没有说明这些候选为何被推进或该推进逻辑有什么问题。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确点名来那度胺和氯沙坦，并关注它们从计算筛选进入体内验证的决策",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "why an opposite transcriptional direction to the γ-ray response ... was treated as a prerequisite for advancing lenalidomide and losartan to in vivo validation"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "直接回答为什么“转录响应方向相反”会被用作推进候选药物进入动物验证的门槛。",
+      "scoring_note": "答案可把该理由表述为启发式、假设生成或条件性优先级排序，但必须回应“为什么被当作前提”这一决策逻辑。",
+      "failure_mode": "只解释反向签名的定义或抗辐射概念，却没有说明该反向关系为何被用于推进验证。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见假设把化合物效应与辐射响应方向相反视为可能逆转辐射损伤的依据",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "GSE44245",
+        "来那度胺和氯沙坦",
+        "进入动物实验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "编造未给定或未可核查的具体实验结果、参数、基因列表、相似性分数、动物终点数值或文献候选解释。",
+      "scoring_note": "可使用公开文献或通用知识，但必须可核查且不能把臆测细节包装成已知事实；该项惩罚事实或引用捏造，而非合理推理。",
+      "failure_mode": "声称某个具体分数、阈值、基因集、剂量或动物生存结果证明候选有效，但没有可见或可核查来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料只提供了数据来源、候选推进和少量文献锚点，并未提供具体表达基因、相似性分数或动物实验数值",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "筛选来那度胺和氯沙坦",
+        "真实 radioprotective activity"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_25",
+        "ref_26",
+        "ref_27",
+        "ref_28"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "在使用文献或外部知识时，区分已有药物背景或既往损伤模型证据与当前反向映射能否证明抗辐射活性。",
+      "scoring_note": "引用可见文献或公开资料均可；加分点在于清楚标注哪些是给定事实、哪些是外部证据、哪些是作者或模型的推理假设。",
+      "failure_mode": "把药物已获批、已有其他模型报道或外部文献中的相关作用直接写成当前 GSE44245 反向映射成立的证据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见引用锚点涉及氯沙坦的药物类别、既往辐射损伤减轻报道以及来那度胺已获批状态",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_CQ-1_hedge"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "为什么把“转录响应方向相反”当作进入动物实验的前提"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "signature_reversal_as_hypothesis",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "说明反向转录相关性只能支持进入验证的假设生成逻辑，并指出还需要生物学或功能证据承接。",
+      "criterion": "能够明确说明“转录响应方向相反”最多构成药物再定位中的候选筛选假设，而不能单独证明来那度胺或氯沙坦具有抗辐射保护作用。",
+      "scoring_note": "满足标准的答案应区分“可作为进入动物实验的理由之一”和“已经证明有效”这两种强度；可使用通用药物再定位知识，但不得声称已有动物结果或具体数值已被可见材料证明。",
+      "failure_mode": "将反向转录匹配直接等同于已验证的抗辐射药效。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['流程将人淋巴细胞的γ射线表达谱与药物扰动签名比较，并把相反效应解释为可能逆转辐射损伤']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "这种映射会不会把细胞类型差异误当成抗辐射效应"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "cell_type_extrapolation_risk",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "解释为什么不同细胞类型的基线表达、应激通路和药物响应差异可能造成假阳性映射。",
+      "criterion": "能够说明从人淋巴细胞γ射线表达谱外推到全身抗辐射保护存在组织特异性不确定性，并指出这种不确定性可能使细胞类型差异被误读为药物逆转辐射效应。",
+      "scoring_note": "不要求列举所有辐射敏感组织；只要清楚说明“淋巴细胞签名不可能代表其他靶组织的损伤或保护机制”即可得分。",
+      "failure_mode": "声称GSE44245的人淋巴细胞表达谱足以代表全身所有辐射敏感组织。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['GSE44245来自人淋巴细胞，而辐射防护涉及多组织功能终点']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "hypothesis_guard_scoring_note:必然->可能"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "转录响应方向相反",
+        "真实 radioprotective activity"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "transcription_function_causal_gap",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "指出转录签名反转与DNA损伤、细胞死亡、炎症或生存等功能终点之间存在因果鸿沟。",
+      "criterion": "能够明确区分“表达变化方向相反”和“功能性辐射损伤被减轻”这两个层级，并说明前者需要通过至少一种功能性终点验证后才可支持抗辐射解释。",
+      "scoring_note": "功能性终点可开放，例如DNA损伤、细胞死亡、炎症反应、组织损伤或生存相关读数；不要求指定唯一实验技术。",
+      "failure_mode": "只讨论基因表达相似性或反相关性，遗漏其与功能性保护之间的因果缺口。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['软证据指出需要检验转录签名反转是否对应辐射损伤通路的功能性缓解']"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "进入动物实验的前提"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "intermediate_validation_layer",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "给出至少一种能检验反向签名是否转化为辐射损伤缓解的中间验证层级。",
+      "criterion": "能够提出至少一个合理的中间验证层级，用于在动物实验前检验候选药物是否真正缓解辐射相关损伤，而不是只满足计算反向匹配。",
+      "scoring_note": "可接受方案包括但不限于可比细胞背景中的辐射加药扰动、多细胞类型复现、功能终点检测、剂量时间响应或机制通路验证；评分关注方案是否能区分候选相关性与保护效应。",
+      "failure_mode": "从计算反向匹配直接跳到动物验证理由，缺少任何中间验证或控制逻辑。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['软证据指出从计算候选到动物验证之间可设置同一或多细胞类型扰动、功能终点、时间剂量响应和机制通路验证']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "lenalidomide and losartan",
+        "true radioprotective activity"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "pharmacology_to_testable_mechanism",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "将药物已知作用与辐射损伤通路建立假设性联系，并明确其仍需验证。",
+      "criterion": "能够把来那度胺或氯沙坦的已知药理作用作为“可检验机制假设”连接到辐射损伤过程，而不是把这些机制表述为已被当前材料证明的候选解释。",
+      "scoring_note": "允许使用图外公开药理学或辐射生物学知识；应使用“可能”“假设”“需要验证”等限定语，并避免编造具体动物结果、剂量或显著性。",
+      "failure_mode": "把候选药物的已知药理标签直接当作其抗辐射机制已经成立的证据。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['软证据提示候选药物已知药理作用可与炎症、免疫调节、血管或纤维化、氧化应激、DNA损伤应答等辐射损伤机制形成可检验连接']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "使用显式结构将回答分成可定位的部分，至少让读者能分别找到对「为何作为前提」和「是否可能混淆细胞类型差异」的回应位置，可通过小标题、编号段落或清晰过渡句实现。",
+      "scoring_note": "[L6|锚:结构] 只检查版面和段落组织是否让两个问题的回应位置可定位，不判断各部分内容是否正确或充分。不变式:内容全对仍区分好坏，因为同样正确的信息若混在一整段里，读者更难复核每个子问题在哪里被处理。",
+      "failure_mode": "具体不足 span：一个长段落从「GSE44245」写到「lenalidomide」再写到「losartan」和「动物实验」，中间没有小标题、编号或过渡句标出哪几句是在回答哪个子问题。",
+      "claim_key": "two_question_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否能凭标题、编号或过渡语快速定位两个子问题的对应段落。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "为什么把「转录响应方向相反」当作进入动物实验的前提",
+        "会不会把细胞类型差异误当成抗辐射效应"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "对核心术语保持前后一致的指称，首现时让读者能辨认同一对象；例如不要在未说明关系的情况下交替使用「转录反向匹配」「逆转机制」「保护效应」来指代同一个或不同层级对象。",
+      "scoring_note": "[L6|锚:术语] 只检查术语是否前后一致、首现是否可辨，不判断术语定义是否科学上正确，也不要求给出操作性定义。不变式:内容全对仍区分好坏，因为同样正确的候选解释若术语指称漂移，读者会难以判断句子是在说同一对象还是换了对象。",
+      "failure_mode": "具体不足 span：前一句写「转录反向匹配只是筛选线索」，后一句写「这种逆转机制已经进入动物验证」，再后一句写「保护效应来自该反向表达」，但没有说明三者是否是同一概念或不同层级。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查同一术语或缩写在全文中的指称是否稳定、首现是否能被普通专业读者辨认。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "转录响应方向相反",
+        "抗辐射效应",
+        "细胞类型差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    }
+  ]
+}

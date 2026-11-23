@@ -1,0 +1,167 @@
+{
+  "question_id": "q_873e1ff1",
+  "phase": "实验分析期",
+  "query": "基于 MR.Q 在 Gym 与 Atari 的公开结果和消融，能否有力区分其性能提升主要来自 Q(s,a) 的近线性价值分解，而非单纯更大表示容量或模型扩容？比较应控制参数量、训练预算、评测协议与 human-normalized score/任务回报，并纳入同等容量的非线性价值头及 no-unroll、仅 MSE reward loss 等关键消融。",
+  "rubrics": "能核对 MR.Q、Gym、Atari、Bench、相关 baseline 与指标口径的来源，区分论文原文事实、官方代码/配置事实、复算结果和回答者推断；若代码、数据或表格不可得，需明确说明。;能围绕 MR.Q、Q(s,a)、线性价值分解、Gym、Atari、非线性价值头 建立清晰机制图谱，区分题目中的主张机制、替代解释和评测/实现混杂，避免把总体 human-normalized score、score、回报 的相关性直接写成因果。;能给出可执行的复现实验矩阵：固定 训练预算、参数量、数据切分/环境版本、baseline 调参、随机种子与评测脚本；报告代码仓库/commit、依赖版本、硬件或运行资源、日志字段和失败条件。;能优先使用官方代码、benchmark 数据、论文补充材料或可数字化表格重算 human-normalized score、score、回报；至少报告均值、标准差/置信区间、多随机种子结果和关键曲线/表格，不直接默认使用模拟数据。;能通过预算匹配、容量匹配、baseline 复调、关键模块替换/移除和消融实验判断 MR.Q 的优势是否仍成立，并明确哪些结果支持主机制、哪些结果更支持替代解释。;能分析任务分层、难度、数据分布、指标离散化、采样噪声、实现细节或 benchmark 偏置等边界条件；说明在什么条件下题目中的机制归因会收缩、反转或失效。;能用“相容”“支持”“较强支持”“尚不足以排除”等分层语言表达结论，不使用“证明了”“唯一解释”“彻底排除”等过度断言；对缺失数据、低统计功效或不可复现实验明确降级。",
+  "source_subgraph": {
+    "seed_node": "formulation_1",
+    "sampling_strategy": "entropy_driven",
+    "depth": 2,
+    "node_count": 5,
+    "edge_count": 4,
+    "dimensions_present": [
+      "claim",
+      "experiment",
+      "formulation"
+    ],
+    "nodes": {
+      "formulation_1": {
+        "dimension": "formulation",
+        "text": "The linear decomposition of the value function is represented by features z_sa and linear weights w: Q(s, a) = z_sa^T * w.",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "formula",
+          "algorithm_name": "linear value approximation",
+          "implementation_scope": "toy_reimplementation",
+          "required_inputs": [
+            "state-action embedding",
+            "weight vector"
+          ],
+          "expected_outputs": [
+            "scalar value"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "formulation_2": {
+        "dimension": "formulation",
+        "text": "The combined loss for learning features and linear weights is defined as L(z, w_r, W_p) = E[ (R_hat(z_sa) - r)^2 + lambda * ||p_hat(z_sa) - z_s'||^2 ].",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "formula",
+          "algorithm_name": "feature learning loss",
+          "implementation_scope": "toy_reimplementation",
+          "required_inputs": [
+            "reward",
+            "next_state_embedding",
+            "predicted_reward",
+            "predicted_dynamics"
+          ],
+          "expected_outputs": [
+            "loss scalar"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "claim_2": {
+        "dimension": "claim",
+        "text": "Maintaining an approximately linear relationship between features and the value function is more impactful for performance than simply increasing model capacity.",
+        "confidence": 0.0
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "The design study evaluates MR.Q across various benchmarks (Gym, Atari) with a single set of hyperparameters, running 10 seeds for main experiments and 5 seeds for the design study.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "other",
+          "accession_id": "Gym, Atari",
+          "url_hint": "",
+          "computable_type": "benchmark"
+        }
+      },
+      "claim_4": {
+        "dimension": "claim",
+        "text": "MR.Q serves as a unifying model-free algorithm capable of addressing diverse RL domains including continuous control and discrete pixel-based tasks.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "formulation_1",
+        "target": "claim_2",
+        "relation_type": "derives",
+        "confidence": 0.85
+      },
+      {
+        "source": "formulation_2",
+        "target": "claim_4",
+        "relation_type": "derives",
+        "confidence": 0.85
+      },
+      {
+        "source": "formulation_1",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.9
+      },
+      {
+        "source": "formulation_2",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.9
+      }
+    ]
+  },
+  "passed": true,
+  "status": "done",
+  "original_question": "我想知道，在 MR.Q 里把 Q(s,a) 写成特征与线性权重的分解后，Gym 和 Atari 上的性能增益到底更像是“近似线性价值结构”带来的，还是单纯由更大的表示容量带来的？如果只看公开 benchmark 结果，比较对象至少应包含同等参数量的非线性价值头，metric 要固定为任务回报？",
+  "source_set": "rl_2025_current_skill_processed_50",
+  "paper_dir": "28_2025_ICLR_Towards_General_Purpose_Model_Free_Reinforcement_Learning",
+  "export_group": "rl2025_skill50_passed40",
+  "eval_metrics": {
+    "error_count": 0,
+    "warning_count": 7,
+    "final_rubric_count": 17
+  },
+  "overall_score": 0.9135,
+  "score": 0.9135,
+  "target": [
+    "formulation",
+    "claim",
+    "experiment"
+  ],
+  "scores": {
+    "structure_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "结构对齐评估: 11/11 通过"
+    },
+    "citation_alignment": {
+      "score": 0.7375,
+      "passed": true,
+      "applicable": true,
+      "details": "引用对齐评估: 4/5 通过 (cite_edges=4, papers=4)"
+    },
+    "deepresearch_alignment": {
+      "score": 0.9,
+      "passed": true,
+      "applicable": true,
+      "details": "通过 DeepResearch 题面门禁"
+    },
+    "evidence_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 evidence 节点，跳过证据对齐检查"
+    },
+    "mechanism_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 mechanism 节点，跳过机制对齐检查"
+    },
+    "boundary_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 boundary 节点，跳过边界对齐检查"
+    },
+    "counterfactual_robustness": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "反事实评估 (LLM): 5/5 通过"
+    }
+  }
+}

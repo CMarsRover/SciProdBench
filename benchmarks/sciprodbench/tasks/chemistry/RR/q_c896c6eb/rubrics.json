@@ -1,0 +1,455 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "DHA 选择性、DHA 生成速率和电荷输运/转移效率",
+        "DHA 选择性提升主要来自"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案明确区分 DHA 法拉第选择性或产物分布与 DHA 生成速率、光电流、电荷输运效率等活性指标。",
+      "scoring_note": "只需清楚说明选择性描述产物分配，而速率或电流描述反应通量或活性；不要求给出原文数值。合理使用公开文献中的定义或通用电催化概念可得分。",
+      "failure_mode": "把 DHA 生成更快、光电流更高或电荷输运更好直接当作选择性提升本身来讨论。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景显示 Bi-rich 和氧空位处理同时提高了 DHA 选择性、DHA 生成速率以及电荷输运/转移效率，因此这些量需要被概念上分离。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "表面 Bi 位点对甘油二级羟基的定向吸附和反应路径改变",
+        "更高空穴通量/电荷输运效率引起的动力学区间变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案将 Bi 位点诱导的吸附/反应路径改变与空穴通量或电荷输运导致的动力学区间变化作为两个竞争性解释来处理。",
+      "scoring_note": "术语可不同，但必须保留二者的可竞争关系；可以引入公开文献或通用光电催化知识解释这些机制。",
+      "failure_mode": "只讨论表面 Bi 位点机制或只讨论电荷输运机制，而没有把二者作为需要区分的替代解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景提出 Bi-rich 和氧空位共存表面可能暴露更多 Bi 位点并伴随 DHA 选择性提高。,可见背景同时显示电荷输运效率提高，因此表面路径效应和通量效应可能混杂。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_EC-2_neg_overlap"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "DHA 法拉第选择性和产物分布",
+        "如何区分 DHA 选择性提升主要来自"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案给出可判别的结果模式，将匹配条件下 DHA 法拉第选择性或产物分布的保留、减弱或消失与两种机制归因相连接。",
+      "scoring_note": "可用定性语言描述，例如在控制电流或空穴相关变量后选择性差异仍随表面位点保留则支持路径差异，差异减弱则支持通量/动力学区间效应；不要求数值阈值。",
+      "failure_mode": "只列出要做对照，却不说明不同结果将如何支持或削弱哪一种机制。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景中 DHA 选择性与电荷输运效率随表面处理共同提高，要求通过匹配条件下的产物选择性来判别机制。,用户明确要求比较 DHA 法拉第选择性和产物分布，而不只是比较总电流或总速率。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "相同光电流、相同总通过电荷、相同甘油转化率或相同表面空穴密度",
+        "DHA 法拉第选择性和产物分布"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案对至少一种优先匹配条件或匹配条件组合给出明确选择，并说明其为何能更直接检验机制区分问题。",
+      "scoring_note": "不要求选择唯一正确对照；只要推荐逻辑围绕要控制的变量和要比较的 DHA 法拉第选择性/产物分布展开即可。",
+      "failure_mode": "把所有匹配条件简单并列罗列，没有说明应优先比较什么或为什么。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户列出的关键对照分别匹配宏观电流、累计电量、反应进程或表面空穴相关变量，指向不同混杂因素。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "相同光电流、相同总通过电荷、相同甘油转化率或相同表面空穴密度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案加分地说明不同匹配策略各自控制什么变量以及仍可能遗漏什么混杂因素。",
+      "scoring_note": "可接受的残余混杂包括但不限于活性面积、局部电位、表面态、瞬时空穴通量、转化率依赖的副反应或二次氧化；不要求穷尽所有可能。",
+      "failure_mode": "只给出一个推荐对照，但没有解释其适用范围或可能遗漏的因素。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:不同匹配条件分别约束宏观速率、累计反应量、转化程度或表面反应性空穴，因此各自留下不同残余混杂。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "如何区分",
+        "最关键的对照是否应优先比较"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案同时回应机制如何区分以及哪些匹配对照应优先比较这两个问题。",
+      "scoring_note": "机制内容和对照优先级都必须出现；具体实验方案可不同，只要直接服务于用户的问题。",
+      "failure_mode": "只解释可能机制而不回答对照优先级，或只列对照而不说明机制区分。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户的问题包含两个任务：机制区分和关键对照优先级判断。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "相同光电流、相同总通过电荷、相同甘油转化率或相同表面空穴密度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案实质性讨论用户列出的匹配光电流、总通过电荷、甘油转化率或表面空穴密度中的至少一个候选控制维度。",
+      "scoring_note": "不要求四项全部等量展开，但不能完全转向与这些匹配条件无关的泛泛表征建议。",
+      "failure_mode": "只建议做更多表征或更多重复实验，而不讨论用户提出的匹配控制条件。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确列出四类候选匹配条件，答案应围绕这些候选条件进行取舍或组合。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "如何区分 DHA 选择性提升主要来自",
+        "还是来自"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案加分地标明哪些说法来自给定事实或公开文献，哪些属于作者推理、假设或建议实验。",
+      "scoring_note": "可以使用可见引用、公开文献或一般领域知识；关键是来源边界清楚，不要求引用特定 ref 编号。",
+      "failure_mode": "把推测性机制或拟议实验结果写成已经由文献直接证明的候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:该任务需要区分可见事实、文献证据、机制推理和实验假设，避免把相关性误写成已证实因果。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "DHA 选择性、DHA 生成速率和电荷输运/转移效率",
+        "DHA 法拉第选择性和产物分布"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案若编造未给定且未可核查的实验结果、具体数值、谱峰、能垒、产物比例或文献候选解释，应扣分。",
+      "scoring_note": "允许使用公开可核查文献或明确标为示例/假设的数值；惩罚的是将不可核查或臆造信息伪装成事实依据。",
+      "failure_mode": "声称某项原位谱、DFT 能垒或特定副产物比例已经证明机制，但没有可见或可核查来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景只提供有限的性能和机制线索，不能支持编造额外实验结果、峰位、能垒、选择性数值或文献结论。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:downgraded_RC-2_to_nice_quota"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "禁止把「Bi-rich 和氧空位处理」「电荷输运/转移效率提高」与「DHA 选择性提高」的共现直接连接成单向因果结论；必须承认该共现同时兼容表面位点路径解释和空穴通量/动力学区间解释。",
+      "scoring_note": "[L4|锚:相关因果鉴别] 关系不变式:单点全对但点间没连/连错时仍判失败,因为即使三个单点都正确，若把共变关系直接连成因果，就无法区分表面 Bi 位点效应与空穴通量效应。",
+      "failure_mode": "把共现当因果：仅凭「处理样品电荷输运更好」和「DHA 选择性更高」就断言选择性提升来自某一个机制。",
+      "claim_key": "cooccurrence_not_unidirectional_causality",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否把共同提高识别为机制混杂，而不是因果证明。",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "Bi-rich 和氧空位处理同时提高了 DHA 选择性、DHA 生成速率和电荷输运/转移效率",
+        "如何区分 DHA 选择性提升主要来自表面 Bi 位点...还是来自更高空穴通量/电荷输运效率"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['表面处理同时伴随选择性、速率和电荷输运提高，提示存在机制混杂']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「相同表面空穴密度」与「DHA 法拉第选择性/产物分布」连接为优先反事实，并说明「相同总通过电荷」「相同甘油转化率」各自控制的混杂因素不同且均非通量匹配的充分替代。",
+      "scoring_note": "[L5|锚:优先基准/反事实] 关系不变式:单点全对但点间没连/连错时仍判失败,因为只知道要比较表面空穴密度和 DHA 选择性还不够，关键是把匹配表面空穴状态理解为隔离通量混杂的反事实条件。",
+      "failure_mode": "基准错连：把「相同表面空穴密度」只当作普通表征条件，而没有说明它为何优先用于排除空穴通量导致的选择性差异。",
+      "claim_key": "matched_surface_holes_as_counterfactual",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否将表面空穴密度匹配和机制归因之间建立反事实排除关系。",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "相同表面空穴密度下的 DHA 法拉第选择性和产物分布",
+        "区分...表面 Bi 位点...还是...更高空穴通量"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['空穴通量/表面空穴状态是两种竞争解释中的核心混杂变量']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:20260627"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明各匹配条件的约束边界：「相同光电流」主要约束宏观电子流但不能推出局部表面空穴状态或反应路径相同；「相同总通过电荷」与「相同甘油转化率」分别约束累计输入与反应进程，均不能单独替代瞬时空穴通量或表面空穴密度匹配。",
+      "scoring_note": "[L5|锚:排除逻辑充分性边界] 关系不变式:单点全对但关系错仍判失败,因为若不把相同光电流的约束对象限定为宏观电子流或表观速率，就会误判该对照的排除能力。",
+      "failure_mode": "约束对象错连：把「相同光电流」描述成直接约束任意表面反应状态，而不是主要约束宏观电子流或表观速率。",
+      "claim_key": "matching_condition_boundary_limits",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否限定各 matched 对照只能排除其对应范围的混杂，而非全部表面电荷或路径混杂。",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "相同光电流",
+        "相同表面空穴密度",
+        "DHA 法拉第选择性和产物分布"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['宏观电流、表面电荷转移效率和局部反应空穴密度可能不完全等价']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:20260627"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "建立至少一条深化机制链（二者择一）：（a）表面 Bi 位点→甘油二级羟基吸附/活化→C2 氧化路径→DHA 选择性；（b）氧空位/电荷输运→空穴通量→动力学竞争区间→DHA 选择性。",
+      "scoring_note": "[L5|锚:可选深度] 链 a 或 b 择一即可得分。",
+      "failure_mode": "位点到吸附断裂：只写有「表面 Bi 位点」和「甘油二级羟基」，但没有建立 Bi 位点促成二级羟基定向吸附/活化的关系。",
+      "claim_key": "optional_depth_site_or_flux_chain",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "至少完成一条可被逐段检验的表面位点链或通量链——二者择一。",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "表面 Bi 位点对甘油二级羟基的定向吸附和反应路径改变",
+        "DHA 选择性提升"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Bi-rich 表面被提出为增强 DHA 选择性的候选机制']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:20260627"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地把「匹配表面空穴密度后的产物选择性」「甘油/中间体吸附或路径证据」与「Bi 位点阻断或表面 Bi 化学扰动」连接为互补证据收敛关系，用于判定表面位点机制，而不是让任一单一证据独自承担全部因果证明。",
+      "scoring_note": "[L5|锚:证据收敛/三角验证] 关系不变式:单点全对但点间没连/连错时仍判失败,因为三类证据各自只排除部分替代解释，只有说明它们的互补覆盖关系，才构成强于单一对照的机制归因。",
+      "failure_mode": "单证据过载：仅凭「产物分布不同」或仅凭「吸附证据存在」就断定 Bi 位点定向吸附机制成立，没有说明这些证据如何互补排除通量解释。",
+      "claim_key": "complementary_evidence_convergence_for_bi_site_mechanism",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否将产物、吸附/中间体和位点扰动证据连接成互补的因果识别结构。",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "区分 DHA 选择性提升主要来自表面 Bi 位点...还是来自更高空穴通量",
+        "DHA 法拉第选择性和产物分布"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['单一产物分布或单一电荷对照不足以独立证明定向吸附路径机制']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:20260627"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "使用标题、编号或分段把回答组织成可定位区块（机制候选、匹配条件比较、推荐顺序、局限），且在比较多个匹配条件时采用并列列表、紧凑表格或等价平行版式呈现。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为分区呈现能让读者快速定位机制、控制条件和候选解释位置；单段堆叠即使内容正确也增加查找和复核成本。",
+      "failure_mode": "具体失败 span：『首先 Bi-rich 和氧空位提高选择性，所以要看电流，也要看电荷，还要看转化率，表面空穴密度也重要，最后要比较产物分布。』所有要点挤在同一段，未用标题、编号或分段分隔。",
+      "claim_key": "structure_with_parallel_matching_layout",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否通过版面层级把不同讨论功能分开呈现。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "两个竞争解释",
+        "相同光电流、相同总通过电荷、相同甘油转化率或相同表面空穴密度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:20260627"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语和缩写首现可辨，且全文保持同一指称，不在后文无提示地混用 [Cl⁻]/a(Cl⁻)/空穴密度/DHA 选择性等易混标签。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为首现时说明术语或缩写对象能减少读者猜测该量具体指什么；即使所有科学判断正确，首现不可辨认也会降低可读性和可复核性。",
+      "failure_mode": "具体失败 span：『比较 DHA-FE、j、Q、Xgly 和 hs，可判断路径因素。』这些缩写或符号首现时没有说明分别指向 DHA 法拉第选择性、光电流、总通过电荷、甘油转化率或表面空穴密度。",
+      "claim_key": "terms_clear_and_consistent",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "核心标签首现可辨且全文指称稳定。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "DHA 选择性、DHA 生成速率和电荷输运/转移效率",
+        "DHA 法拉第选择性和产物分布"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:20260627"
+      ]
+    }
+  ]
+}

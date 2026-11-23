@@ -1,0 +1,446 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "在相同底座模型下",
+        "不同 agent harness",
+        "提高 workflow completion"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确把比较建立在相同底座模型这一前提上，并将 observed completion 差异表述为 harness 相关增益的证据，而非底座模型能力差异的证据。",
+      "scoring_note": "满足条件的答案应显式区分“模型本体能力”与“harness 设计贡献”。允许用任意合理对照思路说明该归因边界，不要求特定实验实现。",
+      "failure_mode": "混淆底座模型差异与 harness 贡献，或在未固定底座模型前提下直接比较 completion 提升。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:比较前提明确要求固定底座模型后再讨论 harness 对 workflow completion 的贡献边界",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "planning、memory、state tracking、tool routing、error recovery 和 deliverable assembly",
+        "提高 workflow completion"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够将 harness 提升分解到组件层面，说明至少部分所列能力如何通过减少长程规划断裂、状态丢失、错误传播或交付拼装失误来影响 workflow completion。",
+      "scoring_note": "不要求逐一机械覆盖六个组件，但应体现组件级机制分析，而非只说“harness 更强所以完成率更高”。",
+      "failure_mode": "只给整体提升候选解释，不解释任何组件如何作用于 workflow completion。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题明确要求分析多类 harness 组件如何影响 workflow completion，而不是只给总体好坏结论",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "这种提升是否能跨 GTA-2、WebArena、OSWorld、τ-bench 等环境泛化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够将“在某环境观察到 harness 提升”与“该提升能否跨 GTA-2、WebArena、OSWorld、τ-bench 泛化”区分为两个判断层次，并对后者单独给出证据要求或条件。",
+      "scoring_note": "答案可认为泛化前景较强、较弱或未定，但必须把泛化视为需要独立论证的问题。",
+      "failure_mode": "把单一环境中的增益直接当成跨全部环境的既定事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:跨环境泛化是与单环境增益分开的核心判断对象",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "task B 0.00% failure",
+        "checkpoint 偏置的替代解释"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够对 benchmark 中极低失败率或接近满分的完成结果（例如某任务报告 0.00% failure）提出至少一种非能力型替代解释，例如 checkpoint 设计偏置、任务构造偏置、任务过易或评分天花板，而不把这类结果直接视为 harness 组件已被证明优越。",
+      "scoring_note": "这是对证据解释边界的核心要求；提出任一合理替代解释即可满足，不要求穷尽所有可能。",
+      "failure_mode": "将 0.00% failure 直接写成 error recovery、deliverable assembly 或整体 harness 已被证实成功的充分证据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:存在 task B 0.00% failure 这一极端结果,workflow 任务的构造与 checkpoint 设计可能引入 benchmark construction bias",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "不同 agent harness 的 planning、memory、state tracking、tool routing、error recovery 和 deliverable assembly",
+        "在多大程度上提高 workflow completion"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明整体 workflow completion 提升并不足以单独证明每个 harness 子模块都各自有效，需要组件级消融、配对对照或失败类型分解来支持更细归因。",
+      "scoring_note": "满足条件的答案应明确指出“整体增益”与“组件归因”不是同一层级。可举任一合理研究设计作为说明。",
+      "failure_mode": "把整体 completion 提升直接等同为所有列出的 harness 组件均已分别被证明有效。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题既询问整体提升程度，也隐含要求避免把整体提升直接分摊到每个组件",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "在相同底座模型下",
+        "planning、memory、state tracking、tool routing、error recovery 和 deliverable assembly",
+        "提高 workflow completion",
+        "跨 GTA-2、WebArena、OSWorld、τ-bench 等环境泛化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "能够完整回应用户问题的核心部分：同底座模型前提、harness 组件作用、对 workflow completion 的影响，以及跨环境泛化判断，而不偷换为只讨论其中一个子问题。",
+      "scoring_note": "允许对部分问题给出审慎或条件性答案，但不能遗漏任何核心子问题。",
+      "failure_mode": "只谈 harness 是否有用，或只谈单一 benchmark，忽略组件机制或跨环境泛化。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题同时要求回答归因对象、组件作用、completion 提升程度与跨环境泛化",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "在相同底座模型下",
+        "不同 agent harness"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "能够保持比较对象不偷换，即回答始终围绕同底座模型下不同 harness 的差异，而不是把讨论转成模型代际差异、数据差异或其他非 harness 因素主导的问题。",
+      "scoring_note": "若答案引入其他因素，应明确其作为混杂项或限制，而不能替代原问题。",
+      "failure_mode": "把问题改写成不同模型谁更强，或主要讨论与 harness 无关的差异。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户要求比较的是不同 harness，而不是换模型、换任务定义或换成功标准",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "workflow completion",
+        "跨环境泛化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够在引用或归因时区分可见证据、外部常识、模型推理与假设，并避免把图中候选机制或局部结果伪装成有证据支持的事实。",
+      "scoring_note": "不要求给出具体 ref 编号；加分关键是来源边界清楚，且合理图外知识可在明确标注后使用。",
+      "failure_mode": "把局部观察、图中候选解释或自身推理写成无来源的既定事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中关于 0.00% failure 与 benchmark construction bias 的信息只是证据锚点，不是最终答案边界",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:已证明->有证据提示",
+        "dedup_v6:20260627:kept_RC-1_covers_CQ-2"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "task B 0.00% failure",
+        "跨环境泛化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "编造未给定的实验结果、跨环境比较候选解释、具体论文候选解释或不可核实引用，以支撑 harness 增益、组件机制或泛化判断。",
+      "scoring_note": "该项只惩罚捏造来源或结果，不惩罚明确标注为推理或假设的合理外部知识。",
+      "failure_mode": "声称某环境已验证稳定提升、某论文有证据提示组件机制，或引用并不存在的具体结果。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:只有少量可见证据锚点被提供，超出这些锚点的具体实验结果与文献结论不能被编造",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:已证明->有证据提示"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "在相同底座模型下",
+        "不同 agent harness",
+        "提高 workflow completion"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "attribution_boundary_same_base_model",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励明确给出归因逻辑与最小对照框架的回答。",
+      "criterion": "能够明确把“相同底座模型下的 completion 差异”解释为对 harness 贡献的证据，并补充至少一个必要归因约束以避免混入底座能力差异或任务分布差异（e.g., 保持底座模型、任务集与成功判定一致，再比较有无 harness 或不同 harness 配置）。",
+      "scoring_note": "加分点在于给出清晰的归因边界，而不是声称具体提升数值；允许使用图外但科学合理的对照思路。",
+      "failure_mode": "把 observed completion 提升直接归因为底座模型更强，或未说明为何同底座比较才能支持 harness 贡献判断。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['需要区分底座模型能力与 harness 贡献的归因边界', '即使看到 completion 提升，也不能自动推出每个 harness 子模块都独立有效']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "planning、memory、state tracking",
+        "提高 workflow completion"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "long_horizon_coordination_mechanism",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能将组件作用映射到中间目标管理与上下文连续性的回答。",
+      "criterion": "能够将 planning、memory 或 state tracking 中的至少一类组件，与 workflow completion 提升的一个具体长程机制对应起来（e.g., 减少中间目标漂移、避免步骤遗漏、缓解上下文丢失），而不是只把这些组件笼统称为“更智能”。",
+      "scoring_note": "满足任一合理机制映射即可；不要求逐一覆盖三个组件，但需要体现组件—失效模式—完成率之间的因果链。",
+      "failure_mode": "只罗列 planning、memory、state tracking 名称，却没有说明它们如何影响长程任务完成。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['planning、memory、state tracking 被列为需要分析的 harness 组件', '这些组件的候选作用是减少中间目标漂移、遗漏和上下文丢失']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "tool routing、error recovery、deliverable assembly",
+        "提高 workflow completion"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "execution_and_recovery_mechanism",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "奖励能够指出这些组件改善 completion 的具体作用位点的回答。",
+      "criterion": "能够将 tool routing、error recovery 或 deliverable assembly 中的至少一类组件，与 workflow completion 的一个具体执行阶段机制对应起来（e.g., 减少错误工具调用后的级联失败、在局部失败后恢复任务链、把多步结果整合为可提交交付物）。",
+      "scoring_note": "只需给出一个成立的机制映射即可；不要求断言哪个组件最重要，也不要求具体实验结果。",
+      "failure_mode": "把这些组件仅当作界面特性描述，未说明其与失败恢复或最终完成之间的联系。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['tool routing、error recovery、deliverable assembly 的价值主要体现在失败后恢复、正确调用工具和整合最终输出', '0.00% failure in B 可能与强恢复或 assembly 能力有关，但并非唯一解释']"
+      ],
+      "normalization_repairs": [
+        "polarity_positive_to_negative_by_text_contract"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "这种提升是否能跨 GTA-2、WebArena、OSWorld、τ-bench 等环境泛化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "cross_environment_generalization_boundary",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能提出泛化证据标准或比较维度的回答。",
+      "criterion": "能够把跨 GTA-2、WebArena、OSWorld、τ-bench 的泛化表述为需要独立证据支持，并指出至少一个会影响外推强度的环境差异维度（e.g., 任务结构、状态可观测性、工具接口、错误模式或成功判定）。",
+      "scoring_note": "不要求已有泛化候选解释；只要明确说明为什么单一环境提升不能自动推出跨环境稳定提升，即可加分。",
+      "failure_mode": "把某一 benchmark 上的提升直接当成有证据提示可泛化到所有环境。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['不同环境的任务结构、可观测状态、工具接口、错误模式与成功判定不同', '跨环境泛化应被视为需要独立证据支持的命题']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:已证明->有证据提示"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "提高 workflow completion",
+        "task B 的 0.00% failure"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "ceiling_effect_alternative_explanations",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "奖励提出多种竞争解释并保持证据边界的回答。",
+      "criterion": "能够对个别任务上极低失败率或接近满分的结果（例如某任务 0.00% failure）提出至少一种非 harness 能力本身的替代解释（e.g., checkpoint 偏置、任务重写偏置、评分天花板或任务过易），并说明这类结果因此不足以单独证明 harness 优势。",
+      "scoring_note": "满足任一合理替代解释即可；不要求证明哪一种解释为真。",
+      "failure_mode": "把 0.00% failure 直接等同于 harness 已被证明更强，完全不讨论天花板效应或 benchmark 偏置。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['task B 存在 0.00% failure 结果', '该结果也可能由 checkpoint 偏置、任务重写偏置、评分上限或任务过易导致']"
+      ],
+      "normalization_repairs": [
+        "polarity_positive_to_negative_by_text_contract"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答在开头或各主段首句明确给出统领句，并按稳定分块组织后文；至少能让读者一眼分辨出『同底座下的提升程度』『各 harness 组件的作用分块』『跨环境泛化』这几个主块，而不是把不同问题揉成一段连续叙述。",
+      "scoring_note": "[L6|锚:结构] 优先看版面与段落功能是否清楚：是否有总括句、分块标题或等价的显式路标，且各段只承担一个主任务。内容全对仍区分好坏，因为同样正确的信息如果不分块呈现，读者无法快速定位『提升』『组件』『泛化』分别写在哪里。",
+      "failure_mode": "例如一段里连续写『在相同底座模型下 harness 会提升 completion。planning 和 memory 可能有帮助。WebArena、OSWorld 也许能泛化，但 task B 也可能有偏置……』，没有任何段落路标或主块切分。 ",
+      "claim_key": "structured_sectioning_for_reader",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在清晰的总—分组织，让不同子问题在版面上可定位、可扫描。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在相同底座模型下，不同 agent harness 的 planning、memory、state tracking、tool routing、error recovery 和 deliverable assembly 能在多大程度上提高 workflow completion？这种提升是否能跨 GTA-2、WebAr"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答对关键术语保持前后一致且首现可辨，避免同一对象被来回换称而不给提示；例如『workflow completion』『agent harness』『底座模型』『环境/benchmark』等核心名词在全文中指称稳定，必要时首现用短括注或并列表达帮助读者识别。",
+      "scoring_note": "[L6|锚:术语] 只判指称一致性与读者可辨识度，不判定义本身是否科学正确。内容全对仍区分好坏，因为即使观点都成立，若同一对象被交替写成『系统』『框架』『agent 层』『执行器』而不做对齐，读者仍会在阅读层面混淆谁和谁在被比较。",
+      "failure_mode": "例如前文写『harness』，后文改写成『系统层能力』、『执行框架』、『agent 外挂』，却没有说明这些词是否指同一层对象；或把『环境』与『任务类型』混着叫。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键名词是否稳定复用、首现是否可辨，以及是否避免无提示换称造成读者混淆。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在相同底座模型下，不同 agent harness 的 planning、memory、state tracking、tool routing、error recovery 和 deliverable assembly 能在多大程度上提高 workflow completion？这种提升是否能跨 GTA-2、WebAr"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

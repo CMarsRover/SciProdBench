@@ -1,0 +1,44 @@
+schema_version = "1.4"
+
+[task]
+name = "sciprodbench/q_98cfad67"
+version = "1.0.0"
+description = "Robust training and checkpoint selection on frozen VGG16 SETI features"
+authors = [{ name = "SciProdBench", email = "unknown" }]
+keywords = ["physics", "ml-research", "vgg16", "seti", "training"]
+
+[metadata]
+difficulty = "hard"
+category = "ml-research"
+kind = "seti_vgg16_training_strategy"
+difficulty_explanation = "Algorithmic training-strategy task with a fixed repository, constrained editable region, hidden environments, and continuous metric scoring."
+source_sciprodbench_task_id = "q_98cfad67"
+mls_bench_task_id = "seti-vgg16-training-strategy"
+mls_bench_package = "torchvision"
+source_eulerbench_task_id = "q_23aa37fc"
+workdir = "/workspace/torchvision"
+data_dir = "/workspace/torchvision/references/seti_mls/data"
+results_dir = "/workspace/results"
+tests_mount = "/tests"
+reward_path = "/logs/verifier/reward.txt"
+notes = """
+This is the executable SETI/VGG16 training-strategy Harbor task (not the table-audit siblings q_23aa37fc / q_eb8c7eed).
+Harbor short id q_98cfad67 is sha256(mls_bench_task_id)[:8]; historical EulerBench mapping q_23aa37fc is already occupied by the val_acc audit task, so this directory must not reuse that name.
+Environment: Linux python:3.12-slim with pinned TorchVision v0.24.0 source, torch==2.9.0 CPU wheels, numpy/scipy/scikit-learn.
+Agent edits only references/seti_mls/custom_training.py. Hidden verifier environments live under /tests.
+"""
+
+[agent]
+timeout_sec = 18000
+
+[verifier]
+timeout_sec = 3060
+
+[environment]
+os = "linux"
+build_timeout_sec = 1800
+cpus = 4
+memory_mb = 8192
+storage_mb = 30720
+gpus = 0
+allow_internet = true

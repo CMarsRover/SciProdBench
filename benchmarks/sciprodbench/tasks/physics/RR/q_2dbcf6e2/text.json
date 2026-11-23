@@ -1,0 +1,71 @@
+{
+  "question_id": "q_2dbcf6e2",
+  "phase": "实验分析期",
+  "query": "CRYSTAL 程序通过计算并对角化质量加权动力学矩阵来获得振动频率，这一流程在处理含重原子（如 Na₃PS₄ 中的 Na 和 S）的无机体系时，是否需要引入相对论校正或赝势来保证动力学矩阵的精度？如果不加这些修正，对最终拉曼频率的误差贡献有多大？",
+  "rubrics": "",
+  "source_subgraph": {
+    "seed_node": "experiment_2",
+    "sampling_strategy": "entropy_driven",
+    "depth": 2,
+    "node_count": 5,
+    "edge_count": 4,
+    "dimensions_present": [
+      "evidence",
+      "experiment",
+      "formulation"
+    ],
+    "nodes": {
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "Our calculations of Raman spectra are performed using the ab initio computational program CRYSTAL.",
+        "confidence": 0.0
+      },
+      "experiment_2": {
+        "dimension": "experiment",
+        "text": "Computational Raman spectra of two compounds (Na3PS4 and alpha-quartz SiO2) were benchmarked against experimental Raman spectra from the literature to demonstrate the high accuracy of the hybrid functional PBE0 approximation.",
+        "confidence": 0.0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "Among all the exchange and correlation functionals tested, the hybrid functional PBE0 used for this dataset shows the smallest mean absolute error (MAE), maximum absolute error (MaxAE), and mean absolute percentage error (MAPE), of only 3 cm−1, 12 cm−1, and 2.9%, respectively [for Na3PS4].",
+        "confidence": 0.0
+      },
+      "evidence_2": {
+        "dimension": "evidence",
+        "text": "The PBE0 frequencies [for SiO2] show the smallest MAE, MaxAE, and MAPE of 11 cm−1, 26 cm−1, and 3%.",
+        "confidence": 0.0
+      },
+      "formulation_2": {
+        "dimension": "formulation",
+        "text": "Vibration frequencies are determined in CRYSTAL by calculating and diagonalizing mass-weighted dynamical matrices.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_2",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "confidence": 0.9
+      },
+      {
+        "source": "experiment_2",
+        "target": "evidence_2",
+        "relation_type": "produces",
+        "confidence": 0.9
+      },
+      {
+        "source": "formulation_2",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.9
+      },
+      {
+        "source": "evidence_2",
+        "target": "evidence_1",
+        "relation_type": "replicates",
+        "confidence": 0.88
+      }
+    ]
+  }
+}

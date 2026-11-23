@@ -1,0 +1,188 @@
+{
+  "question_id": "q_86c3169a",
+  "phase": "实验分析期",
+  "query": "在 MAMuJoCo 与 Bi-DexHands 上，DIMA 的 long-horizon 联合轨迹预测优势，究竟主要来自 diffusion-style denoising 目标对多智能体联合分布的结构性建模，还是顺序式 world modeling 在这些任务的动力学复杂度下已足以匹配，导致差距主要由训练预算或 horizon 设置不对等驱动？\n分析须满足以下三个层次：\n（1）误差—horizon 曲线的形状判别：在预测 horizon ∈ {5, 10, 20} 步下，若 diffusion 目标确有优势，DIMA 的累积预测误差增长斜率应低于顺序基线，且斜率差异应随 horizon 扩大——请给出此预测，并说明若斜率差异不随 horizon 扩大应如何修正归因。\n（2）智能体数量的交互效应：diffusion 对联合分布建模的收益在智能体数量增多时（2→4→6 agent）应单调增加（因联合分布维度更高）；若优势不随 agent 数增长，则顺序分解已足够，diffusion 目标的结构性贡献可存疑——请结合 MAMuJoCo 中不同 agent 数配置的公开结果检验此预测。\n（3）简单动力学的失效条件：在 HalfCheetah-2×3 等近线性动力学任务上，DIMA 与顺序基线的差距预期应最小——若实际差距仍大，则更可能来自训练目标以外的实现差异（如网络容量、归一化），请指出如何从公开代码中控制这一混淆源。",
+  "rubrics": "能核对 DIMA、MAMuJoCo、Bench、MuJoCo、相关 baseline 与指标口径的来源，区分论文原文事实、官方代码/配置事实、复算结果和回答者推断；若代码、数据或表格不可得，需明确说明。;能围绕 DIMA、MAMuJoCo、Bi-DexHands、扩散式去噪目标、顺序模型、联合建模 建立清晰机制图谱，区分题目中的主张机制、替代解释和评测/实现混杂，避免把总体 sample efficiency、误差 的相关性直接写成因果。;能给出可执行的复现实验矩阵：固定 训练预算、数据切分/环境版本、baseline 调参、随机种子与评测脚本；报告代码仓库/commit、依赖版本、硬件或运行资源、日志字段和失败条件。;能优先使用官方代码、benchmark 数据、论文补充材料或可数字化表格重算 sample efficiency、误差；至少报告均值、标准差/置信区间、多随机种子结果和关键曲线/表格，不直接默认使用模拟数据。;能通过预算匹配、容量匹配、baseline 复调、关键模块替换/移除和消融实验判断 DIMA 的优势是否仍成立，并明确哪些结果支持主机制、哪些结果更支持替代解释。;能分析任务分层、难度、数据分布、指标离散化、采样噪声、实现细节或 benchmark 偏置等边界条件；说明在什么条件下题目中的机制归因会收缩、反转或失效。;能用“相容”“支持”“较强支持”“尚不足以排除”等分层语言表达结论，不使用“证明了”“唯一解释”“彻底排除”等过度断言；对缺失数据、低统计功效或不可复现实验明确降级。",
+  "source_subgraph": {
+    "seed_node": "experiment_1",
+    "sampling_strategy": "citation_anchored",
+    "depth": 3,
+    "node_count": 6,
+    "edge_count": 5,
+    "dimensions_present": [
+      "boundary",
+      "evidence",
+      "experiment",
+      "formulation"
+    ],
+    "nodes": {
+      "formulation_2": {
+        "dimension": "formulation",
+        "text": "The optimization objective of DIMA is L(\\theta) = E_{\\tau \\sim p(\\tau), \\rho \\sim \\text{Perm}, k \\sim \\text{Uniform}}\\|D_{\\theta}(s_{t+1}+\\sigma(\\tau)\\epsilon; s_t, a_t^{i_k}, \\sigma(\\tau)) - s_{t+1}\\|^2_2.",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "formula",
+          "algorithm_name": "DIMA objective",
+          "implementation_scope": "toy_reimplementation",
+          "required_inputs": [
+            "global_state_t",
+            "next_state_t_plus_1",
+            "joint_action",
+            "noise_level"
+          ],
+          "expected_outputs": [
+            "loss_scalar"
+          ],
+          "sandbox_feasibility": "medium"
+        }
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "DIMA generates a consistent imagined trajectory that closely aligns with the ground truth (GT) across the full prediction horizon H = 15 on Ant [2x4] task.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "other",
+          "accession_id": "MAMuJoCo",
+          "url_hint": "",
+          "computable_type": "benchmark"
+        }
+      },
+      "evidence_2": {
+        "dimension": "evidence",
+        "text": "A similar trend is observed in the Bi-DexHands benchmark, characterized by the control of two dexterous hands, each with 26 DoFs (i.e., a_t^i \\in \\mathbb{R}^{26}).",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "other",
+          "accession_id": "Bi-DexHands",
+          "url_hint": "",
+          "computable_type": "benchmark"
+        }
+      },
+      "boundary_2": {
+        "dimension": "boundary",
+        "text": "DIMA may encounter scalability challenges when applied to large-scale multi-agent systems with hundreds of agents.",
+        "confidence": 0.0
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "We evaluate DIMA on MAMuJoCo and Bi-DexHands tasks, including tasks such as ShadowHandBottleCap and ShadowHandDoorOpenInwards, following the paper's evaluation protocol for multi-agent world-model benchmarking.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "other",
+          "accession_id": "MAMuJoCo, Bi-DexHands",
+          "url_hint": "",
+          "computable_type": "benchmark"
+        }
+      },
+      "evidence_3": {
+        "dimension": "evidence",
+        "text": "As shown in Table 8 from §E.4, the sequential model achieves predictive accuracy that is statistically on par with the more complex joint modeling approach.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_1",
+        "target": "evidence_1",
+        "relation_type": "produces",
+        "confidence": 1.0
+      },
+      {
+        "source": "experiment_1",
+        "target": "evidence_2",
+        "relation_type": "produces",
+        "confidence": 1.0
+      },
+      {
+        "source": "experiment_1",
+        "target": "evidence_3",
+        "relation_type": "produces",
+        "confidence": 0.95
+      },
+      {
+        "source": "formulation_2",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.9
+      },
+      {
+        "source": "boundary_2",
+        "target": "experiment_1",
+        "relation_type": "limits",
+        "confidence": 0.75
+      }
+    ]
+  },
+  "passed": true,
+  "status": "done",
+  "original_question": "我想知道，DIMA 在 MAMuJoCo 和 Bi-DexHands 上的长时域预测表现，到底更多来自它的扩散式去噪目标，还是因为顺序式建模在这些 benchmark 上已经足够；如果和联合建模、顺序模型在相同预测 horizon、相同评测协议下比较，哪种设置的误差随 horizon 增长更快？",
+  "source_set": "rl_2025_current_skill_processed_50",
+  "paper_dir": "44_2025_NeurIPS_Revisiting_Multi_Agent_World_Modeling_from_a_Diffusion_Inspired_Perspective",
+  "export_group": "rl2025_skill50_passed40",
+  "eval_metrics": {
+    "error_count": 0,
+    "warning_count": 9,
+    "final_rubric_count": 18
+  },
+  "overall_score": 0.9423,
+  "score": 0.9423,
+  "target": [
+    "formulation",
+    "experiment",
+    "evidence",
+    "boundary",
+    "contrast"
+  ],
+  "scores": {
+    "structure_alignment": {
+      "score": 0.9,
+      "passed": true,
+      "applicable": true,
+      "details": "结构对齐评估: 10/11 通过"
+    },
+    "citation_alignment": {
+      "score": 0.58,
+      "passed": false,
+      "applicable": true,
+      "details": "引用对齐评估: 3/5 通过 (cite_edges=10, papers=9)"
+    },
+    "deepresearch_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "通过 DeepResearch 题面门禁"
+    },
+    "evidence_alignment": {
+      "score": 0.7667,
+      "passed": true,
+      "applicable": true,
+      "details": "证据对齐评估 (LLM): 6/8 通过"
+    },
+    "mechanism_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 mechanism 节点，跳过机制对齐检查"
+    },
+    "boundary_alignment": {
+      "score": 0.35,
+      "passed": false,
+      "applicable": true,
+      "details": "边界对齐评估 (关键词): 1/3 通过"
+    },
+    "counterfactual_robustness": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "反事实评估 (LLM): 5/5 通过"
+    }
+  },
+  "failed": [
+    "citation_alignment",
+    "boundary_alignment"
+  ],
+  "warning": [
+    "citation_alignment",
+    "boundary_alignment"
+  ]
+}

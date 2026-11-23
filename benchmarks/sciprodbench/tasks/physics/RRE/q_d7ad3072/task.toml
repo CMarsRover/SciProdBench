@@ -1,0 +1,52 @@
+schema_version = "1.4"
+
+[task]
+name = "sciprodbench/q_d7ad3072"
+version = "1.0.0"
+description = "Weak-gravity relaxation: does changing kappa by an order of magnitude bias the equilibrium Newtonian potential?"
+authors = [{ name = "SciProdBench", email = "unknown" }]
+keywords = ["physics", "scientific_reasoning", "kappa_sensitivity", "equilibrium", "pytest"]
+
+[metadata]
+difficulty = "hard"
+category = "scientific_reasoning"
+kind = "kappa_sensitivity_equilibrium"
+source_sciprodbench_task_id = "q_d7ad3072"
+paper = "quantitative_gravity_Five_dimensional_weak_gravity_spacetime_relaxation"
+# Physics Harbor template paths (copy these keys on later tasks).
+workdir = "/app"
+data_dir = "/app/data"
+results_dir = "/app/results"
+report_path = "/app/report.md"
+tests_mount = "/tests"
+reward_path = "/logs/verifier/reward.txt"
+required_result_files = [
+    "kappa_sensitivity.csv",
+    "phi_equilibrium_vs_kappa.csv",
+]
+gold_contract = "run_py_1d_relaxation"
+notes = """
+Environment: Linux python:3.12-slim base. Scientific packages are NOT preinstalled; the agent (and solve.sh) must pip install if needed.
+Data visible to the agent lives under /app (see data_dir). Hidden checks live in /tests and are mounted only at verify time.
+Do not use /app/result (singular). Only /app/results is scored.
+Locked executable is execu-cases run.py: 1-D Gaussian Poisson relaxation (N=120, L=6).
+sim_params.json keeps the paper-protocol 2-D scan grid as input; gold does not ingest Nx/Ny or expected_* fields.
+Disk execu-cases results/kappa_equilibrium.csv is a stale runner (phi_min ~ 1e-11, two kappas) and is not a fixture.
+Root results.csv is an older N≠120 schema and is not a fixture.
+"""
+
+[agent]
+timeout_sec = 5400
+
+[verifier]
+timeout_sec = 180
+
+[environment]
+docker_image = "harbor-physics-slim:latest"
+os = "linux"
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+allow_internet = true

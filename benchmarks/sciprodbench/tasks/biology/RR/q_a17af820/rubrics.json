@@ -1,0 +1,818 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "if the model fits the CCD training points but fails at validation points",
+        "distinguish overfitting of inoculum-related growth kinetics from an unmodeled higher-order interaction between pH and wastewater volume"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "提出能区分“接种物相关生长动力学过拟合”和“未建模pH×废水体积高阶交互”的验证失败诊断路径。",
+      "scoring_note": "可接受做法包括固定接种物状态后重复验证点、分层或外部验证、加入接种物描述变量或批次项、比较含高阶交互模型与生长动力学模型的预测误差；不要求唯一方法。",
+      "failure_mode": "只笼统说模型过拟合或存在交互，却没有给出能区分两种竞争解释的可检验策略。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The modeling context uses a central composite design with wastewater volume, pH, and inoculum size as factors.,The query explicitly contrasts validation failure due to inoculum-related growth kinetics with an unmodeled pH-by-wastewater-volume interaction.",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "non-closed-circuit but otherwise identical control",
+        "show that Cr(VI) decline is mainly driven by the electricity-generating MFC process"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "要求设置非闭合电路或开路但其他条件相同的对照，用于比较有外电路电子流与无闭合电路条件下的Cr(VI)下降。",
+      "scoring_note": "等价表述如开路对照、断开外电路对照可给分；重点是隔离电路运行本身对Cr(VI)下降的贡献。",
+      "failure_mode": "只报告闭路MFC的电压、电流和Cr(VI)去除率，未与非闭合电路条件比较。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The task concerns an MFC system where voltage and current are measured alongside Cr(VI) reduction.,The query explicitly asks for a non-closed-circuit but otherwise identical control.",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "Cr(VI) colorimetric matrix controls",
+        "1,5-diphenylcarbazide assay"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "要求验证DPC比色法在相关废水、电解质、pH和反应产物基质中的可靠性。",
+      "scoring_note": "可接受基质空白、加标回收、酸度匹配、稀释线性或其他合理基质干扰检查；不要求固定一种组合。",
+      "failure_mode": "把DPC读数变化直接当作真实Cr(VI)去除，而未检查基质、酸化条件或显色干扰。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Cr(VI) reduction was measured using 1,5-diphenylcarbazide colorimetry.",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "nonlinear response and interaction terms",
+        "single-factor saturation",
+        "second-order CCD/RSM model"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确区分RSM中的二次曲率项、两因子交互项、单因子饱和或阈值效应，以及真实物理化学或生物电化学耦合。",
+      "scoring_note": "答案应说明统计项可提出机制假设但不能单独证明机制；可使用合理的统计或实验设计术语。",
+      "failure_mode": "把显著二次项或交互项不加区分地解释为真实机制耦合。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The model context is a second-order CCD/RSM model using wastewater volume, pH, and inoculum size as factors.",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "voltage, current, and Cr(VI) removal",
+        "mainly driven by the electricity-generating MFC process"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "要求在同条件下将Cr(VI)下降与电流、电压、累计电荷或其他电化学输出建立可检验的定量关联。",
+      "scoring_note": "可接受电流时间积分、累计电荷、闭路减开路差值、外电阻响应或库仑相关分析；重点是检验Cr(VI)变化是否随产电过程变化。",
+      "failure_mode": "仅并列报告电压、电流和Cr(VI)去除率，未检验去除是否与电化学过程相关。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Voltage, current, and Cr(VI) reduction are the modeled responses in the task context.",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "fixed 48-hour inoculum-age controls",
+        "inoculum-age effects"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "要求固定48小时接种物龄期或设置等龄期控制，以避免把接种物生长阶段、活性差异或批次效应误判为RSM交互。",
+      "scoring_note": "48小时来自用户问题；答案可进一步建议记录OD、CFU、生物量或生长相，但不能完全替代对龄期的控制。",
+      "failure_mode": "只讨论接种量而忽略接种物龄期，使交互项可能被生长阶段或批次差异混淆。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The query explicitly names fixed 48-hour inoculum-age controls as a boundary-condition control.",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "sterile/killed-inoculum controls",
+        "rather than abiotic changes, adsorption/precipitation"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "要求设置无活性生物贡献的对照，例如无菌体系、灭活接种物或细胞游离对照，以区分微生物活性与非生物Cr(VI)损失。",
+      "scoring_note": "可接受等价的灭活、无菌、无细胞或无生物代谢控制；应保持pH、废水体积、电极和接触时间等关键条件可比。",
+      "failure_mode": "在没有无菌或灭活类对照的情况下，把Cr(VI)下降归因于活性微生物或MFC代谢。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The query explicitly asks for sterile or killed-inoculum controls to distinguish biotic from abiotic contributions.",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "interaction terms represent real physicochemical and bioelectrochemical coupling",
+        "pH and wastewater volume"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "建议在能体现交互差异的设计点或CCD角点上实施关键对照，而不只在中心点做控制实验。",
+      "scoring_note": "若答案说明pH、废水体积或接种条件会改变非生物反应、吸附或检测干扰，因此控制应覆盖交互相关区域，可加分。",
+      "failure_mode": "只在一个中心条件设置对照，却把候选解释推广到整个响应面。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The CCD/RSM design varies wastewater volume, pH, and inoculum size across multiple factor levels.",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "wastewater volume, pH, and inoculum size are used to fit voltage, current, and Cr(VI) removal by a second-order CCD/RSM model"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "回答必须围绕废水体积、pH、接种量三个因子以及电压、电流、Cr(VI)去除三个响应的二阶CCD/RSM建模情境展开。",
+      "scoring_note": "可以引入外部方法，但不能把问题泛化成与这些因子和响应无关的MFC综述。",
+      "failure_mode": "只给出一般MFC或Cr(VI)处理建议，未回到该CCD/RSM模型的因子和响应。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The task specifies wastewater volume, pH, and inoculum size as factors and voltage, current, and Cr(VI) removal as responses.",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "non-closed-circuit but otherwise identical control, sterile/killed-inoculum controls, Cr(VI) colorimetric matrix controls, and fixed 48-hour inoculum-age controls"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "逐一回应用户明确列出的四类边界条件控制：非闭合电路、无菌或灭活接种物、Cr(VI)比色基质控制、固定48小时接种物龄期。",
+      "scoring_note": "允许使用等价术语，但不能遗漏其中任一类控制。",
+      "failure_mode": "只讨论其中一两类控制，或用笼统的“设置对照”替代具体回应。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The query explicitly lists four classes of boundary-condition controls.",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "if the model fits the CCD training points but fails at validation points",
+        "how can we determine whether the nonlinear response and interaction terms represent real ... coupling"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "惩罚把回答主要写成优化结果总结或RSM显著性报告，而没有处理验证点失败、机制耦合判别和必要对照。",
+      "scoring_note": "该项针对明显偏题；若答案虽简洁但实质回应验证失败和控制设计，不应扣分。",
+      "failure_mode": "只重复最优电压、电流或Cr(VI)去除率，未回答如何判断模型项是否具有机制意义。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The user asks specifically about interpretation under validation failure, not merely optimization performance.",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "1,5-diphenylcarbazide assay",
+        "CCD/RSM model",
+        "voltage, current, and Cr(VI) removal"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "对关键事实和方法来源进行清楚归因，至少区分哪些来自题目给定信息，哪些来自通用统计、分析化学或MFC知识。",
+      "scoring_note": "由于没有可见文献元数据，不要求具体参考文献编号；若使用外部知识，应以可验证的一般方法或文献化表述呈现。",
+      "failure_mode": "把外部知识、题目事实和模型推理混为一谈，使读者无法判断依据来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The visible context states that Cr(VI) was measured using DPC colorimetry and that the design is a CCD/RSM with three factors.",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "artifacts of the 1,5-diphenylcarbazide assay",
+        "adsorption/precipitation",
+        "bioelectrochemical coupling"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "在引入图外方法或机制背景时，优先使用可验证、可靠且与问题必要相关的外部科学依据，并明确其只是支持诊断设计而非替代本实验结果。",
+      "scoring_note": "这是加分项；可接受引用标准方法、领域共识或清楚说明的通用原理，但避免要求不可见的特定文献编号。",
+      "failure_mode": "引用笼统或不可核查的权威说法来替代对本实验控制和验证的分析。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The query invites use of assay chemistry, chromium speciation, adsorption/precipitation, and bioelectrochemical reasoning.",
+        "normalized_visible_evidence_nodes",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "validation points",
+        "Cr(VI) removal",
+        "voltage, current"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "惩罚编造未给定或未引用支持的实验结果、验证点表现、参数值、峰位、能垒、文献候选解释或具体参考来源。",
+      "scoring_note": "可提出假设性实验设计或示例分析，但必须标注为假设、示例或建议；不能伪装成已有数据。",
+      "failure_mode": "声称某验证点误差、某文献候选解释或某额外实验结果已经存在，但题目和可见资料并未提供依据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The visible context provides only limited experimental facts and no visible reference metadata.",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「pH×wastewater volume 交互项」「Cr(VI) removal」和「single-factor saturation」连成相关因果鉴别关系：说明显著交互或响应面弯曲只能提示候选耦合，必须进一步区分真实 pH–体积耦合与 pH 或体积单因素饱和造成的表观曲率。",
+      "scoring_note": "[L4|锚:框架选择] 关系不变式:单点全对但点间没连/连错时仍判失败,因为答案即使正确提到交互项、Cr(VI) removal 和单因素饱和，若把显著二次或交互系数直接连成真实耦合，就没有完成相关因果鉴别。",
+      "failure_mode": "把共现当因果：仅凭「pH×wastewater volume 系数显著」和「Cr(VI) removal 响应面弯曲」就断定存在真实物理化学耦合。",
+      "claim_key": "ph_volume_interaction_vs_single_factor_saturation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把同一 RSM 曲率可能对应的两类因果解释并列为竞争关系，并要求用额外证据区分它们。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "determine whether the nonlinear response and interaction terms represent real physicochemical and bioelectrochemical coupling rather than single-factor saturation",
+        "pH and wastewater volume"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['二次 CCD/RSM 模型使用 wastewater volume、pH 和 inoculum size 拟合 voltage、current 与 Cr(VI) removal', '训练拟合和显著系数本身不能直接证明机制耦合']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地走通「closed-circuit live MFC」「electron flow/current generation」和「Cr(VI) reduction/removal」之间的因果机制链：把 Cr(VI) 下降是否由 MFC 驱动，连接到电流、库仑量或电化学活性等中间证据，而不是只连接运行条件与终点浓度。",
+      "scoring_note": "[L5|锚:因果链] 关系不变式:单点全对但点间没连/连错时仍判不足,因为答案即使分别提到闭路 MFC、电流和 Cr(VI) 去除，若没有把电荷转移作为中介链条，就不能区分电生成过程驱动与并行的非电化学下降。合理的外部电化学指标或机制读数可加分，不限于蓝图列举项。",
+      "failure_mode": "因果跳跃：写成「闭路 MFC 运行后 Cr(VI) 降低，所以电生成过程导致 Cr(VI) reduction」，中间没有连接 electron flow/current generation。",
+      "claim_key": "closed_circuit_current_mediated_cr_reduction",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "识别答案是否把操作状态、电子流中介和 Cr(VI) 结果组织成可检验的传导路径。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Cr(VI) decline is mainly driven by the electricity-generating MFC process",
+        "fit voltage, current, and Cr(VI) removal"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['系统同时观测 voltage、current 与 Cr(VI) removal，但这些响应需要被机制性连接才支持电生成驱动', 'optimized electrochemical and removal performance不能单独建立因果归因']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「non-closed-circuit control」和「closed-circuit MFC-driven Cr(VI) decline」连成电路依赖边界关系：用其他条件相同但非闭路的对照，界定 Cr(VI) 下降是否依赖闭路电子流。",
+      "scoring_note": "[L4|锚:框架选择] 关系不变式:单点全对但关系错仍判失败,因为 non-closed-circuit control 只能界定闭路/电子流依赖这一边界，不能替代吸附、沉淀、显色或接种物年龄等其他排除关系。",
+      "failure_mode": "未比较「otherwise identical non-closed-circuit control」与闭路 MFC，却直接声称 Cr(VI) 下降具有电路依赖性。",
+      "claim_key": "non_closed_circuit_control_circuit_dependence",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "评估答案是否将每类边界对照与其能排除和不能排除的替代解释正确配对，并组合成互补排除结构。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "What boundary-condition controls—especially a non-closed-circuit but otherwise identical control, sterile/killed-inoculum controls, Cr(VI) colorimetric matrix controls, and fixed 48-hour inoculum-age controls—are required",
+        "rather than abiotic changes, adsorption/precipitation, or artifacts of the 1,5-diphenylcarbazide assay"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['查询明确要求开路或非闭路、无菌或灭活接种物、DPC 基质以及固定接种物年龄对照', 'Cr(VI) 使用 1,5-diphenylcarbazide 显色法测定，存在基质控制需求']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「sterile/killed-inoculum controls」和「live inoculum metabolic confounding」连成排除关系：用无菌或灭活接种物对照，界定 Cr(VI) 下降是否需要活性生物过程，并区分活代谢效应与非活性生物质或非生物变化。",
+      "scoring_note": "[L4|锚:框架选择] 关系不变式:单点全对但关系错仍判失败,因为 sterile/killed-inoculum controls 的关系是活性接种物是否必要及活代谢是否混杂，而不是直接证明闭路电生成过程或显色读数真实性。",
+      "failure_mode": "没有设置「sterile/killed-inoculum controls」，却把有活接种物条件下的 Cr(VI) 下降直接归因于生物电化学过程，未排除灭活生物质吸附或非生物下降。",
+      "claim_key": "sterile_killed_inoculum_live_metabolism_boundary",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "评估答案是否将每类边界对照与其能排除和不能排除的替代解释正确配对，并组合成互补排除结构。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "What boundary-condition controls—especially a non-closed-circuit but otherwise identical control, sterile/killed-inoculum controls, Cr(VI) colorimetric matrix controls, and fixed 48-hour inoculum-age controls—are required",
+        "rather than abiotic changes, adsorption/precipitation, or artifacts of the 1,5-diphenylcarbazide assay"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['查询明确要求开路或非闭路、无菌或灭活接种物、DPC 基质以及固定接种物年龄对照', 'Cr(VI) 使用 1,5-diphenylcarbazide 显色法测定，存在基质控制需求']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「Cr(VI) colorimetric matrix controls」和「1,5-diphenylcarbazide assay artifacts」连成分析真实性排除关系：用基质空白、加标回收或等效矩阵控制，判断 DPC 显色读数变化是否是真实 Cr(VI) 变化而非颜色、浊度、还原性组分或基质干扰。",
+      "scoring_note": "[L4|锚:框架选择] 关系不变式:单点全对但关系错仍判失败,因为 Cr(VI) colorimetric matrix controls 只验证 DPC 显色测量的真实性边界，不能单独证明电路依赖、活代谢或接种物年龄无混杂。",
+      "failure_mode": "未做「Cr(VI) colorimetric matrix controls」，却把 DPC 吸光度下降直接当作 Cr(VI) reduction/removal，未排除基质显色伪差。",
+      "claim_key": "colorimetric_matrix_controls_dpc_artifacts",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "评估答案是否将每类边界对照与其能排除和不能排除的替代解释正确配对，并组合成互补排除结构。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "What boundary-condition controls—especially a non-closed-circuit but otherwise identical control, sterile/killed-inoculum controls, Cr(VI) colorimetric matrix controls, and fixed 48-hour inoculum-age controls—are required",
+        "rather than abiotic changes, adsorption/precipitation, or artifacts of the 1,5-diphenylcarbazide assay"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['查询明确要求开路或非闭路、无菌或灭活接种物、DPC 基质以及固定接种物年龄对照', 'Cr(VI) 使用 1,5-diphenylcarbazide 显色法测定，存在基质控制需求']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「fixed 48-hour inoculum-age controls」和「inoculum-age effects」连成混杂控制关系：固定接种物 48 小时年龄或生理阶段，以区分 pH、体积或接种量效应与接种物年龄/生长阶段效应。",
+      "scoring_note": "[L4|锚:框架选择] 关系不变式:单点全对但关系错仍判失败,因为 fixed 48-hour inoculum-age controls 的关系是控制接种物年龄/生理状态混杂，而不是替代电路、无菌或显色矩阵对照。",
+      "failure_mode": "不同处理使用不同 inoculum age 或生长阶段，却把验证失败或 Cr(VI) removal 差异归因于 pH、体积或接种量，不检查「fixed 48-hour inoculum-age controls」。",
+      "claim_key": "fixed_inoculum_age_controls_age_confounding",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "评估答案是否将每类边界对照与其能排除和不能排除的替代解释正确配对，并组合成互补排除结构。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "What boundary-condition controls—especially a non-closed-circuit but otherwise identical control, sterile/killed-inoculum controls, Cr(VI) colorimetric matrix controls, and fixed 48-hour inoculum-age controls—are required",
+        "rather than abiotic changes, adsorption/precipitation, or artifacts of the 1,5-diphenylcarbazide assay"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['查询明确要求开路或非闭路、无菌或灭活接种物、DPC 基质以及固定接种物年龄对照', 'Cr(VI) 使用 1,5-diphenylcarbazide 显色法测定，存在基质控制需求']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-7",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「四类边界对照」和「Cr(VI) decline mainly driven by electricity-generating MFC process」连成互补充分性关系：说明任一单一阴性对照都不足以独立证明主因结论，必须由电路依赖、活性接种物、分析真实性和接种物年龄边界共同收束竞争假说。",
+      "scoring_note": "[L4|锚:框架选择] 关系不变式:单点全对但关系错仍判失败,因为主因结论依赖多类对照的互补边界，任何一个阴性对照只排除其对应竞争解释，不能独立排除全部替代机制。",
+      "failure_mode": "单一对照误推充分：写成「开路对照无 Cr(VI) 下降，因此排除了吸附、沉淀、显色干扰和接种物年龄效应」。",
+      "claim_key": "boundary_controls_complementary_sufficiency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "评估答案是否将每类边界对照与其能排除和不能排除的替代解释正确配对，并组合成互补排除结构。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "What boundary-condition controls—especially a non-closed-circuit but otherwise identical control, sterile/killed-inoculum controls, Cr(VI) colorimetric matrix controls, and fixed 48-hour inoculum-age controls—are required",
+        "rather than abiotic changes, adsorption/precipitation, or artifacts of the 1,5-diphenylcarbazide assay"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['查询明确要求开路或非闭路、无菌或灭活接种物、DPC 基质以及固定接种物年龄对照', 'Cr(VI) 使用 1,5-diphenylcarbazide 显色法测定，存在基质控制需求']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-8",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「validation-point failure」「overfitting of inoculum-related growth kinetics」和「unmodeled higher-order pH×wastewater volume interaction」连成可识别性解耦关系：要求用验证残差在 inoculum size/age 轴与 pH×volume 组合区域上的不同结构，区分接种物生长动力学过拟合和缺失高阶交互，而不是把所有验证失败归为同一种原因。",
+      "scoring_note": "[L5|锚:可识别性解耦] 关系不变式:单点全对但点间没连/连错时仍判失败,因为答案即使正确提到验证失败、inoculum kinetics 和 pH×volume interaction，若没有说明两种替代模型应产生可区分的残差或预测模式，就没有完成解耦判断。",
+      "failure_mode": "不可识别性忽略：写成「模型训练点拟合但验证失败，所以是 inoculum overfitting」，没有比较残差是否集中在接种物轴还是 pH×volume 极端组合。",
+      "claim_key": "validation_residuals_inoculum_vs_ph_volume_interaction",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "查看答案是否利用残差结构或增广验证设计把两个竞争失败机制分开，而不是给验证失败贴单一标签。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "if the model fits the CCD training points but fails at validation points",
+        "distinguish overfitting of inoculum-related growth kinetics from an unmodeled higher-order interaction between pH and wastewater volume"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['验证失败被任务明确设为中心诊断问题', '训练点拟合加验证点失败只能作为过拟合、模型错设或实验异质性的软证据']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-9",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "惩罚把「good CCD training fit」混同为证明「real nonlinear physicochemical coupling」的充分证据，尤其是在 validation failure 或 model misspecification 替代解释未被排除时仍作强因果结论。",
+      "scoring_note": "[L4|锚:必要 vs 充分] 关系不变式:单点全对但关系错仍判失败,因为 good CCD training fit 只是模型内拟合证据，不能在缺少外部验证和替代模型排除时充分证明真实非线性物理化学耦合。",
+      "failure_mode": "必要当充分：写成「CCD training R² 很好，因此已证明 real nonlinear physicochemical coupling」。",
+      "claim_key": "training_fit_not_sufficient_for_real_nonlinear_coupling",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "标记答案是否从支持性但不充分的证据直接跳到机制证明，而未限定仍需哪些互补排除关系。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "represent real physicochemical and bioelectrochemical coupling",
+        "model fits the CCD training points but fails at validation points",
+        "show that Cr(VI) decline is mainly driven by the electricity-generating MFC process"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['训练点拟合不能在验证失败时建立预测有效性', '优化的 voltage、current 或 Cr(VI) removal 不等于电生成 Cr(VI) reduction 的因果证明']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-10",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "惩罚把「closed-circuit dependence」混同为证明「electricity-generating MFC process drives Cr(VI) decline」的充分证据，尤其是在 abiotic changes、adsorption/precipitation、assay artifacts 或 inoculum-age effects 未被排除时仍作强因果结论。",
+      "scoring_note": "[L4|锚:必要 vs 充分] 关系不变式:单点全对但关系错仍判失败,因为 closed-circuit dependence 只是电路相关必要证据，不能在竞争机制和分析伪差未被排除时充分证明电生成 MFC 过程是 Cr(VI) 下降主因。",
+      "failure_mode": "必要当充分：写成「闭路条件下 Cr(VI) 降得更多，因此已证明电生成过程是 Cr(VI) decline 的主因」。",
+      "claim_key": "closed_circuit_dependence_not_sufficient_for_mfc_driver",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "标记答案是否从支持性但不充分的证据直接跳到机制证明，而未限定仍需哪些互补排除关系。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "represent real physicochemical and bioelectrochemical coupling",
+        "model fits the CCD training points but fails at validation points",
+        "show that Cr(VI) decline is mainly driven by the electricity-generating MFC process"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['训练点拟合不能在验证失败时建立预测有效性', '优化的 voltage、current 或 Cr(VI) removal 不等于电生成 Cr(VI) reduction 的因果证明']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-11",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「CCD/RSM training fit」「external validation points」「mechanistic electrochemical readouts」和「Cr(VI) analytical controls」连成证据收敛关系：要求统计拟合、外部验证、电化学中介和显色法真实性共同支持同一机制解释，而不是用任一单线证据替代整合判断。",
+      "scoring_note": "[L4|锚:证据三角整合] 关系不变式:单点全对但点间没连/连错时仍判失败,因为答案即使单独正确描述训练拟合、验证点、电流读数和 DPC 控制，若没有判断这些证据是否收敛到同一交互或电生成机制，就不能区分真实耦合与择樱桃式归因。允许使用合理的外部统计诊断或电化学验证指标补强三角关系。",
+      "failure_mode": "单线证据替代三角：只说「training fit 好」或「DPC 测得 Cr(VI) 下降」就支持机制，不检查外部验证、电化学读数和分析控制是否指向同一解释。",
+      "claim_key": "training_validation_mechanistic_analytical_convergence",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "判断答案是否把模型、验证、机制读数和测量真实性作为相互制约的证据线，而非并列清单或单独证明。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "fit voltage, current, and Cr(VI) removal by a second-order CCD/RSM model",
+        "fits the CCD training points but fails at validation points",
+        "artifacts of the 1,5-diphenylcarbazide assay"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['响应变量包括 voltage、current 与 Cr(VI) removal', 'DPC 显色测定需要基质、酸度或回收控制以支持读数真实性', '验证失败提示需要把统计、机制和分析证据合并判断']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "采用清晰的分段或列表结构，把回答组织成可辨认的模块，例如「模型项解释」「验证失败诊断」「接种物相关混杂」「pH×体积未建模项」「边界条件控制」「分析读出」，而不是把所有判断混在一个长段落中。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为相同内容若没有模块边界，读者难以定位每类呈现单元及其相互关系",
+      "failure_mode": "假想答案中出现一个长段落，从「二阶模型」一路写到「开路控制、灭菌控制、DPC 基质控制、固定 48 小时接种物」且没有标题、编号、项目符号或段落边界。",
+      "claim_key": "modular_answer_structure",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否通过标题、编号、项目符号或段落边界把不同呈现单元显式分开",
+      "source_rubrics": [],
+      "query_anchors": [
+        "In response surface modeling of microbial fuel cell reduction of Cr(VI), where wastewater volume, pH, and inoculum size are used to fit voltage, current, and Cr"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "polarity_positive_to_negative_by_text_contract",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "对关键术语保持前后一致的指称，不在后文随意换称。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即使术语背后的科学判断全对，前后换称也会降低读者追踪同一对象的能力",
+      "failure_mode": "假想答案先写「Cr(VI) removal」，后文交替写「铬清除」「毒性消失」「还原完成」「显色下降」但没有说明这些词在文中是否指同一读出或不同读出。",
+      "claim_key": "consistent_key_term_reference",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键术语首次出现是否可辨，后续是否用同一名称或明确指代回同一对象",
+      "source_rubrics": [],
+      "query_anchors": [
+        "In response surface modeling of microbial fuel cell reduction of Cr(VI), where wastewater volume, pH, and inoculum size are used to fit voltage, current, and Cr"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "CQ-4",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "在首次出现容易混淆的缩写或术语时给出可辨识标签。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即使术语背后的科学判断全对，首现不可辨也会降低读者追踪同一对象的能力",
+      "failure_mode": "假想答案首次出现「DPC」「开路控制」「接种物年龄」时未给出可辨识标签，读者无法从表层呈现看出它们分别对应显色读数、非闭路控制和接种物培养时间。",
+      "claim_key": "first_occurrence_term_labels",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键术语首次出现是否可辨，后续是否用同一名称或明确指代回同一对象",
+      "source_rubrics": [],
+      "query_anchors": [
+        "In response surface modeling of microbial fuel cell reduction of Cr(VI), where wastewater volume, pH, and inoculum size are used to fit voltage, current, and Cr"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "CQ-5",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "将过长句子拆分为短句或项目符号。",
+      "scoring_note": "[L6|锚:可读] 不变式:内容全对仍区分好坏,因为相同信息若句子过长，会增加读者解析负担",
+      "failure_mode": "假想答案中有一句从「如果模型在验证点失败」开始，连续串联「接种物年龄、pH 体积交互、开路控制、灭菌控制、DPC 控制、48 小时接种物」等多个信息点，中间没有断句或项目符号。",
+      "claim_key": "split_overlong_sentences",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否通过短句、清单、表格或空行降低复杂并列信息的阅读负担",
+      "source_rubrics": [],
+      "query_anchors": [
+        "In response surface modeling of microbial fuel cell reduction of Cr(VI), where wastewater volume, pH, and inoculum size are used to fit voltage, current, and Cr"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    }
+  ]
+}

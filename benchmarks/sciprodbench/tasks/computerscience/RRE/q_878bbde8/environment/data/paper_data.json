@@ -1,0 +1,115 @@
+{
+  "paper": "HVI: Hybrid Vertex Interval Encoding for Compact Graph Representation",
+  "task": "HVI vs CSR graph representation - compression and cache efficiency",
+  "datasets": [
+    {
+      "dataset": "email-EuAll",
+      "n": 265214,
+      "method": "CSR",
+      "query": "triangle_counting",
+      "time_ms": 1250.0,
+      "memory_MB": 42.3,
+      "llc_miss_rate": 0.38,
+      "compression_ratio": 1.0
+    },
+    {
+      "dataset": "email-EuAll",
+      "n": 265214,
+      "method": "HVI",
+      "query": "triangle_counting",
+      "time_ms": 380.0,
+      "memory_MB": 18.7,
+      "llc_miss_rate": 0.12,
+      "compression_ratio": 0.44
+    },
+    {
+      "dataset": "wiki-Talk",
+      "n": 2394385,
+      "method": "CSR",
+      "query": "triangle_counting",
+      "time_ms": 9800.0,
+      "memory_MB": 385.0,
+      "llc_miss_rate": 0.51,
+      "compression_ratio": 1.0
+    },
+    {
+      "dataset": "wiki-Talk",
+      "n": 2394385,
+      "method": "HVI",
+      "query": "triangle_counting",
+      "time_ms": 2100.0,
+      "memory_MB": 142.0,
+      "llc_miss_rate": 0.18,
+      "compression_ratio": 0.37
+    },
+    {
+      "dataset": "soc-LiveJournal",
+      "n": 4847571,
+      "method": "CSR",
+      "query": "pagerank",
+      "time_ms": 3200.0,
+      "memory_MB": 1248.0,
+      "llc_miss_rate": 0.44,
+      "compression_ratio": 1.0
+    },
+    {
+      "dataset": "soc-LiveJournal",
+      "n": 4847571,
+      "method": "HVI",
+      "query": "pagerank",
+      "time_ms": 1540.0,
+      "memory_MB": 528.0,
+      "llc_miss_rate": 0.15,
+      "compression_ratio": 0.42
+    },
+    {
+      "dataset": "roadNet-CA",
+      "n": 1965206,
+      "method": "CSR",
+      "query": "edge_existence",
+      "time_ms": 890.0,
+      "memory_MB": 318.0,
+      "llc_miss_rate": 0.29,
+      "compression_ratio": 1.0
+    },
+    {
+      "dataset": "roadNet-CA",
+      "n": 1965206,
+      "method": "HVI",
+      "query": "edge_existence",
+      "time_ms": 520.0,
+      "memory_MB": 198.0,
+      "llc_miss_rate": 0.09,
+      "compression_ratio": 0.62
+    },
+    {
+      "dataset": "com-DBLP",
+      "n": 317080,
+      "method": "CSR",
+      "query": "bfs",
+      "time_ms": 145.0,
+      "memory_MB": 52.0,
+      "llc_miss_rate": 0.25,
+      "compression_ratio": 1.0
+    },
+    {
+      "dataset": "com-DBLP",
+      "n": 317080,
+      "method": "HVI",
+      "query": "bfs",
+      "time_ms": 68.0,
+      "memory_MB": 24.0,
+      "llc_miss_rate": 0.08,
+      "compression_ratio": 0.46
+    }
+  ],
+  "representation_details": {
+    "CSR": "Standard Compressed Sparse Row: row_ptr + col_idx arrays",
+    "UI": "Unified Interval: single interval encoding of all adjacency lists",
+    "HVI": "Hybrid Vertex Interval: per-vertex interval encoding with fallback to CSR for irregular vertices",
+    "reordering": "Minimum Unified Interval Problem (MUIP) solved via heuristic ordering",
+    "compression_mechanism": "Interval [start, end] replaces list of consecutive neighbors",
+    "cache_benefit": "Smaller representation => fewer cache lines => lower LLC miss rate",
+    "weight_priority_rule": "Drop edges that minimize interval encoding cost while preserving approximation guarantee"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "task": "5d_classical_framework_weak_gravity_kappa_sensitivity",
+  "description": "Parameter sweep for relaxation coefficient kappa in 5D spacetime relaxation equation.",
+  "reference_formulation": {
+    "relaxation_equation": "d_Phi/d_tau = kappa * [nabla^2 Phi(tau) - 4*pi*G*rho(tau)]",
+    "framework": "5-dimensional classical spacetime relaxation, weak-gravity limit"
+  },
+  "mass_distribution": {
+    "type": "gaussian",
+    "total_mass": 1.0,
+    "sigma_x": 0.5,
+    "sigma_y": 0.5,
+    "center": [0.0, 0.0],
+    "description": "Static Gaussian density distribution rho(x,y) = M/(2*pi*sigma^2) * exp(-r^2/(2*sigma^2))"
+  },
+  "kappa_sweep": [0.01, 0.03, 0.1, 0.3, 0.9, 1.5, 5.0, 10.0],
+  "convergence_criterion": "max|d_Phi/d_tau| < 1e-6",
+  "grid": {
+    "Nx": 128,
+    "Ny": 128,
+    "dx": 0.05,
+    "dy": 0.05,
+    "x_range": [-3.2, 3.2],
+    "y_range": [-3.2, 3.2]
+  },
+  "G": 1.0,
+  "max_tau_steps": 50000,
+  "output_diagnostics": [
+    "Phi_equilibrium_profile(x,y)",
+    "convergence_steps_to_tolerance",
+    "max_residual_at_convergence",
+    "L2_diff_vs_analytic_poisson_solution"
+  ]
+}

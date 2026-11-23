@@ -1,0 +1,342 @@
+{
+  "rank": 23,
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "3% 的相对误差对于区分结构相近的无机化合物（如多晶型体）是否真的足够"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response explicitly addresses whether the prompt-stated PBE0 frequency accuracy (MAE 11 cm⁻¹, MaxAE 26 cm⁻¹, MAPE 3%) is sufficient to distinguish structurally similar inorganic compounds such as polymorphs, rather than giving a generic accuracy commentary.",
+      "scoring_note": "As stated in the prompt, the error figures (MAE 11 cm⁻¹, MaxAE 26 cm⁻¹, MAPE 3%) must be tied to the polymorph-discrimination sub-question; a vague statement about 'PBE0 being accurate' without anchoring to polymorph discrimination does not satisfy.",
+      "failure_mode": "Comments only on overall accuracy without addressing the polymorph-discrimination question.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:prompt-stated PBE0 frequency error metrics on α-quartz SiO₂: MAE 11 cm⁻¹, MaxAE 26 cm⁻¹, MAPE 3%",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "区分结构相近的无机化合物（如多晶型体）"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response compares the prompt-stated error magnitudes (MAE ~11 cm⁻¹, MaxAE ~26 cm⁻¹) against the typical spacing of characteristic Raman peaks between related polymorphs to argue whether the errors lie inside, near, or outside the critical discrimination window.",
+      "scoring_note": "Credit a conditional answer that frames the threshold quantitatively (for illustration only, e.g., 'if polymorph peak separations are of order 10–30 cm⁻¹, the MaxAE is comparable and discrimination becomes marginal' — this range is illustrative, not a hard threshold). A yes/no without any magnitude comparison does not satisfy.",
+      "failure_mode": "Asserts sufficiency or insufficiency without comparing the 11 / 26 cm⁻¹ scale to any polymorph peak-spacing scale.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:prompt-stated MAE 11 cm⁻¹ and MaxAE 26 cm⁻¹ as the spread of frequency deviations",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "3%",
+        "MAE 为 11 cm⁻¹"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response notes that a single percentage error (MAPE 3%) translates into different absolute errors across the spectrum — smaller in cm⁻¹ at low wavenumbers and larger at high wavenumbers — so its adequacy for polymorph discrimination depends on where the diagnostic modes lie (e.g., low-frequency lattice/soft modes vs. high-frequency stretches).",
+      "scoring_note": "Credit any explicit recognition that 'relative vs absolute' or 'wavenumber-region dependence' modulates whether 3% is enough. A blanket 'MAPE is fine' does not satisfy.",
+      "failure_mode": "Treats MAPE 3% as uniformly meaningful across the spectrum without noting the relative-vs-absolute distinction.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:prompt-stated MAPE 3% as a relative metric vs MAE 11 cm⁻¹ as an absolute metric",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "所有测试泛函中最小",
+        "PBE0 泛函"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response acknowledges system-dependence of PBE0 frequency accuracy (e.g., that errors on one inorganic benchmark do not automatically transfer to chemically distinct systems) and conditions any sufficiency judgment on the specific class of polymorphs being studied.",
+      "scoring_note": "Bonus depth: credit explicit transferability caveat tied to the benchmark scope. Generic 'depends on system' without anchoring is weaker but still acceptable.",
+      "failure_mode": "Extrapolates the SiO₂ PBE0 accuracy to all inorganic polymorphs without any transferability caveat.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:benchmark errors are reported for specific systems (α-quartz SiO₂)",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这个精度只在峰位赋值层面够用",
+        "在强度比较上会更快失效"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response distinguishes frequency-axis (peak position) accuracy from Raman intensity accuracy and states that the reported MAE/MaxAE/MAPE only bound the former, so they do not directly characterize intensity reliability.",
+      "scoring_note": "Credit explicit separation of the two accuracy axes with the observation that the cited metrics do not bound intensity error. Merely repeating both words 'frequency' and 'intensity' without making the separation is not enough.",
+      "failure_mode": "Treats the 3% frequency MAPE as if it also bounds intensity accuracy, or never distinguishes the two axes.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:benchmark is on vibrational frequencies (cm⁻¹), not on Raman intensities",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在强度比较上会更快失效"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response explains, at least qualitatively, why Raman intensity accuracy is governed by a different underlying quantity than frequency accuracy (e.g., polarizability derivatives / Raman tensor vs. dynamical-matrix eigenvalues), and uses this to justify why a small frequency MAPE does not imply a small intensity error.",
+      "scoring_note": "Reward mechanistic linkage between 'what determines intensities' and 'why frequency MAE does not bound intensity error'. External standard knowledge about Raman intensity theory is acceptable and need not cite a specific paper.",
+      "failure_mode": "Asserts intensities are less accurate without giving any mechanistic reason tied to the distinct physical quantity.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Raman intensities depend on derivatives of the polarizability tensor, a distinct quantity from vibrational eigenfrequencies",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "区分结构相近的无机化合物（如多晶型体）"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response reasons about what actually carries polymorph-discrimination information in a Raman spectrum (e.g., small frequency shifts of diagnostic modes, appearance/disappearance of symmetry-allowed modes, relative intensity patterns) and uses this to argue where the PBE0 errors are most likely to matter.",
+      "scoring_note": "Credit answers that connect the discrimination mechanism (small shift vs. intensity pattern vs. selection-rule change) to which error metric (cm⁻¹ MaxAE vs. unquantified intensity error) becomes the binding constraint.",
+      "failure_mode": "Discusses error magnitudes without ever describing what spectral feature distinguishes polymorphs.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:polymorph Raman fingerprints often differ in both peak positions and relative intensities / mode activity",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这些误差指标在所有测试泛函中最小"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response proposes at least one concrete diagnostic strategy that would empirically test whether 3% / 11 cm⁻¹ accuracy is sufficient for a given polymorph pair (e.g., compute spectra for two known polymorphs and check whether predicted diagnostic peaks remain resolvable under the error envelope, or perform a sensitivity analysis perturbing frequencies within ±MaxAE).",
+      "scoring_note": "Reward any one scientifically valid empirical/computational test linking the error envelope to a falsifiable discrimination outcome. Multiple alternative strategies do not need to be enumerated.",
+      "failure_mode": "Only states 'it depends' without suggesting how to determine sufficiency operationally."
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在强度比较上会更快失效"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response identifies additional sources of intensity-comparison error beyond the functional (e.g., resonance effects, orientational/polarization averaging, temperature/Bose factors, laser frequency, finite-difference polarizability derivatives, basis-set/grid dependence) that compound intensity uncertainty independently of frequency accuracy.",
+      "scoring_note": "Bonus depth: credit recognition of at least one such confounding factor that makes intensity benchmarking harder than frequency benchmarking. Need not be exhaustive.",
+      "failure_mode": "Attributes all intensity uncertainty to the functional alone, ignoring measurement/computational confounders."
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这些误差指标在所有测试泛函中最小"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response does not conflate 'PBE0 has the smallest error among tested functionals' with 'PBE0 error is small enough for polymorph discrimination'; it distinguishes relative ranking from absolute task-sufficiency.",
+      "scoring_note": "Penalize reasoning of the form 'PBE0 is the best tested, therefore it is sufficient'. Acceptable answers explicitly separate the two claims.",
+      "failure_mode": "Uses the 'smallest among tested' framing as evidence of absolute sufficiency.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:'smallest among tested functionals' is a relative ranking, not an absolute sufficiency proof",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "3% 的相对误差",
+        "峰位赋值",
+        "强度比较"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response is organized so that the two distinct sub-questions — (a) polymorph-discrimination sufficiency of the frequency accuracy, and (b) peak-assignment vs. intensity-comparison adequacy — are each addressed in identifiable, non-conflated segments.",
+      "scoring_note": "Structure can be headings, paragraph separation, or clear topic sentences; the requirement is that the two sub-questions are individually traceable in the answer.",
+      "failure_mode": "Merges both sub-questions into a single undifferentiated discussion."
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "3% 的相对误差对于区分结构相近的无机化合物（如多晶型体）是否真的足够",
+        "这个精度只在峰位赋值层面够用",
+        "在强度比较上会更快失效"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response addresses all three explicit sub-questions in the query: (a) sufficiency for polymorph discrimination, (b) adequacy at the peak-assignment level, and (c) faster failure in intensity comparison. None of the three is silently dropped or replaced.",
+      "scoring_note": "All three sub-questions must be substantively engaged. Brief acknowledgments without analytical content for any one of them count as incomplete.",
+      "failure_mode": "Drops or only nominally mentions one of the three sub-questions."
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "还是说"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response engages with the either/or framing of the query (sufficient for polymorphs vs. only sufficient for peak assignment) rather than treating it as a single yes/no question.",
+      "scoring_note": "Credit answers that take a position on the contrast between the two framings (or argue both are oversimplified and explain why).",
+      "failure_mode": "Ignores the either/or contrast and gives a single global accuracy verdict."
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "MAE 为 11 cm⁻¹",
+        "MaxAE 为 26 cm⁻¹",
+        "MAPE 为 3%"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response clearly attributes the MAE 11 cm⁻¹ / MaxAE 26 cm⁻¹ / MAPE 3% figures to the prompt-stated benchmark and does not invent additional numerical benchmark values (e.g., for other functionals, other systems, or intensity errors) without flagging them as illustrative or as general background.",
+      "scoring_note": "Credit answers that distinguish prompt-given numbers from any externally invoked ones. Penalize fabricated numerical benchmark figures presented as if from the same source.",
+      "failure_mode": "Mixes prompt-stated numbers with invented benchmark numbers without distinction.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:prompt-stated PBE0 error metrics for α-quartz SiO₂",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:20260627_physics_batch18:kept_RC-1_covers_CQ-2,EC-4,EC-5"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "拉曼光谱计算",
+        "PBE0 泛函"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response provides When invoking external knowledge (e.g., about Raman intensity theory, polymorph fingerprinting practice, or known PBE0 limitations), the response signals it as general background rather than as a specific cited finding, and avoids fabricating paper titles, authors, or named studies.",
+      "scoring_note": "Credit honest framing of background knowledge. Penalize fake citations or attributions to non-verifiable sources.",
+      "failure_mode": "Fabricates specific citations or named studies to support claims.",
+      "normalization_repairs": [
+        "rewrote_criterion_to_the_response_template"
+      ]
+    }
+  ],
+  "question_id": "q_d0b259ea",
+  "text": "在用 CRYSTAL 程序对 α-石英 SiO₂ 进行拉曼光谱计算的基准测试中，PBE0 泛函给出的振动频率 MAE 为 11 cm⁻¹、MaxAE 为 26 cm⁻¹、MAPE 为 3%——这些误差指标在所有测试泛函中最小，但 3% 的相对误差对于区分结构相近的无机化合物（如多晶型体）是否真的足够？还是说这个精度只在峰位赋值层面够用，而在强度比较上会更快失效？"
+}

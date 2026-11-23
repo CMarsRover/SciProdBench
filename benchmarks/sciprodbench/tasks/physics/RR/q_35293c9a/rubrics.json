@@ -1,0 +1,559 @@
+{
+  "rank": null,
+  "rubrics": [
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "单纯依靠增加统计量能否打破这些瓶颈",
+        "HL-LHC 3000 fb⁻¹阶段"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "statistics_alone_insufficient",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "明确回答「单纯增加统计量不足以线性改善精度」，并说明原因",
+      "criterion": "答案明确指出：当系统误差成为主导后，精度不再随亮度按~1/√L规律线性改善，并说明原因（e.g., 理论误差floor不随数据量缩减、pile-up效应在高亮度环境可能恶化、某些实验校准项需专项研究而非单纯数据积累），而非简单断言「可以」或「不可以」而无论证。",
+      "scoring_note": "核心评分点是「有支撑依据的判断」，而非判断本身的方向；若答案认为某些误差项可通过算法改进（如pile-up subtraction技术进步）而部分缓解硬地板，同样属于有效论证。",
+      "failure_mode": "仅重复「系统误差是瓶颈」而未解释为何统计量增加无法突破，或无依据地断言HL-LHC可能/不能实现某精度目标。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['HL-LHC亮度提升至3000 fb⁻¹']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:必然->可能"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "pile-up相关系统误差在高亮度环境下是否会增大",
+        "反向抵消统计收益"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "pileup_adversarial_effect",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "识别pile-up在高亮度阶段可能加剧系统误差，部分抵消统计增益",
+      "criterion": "答案讨论HL-LHC阶段pile-up（堆积碰撞，每次bundle crossing平均碰撞数可达~200）对喷注重建、b-tagging效率、MET分辨率等实验系统误差的潜在恶化效应，并说明这构成与统计增益相对抗的因素（e.g., 即使统计误差降至~1%量级，若pile-up相关系统误差因此增大，整体精度改善将被部分抵消）。",
+      "scoring_note": "答案提及pile-up加剧效应并说明其对精度改善的对冲机制即可得分；不要求精确pile-up数值，科学合理即可。",
+      "failure_mode": "完全忽略高亮度环境对系统误差的潜在恶化效应，仅讨论统计量增加的正面收益。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['HL-LHC高亮度运行环境']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "理论计算精度（N3LO/N3LL）的进步能否同步于统计量增长",
+        "避免理论误差成为瓶颈"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "theory_uncertainty_hl_lhc_bottleneck",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "判断理论误差在HL-LHC阶段是否会从次要来源升级为主导限制，并给出依据",
+      "criterion": "答案评估HL-LHC阶段理论建模不确定性（e.g., ggF产生截面的QCD scale不确定性、PDF误差）相对于统计精度提升的演化趋势——说明若理论计算改进（如更高阶QCD修正N3LO、更精确PDF集）未能同步跟上，理论误差将从当前次要地位升至主导瓶颈，使精度平台期提前出现。",
+      "scoring_note": "答案能够建立「统计精度提升速率 vs. 理论误差改进速率」的比较框架即可得分；不要求给出具体理论误差数值预测，不要求引用特定HL-LHC投影研究。",
+      "failure_mode": "仅描述当前理论误差水平，未讨论其在HL-LHC统计量大幅提升后的相对重要性变化。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['测量结果与标准模型预测高度一致']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "ggF 和 VBF 截面精度分别为 7% 和 12%",
+        "哪些关键系统误差项构成了精度提升的「硬地板」"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "claim_key": "precision_floor_identification",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "识别出ggF与VBF测量中系统误差来源的结构性差异",
+      "criterion": "答案明确区分ggF（7%精度）与VBF（12%精度）两类产生道测量中各自的主要系统误差来源类别（e.g., ggF侧重理论建模不确定性如QCD scale/PDF，VBF侧重实验喷注能标校准如前向JES），而非将两者的误差来源不加区分地混用。",
+      "scoring_note": "只需正确区分两类测量的主导误差类型即可得分；不要求精确数值，不要求与特定文献对齐。",
+      "failure_mode": "将ggF和VBF测量的系统误差来源混用，或只笼统列举误差项而未说明哪类误差对哪个产生道更具制约性。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['ggF产生截面测量精度为7%', 'VBF产生截面测量精度为12%']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "closed",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "closed",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "理论建模不确定性",
+        "喷注能标校准",
+        "关键系统误差项"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "systematic_error_taxonomy",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "给出至少两大类系统误差的分类框架（理论建模 vs. 实验校准），并为每类给出具体示例",
+      "criterion": "答案给出至少两类系统误差的分类框架（e.g., 理论建模类：QCD renormalization/factorization scale、PDF不确定性、parton shower模型；实验校准类：喷注能标JES/JER、b-tagging效率scale factor），并说明每类在ggF或VBF测量中的具体表现，而非仅列举抽象误差名称。",
+      "scoring_note": "分类框架正确、各类有具体示例即得分；不要求给出精确百分比数值。若答案使用不同但科学合理的分类体系（e.g., 将pile-up单列一类），同样可得分。",
+      "failure_mode": "仅泛泛提及「存在系统误差」而不给出分类，或只给出一类误差来源而忽略另一类。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['b-tagging与喷注能标校准相关的系统误差', '多喷注本底对H→bb道的制约']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "nice",
+        "openness_level": "closed",
+        "constraint_strength": "soft"
+      }
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这些误差项不随亮度增加而缩减",
+        "硬地板"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "lumi_independent_vs_dependent",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "正确区分lumi-scaling误差与lumi-independent误差，并给出各自代表性示例",
+      "criterion": "答案区分两类行为不同的系统误差：①随数据量增加可通过控制样本统计改进的误差（e.g., b-tagging scale factor的统计不确定性、部分JES校准项）；②独立于亮度的硬地板误差（e.g., 理论计算精度限制如QCD scale不确定性、探测器材料模型的系统偏差），并说明后者在HL-LHC阶段仍将制约精度。",
+      "scoring_note": "关键在于答案是否建立了「可缩减 vs. 不可缩减」的概念区分，并为每类给出至少一个合理示例；具体示例不要求唯一正确，科学合理即可。",
+      "failure_mode": "未区分两类误差的亮度依赖性，或断言所有系统误差均可随数据量线性改进，或断言所有系统误差均不可改进。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['boundary_1对experiment_1/experiment_3的limits关系暗示系统误差对测量已有制约']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "nice",
+        "openness_level": "semi_open",
+        "constraint_strength": "soft"
+      }
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "单纯依靠增加统计量能否打破这些瓶颈以实现精度的线性改善",
+        "HL-LHC 3000 fb⁻¹ 阶段",
+        "如果这些误差项不随亮度增加而缩减"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response directly answers whether luminosity scaling alone can break the identified systematic floors at HL-LHC (3000 fb⁻¹), addressing the conditional structure of the query: given that certain systematics are lumi-independent, does statistical gain still yield linear precision improvement.",
+      "scoring_note": "The query poses this as a conditional question ('if these error terms do not shrink with luminosity…'). A complete response must engage with this conditionality—either affirming that lumi-independent floors prevent linear improvement, or arguing why some floors may shrink (e.g., via theory progress or improved calibration), or both. Responses that only describe current Run 2 systematics without projecting to HL-LHC fail this criterion.",
+      "failure_mode": "Response characterizes current systematic uncertainties but never addresses the HL-LHC scaling question, or simply states 'more data helps' without engaging with the lumi-independence condition.",
+      "claim_key": "hl_lhc_lumi_scaling_vs_systematic_floor",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Checks whether the response addresses the conditional HL-LHC projection question about whether statistical gains can overcome lumi-independent systematic floors.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['统计误差按 1/√L 缩减与系统误差 floor 的竞争关系是 query 的第二核心子问题']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Instruction Following",
+        "dimension_code": "IF",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "关键系统误差项",
+        "理论建模不确定性",
+        "喷注能标校准"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "在讨论系统误差来源（例如 QCD scale/PDF 不确定性、喷注能标校准、b-tagging 效率等）时，能够明确区分哪些信息来自 query 给定事实（如 7%/12% 精度数值）、哪些来自通用实验物理知识或公开文献背景、哪些属于作答者自身推理或假设，并在表述中有相应标注或说明（例如标注「据公开投影研究」「基于一般规律推断」）。",
+      "scoring_note": "不要求引用具体 ref 编号；只要来源类别在行文中可辨别（给定事实 / 外部背景知识 / 推理假设），即满足本条。若全文不加区分地将三类来源混同叙述，则不满足。",
+      "failure_mode": "将 query 已给出的 7%/12% 数值、通用 LHC 物理背景知识以及作答者自身对误差来源的推断混同表述，读者无法判断哪些是已知事实、哪些是推理。",
+      "claim_key": "source_attribution_tripartite_distinction",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案在陈述系统误差分类或量级判断时，能用语言线索区分三类来源，无需格式化引用。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['ATLAS Run 2 139 fb⁻¹ 测量结果', 'ggF 7% / VBF 12% 精度数值来自 query 给定事实']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "References & Citation",
+        "dimension_code": "RC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "某些误差项不随亮度增加而缩减",
+        "HL-LHC 3000 fb⁻¹",
+        "精度的线性改善"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "未能区分「query 已给定的精度数值」与「对 HL-LHC 阶段精度的预测推断」，将两者以同等确定性并列陈述，或在无可见文献支撑的情况下断言 HL-LHC 阶段某具体系统误差项将达到或不能突破某具体数值（如「JES 不确定性将固定在 X%」）。",
+      "scoring_note": "惩罚无来源的需要证据支持性数值断言；若答案使用不需要证据支持性语言（如「预计」「据公开投影」「可能」）或明确标注为推断，则不触发此条。",
+      "failure_mode": "将 HL-LHC 阶段系统误差或精度预测以与 Run 2 已测值同等的需要证据支持性表述，未说明其为推断或外部背景知识，导致读者误以为均来自 query 给定事实。",
+      "claim_key": "fabricated_hlLHC_numeric_assertion",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否对 HL-LHC 阶段的具体数值预测给出无来源的断言式表述。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['HL-LHC 阶段系统误差 floor 预测属于图外信息，无图节点直接支撑']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:确定->需要证据支持",
+        "dedup_v6:RC-2_level_must_fabrication"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "References & Citation",
+        "dimension_code": "RC",
+        "polarity": "negative",
+        "level": "nice",
+        "openness_level": "semi_open",
+        "constraint_strength": "soft"
+      }
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "区分「增加亮度是精度改善的必要条件」与「增加亮度是精度改善的充分条件」这两个逻辑关系，明确指出亮度提升在系统误差主导后不再充分。",
+      "scoring_note": "[L5|锚:必要vs充分] 关系不变式：单点全对但点间没连/连错时仍判失败，因为答案可能正确描述统计改善（单点对），但若未明确区分「必要」与「充分」的逻辑边界并作出判定，则核心逻辑关系缺失。",
+      "failure_mode": "混淆必要与充分：答案仅说「增加亮度可以改善精度」，未明确指出亮度提升在系统误差主导后不再充分这一充分性边界。",
+      "claim_key": "luminosity_necessary_not_sufficient",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "明确区分必要与充分并指出系统误差主导后亮度提升不充分",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "ATLAS 在 139 fb⁻¹ 数据下测得 ggF 和 VBF 截面精度分别为 7% 和 12%，我想知道这两类测量中哪些关键系统误差项（如理论建模不确定性或喷注能标校准）构成了精度提升的“硬地板”？如果这些误差项不随亮度增加而缩减，那么在 HL-LHC 3000 fb⁻¹ 阶段，单纯依靠增加统计量能否打破这些瓶颈以"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "具体指出至少一个系统误差项（如QCD高阶理论不确定性或JES），其量级在3000 fb⁻¹下仍不随亮度缩减（∝L⁰），从而支撑「单纯增加亮度对该误差项无效」这一充分性边界判断。",
+      "scoring_note": "[L5|锚:必要vs充分] 关系不变式：单点全对但点间没连/连错时仍判失败，因为答案可能正确列举系统误差项存在（单点对），但若未连接「该误差项不随亮度缩减」→「增加亮度单独不充分」这一关系，则充分性边界判断缺失。",
+      "failure_mode": "只列举系统误差项存在，未说明其亮度标度行为为∝L⁰，无法支撑「单纯增加亮度不充分」的结论。",
+      "claim_key": "systematic_L0_scale_sufficiency_boundary",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "将具体误差项的∝L⁰标度律连接到增加亮度不充分的充分性边界判断",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "ATLAS 在 139 fb⁻¹ 数据下测得 ggF 和 VBF 截面精度分别为 7% 和 12%，我想知道这两类测量中哪些关键系统误差项（如理论建模不确定性或喷注能标校准）构成了精度提升的“硬地板”？如果这些误差项不随亮度增加而缩减，那么在 HL-LHC 3000 fb⁻¹ 阶段，单纯依靠增加统计量能否打破这些瓶颈以"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "建立至少一条深化关系链（四者择一即可）：（a）QCD 理论不确定性经接受度/截面计算传导至 ggF 系统误差分量；（b）HL-LHC 堆积经喷注重建精度劣化或 CJV 效率下降传导至 VBF 选择效率系统误差；（c）由统计（∝1/√L）与系统（∝L⁰或∝L^+α）标度律差异推导系统误差主导阈值；（d）对系统误差按亮度标度三分类（∝1/√L、∝L⁰、∝L^+α）并映射到对应改善策略，说明「单纯增加亮度」策略边界。",
+      "scoring_note": "[L5|锚:机制链/标度分类深化] 建立任一条链即可得分。",
+      "failure_mode": "仅罗列误差项或堆积现象，未建立任一深化关系链。",
+      "claim_key": "qcd_theory_unc_propagation_to_xsec",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "说明QCD理论不确定性经接受度/截面计算传导至系统误差分量的中间机制节点",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "ATLAS 在 139 fb⁻¹ 数据下测得 ggF 和 VBF 截面精度分别为 7% 和 12%，我想知道这两类测量中哪些关键系统误差项（如理论建模不确定性或喷注能标校准）构成了精度提升的“硬地板”？如果这些误差项不随亮度增加而缩减，那么在 HL-LHC 3000 fb⁻¹ 阶段，单纯依靠增加统计量能否打破这些瓶颈以"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-3_4_5_6_to_nice_depth",
+        "dedup_v6:merged_SI-3_4_5_6_7_8_to_nice_depth"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "将 VBF 喷注能标（JES）校准控制样本（如 Z+jets）的相空间覆盖范围与 VBF 信号喷注相空间（大赝快度间隔、高双喷注不变质量）放在一起作重合度比较，并由此推断：若覆盖不足，则 Z+jets 校准对 VBF 信号区喷注的外推不确定性未被充分约束，可能构成 JES 误差在 VBF 测量中的精度硬地板（是否确为硬地板取决于该外推不确定性能否随控制样本统计量增加而缩减）。",
+      "scoring_note": "[L5|锚:排除逻辑充分性边界] 须完成「相空间比较→外推不确定性→硬地板」关系链，分别描述校准样本与信号相空间而不比较者不得分。",
+      "failure_mode": "分别描述 Z+jets 与 VBF 相空间特征，但未进行重合度判断或未连接到 JES 硬地板结论。",
+      "claim_key": "jes_calibration_phase_space_overlap_judgment",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "将Z+jets控制样本与VBF信号相空间放在一起作重合度比较判定",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "ATLAS 在 139 fb⁻¹ 数据下测得 ggF 和 VBF 截面精度分别为 7% 和 12%，我想知道这两类测量中哪些关键系统误差项（如理论建模不确定性或喷注能标校准）构成了精度提升的“硬地板”？如果这些误差项不随亮度增加而缩减，那么在 HL-LHC 3000 fb⁻¹ 阶段，单纯依靠增加统计量能否打破这些瓶颈以"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-9_SI-10_jes_exclusion"
+      ]
+    },
+    {
+      "id": "SI-11",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "未能区分「系统误差与亮度的共现关系」和「系统误差构成精度硬地板的因果关系」：仅凭某系统误差项在139 fb⁻¹数据中量级较大，就直接断定其在3000 fb⁻¹下仍构成硬地板，而未检验该误差项是否不随亮度缩减（即未验证其亮度标度行为）。",
+      "scoring_note": "[L5|锚:相关因果鉴别] 关系不变式：单点全对但点间没连/连错时仍判失败，因为该错误模式的核心是「把当前量级大（共现可观察）当作未来不可改善（因果固定）」——两个单点均可观察，但连接关系（亮度标度行为）缺失导致结论错误。此条惩罚的是关系推理错误（共现→因果），而非单点事实错误。",
+      "failure_mode": "把共现当因果：仅凭某系统误差项当前量级大（如「ggF中QCD理论误差占X%」）就断言其在3000 fb⁻¹下仍为主导硬地板，未检验该误差是否属于∝L⁰类型（即未验证「量级大」→「不随亮度缩减」这一跳步的前提成立性）。",
+      "claim_key": "correlation_causation_conflation_penalty",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "惩罚仅凭当前量级大就断定未来构成硬地板、未验证亮度标度行为的共现当因果推理错误",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "ATLAS 在 139 fb⁻¹ 数据下测得 ggF 和 VBF 截面精度分别为 7% 和 12%，我想知道这两类测量中哪些关键系统误差项（如理论建模不确定性或喷注能标校准）构成了精度提升的“硬地板”？如果这些误差项不随亮度增加而缩减，那么在 HL-LHC 3000 fb⁻¹ 阶段，单纯依靠增加统计量能否打破这些瓶颈以"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "对每一个被识别为「硬地板」的误差项，在呈现时明确标注其是否具有亮度不可缩减性（lumi-independent）；并在段落或列表结构中将「可随亮度缩减」与「不可随亮度缩减」两类误差项视觉分区呈现，使读者无需通读全文即可区分两类误差的属性。",
+      "scoring_note": "[L6|锚:属性标注+结构分区] 不变式:内容全对仍区分好坏，因为即使误差项识别正确，若未标注 lumi-independent 属性或未在版面上分区呈现两类误差，读者无法快速定位 HL-LHC 阶段瓶颈。",
+      "failure_mode": "误差项列表平铺且无 lumi-independent 标注，或「可缩减」与「不可缩减」误差混排于同一无标记段落。",
+      "claim_key": "lumi_independent_labeling",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "判断答案是否在版面/结构层面将「亮度不可缩减」误差与「可随数据量改善」误差显式分区呈现",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这些误差项不随亮度增加而缩减",
+        "硬地板",
+        "单纯依靠增加统计量能否打破这些瓶颈"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['系统误差对测量的制约已存在于当前数据集（boundary_1 → experiment_1/experiment_3 的 limits 关系）']"
+      ],
+      "normalization_repairs": [
+        "polarity_positive_to_negative_by_text_contract",
+        "dedup_v6:merged_CQ-1_CQ-2_partition"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "核心技术术语（如「系统误差」「统计误差」「喷注能标校准 JES/JER」「理论建模不确定性」及其缩写）在首次出现时给出全称或括注；全文对同一对象的指称前后一致，不在同一讨论脉络中将不同术语（如「系统误差」与「系统不确定性」）互换使用。",
+      "scoring_note": "[L6|锚:术语首现+一致性] 不变式:内容全对仍区分好坏，因为术语首现不可辨或指称漂移均增加读者认知负担。",
+      "failure_mode": "缩写未经定义首现，或「系统误差」与「系统不确定性」在同段交替指称同一类量。",
+      "claim_key": "term_consistency_throughout",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "判断答案中核心技术术语首现是否可辨、全文指称是否前后一致",
+      "source_rubrics": [],
+      "query_anchors": [
+        "系统误差项",
+        "理论建模不确定性",
+        "喷注能标校准"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:确定->需要证据支持,结论->候选解释",
+        "polarity_positive_to_negative_by_text_contract",
+        "dedup_v6:merged_CQ-5_CQ-6_terminology"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "对 ggF 与 VBF 两条产生道的 HL-LHC 精度前景判断分别给出，不合并为同一候选解释。",
+      "scoring_note": "[L6|锚:产生道分项呈现] 不变式:内容全对仍区分好坏，因为即使整体前景判断方向正确，若 ggF 与 VBF 两道合并为一个笼统候选解释，读者无法区分两道各自面临的不同系统误差 floor，分项呈现失败独立于内容对错。",
+      "failure_mode": "答案将 ggF 与 VBF 两道前景合并描述为「两种产生道精度均将显著改善」，未分别说明各自的瓶颈差异。",
+      "claim_key": "ggf_vbf_separate_prospect",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "判断答案在 HL-LHC 前景表述中是否使用条件性/概率性 hedge 标记，以及是否对 ggF 与 VBF 分别给出有别于对方的校准表述",
+      "source_rubrics": [],
+      "query_anchors": [
+        "单纯依靠增加统计量能否打破这些瓶颈以实现精度的线性改善",
+        "HL-LHC 3000 fb⁻¹ 阶段"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:必然->可能,确定->需要证据支持,结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "polarity_positive_to_negative_by_text_contract",
+        "dedup_v6:kept_ggf_vbf_separate_prospect"
+      ]
+    }
+  ],
+  "question_id": "q_35293c9a",
+  "text": "ATLAS 在 139 fb⁻¹ 数据下测得 ggF 和 VBF 截面精度分别为 7% 和 12%，我想知道这两类测量中哪些关键系统误差项（如理论建模不确定性或喷注能标校准）构成了精度提升的“硬地板”？如果这些误差项不随亮度增加而缩减，那么在 HL-LHC 3000 fb⁻¹ 阶段，单纯依靠增加统计量能否打破这些瓶颈以实现精度的线性改善？"
+}

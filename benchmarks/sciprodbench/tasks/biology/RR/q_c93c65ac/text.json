@@ -1,0 +1,100 @@
+{
+  "question_id": "q_c93c65ac",
+  "query": "按CLSI指南完成鉴定和药敏后，再套用\"三类及以上抗菌药物中至少一类不敏感即为多重耐药\"这一国际共识定义时，自动化药敏系统在不同药物类别折点附近的系统性误差是否会在多类别交叉判读中被累积放大，从而导致多重耐药的过度分类？这一分类前提在何种条件下能够有效吸收单一类别的判读误差，又在何种情形下会使假阳性风险跨类别传播？",
+  "rubrics": "说明自动化系统在MIC折点附近的固有误差幅度及其与CLSI允许偏差范围的关系;分析多类别\"或\"逻辑判读对独立随机误差的累积效应;区分系统性偏移与随机误差在多重耐药分类中的不同放大路径;评估共识定义中类别划分粒度对误差传播的缓冲或加剧作用;指出确认性方法对边缘MIC结果纠偏的必要性。",
+  "source_subgraph": {
+    "seed_node": "assumption_4",
+    "sampling_strategy": "bfs",
+    "depth": 4,
+    "node_count": 3,
+    "edge_count": 2,
+    "citation_edge_count": 1,
+    "cited_paper_count": 1,
+    "dimensions_present": [
+      "assumption",
+      "experiment"
+    ],
+    "nodes": {
+      "assumption_3": {
+        "dimension": "assumption",
+        "text": "Multidrug resistance was defined as non-susceptibility to at least one agent in three or more antimicrobial categories, following international consensus definitions [15].",
+        "confidence": 0,
+        "citations": [
+          "15"
+        ]
+      },
+      "assumption_4": {
+        "dimension": "assumption",
+        "text": "Carbapenem resistance was defined as resistance to either imipenem and/or meropenem.",
+        "confidence": 0
+      },
+      "experiment_3": {
+        "dimension": "experiment",
+        "text": "Microorganism identification and antimicrobial susceptibility testing were performed using automated systems and standard biochemical methods following CLSI guidelines.",
+        "confidence": 0
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_3",
+        "target": "assumption_3",
+        "relation_type": "requires",
+        "confidence": 0.93
+      },
+      {
+        "source": "experiment_3",
+        "target": "assumption_4",
+        "relation_type": "requires",
+        "confidence": 0.93
+      }
+    ],
+    "citation_edges": [
+      {
+        "source_node": "assumption_3",
+        "target_paper": "ref_15",
+        "relation_type": "CITED_DERIVATIVE",
+        "anchor_text": "Multidrug resistance was defined as non-susceptibility to at least one agent in three or more antimicrobial categories",
+        "confidence": 0.98
+      }
+    ],
+    "cited_papers": {
+      "ref_15": {
+        "ref_num": 15,
+        "title": "Multidrug-resistant, extensively drug-resistant and pandrug-resistant bacteria: An international expert proposal for interim standard definitions for acquired resistance",
+        "citation_type": "supportive",
+        "citation_context": ""
+      }
+    }
+  },
+  "phase": "实验分析期",
+  "passed": false,
+  "overall_score": 0.9625,
+  "status": "failed",
+  "failed_dimensions": [],
+  "target_dimensions": [
+    "experiment",
+    "assumption",
+    "contrast"
+  ],
+  "hard_dimensions": [
+    "structure_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "score": 0.9625,
+  "failed": [],
+  "target": [
+    "experiment",
+    "assumption",
+    "contrast"
+  ],
+  "hard": [
+    "structure_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

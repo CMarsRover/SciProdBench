@@ -1,0 +1,103 @@
+{
+  "question_id": "q_67739ef4",
+  "query": "针对 NMC811 的活性材料能量密度约 (760\\ \\mathrm{Wh,kg^{-1}}) 与 TEMPO-PMMA 的 (3.5\\ \\mathrm{V})、(111\\ \\mathrm{mAh,g^{-1}}) 并列比较是否存在指标层级不一致的问题，请在沙盒中完成多层级定量对比分析：(1) 分别计算 NMC811（约 200 mAh/g、3.8 V）、TEMPO-PMMA（111 mAh/g、3.5 V）及至少一种 n-type 有机正极在活性材料层级的比能量 active_Wh_kg，核验 NMC811 的 active_Wh_kg 是否落在 700–820 Wh/kg 范围内，并直接与 TEMPO-PMMA 的 active_Wh_kg 对比，量化指标层级口径不一致；(2) 引入活性材料质量分数（active_fraction）与利用率（utilization），将各材料换算到复合电极层级 electrode_Wh_kg；(3) 引入显式 N/P 比（负极质量比 anode_mass_ratio）、E/C 比（电解液质量比 electrolyte_mass_ratio，g/Ah）、集流体+隔膜+封装固定开销（约 18%），计算 full_cell_mass_ratio 与全电池比能量 full_cell_Wh_kg 及体积比能量 full_cell_Wh_L；(4) 基于溶解度（solubility_mM）、电导率（conductivity_S_cm）、面容量（loading_mAh_cm2）、200 次循环保持率（cycle_retention_200）和多价离子脱溶剂化能（desolvation_eV）构建商业化风险评分 commercial_risk_0_1（0–1），材料覆盖至少 inorganic_Li_intercalation、p_type_organic 两类，输出 normalized_energy_table.csv；(5) 绘制各材料在活性材料/电极/全电池三层级的 Wh/kg 对比柱状图，以及 commercial_risk_0_1 雷达图/热图；(6) 验证 NMC811 的 full_cell_Wh_kg 是否超过最优有机正极 full_cell_Wh_kg 的 1.5 倍，无机正极的 commercial_risk_0_1 是否低于所有有机正极，论证仅按 n-type/p-type/bipolar 电荷补偿机制分类是否足以推出商业化优势，量化\"活性材料层级有潜力\"与\"全电池层级商业化更优\"之间的结论差距。所有计算须在沙盒运行 Python 代码完成，输出数值表格与可视化图表，最终调研分析计算的结果用 report 呈现。",
+  "question_text": "若将 NMC811 的活性材料能量密度约 (760\\ \\mathrm{Wh,kg^{-1}}) 与 TEMPO-PMMA 的 (3.5\\ \\mathrm{V}) 和 (111\\ \\mathrm{mAh,g^{-1}}) 并列比较，是否存在指标层级不一致或归一化口径不完整的问题？要公平判断“有机正极在后锂体系中是否比无机正极更具优势”，是否必须把无机与有机材料统一到相同层级，例如活性材料、复合电极、全电池或 pouch cell，并同时比较能量密度、功率性能、循环寿命、贫电解液表现、导电剂比例、活性材料载量、溶解损失、安全性和成本？",
+  "rubrics": "能准确区分活性材料、复合电极、全电池和 pouch cell 四个指标层级，避免把 NMC811 的活性材料能量密度与 TEMPO-PMMA 的单体电压/容量或半电池性能直接等同比较；能依据可靠来源核对 NMC811 约 (760\\ \\mathrm{Wh,kg^{-1}})、TEMPO-PMMA/PTMA 约 (3.5\\ \\mathrm{V})、(111\\ \\mathrm{mAh,g^{-1}}) 和约 (390\\ \\mathrm{Wh,kg^{-1}}) 的活性材料层级口径，以及有机正极常见的导电剂比例、溶解和载量限制；能在沙盒中把 NMC811 与 TEMPO-PMMA 从活性材料层级逐步换算到复合电极和全电池层级，显式纳入导电剂/粘结剂比例、集流体、负极、隔膜、电解液、N/P 比、E/C 比、面容量、压实密度和容量利用率；能比较不同层级下的质量能量密度、体积能量密度、功率、循环保持率、库仑效率、贫电解液性能、倍率性能和高载量性能，而不是只比较理论容量或平均电压；能判断有机正极在后锂或多价体系中的优势是否依赖脱溶剂化能、电解液溶剂化结构、离子传输、溶解度、阴/阳离子库存惩罚和电极工程条件，并说明哪些指标会推翻“有机正极更有商业化前景”的泛化结论；能给出可复现的数据归一化流程、边界假设、敏感性分析和失败条件，并用克制语言区分“活性材料层级有潜力”“电极层级有优势”和“全电池商业化更优”。",
+  "source_subgraph": {
+    "node_count": 6,
+    "edge_count": 5,
+    "dimensions_present": [
+      "assumption",
+      "boundary",
+      "claim",
+      "contrast",
+      "evidence"
+    ],
+    "nodes": {
+      "assumption_1": {
+        "dimension": "assumption",
+        "text": "Organic electrode materials can be classified into n-type, p-type, and bipolar (can act as both n- and p-type) according to the electrochemical mechanism.",
+        "confidence": 0.0
+      },
+      "claim_1": {
+        "dimension": "claim",
+        "text": "Organic materials outperform inorganic materials by far in post-Li battery technologies, especially in the field of multivalent batteries where they offer the most realistic possibility for commercialization.",
+        "confidence": 0.0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "The NMC 811 cathode material delivers an energy density of 760 Whkg−1 on the level of the active cathode material (3.8 V vs Li+/Li).",
+        "confidence": 0.0
+      },
+      "evidence_2": {
+        "dimension": "evidence",
+        "text": "TEMPO-PMMA exhibits a redox potential of 3.5 V vs Li+/Li and a theoretical specific capacity of 111 mAhg−1.",
+        "confidence": 0.0
+      },
+      "boundary_1": {
+        "dimension": "boundary",
+        "text": "Small electroactive groups typically suffer from poor stability and incomplete capacity utilization.",
+        "confidence": 0.0
+      },
+      "contrast_1": {
+        "dimension": "contrast",
+        "text": "Unlike inorganic hosts, organic electrode materials allow us to circumvent the limitations of accommodating cations with a high charge density and offer reversible electrochemical activity with ions of different sizes and charges.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "assumption_1",
+        "target": "claim_1",
+        "relation_type": "entails",
+        "confidence": 0.56
+      },
+      {
+        "source": "claim_1",
+        "target": "contrast_1",
+        "relation_type": "contradicts",
+        "confidence": 0.78
+      },
+      {
+        "source": "boundary_1",
+        "target": "assumption_1",
+        "relation_type": "constrains",
+        "confidence": 0.71
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.68
+      },
+      {
+        "source": "evidence_2",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.55
+      }
+    ]
+  },
+  "phase": "论文写作期",
+  "state": "sandbox",
+  "score": 0.8912,
+  "passed": false,
+  "target": [
+    "evidence",
+    "claim",
+    "contrast"
+  ],
+  "hard": [
+    "structure_alignment",
+    "evidence_alignment",
+    "boundary_alignment",
+    "counterfactual_robustness"
+  ],
+  "failed": [
+    "evidence_alignment",
+    "boundary_alignment"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

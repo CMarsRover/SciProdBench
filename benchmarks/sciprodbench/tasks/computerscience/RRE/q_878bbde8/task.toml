@@ -1,0 +1,50 @@
+schema_version = "1.4"
+
+[task]
+name = "sciprodbench/q_878bbde8"
+version = "1.0.0"
+description = "HVI vs CSR compression versus reordering attribution"
+authors = [{ name = "SciProdBench", email = "unknown" }]
+keywords = ["computerscience", "scientific_reasoning", "hvi", "csr", "graph_compression", "pytest"]
+
+[metadata]
+difficulty = "hard"
+category = "scientific_reasoning"
+kind = "hvi_graph_representation"
+source_sciprodbench_task_id = "q_878bbde8"
+paper = "HVI_Hybrid_Vertex_Interval_Encoding"
+# Physics Harbor template paths (copy these keys on later tasks).
+workdir = "/app"
+data_dir = "/app/data"
+results_dir = "/app/results"
+report_path = "/app/report.md"
+tests_mount = "/tests"
+reward_path = "/logs/verifier/reward.txt"
+required_result_files = [
+    "graph_performance.csv",
+    "memory_comparison.csv",
+    "speedup_summary.csv"
+]
+gold_contract = "paper_hvi_csr_tables"
+notes = """
+Environment: Linux python:3.12-slim base. Scientific packages are NOT preinstalled; the agent (and solve.sh) must pip install.
+Data visible to the agent lives under /app (see data_dir). Hidden checks live in /tests and are mounted only at verify time.
+Do not use /app/result (singular). Only /app/results is scored.
+Old unittest required >=10 graphs and query_time_ns. Locked object is the 5-graph published CSR/HVI table.
+"""
+
+[agent]
+timeout_sec = 5400
+
+[verifier]
+timeout_sec = 180
+
+[environment]
+docker_image = "harbor-computerscience-slim:latest"
+os = "linux"
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+allow_internet = true

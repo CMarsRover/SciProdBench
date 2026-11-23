@@ -1,0 +1,800 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "物种环境最适值通过加权平均公式整合丰度与环境变量",
+        "公式本身的数学性质"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "明确说明加权平均最适值是对某一物种丰度加权后的单个环境变量均值，而不是把磷酸盐、pH、电导率同时放入同一个求和项。",
+      "scoring_note": "可用公式或文字等价表述；关键是识别丰度是权重，环境变量值在一次计算中代表一个变量。",
+      "failure_mode": "把加权平均公式描述成多变量联合模型，或没有说明一次计算中的环境变量项只对应一个变量。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:物种环境最适值可表示为某物种在各采样点丰度对单一环境变量值的加权平均。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "多类环境变量在采样点间存在共变或相反趋势",
+        "不会在加权平均过程中彼此抵消"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "说明磷酸盐、pH、电导率之间即使共变或呈相反趋势，也不会在标准加权平均公式内部发生跨变量正负抵消，因为各变量通常分别作为环境值计算。",
+      "scoring_note": "若答案指出只有在额外构造综合变量、多变量模型或人为标准化组合时才可能出现跨变量组合效应，也可视为满足。",
+      "failure_mode": "声称多个环境变量会在标准加权平均最适值公式中自动相互抵消。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:标准加权平均最适值计算通常对不同环境变量分别进行，而不是在同一求和式中相加相减。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "仍能保留出物种特异的生态耐受信号",
+        "公式本身的数学性质所保证的，还是依赖于特定的数据结构前提"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "区分“公式可以计算数值最适值”和“该数值可解释为物种特异生态耐受信号”两个层次，并指出后者不能由公式单独保证。",
+      "scoring_note": "允许用统计可识别性、生态解释有效性、估计量与真实耐受之间的区别等术语表达；不要求固定术语。",
+      "failure_mode": "把能算出加权平均值直接等同于恢复真实生态耐受。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:加权平均公式给出的是可计算的环境最适值估计；该估计能否解释为生态耐受信号取决于采样和群落数据是否支持这种解释。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "依赖于特定的数据结构前提",
+        "采样点间"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "识别多个具体的数据结构前提，并说明这些前提如何影响物种特异生态耐受信号的可解释性。",
+      "scoring_note": "可讨论环境梯度覆盖、变量变异度、物种沿梯度的丰度分布、物种出现频率、分类鉴定质量、丰度估计误差或采样设计；不要求固定清单，但不能只笼统说“依赖数据”。",
+      "failure_mode": "只说“依赖数据结构”但没有指出任何具体前提或其作用。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:物种特异信号的识别通常需要采样点覆盖相关环境梯度，并且物种丰度或出现概率沿梯度具有非随机结构。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "磷酸盐、pH和电导率等多类环境变量",
+        "存在共变"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明当环境变量强共线时，不同变量的最适值估计可能携带冗余的综合梯度信息，而不一定代表相互独立的生态耐受轴。",
+      "scoring_note": "可用污染梯度、地球化学梯度或共同环境梯度作为例子；不要求断言磷酸盐、pH、电导率之间在给定数据中具有某个具体相关方向。",
+      "failure_mode": "把共线变量上的多个最适值都解释为彼此独立的机制证据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:多个环境变量可能共同反映同一污染梯度、水化学梯度或区域梯度，从而使不同变量上的最适值估计带有冗余信息。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "相反趋势",
+        "不会在加权平均过程中彼此抵消"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地解释相反趋势更可能影响不同变量最适值之间的解释关系，而不是使加权平均信号在公式内部消失。",
+      "scoring_note": "可使用假设性例子说明，例如某些高营养盐采样点同时处在不同pH或电导率范围；避免编造具体观测结果。",
+      "failure_mode": "把变量相反趋势简单描述成加权平均值被抵消为无信号。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:相反趋势的环境变量可能使物种在不同变量上的最适值排序呈现镜像关系或负相关解释，而不是公式内部抵消。",
+        "normalized_visible_evidence_nodes",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "物种特异的生态耐受信号",
+        "整合丰度与环境变量"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明物种特异性来自不同物种丰度权重对采样点环境值的不同加权；若物种沿环境梯度的丰度或出现概率不同，加权平均最适值才可能分化。",
+      "scoring_note": "不要求使用“丰度峰值”固定表述；只要将物种间权重差异与最适值差异联系起来即可。",
+      "failure_mode": "只说不同物种有不同耐受性，但没有说明丰度权重如何导致不同的加权平均估计。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:物种之间的最适值差异来自不同物种在采样点上的丰度权重不同，以及这些权重与环境梯度的关系不同。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "为什么这些变量的作用不会在加权平均过程中彼此抵消",
+        "这种保留是公式本身的数学性质所保证的，还是依赖于特定的数据结构前提"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "完整回应用户的两个核心子问：变量为何不会在加权平均过程中直接抵消，以及生态耐受信号的保留究竟由公式保证还是依赖数据结构。",
+      "scoring_note": "该项评价回应完整性，不重复要求特定科学措辞；只回答其中一个子问不满足。",
+      "failure_mode": "只解释加权平均公式如何计算，或只讨论生态数据前提，而没有同时回答两个子问。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确提出一个关于变量不抵消的原因问题，以及一个关于公式保证还是数据前提的问题。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在硅藻水质评价中",
+        "磷酸盐、pH和电导率"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将回答保持在硅藻水质评价、物种环境最适值和环境变量共变解释这一问题范围内。",
+      "scoring_note": "可以提及一般生态统计或生物监测方法作为辅助，但不能让其替代对加权平均最适值问题的回答。",
+      "failure_mode": "主要讨论eDNA、显微镜鉴定、一般生物监测优缺点或水质管理，而没有处理加权平均最适值的机制问题。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题背景是硅藻水质评价中的物种环境最适值，而不是一般水质指数、分子监测或分类方法综述。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "物种环境最适值通过加权平均公式整合丰度与环境变量",
+        "公式本身的数学性质所保证的，还是依赖于特定的数据结构前提"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "不得用泛泛的硅藻指数、水质评价流程或方法综述替代对公式性质与数据结构前提的分析。",
+      "scoring_note": "若答案包含背景介绍但仍直接回答核心机制问题，则不触发该负向项。",
+      "failure_mode": "长篇介绍硅藻指数如何评价水质，却没有说明变量不抵消的数学原因或信号保留的数据条件。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:回答若把问题替换成泛泛的指标计算或水质评价流程，将无法解决用户关于公式性质与数据前提的区分。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "加权平均公式",
+        "物种特异的生态耐受信号"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地区分哪些内容来自题目给定的公式与背景，哪些是回答者的统计推理、生态解释或假设性例子。",
+      "scoring_note": "不要求引用具体文献编号；重点是来源边界清楚，不能把自己的推理伪装成题目已给定的实证结果。",
+      "failure_mode": "把假设性数据结构、变量相关方向或生态机制说成已由题目数据证明。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见上下文提供了加权平均最适值公式和硅藻群落对环境变量具有物种特异响应的背景，但并未提供具体数据结果。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "依赖于特定的数据结构前提",
+        "共变或相反趋势"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "当使用图外方法、文献性主张或非题目给定的经验事实时，提供可验证来源线索，或明确说明其为通用统计方法、推理建议或假设。",
+      "scoring_note": "合理的无引用通用推理不应被惩罚；但具体文献候选解释、数据数值、实验结果或方法性能比较应有清楚来源。",
+      "failure_mode": "引入外部研究候选解释或具体方法效果，却不给出任何来源或把它们说成题目已提供的信息。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:若回答引入图外统计诊断、替代模型或文献背景，应提供足够来源线索或说明其为通用方法。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "采样点间存在共变或相反趋势",
+        "仍能保留出物种特异的生态耐受信号"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "不得编造具体采样结果、相关系数、阈值、物种响应曲线、变量变化方向、文献结论或不存在的引用来支撑机制判断。",
+      "scoring_note": "可以使用明确标注为假设或示意的例子；若把虚构数值或文献当作事实依据，则触发该负向项。",
+      "failure_mode": "声称某数据集中磷酸盐与pH具有特定相关系数，或引用未提供且不可验证的研究来证明公式一定保留生态信号。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目没有给出具体采样数据、相关系数、物种响应曲线、变量方向或文献实证结论。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「磷酸盐加权平均最适值」「pH加权平均最适值」「电导率加权平均最适值」与「硅藻物种丰度权重」连接为「分量式非交叉聚合」关系：说明同一物种丰度权重分别作用于各环境变量列，磷酸盐列、pH列、电导率列不是先合成为一个总环境量后再求和，因此变量之间的相反趋势不会在加权平均公式内部发生代数抵消。",
+      "scoring_note": "[L5|锚:分量式非交叉聚合] 关系不变式:单点全对但点间没连/连错时仍判失败,因为只说出公式、丰度权重和多个变量都存在，仍无法区分「逐变量分别加权」与「跨变量先相加后抵消」这两种不同代数关系。",
+      "failure_mode": "具体失败 span：把跨变量相反趋势误连成公式内部抵消，例如「磷酸盐升高而pH降低，所以二者在加权平均求和中会相互抵消」。",
+      "claim_key": "componentwise_non_cross_aggregation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否建立了环境变量列之间不交叉求和的代数关系，而不是只复述加权平均公式。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "物种环境最适值通过加权平均公式整合丰度与环境变量",
+        "磷酸盐、pH和电导率等多类环境变量在采样点间存在共变或相反趋势",
+        "这些变量的作用不会在加权平均过程中彼此抵消"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['加权平均最适值公式使用某物种在采样点的丰度作为权重', '该公式针对一个环境变量分别计算物种最适值']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「同一环境变量在不同采样点的高低值」「硅藻物种丰度权重」和「该变量的加权平均最适值」连接为「变量内加权平均与收缩」关系：区分可能被加权折中的是同一个变量在不同样点上的高低值，而不是磷酸盐、pH、电导率这些不同变量之间相互抵消。",
+      "scoring_note": "[L5|锚:变量内加权平均与收缩] 关系不变式:单点全对但点间没连/连错时仍判失败,因为答案即使知道每个变量有多个采样点取值，也可能错误地把「样点内折中」说成「变量间抵消」。",
+      "failure_mode": "具体失败 span：混淆抵消层级，例如「高磷酸盐样点和低pH样点在加权平均中抵消，所以物种最适值被削弱」。",
+      "claim_key": "within_variable_weighted_averaging",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把加权平均的折中范围限定在同一环境变量跨采样点的取值上。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "在采样点间存在共变或相反趋势",
+        "加权平均过程中彼此抵消"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['公式中的环境变量值是采样点上的某一个变量值', '同一物种在不同采样点的丰度为该变量取值提供权重']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「加权平均公式的非负归一化权重」与「跨变量不代数抵消」连接为「逐变量非负加权支持不抵消」关系：说明非负归一化权重在各环境变量列内分别求和时，不会把一个变量的升降与另一个变量的升降在公式内部相互代数抵消。",
+      "scoring_note": "[L5|锚:逐变量非负加权不抵消] 关系不变式:单点全对但关系错仍判失败,因为只说出权重非负或变量很多，仍无法说明公式层面的不抵消来自逐变量列内加权而非跨变量合并。",
+      "failure_mode": "具体失败 span：把非负归一化权重误连成跨变量合并后的抵消，例如「权重归一化后磷酸盐和pH的相反变化会在总和中互相抵消」。",
+      "claim_key": "nonnegative_weights_prevent_cross_variable_cancellation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否划清数学不抵消与生态信号成立之间的充分性边界。",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "仍能保留出物种特异的生态耐受信号",
+        "这种保留是公式本身的数学性质所保证的，还是依赖于特定的数据结构前提"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['公式形式支持变量不会在同一个求和式中直接抵消', '物种特异信号能否识别依赖环境梯度、丰度分布和变量相关结构等前提']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「跨变量不代数抵消」与「物种特异生态耐受信号」连接为「必要不等于充分」关系：说明公式内部不发生跨变量抵消，并不足以推出所得最适值必然是稳定、可解释、物种特异的生态耐受信号。",
+      "scoring_note": "[L5|锚:必要不等于充分] 关系不变式:单点全对但关系错仍判失败,因为答案即使说对「不抵消」和「生态耐受信号」，仍可能错误地把前者当成充分保证后者的条件。",
+      "failure_mode": "具体失败 span：把必要条件误推为充分条件，例如「因为公式逐变量加权且不会抵消，所以一定保留真实物种耐受」。",
+      "claim_key": "no_cancellation_not_sufficient_for_tolerance_signal",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否划清数学不抵消与生态信号成立之间的充分性边界。",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "仍能保留出物种特异的生态耐受信号",
+        "这种保留是公式本身的数学性质所保证的，还是依赖于特定的数据结构前提"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['公式形式支持变量不会在同一个求和式中直接抵消', '物种特异信号能否识别依赖环境梯度、丰度分布和变量相关结构等前提']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「磷酸盐-pH-电导率的近完全共线或确定函数关系」与「加权平均最适值的解释」连接为「综合梯度定位而非独立贡献解耦」关系：说明在这些变量几乎完全共线时，加权平均可定位物种沿综合环境梯度的位置，但不能把磷酸盐耐受、pH耐受和电导率耐受的独立贡献解耦。",
+      "scoring_note": "[L5|锚:共线下综合梯度定位] 关系不变式:单点全对但关系错仍判失败,因为只说出变量共变或都有最适值，仍无法判定共线数据为何支持「综合梯度位置」而不支持「独立变量作用识别」。",
+      "failure_mode": "具体失败 span：把共线变量的多个最适值直接连成独立信号，例如「磷酸盐、pH、电导率都有各自最适值，所以三者的独立生态作用都被识别出来」。",
+      "claim_key": "collinearity_allows_gradient_position_not_independent_effects",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把变量共变结构与独立生态信号能否解耦建立条件关系。",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "多类环境变量在采样点间存在共变",
+        "保留出物种特异的生态耐受信号",
+        "依赖于特定的数据结构前提"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['变量间共线性会使不同变量的最适值估计反映相同环境梯度', '信号识别依赖采样点环境组合和物种丰度响应的非随机结构']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能把「环境组合和硅藻物种丰度响应提供非冗余信息」与「变量特异生态耐受信号可识别」连接为「可识别性/混淆解耦」关系：说明只有环境变量组合与丰度响应中存在足够非冗余信息时，磷酸盐、pH和电导率的变量特异信号才可被区分。",
+      "scoring_note": "[L5|锚:非冗余信息可识别] 关系不变式:单点全对但关系错仍判失败,因为只说出变量、丰度分布和耐受信号都重要，仍没有建立「非冗余环境组合与响应信息」决定「变量特异信号可解耦」的关系。",
+      "failure_mode": "具体失败 span：忽略非冗余信息前提，例如「无论采样点环境组合是否冗余，加权平均都会识别每个变量的特异耐受」。",
+      "claim_key": "nonredundant_information_identifies_variable_specific_signals",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把变量共变结构与独立生态信号能否解耦建立条件关系。",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "多类环境变量在采样点间存在共变",
+        "保留出物种特异的生态耐受信号",
+        "依赖于特定的数据结构前提"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['变量间共线性会使不同变量的最适值估计反映相同环境梯度', '信号识别依赖采样点环境组合和物种丰度响应的非随机结构']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-7",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "hard",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地把「相反趋势的环境变量」与「加权平均公式内部抵消」连接为「相反趋势不等于公式抵消」关系：说明磷酸盐与pH等变量在样点间呈相反趋势，本身并不意味着它们会在加权平均公式内部彼此代数抵消。",
+      "scoring_note": "[L5|锚:相反趋势不等于公式抵消] 关系不变式:单点全对但关系错仍判失败,因为答案即使知道变量呈相反趋势，也可能把数据趋势误连成公式内部的跨变量代数抵消。",
+      "failure_mode": "具体失败 span：把相反趋势直接当成公式抵消，例如「磷酸盐和pH方向相反，所以加权平均时两者会互相抵消」。",
+      "claim_key": "opposite_trends_are_not_formula_cancellation",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否用采样点环境组合的覆盖形状解释变量特异信号的可分辨性。",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "存在共变或相反趋势",
+        "依赖于特定的数据结构前提"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['相反趋势更可能导致不同变量上的最适值排序或生态解释呈镜像、负相关或混杂关系', '样点环境组合覆盖范围影响变量特异信号是否可识别']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9",
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "SI-8",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "hard",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地把「采样点覆盖高磷酸盐-低pH、高磷酸盐-高pH、低磷酸盐-高pH等非单线环境组合」与「硅藻物种最适值估计」连接为「设计矩阵信息量支持区分变量相关生态位置」关系：说明样点环境组合覆盖越非冗余，最适值估计越可能区分不同变量相关的生态位置。",
+      "scoring_note": "[L5|锚:非单线覆盖增加信息量] 关系不变式:单点全对但关系错仍判失败,因为答案即使列出多种采样组合，也可能没有建立「环境组合几何结构」增加「变量区分信息量」这一关系。",
+      "failure_mode": "具体失败 span：列举多种环境组合但不连到可区分性，例如「样点有高磷酸盐-低pH和高磷酸盐-高pH，所以这些组合只是让平均值更平滑」。",
+      "claim_key": "nonlinear_sample_coverage_improves_variable_distinction",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否用采样点环境组合的覆盖形状解释变量特异信号的可分辨性。",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "存在共变或相反趋势",
+        "依赖于特定的数据结构前提"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['相反趋势更可能导致不同变量上的最适值排序或生态解释呈镜像、负相关或混杂关系', '样点环境组合覆盖范围影响变量特异信号是否可识别']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9",
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "SI-9",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "hard",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地把「采样点只沿单一斜线梯度排列」与「难以凭加权平均区分变量特异耐受」连接为「设计矩阵信息量不足」关系：说明若样点环境组合只沿单一斜线梯度变化，则难以仅凭加权平均区分磷酸盐、pH和电导率的变量特异耐受。",
+      "scoring_note": "[L5|锚:单线梯度信息量不足] 关系不变式:单点全对但关系错仍判失败,因为答案即使知道样点沿单一梯度排列，也可能没有建立「单线环境几何结构」限制「变量特异耐受解耦」的关系。",
+      "failure_mode": "具体失败 span：把单一斜线梯度误连成足够解耦信息，例如「只要磷酸盐和pH沿一条相反趋势变化，公式就能区分两者的耐受信号」。",
+      "claim_key": "single_gradient_limits_variable_specific_tolerance_distinction",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否用采样点环境组合的覆盖形状解释变量特异信号的可分辨性。",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "存在共变或相反趋势",
+        "依赖于特定的数据结构前提"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['相反趋势更可能导致不同变量上的最适值排序或生态解释呈镜像、负相关或混杂关系', '样点环境组合覆盖范围影响变量特异信号是否可识别']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9",
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "SI-10",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "不得把「硅藻物种丰度与某环境变量在采样点中的共现模式」连接为「该环境变量是导致丰度变化的独立因果耐受因子」关系：不得仅凭共现就断言该变量分别导致该物种丰度变化。",
+      "scoring_note": "[L5|锚:共现不等于因果] 关系不变式:单点全对但关系错仍判失败,因为答案即使说对变量和丰度共现，也可能把「共现相关」误连为「独立因果作用」。",
+      "failure_mode": "具体失败 span：把共现当因果，例如「该物种总是在高磷酸盐样点丰度高，所以磷酸盐就是使该物种丰度升高的原因」。",
+      "claim_key": "cooccurrence_not_independent_causal_factor",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否避免把加权平均得到的相关性定位升级为独立因果机制。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这些变量的作用",
+        "物种特异的生态耐受信号",
+        "依赖于特定的数据结构前提"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['加权平均最适值首先来自物种丰度与环境变量在采样点中的对应关系', '变量共变时不同最适值估计可能反映同一综合梯度而非独立生态机制']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "SI-11",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "不得把「由加权平均公式得到的某环境变量最适值」连接为「该环境变量是导致丰度变化的独立因果耐受因子」关系：不得仅凭某变量加权平均最适值就断言该变量分别是导致丰度变化的独立因果因素。",
+      "scoring_note": "[L5|锚:最适值不等于因果] 关系不变式:单点全对但关系错仍判失败,因为答案即使说对公式和某变量最适值，也可能把「实现生态位位置」误连为「独立因果作用」。",
+      "failure_mode": "具体失败 span：把公式最适值当因果，例如「该物种的磷酸盐加权平均值较高，所以磷酸盐就是使该物种丰度升高的原因」。",
+      "claim_key": "weighted_average_optimum_not_independent_causal_factor",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否避免把加权平均得到的相关性定位升级为独立因果机制。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这些变量的作用",
+        "物种特异的生态耐受信号",
+        "依赖于特定的数据结构前提"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['加权平均最适值首先来自物种丰度与环境变量在采样点中的对应关系', '变量共变时不同最适值估计可能反映同一综合梯度而非独立生态机制']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "（1）用清晰结构把回答分成可辨认的部分，例如先给简短总答，再分别列出「公式层面」「数据结构层面」「解释限制」等小节或项目符号，使读者能快速定位每一类论述；（2）将公式排版成可辨认的易读单元，例如让公式单独成行。",
+      "scoring_note": "[L6|锚:结构] 只评分答案是否有可见分段、标题、编号或总分结构，不评分各部分中的学科判断。不变式: 内容全对仍区分好坏，因为同样材料若堆成一整段，读者更难追踪回答如何覆盖不同层面的说明。",
+      "failure_mode": "假想答案从「加权平均是……」开始到「所以要看数据……」结束，整段超过十余句且没有标题、编号、换行或总答句。",
+      "claim_key": "layered_answer_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否通过分段、标题、编号或总分结构区分不同论述层面。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在硅藻水质评价中，物种环境最适值通过加权平均公式整合丰度与环境变量，当磷酸盐、pH和电导率等多类环境变量在采样点间存在共变或相反趋势时，为什么这些变量的作用不会在加权平均过程中彼此抵消，反而仍能保留出物种特异的生态耐受信号？这种保留是公式本身的数学性质所保证的，还是依赖于特定的数据结构前提？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9",
+        "dedup_v7:cq_struct_merge:merged=CQ-5"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "（1）对反复出现的核心术语和符号保持前后一致的称呼，避免同一对象在后文被未说明的简称或代词替换到难以辨认；（2）核心术语和符号首次出现时，让其指称对象可辨认。",
+      "scoring_note": "[L6|锚:术语] 只评分同一术语或符号的称呼是否前后一致，不评分术语背后的学科内容。不变式: 内容全对仍区分好坏，因为即使所有候选解释都成立，术语称呼前后漂移也会让读者无法确认每句话在说哪个对象。",
+      "failure_mode": "假想答案先写「x 是环境值」，后文又连续使用「它」「这个指标」「该梯度」指代不同对象，导致称呼前后漂移。",
+      "claim_key": "consistent_term_reference",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查核心术语、符号、简称和代词是否保持可追踪的一致指称。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在硅藻水质评价中，物种环境最适值通过加权平均公式整合丰度与环境变量，当磷酸盐、pH和电导率等多类环境变量在采样点间存在共变或相反趋势时，为什么这些变量的作用不会在加权平均过程中彼此抵消，反而仍能保留出物种特异的生态耐受信号？这种保留是公式本身的数学性质所保证的，还是依赖于特定的数据结构前提？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9",
+        "dedup_v7:cq_label_merge:merged=CQ-4"
+      ]
+    },
+    {
+      "id": "CQ-6",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "将变量含义排版成可辨认的易读单元，例如用短句或列表说明 y、x、i、k 的含义。",
+      "scoring_note": "[L6|锚:可读] 只评分变量释义是否以短句、列表或清晰停顿呈现，不评分变量含义的学科内容。不变式: 内容全对仍区分好坏，因为相同内容若变量含义挤在连续长句中，读者仍更难逐一配对符号和对象。",
+      "failure_mode": "假想答案出现「其中y是丰度x是环境变量i是样点k是物种」这样的变量说明连写，缺少列表、短句或清晰停顿。",
+      "claim_key": "readable_variable_explanations",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查变量说明是否用列表、短句、换行或清晰标点呈现。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在硅藻水质评价中，物种环境最适值通过加权平均公式整合丰度与环境变量，当磷酸盐、pH和电导率等多类环境变量在采样点间存在共变或相反趋势时，为什么这些变量的作用不会在加权平均过程中彼此抵消，反而仍能保留出物种特异的生态耐受信号？这种保留是公式本身的数学性质所保证的，还是依赖于特定的数据结构前提？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1,EC-9"
+      ]
+    }
+  ],
+  "qc_final_issues": [
+    {
+      "validator": "schema_validator",
+      "severity": "warning",
+      "message": "Rubric evaluates depth/quality/sufficiency but openness_level is 'closed'",
+      "rubric_id": "CQ-1",
+      "field": "openness_level",
+      "details": {
+        "repair": "Change openness_level to 'semi_open' or 'open' so valid external approaches can receive credit"
+      }
+    }
+  ]
+}

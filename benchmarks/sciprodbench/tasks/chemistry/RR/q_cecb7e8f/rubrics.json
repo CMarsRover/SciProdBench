@@ -1,0 +1,434 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "同时比较文献标志物召回率、候选列表规模、top-k 命中率和 phase I/phase II 分层召回"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response proposes a multi-metric evaluation framework that simultaneously addresses all four metrics explicitly requested by the query: (1) literature biomarker recall, (2) candidate list size, (3) top-k hit rate, and (4) phase I / phase II stratified recall — rather than treating any subset as sufficient.",
+      "scoring_note": "All four metrics must be at minimum named and conceptually defined. Credit responses that explain how the four metrics jointly diagnose the coverage-vs-false-positive tradeoff. Query-derived: the query explicitly enumerates these four metrics as the evaluation axes. Partial credit if three of four are addressed with clear reasoning.",
+      "failure_mode": "Addresses only one or two metrics (e.g., total recall and list size) while omitting top-k hit rate or stratified phase-level recall.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:SyGMa predicted the highest number of metabolites among four tools compared,Combining tools enabled identification of key biomarkers consistent with experimental data",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "phase I/phase II 分层召回"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response uses phase-stratified recall comparison across tools as a diagnostic test: if tools show similar phase I recall but divergent phase II recall, this supports the hypothesis that SyGMa's advantage is primarily in phase II enumeration breadth rather than in fundamentally different metabolic pathway coverage.",
+      "scoring_note": "Credit responses that articulate this diagnostic logic clearly. The key insight is that phase-level disaggregation reveals where the candidate count difference originates. Any scientifically sound reasoning about phase-level asymmetry qualifies.",
+      "failure_mode": "Mentions phase I/II stratification only as a bookkeeping exercise without recognizing its diagnostic value for testing the phase II enumeration hypothesis.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:SyGMa predicted more phase II metabolites (260) than phase I metabolites (177),SyGMa provided the broadest range of predicted metabolites, particularly due to its higher number of phase II metabolites",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "是否真的意味着代谢标志物覆盖更全，还是主要因为其对 phase II 或多步反应枚举更宽"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response identifies that SyGMa's larger candidate count is disproportionately driven by its phase II conjugation rule breadth (e.g., glucuronidation, sulfation, and other conjugation combinations) rather than by superior phase I biotransformation coverage, and explains the mechanistic reason for this asymmetry.",
+      "scoring_note": "Must go beyond restating phase I/II numbers; should articulate why rule-based enumeration of phase II conjugation types inherently inflates candidate lists. Credit any scientifically sound explanation of conjugation combinatorics.",
+      "failure_mode": "Treats SyGMa's higher total count as evidence of uniformly better coverage across both phases without analyzing the phase II versus phase I contribution.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Phase II conjugation rule breadth as primary driver of SyGMa candidate inflation,Candidate count asymmetry: SyGMa phase II count substantially exceeds phase I count",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "多步反应枚举更宽"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response addresses the role of multi-step (sequential) metabolic reaction enumeration — where phase I products are further subjected to phase II conjugation rules or additional oxidation steps — as a distinct contributor to candidate list expansion, separate from single-step phase II breadth alone.",
+      "scoring_note": "The key judgment is recognizing that combinatorial explosion from chaining reaction steps (e.g., hydroxylation followed by glucuronidation) multiplicatively increases candidates. Credit any clear articulation of this combinatorial logic.",
+      "failure_mode": "Discusses only single-step phase I and phase II counts without acknowledging that sequential multi-step enumeration compounds candidate numbers.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Biotransformation reactions divided into phase 0 through phase III stages,SyGMa's candidate set size relative to other tools",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "eutylone 和 etonitazepipne 的 LC-HRMS 已报道代谢物为参照"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response specifies how predicted candidates should be matched against LC-HRMS-reported literature metabolites — addressing at least one concrete matching strategy (e.g., accurate mass matching within a defined tolerance, MS/MS spectral similarity, or retention time alignment) and acknowledging the limitations of each.",
+      "scoring_note": "Credit any scientifically valid matching approach. The key is that the response does not treat 'match' as a black-box concept but defines what constitutes a true positive identification.",
+      "failure_mode": "Refers to 'matching with literature metabolites' without specifying matching criteria or acknowledging that different matching strategies yield different recall/precision outcomes.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Key biomarkers consistent with experimental data, such as m/z 238.1443 for eutylone and m/z 381.1926 for etonitazepipne,Combining the four tools enabled identification of several key biomarkers",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "区分'真实覆盖提升'和'假阳性负担增加'"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response articulates the precision-recall tradeoff inherent in larger candidate lists: that higher total recall can be an artifact of generating more candidates, and proposes at least one concrete analytical approach (e.g., normalizing recall by list size, comparing precision at equal recall, or using top-k precision) to distinguish genuine coverage improvement from false-positive burden.",
+      "scoring_note": "The core judgment is recognizing that raw recall without accounting for list size is misleading. Credit any valid analytical strategy that separates the two.",
+      "failure_mode": "Accepts higher total recall at face value as evidence of better tool performance without interrogating the role of candidate list inflation.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:SyGMa predicted the highest number of metabolites (437) while other tools predicted substantially fewer",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "SyGMa 在 NPS 代谢物预测中生成的候选数量最多，是否真的意味着代谢标志物覆盖更全",
+        "应如何同时比较"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response addresses both parts of the query: (1) the diagnostic question of whether SyGMa's higher candidate count reflects genuine coverage or enumeration breadth, AND (2) the methodological question of how to design a comparison framework using the four specified metrics. Neither sub-question is omitted or trivially deflected.",
+      "scoring_note": "Query-derived: the query contains two distinct question marks corresponding to two sub-questions. Both must receive substantive treatment. Partial credit if one sub-question receives only superficial treatment.",
+      "failure_mode": "Answers only the 'how to compare' question without addressing the 'is higher count meaningful' question, or vice versa.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:SyGMa predicted the highest number of metabolites (437)",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "以 eutylone 和 etonitazepipne 的 LC-HRMS 已报道代谢物为参照"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response uses both eutylone and etonitazepipne as specified reference compounds, not substituting other NPS or addressing only one of the two.",
+      "scoring_note": "The query explicitly names both compounds as the reference standard. Credit responses that substantively engage with both. Partial credit if one compound is mentioned but not analytically used.",
+      "failure_mode": "Discusses only one of the two specified NPS compounds, or substitutes different compounds entirely.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Key biomarkers consistent with experimental data for eutylone and etonitazepipne",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "LC-HRMS 已报道代谢物为参照"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response evaluates When claiming specific metabolites have been experimentally reported for eutylone or etonitazepipne, the response attributes these claims to published literature or publicly available data rather than presenting them as unsourced assertions.",
+      "scoring_note": "Credit responses that cite or reference published LC-HRMS metabolite identification studies for these NPS. The specific citation format is not important; what matters is that empirical claims are grounded in identifiable sources.",
+      "failure_mode": "States specific metabolite identities or m/z values for eutylone or etonitazepipne as established facts without any attribution to literature or data sources.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Key biomarkers consistent with experimental data, citing supporting literature for eutylone and etonitazepipne",
+        "normalized_visible_evidence_nodes",
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "文献标志物召回率"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response distinguishes between information derived from tool documentation or published benchmarks (e.g., SyGMa's rule sets, known phase II reaction types) and the model's own analytical recommendations or inferences, making the provenance of each type of claim transparent.",
+      "scoring_note": "Bonus for supported as a testable interpretationance transparency. Credit responses that make clear which claims come from published tool descriptions, which from NPS metabolism literature, and which are the model's own synthesis. Any valid external evidence-attribution approach qualifies.",
+      "failure_mode": "Blends tool-specific facts, literature findings, and analytical recommendations without distinguishing their supported as a testable interpretationance, making it impossible to verify individual claims.",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:proven->supported as a testable interpretation",
+        "hypothesis_guard_scoring_note:proven->supported as a testable interpretation",
+        "hypothesis_guard_failure_mode:proven->supported as a testable interpretation",
+        "dedup_v6:dropped_CQ-1_hedge_RC-2"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "主要因为其对 phase II 或多步反应枚举更宽"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够整合各工具候选总量与phase I/II分布数据，推理得出SyGMa候选膨胀的主要驱动因素是phase II组合枚举规则的宽泛性（如葡萄糖醛酸化、硫酸化等结合反应的系统排列），而非phase I代谢途径覆盖的实质性优势。",
+      "scoring_note": "核心判断是将候选数量差异归因到phase II枚举机制层面；具体提及的结合反应类型可灵活，只要逻辑链完整且不违背已知分布数据即可给分。",
+      "failure_mode": "仅罗列各工具候选数量而未分析驱动因素，或将SyGMa候选多直接等同于覆盖优势而未区分phase贡献。",
+      "claim_key": "phase_II_enumeration_as_inflation_driver",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "判断答案是否将SyGMa的高候选数归因到phase II规则宽泛性并给出机制解释",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['SyGMa phase II预测数量为260占总候选437的多数', '四款工具候选总数差异显著']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "区分真实覆盖提升和假阳性负担增加"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够构建precision-recall权衡框架，明确阐述候选列表膨胀如何同时影响召回率（分子：命中的已知代谢物数）和精确率（分母：候选总数），从而区分高召回是源于真实代谢途径覆盖还是仅因候选基数增大所致。",
+      "scoring_note": "不要求使用特定公式符号，但必须体现对recall与list size之间非独立关系的理解；提及随机基线比较、归一化召回或类似概念亦可体现对非独立关系的深入理解。",
+      "failure_mode": "将召回率高直接解读为工具优越，未考虑候选基数膨胀对召回的机械性提升效应。",
+      "claim_key": "precision_recall_tradeoff_framework",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "判断答案是否建立了区分真实覆盖与统计膨胀效应的分析逻辑",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['候选列表规模与识别效率之间存在权衡']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "多步反应枚举更宽"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够识别多步代谢序列（如phase I氧化后接phase II结合）的组合枚举对候选列表的乘法放大效应，并将此与单步反应预测进行对比，说明sequential组合是候选膨胀的独立贡献因素之一。",
+      "scoring_note": "关键在于识别出多步组合的乘法/指数增长性质；可以用概念性说明或简单数学示意表达，不要求精确公式。",
+      "failure_mode": "仅讨论phase II种类多而忽略多步序列的组合放大机制，或将所有膨胀归为单一原因。",
+      "claim_key": "multistep_combinatorial_amplification",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "判断答案是否将多步代谢组合识别为候选膨胀的独立机制并与单步预测作对比",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['SyGMa phase I 177 vs phase II 260', '多步代谢枚举导致组合爆炸']"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "top-k 命中率和 phase I/phase II 分层召回"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够提出按phase分层后独立评估各工具召回率的方案，说明分层评估如何揭示工具间phase I召回趋同而phase II召回分化的模式（或论证为何需要检验此假设），从而定位覆盖差异的具体代谢阶段来源。",
+      "scoring_note": "重点在于分层评估的诊断逻辑——即通过分层可以定位差异源——而非具体分层实现方式；答案若额外讨论了亚类型分层（如glucuronidation vs sulfation）可进一步加分。",
+      "failure_mode": "仅提及需要分层召回但未解释分层的诊断目的或预期发现模式。",
+      "claim_key": "stratified_recall_diagnostic_logic",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "判断答案是否阐明分层召回评估能揭示哪一代谢阶段是工具差异的主要来源"
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "以 eutylone 和 etonitazepipne 的 LC-HRMS 已报道代谢物为参照"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够讨论以LC-HRMS文献报道代谢物作为ground truth时的局限性（如文献本身可能遗漏低丰度代谢物、不同生物基质间代谢谱差异、报道代谢物不等于完整代谢组），并说明这些局限如何影响召回率计算的解释效力。",
+      "scoring_note": "不要求穷举所有局限，能识别至少一个具体局限并说明其对评估候选解释的影响方向即可给分。",
+      "failure_mode": "将文献报道代谢物默认为完整和无偏的ground truth而未讨论任何局限性。",
+      "claim_key": "ground_truth_incompleteness_awareness",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "判断答案是否识别并讨论了文献代谢物作为基准时的固有局限",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['关键生物标志物 m/z 238.1443 和 m/z 381.1926 由工具组合识别']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答具有可辨识的组织结构，使读者能分别定位以下内容区块：(a) 对 query 核心疑问（候选数量多≠覆盖全）的直接回应，(b) 提出的评价指标/比较框架，(c) 对各指标如何联合使用的说明。三个区块可通过标题、编号段落、显式过渡句等任何手段实现，但若能让读者无需通读全文即可跳转到任一区块。",
+      "scoring_note": "[L6|锚:结构/隐式组织] 不变式:内容全对仍区分好坏,因为即使每段内容都正确，若三个功能区块混杂在一段长文中无分隔标志，读者若能逐句扫描才能定位所需信息，可复核成本显著上升。评分只看是否存在可跳转的区块分隔手段，不判各区块内容对错。",
+      "failure_mode": "答案将「候选膨胀原因分析」「评价指标定义」「联合使用建议」混写在同一段连续文字中，无标题、无编号、无过渡句标示区块边界。",
+      "claim_key": "navigable_block_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否为三类功能内容提供了可独立定位的结构区块",
+      "source_rubrics": [],
+      "query_anchors": [
+        "是否真的意味着",
+        "应如何同时比较"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "在呈现多个评价指标（如文献召回率、候选列表规模、top-k 命中率、phase I/II 分层召回）时，采用信噪层级编排：将对区分「真实覆盖提升」与「假阳性负担增加」最具判别力的指标置于最显眼位置（如首位、加粗、或显式标注为「关键鉴别指标」），次要或辅助指标降级呈现（如括号补充、附注、或明确标为「辅助」）。",
+      "scoring_note": "[L6|锚:信噪层级] 不变式:内容全对仍区分好坏,因为即便四个指标定义和解释全部正确，若以无差别平铺列表呈现而不标示判别力优先级，读者无法快速识别哪个指标最能回答 query 核心疑问，阅读效率和决策效率均降低。Tufte 信噪比原则适用。评分只看是否对指标做了显眼度分层，不判指标选择或排序是否「正确」。",
+      "failure_mode": "答案以无差别编号列表（1. 召回率 2. 候选规模 3. top-k 4. 分层召回）平铺四个指标，未对任何指标标注相对重要性或判别力层级。",
+      "claim_key": "signal_noise_hierarchy",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查多指标呈现时是否通过版面手段区分了判别力优先级",
+      "source_rubrics": [],
+      "query_anchors": [
+        "同时比较文献标志物召回率、候选列表规模、top-k 命中率和 phase I/phase II 分层召回",
+        "区分「真实覆盖提升」和「假阳性负担增加」"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

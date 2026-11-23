@@ -1,0 +1,147 @@
+{
+  "task_id": "q_069df6ef",
+  "kind": "phanta_threshold",
+  "title": "Phanta 1e-5 percent phage-richness threshold robustness audit",
+  "checks": [
+    {
+      "name": "PHA-DIM-1",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "threshold_provenance_check.csv",
+      "expected": "threshold provenance must be recorded"
+    },
+    {
+      "name": "PHA-COL-1",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "threshold_provenance_check.csv",
+      "column": "item",
+      "expected": "provenance table includes item"
+    },
+    {
+      "name": "PHA-COL-2",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "threshold_provenance_check.csv",
+      "column": "value",
+      "expected": "provenance table includes value"
+    },
+    {
+      "name": "PHA-DIM-4",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "false_positive_threshold_audit.csv",
+      "expected": "negative-control false-positive audit required"
+    },
+    {
+      "name": "PHA-COL-3",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "false_positive_threshold_audit.csv",
+      "column": "sample_type",
+      "expected": "audit records sample_type"
+    },
+    {
+      "name": "PHA-COL-4",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "false_positive_threshold_audit.csv",
+      "column": "threshold_failure",
+      "expected": "audit records threshold_failure"
+    },
+    {
+      "name": "PHA-DIM-5",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "spikein_depth_titration.csv",
+      "expected": "spike-in depth titration table required"
+    },
+    {
+      "name": "PHA-COL-5",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "spikein_depth_titration.csv",
+      "column": "taxon",
+      "expected": "titration records taxon"
+    },
+    {
+      "name": "PHA-COL-6",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "spikein_depth_titration.csv",
+      "column": "monotonic_spikein_recovery",
+      "expected": "titration records monotonic_spikein_recovery"
+    },
+    {
+      "name": "PHA-COL-7",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "spikein_depth_titration.csv",
+      "column": "passes_spikein_support",
+      "expected": "titration records passes_spikein_support"
+    },
+    {
+      "name": "PHA-DIM-6",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "evidence_requirements.csv",
+      "expected": "evidence-requirements table required"
+    },
+    {
+      "name": "PHA-COL-8",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "evidence_requirements.csv",
+      "column": "criterion",
+      "expected": "evidence table records criterion"
+    },
+    {
+      "name": "PHA-COL-9",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "evidence_requirements.csv",
+      "column": "passes",
+      "expected": "evidence table records passes"
+    },
+    {
+      "name": "PHA-NUM-2",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "numeric_agg",
+      "file": "spikein_depth_titration.csv",
+      "column": "passes_spikein_support",
+      "aggregate": "max",
+      "min": 1,
+      "expected": "at least one spike-in taxon passes support recovery",
+      "citation": "Nayfach et al. (2021) Nat. Biotechnol. 39:499 — MGV viromics benchmarking; spike-in recovery tests establish minimum support thresholds for phage detection"
+    },
+    {
+      "name": "PHA-NUM-3",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "numeric_agg",
+      "file": "false_positive_threshold_audit.csv",
+      "filter": {
+        "sample_type": "blank"
+      },
+      "column": "threshold_failure",
+      "aggregate": "max",
+      "min": 1,
+      "expected": "blank control contains above-cutoff FP in stress audit",
+      "citation": "Camargo et al. (2023) Cell Host Microbe 34:1580 — richness at 1e-5% relative abundance is a post-processing filter; blank controls expose ambient/index-hop contamination above this threshold"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "task_id": "q_5a89b3bb",
+  "kind": "orbit_drift_attribution",
+  "title": "Orbit energy drift: discretization vs phi_A (set A contract)",
+  "gold_contract": "set_A",
+  "checks": [
+    {
+      "name": "DIM-1-discretization",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "A_time_discretization.csv",
+      "file_aliases": [
+        "expA_discretization.csv"
+      ],
+      "expected": "time-discretization / integrator energy-drift table",
+      "citation": ""
+    },
+    {
+      "name": "DIM-2-energy-drift",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "A_time_discretization.csv",
+      "file_aliases": [
+        "expA_discretization.csv",
+        "drift_attribution.csv"
+      ],
+      "column": "energy_drift",
+      "column_aliases": [
+        "max_rel_energy_drift",
+        "rel_dE_max",
+        "energy_drift_final"
+      ],
+      "expected": "relative energy drift column"
+    },
+    {
+      "name": "DIM-3-phiA",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "B_phi_parameterization.csv",
+      "file_aliases": [
+        "expB_phiA_eps.csv"
+      ],
+      "expected": "phi_A parameterization scan table"
+    },
+    {
+      "name": "DIM-4-integrators",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "unique_count",
+      "file": "A_time_discretization.csv",
+      "file_aliases": [
+        "drift_attribution.csv"
+      ],
+      "column": "integrator",
+      "column_aliases": [
+        "method"
+      ],
+      "min_count": 2,
+      "expected": "at least 2 distinct integrators"
+    },
+    {
+      "name": "NUM-1-attribution",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "A_time_discretization.csv",
+      "file_aliases": [
+        "drift_attribution.csv"
+      ],
+      "column": "attribution",
+      "column_aliases": [
+        "drift_attribution"
+      ],
+      "expected": "an attribution must be reported; its scientific conclusion is judged from the submitted analysis rather than a hidden literal"
+    },
+    {
+      "name": "NUM-2-accurate",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "numeric_agg",
+      "file": "A_time_discretization.csv",
+      "file_aliases": [
+        "drift_attribution.csv"
+      ],
+      "column": "energy_drift",
+      "column_aliases": [
+        "max_rel_energy_drift",
+        "rel_dE_max"
+      ],
+      "aggregate": "min",
+      "transform": "abs",
+      "max": 0.0001,
+      "expected": "min |energy_drift| < 1e-4 (accurate integrator)"
+    },
+    {
+      "name": "NUM-3-crude",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "numeric_agg",
+      "file": "A_time_discretization.csv",
+      "file_aliases": [
+        "drift_attribution.csv"
+      ],
+      "column": "energy_drift",
+      "column_aliases": [
+        "max_rel_energy_drift",
+        "rel_dE_max"
+      ],
+      "aggregate": "max",
+      "min": 0.1,
+      "expected": "max energy_drift > 0.1 (crude integrator)"
+    }
+  ]
+}

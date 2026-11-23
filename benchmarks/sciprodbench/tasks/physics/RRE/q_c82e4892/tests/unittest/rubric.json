@@ -1,0 +1,70 @@
+{
+  "task_id": "q_c82e4892",
+  "kind": "polymer_elastic_range",
+  "title": "Polymer turbulence elastic range kp crossing",
+  "gold_contract": "run_py_analyze_polymer",
+  "checks": [
+    {
+      "name": "POL-DIM-1",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "elastic_range_diagnostics.csv",
+      "expected": "per-case elastic range diagnostics file must be produced"
+    },
+    {
+      "name": "POL-DIM-2",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "elastic_range_diagnostics.csv",
+      "column": "kp_crossing",
+      "expected": "kp_crossing = wavenumber where Pi_f(k) = Pi_p(k) must be identified for each case"
+    },
+    {
+      "name": "POL-DIM-3",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "elastic_range_diagnostics.csv",
+      "column": "energy_slope_xi",
+      "expected": "elastic-range spectral slope xi (E ~ k^{-xi}) must be measured in the inertial/elastic range"
+    },
+    {
+      "name": "POL-DIM-7",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "resolution_timestep_sensitivity.csv",
+      "expected": "resolution and timestep sensitivity must be tested — kp shift under N/dt change is the key diagnostic"
+    },
+    {
+      "name": "POL-DIM-8",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "unique_count",
+      "file": "elastic_range_diagnostics.csv",
+      "column": "N",
+      "min_count": 2,
+      "expected": "must test >= 2 grid sizes (e.g. N=768, 1024, 1536) to assess resolution convergence of kp"
+    },
+    {
+      "name": "POL-DIM-9",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "resolution_timestep_sensitivity.csv",
+      "column": "kp_resolution_invariant",
+      "expected": "kp_resolution_invariant flag must be set — identifies whether kp is identical across all N (non-discriminating synthetic data)"
+    },
+    {
+      "name": "POL-NUM-3",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "custom",
+      "fn": "pol_kp_range_plausible",
+      "expected": "kp_crossing for N=1024 cases in [10, 200] (paper reports kp ~ 30-80 for De in [0.7, 2.0])",
+      "citation": "Xi & Bodenschatz (2022) Sci. Adv. 8:eadd3831, Fig. 2 — kp ~ 30-80 for De in [0.7, 2.0] at Re ~ 10000 in N=1024^3 polymer DNS"
+    }
+  ]
+}

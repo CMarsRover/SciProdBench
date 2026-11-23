@@ -1,0 +1,15 @@
+{
+  "task_id": "q_cd32182a",
+  "title": "Cobalt cross-coupling — competing AIC models for yield/selectivity with Hammett design",
+  "checks": [
+    {"name": "DIM-1-aic_file",           "layer": 1, "weight": 1.0, "type": "file_exists", "file": "model_fit_aic.csv", "expected": "AIC model comparison table present", "citation": ""},
+    {"name": "DIM-2-coef_file",          "layer": 1, "weight": 1.0, "type": "file_exists", "file": "model_coefficients.csv", "expected": "Model regression coefficients present", "citation": ""},
+    {"name": "DIM-3-model_count",        "layer": 1, "weight": 1.0, "type": "unique_count", "file": "model_fit_aic.csv", "column": "model", "min_count": 3, "expected": "At least 3 competing mechanistic models", "citation": ""},
+    {"name": "DIM-4-evidence_col",       "layer": 1, "weight": 1.0, "type": "column_exists", "file": "model_fit_aic.csv", "column": "evidence_needed", "expected": "Required evidence listed to discriminate models", "citation": ""},
+    {"name": "DIM-5-aic_col",            "layer": 1, "weight": 1.0, "type": "column_exists", "file": "model_fit_aic.csv", "column": "aic", "expected": "AIC values computed", "citation": ""},
+    {"name": "DIM-6-hammett_mentioned",  "layer": 1, "weight": 1.0, "type": "custom", "fn": "cob_hammett_in_evidence", "expected": "evidence_needed for at least one model mentions 'Hammett' (sigma vs log ratio plot)", "citation": "Hammett 1937 J. Am. Chem. Soc. 59:96; linear free energy relationships for Co-catalyzed coupling"},
+    {"name": "NUM-3-n_sufficient",       "layer": 2, "weight": 1.0, "type": "numeric_agg", "file": "model_fit_aic.csv", "column": "n", "aggregate": "min", "min": 15, "expected": "n >= 15 observations for AIC comparison (avoids extreme small-sample AIC instability)", "citation": "Burnham & Anderson 2002 Ch.7: AICc preferable when n/k < 40"},
+    {"name": "NUM-4-substrate_ratio_modeled","layer": 1, "weight": 1.0, "type": "row_filter_count", "file": "model_fit_aic.csv", "filter": {"model": "substrate_halide_ratio"}, "min_count": 1, "expected": "substrate_halide_ratio alternative explicitly modeled", "citation": "Dankwardt 2004 Angew. Chem. (substrate inherent reactivity as alternative to Co-reduction-gate)"},
+    {"name": "NUM-5-reductive_not_unique","layer": 2, "weight": 2.0, "type": "custom", "fn": "cob_reductive_step_not_unique", "expected": "|AIC(cobalt_reduction_gate) - AIC(substrate_halide_ratio)| < 4: substrate reactivity can't be ruled out", "citation": "Burnham & Anderson 2002: |ΔAIC| < 4 means alternative model has substantial support; 20:1 ratio doesn't uniquely prove reductive step controls"}
+  ]
+}

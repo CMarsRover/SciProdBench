@@ -1,0 +1,96 @@
+{
+  "task_id": "q_878bbde8",
+  "kind": "hvi_compression_vs_reorder",
+  "title": "HVI vs CSR published tables plus interval surrogate",
+  "gold_contract": "paper_hvi_tables",
+  "checks": [
+    {
+      "name": "DIM-1-perf",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "graph_performance.csv"
+    },
+    {
+      "name": "DIM-2-mem",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "memory_comparison.csv"
+    },
+    {
+      "name": "DIM-3-spd",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "speedup_summary.csv"
+    },
+    {
+      "name": "DIM-4-graph",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "graph_performance.csv",
+      "column": "graph"
+    },
+    {
+      "name": "DIM-5-method",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "graph_performance.csv",
+      "column": "method"
+    },
+    {
+      "name": "DIM-6-time",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "graph_performance.csv",
+      "column": "time_ms"
+    },
+    {
+      "name": "DIM-7-memcol",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "memory_comparison.csv",
+      "column": "hvi_memory_MB"
+    },
+    {
+      "name": "DIM-8-spdcol",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "speedup_summary.csv",
+      "column": "speedup_x"
+    },
+    {
+      "name": "NUM-1-speedup",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "numeric_agg",
+      "file": "speedup_summary.csv",
+      "column": "speedup_x",
+      "aggregate": "min",
+      "min": 1.5
+    },
+    {
+      "name": "NUM-2-mem",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "custom",
+      "fn": "hvi_memory_reduction",
+      "min": 20.0
+    },
+    {
+      "name": "NUM-3-graphs",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "unique_count",
+      "file": "speedup_summary.csv",
+      "column": "graph",
+      "min_count": 4
+    }
+  ]
+}

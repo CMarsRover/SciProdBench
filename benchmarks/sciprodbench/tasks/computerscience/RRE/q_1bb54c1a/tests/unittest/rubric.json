@@ -1,0 +1,97 @@
+{
+  "task_id": "q_1bb54c1a",
+  "kind": "lsg_hub_recall",
+  "title": "LSG published recall/QPS plus hub counts",
+  "gold_contract": "paper_lsg_tables",
+  "checks": [
+    {
+      "name": "DIM-1-knn",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "knn_results.csv"
+    },
+    {
+      "name": "DIM-2-cmp",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "comparison_table.csv"
+    },
+    {
+      "name": "DIM-3-hub",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "hub_analysis.csv"
+    },
+    {
+      "name": "DIM-4-dataset",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "knn_results.csv",
+      "column": "dataset"
+    },
+    {
+      "name": "DIM-5-method",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "knn_results.csv",
+      "column": "method"
+    },
+    {
+      "name": "DIM-6-recall",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "knn_results.csv",
+      "column": "recall_at_10"
+    },
+    {
+      "name": "DIM-7-gain",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "comparison_table.csv",
+      "column": "recall_gain"
+    },
+    {
+      "name": "DIM-8-hubred",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "hub_analysis.csv",
+      "column": "hub_reduction_pct"
+    },
+    {
+      "name": "NUM-1-tiny5m",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "custom",
+      "fn": "lsg_tiny5m_hnsw_recall",
+      "expected": "Tiny5M HNSW_LSG recall_at_10 matches the published table"
+    },
+    {
+      "name": "NUM-2-gain",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "numeric_agg",
+      "file": "comparison_table.csv",
+      "column": "recall_gain",
+      "aggregate": "min",
+      "min": 0.0
+    },
+    {
+      "name": "NUM-3-hub",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "numeric_agg",
+      "file": "hub_analysis.csv",
+      "column": "hub_reduction_pct",
+      "aggregate": "max",
+      "min": 50.0
+    }
+  ]
+}

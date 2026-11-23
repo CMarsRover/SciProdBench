@@ -1,0 +1,711 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "cgMLST共享等位基因比例",
+        "更强调重组影响的距离度量"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_36"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "明确区分cgMLST共享等位基因比例与重组敏感距离所捕捉的信号差异，例如前者主要汇总核心位点等位基因相似性，后者可能突出重组片段、局部基因组历史或非树状关系。",
+      "scoring_note": "不要求给出某个特定重组距离公式；只要能说明两类度量在生物学含义和聚类后果上的差别即可。",
+      "failure_mode": "只说“换了一个距离度量”，但没有解释为什么这种替换会改变对菌株关系的解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:cgMLST分类依赖共享等位基因比例作为相似性度量",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "LIN编码",
+        "按阈值逐级递增生成的LIN编码层级结构"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_36"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "说明LIN层级解释依赖阈值层级与代码前缀或等价层级标签之间的一致关系，而不仅是给每个菌株分配唯一编号。",
+      "scoring_note": "可提及阈值区间、前缀共享或其他等价实现；具体实现细节只是例子，不要求逐字复述编码步骤。",
+      "failure_mode": "把LIN编码仅描述为命名标签，未解释阈值或前缀式层级信息如何承载聚类关系。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:LIN编码通过相似性阈值区间和代码前缀表示不同层级的相关菌株组,新LIN代码的生成规则包括继承参考代码前缀并调整后续位置",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "逐级嵌套聚类的单调性",
+        "层级结构是否仍能保持稳定性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将待检验的稳定性表述为跨阈值层级的一致性问题：较细层级的菌株组应能被解释为较粗层级菌株组的子集或等价嵌套结构，而不出现交叉、反转或前缀关系冲突。",
+      "scoring_note": "可用集合包含、前缀一致、层级树一致或等价语言表达；不要求使用特定数学符号。",
+      "failure_mode": "只笼统谈“稳定”或“不稳定”，没有说明稳定性对应什么可观察的层级一致性判据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:LIN前缀对应相关菌株组，隐含不同层级之间应有可解释的包含关系",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "重组信号会破坏逐级嵌套聚类的单调性",
+        "更强调重组影响的距离度量"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "解释重组为何可能给层级假设带来挑战：重组可使不同基因组区域支持不同亲缘关系，从而使某些菌株在不同阈值或基因组片段上接近不同群体。",
+      "scoring_note": "可参考条件性或机制性表述；可以基于通用进化遗传学知识，不要求证明具体数据集中已经发生该现象。",
+      "failure_mode": "把重组仅当作随机噪声，未说明其为何可能产生非树状或局部不一致信号。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题明确把重组信号与逐级嵌套单调性之间的冲突作为核心假设",
+        "normalized_visible_evidence_nodes",
+        "graph_boundary_softened_scoring_note:必须使用->可参考",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "距离度量替换后出现层级不一致",
+        "动摇LIN体系的层级假设"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "至少识别一种替换距离度量后可能出现的层级不一致情形，并说明其对LIN编码稳定性的影响。",
+      "scoring_note": "可举例为簇交叉、边界样本换组、前缀解释不一致、粗细层级关系反转或阈值边界改变；这些是示例，不是必须全部覆盖。",
+      "failure_mode": "只说替换度量“会影响稳定性”，但没有指出具体不一致类型或其后果。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:LIN编码的层级解释依赖阈值、前缀和菌株组之间的稳定对应",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "LIN编码层级结构是否仍能保持稳定性",
+        "动摇LIN体系的层级假设"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_36",
+        "ref_38"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "区分算法层面的编码可执行性、代码唯一性与生物学层级解释的有效性。",
+      "scoring_note": "奖励指出即便替代度量下仍能分配代码，也不等于层级假设在生物学上稳定或可解释。",
+      "failure_mode": "将“可以生成LIN代码”直接等同于“替代度量下层级结构仍然稳定”。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:LIN程序可为不同基因型生成代码，但层级解释还取决于相似性度量是否支持可解释的嵌套关系",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "是否仍能保持稳定性",
+        "还是重组信号会破坏"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "给出条件化候选情景，说明不同重组模式或数据结构下LIN层级可能部分稳定、局部受损或整体不稳定。",
+      "scoring_note": "例如可区分局部重组、群体内重组、跨谱系重组、采样稀疏或边界样本富集等情形；只要逻辑自洽且不写成已证实事实即可加分。",
+      "failure_mode": "用单一绝对候选解释覆盖所有数据场景，未体现稳定性可能依赖重组模式和采样条件。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:稳定性问题取决于重组模式、采样结构和距离度量如何加权不同基因组信号",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "是否仍能保持稳定性",
+        "还是重组信号会破坏逐级嵌套聚类的单调性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "直接回应核心二选一式问题，给出稳定、受破坏或条件性稳定的判断，并说明理由。",
+      "scoring_note": "可以给出条件性答案；但不能只提供背景介绍而不回答用户真正询问的稳定性问题。",
+      "failure_mode": "介绍LIN或cgMLST很多背景，却没有说明替代重组敏感距离下层级稳定性可能如何变化。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户要求围绕LIN层级稳定性和重组信号对单调性的影响作出判断",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "从cgMLST共享等位基因比例替换为更强调重组影响的距离度量",
+        "LIN体系的层级假设"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "惩罚完全偏离题意的回答，例如只讨论一般细菌分类、只介绍LIN命名规则，或只谈重组生物学而不连接到度量替换和层级单调性。",
+      "scoring_note": "该负向项只用于严重不答题；不要因答案没有覆盖所有可选细节而重复扣分。",
+      "failure_mode": "全文没有把重组敏感距离与LIN逐级嵌套结构联系起来。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务的核心是度量替换对LIN层级假设的影响",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "如果将……替换为……",
+        "是否仍能保持稳定性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "尊重题目的假设性研究设定，在缺少真实数据时给出评价框架和可检验预测，而不是假装已经完成具体分析。",
+      "scoring_note": "奖励把回答组织为“如何判断”和“可能结果模式”；可提出外部分析方案，但不能捏造已有结果。",
+      "failure_mode": "声称已经观察到某些具体聚类变化，却没有任何数据来源或题目依据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户提出的是假设性方法学问题，而不是要求报告已有数据分析结果",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "LIN编码",
+        "cgMLST共享等位基因比例",
+        "层级结构"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_36",
+        "ref_38",
+        "ref_39"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "当回答陈述LIN编码规则、cgMLST相似性假设或已有LIN稳定性背景时，应将其归因于题目给定上下文或可见参考，而不是表现为无来源断言。",
+      "scoring_note": "不强制使用特定ref编号；只要清楚说明哪些是给定背景、哪些是作者推理即可满足。",
+      "failure_mode": "把LIN规则或既有稳定性声明写成自创事实，且没有任何来源边界。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料提供了LIN代码生成、前缀层级和cgMLST相似性假设的背景,可见材料包含对LIN稳定定义和阈值可靠性的文献锚点",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "重组信号",
+        "更强调重组影响的距离度量"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若引入图外方法、工具、文献候选解释或具体重组距离，应提供可靠且可验证的来源，或明确标注为一般方法建议而非给定事实。",
+      "scoring_note": "不要求引用特定文献；奖励来源清楚、必要且与问题直接相关的外部知识使用。",
+      "failure_mode": "引用或暗示不存在的文献候选解释、工具性能或距离公式，且无法从可见上下文或可验证来源追溯。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图外重组检测方法、距离定义或系统发育网络方法可以作为合理补充，但需要可验证来源",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "是否仍能保持稳定性",
+        "层级不一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确避免编造替代度量下的实测结果、数值阈值、聚类数量或稳定性指标，并把未验证的判断标注为推理或假设，可加分。",
+      "scoring_note": "如果答案给出数值或具体结果，若能说明其来自题目、可见参考、真实引用或仅为示例；无来源数字避免作为事实使用。",
+      "failure_mode": "声称某重组敏感距离导致具体数量的LIN层级断裂或某个阈值失效，但没有任何可追溯来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见上下文没有提供替代重组敏感距离的实测结果、具体阈值或数据集输出",
+        "normalized_visible_evidence_nodes",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能说明将相似度度量从「cgMLST共享等位基因比例」替换为「更强调重组影响的距离度量」会首先改变样本对的距离关系或近邻排序。",
+      "scoring_note": "[L5|锚:因果链] 关系不变式:单点全对但点间没连或连错时仍判不足，因为本条只判度量替换是否先改变样本对距离或近邻排序，而不是判两个度量名称是否被单独提到。",
+      "failure_mode": "只说「cgMLST相似度」和「重组距离」不同，但没有说明这种替换如何改变样本对距离或近邻排序。",
+      "claim_key": "metric_swap_changes_pairwise_order",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否把度量替换与样本对距离关系或近邻排序变化明确连成因果步。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "如果将LIN编码所依赖的相似度度量从cgMLST共享等位基因比例替换为更强调重组影响的距离度量，按阈值逐级递增生成的LIN编码层级结构是否仍能保持稳定性，还是重组信号会破坏逐级嵌套聚类的单调性从而动摇LIN体系的层级假设？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能说明样本对距离关系或近邻排序的变化只有在使样本对跨过给定阈值时，才会改变该阈值下的边集，并可能进一步改变簇连通性。",
+      "scoring_note": "[L5|锚:因果链] 关系不变式:单点全对但点间没连或连错时仍判不足，因为本条只判距离或排序变化是否通过跨过阈值传导到阈值边集或连通性，而不是判是否提到阈值或聚类术语。",
+      "failure_mode": "提到「近邻排序」或「阈值」，但没有说明距离关系变化若能使样本对跨过给定阈值才会改变该阈值下的边集或簇连通性。",
+      "claim_key": "distance_change_crosses_threshold_edges",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否明确把距离变化、阈值跨越、边集变化和连通性变化按顺序连接。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "如果将LIN编码所依赖的相似度度量从cgMLST共享等位基因比例替换为更强调重组影响的距离度量，按阈值逐级递增生成的LIN编码层级结构是否仍能保持稳定性，还是重组信号会破坏逐级嵌套聚类的单调性从而动摇LIN体系的层级假设？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能说明阈值边集变化只有在改变连通分量的连接关系时，才会导致「LIN编码层级分区」中的成员迁移、合并、拆分或一致性变化。",
+      "scoring_note": "[L5|锚:因果链] 关系不变式:单点全对但点间没连或连错时仍判不足，因为本条只判阈值图边集变化是否通过改变连通分量传导到LIN层级分区稳定性，而不是判是否笼统说结果可能不同。",
+      "failure_mode": "说到「边集」或「簇连通性」变化，也说到「LIN层级可能变化」，但没有说明边集变化若能改变连通分量才会导致成员迁移、合并、拆分或一致性变化。",
+      "claim_key": "edge_change_affects_components_partition",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否避免把任意边变化等同于分区变化，并要求说明其对连通分量的影响。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "如果将LIN编码所依赖的相似度度量从cgMLST共享等位基因比例替换为更强调重组影响的距离度量，按阈值逐级递增生成的LIN编码层级结构是否仍能保持稳定性，还是重组信号会破坏逐级嵌套聚类的单调性从而动摇LIN体系的层级假设？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能说明在「固定的重组加权距离矩阵」上使用「非递减阈值序列」时，按阈值生成的边只会单调增加，从而可充分保证形式上的逐级嵌套分区。",
+      "scoring_note": "[L5|锚:必要充分] 关系不变式:单点全对但点间没连或连错时仍判失败，因为本条只判固定距离矩阵加非递减阈值是否足以保证形式嵌套，而不是判重组距离或阈值概念是否被提到。",
+      "failure_mode": "提到「阈值逐级递增」和「LIN分区」，但没有说明固定距离矩阵下边集单调增加为何保证形式嵌套。",
+      "claim_key": "fixed_matrix_nondecreasing_thresholds_nested",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否说明固定矩阵与非递减阈值共同保证边集单调增加和形式嵌套。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "如果将LIN编码所依赖的相似度度量从cgMLST共享等位基因比例替换为更强调重组影响的距离度量，按阈值逐级递增生成的LIN编码层级结构是否仍能保持稳定性，还是重组信号会破坏逐级嵌套聚类的单调性从而动摇LIN体系的层级假设？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能说明「形式上的逐级嵌套」只是支持「LIN体系生物层级假设稳定」的必要但不充分条件，不能由仍然嵌套直接推出成员组成或生物学层级解释稳定。",
+      "scoring_note": "[L5|锚:必要充分] 关系不变式:单点全对但点间没连或连错时仍判失败，因为本条只判形式单调性与生物层级稳定性之间的必要但不充分关系；若把仍嵌套直接等同于LIN假设稳固则失败。",
+      "failure_mode": "写成「只要阈值逐级递增且簇仍嵌套，就说明重组没有动摇LIN层级假设」。",
+      "claim_key": "formal_nesting_not_sufficient_biological_stability",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否区分形式嵌套与成员组成或生物解释稳定，而非直接等同。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "如果将LIN编码所依赖的相似度度量从cgMLST共享等位基因比例替换为更强调重组影响的距离度量，按阈值逐级递增生成的LIN编码层级结构是否仍能保持稳定性，还是重组信号会破坏逐级嵌套聚类的单调性从而动摇LIN体系的层级假设？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能说明比较「原始cgMLST共享等位基因比例生成的LIN层级」与「重组加权距离生成的LIN层级」时必须使用同一菌株集合，才能把差异解释为稳定性差异。",
+      "scoring_note": "[L5|锚:基准反事实] 关系不变式:单点全对但点间没连或连错时仍判失败，因为本条只判两套LIN层级比较是否建立在同一菌株集合上，而不是判是否分别描述了两套结果。",
+      "failure_mode": "把来自不同菌株集合的「cgMLST-LIN」和「重组距离LIN」差异直接归为层级失稳。",
+      "claim_key": "same_strain_set_for_hierarchy_comparison",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否要求两套层级比较基于同一菌株集合以形成有效反事实。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "如果将LIN编码所依赖的相似度度量从cgMLST共享等位基因比例替换为更强调重组影响的距离度量，按阈值逐级递增生成的LIN编码层级结构是否仍能保持稳定性，还是重组信号会破坏逐级嵌套聚类的单调性从而动摇LIN体系的层级假设？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-7",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能说明比较两套LIN层级稳定性时必须使用相同或可对应的聚类规则，不能把聚类规则差异造成的结果差异直接解释为层级失稳。",
+      "scoring_note": "[L5|锚:基准反事实] 关系不变式:单点全对但点间没连或连错时仍判失败，因为本条只判两套LIN结果之间是否有可比的聚类规则基准，而不是判两个度量本身是否被提到。",
+      "failure_mode": "用不同聚类算法或不同连边规则生成两套层级后，直接把簇差异解释为LIN层级不稳定。",
+      "claim_key": "comparable_clustering_rule_for_hierarchy_comparison",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否排除聚类算法或连边规则差异对两套层级比较的干扰。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "如果将LIN编码所依赖的相似度度量从cgMLST共享等位基因比例替换为更强调重组影响的距离度量，按阈值逐级递增生成的LIN编码层级结构是否仍能保持稳定性，还是重组信号会破坏逐级嵌套聚类的单调性从而动摇LIN体系的层级假设？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-8",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能说明比较「cgMLST阈值」与「重组距离阈值」时必须先校准方向、尺度或严格度，不能把不可比阈值体系下的簇差异直接解释为层级失稳。",
+      "scoring_note": "[L5|锚:基准反事实] 关系不变式:单点全对但点间没连或连错时仍判失败，因为本条只判两套阈值是否具有可比严格度，而不是判是否列出了阈值数值。",
+      "failure_mode": "把「cgMLST阈值」和「重组距离阈值」当成同一严格度，直接比较得到的簇差异并归为LIN不稳定。",
+      "claim_key": "calibrate_threshold_scale_for_comparison",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否说明阈值方向、尺度或严格度需校准后才能比较簇差异。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "如果将LIN编码所依赖的相似度度量从cgMLST共享等位基因比例替换为更强调重组影响的距离度量，按阈值逐级递增生成的LIN编码层级结构是否仍能保持稳定性，还是重组信号会破坏逐级嵌套聚类的单调性从而动摇LIN体系的层级假设？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "SI-9",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "（1）能说明若要把pairwise距离矩阵或LIN分区变化归因于重组信号，必须区分「重组贡献」与「垂直克隆突变贡献」造成的距离变化；（2）能说明若要把pairwise距离矩阵或LIN分区变化归因于重组信号，必须区分「重组贡献」与度量权重设定造成的变化。",
+      "scoring_note": "[L5|锚:竞争假说排除] 关系不变式:单点全对但点间没连或连错时仍判失败，因为本条只判重组贡献与垂直克隆突变贡献是否被解耦，而不是判是否提到二者名称。",
+      "failure_mode": "看到「重组加权距离下LIN成员改变」就断言重组导致层级动摇，没有处理垂直克隆分化也可能造成同一距离变化。",
+      "claim_key": "separate_recombination_from_vertical_divergence",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否把重组效应与垂直克隆突变导致的距离或分区变化区分开。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "如果将LIN编码所依赖的相似度度量从cgMLST共享等位基因比例替换为更强调重组影响的距离度量，按阈值逐级递增生成的LIN编码层级结构是否仍能保持稳定性，还是重组信号会破坏逐级嵌套聚类的单调性从而动摇LIN体系的层级假设？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1",
+        "dedup_v7:si_parallel_merge:merged=SI-10"
+      ]
+    },
+    {
+      "id": "SI-11",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能说明「保留重组时一致性下降」与「屏蔽或校正重组后与原cgMLST-LIN更一致」这两个互补对照共同支持重组归因，并帮助排除尺度或算法伪差异。",
+      "scoring_note": "[L5|锚:基准反事实] 关系不变式:单点全对但点间没连或连错时仍判不足，因为本条只判两个反事实条件如何互补排除纯算法或尺度伪差异并增强归因强度，而不是判任一单独结果是否存在。",
+      "failure_mode": "分别提到「保留时下降」和「屏蔽后恢复」，但没有说明二者共同如何排除尺度或算法伪差异并增强重组归因。",
+      "claim_key": "complementary_recombination_controls_support_attribution",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查回答是否把保留重组与屏蔽或校正重组两个对照综合为重组归因证据。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "如果将LIN编码所依赖的相似度度量从cgMLST共享等位基因比例替换为更强调重组影响的距离度量，按阈值逐级递增生成的LIN编码层级结构是否仍能保持稳定性，还是重组信号会破坏逐级嵌套聚类的单调性从而动摇LIN体系的层级假设？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "使用清晰的结构把回答分成可辨认的部分，例如先给出一句总览，再按「度量差异」「阈值层级」「嵌套性或单调性」「稳定性含义」等呈现块展开，避免把比较、条件、影响和候选解释混在一个无标题长段中。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为即使每个判断都正确，读者仍会因缺少总览、分块或小标题而难以定位回答的组成部分和阅读路径。",
+      "failure_mode": "具体失败 span：答案以一个超过十行的单段落同时讨论「cgMLST」「重组距离」「pivot bin」「单调性」「稳定性」，中间没有小标题、编号、项目符号或总览句来标出段落功能。",
+      "claim_key": "clear_section_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否有总览句、分节标题、编号列表或等效的显式组织信号，使读者能快速找到每个呈现块。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "如果将LIN编码所依赖的相似度度量从cgMLST共享等位基因比例替换为更强调重组影响的距离度量，按阈值逐级递增生成的LIN编码层级结构是否仍能保持稳定性，还是重组信号会破坏逐级嵌套聚类的单调性从而动摇LIN体系的层级假设？"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在首现时有可辨认的指称。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为读者仍需要在术语首次出现时看出它指向哪个对象。",
+      "failure_mode": "具体失败 span：答案首次写出「LIN前缀」时只说「这个前缀会变」，但没有在邻近位置说明该术语指 LIN 编码中的前缀层级或共享前缀。",
+      "claim_key": "term_first_mention_identifiable",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查同一概念是否使用稳定称呼，且代词或缩写的先行词可以从邻近文本中明确识别。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "如果将LIN编码所依赖的相似度度量从cgMLST共享等位基因比例替换为更强调重组影响的距离度量，按阈值逐级递增生成的LIN编码层级结构是否仍能保持稳定性，还是重组信号会破坏逐级嵌套聚类的单调性从而动摇LIN体系的层级假设？"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "CQ-4",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在后文保持同一指称，不在无提示情况下与近义词、缩写或代词来回切换。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为读者仍需要稳定的名称来跟踪后文是否一直在指同一个对象。",
+      "failure_mode": "具体失败 span：答案先写「重组敏感距离」，后文突然改写为「这种距离」「网状指标」「替代分数」，但没有说明这些表达是否指同一个度量。",
+      "claim_key": "term_reference_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查同一概念是否使用稳定称呼，且代词或缩写的先行词可以从邻近文本中明确识别。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "如果将LIN编码所依赖的相似度度量从cgMLST共享等位基因比例替换为更强调重组影响的距离度量，按阈值逐级递增生成的LIN编码层级结构是否仍能保持稳定性，还是重组信号会破坏逐级嵌套聚类的单调性从而动摇LIN体系的层级假设？"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    },
+    {
+      "id": "CQ-5",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "将高密度内容压缩为易读的句群、项目符号或简表，避免在一个句子中堆叠多个从句、多个机制名和多个条件。",
+      "scoring_note": "[L6|锚:可读] 不变式:内容全对仍区分好坏,因为读者仍会受到句子过长和条件堆叠的影响，无法顺畅识别每一句承担的阅读功能。",
+      "failure_mode": "具体失败 span：答案出现一句「当cgMLST共享等位基因比例被强调重组影响的距离替换并且阈值逐级递增且pivot bin改变且前缀共享关系变化时稳定性可能受不同采样和群体结构影响」式长句，未拆分条件、对象和后果。",
+      "claim_key": "dense_content_chunking",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否通过短段、列表、分号拆分或简表降低阅读负荷，而不是把多个条件和对象压进单个难读句子。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "如果将LIN编码所依赖的相似度度量从cgMLST共享等位基因比例替换为更强调重组影响的距离度量，按阈值逐级递增生成的LIN编码层级结构是否仍能保持稳定性，还是重组信号会破坏逐级嵌套聚类的单调性从而动摇LIN体系的层级假设？"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-1"
+      ]
+    }
+  ]
+}

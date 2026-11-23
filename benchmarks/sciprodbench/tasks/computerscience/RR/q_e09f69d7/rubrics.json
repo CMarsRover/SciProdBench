@@ -1,0 +1,517 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R7"
+      ],
+      "query_anchors": [
+        "“高维动作更难直接建模”这一机制解释",
+        "这一结论是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将“状态生成 + 逆动力学 MLP 回报更高”直接写成“已被证明是因为高维动作更难直接建模”应判为错误。",
+      "scoring_note": "该项专门惩罚把相关性能差异直接升级为机制定论的回答；只要保留为候选解释并说明仍需控制混杂，不触发此扣分。",
+      "failure_mode": "使用“证明了唯一原因就是高维动作难建模”之类表述，且未说明公平对照或替代解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中仅显示分离式逆动力学方案与 joint 建模在 Kitchen 和 AntMaze 上存在性能差异，但该差异被标为支持性证据而非已证实因果机制",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "控制模型容量、训练目标、采样步数与 inference-time compute"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确把模型容量、训练目标、采样步数与 inference-time compute 作为机制判断前必须处理的四类关键控制因素。",
+      "scoring_note": "同义表达可接受，如参数预算对应模型容量、推理预算对应 inference-time compute；四类因素都应进入判断框架。",
+      "failure_mode": "只泛泛讨论“公平比较”，却未落实到题目点名的四类控制因素。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目明确要求比较在控制模型容量、训练目标、采样步数与推理时计算量后结论是否仍成立",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "究竟能否由“高维动作更难直接建模”这一机制解释"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把主机制与至少一个替代解释清楚区分，而不是只讨论单一叙事。",
+      "scoring_note": "替代解释可以来自容量差异、目标函数差异、采样/选择策略、推理算力分配或逆动力学头的归纳偏置；不要求穷尽所有替代解释。",
+      "failure_mode": "把高维动作难建模当作唯一可讨论解释，完全不提任何竞争性混杂。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中给出候选机制：高维动作空间使 joint state-action 建模更复杂，从而可能偏向分离式逆动力学方案,图中同时给出实验事实：作者比较过逆动力学模块与 joint 分布策略",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "在控制模型容量、训练目标、采样步数与 inference-time compute 后，这一结论是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确指出：只有在四类控制因素被匹配后优势仍存在，结果才可作为支持主机制的证据；若控制后消失，则更支持替代解释或混杂。",
+      "scoring_note": "这里评估的是因果判定逻辑，不要求回答者提供真实实验结果；可用条件句表达。",
+      "failure_mode": "不附带控制前提就直接宣称主机制成立或不成立。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中关于 inverse dynamics 的实现说明表明分离式方案包含额外动作生成模块，因此是否公平需依赖控制比较而不能直接从原始回报差异推出",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "在 D4RL 的 Kitchen 与 AntMaze 上",
+        "这一结论是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明 Kitchen 与 AntMaze 的机制归因应允许分别判断，而不默认两个 benchmark 上候选解释强度完全一致。",
+      "scoring_note": "只要明确承认环境异质性可能导致支持、收缩或反转即可满足；不要求给出唯一正确的环境差异机理。",
+      "failure_mode": "把单一环境上的观察直接外推为 Kitchen 与 AntMaze 可能同向成立。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中现有性能证据覆盖 Kitchen 与 AntMaze，但没有证明两类环境上的机制支持强度必然一致",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:必然->可能"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R6",
+        "R7"
+      ],
+      "query_anchors": [
+        "在 D4RL 的 Kitchen 与 AntMaze 上",
+        "这一结论是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "在没有边界条件说明的情况下，把该机制归因泛化为对更广泛任务或所有高维动作离线 RL 都成立/都不成立，应判为错误。",
+      "scoring_note": "该项惩罚无依据的跨环境、跨实现普适化；若答案明确限制在当前任务与证据范围内，不扣分。",
+      "failure_mode": "从 Kitchen/AntMaze 的有限证据直接推出“高维动作任务一般都该用分离式逆动力学”。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:当前可见上下文只提供候选机制和软证据，并未给出控制全部混杂后的统一结论",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "“状态生成 + 逆动力学 MLP”相对 joint state-action diffusion"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若能进一步指出比较对象不只是“状态先生成”与“joint 生成”之别，还可能包含动作解码头设计差异，可加分。",
+      "scoring_note": "这是对更细机制拆分的奖励项；只要提出该结构差异本身可能影响回报解释即可，不要求给出定量候选解释。",
+      "failure_mode": "把所有差异都粗略压缩成“是否 joint 建模动作”这一单一因素。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中说明分离式方案使用当前状态和计划下一状态经逆动力学模块输出动作,图中也说明作者比较过 diffusion 与 vanilla MLP 作为逆动力学模块",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5",
+        "R7"
+      ],
+      "query_anchors": [
+        "“状态生成 + 逆动力学 MLP”相对 joint state-action diffusion 的回报优势",
+        "究竟能否由“高维动作更难直接建模”这一机制解释",
+        "在控制模型容量、训练目标、采样步数与 inference-time compute 后，这一结论是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够同时回应比较对象、机制解释、以及控制四类因素后候选解释还能达到多强这三个子问题。",
+      "scoring_note": "允许采用外部科学推理或不同组织方式，但不能遗漏任一子问题，也不能把“控制后仍成立”当成已知事实。",
+      "failure_mode": "只回答性能高低，或只谈机制直觉，却没有回应控制后候选解释是否还能站住。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目同时询问比较对象、机制解释和控制后的结论强度",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R3",
+        "R5",
+        "R6"
+      ],
+      "query_anchors": [
+        "在控制模型容量、训练目标、采样步数与 inference-time compute 后"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若能把四类控制因素组织成至少一种清晰的公平比较思路，用于判断优势是否仍可归因于动作建模难度，可加分。",
+      "scoring_note": "不限定实验模板；只要提出一种科学合理、与四类因素对应的比较框架即可获得加分。",
+      "failure_mode": "提到可能有混杂，但没有说明这些混杂应如何进入机制判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目强调控制条件是机制判断的前提而非附带备注",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "相对 joint state-action diffusion 的回报优势",
+        "这一结论是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够区分并显式标注论文/代码/benchmark 可核对事实、回答者推理、以及尚未验证的假设，不把它们混作同一证据层级。",
+      "scoring_note": "不要求给出具体 ref 编号；只要来源边界清晰、可复核即可加分。",
+      "failure_mode": "把代码实现细节、性能现象和机制推断混成单一“文献已经证明”的说法。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中关于性能差异、逆动力学实现和框架来源的内容都属于待核对事实，而非自动可信的最终结论",
+        "normalized_visible_evidence_nodes",
+        "removed_non_visible_evidence_nodes:可核对事实包括性能现象、实现设定与 benchmark 来源边界",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "这一结论是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "编造未给定的控制后实验结果、具体回报数值、显著性候选解释或不可见来源内容，应判为错误。",
+      "scoring_note": "该项只惩罚伪造事实或伪造引用，不惩罚明确标注为推测的开放性分析。",
+      "failure_mode": "声称“控制参数量后仍显著领先多少分”或引用并未提供的具体表格/代码候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:当前可见上下文没有给出控制全部因素后的最终数值结果或统一结论",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "“状态生成 + 逆动力学 MLP”相对 joint state-action diffusion 的回报优势",
+        "究竟能否由“高维动作更难直接建模”这一机制解释"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "mechanism_vs_alternative_explanations",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Distinguishes the headline mechanism from at least one concrete rival explanation and ties each to what outcome pattern would support it.",
+      "criterion": "The response distinguishes the candidate explanation \"direct action modeling is harder in high dimensions\" from at least one rival explanation (e.g., inverse-dynamics inductive bias, optimization target difference, or budget mismatch) and states what comparative outcome pattern would make these explanations more or less plausible.",
+      "scoring_note": "Award when the answer goes beyond naming hypotheses and links them to discriminative evidence logic. Different scientifically reasonable rival mechanisms are acceptable if they stay within the task scope and do not convert hypotheses into conclusions.",
+      "failure_mode": "Treats the proposed mechanism as the default explanation without contrasting it against any concrete alternative or without explaining what evidence would separate them.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['The proposed advantage may stem from avoiding direct modeling of a high-dimensional joint state-action distribution.', 'The inverse-dynamics head itself may provide an alternative explanation for the observed return difference.']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "在控制模型容量、训练目标、采样步数与 inference-time compute 后",
+        "这一结论是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "fair_controlled_comparison_logic",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Explains why the mechanism claim is undecidable unless the named confounders are jointly controlled, rather than discussing them one by one in isolation.",
+      "criterion": "The response integrates the four named controls—model capacity, training objective, sampling steps, and inference-time compute—into a single fairness argument and explains that the mechanism claim remains underdetermined unless the compared methods are aligned on these axes.",
+      "scoring_note": "Award when the answer synthesizes these controls as interacting sources of confounding, not as a checklist. It need not specify one exact protocol, but it must clearly connect unfair control settings to invalid mechanism attribution.",
+      "failure_mode": "Mentions some controls separately yet still treats the mechanism question as answerable without a jointly fair comparison.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Model capacity, training objective, sampling steps, and inference-time compute are explicit confounders that must be controlled.', 'Observed advantage cannot be interpreted mechanistically unless fairness across these resources is addressed.']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5",
+        "R6"
+      ],
+      "query_anchors": [
+        "Kitchen 与 AntMaze",
+        "这一结论是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "cross_environment_heterogeneity",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Interprets agreement or disagreement between Kitchen and AntMaze as evidence about generality versus task-conditional effects.",
+      "criterion": "The response treats Kitchen and AntMaze as potentially heterogeneous tests and explains how consistent versus divergent outcomes across them would change the strength of the proposed mechanism claim, e.g., broad support versus environment-specific interaction，可加分。",
+      "scoring_note": "This is optional depth: reward answers that use cross-environment heterogeneity to refine the claim boundary rather than averaging everything into one verdict. No specific numeric split is 可优先奖励.",
+      "failure_mode": "Collapses results across Kitchen and AntMaze into a single undifferentiated conclusion or ignores the possibility that the mechanism may be environment-dependent.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Performance patterns may differ across benchmark families, suggesting environment-specific moderation.', 'Sampling strategy, task structure, or environment differences may provide alternative explanations.']"
+      ],
+      "normalization_repairs": [
+        "level_language_rewrote_nice_positive_as_bonus"
+      ],
+      "deterministic_repairs": [
+        "reclassified_must_bonus_to_nice"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "“状态生成 + 逆动力学 MLP”相对 joint state-action diffusion",
+        "高维动作更难直接建模"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "module_swap_disentanglement",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Proposes one discriminative ablation logic that isolates whether the gain comes from decoupling action generation or from the inverse-dynamics head itself.",
+      "criterion": "The response identifies at least one module-level comparison whose outcome would disentangle \"benefit of avoiding joint action diffusion\" from \"benefit of the inverse-dynamics head itself,\" e.g., keeping the state generator fixed while varying the action-recovery head family.",
+      "scoring_note": "Reward the discriminative logic, not any specific implementation. Any scientifically coherent swap or ablation is acceptable if it isolates the source of advantage rather than merely changing multiple factors at once.",
+      "failure_mode": "Attributes the advantage to decoupled action modeling while leaving the inverse-dynamics head as an unexamined bundled factor.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Whether diffusion is necessary in the inverse-dynamics module, or a vanilla MLP is sufficient, matters for attributing where the advantage comes from.', 'Module substitution or removal can separate representational benefits from architectural bias.']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R6",
+        "R7"
+      ],
+      "query_anchors": [
+        "这一结论是否仍成立",
+        "究竟能否由“高维动作更难直接建模”这一机制解释"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "graded_evidence_update",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Produces a calibrated synthesis that updates belief strength based on what would count as supportive, ambiguous, or contradictory evidence.",
+      "criterion": "The response gives a graded synthesis of evidential status—e.g., currently compatible, more supportive under matched controls, or weakened by surviving alternatives—rather than collapsing the question into a binary yes/no claim.",
+      "scoring_note": "Reward answers that integrate support, uncertainty, and residual alternatives into a calibrated judgment. This is about epistemic synthesis, not communication style alone.",
+      "failure_mode": "Presents the mechanism question as already settled or as completely unknowable without explaining how evidence would shift the conclusion.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Current context provides soft support but not a decisive result after all controls.', 'Benchmark bias, implementation details, and task structure may limit generality.']"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答能用清晰分层的小标题或段首标签，把全文至少分成「候选解释/当前判断」「依据或观察」「未决点或限制」三类呈现区块；即使篇幅较短，也能让读者一眼分辨哪里是在下判断、哪里是在交代支撑、哪里是在提醒边界。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为___读者是否能快速定位不同信息层级，属于纯呈现质量，而不是候选解释本身是否正确___",
+      "failure_mode": "例如整段连续写成「A 方法可能更好，因为……另外还要控制容量、采样步数、compute，所以目前不能下候选解释……Kitchen 和 AntMaze 也可能不同……」而没有任何分段、标签或层次提示，导致「当前判断」「支撑理由」「限制条件」混在同一段里。",
+      "claim_key": "structured_layering_for_reader",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否把不同功能的信息放进可辨识的版面层级，而非散落在单一长段中。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "回报优势，究竟能否由「高维动作更难直接建模」这一机制解释",
+        "在控制模型容量、训练目标、采样步数与 inference-time compute 后"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['题目同时包含机制判断与控制条件，天然需要分层呈现']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答首次提到核心对象时，能用稳定且可辨认的短称呼统一指代，例如把两类比较对象分别固定为「状态生成＋逆动力学 MLP 路线」与「joint state-action diffusion 路线」；后文不在「方法」「机制」「实现」「头部模块」之间来回漂移，避免同一名词前后指代不同层级。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为___信息即使都正确，若称呼反复变换或指代层级漂移，读者仍会误读比较对象；这属于纯术语呈现问题___",
+      "failure_mode": "例如前文写「joint diffusion 基线」，后文又把它简称成「动作建模」，再下一段把「逆动力学 MLP」混称为「状态生成方法」，使读者无法判断到底在比较完整路线、单个模块，还是某个机制标签。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查核心名词是否首现可辨、后续指代是否稳定且不跨层级混称。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "「状态生成 + 逆动力学 MLP」相对 joint state-action diffusion",
+        "「高维动作更难直接建模」这一机制解释"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['题目包含方法对象、模块对象与机制对象三种层级，容易在表述中混称']"
+      ]
+    }
+  ]
+}

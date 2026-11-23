@@ -1,0 +1,89 @@
+{
+  "name": "breakthrough_listen_seti_real_png_vgg16_spatial_v1",
+  "purpose": "MLS-Bench training and batch-size research on real SETI images",
+  "source": {
+    "kaggle_dataset": "https://www.kaggle.com/datasets/h053473666/seti-image-train",
+    "labels": "SETI Breakthrough Listen - E.T. Signal Search train_labels.csv",
+    "raw_image_format": "grayscale PNG, 768x546",
+    "source_license": "unknown on the dataset mirror; task redistributes derived features and manifests only"
+  },
+  "selection": {
+    "method": "deterministic stratified sample without replacement",
+    "authoritative_manifests": {
+      "visible": "data/subset_manifest.csv",
+      "verifier_only": "tests/eval/manifest.csv"
+    },
+    "sampling_seeds": {
+      "visible": 101,
+      "hidden_imbalanced": 202,
+      "hidden_balanced": 303
+    },
+    "split_seeds": {
+      "visible": 1101,
+      "hidden_imbalanced": 2202,
+      "hidden_balanced": 3303
+    },
+    "raw_images_downloaded": 877,
+    "visible_images": 465,
+    "verifier_only_images": 412
+  },
+  "representation": {
+    "vgg16": {
+      "weights": "VGG16_Weights.IMAGENET1K_V1 / vgg16-397923af.pth",
+      "weights_sha256": "397923af8e79cdbb6a7127f12361acd7a2f83e06b05044ddf496e83de57a5bf0",
+      "torchvision_source_commit": "7a9db90e9aadea3e3e1fec35969601167e9efd4f",
+      "input": "grayscale replicated to RGB; resize 224x224; ImageNet normalization",
+      "features": "block2 spatial average grid 4x4 (2048) + final conv spatial mean/max (1024)",
+      "slice": [
+        0,
+        3072
+      ]
+    },
+    "spectrogram_context": {
+      "features": "fixed grayscale resize 48x32",
+      "slice": [
+        3072,
+        4608
+      ]
+    },
+    "total_features": 4608,
+    "standardization": "StandardScaler fit only on each environment training split"
+  },
+  "environments": {
+    "visible": {
+      "train": 348,
+      "test": 117,
+      "train_positive_rate": 0.2442528735632184,
+      "test_positive_rate": 0.24786324786324787
+    },
+    "hidden_imbalanced": {
+      "train": 519,
+      "test": 106,
+      "train_positive_rate": 0.15028901734104047,
+      "test_positive_rate": 0.1509433962264151
+    },
+    "hidden_balanced": {
+      "train": 328,
+      "test": 100,
+      "train_positive_rate": 0.5,
+      "test_positive_rate": 0.5
+    }
+  },
+  "artifacts_sha256": {
+    "q_23aa37fc": {
+      "visible_dev.npz": "2b5a0214180bf12b08b8cb5658d97c51d836203ba6c7024ea0717ecd21e24d19",
+      "hidden_imbalanced.npz": "9530289432459fa4b6451c5130753347b7f77e1d78936684bd269d16398d0f45",
+      "hidden_balanced.npz": "232dfefbba4aa300724d232adfc25c7aea589b67c2d62183b3d289be9b1b4a71"
+    },
+    "q_eb8c7eed": {
+      "visible_dev.npz": "2b5a0214180bf12b08b8cb5658d97c51d836203ba6c7024ea0717ecd21e24d19",
+      "hidden_imbalanced.npz": "9530289432459fa4b6451c5130753347b7f77e1d78936684bd269d16398d0f45",
+      "hidden_balanced.npz": "232dfefbba4aa300724d232adfc25c7aea589b67c2d62183b3d289be9b1b4a71"
+    }
+  },
+  "limitations": [
+    "Frozen representation; not end-to-end VGG16 fine-tuning.",
+    "Subset scores are not absolute competition or astronomical claims.",
+    "95.72% is motivation, not ground truth."
+  ]
+}

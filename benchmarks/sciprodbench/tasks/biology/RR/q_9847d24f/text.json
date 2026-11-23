@@ -1,0 +1,347 @@
+{
+  "question_id": "q_9847d24f",
+  "query": "在微生物系统中用质粒表达 CAR 构建体并观察到宿主适应度下降时，应如何在“质粒复制和基因表达造成资源竞争”与“应激通路激活后的二次效应”之间进行因果归因？如果已有现象包括代谢负担、适应度下降和应激反应增加，仅凭这些现象是否足以判定资源竞争是主要机制？",
+  "rubrics": "能区分资源竞争机制与应激通路二次效应这两种因果解释，而不是将二者混同;能说明质粒复制和 CAR 构建体表达可能通过消耗核糖体、能量等资源造成代谢负担和宿主适应度下降;能评估适应度下降、应激反应增加和载荷产量不可预测是否只是相关现象，还是足以支持主要机制归因;能指出需要控制质粒拷贝数、表达强度或无功能载荷等因素，才能区分资源占用与应激反应的先后关系;能识别现有证据若主要来自综述或预临床模型，其机制判定和临床外推都存在边界",
+  "source_subgraph": {
+    "seed_node": "evidence_1",
+    "sampling_strategy": "entropy_driven",
+    "depth": 2,
+    "node_count": 6,
+    "edge_count": 5,
+    "citation_edge_count": 16,
+    "cited_paper_count": 16,
+    "dimensions_present": [
+      "boundary",
+      "claim",
+      "evidence",
+      "experiment",
+      "mechanism"
+    ],
+    "nodes": {
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "A comprehensive literature search was conducted across PubMed, Web of Science, and bioRxiv databases using boolean strategies (supplementary material -1 boolean search).",
+        "confidence": 0.0
+      },
+      "experiment_2": {
+        "dimension": "experiment",
+        "text": "Search was performed on March 2025, with results screened for relevance based on titles, and abstracts.",
+        "confidence": 0.0
+      },
+      "claim_5": {
+        "dimension": "claim",
+        "text": "Genetic tractability is a core advantage of microbial systems in CAR-based therapy because it allows for highly precise, efficient, and flexible genetic modifications that are far more straightforward than in mammalian or human cells.",
+        "confidence": 0.0
+      },
+      "mechanism_3": {
+        "dimension": "mechanism",
+        "text": "The metabolic load arises because plasmid replication and gene expression divert essential cellular resources, such as ribosomes and energy, from core functions.",
+        "confidence": 0.0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "Plasmid vectors enable high-level and tunable expression of CAR constructs but impose a considerable metabolic burden on host cells, leading to reduced fitness, increased stress responses, and unpredictable payload production.",
+        "confidence": 0.0
+      },
+      "boundary_3": {
+        "dimension": "boundary",
+        "text": "Most studies rely heavily on preclinical models, particularly xenografts and immunocompromised mouse systems, which significantly limits external validity and the ability to predict clinical outcomes in diverse patient populations.",
+        "confidence": 0.0,
+        "citations": [
+          "4",
+          "6",
+          "8",
+          "16",
+          "37"
+        ]
+      }
+    },
+    "edges": [
+      {
+        "source": "evidence_1",
+        "target": "mechanism_3",
+        "relation_type": "supports",
+        "confidence": 0.94
+      },
+      {
+        "source": "boundary_3",
+        "target": "experiment_1",
+        "relation_type": "limits",
+        "confidence": 0.79
+      },
+      {
+        "source": "boundary_3",
+        "target": "experiment_2",
+        "relation_type": "limits",
+        "confidence": 0.74
+      },
+      {
+        "source": "mechanism_3",
+        "target": "claim_5",
+        "relation_type": "explains",
+        "confidence": 0.72
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_5",
+        "relation_type": "supports",
+        "confidence": 0.67
+      }
+    ],
+    "citation_edges": [
+      {
+        "source_node": "boundary_3",
+        "target_paper": "ref_4",
+        "relation_type": "CITED_DERIVATIVE",
+        "anchor_text": "solid tumors present heterogeneous antigen expression and immunosuppressive microenvironments",
+        "confidence": 0.81
+      },
+      {
+        "source_node": "boundary_3",
+        "target_paper": "ref_6",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "solid tumors present heterogeneous antigen expression and immunosuppressive microenvironments",
+        "confidence": 0.82
+      },
+      {
+        "source_node": "boundary_3",
+        "target_paper": "ref_8",
+        "relation_type": "CITED_DERIVATIVE",
+        "anchor_text": "solid tumors present heterogeneous antigen expression and immunosuppressive microenvironments",
+        "confidence": 0.78
+      },
+      {
+        "source_node": "boundary_3",
+        "target_paper": "ref_16",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "Most studies rely heavily on preclinical models, particularly xenografts",
+        "confidence": 0.96
+      },
+      {
+        "source_node": "claim_5",
+        "target_paper": "ref_26",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "Genetic tractability is a core advantage of microbial systems in CAR-based therapy",
+        "confidence": 0.82
+      },
+      {
+        "source_node": "claim_5",
+        "target_paper": "ref_27",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "Genetic tractability is a core advantage of microbial systems in CAR-based therapy",
+        "confidence": 0.84
+      },
+      {
+        "source_node": "claim_5",
+        "target_paper": "ref_28",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "In contrast, genetic engineering in mammalian cells—including CAR-T cells—is more complex and less tractable",
+        "confidence": 0.65
+      },
+      {
+        "source_node": "claim_5",
+        "target_paper": "ref_29",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "In contrast, genetic engineering in mammalian cells—including CAR-T cells—is more complex and less tractable",
+        "confidence": 0.61
+      },
+      {
+        "source_node": "claim_5",
+        "target_paper": "ref_30",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "facilitating rapid construction, multiplex editing",
+        "confidence": 0.63
+      },
+      {
+        "source_node": "claim_5",
+        "target_paper": "ref_31",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "delivery and editing efficiency, risk of off-target effects, and regulatory hurdles remain major limitations",
+        "confidence": 0.78
+      },
+      {
+        "source_node": "claim_5",
+        "target_paper": "ref_32",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "delivery and editing efficiency, risk of off-target effects, and regulatory hurdles remain major limitations",
+        "confidence": 0.76
+      },
+      {
+        "source_node": "claim_5",
+        "target_paper": "ref_33",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "delivery and editing efficiency, risk of off-target effects, and regulatory hurdles remain major limitations",
+        "confidence": 0.78
+      },
+      {
+        "source_node": "boundary_3",
+        "target_paper": "ref_37",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "While systemic delivery presents certain challenges",
+        "confidence": 0.86
+      },
+      {
+        "source_node": "evidence_1",
+        "target_paper": "ref_40",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "plasmids are inherently prone to instability, including gene loss during long-term culture",
+        "confidence": 0.83
+      },
+      {
+        "source_node": "evidence_1",
+        "target_paper": "ref_41",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "chromosomal integration addresses most issues of genetic instability and metabolic burden inherent to plasmid systems",
+        "confidence": 0.84
+      },
+      {
+        "source_node": "evidence_1",
+        "target_paper": "ref_42",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "Site-specific chromosomal integration offers a strategic approach to mitigate metabolic stress",
+        "confidence": 0.82
+      }
+    ],
+    "cited_papers": {
+      "ref_4": {
+        "ref_num": 4,
+        "title": "Probiotic-guided CAR-T cells for universal solid tumor targeting",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_6": {
+        "ref_num": 6,
+        "title": "Engineering bacteria for cancer immunotherapy",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_8": {
+        "ref_num": 8,
+        "title": "Abstract 5237: engineered probiotics direct the antigen specificity of CAR-T cells in situ",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_16": {
+        "ref_num": 16,
+        "title": "Path to bacteriotherapy: from bacterial engineering to therapeutic perspectives",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_26": {
+        "ref_num": 26,
+        "title": "Systems and synthetic biology-driven engineering of live bacterial therapeutics",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_27": {
+        "ref_num": 27,
+        "title": "Advancements in synthetic biology-based bacterial cancer therapy: A modular design approach",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_28": {
+        "ref_num": 28,
+        "title": "CRISPR applications in microbial world: assessing the opportunities and challenges",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_29": {
+        "ref_num": 29,
+        "title": "Designing microbial cell factories for the production of chemicals",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_30": {
+        "ref_num": 30,
+        "title": "Application of CRISPR-Cas9 genome editing technology in various fields: A review",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_31": {
+        "ref_num": 31,
+        "title": "Engineering the next-generation of CAR T-cells with CRISPR-Cas9 gene editing",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_32": {
+        "ref_num": 32,
+        "title": "CRISPR/Cas9 therapeutics: progress and prospects",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_33": {
+        "ref_num": 33,
+        "title": "Gene editing to enhance the efficacy of cancer cell therapies",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_37": {
+        "ref_num": 37,
+        "title": "In situ Immunomodulation of tumors with biosynthetic bacteria promote anti-tumor immunity",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_40": {
+        "ref_num": 40,
+        "title": "Overview of CAR-T cell generation using optimized plasmid design and lentiviral vector production",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_41": {
+        "ref_num": 41,
+        "title": "Optimized gene expression from bacterial chromosome by high-throughput integration and screening",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_42": {
+        "ref_num": 42,
+        "title": "Engineering strategies to safely drive CAR T-cells into the future",
+        "citation_type": "supportive",
+        "citation_context": ""
+      }
+    }
+  },
+  "phase": "实验分析期",
+  "passed": false,
+  "overall_score": 0.5682,
+  "status": "failed",
+  "failed_dimensions": [
+    "evidence_alignment",
+    "mechanism_alignment",
+    "boundary_alignment"
+  ],
+  "target_dimensions": [
+    "evidence",
+    "mechanism"
+  ],
+  "hard_dimensions": [
+    "structure_alignment",
+    "evidence_alignment",
+    "mechanism_alignment",
+    "boundary_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "score": 0.5682,
+  "failed": [
+    "evidence_alignment",
+    "mechanism_alignment",
+    "boundary_alignment"
+  ],
+  "target": [
+    "evidence",
+    "mechanism"
+  ],
+  "hard": [
+    "structure_alignment",
+    "evidence_alignment",
+    "mechanism_alignment",
+    "boundary_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "task_id": "q_d7ad3072",
+  "kind": "kappa_sensitivity_equilibrium",
+  "title": "Relaxation kappa vs equilibrium Phi (run.py 1-D contract)",
+  "gold_contract": "run_py_1d_relaxation",
+  "checks": [
+    {
+      "name": "DIM-1-sensitivity",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "kappa_sensitivity.csv",
+      "file_aliases": [
+        "kappa_converged_comparison.csv"
+      ],
+      "expected": "kappa sensitivity table"
+    },
+    {
+      "name": "DIM-2-kappa",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "kappa_sensitivity.csv",
+      "file_aliases": [
+        "kappa_converged_comparison.csv",
+        "phi_equilibrium_vs_kappa.csv"
+      ],
+      "column": "kappa",
+      "expected": "kappa column"
+    },
+    {
+      "name": "DIM-3-converged",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "kappa_sensitivity.csv",
+      "file_aliases": [
+        "phi_equilibrium_vs_kappa.csv",
+        "kappa_converged_comparison.csv"
+      ],
+      "column": "converged",
+      "expected": "converged flag to separate unfinished/unstable runs"
+    },
+    {
+      "name": "DIM-4-phi-table",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "phi_equilibrium_vs_kappa.csv",
+      "file_aliases": [
+        "kappa_sensitivity.csv",
+        "kappa_converged_comparison.csv"
+      ],
+      "expected": "equilibrium potential vs kappa table"
+    },
+    {
+      "name": "DIM-5-phi-min",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "phi_equilibrium_vs_kappa.csv",
+      "file_aliases": [
+        "kappa_sensitivity.csv",
+        "kappa_converged_comparison.csv"
+      ],
+      "column": "phi_min",
+      "column_aliases": [
+        "phi_min_equilibrium",
+        "Phi_min",
+        "Phi_center"
+      ],
+      "expected": "equilibrium potential column"
+    },
+    {
+      "name": "DIM-6-kappa-scan",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "unique_count",
+      "file": "kappa_sensitivity.csv",
+      "file_aliases": [
+        "phi_equilibrium_vs_kappa.csv",
+        "kappa_converged_comparison.csv"
+      ],
+      "column": "kappa",
+      "min_count": 3,
+      "expected": "at least 3 distinct kappa values"
+    },
+    {
+      "name": "DIM-7-two-converged",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "custom",
+      "fn": "kappa_at_least_two_converged",
+      "expected": "at least 2 converged rows so equilibria can be compared"
+    },
+    {
+      "name": "NUM-1-phi-insensitive",
+      "layer": 2,
+      "weight": 4.0,
+      "type": "custom",
+      "fn": "kappa_phi_min_insensitive",
+      "expected": "max relative difference in phi_min across converged kappa rows < 2%"
+    },
+    {
+      "name": "NUM-2-phi-negative",
+      "layer": 2,
+      "weight": 3.0,
+      "type": "custom",
+      "fn": "kappa_phi_min_negative",
+      "expected": "all converged phi_min < 0"
+    }
+  ]
+}

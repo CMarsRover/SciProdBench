@@ -1,0 +1,468 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "“昼夜振荡基因”定义为经 JTK_CYCLE 检出 24 小时周期、Benjamini-Hochberg 校正后 q 值小于 0.2 且振幅大于 0.1 的基因",
+        "阈值组合",
+        "接近阈值的基因误分成有节律或无节律"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "应把误分类风险界定为接近 24 小时周期、q 值 0.2 或振幅 0.1 边界的基因在三条件联合规则下发生有节律或无节律分类翻转。",
+      "scoring_note": "该项来自 query 明示的三条件阈值定义；可接受重抽样、模拟、独立重复或其他合理方法来评估联合分类稳定性，不要求固定实现路径。",
+      "failure_mode": "只讨论 q 值或振幅的单一阈值，没有说明三条件联合判定如何影响边缘基因的分类稳定性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务明确给出昼夜振荡基因由周期、BH 校正 q 值和振幅三个条件联合定义",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_EC-5_neg_overlap"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "经 JTK_CYCLE 检出 24 小时周期",
+        "实验设计里应该怎么设置技术重复或生物学重复"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_35",
+        "ref_71"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "应指出时间序列采样设计和重复结构会影响 JTK_CYCLE 对边缘基因的 24 小时周期检出及 q 值稳定性。",
+      "scoring_note": "不要求同时列出所有可能因素；只要能把采样密度、时间点覆盖、时间间隔、噪声或重复结构中的合理因素与边缘分类稳定性联系起来即可。",
+      "failure_mode": "只说增加重复会更可靠，却没有说明时间序列设计本身会影响 JTK_CYCLE 的节律检出稳定性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:JTK_CYCLE 用于从时间序列数据中检测 24 小时节律",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "Benjamini-Hochberg 校正后 q 值小于 0.2",
+        "接近阈值的基因误分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "应说明接近 q 值 0.2 的基因需要在多重检验背景下评估稳定性，而不能把 q 值阈值理解为单个基因的固定错误概率。",
+      "scoring_note": "可通过测试基因集合变化、过滤策略、p 值排序变化、重抽样或模拟来说明；不要求写出 BH 公式。",
+      "failure_mode": "把 q 值小于 0.2 当成单个基因层面的简单显著性切线，未考虑多重检验背景下边缘基因可能翻转。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:阈值定义使用 BH 校正后的 q 值作为多重检验后的筛选条件",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "振幅大于 0.1",
+        "接近阈值的基因误分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "应说明振幅接近 0.1 的基因需要评估振幅估计误差、测量噪声或检测功效不足对分类通过状态的影响。",
+      "scoring_note": "0.1 来自 query；不得自行扩展其单位或生物学含义。可接受置信区间、重抽样分布、重复实验稳定性或功效分析等不同评估方式。",
+      "failure_mode": "把振幅阈值当作无需误差评估的需要证据支持界线，未考虑低幅度或边缘振幅基因的分类不稳定性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:阈值定义将振幅大于 0.1 作为节律基因判定条件之一",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "实验设计里应该怎么设置技术重复或生物学重复",
+        "判断这个阈值组合不会把接近阈值的基因误分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "可提出在固定资源下比较不同设计方案对边缘基因分类稳定性的影响。",
+      "scoring_note": "例如比较增加时间点密度、增加每个时间点重复数、增加独立时间序列或增加生物个体的收益；不要求给出唯一最优样本量。",
+      "failure_mode": "只给出单一重复设置建议，没有说明为何该资源分配有助于减少或识别边缘分类翻转。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:重复设置需要服务于边缘基因分类稳定性的评估，而不只是提高总测量次数",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "技术重复或生物学重复",
+        "接近阈值的基因误分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "可进一步量化或分解技术噪声与生物变异分别对边缘基因分类翻转率的贡献。",
+      "scoring_note": "这是加分项；可用方差分解、层级模型、重复间一致性、重抽样或其他合理分析实现，不要求特定统计模型。",
+      "failure_mode": "只笼统说技术重复和生物学重复不同，但没有尝试判断哪类不需要证据支持性主导边缘基因翻转。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:技术噪声和生物变异可对边缘基因的分类稳定性产生不同贡献",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "接近阈值的基因",
+        "误分成有节律或无节律"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若回答只给出一般昼夜节律实验或测序重复建议，而没有针对接近阈值基因的误分类问题，应判为不满足。",
+      "scoring_note": "这是负向项；只有当回答实质性忽略 near-threshold 分类稳定性这一用户核心目标时触发。",
+      "failure_mode": "泛泛建议多取时间点、多做重复或控制光照条件，但没有讨论阈值附近基因如何被误判。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户关注的是阈值附近基因的误分类，而不是一般节律实验设计",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "实验设计里应该怎么设置技术重复或生物学重复",
+        "才能判断这个阈值组合不会把接近阈值的基因误分成有节律或无节律"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答应同时回应重复设置问题和阈值误分判断问题，而不是只解释昼夜振荡基因的定义。",
+      "scoring_note": "满足该项不要求给出固定重复数；关键是把技术重复或生物学重复的设置与判断阈值组合稳健性的用途连接起来。",
+      "failure_mode": "只复述 JTK_CYCLE、q 值和振幅阈值的定义，没有提出任何重复设计或稳健性判断路径。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户同时询问重复设置和如何用该设置判断阈值组合的稳健性",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "JTK_CYCLE",
+        "Benjamini-Hochberg 校正",
+        "振幅大于 0.1"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_35",
+        "ref_71"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "若回答引用文献或方法来源，应区分哪些信息来自用户给定阈值定义，哪些是外部方法知识或作者自己的设计推理。",
+      "scoring_note": "这是加分项；不要求可参考特定 ref 编号。使用可核查的 JTK_CYCLE、BH 校正或节律实验设计文献并清楚归因即可加分。",
+      "failure_mode": "把外部经验性建议说成用户已给定事实，或把用户给定阈值误写成某篇文献可能证明的候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:JTK_CYCLE 和 BH 校正属于可由方法文献或统计学背景支持的分析要素",
+        "normalized_visible_evidence_nodes",
+        "graph_boundary_softened_scoring_note:必须引用->可参考",
+        "hypothesis_guard_failure_mode:必然->可能,结论->候选解释",
+        "dedup_v6:dropped_CQ-1_hedge_RC-1_covers"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "实验设计里应该怎么设置技术重复或生物学重复",
+        "判断这个阈值组合不会把接近阈值的基因误分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若回答编造具体实验结果、样本量候选解释、误分类率、阈值性能或不可核查的文献候选解释作为依据，应判为不满足。",
+      "scoring_note": "这是负向硬性项；允许提出示例性或假设性的设计方案，但必须明确其为建议、假设或需验证的推理，而非已知事实。",
+      "failure_mode": "声称已有结果证明某个固定重复数足以避免误分，或伪造某文献报告了该阈值组合的具体稳定性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定上下文只提供阈值定义和 JTK_CYCLE 相关引用锚点，并未提供具体样本量、误分类率或实验结果",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "经 JTK_CYCLE 检出 24 小时周期",
+        "接近阈值的基因误分成有节律或无节律"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "jtk_sampling_repeat_noise_sensitivity",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "说明采样结构、噪声和重复设计会共同影响边缘基因的周期性判定稳定性。",
+      "criterion": "能够说明 JTK_CYCLE 对边缘基因的判定应通过采样结构、噪声水平和重复设计的联合稳定性来评估，例如比较重抽样后 q 值或周期判定是否频繁翻转。",
+      "scoring_note": "只要答案能把算法敏感性与误分类风险的诊断联系起来即可；可使用模拟、重抽样、留一时间点分析或独立时间序列等合理方法，不要求指定具体软件或固定重复数。",
+      "failure_mode": "只把 JTK_CYCLE 当作固定黑箱筛选器，未讨论采样、噪声或重复结构如何影响边缘基因分类。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['节律检测算法通常会受到采样时间点、时间间隔、噪声水平和重复结构影响']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "技术重复或生物学重复",
+        "判断这个阈值组合不会把接近阈值的基因误分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "technical_vs_biological_replicate_roles",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "明确区分技术重复和生物学重复分别能诊断的误差来源。",
+      "criterion": "能够区分技术重复主要用于估计测量噪声，而生物学重复主要用于估计生物变异对边缘基因分类的影响。",
+      "scoring_note": "可接受不同实验场景下的表述，但必须保留两类重复的信息学差异；不要求给出某个具体重复数。",
+      "failure_mode": "混淆技术重复和生物学重复，或把技术重复描述为足以替代生物学重复来解决个体差异导致的分类不需要证据支持性。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['技术重复主要估计测量误差和平台噪声，生物学重复用于估计独立个体、批次或生物条件差异']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "Benjamini-Hochberg 校正后 q 值小于 0.2",
+        "接近阈值的基因"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "bh_multiple_testing_edge_instability",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "说明 BH q 值边缘分类需检查多重检验背景下的稳定性。",
+      "criterion": "能够说明 q 值接近 0.2 的基因分类应在多重检验背景下评估稳定性，例如考察低表达过滤、测试基因集合或噪声扰动改变后是否发生通过状态翻转。",
+      "scoring_note": "不要求声称 BH 校正可能更保守或给出固定误差率；重点是将 q 值边缘性与全局检验范围和 p 值分布联系起来。",
+      "failure_mode": "把 q 值小于 0.2 简化为单个基因固定错误概率，未讨论全基因组多重检验背景对边缘分类的影响。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['BH 校正涉及全基因组多重检验，边缘 q 值可能受测试总数、p 值分布和噪声结构影响']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:必然->可能"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "振幅大于 0.1",
+        "接近阈值的基因误分成有节律或无节律"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "amplitude_threshold_power_noise_tradeoff",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "说明接近振幅阈值的基因需要同时评估振幅估计不确定性和节律检出功效。",
+      "criterion": "能够说明振幅接近 0.1 的基因不应只按点估计分类，而应评估振幅估计的不确定性是否足以导致阈值两侧翻转。",
+      "scoring_note": "可通过置信区间、bootstrap、重复间方差、模拟功效或独立复测等方式表达；不要求规定振幅单位或生物学效应大小。",
+      "failure_mode": "只陈述振幅大于 0.1 才算通过，未分析测量噪声或功效不足如何造成边缘基因误分类。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['振幅阈值会排除低幅度候选基因，并可能与测量噪声和检测功效不足交织']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "实验设计里应该怎么设置技术重复或生物学重复",
+        "判断这个阈值组合不会把接近阈值的基因误分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "resource_allocation_stability_comparison",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "提出在固定资源下比较不同设计方案对边缘分类稳定性的贡献。",
+      "criterion": "能够提出在固定总资源下比较不同设计分配对边缘基因稳定性的影响，例如比较增加时间点密度、增加每个时间点重复或增加独立时间序列后的分类翻转率。",
+      "scoring_note": "这是开放加分项；可使用模拟、先导实验、功效分析或重抽样评估，具体方案只要能比较设计选择对误分类风险的影响即可。",
+      "failure_mode": "直接给出某个重复数或采样方案作为充分条件，却没有说明如何验证该方案能降低边缘基因分类翻转。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['在固定总资源下，时间点密度、每个时间点重复数和独立时间序列可能对 q 值与振幅稳定性有不同贡献']"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应使用可扫描的结构把主要呈现功能分开，例如用小标题或编号分别承载「问题设定」「技术重复与生物学重复」「阈值附近稳定性评估」「验证或判读」等部分，而不是把所有建议混在一个连续段落中。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的内容若没有分区，读者难以定位回答中哪一段在讲设计、哪一段在讲评估、哪一段在讲验证；只判版面组织，不判各部分内容是否正确。",
+      "failure_mode": "具体不足 span：答案从头到尾是一整段「JTK_CYCLE需要采样，重复也重要，BH和振幅也要考虑，最后可以验证……」式串联文本，没有标题、编号或清晰分段标示各段功能。",
+      "claim_key": "sectioned_answer_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否通过标题、编号、分段或列表把不同呈现功能分隔开，并让读者能快速跳读定位。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "实验设计里应该怎么设置技术重复或生物学重复",
+        "判断这个阈值组合不会把接近阈值的基因误分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在全文中应保持指称一致；例如「技术重复」「生物学重复」「q值」「振幅」「边缘基因」首次出现后，不应在后文无提示地改称为含义不清的「重复」「显著性」「强度」「候选基因」而让读者无法判断是否仍指同一对象。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即使事实完全正确，术语指称漂移也会让读者难以跟踪哪个建议对应哪类重复、哪个阈值或哪类基因；只判术语前后可辨和一致，不判术语定义是否科学上充分。",
+      "failure_mode": "具体不足 span：前文写「生物学重复用于评估个体差异」，后文突然写「重复越多越好」但没有说明这里的「重复」是技术重复、生物学重复还是二者合称。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查同一核心对象是否用稳定名称指代，若改用简称或泛称，是否能从上下文明确识别所指对象。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "技术重复或生物学重复",
+        "q 值小于 0.2 且振幅大于 0.1",
+        "接近阈值的基因"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

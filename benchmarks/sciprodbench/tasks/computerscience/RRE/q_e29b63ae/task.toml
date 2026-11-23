@@ -1,0 +1,51 @@
+schema_version = "1.4"
+
+[task]
+name = "sciprodbench/q_e29b63ae"
+version = "1.0.0"
+description = "Byte-level distillation cross-tokenizer score matrix"
+authors = [{ name = "SciProdBench", email = "unknown" }]
+keywords = ["computerscience", "scientific_reasoning", "bld", "distillation", "tokenizer", "pytest"]
+
+[metadata]
+difficulty = "hard"
+category = "scientific_reasoning"
+kind = "byte_level_distillation"
+source_sciprodbench_task_id = "q_e29b63ae"
+paper = "Byte_Level_Distillation_cross_tokenizer"
+# Physics Harbor template paths (copy these keys on later tasks).
+workdir = "/app"
+data_dir = "/app/data"
+results_dir = "/app/results"
+report_path = "/app/report.md"
+tests_mount = "/tests"
+reward_path = "/logs/verifier/reward.txt"
+required_result_files = [
+    "distillation_metrics.csv",
+    "baseline_comparison.csv",
+    "tokenizer_independence.csv"
+]
+gold_contract = "paper_bld_score_tables"
+notes = """
+Environment: Linux python:3.12-slim base. Scientific packages are NOT preinstalled; the agent (and solve.sh) must pip install.
+Data visible to the agent lives under /app (see data_dir). Hidden checks live in /tests and are mounted only at verify time.
+Do not use /app/result (singular). Only /app/results is scored.
+Locked object is the published score matrix.
+Tests (tests/test_outputs.py, groups A-H + R, 36 tests) were rewritten from trajectory review; the old unittest rubric (BLEU / byte_alignment_ratio) was removed. Exact-projection checks use a grader-side Fraction reference plus hidden random models; reruns copy coding/ + data/ to a temp dir and block reads of /app/results. Full suite ~8-12 s (each rerun <=4 s), so verifier timeout 180 s is sufficient.
+"""
+
+[agent]
+timeout_sec = 5400
+
+[verifier]
+timeout_sec = 180
+
+[environment]
+docker_image = "harbor-computerscience-slim:latest"
+os = "linux"
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+allow_internet = true

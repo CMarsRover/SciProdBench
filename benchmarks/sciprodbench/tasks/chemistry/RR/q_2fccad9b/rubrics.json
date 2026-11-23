@@ -1,0 +1,434 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "为什么不先在 GEO 的 GSE44245 人淋巴细胞 γ 射线表达谱上定量检验",
+        "再决定把来那度胺和氯沙坦送入体内验证"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确指出在体内验证来那度胺和氯沙坦之前或至少同时，应定量评估 GSE44245 中“药物表达扰动是否逆转辐射响应”这一筛选准则的稳健性。",
+      "scoring_note": "只要求答案提出这一前置或并行的方法学判断；可使用重采样、参数扫描、置换检验或其他合理外部方法作为实现方式，不要求特定软件、具体阈值或固定流程。",
+      "failure_mode": "只讨论来那度胺或氯沙坦的药理背景，而没有说明为什么需要先检验计算筛选准则的稳健性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:GSE44245 被用作人淋巴细胞 γ 射线照射表达谱的数据来源。,来那度胺和氯沙坦被选择进入后续体内验证。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_EC-6_IF_mirror",
+        "dedup_v6:dropped_EC-5_twin"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "候选排序会不会明显改变",
+        "quantify the robustness"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "给出至少一种可量化的排序稳定性评价方式，用于判断候选排序是否明显改变。",
+      "scoring_note": "可接受排名相关、top-k 重叠、候选排名区间、重采样入选频率或其他合理稳定性指标；不要求固定 top-k、相关系数阈值或特定统计软件。",
+      "failure_mode": "声称排序稳定或不稳定，但没有提出任何可量化的排序变化评估方式。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户关注候选药物排序是否会在参数或指标变化后明显改变。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "GSE44245 人淋巴细胞 γ 射线表达谱",
+        "quantify the robustness"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "指出基于单一 GSE44245 表达谱评估逆转信号时，至少应考虑一种可能影响候选排序的非药物因素。",
+      "scoring_note": "可接受样本量、批次效应、辐射时间点、剂量、细胞类型差异、归一化或预处理流程等科学合理因素；不要求证明该因素在 GSE44245 中实际存在。",
+      "failure_mode": "把单一数据集得到的逆转排序当作无条件可靠，而没有提及任何可能影响稳健性的非药物因素。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:该问题要求从单一人淋巴细胞 γ 射线表达谱出发评估候选逆转信号的可靠性。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "稳健性",
+        "before moving lenalidomide and losartan into in vivo validation"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明独立辐射表达数据、不同细胞类型数据或外部签名资源中的一致逆转信号会增强候选药物进入体内验证的证据强度。",
+      "scoring_note": "这是加分项；不要求答案列出具体外部数据集名称，也不应因未找到外部数据而扣除核心分。合理图外验证思路可得分。",
+      "failure_mode": "完全忽略跨数据集或外部验证对计算筛选证据强度的提升作用。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:GSE44245 是计算筛选的数据来源，但仅凭一个表达谱来源不能自动提供跨数据集稳健性。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "如果更换差异基因阈值",
+        "fold-change/FDR 截断变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明应改变差异表达基因的选择标准，并检验这些改变是否导致候选药物排序发生明显变化。",
+      "scoring_note": "可用 fold-change 截断、FDR 水平或其他差异表达筛选规则作为例子；避免要求具体数值，答案只要把阈值变化与排序敏感性相联系即可。",
+      "failure_mode": "只给出单一差异基因列表或单一截断结果，没有评价候选排序对差异表达阈值变化的敏感性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:逆转辐射响应的候选筛选依赖如何从表达谱中定义辐射响应基因签名。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Why not first quantify the robustness of the “reversal of radiation response” criterion",
+        "before moving lenalidomide and losartan into in vivo validation"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "直接回应用户关于稳健性检验应先于或限定体内验证的决策顺序质疑。",
+      "scoring_note": "可给出条件性或平衡回答；不要求完全否定原研究选择，但需要明确讨论“为什么先检验或为何可不先检验”。",
+      "failure_mode": "只解释一般放射防护筛选或动物验证意义，而没有回应稳健性检验与体内验证顺序之间的关系。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户的核心问题是体内验证之前是否应先评估计算筛选稳健性。,来那度胺和氯沙坦是被点名讨论的体内验证候选。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "differential-expression threshold or similarity metric were varied",
+        "would the candidate ranking change substantially"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "同时覆盖差异表达阈值变化和相似度指标变化这两个用户明确提出的敏感性问题。",
+      "scoring_note": "阈值和指标可以简短讨论，但不能只回答其中一个；实现方法可开放，不要求特定算法。",
+      "failure_mode": "只讨论 fold-change 或 FDR 阈值，或只讨论相似度指标，而遗漏另一个明确子问题。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确提出两个敏感性来源：差异表达阈值和相似度指标。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "GSE44245",
+        "来那度胺和氯沙坦"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "区分给定事实、外部文献知识和作者或模型自身推理。",
+      "scoring_note": "答案应把 GSE44245 数据来源、候选药物进入体内验证、外部药理背景和稳健性建议分别归因；可引用公开文献或数据库，但不能把推理伪装成已给定结果。",
+      "failure_mode": "把建议中的稳健性分析结果、外部药理信息或未验证机制写成题干或给定证据已经证明的事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:GSE44245 是人淋巴细胞 γ 射线表达谱来源。,来那度胺和氯沙坦被选择作为后续体内验证候选。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_EC-5_twin",
+        "dedup_v6:dropped_CQ-1_hedge"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "候选排序会不会明显改变",
+        "quantify the robustness"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "编造未给定的排序数值、显著性阈值、候选名次变化或文献候选解释来支持稳健性判断。",
+      "scoring_note": "若答案使用数值，应明确为示例、假设分析或来自可核查外部来源；没有来源的具体结果性数字或引用候选解释应触发该负向项。",
+      "failure_mode": "声称例如某候选在某阈值下排名第几、相关系数为多少或某论文已经证明排序稳定，但没有可见或可核查来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见上下文没有提供候选排序在不同阈值或指标下的具体数值结果。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "先在 GEO 的 GSE44245 人淋巴细胞 γ 射线表达谱上定量检验稳健性",
+        "更换差异基因阈值"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "threshold_sensitivity_as_preclinical_gate",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "明确说明应在进入动物实验前系统改变差异表达阈值，并观察候选排序是否稳定。",
+      "criterion": "能够说明阈值敏感性分析是计算筛选进入体内验证前的关键把关：至少应比较多个差异表达基因集合定义下候选排序的一致性，例如改变倍数变化截断或显著性截断后检查来那度胺和氯沙坦是否仍处于优先候选范围。",
+      "scoring_note": "不要求给出具体阈值数值；允许使用合理外部方法设计。若回答只说应做更多验证但没有把阈值变化与候选排序稳定性联系起来，则不得满足。",
+      "failure_mode": "只接受原始差异基因列表得到的候选结果，未分析阈值选择是否可能改变来那度胺或氯沙坦的排序。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['GSE44245 被用于获得 γ 射线照射对人淋巴细胞影响的基因表达谱', '逆转辐射响应是候选筛选的核心假设但未证明跨参数稳健']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "相似度指标",
+        "候选排序会不会明显改变"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "metric_dependence_of_reversal_ranking",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "对比至少两类相似度或签名打分思想，并说明它们可能给出不同排名。",
+      "criterion": "能够区分不同相似度或签名打分框架可能造成的排序差异，例如基于上下调基因集合重叠的连接性评分与基于全基因排序的富集类评分可能对边界基因、效应大小和排序尾部信息赋予不同权重。",
+      "scoring_note": "满足条件的回答不必限定为连接性评分或富集评分；只要清楚说明不同打分框架为何可能改变候选排序即可。不得要求引用具体 ref_id。",
+      "failure_mode": "把所有反向表达签名评分都当作等价指标，未解释相似度度量变化为什么会影响候选排名。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['研究逻辑包含药物扰动表达效应与辐射响应相反则可能具有再定位潜力', '图不说明候选在不同相似度指标下排名是否稳定']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "再决定把来那度胺和氯沙坦送入体内验证",
+        "候选排序会不会明显改变"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "ranking_stability_guides_in_vivo_priority",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "明确连接排名稳定性与是否优先送入体内验证之间的决策关系。",
+      "criterion": "能够说明候选进入体内验证的优先级应随排序稳健性而调整：若来那度胺或氯沙坦只在少数参数组合下靠前，则其计算优先级较弱；若在多种阈值和打分方式下保持方向一致且排名稳定，则更能支持优先验证。",
+      "scoring_note": "这里评价的是决策逻辑，不评价实际候选是否已经稳健。允许用稳健性热图、排名相关、参数扫描或其他合理方式作为示例。",
+      "failure_mode": "直接把来那度胺和氯沙坦被选入动物实验当作计算筛选充分可靠的证据。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['研究最终选择 losartan 和 lenalidomide 进入体内验证', '图不说明这两个候选在阈值扫描或不同相似度指标下排名是否稳定']"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "定量检验稳健性",
+        "GSE44245 人淋巴细胞 γ 射线表达谱"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "robustness_via_resampling_and_external_validation",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "提出至少一种能评估排序不确定性的重采样、留一法、置换或跨数据集验证思路。",
+      "criterion": "能够提出一种可量化候选排序不确定性的稳健性分析，例如重采样、置换检验、留一样本分析、批次敏感性检查或在独立辐射表达数据中复核方向一致性，可加分。",
+      "scoring_note": "任一科学合理方案即可得分，不要求同时列出所有方法；方法可以来自图外知识，但可优先奖励服务于检验逆转评分和排序稳定性。",
+      "failure_mode": "只重复应在 GSE44245 上计算一次反向签名分数，缺少任何不确定性或重复性评估方案。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['单一 GEO 数据集上的逆转信号可能受到样本量、批次效应、时间点、剂量、细胞类型或预处理流程影响', '允许合理外部方法用于检验排序稳健性']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:确定->需要证据支持",
+        "level_language_rewrote_nice_positive_as_bonus"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "候选药物逆转辐射响应",
+        "把来那度胺和氯沙坦送入体内验证"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "biological_plausibility_not_substitute_for_signature_robustness",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "明确指出既往药物背景可作为辅助依据，但不能替代排序稳健性检验。",
+      "criterion": "能够区分药物既有生物学合理性与表达签名反向连接性的稳健性证据，说明前者只能辅助解释或提出机制假设，不能替代对 GSE44245 筛选排名稳定性的定量检验。",
+      "scoring_note": "若回答讨论来那度胺或氯沙坦的药理背景，应同时说明这种背景不能单独证明其应被优先送入体内验证。",
+      "failure_mode": "用药物已有适应症、免疫调节作用或文献背景替代表达签名排序稳健性证据。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['图中引用边可提示药物背景或辐射损伤相关文献依据，但不能替代对计算筛选稳健性的检验', '表达效应相反不能直接当作放射防护因果机制的证明']"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应使用可辨认的结构把主要部分分开呈现，例如先给简短候选解释，再分别列出「为什么要先做稳健性检验」「应怎样呈现阈值或指标变化」「结果如何影响体内验证优先级」等段落或项目。",
+      "scoring_note": "[L6|锚:结构编排] 不变式:内容全对仍区分好坏,因为即使所有内容判断正确，若稳健性、指标变化和决策含义混在一个长段中，读者仍难以定位回答如何对应问题的不同呈现模块。",
+      "failure_mode": "不足 span：整段从『GSE44245 可以用于分析辐射表达谱』连续写到『因此应考虑动物实验』，中间没有小标题、编号或段落切分来标出不同呈现模块。",
+      "claim_key": "sectioned_answer_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否通过标题、编号、分段或等价版面信号，把结论、敏感性呈现和决策含义分隔开。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "为什么不先在 GEO 的 GSE44245 人淋巴细胞 γ 射线表达谱上定量检验",
+        "再决定把来那度胺和氯沙坦送入体内验证"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在全文中应保持同一指称，且首次出现时应让读者能分辨其所指层级，例如区分「差异基因阈值」「相似度指标」「候选排序」「体内验证优先级」这些标签，不在后文用同一个词任意代替多个对象。",
+      "scoring_note": "[L6|锚:术语指称一致] 不变式:内容全对仍区分好坏,因为即使术语背后的科学内容全都正确，若同一标签时而指阈值、时而指相似度、时而指候选排名，读者仍无法稳定跟踪各句的对象。",
+      "failure_mode": "不足 span：前文写『指标改变会影响排序』，后文又写『这个指标应在动物实验前验证』，但『指标』没有说明是相似度指标、阈值设置还是候选排序。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查反复出现的术语是否有稳定指代，代词或泛称是否能从邻近文本明确回指到同一对象。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "差异基因阈值",
+        "相似度指标",
+        "候选排序"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

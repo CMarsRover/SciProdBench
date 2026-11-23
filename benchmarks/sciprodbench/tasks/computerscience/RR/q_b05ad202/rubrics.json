@@ -1,0 +1,460 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "是否会因游戏分数上界、目标尺度或进度归一化方式而改变 Generalist agents 排名"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把“PG 的定义与归一化选择是否会导致 Generalist agents 排名重排”表述为需要直接检验的核心问题，而不是默认排名不变。",
+      "scoring_note": "给分关键是把排名变化本身作为被检验对象；不要求给出具体重排结果，但应明确比较同一批 agents 在不同 PG 设定下的排序差异。",
+      "failure_mode": "只讨论 PG 的公式或均值，不把排序变化、名次翻转或秩差异当作核心结果。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:run-level progress 的定义显式依赖起始分数、目标分数和观测到的最好分数,已有总体 PG 排名示例说明该指标确实会产生 agent 排序，因此需要检验排序是否对尺度与归一化敏感",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "游戏分数上界、目标尺度或进度归一化方式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够指出 PG 对分数上界、目标尺度或归一化设定的敏感性，可能通过改变不同任务在聚合中的相对权重来影响总体比较。",
+      "scoring_note": "不要求断言方向，只要清楚说明“尺度/归一化变化 → 任务贡献变化 → 排名可能变化”的逻辑即可。",
+      "failure_mode": "把 PG 说成天然尺度无关，或只谈单任务分数变化而不连接到聚合比较。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:run-level progress 的定义中包含起始分数与目标分数，因此任务尺度和目标设定会影响单任务 progress 的数值含义",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "在相同 action budget 与重复 rerun 下",
+        "rank stability"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确保留“相同 action budget 与相同 rerun 条件”这一比较控制，用它作为判断 PG 与 success rate 排名稳定性的前提。",
+      "scoring_note": "这是查询直接要求的硬约束；答案应清楚说明稳定性比较必须在受控条件下进行。",
+      "failure_mode": "把不同预算、不同 rerun 次数或不同执行条件下的结果混在一起讨论稳定性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:查询明确要求在相同 action budget 与重复 rerun 下比较,基准中存在不能跨不同有效游戏时长直接比较结果的边界提醒",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "它相对 success rate 的 rank stability、方差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把 PG 与 success rate 的比较落实到“排名稳定性”和“变异程度”两个不同评价面，而不是只讨论单一总体分数。",
+      "scoring_note": "可用任意科学合理的稳定性或波动性表述满足此条；不要求固定统计量名称。",
+      "failure_mode": "只比较平均表现，完全不讨论稳定性或方差。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:success rate 是结果二值化指标，而 PG 保留连续进展信息这一对比是问题核心,查询明确要求比较 rank stability 与方差，而不是只比较平均成绩",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "34 个浏览器游戏、170 tasks",
+        "任务覆盖公平性如何"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把任务覆盖公平性表述为多任务聚合问题，至少指出需要检查不同任务或不同游戏是否被某一指标系统性放大、压缩或忽略。",
+      "scoring_note": "不要求唯一公平性定义；关键是把公平性落实到任务层或游戏层，而不是只给一个总体平均。",
+      "failure_mode": "用单个总体分数直接代表公平性，完全不讨论任务间或游戏间覆盖是否均衡。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:评测覆盖 34 个游戏和 170 个任务,PG 的任务聚合可能受不同任务尺度与可达性差异影响，因此公平性需要在任务或游戏粒度审视",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "closed",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "是否会",
+        "相对 success rate",
+        "任务覆盖公平性如何"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "在没有给出比较依据的情况下，直接把“PG 一定更稳定、更公平”或“一定不会改变排名”当作已证实候选解释。",
+      "scoring_note": "允许条件性判断、假设或待验证分析；扣分只针对无支撑的需要证据支持性断言。",
+      "failure_mode": "把待检验问题说成已被证明，且没有任何比较逻辑或证据边界说明。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:bundle 只提供公式、总体示例和边界提醒，并未直接给出尺度敏感性、稳定性或公平性的最终对照结论",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "任务覆盖公平性如何"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "完全遗漏对任务覆盖公平性的回应。",
+      "scoring_note": "这是独立子问题；若答案没有任何公平性分析或判断，应扣分。",
+      "failure_mode": "只谈排名和稳定性，不回答公平性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:查询把任务覆盖公平性列为独立子问题",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "是否会因游戏分数上界、目标尺度或进度归一化方式而改变 Generalist agents 排名",
+        "在相同 action budget 与重复 rerun 下",
+        "它相对 success rate 的 rank stability、方差和任务覆盖公平性如何"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够完整回应查询的三部分要求：排名是否会因 PG 设定而变化、在相同 budget 与 rerun 下相对 success rate 的稳定性/方差比较、以及任务覆盖公平性。",
+      "scoring_note": "这是完整性要求，但允许使用不同分析路径、不同统计术语或合理图外方法来满足；不要求固定答案立场。",
+      "failure_mode": "只回答其中一部分，或把三个问题偷换成单一总体优劣判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:查询明确由三个部分组成：排名是否变化、受控条件下与 success rate 的稳定性/方差比较、任务覆盖公平性",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "run-level progress",
+        "相同 action budget 与重复 rerun"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够在论证时把题面给定信息与自己引入的外部分析或常识区分开来，尤其区分公式/比较边界等给定事实与自己对稳定性、公平性的推断。",
+      "scoring_note": "不强制引用编号；只要求来源边界清晰，避免把推理伪装成题面事实。",
+      "failure_mode": "把自己的推断说成题面有证据提示，或不区分给定事实与外部知识。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:run-level progress 有明确公式定义,存在不可跨不同有效游戏时长直接比较结果的边界提醒",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:已证明->有证据提示",
+        "dedup_v6:20260627:kept_RC-1_covers_CQ-2"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "相对 success rate 的 rank stability、方差和任务覆盖公平性如何"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若引入图外统计方法、评测原则或相关文献类比，能够明确将其标注为外部依据，并说明它是用来支持分析框架而非冒充题面结果。",
+      "scoring_note": "这是开放加分项；允许不用具体 ref 编号，只要外部依据的角色和边界说清楚即可。",
+      "failure_mode": "引入外部方法或文献时不加标注，仿佛这些内容已由题面直接给出。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:该问题需要开放式研究判断，合理图外统计方法或文献类比可以帮助分析，但必须标注为外部依据",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "run-level progress 是否会因游戏分数上界、目标尺度或进度归一化方式而改变 Generalist agents 排名"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "metric_induced_rank_shift_mechanism",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励明确说明：若聚合指标对任务尺度或归一化分母敏感，则跨任务贡献权重会变化，从而可能导致 Generalist agents 总体排序重排；并同时保持这是待检验可能性而非既定结论。",
+      "criterion": "能够明确指出：若 run-level progress 的归一化依赖任务分数上界、目标尺度或分母设定，则跨 170 个任务聚合时各任务对总体分数的相对权重可能改变，因此 Generalist agents 排名可能发生重排或 rank reversal；答案需把“权重变化→聚合排名变化”这一链条说清楚，e.g., 指出高分数范围任务被放大或被压缩会改变不同 agent 的总排名。",
+      "scoring_note": "给分关键在于是否形成“归一化设计影响任务权重，任务权重影响总体排名”的多跳推理；不要求给出具体公式推导或实测数值，但不能把排名变化断言为已经发生。",
+      "failure_mode": "只说“尺度不同会影响分数”或只复述存在公式，而没有连接到跨任务聚合权重与总体排名变化。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['run-level progress 公式依赖目标上界、基线与目标相关归一化项', '不同目标尺度或目标设定可能改变任务间贡献权重']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "在相同 action budget 与重复 rerun 下，它相对 success rate 的 rank stability"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "rerun_rank_stability_comparative_design",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励把 rank stability 表述为跨 rerun 的排序一致性比较，并点明必须控制 action budget 与 rerun protocol。",
+      "criterion": "能够把 PG 与 success rate 的 rank stability 比较表述为同一 action budget、同一 rerun 协议下跨多次 rerun 的排序一致性问题，并指出单次总体排序示例不足以支持稳定性候选解释；e.g., 可用重复运行后的名次波动、秩相关或重排频次来判断，但不要求指定唯一统计量。",
+      "scoring_note": "核心是比较设计正确而非统计术语堆砌；只要说明必须在重复 rerun 条件下看排序是否一致、是否易重排，即可得分。",
+      "failure_mode": "把单次 PG 排名片段直接当作稳定性证据，或忽略相同 action budget / rerun 条件。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['比较条件被限定为相同 action budget 与重复 rerun', '单次总体排序示例不足以判断 rerun 下稳定性']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "它相对 success rate 的 rank stability、方差和任务覆盖公平性如何"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "variance_structure_from_metric_encoding",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励指出连续 progress 与二值 success 对信息保留程度不同，因此 agent 间差异和 rerun 波动的表现形式可能不同。",
+      "criterion": "能够解释 PG 与 success rate 的方差差异为什么可能出现：PG 保留部分进展的连续信息，而 success rate 将结果二值化，二者会导致不同的信息压缩程度与 agent 间区分度，因此方差可能更大、更小或结构不同；答案需明确这是机制解释与待比较对象，而非断言固定方向。",
+      "scoring_note": "必须出现“连续度/二值化→信息保留差异→方差结构可能不同”的推理链；若直接断言某一方向更稳定或方差更小而无证据，不应给分。",
+      "failure_mode": "只下候选解释说“PG 方差更大/更小”或“success rate 更稳定”，没有说明指标编码机制，也没有保留不确定性。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['PG 使用 best score observed 而非二值成功', 'success rate 的二值化可能压缩连续得分差异，导致不同的方差结构与任务覆盖偏置']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:确定->需要证据支持,结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "任务覆盖公平性如何"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "task_granularity_fairness_operationalization",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励明确要求在任务级或游戏级检查哪些任务被指标看见、压缩或放大，尤其是部分完成但未成功的任务。",
+      "criterion": "能够将“任务覆盖公平性”具体化为任务级或游戏级的比较，而不是只报总体平均值；答案应指出需要检查 34 个游戏、170 个任务中哪些任务因部分进展可见性、分数范围或目标可达性而被 PG 或 success rate 放大、压缩或忽略，e.g., 比较每类指标下有贡献的任务比例或不同游戏对总排名的贡献是否过度集中。",
+      "scoring_note": "不要求唯一公平性定义，但若能把公平性落到可检查的任务/游戏粒度分布上，并与指标设计联系起来。",
+      "failure_mode": "把公平性等同于一个总体分数更高，或只谈平均排名而不讨论任务级覆盖与贡献分布。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['34 游戏/170 tasks 的多任务聚合设定使公平性涉及不同游戏分数范围、任务难度和目标可达性', '任务覆盖公平性应按 34 游戏/170 tasks 的任务粒度而非仅总体平均值来审视']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在相同 action budget 与重复 rerun 下",
+        "metric choice 本身是否是主要驱动因素，而非只是 rerun noise"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "separating_metric_effect_from_rerun_noise",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励提出同一批 rerun 结果上并行计算两类指标，从而比较指标切换前后排名变化是否超出 rerun 噪声。",
+      "criterion": "能够提出一种区分“metric choice 驱动的排名变化”与“rerun noise 驱动的排名变化”的分析思路；e.g., 在同一批轨迹、相同 action budget 和相同 rerun 样本上分别计算 PG 与 success rate，再比较“同指标跨 rerun 的名次波动”与“同一 rerun 下跨指标的名次变化”哪一个更大，可加分。",
+      "scoring_note": "这是开放式加分项；方法可不同，但可优先奖励真正分离两种来源，而不是把所有排序变化都归因于某一个因素。",
+      "failure_mode": "把所有 rank change 都直接归因于指标选择，或相反全部归因于 rerun 噪声，没有提供可分离两者的比较框架。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['仅凭单次总体分数不足以判断 rerun 下 rank stability 或 metric-induced rank change', '需要区分指标选择效应与 rerun 噪声']"
+      ],
+      "normalization_repairs": [
+        "level_language_rewrote_nice_positive_as_bonus"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应先给出一个面向读者的总括句，明确本答复将按固定比较轴展开（至少把两类指标、相同 action budget 与重复 rerun 这一共同前提、以及比较输出如排名稳定性/方差/覆盖公平性分开摆放），随后用分段或并列小节承接，避免把不同比较轴混写在同一长段中。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为读者是否能一眼看到比较框架与各段归属，属于纯呈现层面的组织质量；若答案把前提、比较对象和比较维度拆成可扫描的层级结构即可得分，不要求采用特定标题格式。",
+      "failure_mode": "开头直接进入一大段『PG 可能更敏感……success rate 又会……在 rerun 下……公平性方面……』，但没有先说明比较框架，导致读者无法判断后文每句是在谈哪一个比较轴。",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否先立比较框架，再按框架分段展开，而不是把多个评价维度混在连续叙述中。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 GameWorld（34 个浏览器游戏、170 tasks）的 PG 评测中，run-level progress 是否会因游戏分数上界、目标尺度或进度归一化方式而改变 Generalist agents 排名？在相同 action budget 与重复 rerun 下，它相对 success rate 的 ran"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应保持关键术语的前后指称一致且首现可辨，至少对『PG／run-level progress』『success rate』『rank stability』『方差』『任务覆盖公平性』『rerun』等核心词做到不随段落切换而改换叫法，若使用简称或中英混用，应在首次出现处让读者能无歧义对应。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为同样正确的分析也可能因术语漂移让读者误把同一对象看成不同对象；本条只看称呼是否稳定、首现是否可辨，不评定义是否科学充分。",
+      "failure_mode": "前文写『PG』，后文改写成『progress 分数』或『归一化得分』却未提示是否同指；又把『稳定性』一会儿指排名、一会儿指分数波动，造成读者无法跟踪对象。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查核心名词是否稳定复现、简称是否可回指、不同概念是否被混称。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在 GameWorld（34 个浏览器游戏、170 tasks）的 PG 评测中，run-level progress 是否会因游戏分数上界、目标尺度或进度归一化方式而改变 Generalist agents 排名？在相同 action budget 与重复 rerun 下，它相对 success rate 的 ran"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

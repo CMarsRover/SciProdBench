@@ -1,0 +1,107 @@
+{
+  "task_id": "q_05e3d05d",
+  "kind": "tracer_coverage_cost",
+  "title": "TRACER coverage-cost tables (locked paper scan)",
+  "gold_contract": "paper_coverage_cost_tables",
+  "checks": [
+    {
+      "name": "DIM-1-curve",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "coverage_cost_curve.csv",
+      "expected": "coverage-cost curve table"
+    },
+    {
+      "name": "DIM-2-attr",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "attribution_decomposition.csv",
+      "expected": "attribution decomposition table"
+    },
+    {
+      "name": "DIM-3-dataset",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "coverage_cost_curve.csv",
+      "column": "dataset"
+    },
+    {
+      "name": "DIM-4-alpha",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "coverage_cost_curve.csv",
+      "column": "alpha"
+    },
+    {
+      "name": "DIM-5-tracer-cov",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "coverage_cost_curve.csv",
+      "column": "TRACER_coverage"
+    },
+    {
+      "name": "DIM-6-router-cov",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "coverage_cost_curve.csv",
+      "column": "LLM_routing_coverage"
+    },
+    {
+      "name": "DIM-7-banking77",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "row_filter_count",
+      "file": "coverage_cost_curve.csv",
+      "filter": {"dataset": "Banking77"},
+      "min_count": 1
+    },
+    {
+      "name": "DIM-8-clinc",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "row_filter_count",
+      "file": "coverage_cost_curve.csv",
+      "filter": {"dataset": "CLINC150"},
+      "min_count": 1
+    },
+    {
+      "name": "NUM-1-clinc-full-coverage",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "numeric_agg",
+      "file": "coverage_cost_curve.csv",
+      "column": "TRACER_coverage",
+      "filter": {"dataset": "CLINC150"},
+      "aggregate": "min",
+      "min": 0.999,
+      "expected": "CLINC150 TRACER coverage is 1.0 at all published alpha"
+    },
+    {
+      "name": "NUM-2-banking77-gap",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "numeric_agg",
+      "file": "attribution_decomposition.csv",
+      "column": "avg_coverage_gap_vs_router",
+      "filter": {"dataset": "Banking77"},
+      "aggregate": "max",
+      "min": 0.15,
+      "max": 0.30,
+      "expected": "Banking77 mean TRACER-router coverage gap from the published scan"
+    },
+    {
+      "name": "NUM-3-banking77-alpha1",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "custom",
+      "fn": "tracer_banking77_alpha1_coverage",
+      "expected": "Banking77 TRACER coverage at alpha=1.0 equals 0.61"
+    }
+  ]
+}

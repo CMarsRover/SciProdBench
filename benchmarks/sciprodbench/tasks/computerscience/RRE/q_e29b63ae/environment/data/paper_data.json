@@ -1,0 +1,76 @@
+{
+  "description": "Byte-Level Distillation (BLD) vs baselines for cross-tokenizer knowledge transfer",
+  "methods": [
+    "BLD",
+    "MinED",
+    "ALM_SFT",
+    "Direct_token_align",
+    "Finetune_only"
+  ],
+  "transfer_types": [
+    "BPE_to_BPE",
+    "cross_model"
+  ],
+  "BPE_to_BPE": {
+    "GSM8K": {
+      "BLD": 58.32,
+      "MinED": 52.18,
+      "ALM_SFT": 55.41,
+      "Direct_token_align": 42.87,
+      "Finetune_only": 61.24
+    },
+    "IFEval": {
+      "BLD": 30.58,
+      "MinED": 62.83,
+      "ALM_SFT": 58.51,
+      "Direct_token_align": 28.92,
+      "Finetune_only": 64.18
+    },
+    "PiQA": {
+      "BLD": 75.68,
+      "MinED": 72.41,
+      "ALM_SFT": 74.12,
+      "Direct_token_align": 68.35,
+      "Finetune_only": 77.82
+    },
+    "AGI_ZH": {
+      "BLD": 35.97,
+      "MinED": 31.28,
+      "ALM_SFT": 33.14,
+      "Direct_token_align": 25.81,
+      "Finetune_only": 38.24
+    }
+  },
+  "cross_model": {
+    "GSM8K": {
+      "BLD": 62.55,
+      "MinED": 58.42,
+      "ALM_SFT": 60.18,
+      "Direct_token_align": 48.92,
+      "Finetune_only": 64.89
+    },
+    "IFEval": {
+      "BLD": 28.14,
+      "MinED": 58.91,
+      "ALM_SFT": 55.82,
+      "Direct_token_align": 26.48,
+      "Finetune_only": 62.34
+    },
+    "PiQA": {
+      "BLD": 74.12,
+      "MinED": 70.58,
+      "ALM_SFT": 72.41,
+      "Direct_token_align": 65.92,
+      "Finetune_only": 76.48
+    },
+    "AGI_ZH": {
+      "BLD": 33.42,
+      "MinED": 29.81,
+      "ALM_SFT": 31.58,
+      "Direct_token_align": 23.14,
+      "Finetune_only": 36.18
+    }
+  },
+  "base_model": "Llama-3.2-3B",
+  "target_tokenizer": "Qwen2-BPE"
+}

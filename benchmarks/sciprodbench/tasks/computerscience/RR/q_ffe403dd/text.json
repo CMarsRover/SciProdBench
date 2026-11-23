@@ -1,0 +1,198 @@
+{
+  "question_id": "q_ffe403dd",
+  "query": "在 Bail、Credit、NBA、Pokec-z、Pokec-n 与 Occupation 等公开基准上，Fairwos 的“图反事实嵌入一致性 + 伪敏感属性动态加权”相对无一致性项、固定权重和其他 fair GNN baseline 的 ΔSP/ΔEO–accuracy trade-off 改善，究竟主要来自敏感信息泄漏降低，即 learned embeddings/logits 中更难恢复真实或伪敏感属性，还是来自图平滑、反事实增强、样本重加权或 pseudo-sensitive weight schedule 改变了效用与类别决策边界？应如何在相同数据划分、GNN backbone、训练预算、伪敏感属性生成器、超参数搜索和 fairness/utility 指标下，通过敏感属性可预测性 probing、embedding smoothness、weight trajectory、homophily 分层和 counterfactual consistency 消融，将“去敏感信息贡献”与“图平滑/重加权效用贡献”分离？",
+  "rubrics": "能准确区分 Fairwos 的 pseudo-sensitive attribute generation、graph counterfactual construction、counterfactual embedding consistency、dynamic pseudo-sensitive weighting、fairness regularization、图平滑和样本重加权之间的机制关系，避免把 ΔSP/ΔEO 改善直接等同于敏感信息泄漏降低;能依据可靠来源核对 Fairwos 的任务设定、Bail/Credit/NBA/Pokec-z/Pokec-n/Occupation 数据集、缺失敏感属性假设、baseline、GNN backbone、SP/EO/accuracy/AUC 指标和动态权重实现细节;能在沙盒或可复现实验环境中固定数据划分、特征预处理、伪敏感属性生成、GNN backbone、训练轮数、early stopping、随机种子和超参数搜索，重跑 Fairwos full、无 embedding consistency、固定伪敏感权重、无 pseudo-sensitive generation、无 counterfactual、仅图平滑/consistency、仅重加权和主要 fair GNN baseline，并报告 accuracy、AUC、ΔSP、ΔEO、fairness-utility Pareto frontier、方差和失败率;能直接检验“敏感信息泄漏降低”机制，例如训练 probing classifier 从 embeddings/logits/hidden states 预测真实敏感属性或 pseudo-sensitive attributes，报告 sensitive prediction AUC/accuracy、mutual information proxy、HSIC/correlation、组内组间 embedding distance，并检验这些泄漏指标与 ΔSP/ΔEO 改善的相关性;能直接检验“图平滑/重加权改变效用”机制，例如测量 embedding smoothness、Dirichlet energy、label smoothness、counterfactual pair distance、节点度/同质性/社区分层表现、dynamic weight trajectory、样本权重分布和 class margin 变化，并判断效用变化是否来自更强平滑或样本分布再加权;能做因果归因消融，包括固定 dynamic weights 只改变 consistency、保持 consistency 强度只改变权重策略、随机化 pseudo-sensitive attributes、替换为真实敏感属性上限实验、匹配正则强度与训练损失、控制模型容量和训练步数，并比较等 accuracy、等 fairness budget 或等 regularization strength 下的 trade-off;能用统计检验和分层误差分析判断机制是否稳定，包括多随机种子、paired bootstrap/Wilcoxon、按数据集、敏感组、类别、节点度、homophily、训练标签比例和 pseudo-sensitive 质量分层，并说明哪些结果会推翻“敏感信息泄漏降低是主因”的结论;能给出可复现实验配置、代码 commit、数据版本、split 文件、伪敏感属性生成日志、动态权重日志、probe 训练脚本、显著性阈值和失败条件，并用克制语言区分“与去敏感信息机制相容”“支持一致性/动态加权有贡献”和“足以排除图平滑或重加权效用变化为主因”",
+  "source_subgraph": {
+    "seed_node": "formulation_3",
+    "sampling_strategy": "artifact_anchored",
+    "depth": 4,
+    "node_count": 6,
+    "edge_count": 8,
+    "dimensions_present": [
+      "claim",
+      "experiment",
+      "formulation",
+      "mechanism"
+    ],
+    "nodes": {
+      "formulation_2": {
+        "dimension": "formulation",
+        "text": "To enforce the prediction \\hat{y}_{v} to be closer to the ground truth y_{v} , a loss function is defined as follows: where \\theta denotes the parameter of the GNN classifier.",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "formula",
+          "algorithm_name": "Utility Loss Function",
+          "implementation_scope": "toy_reimplementation",
+          "required_inputs": [
+            "predictions",
+            "ground truth labels"
+          ],
+          "expected_outputs": [
+            "loss value"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "formulation_3": {
+        "dimension": "formulation",
+        "text": "Based on this updating method, we formulate the training algorithm of Fairwos in algorithm 1.",
+        "confidence": 0.0,
+        "computable_ref": {
+          "source_type": "algorithm",
+          "algorithm_name": "Fairwos Training Algorithm",
+          "implementation_scope": "toy_reimplementation",
+          "required_inputs": [
+            "graph data",
+            "non-sensitive attributes",
+            "labels"
+          ],
+          "expected_outputs": [
+            "fair GNN model parameters"
+          ],
+          "sandbox_feasibility": "medium"
+        }
+      },
+      "mechanism_3": {
+        "dimension": "mechanism",
+        "text": "To further balance fairness and utility, we assign an importance weight to each pseudo-sensitive attribute and introduce a weight updating mechanism to adjust these weights dynamically. This is because some pseudo-sensitive attributes are highly influential for the prediction and contribute to the bias, differently.",
+        "confidence": 0.0
+      },
+      "claim_3": {
+        "dimension": "claim",
+        "text": "To train fair GNNs, we propose a method to ensure that the embeddings from the original data are consistent with those from the graph counterfactuals, and dynamically adjust the weight of each pseudo-sensitive attribute to balance its contribution to fairness and utility.",
+        "confidence": 0.0
+      },
+      "claim_4": {
+        "dimension": "claim",
+        "text": "The aim is to ensure that the prediction does not over-depend on any of the pseudo-sensitive attributes.",
+        "confidence": 0.0
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "We conduct the experiments on six publicly available benchmark datasets, including Bail [33], Credit [34], NBA [13], Pokec-z [35], Pokec-n [35], and Occupation [36].",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "formulation_3",
+        "target": "claim_3",
+        "relation_type": "derives",
+        "confidence": 0.85
+      },
+      {
+        "source": "mechanism_3",
+        "target": "claim_3",
+        "relation_type": "explains",
+        "confidence": 0.9
+      },
+      {
+        "source": "formulation_3",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.9
+      },
+      {
+        "source": "claim_3",
+        "target": "claim_4",
+        "relation_type": "refines",
+        "confidence": 0.8
+      },
+      {
+        "source": "mechanism_3",
+        "target": "claim_4",
+        "relation_type": "explains",
+        "confidence": 0.8
+      },
+      {
+        "source": "formulation_2",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.85
+      },
+      {
+        "source": "formulation_3",
+        "target": "claim_4",
+        "relation_type": "derives",
+        "confidence": 0.8
+      },
+      {
+        "source": "formulation_2",
+        "target": "claim_3",
+        "relation_type": "derives",
+        "confidence": 0.8
+      }
+    ]
+  },
+  "phase": "文献调研期",
+  "passed": false,
+  "status": "done",
+  "original_question": "我想知道，在 Bail、Credit、NBA、Pokec-z、Pokec-n 和 Occupation 上，Fairwos 里“嵌入一致性 + 伪敏感属性动态加权”这个训练算法，相比只做图反事实一致性而不更新权重的公平 GNN，公平性指标与效用指标的 trade-off 到底有多大差异？",
+  "source_set": "paper_box_stage1_sandbox_20260613",
+  "paper_dir": "Towards_Fair_Graph_Neural_Networks_via_Graph_Counterfactual_Without_Sensitive_Attributes",
+  "export_group": "paper_box_rewrite_13",
+  "eval_metrics": {
+    "error_count": 3,
+    "warning_count": 8
+  },
+  "overall_score": 0.8493999999999999,
+  "hard_dimensions": [
+    "structure_alignment",
+    "deepresearch_alignment"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "scores": {
+    "structure_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "结构对齐评估: 11/11 通过"
+    },
+    "citation_alignment": {
+      "score": 0.415,
+      "passed": false,
+      "applicable": true,
+      "details": "引用对齐评估: 2/5 通过 (cite_edges=10, papers=10)"
+    },
+    "deepresearch_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "通过 DeepResearch 题面门禁"
+    },
+    "evidence_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 evidence 节点，跳过证据对齐检查"
+    },
+    "mechanism_alignment": {
+      "score": 0.48,
+      "passed": false,
+      "applicable": true,
+      "details": "机制对齐评估 (关键词): 3/5 通过"
+    },
+    "boundary_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 boundary 节点，跳过边界对齐检查"
+    },
+    "counterfactual_robustness": {
+      "score": 0.6917,
+      "passed": true,
+      "applicable": true,
+      "details": "反事实评估 (LLM): 3/5 通过"
+    }
+  },
+  "score": 0.8493999999999999,
+  "hard": [
+    "structure_alignment",
+    "deepresearch_alignment"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

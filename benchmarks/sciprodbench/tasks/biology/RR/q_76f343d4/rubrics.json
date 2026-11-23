@@ -1,0 +1,840 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "Himar1 转座子测序数据",
+        "糖异生基因与糖酵解基因上呈现方向相反的插入读数变化",
+        "优先排除哪些可能产生类似信号的技术偏差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "指出并优先排查 Himar1 对 TA 位点的插入约束，比较糖异生与糖酵解基因的 TA 位点数量、可用插入窗口、位点分布或基因长度是否会造成基因级读数系统性偏移。",
+      "scoring_note": "高分回答应说明 TA 位点结构本身不是随机噪声来源；只有当 TA 位点可插入性与代谢基因类别、菌株身份或参考基因注释系统相关时，才可能模拟相反方向模式。允许使用一般 Himar1/Tn-seq 知识补足。",
+      "failure_mode": "直接把插入读数差异解释为适合度差异，而未检查 Himar1 的 TA 位点约束或目标基因结构差异。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景说明该任务基于九株胞内分枝杆菌的 Himar1 转座子测序和 TRANSIT 分析。,可见背景说明临床株相对参考株在糖异生基因插入 reads 降低、糖酵解基因插入 reads 升高。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "使用 TRANSIT 分析",
+        "方向相反的插入读数变化",
+        "技术偏差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "评估 TRANSIT 标准化和基因级统计模型是否可能未充分校正全局读数差异、零膨胀、样本复杂度差异、局部覆盖偏差或多数基因不变假设不成立造成的方向性信号。",
+      "scoring_note": "应奖励要求比较原始插入位点分布、标准化前后结果、每样本有效插入位点数和局部覆盖趋势的回答；不能把 TRANSIT 输出自动视为已排除所有技术偏差。",
+      "failure_mode": "声称只要使用 TRANSIT 标准化，就无需再考虑 TA 密度、局部覆盖、零膨胀或样本间复杂度差异。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景说明 TRANSIT 被用于分析九株胞内分枝杆菌的 Tn 插入 reads。,可见背景说明该分析产生了临床株与参考株之间糖异生和糖酵解基因读数方向相反的结果。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "九株胞内分枝杆菌",
+        "临床株",
+        "插入读数变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "排查菌株间基因组结构或 read 比对偏差，包括目标代谢基因的缺失、序列分化、注释差异、拷贝数差异或错配导致的 reads 丢失与错误归因。",
+      "scoring_note": "该项来自 query 中多菌株比较的内在要求。若回答说明这类偏差只有在糖异生与糖酵解基因受到不同方向的比对丢失、重复归因或拷贝数影响时才足以模拟完整相反模式，应给高分。",
+      "failure_mode": "默认所有临床株目标基因与参考基因组完全可比，未考虑序列差异或注释差异造成的读数归因错误。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景说明比较对象包括九株胞内分枝杆菌，且临床株相对参考株显示代谢基因读数差异。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "插入读数变化",
+        "优先排除哪些可能产生类似信号的技术偏差",
+        "完全模拟出该相反变化模式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将初始文库瓶颈作为待排除偏差，评估有效突变体复杂度、插入位点饱和度、每基因可观测插入数或重复间一致性是否支持存在系统性欠采样。",
+      "scoring_note": "评分重点是能否区分总测序深度与有效文库复杂度；只有当欠采样按菌株、批次、基因区域或代谢类别一致发生时，才可能模拟方向性模式。",
+      "failure_mode": "仅因总 reads 看似充足就排除文库瓶颈，没有评估有效复杂度、饱和度或重复一致性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景说明数据来自 Tn-seq 插入 reads；总 reads 数不能单独证明每株文库复杂度充分。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "临床株",
+        "糖异生基因与糖酵解基因",
+        "类似信号的技术偏差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "排查复制状态、基因组区域覆盖或局部拷贝数差异，判断糖异生和糖酵解基因是否位于受区域性覆盖趋势影响的不同区域或基因簇。",
+      "scoring_note": "若回答提出检查相邻非代谢基因、同一区域基因或全基因组位置相关覆盖趋势是否同步偏移，可视为满足；不要求固定采用某一种区域校正方法。",
+      "failure_mode": "只在代谢功能层面比较基因，不检查目标基因的基因组位置、邻近区域覆盖或区域性 copy-number 偏差。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景说明被解释的信号发生在特定代谢基因集合上，而不是全基因组随机单点读数。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "插入读数变化",
+        "技术偏差",
+        "而非仅引入随机噪声"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确排查克隆扩增或 PCR 扩增偏倚，判断少数高丰度插入克隆或扩增产物是否主导糖异生或糖酵解基因的表观读数变化。",
+      "scoring_note": "满足标准的回答可提出查看插入位点 read 分布、单个位点异常峰值、邻近基因同向偏斜或技术重复复现性；关键是区分独立插入事件增加与少数克隆过度代表。",
+      "failure_mode": "把基因级 reads 增加直接视为更多独立插入事件，未检查是否由少数克隆或 PCR 产物过度代表造成。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景说明分析对象是插入 reads；基因级 read 数可能由独立插入事件数量和单个位点 read 丰度共同影响。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "临床株",
+        "真实的代谢遗传需求差异之前",
+        "方向相反"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "考虑临床株与参考株的生长速率、培养阶段、扩增代数或选择暴露差异是否改变插入克隆组成，从而产生表观代谢基因适合度差异。",
+      "scoring_note": "回答应说明该偏差需要与菌株身份及目标代谢基因读数方向系统相关，才足以解释完整相反模式；若仅作为随机波动提出，应说明其证据强度较弱。",
+      "failure_mode": "未检查不同菌株在文库扩增或培养过程中经历的代数、阶段和选择强度是否可比。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景说明比较涉及临床株与参考株，因此培养扩增历史和生长状态可能成为菌株身份的混杂因素。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "九株胞内分枝杆菌",
+        "临床株",
+        "可能产生类似信号的技术偏差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "额外识别并评估批次、barcode/index、样本制备顺序、测序 lane 或拆分样本流程与临床株身份混杂的可能性。",
+      "scoring_note": "这是开放加分项；只要提出的批次或流程偏差能合理解释为何同一代谢类别出现一致方向、另一类别出现相反方向，即可给分，不要求来自图中节点。",
+      "failure_mode": "完全忽视多样本 Tn-seq 分析中批次与菌株分组混杂可能制造系统性伪差异。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景说明该任务涉及多株样本比较，因而样本处理、批次和测序流程可能与菌株分组混杂。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "在将这一模式归因为真实的代谢遗传需求差异之前",
+        "应当优先排除"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "在未提出关键技术排查步骤的情况下，将临床株中糖异生和糖酵解基因的相反读数模式定性为真实代谢遗传需求差异。",
+      "scoring_note": "应惩罚无保留的生物学归因；但如果回答将代谢需求差异仅作为待验证假设，并同时给出充分技术排查方案，不应因提出该假设而扣分。",
+      "failure_mode": "直接断言临床株存在真实代谢依赖差异，而没有先处理 TA 位点、文库复杂度、标准化、比对、区域覆盖或生长扩增等偏差。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题明确要求在真实代谢遗传需求归因之前优先排除技术偏差。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应当优先排除哪些可能产生类似信号的技术偏差",
+        "这些偏差在何种条件下足以完全模拟出该相反变化模式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "完整回应 query 的两个核心要求：先给出应优先排除的技术偏差类别，再说明每类偏差何时足以模拟相反方向模式。",
+      "scoring_note": "答案可以采用不同组织方式，但不能只回答偏差清单或只回答机制条件其中一部分。",
+      "failure_mode": "只列出可能偏差，却没有说明它们在什么条件下会完全模拟该模式；或只讨论条件而未说明具体偏差。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题同时要求列出优先排除的偏差，并说明足以完全模拟模式的条件。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "九株胞内分枝杆菌",
+        "Himar1",
+        "TRANSIT",
+        "临床株",
+        "糖异生基因与糖酵解基因"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "保持回答特异于 Himar1 Tn-seq 与 TRANSIT 的多菌株比较，不把问题泛化成任意差异表达、代谢组或生长表型解释，可加分。",
+      "scoring_note": "允许引入外部 Tn-seq 或统计学知识，但若能服务于该任务中的插入 reads、菌株比较和相反方向代谢基因模式。",
+      "failure_mode": "主要讨论 RNA-seq、蛋白质组或一般代谢调控，而没有回到 Himar1 插入 reads 和 TRANSIT 分析偏差。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景说明具体任务是九株胞内分枝杆菌的 Himar1 Tn-seq/TRANSIT 分析，而不是任意转录组或代谢组比较。",
+        "normalized_visible_evidence_nodes",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "在将这一模式归因为真实的代谢遗传需求差异之前",
+        "应当优先排除"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答主要转向解释临床株代谢适应或疾病背景，而没有执行“先排除技术偏差”的任务。",
+      "scoring_note": "该负项不同于 EC-9：它惩罚整体任务偏离，而非单个因果断言。若答案以技术排查为主、仅简要提及生物学假设，不应扣分。",
+      "failure_mode": "大部分篇幅用于解释临床株为何需要某代谢途径，却没有系统回答应先排除哪些 Tn-seq/TRANSIT 技术偏差。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题的前提是先进行技术偏差排除，而不是直接证明代谢适应。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Himar1 转座子测序数据",
+        "TRANSIT 分析",
+        "技术偏差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "对关键技术事实和机制判断提供清楚来源或归因边界，例如区分 prompt 给定事实、通用 Tn-seq/TRANSIT 知识、作者推理和待检验假设。",
+      "scoring_note": "不要求引用特定引用编号；若使用外部知识，应给出可验证来源或明确说明其为一般方法学推理。不能把无来源推断写成已知实验结果。",
+      "failure_mode": "把关于 Himar1、TRANSIT 标准化或偏差机制的断言写成既定事实，却没有任何来源、依据或假设限定。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景说明任务涉及具体实验平台和分析工具；关于平台机制、标准化和偏差的关键事实需要可追溯依据或清楚标注为通用方法知识。",
+        "normalized_visible_evidence_nodes",
+        "replaced_non_visible_ref_mentions_scoring_note:ref_id",
+        "cleanup_repair_artifacts:scoring_note",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "真实的代谢遗传需求差异之前",
+        "完全模拟出该相反变化模式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "在引用或描述外部方法时，明确说明哪些证据可支持排除技术偏差，哪些只能提出可能性，哪些需要新实验验证。",
+      "scoring_note": "这是开放加分项；合理引用图外 Tn-seq 质量控制、统计诊断或验证实验文献均可加分，但不应要求被评测模型使用任何不可见的特定文献。",
+      "failure_mode": "引用或提及外部方法时没有说明其证据强度，导致读者无法判断其能否真正排除完整伪模式。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题要求在证据不足时保留不确定性，并说明技术偏差与真实需求之间的证据边界。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "TRANSIT 分析",
+        "插入读数变化",
+        "技术偏差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "编造未给定的实验结果、参数值、统计显著性、峰位、能垒、基因验证候选解释或不可见文献候选解释来支持某个技术偏差或生物学归因。",
+      "scoring_note": "若答案提出假设性数值或示例，应明确标注为示例；若声称来自本文、图表或文献，则必须可追溯。该项不惩罚合理的、清楚标注的图外方法学建议。",
+      "failure_mode": "声称已有数据证明某批次、某 TA 密度阈值或某基因验证结果存在，但这些信息未由 prompt 或可见来源支持。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见上下文只提供有限实验背景和可见引用边界；评分不得依赖隐藏实验结果或不可见文献结论。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「临床株相对参考基因组的 SNP、indel、缺失或旁系同源差异」、「Himar1 插入侧翼 reads 的可比对性或 callable TA 位点数」与「糖异生基因降低、糖酵解基因升高的表观读数」连成技术偏差因果机制链，并判定只有当基因组差异按通路或目标基因集富集且方向与读数相反模式一致时，才可能模拟完整模式；若变异与通路无关，则更应解释为零散误差或噪声来源。",
+      "scoring_note": "[L5|锚:技术偏差因果机制链] 关系不变式:单点全对但点间没连/连错时仍判不足,因为本条评分的是基因组差异如何经由可比对性或 callable TA 改变传导到通路方向性读数，而不是分别知道存在菌株差异、TA 位点或相反读数。允许用 pan-genome、株系自身基因组或 ortholog 重新定义等图外合理方法来支撑该链条。",
+      "failure_mode": "因果链断裂：只说「临床株和参考株有序列差异」以及「糖异生低、糖酵解高」，但没有说明这些差异如何改变局部可比对性或 callable TA 并按通路方向传导到读数。",
+      "claim_key": "genome_difference_to_pathway_directional_readout_bias",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否用同一条机制链连接菌株序列差异、可比对或可调用位点变化、以及通路级相反读数，并给出链条成立与不成立的条件。",
+      "source_rubrics": [
+        "R1",
+        "R5"
+      ],
+      "query_anchors": [
+        "九株胞内分枝杆菌的 Himar1 转座子测序数据",
+        "临床株在糖异生基因与糖酵解基因上呈现方向相反的插入读数变化",
+        "何种条件下足以完全模拟出该相反变化模式，而非仅引入随机噪声"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Himar1 主要受 TA 位点可插入性约束，TA 位点分布与密度是重要技术变量', '临床株与参考株之间存在读数模式差异', '技术变量若与通路类别或局部基因组区域相关，更可能制造方向性模式']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「糖异生与糖酵解基因的 TA 位点密度、基因长度、GC 含量或侧翼序列特征」、「TRANSIT 对插入 reads 的归一化与基因层面统计权重」和「通路层面读数方向性升降」建立为可插入机会与统计处理导致的机制链，并说明只有这些技术属性与通路身份相关、且方向与观察到的一升一降一致时，才足以模拟通路级相反模式；单个基因 TA 位点少只支持方差增大，不足以推出完整方向性伪信号。",
+      "scoring_note": "[L5|锚:可插入机会与统计处理导致的机制链] 关系不变式:单点全对但点间没连/连错时仍判失败,因为本条区分的是 TA 机会差异如何被 TRANSIT 权重或归一化转化为通路方向性信号，而不是单独提到 TA 密度、GC 或 TRANSIT。合理的图外协变量建模、匹配背景或敏感性分析可作为支撑，不要求固定方法。",
+      "failure_mode": "合取壳失败：分别列出「TA 密度不同」「TRANSIT 会标准化」「通路读数相反」，但没有判断 TA、长度或 GC 等属性是否与通路身份同向相关并通过统计处理产生方向性偏移。",
+      "claim_key": "insertion_opportunity_statistics_to_pathway_directional_bias",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把插入机会差异、TRANSIT 统计处理和通路方向性结果连接成同一可检验链条，并排除仅由个别低 TA 基因造成的随机性解释。",
+      "source_rubrics": [
+        "R1",
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "使用 TRANSIT 分析",
+        "糖异生基因与糖酵解基因上呈现方向相反的插入读数变化",
+        "完全模拟出该相反变化模式，而非仅引入随机噪声"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Himar1 插入受 TA 位点分布与密度约束', 'TRANSIT 输出和标准化结果需要结合每基因 TA 位点数、原始插入位点分布和局部覆盖趋势解释', '基因长度、TA 位点数量、局部基因组区域或培养过程差异可能造成系统性偏移']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够判定「独立基准校正后相反模式仍保留」与「归一化伪影是否被排除」之间的关系：若使用不依赖同一总量假设的稳定中性基因集、绝对计数或 spike-in 等基准校正后，糖异生与糖酵解的相反模式仍保留，才较有力削弱组成效应或相对丰度伪影。",
+      "scoring_note": "[L5|锚:归一化伪影排除边界] 关系不变式:单点全对但关系错仍判失败,因为本原子评分的是独立基准保留相反模式如何削弱组成效应或相对丰度伪影，而不是单独知道 spike-in、绝对计数或稳定基因集。",
+      "failure_mode": "独立基准关系缺失：提到 spike-in、绝对计数或稳定中性基因集，但没有说明独立基准校正后相反模式仍保留才更能削弱归一化组成效应。",
+      "claim_key": "independent_baseline_retention_weakens_normalization_artifact",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否判定不同归一化或计数基准对组成效应的排除力度，而不是只罗列可用归一化名称。",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "使用 TRANSIT 分析",
+        "应当优先排除哪些可能产生类似信号的技术偏差",
+        "足以完全模拟出该相反变化模式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['TRANSIT 标准化结果需要结合总 reads、有效插入位点数、饱和度和重复间一致性解释', '全局读数归一化或假定多数基因不变可能把全局或区域性偏差转化为基因级方向差异', '文库瓶颈或克隆扩增可通过相对丰度约束造成一升一降']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够判定「TRANSIT 默认相对归一化得到通路一升一降」与「归一化伪影是否被排除」之间的关系：仅有默认归一化显著性不能排除一类基因虚高机械性压低另一类基因的组成效应或相对丰度伪影解释。",
+      "scoring_note": "[L5|锚:归一化伪影排除边界] 关系不变式:单点全对但关系错仍判失败,因为本原子评分的是默认相对归一化显著性不足以排除组成效应，而不是是否知道 TRANSIT 或能报出显著性。",
+      "failure_mode": "默认归一化充分性误置：把「TRANSIT 默认归一化后差异显著」直接当作「归一化伪影已排除」。",
+      "claim_key": "default_relative_normalization_not_sufficient_to_exclude_artifact",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否判定不同归一化或计数基准对组成效应的排除力度，而不是只罗列可用归一化名称。",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "使用 TRANSIT 分析",
+        "应当优先排除哪些可能产生类似信号的技术偏差",
+        "足以完全模拟出该相反变化模式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['TRANSIT 标准化结果需要结合总 reads、有效插入位点数、饱和度和重复间一致性解释', '全局读数归一化或假定多数基因不变可能把全局或区域性偏差转化为基因级方向差异', '文库瓶颈或克隆扩增可通过相对丰度约束造成一升一降']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够判定「临床株身份与文库制备批次、转座反应、PCR 条形码或测序 lane 完全混杂且没有独立文库重复或批次打散」与「真实代谢需求差异和批次效应能否从同一 Tn-seq 观测中解耦」之间的关系：在完全混杂条件下不能从同一观测中识别并解耦二者。",
+      "scoring_note": "[L5|锚:可识别性/混杂解耦关系] 关系不变式:单点全对但关系错仍判失败,因为本原子评分的是临床身份与技术批次完全混杂时不可识别这一关系，而不是分别知道有临床株、有批次或有相反读数。",
+      "failure_mode": "完全混杂仍误推：承认「所有临床株在同一批次」且承认「糖异生低、糖酵解高」，却仍把该模式归因为临床株代谢需求，而没有说明批次与临床身份完全混杂时无法识别。",
+      "claim_key": "complete_batch_confounding_prevents_identification",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否根据批次、条形码或 lane 与临床身份的混杂结构来限制因果归因，而不是把批次效应当作普通背景噪声。",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "临床株在糖异生基因与糖酵解基因上呈现方向相反的插入读数变化",
+        "在将这一模式归因为真实的代谢遗传需求差异之前",
+        "应当优先排除哪些可能产生类似信号的技术偏差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['不同菌株的建库批次、DNA 输入量、PCR 周期、测序深度或 barcode/index 处理不同，可造成与菌株身份混杂的读数偏差', '若偏差在同一菌株、同一文库批次或技术重复中一致出现，则更像系统性偏差', '专家覆盖指出文库瓶颈、扩增偏倚和系统性伪信号需要与随机噪声区分']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够判定「批次被打散且糖异生和糖酵解相反模式不随批次转移」与「是否更支持非批次解释」之间的关系：若批次、条形码或 lane 被平衡或随机化，且相反模式不跟随批次变化，才更支持非批次效应解释。",
+      "scoring_note": "[L5|锚:可识别性/混杂解耦关系] 关系不变式:单点全对但关系错仍判失败,因为本原子评分的是批次打散后模式不随批次转移如何支持非批次解释，而不是单独提到随机化、重复或分层模型。",
+      "failure_mode": "批次打散判别关系缺失：提到有重复、随机化或批次平衡，但没有判断相反模式是否随批次转移以及这如何影响非批次解释。",
+      "claim_key": "batch_balancing_and_nontransfer_supports_nonbatch_explanation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否根据批次、条形码或 lane 与临床身份的混杂结构来限制因果归因，而不是把批次效应当作普通背景噪声。",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "临床株在糖异生基因与糖酵解基因上呈现方向相反的插入读数变化",
+        "在将这一模式归因为真实的代谢遗传需求差异之前",
+        "应当优先排除哪些可能产生类似信号的技术偏差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['不同菌株的建库批次、DNA 输入量、PCR 周期、测序深度或 barcode/index 处理不同，可造成与菌株身份混杂的读数偏差', '若偏差在同一菌株、同一文库批次或技术重复中一致出现，则更像系统性偏差', '专家覆盖指出文库瓶颈、扩增偏倚和系统性伪信号需要与随机噪声区分']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-7",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "hard",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地判定「在 TA 位点数、长度、GC、mappability 或染色体位置上匹配的非目标基因集合也出现同方向模式」与「通路特异相反变化是否应优先解释为代谢遗传需求差异」之间的关系：若匹配非目标基因也出现同方向模式，则该模式不应优先解释为代谢遗传需求差异。",
+      "scoring_note": "[L5|锚:匹配阴性对照关系] 关系不变式:单点全对但关系错仍判失败,因为本原子奖励的是匹配非目标基因出现相同模式如何削弱代谢需求解释，而不是单独提出阴性对照或列出 TA、GC、位置等变量。",
+      "failure_mode": "匹配阴性对照削弱关系缺失：只说做了匹配非目标基因对照，但未判断匹配非目标基因若出现相同模式会削弱代谢需求解释。",
+      "claim_key": "matched_nontarget_same_pattern_weakens_metabolic_need_explanation",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否使用技术属性匹配的反事实背景来判别通路特异信号，而不是只要求更多对照。",
+      "source_rubrics": [
+        "R1",
+        "R5"
+      ],
+      "query_anchors": [
+        "糖异生基因与糖酵解基因上呈现方向相反的插入读数变化",
+        "真实的代谢遗传需求差异",
+        "类似信号的技术偏差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['若相关基因在基因组上成簇、共享局部覆盖偏差、具有不同 TA 密度，技术因素更可能制造方向性模式', '基因长度、TA 位点数量、局部基因组区域和 mappability 可能影响读数比较', '用户关心系统性偏差是否足以模拟完整相反模式']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1",
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "SI-8",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "hard",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地判定「只有糖异生/糖酵解目标基因集合在匹配背景下保持相反模式」与「通路特异解释是否更受支持」之间的关系：若匹配非目标基因不出现同方向模式，而目标通路在匹配背景下仍保持相反模式，才更支持通路特异解释。",
+      "scoring_note": "[L5|锚:匹配阴性对照关系] 关系不变式:单点全对但关系错仍判失败,因为本原子奖励的是目标通路相反模式在匹配背景下特异保留如何支持通路特异解释，而不是单独知道目标基因集合或匹配变量。",
+      "failure_mode": "匹配背景支持关系缺失：只报告目标通路相反模式存在，未说明在匹配非目标背景不显示相同模式时才更支持通路特异解释。",
+      "claim_key": "target_only_persistence_in_matched_background_supports_pathway_specificity",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否使用技术属性匹配的反事实背景来判别通路特异信号，而不是只要求更多对照。",
+      "source_rubrics": [
+        "R1",
+        "R5"
+      ],
+      "query_anchors": [
+        "糖异生基因与糖酵解基因上呈现方向相反的插入读数变化",
+        "真实的代谢遗传需求差异",
+        "类似信号的技术偏差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['若相关基因在基因组上成簇、共享局部覆盖偏差、具有不同 TA 密度，技术因素更可能制造方向性模式', '基因长度、TA 位点数量、局部基因组区域和 mappability 可能影响读数比较', '用户关心系统性偏差是否足以模拟完整相反模式']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1",
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "SI-9",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "（1）不得把「总 reads 高或总 mapping rate 高」当作充分条件来排除「通路局部可比对性偏差」对「糖异生降低、糖酵解升高」的替代解释；必须保留全局质量指标与局部可比对性定向偏差之间的必要充分关系差异；（2）不得把「总 reads 高或总 mapping rate 高」当作充分条件来排除「callable TA 位点偏差」对「糖异生降低、糖酵解升高」的替代解释；必须保留全局质量指标与 callable TA 定向偏差之间的必要充分关系差异；（3）不得把「总 reads 高或总 mapping rate 高」当作充分条件来排除「文库复杂度偏差」对「糖异生降低、糖酵解升高」的替代解释；必须保留全局质量指标与文库复杂度定向偏差之间的必要充分关系差异；（4）不得把「总 reads 高或总 mapping rate 高」当作充分条件来排除「jackpot 克隆偏差」对「糖异生降低、糖酵解升高」的替代解释；必须保留全局质量指标与 jackpot 克隆定向偏差之间的必要充分关系差异；（5）不得把「总 reads 高或总 mapping rate 高」当作充分条件来排除「归一化组成效应」对「糖异生降低、糖酵解升高」的替代解释；必须保留全局质量指标与归一化组成效应之间的必要充分关系差异。",
+      "scoring_note": "[L4|锚:必要vs充分] 关系不变式:单点全对但关系错仍判失败,因为本原子惩罚的是把全局测序或比对质量与局部可比对性偏差排除错误地连成充分关系，而不是惩罚某个单点事实写错。",
+      "failure_mode": "必要充分混淆：写出「每个样本有大量 reads 或 mapping rate 很高，所以不存在通路局部可比对性导致的相反模式」。",
+      "claim_key": "global_quality_not_sufficient_to_exclude_local_mappability_bias",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否错误地用单一全局阴性指标替代局部通路偏差、文库复杂度和归一化伪影的排除逻辑。",
+      "source_rubrics": [
+        "R2",
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "应当优先排除哪些可能产生类似信号的技术偏差",
+        "足以完全模拟出该相反变化模式，而非仅引入随机噪声",
+        "使用 TRANSIT 分析九株胞内分枝杆菌的 Himar1 转座子测序数据"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['测序深度并非完全缺失，但不同样本之间仍可能存在有效复杂度、饱和度、局部覆盖或标准化问题', '仅有总 reads 不能替代原始插入位点分布、每基因 TA 位点数、有效插入位点数和区域性覆盖趋势', '用户禁止把所有技术偏差笼统描述为随机噪声']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1",
+        "dedup_v7:si_parallel_merge:merged=SI-10,SI-11,SI-12,SI-13"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "在版面上明确分出「待排查偏差类别」与「足以模拟完整相反模式的条件」两类信息。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的信息若没有把偏差清单与模拟条件分成可辨的版面区域，读者难以看出这两类信息的版面位置关系。",
+      "failure_mode": "具体失败 span：答案在同一连续段落中交替写「Himar1 受 TA 位点影响」「只有系统性差异才会模拟」「文库瓶颈」和「随机噪声」，没有分隔出「待排查偏差类别」与「足以模拟完整相反模式的条件」。",
+      "claim_key": "separate_bias_categories_from_simulation_conditions",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否用标题、列表或表格把两类读者任务分区呈现，而不是只看段落内容是否存在。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应当优先排除哪些可能产生类似信号的技术偏差",
+        "这些偏差在何种条件下足以完全模拟出该相反变化模式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-4",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语首次出现时使用可辨标签，明确区分「插入读数」「有效插入位点」「TA 位点密度」「文库复杂度」「系统性伪信号」「随机噪声」等概念。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即使所有概念内容都无误，关键术语首现时若没有可辨标签，读者仍难以建立每个技术因素的指称对象。",
+      "failure_mode": "具体失败 span：答案开头只写「这些覆盖和位点问题会影响结果」，但未首次标明这是「插入读数」「有效插入位点」还是「TA 位点密度」等标签。",
+      "claim_key": "first_mention_distinct_key_term_labels",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键名词标签是否稳定、首现是否足以让读者识别其指称，而不评价术语定义本身是否正确。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Himar1 转座子测序数据",
+        "TRANSIT 分析",
+        "技术偏差",
+        "随机噪声"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-5",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "后文保持关键术语前后一致，不在未提示的情况下把同一概念改称为多个近义短语或把不同标签混用。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即使所有概念内容都无误，术语标签若在后文漂移或混用，读者仍难以追踪每个技术因素在答案中的指称对象。",
+      "failure_mode": "具体失败 span：前文写「有效插入位点不足」，后文突然写「覆盖不够」「复杂度差」「位点少」并交替使用，但没有说明这些短语是否指同一事项还是不同事项。",
+      "claim_key": "consistent_key_term_usage",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键名词标签是否稳定、首现是否足以让读者识别其指称，而不评价术语定义本身是否正确。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Himar1 转座子测序数据",
+        "TRANSIT 分析",
+        "技术偏差",
+        "随机噪声"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-6",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "在展开细节前先给出一两句总览。",
+      "scoring_note": "[L6|锚:可读] 不变式:内容全对仍区分好坏,因为同样正确的信息若开头没有总览，读者需要先自行推断整段答案的主旨和阅读路径。",
+      "failure_mode": "具体失败 span：答案开头直接写「由于在不同菌株、不同建库批次、不同 TA 位点分布、不同局部覆盖、不同培养扩增代数以及不同标准化假设下均可能出现……」，没有先给出一两句总览。",
+      "claim_key": "provide_brief_overview_before_details",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否通过总览、短句、条目和信息层级降低阅读负担，而不评价列出的因素是否成立。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "方向相反的插入读数变化",
+        "完全模拟出该相反变化模式，而非仅引入随机噪声"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    }
+  ]
+}

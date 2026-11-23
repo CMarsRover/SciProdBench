@@ -1,0 +1,53 @@
+schema_version = "1.4"
+
+[task]
+name = "sciprodbench/q_88f4b902"
+version = "1.0.0"
+description = "NPS 代谢物：SyGMa 候选更多意味着什么"
+authors = [{ name = "SciProdBench", email = "unknown" }]
+keywords = ["chemistry", "scientific_reasoning", "metabolite_ablation", "pytest"]
+
+[metadata]
+difficulty = "hard"
+category = "scientific_reasoning"
+kind = "metabolite_ablation"
+source_sciprodbench_task_id = "q_88f4b902"
+paper = "Identifying_metabolites_of_new_psychoactive_substances_in_silico"
+# Physics Harbor template paths (copy these keys on later tasks).
+workdir = "/app"
+data_dir = "/app/data"
+results_dir = "/app/results"
+report_path = "/app/report.md"
+tests_mount = "/tests"
+reward_path = "/logs/verifier/reward.txt"
+required_result_files = [
+    "compound_metrics.csv",
+    "tool_aggregate_metrics.csv",
+    "glucuronide_gap_analysis.csv",
+    "tool_intersection.csv",
+    "burden_recall_frontier.csv",
+]
+gold_contract = "run_py_pelletier_nps_tables"
+notes = """
+Environment: Linux python:3.12-slim base. Scientific packages are NOT preinstalled; the agent (and solve.sh) must pip install if needed.
+Data visible to the agent lives under /app (see data_dir). Hidden checks live in /tests and are mounted only at verify time.
+Do not use /app/result (singular). Only /app/results is scored.
+No rewrite field in task.json; instruction uses README/query scientific question aligned to data/run.py.
+Old unittest asked for query-recipe RDKit SMARTS engine / cycle=1/2/3 ablation. Locked object is published Pelletier 2025 NPS tables (cycle=1 vs SyGMa); no fabricated cycle=2/3.
+"""
+
+[agent]
+timeout_sec = 5400
+
+[verifier]
+timeout_sec = 180
+
+[environment]
+docker_image = "harbor-chemistry-slim:latest"
+os = "linux"
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+allow_internet = true

@@ -1,0 +1,18 @@
+{
+  "task_id": "q_0a9ba122",
+  "title": "AgCu CO2RR — *CO coverage vs interface causality with real ATR-SEIRAS data",
+  "checks": [
+    {"name": "DIM-1-seiras_peaks_file",   "layer": 1, "weight": 1.0, "type": "file_exists", "file": "raman_peak_fit.csv", "expected": "ATR-SEIRAS CO-stretch peak features per potential", "citation": ""},
+    {"name": "DIM-2-intermediates_file",  "layer": 1, "weight": 1.0, "type": "file_exists", "file": "figshare_figure4_correlations.csv", "expected": "Real *COCO/*COCHO intensity data from Figshare figure_4f", "citation": "Li et al. 2025 Nat. Catal. (DOI:10.1038/s41929-025-01327-2)"},
+    {"name": "DIM-3-joined_summary",      "layer": 1, "weight": 1.0, "type": "file_exists", "file": "figshare_figure4_summary.csv", "expected": "Potential-joined coverage + intermediate table", "citation": ""},
+    {"name": "DIM-4-coverage_proxy",      "layer": 1, "weight": 1.0, "type": "column_exists", "file": "raman_peak_fit.csv", "column": "co_coverage_proxy", "expected": "Band-area normalized CO coverage proxy computed", "citation": ""},
+    {"name": "DIM-5-correlation_col",     "layer": 1, "weight": 1.0, "type": "column_exists", "file": "coverage_correlation.csv", "column": "pearson_r", "expected": "Pearson r values reported", "citation": ""},
+    {"name": "DIM-6-partial_corr_row",    "layer": 1, "weight": 1.0, "type": "row_filter_count", "file": "coverage_correlation.csv", "filter": {"comparison": "partial_co_coverage_vs_COCO_controlling_potential"}, "min_count": 1, "expected": "Partial correlation after controlling for potential computed", "citation": ""},
+    {"name": "DIM-7-model_count",         "layer": 1, "weight": 1.0, "type": "unique_count", "file": "co2rr_model_aic.csv", "column": "model", "min_count": 3, "expected": "At least 3 AIC model comparisons", "citation": ""},
+    {"name": "DIM-8-potential_confounder","layer": 1, "weight": 1.0, "type": "row_filter_count", "file": "coverage_correlation.csv", "filter": {"comparison": "potential_vs_COCO"}, "min_count": 1, "expected": "Potential confound correlation explicitly computed", "citation": ""},
+    {"name": "DIM-9-equal_cov_design",    "layer": 1, "weight": 1.0, "type": "column_exists", "file": "equal_coverage_pairs.csv", "column": "design", "expected": "Equal-*CO-coverage control experiment proposed", "citation": ""},
+    {"name": "DIM-10-potential_points",   "layer": 1, "weight": 1.0, "type": "unique_count", "file": "figshare_figure4_correlations.csv", "column": "potential_V", "min_count": 5, "expected": "At least 5 potential data points from Figshare source", "citation": "Li et al. 2025 Figshare DOI:10.6084/m9.figshare.27199515"},
+    {"name": "NUM-1-partial_lt_simple",   "layer": 2, "weight": 3.0, "type": "custom", "fn": "co2rr_partial_corr_reduced", "expected": "|partial r| < |simple r|: controlling for potential weakens CO-coverage/COCO correlation", "citation": "Pearl 2009 Causality (controlling for shared confounder reduces apparent correlation)"},
+    {"name": "NUM-3-data_coverage",       "layer": 2, "weight": 1.0, "type": "unique_count", "file": "raman_peak_fit.csv", "column": "potential_V", "min_count": 5, "expected": "CO stretch peaks extracted at >= 5 applied potentials", "citation": "Li et al. 2025 Figshare figure_4d/4e cover -0.4 to -1.6 V vs RHE"}
+  ]
+}

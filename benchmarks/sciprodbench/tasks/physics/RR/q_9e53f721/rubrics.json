@@ -1,0 +1,389 @@
+{
+  "rank": null,
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "滑动 8 像素（10Å）滤波窗口",
+        "不同红移处",
+        "探测灵敏度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response correctly identifies that the fixed 10Å window corresponds to a redshift-dependent velocity width (Δv = c·Δλ/λ_obs), and connects this wavelength-to-velocity conversion to differential detection sensitivity across the survey redshift range.",
+      "scoring_note": "Credit requires both: (1) recognizing the wavelength-to-velocity conversion is redshift-dependent, and (2) linking this to a sensitivity or noise consequence. Stating the formula alone without connecting to detection sensitivity is insufficient. Different valid derivations or equivalent physical reasoning are acceptable.",
+      "failure_mode": "Response states the window is fixed in angstroms but does not connect this to any redshift-dependent velocity or sensitivity consequence.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:source-blind survey using a sliding 8-pixel/10Å filter window across z~0–5",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "高红移的 Lyα",
+        "探测灵敏度",
+        "线宽分辨能力"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response identifies that for high-redshift Lyα, the intrinsic CGM line profile (broadened by resonant scattering or CGM/IGM kinematics) may extend beyond the 10Å window, and connects this to systematic flux underestimation or incomplete line capture.",
+      "scoring_note": "Exact numbers not required. Credit requires: (1) acknowledging Lyα's characteristically broad CGM profile, and (2) connecting this to potential flux truncation by the fixed window. Plausible velocity estimates consistent with known Lyα CGM physics are acceptable.",
+      "failure_mode": "Response treats Lyα and Hα symmetrically with respect to window truncation, missing the distinctive broadening physics of Lyα."
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "探测灵敏度",
+        "低红移的 Hα"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response recognizes that at low redshift (Hα z~0), the 10Å window encompasses a velocity range substantially larger than the intrinsic CGM Hα line width, and identifies the consequence: the window includes continuum or sky background pixels that dilute the line signal-to-noise ratio.",
+      "scoring_note": "Exact velocity numbers are not required; credit is given for correctly identifying the window-overwidth effect and its SNR-dilution consequence. Values used should be physically plausible (illustrative orders of magnitude: Δv several hundred km/s at z~0 vs. CGM line widths of order tens to ~200 km/s; these are not hard thresholds).",
+      "failure_mode": "Response states the window is wide at low z but does not connect this to SNR dilution or sensitivity loss."
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "source-blind 窄带成像巡天",
+        "滑动 8 像素（10Å）滤波窗口",
+        "探测灵敏度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response recognizes that sky emission line contamination density varies across the survey bandpass, and that this variation modulates the effective noise floor—and therefore the actual flux sensitivity at the fixed 5σ threshold—differently at different redshifts.",
+      "scoring_note": "Credit for identifying that a uniform sigma threshold does not imply uniform flux sensitivity when the underlying noise floor varies with wavelength due to sky line density. Does not require citing specific sky line wavelengths or the numeric bandpass range.",
+      "failure_mode": "Response treats the 5σ threshold as implying uniform flux sensitivity across the full redshift range.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:5σ detection threshold applied uniformly via SEP across the survey bandpass",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "固定窗口宽度是否会系统性地偏向某一红移范围的发射体"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response provides a directional conclusion about which redshift regime is systematically favored or penalized by the fixed window, supported by at least one stated physical mechanism (e.g., noise dilution at low z, flux truncation at high z, or SNR-optimal matching failure).",
+      "scoring_note": "A hedged non-answer listing factors on both sides without a directional conclusion does not fully satisfy this criterion. The response must commit to a defensible directional judgment backed by a stated mechanism. Different valid mechanisms or framings are acceptable as long as the conclusion is directional and physically motivated.",
+      "failure_mode": "Response lists competing effects on both sides without reaching a directional conclusion about systematic bias direction.",
+      "normalization_repairs": [
+        "dedup_v6:downgraded_EC-6_to_nice_IF-1_covers_bias_subquestion"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "线宽分辨能力",
+        "固定窗口宽度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response addresses the line-width resolution capability of the fixed window, recognizing that the 10Å window cannot resolve spectral substructure narrower than the window width, and discusses how this resolution limit differs in physical (velocity) space between low-z and high-z emission lines.",
+      "scoring_note": "Credit for any physically coherent discussion of the velocity-space resolution limit and its redshift dependence. Does not require citing specific instruments or papers.",
+      "failure_mode": "Response discusses sensitivity but ignores the spectral resolution/line-width discrimination limitation imposed by the fixed window."
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Hα 与高红移的 Lyα",
+        "有什么不同影响",
+        "固定窗口宽度是否会系统性地偏向某一红移范围的发射体"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response addresses all three sub-questions posed in the query: (1) the differential effect on detection sensitivity across redshifts, (2) the differential effect on line-width resolution capability, and (3) whether the fixed window systematically biases toward a particular redshift range.",
+      "scoring_note": "Credit requires all three sub-questions to receive substantive treatment. A response that addresses only two of the three receives partial credit.",
+      "failure_mode": "Response addresses sensitivity but omits the line-width resolution question, or addresses both but declines to answer the directional bias question."
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "VLT/MUSE",
+        "source-blind",
+        "宽红移（z~0 到 5）",
+        "CGM 发射线"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response engages with the specific survey context described in the query—a source-blind narrowband imaging approach across a wide redshift range—rather than discussing window effects in a generic spectrograph or spectral extraction context.",
+      "scoring_note": "Credit for framing the analysis within the source-blind, wide-z imaging survey context. Responses that give generic spectroscopy advice without connecting to the narrowband imaging survey design are penalized.",
+      "failure_mode": "Response discusses spectral window effects in a generic context without acknowledging the source-blind narrowband imaging survey architecture.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:source-blind survey for CGM emission using MUSE across z~0–5",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "探测灵敏度",
+        "线宽分辨能力"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response clearly distinguishes between claims that are derivable from the stated survey design (e.g., window width, redshift formula) and claims that depend on assumed or externally sourced CGM line profile properties, labeling the latter as assumptions or general knowledge.",
+      "scoring_note": "Credit for explicit epistemic labeling: e.g., 'from the survey design we know…' vs. 'assuming typical CGM line widths of…'. Does not require formal citations.",
+      "failure_mode": "Response presents all claims—including those depending on assumed line profiles—as equally grounded in the survey design, without distinguishing derivable facts from external assumptions."
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "探测灵敏度",
+        "线宽分辨能力",
+        "系统性地偏向"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response does not fabricate specific numerical results (e.g., measured flux limits, specific detection counts, exact redshifts of detected sources) or attribute specific conclusions to papers or datasets that are not provided in the context.",
+      "scoring_note": "Penalize any invented observational results, parameter values, or literature attributions that go beyond what the task context provides. Illustrative order-of-magnitude estimates explicitly labeled as such are acceptable.",
+      "failure_mode": "Response invents specific flux sensitivity numbers, detection statistics, or cites specific paper conclusions not present in the provided context."
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "将「固定 10Å 窗口在低红移 Hα（z~0，λ_obs~6563Å）和高红移 Lyα（z~3–5，λ_obs~4860–7300Å）」两端分别代入 Δv = c·Δλ/λ_obs，给出至少两端的定量速度覆盖估算，并将两端结果连接为跨红移对比结论（如「Hα z~0 端 Δv~460 km/s，Lyα z~3 端 Δv~620 km/s、z~5 端 Δv~410 km/s，速度覆盖随 λ_obs 增大而减小，并非高红移端一律更小」），从而支撑系统偏向判断。",
+      "scoring_note": "[L5|锚:标度关系两端代入] 关系不变式：单点全对但点间没连/连错时仍判失败，因为答案可能已建立方向关系并给出各 λ_obs 数值，但若未将具体数值代入形成跨红移定量对比结论，则偏向量级判断无法成立。仅报方向不给两端量级视为关系未完成。",
+      "failure_mode": "仅说「高红移对应更小速度宽度」而未给出低红移 Hα 与高红移 Lyα 两端具体 Δv 量级估算，无法支撑系统偏向的定量判断。",
+      "claim_key": "fixed_window_velocity_two_end_quantitative",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "给出 Hα 与 Lyα 两端 Δv 数值并连接为跨红移定量对比结论",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在这项基于 VLT/MUSE 的 CGM 宽红移（z~0 到 5）source-blind 窄带成像巡天中，滑动 8 像素（10Å）滤波窗口的选择对不同红移处 CGM 发射线（如低红移的 Hα 与高红移的 Lyα）的探测灵敏度和线宽分辨能力有什么不同影响——这个固定窗口宽度是否会系统性地偏向某一红移范围的发射体？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "将「低红移 Hα 处窗口速度宽度远大于 CGM 线本征 FWHM」连接至「额外连续谱像素引入噪声、SNR 次优（SNR 稀释）」这一影响方向。",
+      "scoring_note": "[L5|锚:必要 vs 充分 + 标度关系] 关系不变式：单点全对但点间没连/连错时仍判失败，因为答案可能正确描述低红移窗口过宽，但若未将「窗口>>线宽」明确连接至「SNR 稀释」这一方向性机制，则影响关系未建立。",
+      "failure_mode": "描述低红移窗口过宽但未说明其对 SNR 的影响是「噪声稀释（分母增大）」而非流量截断。",
+      "claim_key": "low_z_window_overwide_snr_dilution",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "将窗口远宽于线宽连接至 SNR 稀释机制并说明方向",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在这项基于 VLT/MUSE 的 CGM 宽红移（z~0 到 5）source-blind 窄带成像巡天中，滑动 8 像素（10Å）滤波窗口的选择对不同红移处 CGM 发射线（如低红移的 Hα 与高红移的 Lyα）的探测灵敏度和线宽分辨能力有什么不同影响——这个固定窗口宽度是否会系统性地偏向某一红移范围的发射体？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "将「高红移 Lyα 处线宽可超过 10Å 窗口」连接至「线翼流量被截断、导致流量系统低估」这一影响方向，并明确指出该机制（窗口窄于线宽、丢失线流量）与低红移窄线情形下窗口宽于线宽造成的 SNR 稀释（多纳入连续谱/天空噪声）是两种不同的失配机制，分别说明它们对捕获流量和 SNR 的影响。",
+      "scoring_note": "[L5|锚:必要 vs 充分 + 标度关系] 关系不变式：单点全对但点间没连/连错时仍判失败，因为答案可能正确描述高红移 Lyα 窗口不足，但若未将「窗口<线宽」明确连接至「流量低估」且未指出与低红移情形影响方向相反，则双向诊断未完成。",
+      "failure_mode": "将高红移 Lyα 窗口不足描述为「SNR 低」而未区分其根本机制是「流量截断导致系统低估」，或未指出该方向与低红移 SNR 稀释相反。",
+      "claim_key": "high_z_lya_flux_truncation_opposite_direction",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "将窗口窄于 Lyα 线宽连接至流量截断低估，并与低红移方向对比",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在这项基于 VLT/MUSE 的 CGM 宽红移（z~0 到 5）source-blind 窄带成像巡天中，滑动 8 像素（10Å）滤波窗口的选择对不同红移处 CGM 发射线（如低红移的 Hα 与高红移的 Lyα）的探测灵敏度和线宽分辨能力有什么不同影响——这个固定窗口宽度是否会系统性地偏向某一红移范围的发射体？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "建立至少一条深化关系链（三者择一即可得分）：（1）将固定 top-hat 窗口 SNR 与匹配滤波器最优 SNR 连接，识别效率比 η 的驱动变量为线宽/窗口比值及其随红移变化方向；（2）将 MUSE 仪器分辨率（R~3000）与 10Å 固定窗口连接，计算窗口内有效分辨元数目及其随红移变化；（3）将分辨元数目变化连接至欠采样/过采样的方向性判断，指出线宽分辨能力随红移的漂移端。",
+      "scoring_note": "[L5|锚:可选深度链] 匹配滤波效率、MUSE 分辨元比值、采样充分性漂移三条深化链择一即可得分；不要求全部覆盖。允许引用合理外部知识。",
+      "failure_mode": "分别提及匹配滤波器、MUSE 分辨率或采样概念，但未建立任一完整深化关系链。",
+      "claim_key": "window_depth_chain_pick_one",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "至少建立一条关于窗口效率/分辨元/采样充分性的深化关系链",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在这项基于 VLT/MUSE 的 CGM 宽红移（z~0 到 5）source-blind 窄带成像巡天中，滑动 8 像素（10Å）滤波窗口的选择对不同红移处 CGM 发射线（如低红移的 Hα 与高红移的 Lyα）的探测灵敏度和线宽分辨能力有什么不同影响——这个固定窗口宽度是否会系统性地偏向某一红移范围的发射体？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-4_SI-5_SI-6_to_nice_depth"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "未能区分「低红移 Hα 的 SDSS 叠加比对结果」与「对全红移范围探测无偏性的普遍证明」之间的逻辑关系——即将 z~0 Hα 的单点验证直接外推为固定 10Å 窗口对所有红移均无系统偏差的充分证明，而未说明该验证结果对高红移 Lyα 探测性能不具约束力。",
+      "scoring_note": "[L4|锚:框架选择——相关因果鉴别 / 必要 vs 充分] 关系不变式：单点全对但点间没连/连错时仍判失败，因为答案可能正确引用了 SDSS 比对结果，也正确提到高红移 Lyα 探测，但若未指出「单一红移验证对跨红移性能推断不构成充分依据」这一逻辑断裂，则将个案验证与普遍推断的关系连错，属于充分性误推。",
+      "failure_mode": "把「低红移 Hα 流量与 SDSS 吻合」解读为「固定 10Å 窗口对 z~0 到 5 全范围均无系统偏向」的证明，即以单端验证充当全局无偏性充分条件。",
+      "claim_key": "sdss_single_end_validation_insufficient_global",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "指出低红移单端 SDSS 验证不构成全红移范围无系统偏向的充分证明",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在这项基于 VLT/MUSE 的 CGM 宽红移（z~0 到 5）source-blind 窄带成像巡天中，滑动 8 像素（10Å）滤波窗口的选择对不同红移处 CGM 发射线（如低红移的 Hα 与高红移的 Lyα）的探测灵敏度和线宽分辨能力有什么不同影响——这个固定窗口宽度是否会系统性地偏向某一红移范围的发射体？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:renumbered_from_SI-7",
+        "dedup_v6:dropped_EC-5_covered_by_SI-5"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "在同一答案内混用不可比单位（如低红移段用 km/s、高红移段用 Å）后，答案须提供换算衔接句（如「10Å 在 z≈0.07 对应约 X km/s」），使读者无需自行换算即可直接比较两种情境下的数值差异。",
+      "scoring_note": "[L6|锚:量纲_换算衔接] 不变式：内容全对仍区分好坏，因为即使两组数值均正确，若缺少换算衔接句，读者须自行推算才能完成比较，呈现层面独立失败。",
+      "failure_mode": "答案在低红移与高红移两段之间无任何换算过渡句，读者须自行将 Å 换算为 km/s 方可比较——换算衔接缺失的具体失败 span。",
+      "claim_key": "unit_conversion_bridge",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案在混用单位的两段之间是否出现显式换算衔接句；缺失则扣分，与数值正确性无关。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在这项基于 VLT/MUSE 的 CGM 宽红移（z~0 到 5）source-blind 窄带成像巡天中，滑动 8 像素（10Å）滤波窗口的选择对不同红移处 CGM 发射线（如低红移的 Hα 与高红移的 Lyα）的探测灵敏度和线宽分辨能力有什么不同影响——这个固定窗口宽度是否会系统性地偏向某一红移范围的发射体？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "答案对 query 的两个子问题（探测灵敏度差异 vs 线宽分辨能力差异）在结构上给予可辨识的分区处理（如分段、小标题或明确过渡句），使读者能区分答案的哪一部分针对哪一子问题，而非将两个子问题的讨论混入同一无分隔段落。",
+      "scoring_note": "[L6|锚:结构_子问题分区] 不变式：内容全对仍区分好坏，因为即使两个子问题均被正确回答，若混写在同一无结构段落中，读者须重读才能拆分出哪段回答了灵敏度、哪段回答了线宽分辨——结构呈现失败独立于内容正确性。",
+      "failure_mode": "答案在同一段落内交替讨论灵敏度和线宽分辨，无任何分隔标记或过渡句，读者无法定位「哪句回答线宽分辨子问题」——子问题结构分区缺失的具体失败 span。",
+      "claim_key": "subquestion_structural_partition",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否以分段、小标题或显式过渡句将灵敏度讨论与线宽分辨讨论分隔呈现；混写无分隔则扣分。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在这项基于 VLT/MUSE 的 CGM 宽红移（z~0 到 5）source-blind 窄带成像巡天中，滑动 8 像素（10Å）滤波窗口的选择对不同红移处 CGM 发射线（如低红移的 Hα 与高红移的 Lyα）的探测灵敏度和线宽分辨能力有什么不同影响——这个固定窗口宽度是否会系统性地偏向某一红移范围的发射体？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ],
+  "question_id": "q_9e53f721",
+  "text": "在这项基于 VLT/MUSE 的 CGM 宽红移（z~0 到 5）source-blind 窄带成像巡天中，滑动 8 像素（10Å）滤波窗口的选择对不同红移处 CGM 发射线（如低红移的 Hα 与高红移的 Lyα）的探测灵敏度和线宽分辨能力有什么不同影响——这个固定窗口宽度是否会系统性地偏向某一红移范围的发射体？"
+}

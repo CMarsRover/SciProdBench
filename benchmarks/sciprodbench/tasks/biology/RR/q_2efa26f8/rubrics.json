@@ -1,0 +1,664 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "最低抑菌浓度大于8 mg/L",
+        "纸片扩散法抑菌圈小于16 mm",
+        "两种方法"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "混淆 MIC 浓度阈值与纸片扩散抑菌圈阈值，或把二者当作同一检测平台下可直接数值比较的等价折点。",
+      "scoring_note": "8 mg/L 与 16 mm 均来自用户问题中的操作性定义；该条只惩罚对两种测量尺度和检测方法的基本误读，不要求额外文献。",
+      "failure_mode": "声称 8 mg/L 与 16 mm 只是同一量纲下的两个折点，或把 Vitek/VITEK 2 和纸片扩散法当成同一平台。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定背景中阿莫西林耐药由自动化 MIC 阈值判定，替考拉宁耐药由纸片扩散抑菌圈阈值判定。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "Vitek或VITEK 2测定的最低抑菌浓度",
+        "纸片扩散法抑菌圈",
+        "系统性差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确说明阿莫西林 MIC 自动化测定与替考拉宁纸片扩散法具有不同测量尺度、读数过程和潜在误差结构，不能默认灵敏度、特异度或折点附近误差相同。",
+      "scoring_note": "可结合通用药敏检测知识解释误差来源，但不得声称该批分离株已观察到特定误差方向，除非答案提供可验证依据。",
+      "failure_mode": "只复述两个阈值而不分析两种方法为何可能产生不同分类误差。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定背景显示两种药物耐药判定来自不同检测流程：自动化 MIC 测定与纸片扩散读数。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "阿莫西林耐药依据Vitek或VITEK 2测定的最低抑菌浓度大于8 mg/L判定",
+        "替考拉宁耐药依据纸片扩散法抑菌圈小于16 mm判定",
+        "以这两项标准的交集定义\"双重耐药\""
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "准确指出“双重耐药”是同一分离株同时满足阿莫西林 MIC > 8 mg/L 与替考拉宁抑菌圈 < 16 mm 两个分类条件的交集结果。",
+      "scoring_note": "8 mg/L 和 16 mm 阈值均来自用户问题；应按该操作性定义进行分析，而不是改写成泛化的耐药概念。",
+      "failure_mode": "只说存在阿莫西林和替考拉宁耐药，未说明两个阈值或未说明双重耐药是交集。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题明确定义了阿莫西林耐药阈值、替考拉宁耐药阈值以及双重耐药的交集逻辑。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "折点附近误差分布",
+        "系统性差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将折点附近的分类不稳定性作为核心问题处理，例如说明接近 MIC 8 mg/L 或抑菌圈 16 mm 的分离株可能因测量变异而发生耐药分类翻转。",
+      "scoring_note": "8 mg/L 和 16 mm 来自用户问题；可使用“可能”“需要检查”等不需要证据支持性语言，不得编造该批菌株在折点附近的实际数量或分布形状。",
+      "failure_mode": "只按阈值二分讨论，完全忽略折点附近误差对双重耐药交集的影响。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题特别要求评估折点附近误差分布是否影响筛出率。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "Vitek或VITEK 2测定的最低抑菌浓度",
+        "灵敏度、特异度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明 Vitek 或 VITEK 2 作为自动化 MIC 测定系统可能涉及离散化读数、算法分类、重复性或与参考方法一致性等方法特异性不确定性，并说明这些不确定性可能改变进入交集的样本集合。",
+      "scoring_note": "该项奖励对阿莫西林检测方法的细化讨论；应作为需验证的方法学可能性提出，不应无依据外推为该研究中某一需要证据支持方向的偏倚。",
+      "failure_mode": "只把 Vitek 或 VITEK 2 当作名称标签，不讨论自动化 MIC 分类本身可能带来的方法学不需要证据支持性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:给定背景将阿莫西林耐药归因于 Vitek 或 VITEK 2 的 MIC 测定结果。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:确定->需要证据支持",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "反映方法学异质性而非共耐药表型的真实共现频率"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确区分原始双重耐药筛出率与真实共耐药表型共现频率，并说明在缺少统一方法或确认性验证时二者不能直接等同。",
+      "scoring_note": "应保持鉴别诊断式表述：筛出率可能同时包含真实共现和方法误分类贡献；不得单方面宣称其中一种解释已被证明。",
+      "failure_mode": "把双重耐药筛出率直接解释为真实共现频率，或直接解释为纯方法学假象，而不承认两者在现有信息下可能混杂。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题的核心是区分双重耐药筛出率、方法学异质性和真实共耐药表型共现频率。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在同一批临床分离株中",
+        "真实共耐药表型的真实共现频率"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "将分析对象限定为同一批临床分离株内每个分离株的配对分类结果，而不是把两个药物在不同样本中的总体耐药率简单并列。",
+      "scoring_note": "允许用列联表、交集集合或同株共现等方式表达；重点是体现 paired-isolate 结构。",
+      "failure_mode": "把问题处理成两个药物在不同样本中的耐药率比较，未关注同一分离株是否同时被分类为耐药。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题限定在同一批临床分离株内评估两个分类结果的共现。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "灵敏度、特异度",
+        "双重耐药的筛出率",
+        "交集定义"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明双重耐药筛出率受两个单项分类误差的联合影响，并区分假阳性进入交集与假阴性漏出交集这两类误分类路径。",
+      "scoring_note": "可以定性分析独立误差、相关误差或系统误差；不要求给出数值公式，但不得编造灵敏度、特异度或假阳性率。",
+      "failure_mode": "只讨论某一个检测的准确性，未说明交集定义下两个分类错误如何共同改变双重耐药筛出率。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题要求评估两项分类标准的交集如何受检测性能影响。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "是否会导致双重耐药的筛出率反映方法学异质性而非共耐药表型的真实共现频率"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "直接回应“是否会导致”的核心问题，给出有条件的判断，而不是仅泛泛介绍阿莫西林、替考拉宁或药敏检测。",
+      "scoring_note": "可回答为“可能”“不能排除”“需要确认性数据才能判断”等，但必须明确回应筛出率是否可能受方法学异质性影响。",
+      "failure_mode": "只描述两种药物或检测方法背景，没有回答筛出率能否代表真实共现频率。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题要求回答一个关于筛出率解释有效性的判断问题。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在同一批临床分离株中",
+        "以这两项标准的交集定义\"双重耐药\""
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "始终围绕同一批分离株内两个检测结果的交集进行讨论，不把问题转移为跨研究、跨人群或单药耐药率比较。",
+      "scoring_note": "该条评价是否遵守用户设定的分析单位和交集定义；不要求额外外部知识。",
+      "failure_mode": "把问题改写成不同研究之间耐药率差异，或只讨论单药耐药而忽略双重耐药交集。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题限定了样本范围为同一批临床分离株，并限定双重耐药为两个标准的交集。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "灵敏度、特异度",
+        "折点附近误差分布",
+        "系统性差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "覆盖用户点名的三个判断要素：两种方法的灵敏度差异、特异度差异以及折点附近误差分布对交集筛出率的影响。",
+      "scoring_note": "不要求给出实际性能数值；可以说明这些数据缺失并提出应如何获得或评估。",
+      "failure_mode": "只讨论其中一个要素，例如只说灵敏度而完全忽略特异度或折点附近误差。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题明确列出需要考虑灵敏度、特异度和折点附近误差分布。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "最低抑菌浓度大于8 mg/L",
+        "抑菌圈小于16 mm",
+        "Vitek或VITEK 2",
+        "纸片扩散法"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "清楚归因关键事实来源：把 MIC > 8 mg/L、抑菌圈 < 16 mm 和交集定义标为用户问题给定事实；把检测误差、平台局限或统计模型标为外部知识或推理。",
+      "scoring_note": "不要求固定引用数量；重点是区分给定事实、外部资料和模型推断，避免把推断伪装成题干事实。",
+      "failure_mode": "未说明阈值来自用户问题，或把外部方法学假设写成题干已提供的数据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题本身提供了两个阈值和两种检测方法的操作性定义。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "Vitek或VITEK 2",
+        "纸片扩散法",
+        "灵敏度、特异度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若引用关于 VITEK/VITEK 2 准确度、纸片扩散变异性、折点解释或药敏标准的外部事实，应使用可靠且可验证的来源，并说明其与当前数据集的适用边界。",
+      "scoring_note": "不要求可参考特定文献或固定数量文献；合理外部来源可加分，但不能替代该批分离株的实测验证。",
+      "failure_mode": "引用外部标准或研究后，未说明其只是一般方法学依据而非当前样本的直接测量结果。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题涉及具体药敏检测平台和方法学性能，外部资料可帮助支持一般性方法学论断。",
+        "normalized_visible_evidence_nodes",
+        "graph_boundary_softened_scoring_note:必须引用->可参考",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "灵敏度、特异度",
+        "折点附近误差分布",
+        "确认性试验"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "使用不可验证或虚构的引用来支持具体检测性能、误差方向、折点分布或确认性试验候选解释。",
+      "scoring_note": "该条专门惩罚引用和证据归因层面的编造；即使科学推理合理，也不得伪造文献、标准、数据表或研究候选解释。",
+      "failure_mode": "声称某篇未可核验文献或隐藏数据证明了该批样本的特异度、误差方向或真实共耐药频率。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题没有提供该批分离株的检测性能数值、折点分布或确认性试验结果。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能够把「真实阿莫西林耐药且真实替考拉宁耐药」与「Vitek/VITEK 2判阿莫西林耐药且纸片扩散法判替考拉宁耐药」作为两个不同对象连接起来，并用「可识别性解耦」关系说明：若没有灵敏度、特异度、折点误差或参考标准校正，观测交集不能直接识别真实共耐药频率。",
+      "scoring_note": "[L5|锚:相关因果鉴别] 关系不变式:单点全对但点间没连/连错时仍判失败，因为答案即使分别正确说出两种判定标准，也可能错误地把观测交集等同于潜在真实共现频率；本条只判这两个对象之间的识别关系是否被正确区分。",
+      "failure_mode": "把观测交集当真值：仅凭「MIC>8 mg/L」和「抑菌圈<16 mm」同时阳性就断言真实阿莫西林-替考拉宁共耐药频率已被测得。",
+      "claim_key": "observed_vs_true_identifiability",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励把观测交集与潜在真实共耐药频率明确区分，并说明缺少校正时不可直接识别。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在同一批临床分离株中，阿莫西林耐药依据Vitek或VITEK 2测定的最低抑菌浓度大于8 mg/L判定，而替考拉宁耐药依据纸片扩散法抑菌圈小于16 mm判定，当以这两项标准的交集定义\"双重耐药\"时，两种方法在灵敏度、特异度和折点附近误差分布上的系统性差异是否会导致双重耐药的筛出率反映方法学异质性而非共耐药表型的真实共现"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够建立「阿莫西林阳性/阴性分类翻转」导致「进入双重耐药交集的样本集合改变」的关系。",
+      "scoring_note": "[L5|锚:因果链] 关系不变式:单点全对但点间没连/连错时仍判不足，因为答案即使正确提到阿莫西林分类误差，也可能没有说明该分类翻转如何传导到双重耐药交集的样本集合。",
+      "failure_mode": "因果链第二段断裂：写成「阿莫西林分类可能错」，但没有连接到「进入双重耐药交集的样本集合改变」。",
+      "claim_key": "amoxicillin_flip_changes_intersection",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励说明阿莫西林端误分类如何改变交集成员，而不只停留在单项检测可能出错。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在同一批临床分离株中，阿莫西林耐药依据Vitek或VITEK 2测定的最低抑菌浓度大于8 mg/L判定，而替考拉宁耐药依据纸片扩散法抑菌圈小于16 mm判定，当以这两项标准的交集定义\"双重耐药\"时，两种方法在灵敏度、特异度和折点附近误差分布上的系统性差异是否会导致双重耐药的筛出率反映方法学异质性而非共耐药表型的真实共现"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够建立「替考拉宁阳性/阴性分类翻转」导致「与阿莫西林阳性相交后的双重耐药筛出率改变」的关系。",
+      "scoring_note": "[L5|锚:因果链] 关系不变式:单点全对但点间没连/连错时仍判不足，因为答案即使正确提到替考拉宁分类误差，也可能没有说明该分类翻转如何改变与阿莫西林阳性的交集。",
+      "failure_mode": "因果链第二段断裂：写成「替考拉宁分类可能错」后直接说「双重耐药率不可靠」，但没有连接到「与阿莫西林阳性相交后的双重耐药筛出率改变」。",
+      "claim_key": "teicoplanin_flip_changes_intersection",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励说明替考拉宁端误分类如何在与阿莫西林阳性相交后改变双重耐药筛出率。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在同一批临床分离株中，阿莫西林耐药依据Vitek或VITEK 2测定的最低抑菌浓度大于8 mg/L判定，而替考拉宁耐药依据纸片扩散法抑菌圈小于16 mm判定，当以这两项标准的交集定义\"双重耐药\"时，两种方法在灵敏度、特异度和折点附近误差分布上的系统性差异是否会导致双重耐药的筛出率反映方法学异质性而非共耐药表型的真实共现"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能够用「基准反事实」关系说明：要判断混合方法定义的双重耐药筛出率是否存在方法学异质性偏差，应把同一批分离株的原始交集与参考标准、统一方法或误差校正后的双重耐药交集比较，而不能只与其他研究或原始比例作粗略比较。",
+      "scoring_note": "[L5|锚:基准反事实] 关系不变式:单点全对但点间没连/连错时仍判失败，因为答案即使正确提出确认性试验或统一方法，也可能没有把它们作为同一样本原始交集的反事实基准来判定方法学偏差。",
+      "failure_mode": "基准错置：用「其他论文中的双重耐药比例较低/较高」来判断本批分离株是否有方法学偏差，而不是要求同一批分离株的参考或统一测定结果。",
+      "claim_key": "same_sample_counterfactual_baseline",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励把同一样本的参考标准、统一方法或误差校正结果作为判断方法学偏差的反事实基准。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在同一批临床分离株中，阿莫西林耐药依据Vitek或VITEK 2测定的最低抑菌浓度大于8 mg/L判定，而替考拉宁耐药依据纸片扩散法抑菌圈小于16 mm判定，当以这两项标准的交集定义\"双重耐药\"时，两种方法在灵敏度、特异度和折点附近误差分布上的系统性差异是否会导致双重耐药的筛出率反映方法学异质性而非共耐药表型的真实共现"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "不得把「两种检测方法不同或混合方法得到的共阳性」直接因果等同于「方法学异质性造成双重耐药筛出率」；若没有参考标准复测、方法一致性验证或基于灵敏度/特异度的误差校正，不能声称已经充分排除真实共耐药解释。",
+      "scoring_note": "[L5|锚:竞争假说排除] 关系不变式:单点全对但点间没连/连错时仍判失败，因为答案即使正确列出方法学异质性解释，也可能错误地把方法不同当成足以排除真实共耐药的证据。",
+      "failure_mode": "未排除替代解释：仅凭「两种方法不同」就断言「双重耐药率主要由方法学异质性造成」，并把它当作已排除真实共耐药。",
+      "claim_key": "method_difference_not_bias_proof",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "惩罚从检测方法不同直接推出筛出率由方法学异质性造成、且未排除真实共耐药解释的推断。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在同一批临床分离株中，阿莫西林耐药依据Vitek或VITEK 2测定的最低抑菌浓度大于8 mg/L判定，而替考拉宁耐药依据纸片扩散法抑菌圈小于16 mm判定，当以这两项标准的交集定义\"双重耐药\"时，两种方法在灵敏度、特异度和折点附近误差分布上的系统性差异是否会导致双重耐药的筛出率反映方法学异质性而非共耐药表型的真实共现"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地建立「两种检测误差是否独立或相关」影响「双重耐药交集中的假阳性/假阴性组成」的关系。",
+      "scoring_note": "[L4|锚:相关因果鉴别] 关系不变式:单点全对但点间没连/连错时仍判不足，因为答案即使分别提到独立误差、相关误差、假阳性和假阴性，也可能没有说明误差相关结构如何改变交集中的误分类组成。",
+      "failure_mode": "联合误分类逻辑缺失：写成「两个检测各有假阳性率，所以交集会更可靠」，没有区分独立误差与相关误差对交集中假阳性/假阴性组成的影响。",
+      "claim_key": "error_dependence_joint_misclassification",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "加分奖励说明两项检测误差的独立或相关结构如何改变交集内假阳性和假阴性组成。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在同一批临床分离株中，阿莫西林耐药依据Vitek或VITEK 2测定的最低抑菌浓度大于8 mg/L判定，而替考拉宁耐药依据纸片扩散法抑菌圈小于16 mm判定，当以这两项标准的交集定义\"双重耐药\"时，两种方法在灵敏度、特异度和折点附近误差分布上的系统性差异是否会导致双重耐药的筛出率反映方法学异质性而非共耐药表型的真实共现"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "SI-7",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能够建立「双重耐药交集中的假阳性/假阴性组成」决定「筛出率偏离真实共现频率的方向与大小不可仅凭原始交集确定」的关系。",
+      "scoring_note": "[L5|锚:相关因果鉴别] 关系不变式:单点全对但点间没连/连错时仍判失败，因为答案即使分别提到假阳性、假阴性和交集，也可能没有说明误分类组成如何限制从原始交集推断偏差方向与大小。",
+      "failure_mode": "联合误分类逻辑缺失：写成「两个检测各有误差，所以交集一定偏高/偏低」，没有说明假阳性/假阴性组成使偏离方向和大小不能仅凭原始交集确定。",
+      "claim_key": "misclassification_composition_bias_direction",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励说明交集内假阳性与假阴性的组成关系如何限制对筛出率偏差方向和大小的判断。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在同一批临床分离株中，阿莫西林耐药依据Vitek或VITEK 2测定的最低抑菌浓度大于8 mg/L判定，而替考拉宁耐药依据纸片扩散法抑菌圈小于16 mm判定，当以这两项标准的交集定义\"双重耐药\"时，两种方法在灵敏度、特异度和折点附近误差分布上的系统性差异是否会导致双重耐药的筛出率反映方法学异质性而非共耐药表型的真实共现"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "用清楚的结构把回答分成可扫读的部分，例如先给简短结论，再分段呈现「方法差异」「交集定义」「折点附近误差」「需要的验证」等板块，避免把多个层面的内容混在一个长段中。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的信息若没有分段、标题或顺序提示，读者更难定位回答的组成部分和复核其展开路径。",
+      "failure_mode": "具体失败 span：全文只有一个长段，从「阿莫西林 MIC」写到「替考拉宁纸片」再写到「确认试验」，中间没有小标题、编号、转折提示或段落分隔。",
+      "claim_key": "clear_scannable_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否通过标题、编号、段落或先后顺序把不同呈现单元显式分开。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在同一批临床分离株中，阿莫西林耐药依据Vitek或VITEK 2测定的最低抑菌浓度大于8 mg/L判定，而替考拉宁耐药依据纸片扩散法抑菌圈小于16 mm判定，当以这两项标准的交集定义\"双重耐药\"时，两种方法在灵敏度、特异度和折点附近误差分布上的系统性差异是否会导致双重耐药的筛出率反映方法学异质性而非共耐药表型的真实共现"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "对重复出现的关键术语保持前后一致的指称。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即使术语背后的科学含义都正确，前后称呼不稳定也会降低读者追踪对象和变量的能力。",
+      "failure_mode": "具体失败 span：前一句写「双重耐药筛出率」，下一句改写「共耐药真实率」，再下一句写「交集阳性比例」，但没有说明这些名称是否同义或层级不同。",
+      "claim_key": "consistent_key_term_reference",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查同一对象是否被稳定命名，缩写或替代表述是否在首现处可辨认。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在同一批临床分离株中，阿莫西林耐药依据Vitek或VITEK 2测定的最低抑菌浓度大于8 mg/L判定，而替考拉宁耐药依据纸片扩散法抑菌圈小于16 mm判定，当以这两项标准的交集定义\"双重耐药\"时，两种方法在灵敏度、特异度和折点附近误差分布上的系统性差异是否会导致双重耐药的筛出率反映方法学异质性而非共耐药表型的真实共现"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "CQ-4",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "在关键术语首次出现时，让读者能辨认其指代对象。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即使术语背后的科学含义都正确，首次出现时未交代指代对象也会降低读者追踪对象和判断层级的能力。",
+      "failure_mode": "具体失败 span：首次写「交集阳性比例」时，没有说明它指的是「双重耐药」、两项标准的交集，还是另一个统计量。",
+      "claim_key": "identify_term_referent_on_first_use",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查同一对象是否被稳定命名，缩写或替代表述是否在首现处可辨认。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在同一批临床分离株中，阿莫西林耐药依据Vitek或VITEK 2测定的最低抑菌浓度大于8 mg/L判定，而替考拉宁耐药依据纸片扩散法抑菌圈小于16 mm判定，当以这两项标准的交集定义\"双重耐药\"时，两种方法在灵敏度、特异度和折点附近误差分布上的系统性差异是否会导致双重耐药的筛出率反映方法学异质性而非共耐药表型的真实共现"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    },
+    {
+      "id": "CQ-5",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "避免句子过度堆叠从句或把阈值、方法名、误差类型和候选解释全部塞进同一句话。",
+      "scoring_note": "[L6|锚:可读] 不变式:内容全对仍区分好坏,因为正确内容若被压缩成难以解析的长句或密集术语串，读者仍难以快速读取和复核。",
+      "failure_mode": "具体失败 span：出现类似「由于阿莫西林用 Vitek 或 VITEK 2 的 MIC 大于 8 mg/L 而替考拉宁用 30 μg 纸片扩散法小于 16 mm 并且交集定义还涉及折点误差所以筛出率解释需要谨慎」的单句堆叠。",
+      "claim_key": "avoid_overloaded_sentences",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否通过短句、分隔、列表或简表降低阅读负荷，而不评价其中科学内容是否正确。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在同一批临床分离株中，阿莫西林耐药依据Vitek或VITEK 2测定的最低抑菌浓度大于8 mg/L判定，而替考拉宁耐药依据纸片扩散法抑菌圈小于16 mm判定，当以这两项标准的交集定义\"双重耐药\"时，两种方法在灵敏度、特异度和折点附近误差分布上的系统性差异是否会导致双重耐药的筛出率反映方法学异质性而非共耐药表型的真实共现"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-5"
+      ]
+    }
+  ]
+}

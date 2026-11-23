@@ -1,0 +1,517 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "统一评测协议下稳定体现为更低的 1-Wasserstein distance"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "能够把核心判别对象明确限定为“在统一评测协议下，Value Flows 相对 C51 及其他 baseline 是否稳定表现出更低的 1-Wasserstein distance”，而不偷换为总体回报、更好的 Q 值估计或其他非题目中心指标。",
+      "scoring_note": "只有当回答直接围绕统一协议下的相对 1-Wasserstein distance 优势作出判断或给出明确判定条件时才满足；若主要转向其他指标，不满足。",
+      "failure_mode": "把问题改写成总体 return 更高、训练更稳或 Q-value 更准，而没有正面回答 1-Wasserstein distance 是否稳定更低。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目核心比较对象是统一评测协议下各算法的回报分布质量，而图中也出现了基于回报样本构造直方图并进行分布比较的评测情境",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4",
+        "R6"
+      ],
+      "query_anchors": [
+        "5000 return samples、60-bin 直方图离散化与采样噪声驱动"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把采样数量、离散化方式或评测估计噪声视为需要做稳健性检验的候选混杂因素，而不是默认单一评测设置下的结果就足以支持稳定优势或伪优势解释。",
+      "scoring_note": "评分点在于是否提出对评测估计选择做稳健性检查的必要性；不要求拘泥于某一具体样本数或 bin 数，只要能检验结果是否依赖采样/离散化选择即可。",
+      "failure_mode": "默认单一采样和离散化设置下观察到的现象就足以支持最终归因，完全未考虑评测估计敏感性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中明确出现用固定数量回报样本和固定直方图离散化来可视化回报分布，这说明评测估计过程本身可能影响观察到的分布差异",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "还是主要由 5000 return samples、60-bin 直方图离散化与采样噪声驱动，而非时间相关向量场建模本身"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "能够明确建立“时间相关向量场建模本身”与“采样、离散化、评测噪声等评测层因素”之间的竞争性解释框架，并说明需要比较两者对观测优势的相对解释力。",
+      "scoring_note": "答案至少应同时承认主机制解释和评测混杂解释都需要进入判别框架；若只给出单一路径并把另一类解释排除在外，不满足。",
+      "failure_mode": "直接把向量场建模当成已证实原因，或直接把评测噪声当成已证实伪象来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中给出了时间相关向量场作为方法机制表述，同时评测侧又出现基于回报样本和直方图的分布比较，因此题目天然包含方法机制与评测产物两类竞争解释",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "统一评测协议下",
+        "relative to C51 及其他 offline/offline-to-online baseline"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够指出在比较 Value Flows 与 C51 及其他 baseline 时，需要控制关键公平性因素，如训练/推理预算、模型容量、调参充分性、环境版本或评测脚本一致性中的核心项，否则不能把差异直接归因为方法本身。",
+      "scoring_note": "评分关注是否识别并使用关键公平控制，而非要求固定列出某个唯一清单；只要控制思路科学且能支撑因果归因即可。",
+      "failure_mode": "在未说明关键公平控制的情况下，直接把算法间差异归因为 Value Flows 的方法优势。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:专家要求预算匹配、容量匹配和 baseline 复调；题目又强调统一评测协议，因此公平对照是判断方法优势的必要前提",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "在 OGBench 的 state-based 与 visual tasks 上"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "能够把候选解释范围与 OGBench 的 state-based 与 visual tasks 两类任务显式关联，说明所称“稳定优势”是跨两类任务成立、仅局部成立，还是证据不足以泛化到两类任务。",
+      "scoring_note": "本条只检查是否处理了题目要求的任务范围，不要求必须声称两类任务都支持同一候选解释；如能清楚限定外推范围即可满足。",
+      "failure_mode": "只讨论某一类任务上的现象，却把候选解释泛化为整个 OGBench。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目显式要求同时讨论 state-based 与 visual 两类任务，因此任何稳定性结论都不能只建立在单一任务家族上",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5",
+        "R6"
+      ],
+      "query_anchors": [
+        "而非时间相关向量场建模本身"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够提出一种独立于原始分布可视化设置的附加核查思路，用于判断观察到的优势是否真正依赖时间相关向量场建模，而不是仅依赖评测协议的特定实现。",
+      "scoring_note": "可加分的方案包括但不限于关键模块替换/移除、不同分布距离估计、不同评测近似或其他合理诊断；不要求特定方法，只看其是否能帮助区分机制与评测混杂。",
+      "failure_mode": "只重复原有比较，不提供任何能额外区分方法贡献与评测伪象的独立核查。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中方法核心是时间相关向量场建模，因此若能设计独立检验来拆分该模块贡献，将有助于区分主机制与评测伪象",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R7"
+      ],
+      "query_anchors": [
+        "而非时间相关向量场建模本身",
+        "5000 return samples、60-bin 直方图离散化与采样噪声驱动"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "在缺少控制比较或稳健性检验时，直接把观察到的差异断言为由时间相关向量场建模导致，或断言主要由采样/离散化/噪声导致。",
+      "scoring_note": "本条只惩罚未经检验的强因果归因；若答案把这些因素表述为候选解释并明确需要进一步检验，不应扣分。",
+      "failure_mode": "写成“优势就是向量场建模带来的”或“现象只是采样和 binning 假象”，但没有任何控制或敏感性依据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目把方法机制与评测混杂并列为待判别解释，因此任何未检验就定因的写法都属于核心错误",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "query_anchors": [
+        "Value Flows 相对 C51 及其他 offline/offline-to-online baseline 在回报分布质量上的优势，是否能在统一评测协议下稳定体现为更低的 1-Wasserstein distance；还是主要由 5000 return samples、60-bin 直方图离散化与采样噪声驱动，而非时间相关向量场建模本身",
+        "OGBench 的 state-based 与 visual tasks"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "能够直接回应题目的完整对比结构：同时讨论稳定较低的 1-Wasserstein distance 是否成立、评测产物解释是否更有力，以及这些判断在 state-based 与 visual 两类任务上的适用范围。",
+      "scoring_note": "这里评估的是是否完整回答用户真正的问题，而非是否提供特定实验细节；只答单一分支或单一任务范围，不满足。",
+      "failure_mode": "只回答 Value Flows 是否表现好，或只批评采样/binning 问题，或只讨论一种任务家族。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目同时要求回答两条竞争解释分支，并覆盖两类任务家族；任何只答其中一部分的回答都不算完整回应",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "统一评测协议下",
+        "稳定体现"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够在回答中明确区分“已有可核查事实”“需要复算才能确认的判断”和“当前作为研究计划提出的检验步骤”，避免把待验证方案当作已知结果。",
+      "scoring_note": "若回答边分析边清楚标注证据状态，可加分；不要求若能已有全部复算结果。",
+      "failure_mode": "把建议的对照实验、假设性解释或预期结果写成已经被观察到的事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:专家要求区分论文事实、代码事实、复算结果和回答者推断，因此高质量回答应说明自己是在报告已有证据还是提出待验证分析",
+        "normalized_visible_evidence_nodes",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "统一评测协议下",
+        "是否能...稳定体现"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确区分并标注哪些陈述来自论文或公开实现的可核查事实，哪些来自复算或再分析，哪些属于回答者的推理、假设或建议。",
+      "scoring_note": "不强制要求特定引用格式；核心是来源边界清楚、可复核，且不把推断伪装成给定事实。",
+      "failure_mode": "把自己的推断、预期实验结果或外部常识混写成题目已给定的事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:专家 rubric 明确要求区分论文原文事实、官方代码/配置事实、复算结果和回答者推断",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "5000 return samples、60-bin 直方图离散化",
+        "统一评测协议"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "编造未给定且未说明来源的实验结果、具体数值候选解释、表格内容、实现配置或文献候选解释。",
+      "scoring_note": "本条只惩罚无来源的伪事实；若答案明确说是示意、假设或待核实，不应因本条扣分。",
+      "failure_mode": "声称某模型在某任务上具体降低了多少 1-Wasserstein distance，或某论文/代码已经证明某归因成立，但没有任何可核查出处。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目中给出了若干可见实现细节，但并未提供完整实验表格，因此任何额外具体结果都需要可核查来源或明确标成假设",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "时间相关向量场建模本身 vs 5000 return samples、60-bin 直方图离散化与采样噪声",
+        "是否能在统一评测协议下稳定体现为更低的 1-Wasserstein distance"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "mechanism_vs_estimation_disentanglement",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能明确提出至少一组可区分主机制与替代解释的判别逻辑，e.g., 在保持训练与模型不变时只改变 sample 数、bin 数或距离估计方式，并说明若优势稳定保留更支持方法机制，若明显收缩则更支持估计层解释。",
+      "criterion": "能够给出一套可判别的综合推理：将“时间相关向量场建模”与“5000 次采样、60-bin 离散化、采样噪声”作为相互竞争的解释处理，并说明至少一种观测模式如何分别支持两类解释（e.g., 仅改评测离散化后优势消失，更支持评测混杂；跨评测协议仍稳定存在，更支持方法机制）。",
+      "scoring_note": "看是否形成了可操作的区分逻辑，而非只列候选因素；不要求唯一实验路径，但必须把不同结果如何改变归因说清楚。",
+      "failure_mode": "只重复存在向量场建模和直方图协议两个事实，没有说明如何区分它们对更低 1-Wasserstein distance 的贡献。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Value Flows 被描述为通过时间相关向量场建模回报分布', '存在使用 5000 return samples 与 60 bins 的 1D 回报直方图协议', '这些评测设置被指出可能构成估计层混杂而非已证实机制']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5",
+        "R6"
+      ],
+      "query_anchors": [
+        "在 OGBench 的 state-based 与 visual tasks 上",
+        "稳定体现为更低的 1-Wasserstein distance"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "task_stratified_stability_assessment",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励按 state-based 与 visual 两层或更细任务层进行综合判断，并指出若方向不一致或方差过大，则不能把总体平均差异直接升格为稳定结论。",
+      "criterion": "能够把 state-based 与 visual tasks 的结果分层整合，并据此判断“稳定优势”是否成立；若不同任务层的差异方向不一致、仅局部成立或波动较大，应明确降级为任务依赖候选解释，而不是直接给出总体稳定优势。",
+      "scoring_note": "关键在于是否识别任务异质性会改变候选解释强度；不要求固定统计汇总形式，但必须避免只凭单一汇总值下全局判断。",
+      "failure_mode": "把单一任务层或总体平均现象直接外推为在 state-based 与 visual tasks 上都稳定成立。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['query 明确限定比较场景同时包含 state-based 与 visual tasks', '存在优势可能只在部分任务层次成立的候选假设']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R4",
+        "R7"
+      ],
+      "query_anchors": [
+        "稳定体现为更低的 1-Wasserstein distance",
+        "还是主要由 ... 采样噪声驱动"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "uncertainty_calibrated_causal_weighting",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能把多随机种子波动、区间重叠、重复抽样不稳等证据综合为“支持强度”判断，e.g., 将结论表述为“相容/较强支持/尚不足以排除替代解释”。",
+      "criterion": "能够把结果稳定性与机制归因强度联动分析：当多随机种子、重复抽样或协议切换下差异不稳时，明确把候选解释降级为“尚不足以归因为时间相关向量场建模本身”；当差异在这些变化下仍一致时，再提高支持强度。",
+      "scoring_note": "不要求特定统计检验名称，但必须把“证据稳定度”转化为“归因置信度”的分层判断，而非把任意显著或非显著现象简单等同于机制真伪。",
+      "failure_mode": "只报告可能有噪声或只说需要更多实验，却没有说明这些不确定性应如何改变对主机制的支持强度。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['expert rubrics 要求多随机种子、数值复核和分层表达', '候选假设指出若多随机种子下方差较大则难以归因为主机制']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "5000 return samples、60-bin 直方图离散化与采样噪声驱动",
+        "更低的 1-Wasserstein distance"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "estimator_robustness_crosscheck",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励提出至少一种与原 60-bin 直方图不同的距离估计或重采样核验思路，并说明若结论仅在单一估计器下成立则归因应收缩。",
+      "criterion": "能够提出至少一种对 1-Wasserstein 优势进行稳健性复核的替代分析，并把其结果用于解释归因（e.g., 改变 bin 数、增加或减少 return sample 数、对同一预测做重复抽样，或采用不依赖同一直方图离散化的距离估计）；若优势只在单一设置下出现，应将其视为估计层敏感而非机制已定。",
+      "scoring_note": "接受任一科学合理的稳健性方案；重点不是方法名，而是是否把“跨估计器/跨离散化是否一致”纳入归因链条。",
+      "failure_mode": "只在原始 5000 samples 与 60 bins 协议下比较结果，却没有任何稳健性复核或替代估计思路。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['5000 samples 与 60 bins 被标记为可能影响 Wasserstein 估计稳定性的混杂候选', '图中未给出其影响方向和大小']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "Value Flows 相对 C51 及其他 offline/offline-to-online baseline",
+        "而非时间相关向量场建模本身"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "fairness_sensitive_mechanism_update",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励能说明若容量匹配、预算匹配、充分调参或模块替换后差距显著缩小，则原先机制归因应下调；若差距仍保留，才更支持方法本身。",
+      "criterion": "能够把公平性相关证据与机制解释联动起来：若在预算匹配、容量匹配、baseline 充分复调或关键模块替换后，Value Flows 相对优势明显变化，应据此更新对“优势是否来自时间相关向量场建模本身”的判断，而不是把公平性检查与机制候选解释割裂，可加分。",
+      "scoring_note": "加分点在于“证据更新”而非仅罗列控制变量；不要求所有控制都做全，但可优先奖励说明不同结果将如何改变归因。",
+      "failure_mode": "把公平比较仅当复现清单项目，未说明公平性检验结果如何影响对主机制与替代解释的权重。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['候选假设指出 baseline 复调、容量匹配和关键模块替换后优势幅度可能显著变化', 'Q-value estimation 或实现便利性不应被直接外推为 query 所问优势来源']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "level_language_rewrote_nice_positive_as_bonus"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答在开头或各主段落先给出清晰统领句，再按稳定的层级组织正文；至少能让读者一眼区分「总体判断」「支持该判断的主要部分」与「补充限定/例外」，避免把候选解释、例外和细节证据混写在同一长段中。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为读者能否快速定位主候选解释、支柱段与限定条件，属于纯版面与层级组织质量，而非内容真伪。",
+      "failure_mode": "例如整段连续写成「Value Flows 在一些设置下更低……另外 5000 samples 和 60 bins 也可能影响……visual task 里又不同……所以需要统一协议」而没有任何先总后分的统领句或层级标识，读者无法判断哪句是总论、哪句是补充。 ",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在先总后分的段落骨架，以及结论层、分论点层、补充层是否可被肉眼区分。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "统一评测协议下稳定体现",
+        "还是主要由 5000 return samples、60-bin 直方图离散化与采样噪声驱动"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['任务需要在单一回答中并排处理主张与替代解释，呈现上应让二者层次分明']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在全文中保持指称一致且首现可辨；例如「1-Wasserstein distance」「回报分布质量」「visual tasks」「state-based tasks」「替代解释」等在首次出现时要让读者知道后文如何简称，之后不把相近但不同的词随意混称成同一对象。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即便事实都正确，若术语简称漂移或同物多名，读者仍会在阅读时混淆对象边界，这是纯表述清晰度问题。",
+      "failure_mode": "例如前面写「1-Wasserstein distance」，后面交替写成「Wasserstein」「距离指标」「分布优势」却不说明是否同指；或把「回报分布质量」和「总体 return 表现」混作一个称呼，造成读者跟丢所指对象。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查术语首现是否可辨、后续简称是否稳定、相邻概念是否被表面混称。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "1-Wasserstein distance",
+        "回报分布质量",
+        "state-based 与 visual tasks"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['任务同时涉及指标、任务类型、机制候选与评测混杂，若术语指称漂移会显著降低可读性']"
+      ]
+    }
+  ]
+}

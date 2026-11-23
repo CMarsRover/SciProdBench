@@ -1,0 +1,54 @@
+schema_version = "1.4"
+
+[task]
+name = "sciprodbench/q_0a9ba122"
+version = "1.0.0"
+description = "AgCu CO₂RR：*CO 覆盖度与界面因果"
+authors = [{ name = "SciProdBench", email = "unknown" }]
+keywords = ["chemistry", "scientific_reasoning", "agcu_co2rr_coverage_causality", "pytest"]
+
+[metadata]
+difficulty = "hard"
+category = "scientific_reasoning"
+kind = "agcu_co2rr_coverage_causality"
+source_sciprodbench_task_id = "q_0a9ba122"
+paper = "Manipulating_C-C_coupling_pathway_in_electrochemical_CO2_reduction"
+# Physics Harbor template paths (copy these keys on later tasks).
+workdir = "/app"
+data_dir = "/app/data"
+results_dir = "/app/results"
+report_path = "/app/report.md"
+tests_mount = "/tests"
+reward_path = "/logs/verifier/reward.txt"
+required_result_files = [
+    "raman_peak_fit.csv",
+    "figshare_figure4_correlations.csv",
+    "figshare_figure4_summary.csv",
+    "coverage_correlation.csv",
+    "co2rr_model_aic.csv",
+    "equal_coverage_pairs.csv",
+]
+gold_contract = "run_py_figshare_figure4"
+notes = """
+Environment: Linux python:3.12-slim base. Scientific packages are NOT preinstalled; the agent (and solve.sh) must pip install if needed.
+Data visible to the agent lives under /app (see data_dir). Hidden checks live in /tests and are mounted only at verify time.
+Do not use /app/result (singular). Only /app/results is scored.
+No rewrite field in task.json; instruction uses README/query scientific question aligned to data/run.py.
+Old unittest asked for pathway_ratio.csv / partial_correlation_data.csv (query MKM recipe). Locked object is Figshare Figure 4 ATR-SEIRAS / *COCO/*COCHO tables (run.py); not a full MKM network.
+"""
+
+[agent]
+timeout_sec = 5400
+
+[verifier]
+timeout_sec = 180
+
+[environment]
+docker_image = "harbor-chemistry-slim:latest"
+os = "linux"
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+allow_internet = true

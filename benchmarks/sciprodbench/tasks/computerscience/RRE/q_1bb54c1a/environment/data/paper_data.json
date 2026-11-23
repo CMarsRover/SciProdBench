@@ -1,0 +1,127 @@
+{
+  "description": "Local Scaling Graph (LSG) + HNSW/NSG/DiskANN on ANN benchmark datasets",
+  "datasets": [
+    {
+      "name": "Tiny5M",
+      "dim": 192,
+      "n_vectors": 5000000,
+      "metric": "l2"
+    },
+    {
+      "name": "Trevi",
+      "dim": 4096,
+      "n_vectors": 100000,
+      "metric": "l2"
+    },
+    {
+      "name": "Gist",
+      "dim": 960,
+      "n_vectors": 1000000,
+      "metric": "l2"
+    },
+    {
+      "name": "Deep10M",
+      "dim": 96,
+      "n_vectors": 10000000,
+      "metric": "ip"
+    }
+  ],
+  "k": 10,
+  "Tiny5M": {
+    "HNSW": {
+      "recall_10": 0.961,
+      "qps": 8421,
+      "p95_ms": 0.84,
+      "p99_ms": 1.12,
+      "mem_GB": 4.82
+    },
+    "HNSW_LSG": {
+      "recall_10": 0.989,
+      "qps": 8218,
+      "p95_ms": 0.87,
+      "p99_ms": 1.15,
+      "mem_GB": 5.14
+    },
+    "NSG": {
+      "recall_10": 0.948,
+      "qps": 12841,
+      "p95_ms": 0.58,
+      "p99_ms": 0.78,
+      "mem_GB": 3.92
+    },
+    "NSG_LSG": {
+      "recall_10": 0.981,
+      "qps": 12412,
+      "p95_ms": 0.61,
+      "p99_ms": 0.81,
+      "mem_GB": 4.21
+    },
+    "DiskANN": {
+      "recall_10": 0.954,
+      "qps": 6821,
+      "p95_ms": 1.02,
+      "p99_ms": 1.38,
+      "mem_GB": 2.18
+    },
+    "DiskANN_LSG": {
+      "recall_10": 0.987,
+      "qps": 6612,
+      "p95_ms": 1.06,
+      "p99_ms": 1.42,
+      "mem_GB": 2.31
+    },
+    "HNSWPQ": {
+      "recall_10": 0.912,
+      "qps": 21482,
+      "p95_ms": 0.32,
+      "p99_ms": 0.44,
+      "mem_GB": 1.24
+    },
+    "HNSWPQ_LSG": {
+      "recall_10": 0.951,
+      "qps": 20814,
+      "p95_ms": 0.34,
+      "p99_ms": 0.46,
+      "mem_GB": 1.31
+    }
+  },
+  "Trevi": {
+    "HNSW": {
+      "recall_10": 0.978,
+      "qps": 2148,
+      "p95_ms": 3.21,
+      "p99_ms": 4.28,
+      "mem_GB": 1.84
+    },
+    "HNSW_LSG": {
+      "recall_10": 0.991,
+      "qps": 2081,
+      "p95_ms": 3.32,
+      "p99_ms": 4.41,
+      "mem_GB": 1.98
+    },
+    "NSG": {
+      "recall_10": 0.968,
+      "qps": 3812,
+      "p95_ms": 1.84,
+      "p99_ms": 2.48,
+      "mem_GB": 1.42
+    },
+    "NSG_LSG": {
+      "recall_10": 0.986,
+      "qps": 3698,
+      "p95_ms": 1.91,
+      "p99_ms": 2.56,
+      "mem_GB": 1.54
+    }
+  },
+  "local_scaling_analysis": {
+    "hub_threshold": 50,
+    "hub_count_HNSW": 1842,
+    "hub_count_HNSW_LSG": 312,
+    "antihub_count_HNSW": 28412,
+    "antihub_count_HNSW_LSG": 8214,
+    "formula": "d_LS(x_i, x_j) = d(x_i,x_j) / sqrt(sigma(x_i) * sigma(x_j))",
+    "sigma_definition": "distance to k-th nearest neighbor (local scale)"
+  }
+}

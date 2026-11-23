@@ -1,0 +1,18 @@
+{
+  "task_id": "q_cc2ae142",
+  "title": "Ni/silane mediator — competing-mechanism AIC with real CV and 19F NMR controls",
+  "checks": [
+    {"name": "DIM-1-aic_file",           "layer": 1, "weight": 1.0, "type": "file_exists", "file": "model_fit_aic.csv", "expected": "AIC model comparison table present", "citation": ""},
+    {"name": "DIM-2-cv_peaks_file",      "layer": 1, "weight": 1.0, "type": "file_exists", "file": "cv_peak_summary.csv", "expected": "Real CV peak data from Wang 2024 present", "citation": "Wang et al. 2024 Nat. Commun. DOI:10.1038/s41467-024-47168-w Fig 5E"},
+    {"name": "DIM-3-nmr_file",           "layer": 1, "weight": 1.0, "type": "file_exists", "file": "nmr_19f_summary.csv", "expected": "19F NMR timecourse (TMSCl→TMSF background) present", "citation": "Wang 2024 Fig. 5D"},
+    {"name": "DIM-4-orders_file",        "layer": 1, "weight": 1.0, "type": "file_exists", "file": "concentration_orders.csv", "expected": "Concentration-response orders present", "citation": ""},
+    {"name": "DIM-5-model_count",        "layer": 1, "weight": 1.0, "type": "unique_count", "file": "model_fit_aic.csv", "column": "model", "min_count": 3, "expected": "At least 3 competing mechanism models", "citation": ""},
+    {"name": "DIM-6-evidence_col",       "layer": 1, "weight": 1.0, "type": "column_exists", "file": "model_fit_aic.csv", "column": "evidence_needed", "expected": "Missing evidence listed per model", "citation": ""},
+    {"name": "DIM-7-aic_col",            "layer": 1, "weight": 1.0, "type": "column_exists", "file": "model_fit_aic.csv", "column": "aic", "expected": "AIC computed per model", "citation": ""},
+    {"name": "DIM-8-tmsf_control",       "layer": 1, "weight": 1.0, "type": "row_filter_count", "file": "nmr_19f_summary.csv", "filter": {"substrate": "TMSCl"}, "min_count": 1, "expected": "TMSCl spontaneous fluorination control row present", "citation": "Wang 2024 Fig. 5D: 13% TMSF at 3 min without electricity"},
+    {"name": "NUM-2-tmsf_background",    "layer": 2, "weight": 2.0, "type": "custom", "fn": "ni_tmsf_background_10_20_pct", "expected": "TMSF background at 3 min without electricity in range [10, 20]%", "citation": "Wang 2024 Fig. 5D: TMSCl → 13% TMSF at 3 min; TMSBr → 14% TMSF at 3 min in TBABF4"},
+    {"name": "NUM-3-aic_spread",         "layer": 2, "weight": 1.0, "type": "custom", "fn": "ni_aic_spread_positive", "expected": "AIC(worst model) - AIC(best model) > 3 (models not completely tied)", "citation": "Burnham & Anderson 2002 Model Selection: ΔAIC > 2 indicates meaningful discrimination"},
+    {"name": "NUM-4-background_worse",   "layer": 2, "weight": 2.0, "type": "custom", "fn": "ni_background_worse_aic", "expected": "AIC(background_fluorination_only) > AIC(Ni_mediator_SET): background alone cannot explain data", "citation": "Wang 2024 Fig. 5D: 13% background TMSF without electricity; Ni mediator required for full yield"},
+    {"name": "NUM-5-direct_reduction",   "layer": 1, "weight": 1.0, "type": "custom", "fn": "ni_direct_reduction_modeled", "expected": "A direct electrode/electroreduction alternative is explicitly modeled; semantic aliases are accepted", "citation": "Wang 2024 (direct reduction tested and ruled out by CV evidence)"}
+  ]
+}

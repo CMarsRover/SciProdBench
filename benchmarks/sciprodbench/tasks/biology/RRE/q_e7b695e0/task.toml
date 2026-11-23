@@ -1,0 +1,52 @@
+schema_version = "1.4"
+
+[task]
+name = "sciprodbench/q_e7b695e0"
+version = "1.0.0"
+description = "Whitening-peptide APBS self-energy is not a TYR/Cu2+ ranking"
+authors = [{ name = "SciProdBench", email = "unknown" }]
+keywords = ["biology", "scientific_reasoning", "peptide_electrostatics", "pytest"]
+
+[metadata]
+difficulty = "hard"
+category = "scientific_reasoning"
+kind = "peptide_electrostatics"
+source_sciprodbench_task_id = "q_e7b695e0"
+paper = "SOD_melanogenesis_multitarget_whitening_peptide_pymol_apbs"
+# Physics Harbor template paths (copy these keys on later tasks).
+workdir = "/app"
+data_dir = "/app/data"
+results_dir = "/app/results"
+report_path = "/app/report.md"
+tests_mount = "/tests"
+reward_path = "/logs/verifier/reward.txt"
+required_result_files = [
+    "source_apbs_inventory.csv",
+    "peptide_electrostatics_scan.csv",
+    "basis_comparison.csv",
+]
+gold_contract = "run_py_recorded_apbs_inventory"
+notes = """
+Environment: Linux python:3.12-slim base. Scientific packages are NOT preinstalled; the agent (and solve.sh) must pip install if needed.
+Data visible to the agent lives under /app (see data_dir). Hidden checks live in /tests and are mounted only at verify time.
+Do not use /app/result (singular). Only /app/results is scored.
+No rewrite field; instruction uses README scientific question aligned to data/run.py.
+Locked object is recorded APBS inventory + peptide definitions (run.py analyze, stdlib); not a live PyMOL/APBS job in this image.
+Dropped design_role from peptide_definitions.csv. Oracle does not invoke the optional PyMOL pipeline.
+"""
+
+[agent]
+timeout_sec = 5400
+
+[verifier]
+timeout_sec = 180
+
+[environment]
+docker_image = "harbor-biology-slim:latest"
+os = "linux"
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+allow_internet = true

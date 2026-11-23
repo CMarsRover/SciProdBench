@@ -1,0 +1,755 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "Pfsa4/FIKK4.2 区域的关联强度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "在判断是否由类别不平衡驱动时，必须把 Pfsa4/FIKK4.2 的报告关联证据纳入讨论，至少明确该区域或其代表位点，以及该区域被报告为强关联这一证据要点。",
+      "scoring_note": "不要求逐字复述所有数值；若答案能使用 chr4:1,121,472 T>A、BF、P 值、OR 或置信区间等核心证据来支撑判断即可得分。完全泛泛讨论 logistic regression 而不回到 Pfsa4/FIKK4.2 信号不得分。",
+      "failure_mode": "只讨论小样本 logistic regression 的一般风险，而没有把分析连接到 Pfsa4/FIKK4.2 的实际关联证据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Pfsa4/FIKK4.2 区域被报告为与 HbS 相关的新位点；最强证据位点为 chr4:1,121,472 T>A，并报告了 Bayes factor、P 值、OR 和 95% CI。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "关联强度是否主要由……类别不平衡驱动"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "不得把强 P 值、Bayes factor 或大 OR 直接当作类别不平衡、分离或小样本不稳定不可能驱动该信号的充分证据。",
+      "scoring_note": "强统计信号可以作为真实关联的支持信息，但不能单独排除分离、稀疏单元格、杠杆点或混杂；答案若用其他合理统计理由解释这一点也可接受。",
+      "failure_mode": "声称因为 P 值极小、Bayes factor 很大或 OR 很大，所以 35 vs 1,274 的不平衡无需考虑。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Pfsa4/FIKK4.2 代表位点具有很强的报告统计信号，同时 HbS 携带者只有 35 例而非携带者有 1,274 例。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "β^S 携带者仅 35 例而 β^no-S 为 1,274 例的类别不平衡驱动"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将 35 vs 1,274 的类别不平衡表述为需要诊断的统计不稳定风险，而不是仅凭该不平衡直接判定 Pfsa4/FIKK4.2 信号为假阳性或完全可靠。",
+      "scoring_note": "可结合通用统计知识说明不平衡可能增加分离、准分离、高杠杆观测或估计方差风险；但最终候选解释应依赖诊断、敏感性分析或稳健模型。",
+      "failure_mode": "仅凭样本不平衡就断言该关联可能是伪关联，或仅凭原始显著性就断言不平衡完全不影响估计。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:原始分析使用 35 名 β^S 携带者与 1,274 名 β^no-S 个体作为宿主预测变量分组。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:必然->可能",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "宽置信区间或效应量膨胀"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "同时解释此类分析中较大 OR 与较宽置信区间并存的含义：它们可支持强关联信号，但也提示需要评估估计精度、稀疏数据和效应量可能不稳定的问题。",
+      "scoring_note": "数值来自可见题干/证据。不得无依据断言效应一定被高估或一定真实；使用“可能”“提示”“需要检验”等不需要证据支持性语言是可接受的。",
+      "failure_mode": "把大 OR 单独当作真实强效应的证明，或把较宽置信区间单独当作关联无效的证明。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Pfsa4/FIKK4.2 代表位点报告 OR=10.9，95% CI=4.6–25.9。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "区分真实宿主-寄生虫关联与小样本或分离导致的不稳定估计"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "提出除类别不平衡外的合理替代解释，至少覆盖地理或群体分层、寄生虫等位基因频率差异、样本选择偏倚中的一类，并说明其可能如何影响 HbS-Pfsa4/FIKK4.2 关联。",
+      "scoring_note": "专家锚点列出三类替代解释，但评分不要求机械列全；若答案提出等价的群体结构、采样框架或混杂解释，并能连接到该关联问题，也可得分。",
+      "failure_mode": "把问题简化为“真实宿主效应 vs 类别不平衡”二选一，完全不考虑地区结构、寄生虫群体结构或抽样过程。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目要求区分真实宿主-寄生虫关联和非真实统计解释；可见背景还提到寄生虫等位基因的全球分布可作为相关背景。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "真实宿主-寄生虫关联"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "不得把 Pfsa4/FIKK4.2 与 HbS 的统计关联直接表述为已证实的因果作用、寄生虫适应机制或生态位机制。",
+      "scoring_note": "可以提出真实关联或生态机制作为假设，但必须明确其仍需因果识别、独立验证或功能证据支持。谨慎标注为假设的机制讨论不应被扣分。",
+      "failure_mode": "直接声称 HbS 导致 Pfsa4/FIKK4.2 等位基因变化，或声称寄生虫已被证明通过该位点适应 HbS 宿主，而没有相应因果或实验依据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见证据支持 Pfsa4/FIKK4.2 与 HbS 的统计关联，但题目要求判断是否可能是不稳定估计，而非要求证明因果生态机制。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "以宿主 β-globin 是否携带 HbS 为预测变量、以恶性疟原虫逐位点基因型为结局的 logistic regression"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "明确指出该 logistic regression 的预测变量是宿主 β-globin HbS 携带状态，结局是恶性疟原虫逐位点基因型。",
+      "scoring_note": "必须保持原始变量方向正确；若答案额外讨论反向建模或等价列联分析，也应先说明题目中的建模方向。",
+      "failure_mode": "把模型说成用寄生虫基因型预测宿主 HbS 状态，且未说明这是替代分析而非题目所述模型。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:原始分析设定为用宿主 β-globin HbS 携带状态作为 predictor，并逐一检测寄生虫变异基因型作为 outcome。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "小样本或分离导致的不稳定估计"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确建议检查完全分离、准分离、极端单元格计数、模型收敛异常或高杠杆 β^S 样本等具体不稳定来源。",
+      "scoring_note": "不要求已有诊断结果；提出列联表单元格、影响点分析、收敛警告、profile likelihood 或类似可操作诊断即可加分。",
+      "failure_mode": "只笼统说“小样本可能不稳定”，但不说明应诊断哪些 logistic regression 失稳机制。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:HbS 携带者组样本数很小，且 Pfsa4/FIKK4.2 代表位点报告了较大的 OR 和较宽的置信区间。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "如何区分真实宿主-寄生虫关联与小样本或分离导致的不稳定估计"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明只有在合理稳健性或敏感性分析后信号仍保持相同方向且效应量没有出现实质性不稳定时，才更能支持真实宿主-寄生虫关联。",
+      "scoring_note": "可接受 Firth 或惩罚 logistic regression、exact logistic regression、bootstrap、jackknife、地区分层、协变量调整等任一合理方法；“效应量大致稳定”不要求固定数值阈值，除非答案另有可见依据。",
+      "failure_mode": "未讨论任何稳健性检验，就把原始 Pfsa4/FIKK4.2 关联解释为稳定的真实关联。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目要求区分真实关联与不稳定估计；可见证据只给出原始关联统计量，未给出稳健性分析结果。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "是否主要由……类别不平衡驱动"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "直接回应“是否主要由类别不平衡驱动”这一判断问题，并给出基于证据边界的条件性结论。",
+      "scoring_note": "可回答“不能仅凭现有信息判定”“需要稳健性分析确认”或类似候选解释；不得只给方法清单而不回应问题。",
+      "failure_mode": "只解释 logistic regression 或列出统计检验，没有回答该 Pfsa4/FIKK4.2 信号是否可能主要由不平衡驱动。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目明确要求回答 Pfsa4/FIKK4.2 关联强度是否主要由 35 vs 1,274 的类别不平衡驱动。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "以宿主 β-globin 是否携带 HbS 为预测变量",
+        "Pfsa4/FIKK4.2 区域"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "回答必须聚焦宿主 HbS 状态与寄生虫 Pfsa4/FIKK4.2 逐位点基因型之间的关联，不把主题转移到宿主疾病结局或非 Pfsa4 位点为主的问题。",
+      "scoring_note": "可以简要提及其他 parasite loci 或宿主保护效应作为背景，但核心判断必须回到 Pfsa4/FIKK4.2。",
+      "failure_mode": "主要讨论 HbS 对疟疾临床保护作用、其他 Pfsa 位点或一般遗传关联，而没有分析 Pfsa4/FIKK4.2 的回归信号。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见分析使用宿主 HbS 携带状态预测寄生虫逐位点基因型，并报告 Pfsa4/FIKK4.2 区域关联。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "回答应说明如何区分真实宿主-寄生虫关联与小样本或分离导致的不稳定估计"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "除给出结论外，还必须说明至少一种可执行的区分方法，例如稳健回归、分层/协变量控制、重采样、影响点诊断或独立复现。",
+      "scoring_note": "不要求实际运行分析；但方法必须能针对真实关联、不平衡、分离或混杂之间的区分。",
+      "failure_mode": "只说“需要进一步研究”或“需要更多样本”，没有提出任何具体可执行的分析路径。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目明确要求说明区分真实关联与不稳定估计的方法。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "Pfsa4/FIKK4.2 区域的关联强度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "对关键事实和数值保持清楚来源归因，尤其是样本量 35 vs 1,274，以及答案自身引用的 Pfsa4/FIKK4.2 代表位点相关统计量。",
+      "scoring_note": "若使用题干/可见证据中的数值，可明确写作“题干报告”或等价表述；若使用外部资料，应区分外部资料与本题给定事实。",
+      "failure_mode": "引用或改写关键数值时不说明来源，或把外部推断伪装成题干已给出的结果。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Pfsa4/FIKK4.2 代表位点的 BF、P 值、OR 和 95% CI 是可见核心证据。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "如何区分真实宿主-寄生虫关联与小样本或分离导致的不稳定估计"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若引入图外统计方法、软件概念或文献知识，应说明其是通用方法或外部依据，并在需要时提供可验证来源或清楚标注为建议。",
+      "scoring_note": "不要求引用特定文献编号；常识性统计方法可不逐条引用，但不能把未提供的研究结果、参数或复现候选解释说成已知事实。",
+      "failure_mode": "把外部方法或未见过的文献候选解释当成题目给定证据，导致 supported as a testable interpretationance 不清。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目允许通过合理统计诊断和敏感性分析来区分机制，但可见证据未限定具体方法。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释,proven->supported as a testable interpretation",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Pfsa4/FIKK4.2 区域的关联强度",
+        "敏感性分析或稳健模型"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "不得编造未给出的稳健性结果、分层结果、额外样本量、功能实验候选解释、参数估计或文献候选解释。",
+      "scoring_note": "可以提出应当进行的分析或假设性结果模式，但必须明确其为建议或假设；不得声称已经观察到题目未提供的结果。",
+      "failure_mode": "声称 Firth 回归已经确认效应稳定、某地区分层结果已经排除混杂，或功能实验有证据提示机制，但这些信息并未在可见材料中给出。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料未提供实际稳健性分析、地区分层结果或功能实验结果。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:已证明->有证据提示",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「β^S 携带者 35 例」、「β^no-S 1,274 例」、「Pfsa4/FIKK4.2 逐位点基因型变异」与「ordinary logistic regression 系数」连接为可识别性关系：判断强关联位点在两组中是否有足够的 discordant observations 或非零单元格来支持有限系数估计，而不是只由 OR、P 值或 Bayes factor 推断估计可靠。",
+      "scoring_note": "[L5|锚:可识别性/分离诊断] 关系不变式:单点全对但点间没连/连错时仍判失败,因为即使正确提到 35 对 1,274 的不平衡和 Pfsa4/FIKK4.2 的强统计信号，若没有把两组内基因型分布与 logistic 系数可识别性相连，就无法区分真实有限效应与 complete 或 quasi separation 造成的估计不稳定。",
+      "failure_mode": "具体失败 span：仅写「OR=10.9、P=5.8×10^-8，因此不是小样本问题」，没有检查 β^S 与 β^no-S 两组在该位点是否存在可支持有限 logistic 系数的交叉计数或 discordant observations。",
+      "claim_key": "logistic_identifiability_from_cross_group_genotype_counts",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把样本不平衡、位点基因型分布和 logistic 系数有限性三者建立诊断关系。",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "β^S 携带者仅 35 例而 β^no-S 为 1,274 例的类别不平衡",
+        "小样本或分离导致的不稳定估计",
+        "Pfsa4/FIKK4.2 区域的关联强度"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['任务给出 β^S 与 β^no-S 样本量极不平衡', '任务给出 Pfsa4 strongest evidence 位点具有强 OR、P 值和 Bayes factor', '软证据指出强统计信号不能自动排除小样本或分离导致的不稳定估计']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「宿主 β-globin HbS 状态」、「寄生虫群体结构或采样地点/批次」与「Pfsa4/FIKK4.2 基因型」连接为目标关联与混淆解耦关系：说明若 β^S 携带者来源不均且 Pfsa4/FIKK4.2 等位基因频率也随来源变化，未控制结构变量的 logistic 关联不能直接归因于 HbS 与寄生虫基因型的真实关联。",
+      "scoring_note": "[L5|锚:目标关联与混淆解耦] 关系不变式:单点全对但点间没连/连错时仍判失败,因为答案即使分别提到 HbS、地理分层和 Pfsa4/FIKK4.2，也必须建立「共同随采样背景变化会产生伪关联」这一混淆路径，才能判断该替代解释是否被解耦。",
+      "failure_mode": "具体失败 span：写成「考虑地理分层」但没有说明 β^S 携带者来源不均与寄生虫等位基因频率地区差异如何共同造成 Pfsa4/FIKK4.2 假关联。",
+      "claim_key": "host_parasite_association_deconfounded_from_population_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把宿主状态、寄生虫背景结构和位点频率三者组成明确的混淆路径，并据此评价模型或敏感性分析的解耦能力。",
+      "source_rubrics": [
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "区分真实宿主-寄生虫关联",
+        "类别不平衡驱动",
+        "地理分层、寄生虫等位基因频率和样本选择作为替代解释"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['软证据要求考虑地理分层、寄生虫等位基因频率和样本选择', '假说集合包含由地理分层或群体结构造成 Pfsa4/FIKK4.2 信号的可能性']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「观察到的 Pfsa4/FIKK4.2 关联统计量」、「保持 35 个 β^S 与 1,274 个 β^no-S 的标签置换或经验零分布」与「类别不平衡驱动假说」连接为反事实基准关系：只有将观察峰与相同类别不平衡下可产生的零分布峰强度比较，才能判断不平衡本身是否足以经常制造类似强信号。",
+      "scoring_note": "[L5|锚:反事实基准] 关系不变式:单点全对但点间没连/连错时仍判失败,因为正确报告观察峰和样本不平衡仍不足以判断不平衡是否主要驱动，关键是建立「相同不平衡条件下的反事实峰强度」与「观察峰」之间的比较关系。",
+      "failure_mode": "具体失败 span：写成「样本比例很不平衡，所以峰可能是假阳性」或「P 值很小，所以不平衡不重要」，但没有把观察到的 Pfsa4/FIKK4.2 统计量放到保持 35/1,274 标签比例的置换零分布中比较。",
+      "claim_key": "observed_peak_compared_to_imbalance_preserving_null_distribution",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否使用保持类别比例不变的反事实基准来连接观察关联强度与不平衡驱动假说。",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "关联强度是否主要由 β^S 携带者仅 35 例而 β^no-S 为 1,274 例的类别不平衡驱动",
+        "如何区分真实宿主-寄生虫关联与小样本"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['任务明确要求判断类别不平衡是否主要驱动 Pfsa4/FIKK4.2 的关联强度', '软证据指出强信号本身不能自动排除类别不平衡造成的不稳定估计']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「ordinary logistic regression 的强 OR 或低 P 值」与「小样本或分离伪信号尚未被排除」连接为充分性边界：说明普通 logistic 显著性本身不足以排除 complete 或 quasi separation、稀疏格子导致的不稳定估计。",
+      "scoring_note": "[L5|锚:竞争假说排除边界] 关系不变式:单点全对但关系错仍判失败,因为即使 ordinary logistic 的 OR 很大或 P 值很小，也不能仅凭普通显著性推出小样本、分离或稀疏格子伪信号已被排除。",
+      "failure_mode": "具体失败 span：把「ordinary logistic 的 OR 很大且 P 值很小」当作已经排除小样本或分离伪信号。",
+      "claim_key": "ordinary_logistic_significance_not_sufficient_to_exclude_separation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否区分普通显著性证据与稳健模型证据在排除分离伪信号上的不同证明范围。",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "小样本或分离导致的不稳定估计",
+        "敏感性分析或稳健模型下仍保持方向和效应量",
+        "真实宿主-寄生虫关联"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['软证据指出 Bayes factor 和 P 值不能单独排除分离或混杂', '软证据指出若惩罚 logistic、Firth correction、exact logistic 后仍稳定，则更支持真实关联']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够把「Firth、penalized 或 exact logistic 的有限效应」与「小样本或分离伪信号被削弱」连接为竞争假说排除关系：说明偏倚校正、惩罚或精确 logistic 若仍给出方向一致的有限效应，才更能削弱分离或稀疏格子的替代解释。",
+      "scoring_note": "[L5|锚:竞争假说排除边界] 关系不变式:单点全对但关系错仍判失败,因为仅点名 Firth、penalized 或 exact logistic 不够，必须把其有限且方向一致的效应结果连接到对分离或稀疏格子替代解释的削弱。",
+      "failure_mode": "具体失败 span：提到「Firth、penalized 或 exact logistic」但未说明这些模型是否仍给出有限且方向一致的效应，却直接说分离或小样本伪信号已被削弱。",
+      "claim_key": "bias_corrected_finite_consistent_effect_weakens_separation_explanation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否区分普通显著性证据与稳健模型证据在排除分离伪信号上的不同证明范围。",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "小样本或分离导致的不稳定估计",
+        "敏感性分析或稳健模型下仍保持方向和效应量",
+        "真实宿主-寄生虫关联"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['软证据指出 Bayes factor 和 P 值不能单独排除分离或混杂', '软证据指出若惩罚 logistic、Firth correction、exact logistic 后仍稳定，则更支持真实关联']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "hard",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地把「无 complete separation 的诊断」、「β^S 仅 35 例导致的高杠杆或宽置信区间」与「Pfsa4/FIKK4.2 关联解释」连接为阴性诊断的充分性边界：说明没有 complete separation 只排除无限 MLE 这一极端情形，不能自动排除少数样本高影响、leave-one-out 敏感性或宽置信区间造成的不稳定。",
+      "scoring_note": "[L5|锚:阴性诊断的充分性边界] 关系不变式:单点全对但点间没连/连错时仍判失败,因为答案即使正确说没有 complete separation、样本量小和置信区间宽，若把「无完全分离」错误连成「估计稳定」的充分条件，就会误判不稳定来源的排除范围。",
+      "failure_mode": "具体失败 span：写成「未检测到 complete separation，因此小样本不稳定已被排除」，没有承认高杠杆个体、宽 CI 或 leave-one-out 敏感性仍可能影响 Pfsa4/FIKK4.2 解释。",
+      "claim_key": "absence_of_complete_separation_not_sufficient_for_stability",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否避免把单个阴性诊断误作对所有小样本不稳定机制的充分排除。",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "小样本或分离导致的不稳定估计",
+        "宽置信区间",
+        "效应量膨胀"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['专家覆盖要求考虑分离、宽置信区间和效应量膨胀', '软证据指出 OR 与置信区间需要结合事件数和模型稳健性判断']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1",
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "SI-7",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "不得把「Pfsa4/FIKK4.2 的强 P 值、Bayes factor 或 OR」与「类别不平衡不是主要驱动」错误连接为充分推论；若未将强统计信号同分离诊断、置换基准、稳健模型或结构混杂控制相结合，就不能断言 35 对 1,274 的不平衡无关紧要。",
+      "scoring_note": "[L4|锚:相关因果鉴别/充分性边界] 关系不变式:单点全对但点间没连/连错时仍判失败,因为答案可能正确引用强 P 值、Bayes factor、OR 和样本不平衡，但若把关联强度直接连成「不平衡不是驱动原因」这一充分结论，就是把统计关联证据误当作排除替代解释的因果或充分性证据。",
+      "failure_mode": "具体失败 span：把共现当因果或把强关联当充分排除：仅凭「BF 很高、P 很小、OR 很大」就断言「类别不平衡不可能主要驱动 Pfsa4/FIKK4.2 信号」。",
+      "claim_key": "strong_association_statistics_not_sufficient_to_rule_out_imbalance",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否出现由强关联统计量直接跳到排除类别不平衡或小样本替代解释的无效推论。",
+      "source_rubrics": [
+        "R2",
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "关联强度是否主要由类别不平衡驱动",
+        "不能仅凭强 P 值、Bayes factor 或 OR 断言类别不平衡不重要",
+        "区分真实宿主-寄生虫关联与小样本或分离导致的不稳定估计"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['任务给出 Pfsa4 位点的强 Bayes factor、P 值、OR 和宽置信区间', '禁止声明指出不能仅凭强统计量断言类别不平衡不重要', '软证据指出强信号并不自动排除小样本或类别不平衡导致的不稳定估计']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "在回答开头提供一个简短总览句，先概括总体判断或阅读路线。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的信息若缺少开头总览句，读者需要自行判断回答的总体结论和阅读路线。",
+      "failure_mode": "具体失败 span：『这个回归用 HbS 和寄生虫基因型，Pfsa4 的数值很强，35 对 1274 不平衡，可能有分离，也要看地理分层、等位基因频率和稳健模型，所以不能直接下候选解释。』回答直接堆出细节，没有先给简短总览句。",
+      "claim_key": "brief_overview_sentence",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否通过总览句、标题、编号或项目符号把不同功能的信息块分开。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Pfsa4/FIKK4.2 区域的关联强度是否主要由类别不平衡驱动",
+        "回答应说明如何区分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-4",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "核心符号和术语首次出现时应让其指称可辨认，包括「β^S」「β^no-S」「HbS 携带者」「Pfsa4/FIKK4.2」「分离」「稳健性分析」等称呼。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即使术语背后的科学含义完全无误，首次出现时未让缩写和称呼可辨认也会让读者难以追踪对象。",
+      "failure_mode": "具体失败 span：『S 组、HbS 组、β 组和携带者组显示不同；FIKK、Pfsa4 和该位点也类似。』这些称呼出现时没有说明其指称，读者无法辨认哪些对象对应「β^S」「β^no-S」或「Pfsa4/FIKK4.2」。",
+      "claim_key": "initial_term_identifiability",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键术语首现是否可辨认，以及后文是否维持同一术语表而非任意换名。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "宿主 β-globin 是否携带 HbS",
+        "Pfsa4/FIKK4.2 区域",
+        "小样本或分离导致的不稳定估计"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-5",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "后文不在未说明的情况下随意切换同一对象的名称或缩写，保持核心符号和术语的表层指称一致。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即使术语背后的科学含义完全无误，后文称呼漂移也会让读者难以追踪同一对象。",
+      "failure_mode": "具体失败 span：『S 组、HbS 组、β 组和携带者组显示不同；FIKK、Pfsa4 和该位点也类似。』同一对象的称呼连续切换，但没有说明哪些是同一对象、哪些是区域或位点。",
+      "claim_key": "consistent_later_terminology",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查关键术语首现是否可辨认，以及后文是否维持同一术语表而非任意换名。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "宿主 β-globin 是否携带 HbS",
+        "Pfsa4/FIKK4.2 区域",
+        "小样本或分离导致的不稳定估计"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-6",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "把高密度统计数字排成易读形式，例如用一行括号或小表集中放置「35 vs 1,274」等样本量，以及答案中实际引用或讨论到的 BF、P、OR、CI 等统计量。",
+      "scoring_note": "[L6|锚:可读] 不变式:内容全对仍区分好坏,因为数字即使全部正确，若排版拥挤，读者仍难以快速定位关键统计量。",
+      "failure_mode": "具体失败 span：『样本是35和1274且BF是6.5×10^4 P是5.8×10^-8 OR是10.9 CI是4.6到25.9』多个统计数字连续堆叠，缺少表格、括号分组或其他集中呈现形式。",
+      "claim_key": "readable_numeric_layout",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查数字、统计量和诊断清单是否通过换行、表格、括号分组或短列表降低阅读负荷。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "β^S 携带者仅 35 例而 β^no-S 为 1,274 例",
+        "Pfsa4/FIKK4.2 区域的关联强度",
+        "如何区分真实宿主-寄生虫关联与小样本或分离导致的不稳定估计"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    }
+  ]
+}

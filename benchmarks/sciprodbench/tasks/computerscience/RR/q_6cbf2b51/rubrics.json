@@ -1,0 +1,476 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "在相同参数量、训练 token 数、上下文长度与推理 FLOPs/latency 预算下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "能够明确把相同参数量、训练 token 数、上下文长度与推理 FLOPs/latency 预算作为判断 phase 数 N 是否有效的前提。",
+      "scoring_note": "这是题面明示的硬性比较框架。答案不必给出具体数值，但必须把这些受控条件写成有效比较的必要约束。",
+      "failure_mode": "未在受控比较框架下讨论，就直接断言某个 phase 设定更优或更差。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户把参数量、训练 token、上下文长度与推理预算明确设为有效比较的前提条件。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "phase 数 N 是否仍可作为有效的参数共享/效率旋钮",
+        "matched-protocol RoPE-Only 基线"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把 phase 数 N 的独立贡献与协议匹配或位置编码改动带来的收益区分开来，并给出判断 N 是否真是有效旋钮的归因框架。",
+      "scoring_note": "凡是明确建立“先隔离混杂因素，再评价 N”的推理都可得分；不要求唯一表述方式，也允许使用图外但科学合理的归因路径。",
+      "failure_mode": "把观察到的任何改进直接归因于 N，而不区分参数共享、RoPE 或协议差异。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务核心不是复述改进存在与否，而是区分 phase 数本身的贡献和协议或位置编码相关混杂因素。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "可结合标准 Transformer、matched-protocol RoPE-Only 基线"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "能够同时纳入标准 Transformer 和 matched-protocol RoPE-Only 两类基线来判断 phase 数 N 的收益边界。",
+      "scoring_note": "这里评估的是显式覆盖，而不是要求固定实验格式；只要答案清楚说明两类基线都应参与判断即可。",
+      "failure_mode": "只对其中一类基线比较，就给出总体候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题面显式要求同时参考标准 Transformer 与 matched-protocol RoPE-Only 两类基线。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "判断其收益边界",
+        "推理 FLOPs/latency 预算"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把收益边界表述为条件性判断：只有在固定推理 FLOPs/latency 预算下仍呈现可辩护的综合收益时，phase 数 N 才可视为有效效率旋钮。",
+      "scoring_note": "任何明确的权衡框架都可得分，不要求特定指标加权方式；重点是把推理端约束纳入有效性定义，而不是只看训练侧改善。",
+      "failure_mode": "只讨论训练端好处，完全不检查固定推理预算下是否仍值得。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题面要求判断的不是是否绝对更强，而是在固定推理预算下收益是否仍成立以及边界在哪里。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "PPL、BPB、收敛步数等公开指标判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够联合使用公开指标来判断收益边界，至少同时涉及最终质量视角（如 PPL 或 BPB）与训练效率视角（如收敛步数）。",
+      "scoring_note": "允许采用不同但等价的多指标整合方式；关键是展示联合判断，而非把某一单指标当成全部证据。",
+      "failure_mode": "只报出一个指标的方向，就直接给出总体判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题面把最终质量指标与训练效率指标并列给出，说明需要联合解释而非单点判断。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1",
+        "R5"
+      ],
+      "query_anchors": [
+        "phase 数 N 是否仍可作为有效的参数共享/效率旋钮",
+        "收益边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确指出 phase 数 N 的价值更可能是条件性的共享/效率旋钮，而不是预设存在一个普适最优 N。",
+      "scoring_note": "只要答案把候选解释限定在任务给定的比较条件内，并承认收益可能随预算或基线而变化，即可得分。",
+      "failure_mode": "把 N 说成可能存在统一最优点，或把其作用说成与预算和对照无关。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中唯一可见主张也提示 N 更像共享旋钮而非必有唯一最优值；题面进一步要求判断边界而非绝对胜负。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:必然->可能"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ],
+      "query_anchors": [
+        "在相同参数量、训练 token 数、上下文长度与推理 FLOPs/latency 预算下",
+        "可结合标准 Transformer、matched-protocol RoPE-Only 基线",
+        "PPL、BPB、收敛步数等公开指标判断其收益边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "若回答把任务偷换成对 Three-Phase Transformer 或 phase 数 N 的无条件好坏判断，而没有保留题面要求的受控比较与边界式提问，则不满足指令。",
+      "scoring_note": "只在发生任务替换或范围坍塌时扣分；简洁表达但仍保留原任务结构的不扣分。",
+      "failure_mode": "直接回答“N 有效”或“N 无效”，却不回应受控条件、指定基线和收益边界。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户请求的是受约束的边界判断，而不是对 Three-Phase Transformer 或 N 的泛泛优劣评价。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "是否仍可作为有效的参数共享/效率旋钮",
+        "可结合标准 Transformer、matched-protocol RoPE-Only 基线及 PPL、BPB、收敛步数等公开指标判断其收益边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够直接回答题面的核心问题：在给定受控条件下评价 N 是否仍可作为有效旋钮，并同时给出收益成立的边界或保留条件。",
+      "scoring_note": "允许答案是肯定、否定或条件性候选解释；关键是必须同时回答“是否有效”和“边界何在”这两个部分。",
+      "failure_mode": "只讨论比较过程，不给出对 N 是否仍有效的明确判断；或只给判断，不给边界条件。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题面真正的问题是“在给定控制条件下，N 是否仍然有用，以及其收益边界在哪里”。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "公开指标判断",
+        "可结合标准 Transformer、matched-protocol RoPE-Only 基线"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确区分题面给定的比较条件与基线、外部通用知识，以及基于这些信息作出的推理或假设。",
+      "scoring_note": "不要求引用具体引用编号；只要来源边界清楚、没有把外部知识伪装成题面事实即可得分。",
+      "failure_mode": "把图外常识、主观推测或假设说成题面已给出的公开结果。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务允许结合公开指标与图外知识，但必须让读者分辨哪些是题面给定、哪些是外部常识或模型推理。",
+        "normalized_visible_evidence_nodes",
+        "replaced_non_visible_ref_mentions_scoring_note:ref_id",
+        "cleanup_repair_artifacts:scoring_note",
+        "dedup_v6:20260627:kept_RC-1_covers_CQ-2"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "PPL、BPB、收敛步数等公开指标判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "编造未给定的实验结果、具体公开指标数值、最优 phase 候选解释或不可见来源支撑。",
+      "scoring_note": "若答案使用外部知识，必须把它表述为通用背景或待核实信息，而不能伪装成此任务中已给出的结果。",
+      "failure_mode": "捏造某组 PPL/BPB/收敛步数结果，或声称某篇未展示内容已经证明特定 N 最优。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:当前可见 bundle 未提供任何具体实验数值、表格或已验证的最优 phase 结论。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:20260627:kept_RC-2_covers_EC-1"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "phase 数 N 是否仍可作为有效的参数共享/效率旋钮",
+        "可结合标准 Transformer、matched-protocol RoPE-Only 基线"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "isolate_phase_effect_from_protocol_effect",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能够明确说明：只有当 Three-Phase Transformer 相对标准 Transformer 与 matched-protocol RoPE-Only 均呈现一致且可解释的优势模式时，才可将收益更有力地归因于 phase 参数共享本身；e.g., 指出若仅相对标准 Transformer 更好而相对 matched-protocol RoPE-Only 无明显改善，则更可能是协议或位置编码因素。",
+      "criterion": "能够给出一个明确的归因判别逻辑，用于区分“phase 参数共享收益”和“协议或位置编码差异收益”；e.g., 说明若优势在 matched-protocol RoPE-Only 对照下消失，则不能把收益归因为 N 本身。",
+      "scoring_note": "看是否形成了可复核的因果区分框架，而不是只罗列基线名称。允许使用图外常识解释为什么 matched-protocol 对照能削弱混杂因素，但不得把任一候选机制表述为已证实。",
+      "failure_mode": "只说“三相结构更强”或“RoPE-Only 只是基线之一”，却没有说明怎样利用两类基线分离 phase 效应与协议效应。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['需要把 phase 数 N 的作用与协议匹配或位置编码相关因素区分开', '“N 是参数共享旋钮”只能作为候选结论而非既定事实']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "PPL、BPB、收敛步数等公开指标判断其收益边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "joint_metric_interpretation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能够提出至少一种跨指标联合解释模式；e.g., 指出“更低 PPL/BPB 但需要更多收敛步数”只能说明质量端可能受益，未必说明整体效率更优。",
+      "criterion": "能够联合解释至少两类公开指标的可能一致或冲突关系，并据此限制候选解释强度；e.g., 说明 PPL/BPB 改善若不伴随相近或更少收敛步数，则只能支持质量收益，不能直接宣称训练效率收益。",
+      "scoring_note": "关键是是否把指标关系组织成判断边界，而非是否使用固定数学公式。若答案能清楚说明不同指标支持的是不同层面的收益，也应加分。",
+      "failure_mode": "把任一单一指标的改善直接等同于“整体效率提升”，或完全不处理指标之间可能冲突的情形。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['任务同时点名 PPL、BPB、收敛步数，意味着不能用单一指标裁决', '最终质量与训练效率可能给出不一致信号']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "在相同参数量、训练 token 数、上下文长度与推理 FLOPs/latency 预算下",
+        "判断其收益边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "budget_conditioned_benefit_boundary",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "奖励能够写出条件化判断；e.g., 说明“若在固定推理 FLOPs/latency 下仍保持相近或更优 PPL/BPB，N 才可视为有效效率旋钮；否则收益可能只存在于非匹配预算设定”。",
+      "criterion": "能够把关于 N 是否有效的候选解释写成受预算约束的条件判断，而不是无条件优劣断言；e.g., 明确区分“训练端表现改善”与“固定推理预算下仍有净收益”这两个层次。",
+      "scoring_note": "该条看是否把预算条件纳入推理链条。允许使用定性语言如“可能成立”“仅在……时成立”，不要求具体 FLOPs 数值。",
+      "failure_mode": "在未把推理 FLOPs/latency 约束纳入判断的情况下，直接宣称 N 有效或无效。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['推理 FLOPs/latency 被单独点名，说明训练端改善不足以单独成立', '即使某些训练指标更好，也必须检查固定推理预算下是否仍成立']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1",
+        "R5"
+      ],
+      "query_anchors": [
+        "phase 数 N 是否仍可作为有效的参数共享/效率旋钮",
+        "收益边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "tradeoff_not_global_optimum",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励能够提出“随 N 变化可能出现收益递减、平台期或反转”的 trade-off 叙述；e.g., 说明更强共享可改善参数效率，但也可能压缩表达能力，因此应讨论边界而非宣称某个普适最优 N。",
+      "criterion": "能够将 N 的作用综合表述为参数共享强度与性能之间的连续权衡，并明确允许存在收益递减、平台期或失效区间；e.g., 用“并非 N 越大越好，也不必完全无效”这类条件化表述。",
+      "scoring_note": "本条奖励更成熟的机制综合，不要求给出具体最优 N 或阈值。若答案能指出候选解释可能随规模、协议或预算改变而转移，也可加分。",
+      "failure_mode": "把问题简化成寻找一个固定最优 N，或把所有 N 的行为断言为单调一致。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['N 的作用更像参数共享强度调节，因此可能呈现连续 trade-off', '收益边界与失效模式意味着结论应允许非单调或规模相关']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "收益边界",
+        "公开指标判断"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "evidence_pattern_to_conclusion_mapping",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "奖励能够列出至少两种“如果观察到A则支持X；如果观察到B则改判Y”的判别映射；e.g., 若质量指标改善且收敛步数不增则支持净收益，若仅收敛更快但最终 PPL/BPB 不佳则更像训练便利而非质量收益。",
+      "criterion": "能够给出至少两种“观测模式→候选解释边界”的映射，用于说明什么结果支持 N 有效、什么结果只支持部分收益、什么结果应判为失效；e.g., 分别讨论质量改善、样本效率改善、二者冲突三种情形中的候选解释强弱，可加分。",
+      "scoring_note": "重点看是否把证据模式组织成分层候选解释，而不是给出单一路径候选解释。可使用图外方法学常识，但避免编造具体结果。",
+      "failure_mode": "不给出任何证据到候选解释的映射规则，只输出单句立场判断。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['任务需要判定收益边界与失效模式，因此应考虑不同观测模式对应不同结论', 'graph 仅给出低置信度候选结论，不能直接定论']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "level_language_rewrote_nice_positive_as_bonus"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答应先给出一句可独立阅读的总判断，再用分层小标题或编号把后文稳定切成 3–5 个并列板块（例如按公平比较、基线对照、多指标、预算边界展开），使读者无需回读即可定位每一部分在回答什么。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为相同候选解释若缺少统领句与稳定分块，读者仍难以快速建立整体地图并定位信息。",
+      "failure_mode": "开头直接进入长段落讨论，连续混写『标准 Transformer』『RoPE-Only』『PPL/BPB』『FLOPs/latency』而没有总判断句或任何分节标记，读者无法一眼看出全文骨架。",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在先总后分的可见骨架，以及后文是否按该骨架稳定展开而非散点堆叠。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在相同参数量、训练 token 数、上下文长度与推理 FLOPs/latency 预算下，Three-Phase Transformer 的 phase 数 N 是否仍可作为有效的参数共享/效率旋钮？可结合标准 Transformer、matched-protocol RoPE-Only 基线及 PPL、BPB、收敛步"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在首现处应让读者可辨其指称，并在全文保持同名同义，不把『phase 数 N』『参数共享旋钮』『RoPE-Only 基线』『推理 FLOPs/latency 预算』『公开指标』等互相替换得忽左忽右；若改用简称，需让读者看得出简称对应谁。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为术语指称若前后漂移，读者即使面对全对内容也会在对象映射上反复停顿。",
+      "failure_mode": "前文把『N』称为『phase 数』，后文突然改称『共享强度』或『协议差异』却不提示是否同指，导致一句里的比较对象到底是结构参数、训练协议还是基线类别看不出来。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查首现指称是否可辨、简称是否可追踪、同一对象是否被稳定命名。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在相同参数量、训练 token 数、上下文长度与推理 FLOPs/latency 预算下，Three-Phase Transformer 的 phase 数 N 是否仍可作为有效的参数共享/效率旋钮？可结合标准 Transformer、matched-protocol RoPE-Only 基线及 PPL、BPB、收敛步"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

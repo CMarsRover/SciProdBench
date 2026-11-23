@@ -1,0 +1,49 @@
+schema_version = "1.4"
+
+[task]
+name = "sciprodbench/q_74d7e76a"
+version = "1.0.0"
+description = "有机正极商业化：电荷补偿分类是否够用"
+authors = [{ name = "SciProdBench", email = "unknown" }]
+keywords = ["chemistry", "scientific_reasoning", "organic_cathode_commercialization", "pytest"]
+
+[metadata]
+difficulty = "hard"
+category = "scientific_reasoning"
+kind = "organic_cathode_commercialization"
+source_sciprodbench_task_id = "q_74d7e76a"
+paper = "Organic_Cathodes_a_Path_toward_Future_Sustainable_Batteries"
+# Physics Harbor template paths (copy these keys on later tasks).
+workdir = "/app"
+data_dir = "/app/data"
+results_dir = "/app/results"
+report_path = "/app/report.md"
+tests_mount = "/tests"
+reward_path = "/logs/verifier/reward.txt"
+required_result_files = [
+    "normalized_energy_table.csv",
+]
+gold_contract = "run_py_battery_compare"
+notes = """
+Environment: Linux python:3.12-slim base. Scientific packages are NOT preinstalled; the agent (and solve.sh) must pip install if needed.
+Data visible to the agent lives under /app (see data_dir). Hidden checks live in /tests and are mounted only at verify time.
+Do not use /app/result (singular). Only /app/results is scored.
+No rewrite field in task.json; instruction uses README/query scientific question aligned to data/run.py.
+Old unittest asked for energy_density_comparison.csv. Locked object is run.py normalized_energy_table.csv across inorganic / p-type / n-type classes.
+"""
+
+[agent]
+timeout_sec = 5400
+
+[verifier]
+timeout_sec = 180
+
+[environment]
+docker_image = "harbor-chemistry-slim:latest"
+os = "linux"
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+allow_internet = true

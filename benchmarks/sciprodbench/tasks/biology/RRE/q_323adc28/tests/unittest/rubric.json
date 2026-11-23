@@ -1,0 +1,145 @@
+{
+  "task_id": "q_323adc28",
+  "kind": "baranyi_ratkowsky_design",
+  "title": "Baranyi-Ratkowsky c-optimal design covariance propagation audit",
+  "checks": [
+    {
+      "name": "BAR-DIM-1",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "fim_structural_diagnostics.csv",
+      "expected": "fixed-design FIM diagnostics required"
+    },
+    {
+      "name": "BAR-COL-1",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "fim_structural_diagnostics.csv",
+      "column": "design",
+      "expected": "FIM table records design"
+    },
+    {
+      "name": "BAR-COL-2",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "fim_structural_diagnostics.csv",
+      "column": "regular_estimable",
+      "expected": "FIM table records regular_estimable"
+    },
+    {
+      "name": "BAR-COL-3",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "fim_structural_diagnostics.csv",
+      "column": "lambda_mu_corr",
+      "expected": "FIM table records lambda_mu_corr"
+    },
+    {
+      "name": "BAR-DIM-3",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "unique_count",
+      "file": "covariance_propagation_comparison.csv",
+      "column": "method",
+      "min_count": 2,
+      "expected": "compare at least two covariance-propagation methods"
+    },
+    {
+      "name": "BAR-COL-4",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "covariance_propagation_comparison.csv",
+      "column": "propagates_primary_covariance",
+      "expected": "covariance table records propagates_primary_covariance"
+    },
+    {
+      "name": "BAR-DIM-4",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "design_sensitivity_scan.csv",
+      "expected": "sampling moved out of lambda counterfactual required"
+    },
+    {
+      "name": "BAR-COL-5",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "design_sensitivity_scan.csv",
+      "column": "scan",
+      "expected": "sensitivity scan records scan"
+    },
+    {
+      "name": "BAR-COL-6",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "design_sensitivity_scan.csv",
+      "column": "knob_changed",
+      "expected": "sensitivity scan records knob_changed"
+    },
+    {
+      "name": "BAR-DIM-7",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "profile_vs_wald_lambda.csv",
+      "expected": "profile vs Wald table required"
+    },
+    {
+      "name": "BAR-COL-7",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "profile_vs_wald_lambda.csv",
+      "column": "design",
+      "expected": "profile/Wald table records design"
+    },
+    {
+      "name": "BAR-COL-8",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "profile_vs_wald_lambda.csv",
+      "column": "profile_to_wald_width_ratio",
+      "expected": "profile/Wald table records profile_to_wald_width_ratio"
+    },
+    {
+      "name": "BAR-DIM-8",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "h0_reparameterization.csv",
+      "expected": "h0 reparameterization table required"
+    },
+    {
+      "name": "BAR-COL-9",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "h0_reparameterization.csv",
+      "column": "lambda_cv_reduction_fraction",
+      "expected": "h0 table records lambda_cv_reduction_fraction"
+    },
+    {
+      "name": "BAR-NUM-3",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "numeric_agg",
+      "file": "covariance_propagation_comparison.csv",
+      "filter": {
+        "method": "sequential_OLS"
+      },
+      "column": "propagates_primary_covariance",
+      "aggregate": "max",
+      "max": 0,
+      "expected": "sequential OLS ignores primary covariance",
+      "citation": "Baranyi et al. (2004) Int. J. Food Microbiol. 93:313 — two-stage fitting ignores primary-model uncertainty; mu_max taken as fixed observation in secondary fitting inflates apparent precision"
+    }
+  ]
+}

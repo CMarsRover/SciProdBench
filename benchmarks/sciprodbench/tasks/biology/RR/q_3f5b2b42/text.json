@@ -1,0 +1,180 @@
+{
+  "question_id": "q_3f5b2b42",
+  "query": "将临床 MAC-PD 菌株在低氧条件下对糖异生和 VII 型分泌系统的遗传需求变化解释为低氧适应机制时，这一推断在多大程度上依赖于\"遗传需求谱能反映生态适应\"这一前提，而该前提本身在现有数据框架内是否得到了充分支撑？",
+  "rubrics": "区分遗传需求谱作为条件必需性读出与作为生态适应证据之间的推断跨度;评估体外低氧培养条件对体内肉芽肿微环境的生态模拟充分性;讨论糖异生与 VII 型分泌系统的需求变化是否存在低氧无关的替代解释;考量缺乏定向突变或表达验证时从需求谱推导适应机制的证据层级局限;分析该前提在分枝杆菌以外物种中的经验支持强度及其可外推性。",
+  "source_subgraph": {
+    "seed_node": "evidence_1",
+    "sampling_strategy": "dimension_cover",
+    "depth": 2,
+    "node_count": 6,
+    "edge_count": 7,
+    "citation_edge_count": 3,
+    "cited_paper_count": 3,
+    "dimensions_present": [
+      "assumption",
+      "claim",
+      "evidence",
+      "mechanism"
+    ],
+    "nodes": {
+      "claim_1": {
+        "dimension": "claim",
+        "text": "The study identifies 131 shared essential or growth-defect-associated genes across nine genetically diverse M. intracellulare strains, representing potential universal drug targets.",
+        "confidence": 0
+      },
+      "claim_3": {
+        "dimension": "claim",
+        "text": "Clinical MAC-PD strains adapt more rapidly to hypoxic growth conditions than the type strain ATCC13950.",
+        "confidence": 0
+      },
+      "mechanism_1": {
+        "dimension": "mechanism",
+        "text": "Metabolic remodeling in clinical MAC-PD strains involves increased genetic requirements for gluconeogenesis and the type VII secretion system, enabling adaptation to hypoxic environments.",
+        "confidence": 0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "GSEA showed that 9.1% (16 out of 175) of genes required for hypoxic pellicle formation in the type strain were identified as core enrichment in the strain-dependent/accessory essential gene set.",
+        "confidence": 0
+      },
+      "evidence_3": {
+        "dimension": "evidence",
+        "text": "Under 5% oxygen, most clinical MAC-PD strains entered log phase earlier than ATCC13950, while growth rates at midpoint were lower in 5 clinical strains compared to aerobic conditions.",
+        "confidence": 0
+      },
+      "assumption_1": {
+        "dimension": "assumption",
+        "text": "The profiles of genetic requirements in bacterial strains are assumed to reflect their adaptation to the specific environments in which they live.",
+        "confidence": 0
+      }
+    },
+    "edges": [
+      {
+        "source": "evidence_1",
+        "target": "claim_3",
+        "relation_type": "supports",
+        "confidence": 0.62
+      },
+      {
+        "source": "evidence_3",
+        "target": "claim_3",
+        "relation_type": "supports",
+        "confidence": 0.96
+      },
+      {
+        "source": "evidence_3",
+        "target": "mechanism_1",
+        "relation_type": "supports",
+        "confidence": 0.84
+      },
+      {
+        "source": "evidence_3",
+        "target": "assumption_1",
+        "relation_type": "updates",
+        "confidence": 0.73
+      },
+      {
+        "source": "assumption_1",
+        "target": "claim_3",
+        "relation_type": "entails",
+        "confidence": 0.62
+      },
+      {
+        "source": "mechanism_1",
+        "target": "claim_3",
+        "relation_type": "explains",
+        "confidence": 0.88
+      },
+      {
+        "source": "mechanism_1",
+        "target": "assumption_1",
+        "relation_type": "requires",
+        "confidence": 0.67
+      }
+    ],
+    "citation_edges": [
+      {
+        "source_node": "claim_1",
+        "target_paper": "ref_32",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "gene essentiality strain-dependent and evolvable",
+        "confidence": 0.75
+      },
+      {
+        "source_node": "claim_3",
+        "target_paper": "ref_35",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "essential in Mycobacterium",
+        "confidence": 0.7
+      },
+      {
+        "source_node": "mechanism_1",
+        "target_paper": "ref_75",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "metabolic shift observed under hypoxia",
+        "confidence": 0.85
+      }
+    ],
+    "cited_papers": {
+      "ref_32": {
+        "ref_num": 14,
+        "title": "A bacterial pan-genome makes gene essentiality strain-dependent and evolvable",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_35": {
+        "ref_num": 17,
+        "title": "A lipoprotein modulates activity of the MtrAB two-component system to provide intrinsic multidrug resistance, cytokinetic control and cell wall homeostasis in Mycobacterium",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_75": {
+        "ref_num": 42,
+        "title": "The bacillary and macrophage response to hypoxia in tuberculosis and the consequences for T cell antigen recognition",
+        "citation_type": "supportive",
+        "citation_context": ""
+      }
+    }
+  },
+  "phase": "文献调研期",
+  "passed": false,
+  "overall_score": 0.8411,
+  "status": "failed",
+  "failed_dimensions": [
+    "evidence_alignment",
+    "mechanism_alignment"
+  ],
+  "target_dimensions": [
+    "mechanism",
+    "assumption",
+    "claim"
+  ],
+  "hard_dimensions": [
+    "structure_alignment",
+    "evidence_alignment",
+    "mechanism_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "score": 0.8411,
+  "failed": [
+    "evidence_alignment",
+    "mechanism_alignment"
+  ],
+  "target": [
+    "mechanism",
+    "assumption",
+    "claim"
+  ],
+  "hard": [
+    "structure_alignment",
+    "evidence_alignment",
+    "mechanism_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

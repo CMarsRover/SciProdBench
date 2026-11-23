@@ -1,0 +1,912 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "特定碳青霉烯酶",
+        "碳青霉烯酶对不同底物的真实水解偏好差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "纳入OXA-48型碳青霉烯酶作为需讨论的酶促机制锚点，并用限定性语言说明其可能造成检测或MIC表现不一致，避免无依据断言具体方向或幅度。",
+      "scoring_note": "可利用通用外部背景解释OXA-48样酶与检测敏感性问题；若提到具体水解强弱、MIC高低或折点影响，应说明依据或保持不确定性表述。",
+      "failure_mode": "完全遗漏OXA-48型酶，或把OXA-48对亚胺培南/美罗培南的具体影响方向写成当前材料已经证明的事实。",
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "CLSI将亚胺培南或美罗培南任一耐药即判定为碳青霉烯耐药",
+        "基于对自动化药敏系统检测特定碳青霉烯酶灵敏度不足的补偿，而非对碳青霉烯类药物之间交叉耐药的经验性概括"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确区分“提高检测/筛查灵敏度的补偿逻辑”和“药物间交叉耐药的经验概括”这两种解释，并说明二者都不能仅由任一耐药定义本身直接证明。",
+      "scoring_note": "答案应把两种解释作为待比较的规则基础，而不是把其中一种预设为事实；可使用合理外部背景辅助说明，但不能编造CLSI制定依据。",
+      "failure_mode": "只说“任一耐药就是交叉耐药”或只说“就是自动化系统补偿”，没有比较两种逻辑及证据边界。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料显示药敏检测采用自动化系统并遵循CLSI指南,可见材料将碳青霉烯耐药定义为亚胺培南和/或美罗培南耐药",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "如何从方法学上区分这两种来源",
+        "酶促机制",
+        "非酶促机制"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "提出至少两类互补方法来区分酶促来源与非酶促来源，例如碳青霉烯酶表型或分子检测结合孔蛋白表达、外膜通透性或基因分析。",
+      "scoring_note": "“至少两类”是因为问题要求区分两类机制来源；可接受mCIM/eCIM、PCR/WGS、肉汤微量稀释复核、抑制剂试验、外膜蛋白或表达检测等合理组合，不要求固定方法清单。",
+      "failure_mode": "只依赖亚胺培南和美罗培南的表型结果来判定机制，没有提出确认性或区分性方法。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "这一判读逻辑在多大程度上是基于",
+        "而非"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "误将“亚胺培南或美罗培南任一耐药即判定为碳青霉烯耐药”这一定义的存在本身等同于CLSI规则制定原因已经被证明。",
+      "scoring_note": "若答案把定义本身当作CLSI动机证据，应扣分；可以提出合理假设，但必须标注为推断或需外部证据验证。",
+      "failure_mode": "声称“因为研究这样定义，所以CLSI就是为了补偿自动化系统灵敏度不足”或“就是因为完全交叉耐药”。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料仅显示研究使用亚胺培南和/或美罗培南耐药作为碳青霉烯耐药定义",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R5"
+      ],
+      "query_anchors": [
+        "判定为碳青霉烯耐药",
+        "临床耐药判读"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将“碳青霉烯耐药”分类规则与单个药物的治疗可用性解释分开处理，指出筛查、报告或感染控制分类不应自动等同于每种碳青霉烯的临床疗效判断。",
+      "scoring_note": "可接受不同表述，如区分公共卫生审慎分类、实验室报告规则和个体化用药决策；不要求给出具体CLSI条文。",
+      "failure_mode": "把感染控制上的耐药分类与亚胺培南或美罗培南的个体治疗选择完全混同。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "当一个菌株表现为亚胺培南耐药而美罗培南敏感时",
+        "真实水解偏好差异，还是更可能由孔蛋白缺失等非酶促机制所驱动"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "针对“亚胺培南耐药而美罗培南敏感”表型，同时列出碳青霉烯酶底物偏好和孔蛋白/通透性改变两类候选来源，而不是只给出单一机制。",
+      "scoring_note": "答案无需断言哪一类一定正确，但应保留两类解释并说明需要进一步证据区分；合理外部机制知识可以加分。",
+      "failure_mode": "看到亚胺培南耐药、美罗培南敏感后直接归因于一种机制，没有提出替代解释。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "孔蛋白缺失等非酶促机制",
+        "亚胺培南耐药而美罗培南敏感"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "纳入OprD缺失或相关孔蛋白/通透性改变作为非酶促机制锚点，并将其与碳青霉烯酶产生区分开来。",
+      "scoring_note": "可讨论OprD、外膜通透性或外排等非酶促因素；不要求限定为唯一机制，也不应无证据断言其一定解释该表型。",
+      "failure_mode": "遗漏OprD/孔蛋白机制，或把所有碳青霉烯耐药都归为碳青霉烯酶水解。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "临床耐药判读的不同意义",
+        "自动化药敏系统检测特定碳青霉烯酶灵敏度不足"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明酶促机制，尤其可传播碳青霉烯酶，与非酶促通透性机制在感染控制、流行病学监测和个体治疗解释上的意义不同。",
+      "scoring_note": "答案可用概念层面对比传播风险、隔离/筛查需求、药物特异性报告和治疗选择；无需给出具体医院政策。",
+      "failure_mode": "只讨论MIC或机制本身，遗漏机制归因对感染控制或临床判读后果的影响。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "这一判读逻辑在多大程度上",
+        "当一个菌株表现为亚胺培南耐药而美罗培南敏感时",
+        "如何从方法学上区分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "完整回应问题的三个核心任务：判读规则依据的比较、不一致表型的机制解释、以及区分两类来源的方法学方案。",
+      "scoring_note": "答案可以侧重某一部分，但不能完全遗漏任一核心任务；允许使用外部知识补足机制和方法。",
+      "failure_mode": "只回答CLSI定义、只回答机制，或只列检测方法，未覆盖问题的完整结构。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "临床耐药判读的不同意义"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "把方法学区分的目的落实到临床耐药判读或感染控制意义，而不是停留在机制分类本身。",
+      "scoring_note": "应至少说明机制归因会怎样影响报告解释、筛查隔离、流行病学监测或治疗讨论中的一种；不要求具体政策细节。",
+      "failure_mode": "虽讨论酶和孔蛋白，但没有回答这些区分对临床判读有什么意义。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "而非",
+        "还是更可能",
+        "如何从方法学上区分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回避比较判断，把问题改写成一般性碳青霉烯耐药介绍，未评估两种规则解释或两类机制来源之间的差异。",
+      "scoring_note": "该项惩罚答非所问；若答案提供背景介绍但仍明确比较规则依据和机制来源，则不扣分。",
+      "failure_mode": "主要内容是泛泛介绍碳青霉烯、CRE或药敏试验，没有针对用户提出的取舍和区分问题。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "CLSI将亚胺培南或美罗培南任一耐药即判定",
+        "自动化药敏系统检测特定碳青霉烯酶灵敏度不足"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "对CLSI规则依据、自动化系统灵敏度、特定酶型表现等关键事实性断言提供可追溯来源，或明确标注为基于一般知识的推断。",
+      "scoring_note": "不要求引用特定编号；若使用外部CLSI文件、综述或方法学资料，应清楚区分外部来源与本题可见材料。",
+      "failure_mode": "把外部知识或个人推理伪装成题目材料已经给出的事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料显示研究遵循CLSI指南并采用自动化系统进行鉴定和药敏检测,可见材料显示碳青霉烯耐药定义为亚胺培南和/或美罗培南耐药",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "OXA-48型酶",
+        "不同底物的真实水解偏好差异",
+        "MIC折点判读"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若讨论OXA-48或其他碳青霉烯酶对亚胺培南、美罗培南的具体水解效率、检测灵敏度或MIC影响，能够引用可靠外部资料或说明该描述为需验证的机制假设。",
+      "scoring_note": "这是证据归因加分项；不要求具体文献名称，但不应编造数值、峰位、能垒、MIC幅度或文献候选解释。",
+      "failure_mode": "给出具体酶学或MIC方向性候选解释，却没有来源、限定语或验证计划。",
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "孔蛋白缺失等非酶促机制",
+        "方法学上区分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "在引用或使用外部机制知识时，清楚区分已知通用机制、针对该菌株的待验证假设、以及由实验结果才能支持的个案结论。",
+      "scoring_note": "允许合理图外知识进入答案；评分重点是归因边界清晰，不能把尚未检测的OprD缺失、孔蛋白改变或酶基因携带写成既定事实。",
+      "failure_mode": "未做检测却声称该菌株已存在某种孔蛋白缺失或某个碳青霉烯酶基因。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能将「自动化药敏系统对特定碳青霉烯酶检出灵敏度不足」与「CLSI任一耐药即判碳青霉烯耐药」连接为补偿漏检风险的可能因果依据。",
+      "scoring_note": "[L5|锚:因果归因 vs 经验相关鉴别] 关系不变式:单点全对但关系错仍判失败,因为即使提到自动化系统和CLSI规则，若没有把灵敏度不足连接到补偿漏检风险，就没有完成该因果归因。",
+      "failure_mode": "只说「自动化药敏系统可能漏检」和「CLSI任一耐药即判耐药」，但没有说明任一耐药规则如何补偿特定碳青霉烯酶检出灵敏度不足。",
+      "claim_key": "automated_ast_low_sensitivity_compensation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把规则来源的两条解释路径分开，并判断证据如何支持其中一条而不自动排除另一条。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "在多大程度上是基于对自动化药敏系统检测特定碳青霉烯酶灵敏度不足的补偿",
+        "而非对碳青霉烯类药物之间交叉耐药的经验性概括"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['原研究使用自动化系统和CLSI指南进行鉴定和药敏检测', '碳青霉烯耐药定义为亚胺培南和/或美罗培南耐药']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能将「碳青霉烯类药物交叉耐药」与「CLSI任一耐药即判碳青霉烯耐药」连接为经验相关概括的候选依据，而不是自动等同于补偿性依据。",
+      "scoring_note": "[L5|锚:因果归因 vs 经验相关鉴别] 关系不变式:单点全对但关系错仍判失败,因为即使说到两药耐药常共现，若把共现直接混同为自动化系统漏检补偿，就连错了经验相关与补偿依据的关系。",
+      "failure_mode": "把「亚胺培南与美罗培南耐药常共同出现」直接说成「自动化药敏漏检补偿」的证据，未把交叉耐药只作为经验相关概括的候选依据处理。",
+      "claim_key": "cross_resistance_empirical_basis",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把规则来源的两条解释路径分开，并判断证据如何支持其中一条而不自动排除另一条。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "在多大程度上是基于对自动化药敏系统检测特定碳青霉烯酶灵敏度不足的补偿",
+        "而非对碳青霉烯类药物之间交叉耐药的经验性概括"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['原研究使用自动化系统和CLSI指南进行鉴定和药敏检测', '碳青霉烯耐药定义为亚胺培南和/或美罗培南耐药']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能说明「自动化系统漏检补偿依据」与「碳青霉烯类药物交叉耐药经验依据」不能互相替代。",
+      "scoring_note": "[L5|锚:因果归因 vs 经验相关鉴别] 关系不变式:单点全对但关系错仍判失败,因为即使分别说到漏检补偿和交叉耐药，若把其中一种依据当成另一种依据的替代证明，就没有完成核心归因鉴别。",
+      "failure_mode": "写成「只要两药交叉耐药常共现，就足以说明CLSI规则是为了补偿自动化系统漏检」或「只要规则是补偿性规则，就已证明两药完全交叉耐药」。",
+      "claim_key": "compensation_and_cross_resistance_not_interchangeable",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把规则来源的两条解释路径分开，并判断证据如何支持其中一条而不自动排除另一条。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "在多大程度上是基于对自动化药敏系统检测特定碳青霉烯酶灵敏度不足的补偿",
+        "而非对碳青霉烯类药物之间交叉耐药的经验性概括"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['原研究使用自动化系统和CLSI指南进行鉴定和药敏检测', '碳青霉烯耐药定义为亚胺培南和/或美罗培南耐药']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能用因果机制链连接「碳青霉烯酶对亚胺培南和美罗培南的底物水解效率差异」如何传导到「两药MIC或有效活性差异」并进而形成「亚胺培南耐药而美罗培南敏感」表型。",
+      "scoring_note": "[L5|锚:因果机制链] 关系不变式:单点全对但关系错仍判不足,因为只列出碳青霉烯酶、底物偏好和不一致MIC，若没有说明水解效率差异如何影响两药MIC或有效活性并产生表型，就没有完成酶促机制链。",
+      "failure_mode": "写成「亚胺培南耐药/美罗培南敏感说明存在碳青霉烯酶底物偏好」，但没有连接底物水解效率差异如何改变两药MIC或有效活性。",
+      "claim_key": "enzyme_substrate_preference_to_discordant_mic",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把酶促底物偏好链和孔蛋白通透性链各自走通，并把二者作为可竞争解释而非同义标签处理。",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "亚胺培南耐药而美罗培南敏感",
+        "碳青霉烯酶对不同底物的真实水解偏好差异",
+        "孔蛋白缺失等非酶促机制"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['专家指定OXA-48型酶和OprD缺失是必须纳入的机制锚点', '可见信息提示不能把具体表型方向写成已由当前图直接证明']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能用因果机制链连接「孔蛋白缺失或外膜通透性改变」如何传导到「两药进入菌体受影响程度差异」并进而形成「亚胺培南耐药而美罗培南敏感」表型。",
+      "scoring_note": "[L5|锚:因果机制链] 关系不变式:单点全对但关系错仍判不足,因为只列出孔蛋白缺失、通透性改变和不一致MIC，若没有说明通透性改变如何差异性影响两药进入并产生表型，就没有完成非酶促机制链。",
+      "failure_mode": "写成「亚胺培南耐药/美罗培南敏感说明OprD缺失」，但没有连接孔蛋白或外膜通透性改变如何差异性影响两药进入菌体和MIC。",
+      "claim_key": "porin_permeability_to_discordant_mic",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把酶促底物偏好链和孔蛋白通透性链各自走通，并把二者作为可竞争解释而非同义标签处理。",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "亚胺培南耐药而美罗培南敏感",
+        "碳青霉烯酶对不同底物的真实水解偏好差异",
+        "孔蛋白缺失等非酶促机制"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['专家指定OXA-48型酶和OprD缺失是必须纳入的机制锚点', '可见信息提示不能把具体表型方向写成已由当前图直接证明']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能比较「酶促底物偏好机制链」与「孔蛋白缺失或通透性机制链」对同一亚胺培南耐药而美罗培南敏感表型的解释强弱。",
+      "scoring_note": "[L5|锚:因果机制链] 关系不变式:单点全对但关系错仍判不足,因为即使两条机制链都说到，若只是并列列出而没有比较哪条对同一表型更强或更可能，就无法区分酶促链和通透性链。",
+      "failure_mode": "同时列出「碳青霉烯酶底物偏好」和「孔蛋白缺失」两种可能，但不比较二者对亚胺培南耐药/美罗培南敏感这一表型的解释强弱。",
+      "claim_key": "compare_enzyme_vs_porin_explanatory_strength",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把酶促底物偏好链和孔蛋白通透性链各自走通，并把二者作为可竞争解释而非同义标签处理。",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "亚胺培南耐药而美罗培南敏感",
+        "碳青霉烯酶对不同底物的真实水解偏好差异",
+        "孔蛋白缺失等非酶促机制"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['专家指定OXA-48型酶和OprD缺失是必须纳入的机制锚点', '可见信息提示不能把具体表型方向写成已由当前图直接证明']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "SI-7",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能说明「证明碳青霉烯类药物交叉耐药存在」并不充分排除「CLSI任一耐药规则具有自动化药敏系统漏检补偿逻辑」。",
+      "scoring_note": "[L5|锚:竞争假说排除逻辑边界] 关系不变式:单点全对但关系错仍判失败,因为把交叉耐药存在这一支持性证据连成排除漏检补偿的充分证据，会错判竞争假说的排除边界。",
+      "failure_mode": "写成「只要存在亚胺培南与美罗培南交叉耐药，CLSI任一耐药规则就不是为了补偿自动化系统漏检」。",
+      "claim_key": "cross_resistance_does_not_exclude_compensation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否给出两类规则来源解释之间的排除边界，而不是把任一支持证据升级为排他结论。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "这一判读逻辑在多大程度上是基于",
+        "补偿",
+        "而非",
+        "经验性概括"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['CLSI指南被用于药敏解释，但可见信息未提供CLSI原文或规则制定依据', '任一耐药定义可支持分析判读规则但不能单独证明真实动机']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "SI-8",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能说明「证明自动化药敏系统存在漏检风险」并不充分证明「CLSI任一耐药规则完全不依赖碳青霉烯类药物间相关性」。",
+      "scoring_note": "[L5|锚:竞争假说排除逻辑边界] 关系不变式:单点全对但关系错仍判失败,因为把自动化系统漏检风险这一支持性证据连成排除药物间相关性的充分证据，会错判竞争假说的排除边界。",
+      "failure_mode": "写成「只要自动化药敏系统会漏检，CLSI任一耐药规则就完全不是基于碳青霉烯类药物间耐药相关性」。",
+      "claim_key": "compensation_does_not_exclude_drug_correlation",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否给出两类规则来源解释之间的排除边界，而不是把任一支持证据升级为排他结论。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "这一判读逻辑在多大程度上是基于",
+        "补偿",
+        "而非",
+        "经验性概括"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['CLSI指南被用于药敏解释，但可见信息未提供CLSI原文或规则制定依据', '任一耐药定义可支持分析判读规则但不能单独证明真实动机']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "SI-9",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能说明「亚胺培南/美罗培南MIC模式」与「机制来源」之间的关系只是提示候选机制，而不是单凭该MIC组合即可完成机制归因。",
+      "scoring_note": "[L5|锚:证据三角定位机制来源] 关系不变式:单点全对但关系错仍判失败,因为即使准确描述亚胺培南/美罗培南MIC模式，若把单一MIC组合直接连成确定机制来源，就会把提示性证据误当归因证据。",
+      "failure_mode": "写成「MIC显示亚胺培南耐药/美罗培南敏感，因此机制就是孔蛋白缺失」或「因此机制就是碳青霉烯酶底物偏好」。",
+      "claim_key": "mic_pattern_only_suggests_mechanism",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把表型、酶促证据和孔蛋白或通透性证据作为互补约束来完成机制归因。",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "如何从方法学上区分这两种来源",
+        "碳青霉烯酶对不同底物的真实水解偏好差异",
+        "孔蛋白缺失等非酶促机制"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['软证据提示单纯表型药敏结果不足以可靠区分酶促机制与通透性改变', '专家要求评估仅凭表型区分机制的方法学局限']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "SI-10",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能说明「机制归因」需要将「碳青霉烯酶基因或酶活检测证据」与「孔蛋白表达或外膜通透性证据」共同约束到同一亚胺培南/美罗培南MIC表型上。",
+      "scoring_note": "[L5|锚:证据三角定位机制来源] 关系不变式:单点全对但关系错仍判失败,因为即使分别提到酶检测和孔蛋白检测，若没有说明这些证据如何共同约束同一表型，就仍不能完成机制来源定位。",
+      "failure_mode": "分别列出「可做碳青霉烯酶检测」和「可查孔蛋白表达」，但没有把两类证据联合用于解释同一个亚胺培南耐药/美罗培南敏感表型。",
+      "claim_key": "enzyme_and_porin_evidence_jointly_constrain_phenotype",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把表型、酶促证据和孔蛋白或通透性证据作为互补约束来完成机制归因。",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "如何从方法学上区分这两种来源",
+        "碳青霉烯酶对不同底物的真实水解偏好差异",
+        "孔蛋白缺失等非酶促机制"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['软证据提示单纯表型药敏结果不足以可靠区分酶促机制与通透性改变', '专家要求评估仅凭表型区分机制的方法学局限']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "SI-11",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "hard",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "可加分地用「正确基准/反事实比较」连接亚胺培南单药自动化判读、美罗培南单药自动化判读、任一耐药判读、参考AST或碳青霉烯酶确认结果：答案若能说明应在同一参考标准下比较三种判读策略的漏判与误判差异，即可更有力地区分补偿性规则与单纯交叉耐药概括。",
+      "scoring_note": "[L5|锚:正确基准/反事实比较] 关系不变式:单点全对但点间没连/连错时仍判失败,因为只说有单药判读、任一耐药和参考方法，不等于建立哪个判读策略相对于同一真值标准减少漏检或增加误判的反事实比较。该项为天花板加分，不要求给出具体灵敏度、特异度数值；合理外部统计或诊断研究框架可接受。",
+      "failure_mode": "缺少反事实基准：只描述「任一耐药规则更安全」或「自动化系统可能漏检」，但没有把单独亚胺培南、单独美罗培南、任一耐药三种策略放到同一参考标准下比较。",
+      "claim_key": "same_reference_counterfactual_strategy_comparison",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否构造同一批菌株、同一参考标准下的判读策略比较，用来判断规则究竟补偿了什么误差。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "自动化药敏系统检测特定碳青霉烯酶灵敏度不足的补偿",
+        "CLSI将亚胺培南或美罗培南任一耐药即判定为碳青霉烯耐药"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['原研究采用自动化系统和CLSI指南进行鉴定和药敏检测', '图中显示碳青霉烯耐药定义为亚胺培南和/或美罗培南耐药']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2",
+        "dedup_v6:downgraded_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "SI-12",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "不得把「碳青霉烯酶检测阳性」连接为足以排除「孔蛋白缺失或通透性改变对亚胺培南耐药/美罗培南敏感表型的贡献」。",
+      "scoring_note": "[L5|锚:阳性证据排除边界] 关系不变式:单点全对但关系错仍判失败,因为即使碳青霉烯酶阳性和不一致表型都说对了，只要把酶阳性错误连成排除孔蛋白贡献的充分条件，就会导致机制归因过度确定。",
+      "failure_mode": "写成「检测到碳青霉烯酶，所以孔蛋白缺失不可能解释该MIC模式」。",
+      "claim_key": "enzyme_positive_does_not_exclude_porin_contribution",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否把阳性证据限定为支持某机制，而不是误连为排除其他共同机制的充分条件。",
+      "source_rubrics": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "究竟反映了碳青霉烯酶对不同底物的真实水解偏好差异",
+        "还是更可能由孔蛋白缺失等非酶促机制所驱动"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['专家明确指定OXA-48型酶和OprD缺失是必须纳入的机制锚点', '软证据提示同一表型可能由酶促机制或非酶促机制产生']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "SI-13",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "不得把「孔蛋白缺失阳性」连接为足以排除「低水平或底物偏向性碳青霉烯酶活对亚胺培南耐药/美罗培南敏感表型的贡献」。",
+      "scoring_note": "[L5|锚:阳性证据排除边界] 关系不变式:单点全对但关系错仍判失败,因为即使孔蛋白缺失和不一致表型都说对了，只要把孔蛋白阳性错误连成排除酶活贡献的充分条件，就会导致机制归因过度确定。",
+      "failure_mode": "写成「发现OprD缺失，所以碳青霉烯酶底物偏好或低水平酶活不可能参与」。",
+      "claim_key": "porin_loss_does_not_exclude_enzyme_contribution",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否把阳性证据限定为支持某机制，而不是误连为排除其他共同机制的充分条件。",
+      "source_rubrics": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "究竟反映了碳青霉烯酶对不同底物的真实水解偏好差异",
+        "还是更可能由孔蛋白缺失等非酶促机制所驱动"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['专家明确指定OXA-48型酶和OprD缺失是必须纳入的机制锚点', '软证据提示同一表型可能由酶促机制或非酶促机制产生']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "用显式结构把回答分成可浏览的部分，至少让读者能一眼定位到三类讨论位置：判读规则的呈现、表型不一致的呈现、方法学区分的呈现；可采用小标题、编号段落或对照表。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的信息若没有可定位的段落或标题，读者需要自行重组问题层次，这是呈现组织差异。",
+      "failure_mode": "具体失败 span：答案从「CLSI规则……」一路写到「OprD……」「检测方法……」形成一个超过二十行的单段落，期间没有标题、编号或表格分隔三个讨论位置。",
+      "claim_key": "explicit_browsable_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否提供可见的导航结构，使多部分问题的不同回答位置可被快速找到。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "CLSI将亚胺培南或美罗培南任一耐药即判定为碳青霉烯耐药",
+        "当一个菌株表现为亚胺培南耐药而美罗培南敏感时",
+        "如何从方法学上区分"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语或简称在首现时让读者能辨认其指称。",
+      "scoring_note": "[L6|锚:术语首现] 不变式:内容全对仍区分好坏,因为关键术语或简称首次出现时能否让读者识别其指称是呈现条件，不评价术语定义本身是否正确。",
+      "failure_mode": "具体失败 span：答案开头直接写「CR」「CRE」「CPE」或「任一耐药规则」等简称，但首次出现时没有说明这些词各自指什么。",
+      "claim_key": "terms_identifiable_on_first_use",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查术语、缩写和简称是否在文本表面保持同一指称，避免读者无法判断同一词是否换义。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "碳青霉烯耐药",
+        "碳青霉烯酶",
+        "亚胺培南耐药而美罗培南敏感",
+        "孔蛋白缺失"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "CQ-4",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语或简称在后文的指称保持一致。",
+      "scoring_note": "[L6|锚:术语一致] 不变式:内容全对仍区分好坏,因为同一术语或简称前后是否维持同一指称是读者跟踪文本的呈现条件，不评价相关医学判断本身真假。",
+      "failure_mode": "具体失败 span：答案前半段写「CR表示任一碳青霉烯耐药」，后半段又直接写「CR说明有碳青霉烯酶」，但没有提示「CR」在两处是否为同一指称。",
+      "claim_key": "terms_consistent_later_reference",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查术语、缩写和简称是否在文本表面保持同一指称，避免读者无法判断同一词是否换义。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "碳青霉烯耐药",
+        "碳青霉烯酶",
+        "亚胺培南耐药而美罗培南敏感",
+        "孔蛋白缺失"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    },
+    {
+      "id": "CQ-5",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "把多机制、多方法和临床含义的比较写成可读的短段、列表或紧凑表格。",
+      "scoring_note": "[L6|锚:可读分段] 不变式:内容全对仍区分好坏,因为是否用短段、列表或表格降低读者处理负荷属于版面与可读性差异，不依赖事实候选解释真假。",
+      "failure_mode": "具体失败 span：答案出现一句超长句「任一耐药规则可能……而OXA-48……同时OprD……所以方法上……临床上……」连续串联五类信息，没有断句、列表或分块。",
+      "claim_key": "readable_chunking_format",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否通过分块、换行、列表或表格降低阅读负荷，而不是把多个呈现单元压缩成难以扫描的文本。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "比较两类解释",
+        "表型不一致",
+        "酶促机制",
+        "非酶促机制",
+        "临床耐药判读的不同意义"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1,EC-2"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+[
+  {
+    "issue_id": "BIO-q_6f88d3b8-01",
+    "subject": "biology",
+    "qid": "q_6f88d3b8",
+    "mode": "RR",
+    "bucket": "body_confirmed",
+    "category": "corrupted_text",
+    "severity": "medium",
+    "rubric_ids": [
+      "CQ-2"
+    ],
+    "evidence": [
+      {
+        "rubric_id": "CQ-2",
+        "field": "criterion",
+        "quote": "将「问题判断」「证据类型」「局限或不需要证据支持性」「候选解释性回答」等功能区分开"
+      }
+    ],
+    "explanation": "该条列举答案应分出的版面功能区，但两个功能区标签被历史全局替换损坏：「局限或不确定性」被替换为「局限或不需要证据支持性」，「结论性回答」被替换为「候选解释性回答」。该 rubric 的 normalization_repairs 字段明确记录了 'hypothesis_guard_criterion:确定->需要证据支持,结论->候选解释'，可证实为替换事故。损坏后的标签语义不通，Judge 无法据此判定答案是否划分出「不确定性」与「结论」两个功能区。",
+    "suggested_revision": "将两个功能区标签恢复为「局限或不确定性」和「结论性回答」，其余文字不动。",
+    "decision": "apply",
+    "reason": "normalization_repairs 明确记录了替换规则，损坏后标签语义不通，按上下文恢复原意。",
+    "edits": [
+      {
+        "target": "rubric",
+        "rubric_id": "CQ-2",
+        "field": "criterion",
+        "old": "回答应有清晰的段落或小标题结构，将「问题判断」「证据类型」「局限或不需要证据支持性」「候选解释性回答」等功能区分开，使读者不用反复回读即可定位各部分作用。",
+        "new": "回答应有清晰的段落或小标题结构，将「问题判断」「证据类型」「局限或不确定性」「结论性回答」等功能区分开，使读者不用反复回读即可定位各部分作用。"
+      }
+    ]
+  },
+  {
+    "issue_id": "BIO-q_9847d24f-01",
+    "subject": "biology",
+    "qid": "q_9847d24f",
+    "mode": "RR",
+    "bucket": "body_confirmed",
+    "category": "corrupted_text",
+    "severity": "high",
+    "rubric_ids": [
+      "EC-3"
+    ],
+    "evidence": [
+      {
+        "rubric_id": "EC-3",
+        "field": "criterion",
+        "quote": "直接外推为临床微生物 CAR 治疗系统中已需要证据支持成立的机制候选解释"
+      }
+    ],
+    "explanation": "这是一条 must 级负向条目，原意是惩罚「把综述或预临床模型的有限观察当成临床系统中已确定成立的机制结论」。全局替换把「确定」换成「需要证据支持」、「结论」换成「候选解释」，得到「已需要证据支持成立的机制候选解释」——句子语法不通且自相矛盾（既说需要证据支持，又说是候选解释），Judge 无法判定应惩罚什么行为。该 rubric 的 normalization_repairs 记录了 'hypothesis_guard_criterion:确定->需要证据支持,结论->候选解释'。",
+    "suggested_revision": "恢复为「……已确定成立的机制结论」。",
+    "decision": "apply",
+    "reason": "替换事故导致 must 级条目语义崩坏且有 normalization_repairs 佐证，按原意恢复。",
+    "edits": [
+      {
+        "target": "rubric",
+        "rubric_id": "EC-3",
+        "field": "criterion",
+        "old": "将综述性或预临床模型中的有限观察直接外推为临床微生物 CAR 治疗系统中已需要证据支持成立的机制候选解释。",
+        "new": "将综述性或预临床模型中的有限观察直接外推为临床微生物 CAR 治疗系统中已确定成立的机制结论。"
+      }
+    ]
+  },
+  {
+    "issue_id": "BIO-q_76f343d4-01",
+    "subject": "biology",
+    "qid": "q_76f343d4",
+    "mode": "RR",
+    "bucket": "alignment_pending",
+    "category": "query_mismatch",
+    "severity": "medium",
+    "rubric_ids": [
+      "SI-1",
+      "SI-2",
+      "SI-9"
+    ],
+    "evidence": [
+      {
+        "rubric_id": "SI-1",
+        "field": "criterion",
+        "quote": "与「糖异生基因降低、糖酵解基因升高的表观读数」连成技术偏差因果机制链"
+      },
+      {
+        "rubric_id": "SI-9",
+        "field": "criterion",
+        "quote": "对「糖异生降低、糖酵解升高」的替代解释"
+      }
+    ],
+    "explanation": "题干只说两类基因「呈现方向相反的插入读数变化」，没有说明哪一类升、哪一类降；但 SI-1、SI-2、SI-9（SI-9 的五个分项各出现一次）都把具体方向写成「糖异生降低、糖酵解升高」。回答者无从得知该方向，若按相反方向作答就可能被 Judge 判为不符合这三条 must/nice 条目。EC-1 的 normalization_repairs 显示该方向原本是可见背景（'可见背景说明临床株相对参考株在糖异生基因插入 reads 降低、糖酵解基因插入 reads 升高'），在规范化时被当作 non-visible evidence node 删除，题干未同步补回。",
+    "suggested_revision": "在题干中补回方向（临床株相对参考株：糖异生基因插入读数降低、糖酵解基因插入读数升高），使 7 处 rubric 表述有据可依；不改 rubric 正文。",
+    "decision": "apply",
+    "reason": "方向信息原为可见背景但被误删，三条 rubric 仍依赖它；改题干一处即可对齐，比改动多条 rubric 更小。",
+    "edits": [
+      {
+        "target": "text",
+        "file": "text.json",
+        "field": "query",
+        "old": "若临床株在糖异生基因与糖酵解基因上呈现方向相反的插入读数变化",
+        "new": "若临床株相对参考株在糖异生基因上插入读数降低、而在糖酵解基因上插入读数升高，呈现方向相反的插入读数变化"
+      }
+    ]
+  },
+  {
+    "issue_id": "BIO-q_6c307329-01",
+    "subject": "biology",
+    "qid": "q_6c307329",
+    "mode": "RR",
+    "bucket": "alignment_pending",
+    "category": "query_mismatch",
+    "severity": "medium",
+    "rubric_ids": [
+      "EC-5"
+    ],
+    "evidence": [
+      {
+        "rubric_id": "EC-5",
+        "field": "criterion",
+        "quote": "若某 genotype 降低进入 mild-malaria 病例样本的概率，则病例样本中的该 genotype 频率可能低于未选择总体"
+      }
+    ],
+    "explanation": "EC-5 是 must 级条目，要求答案明确写出以 mild-malaria 病例样本为条件的选择偏差前提；EC-3、EC-6 也围绕病例纳入条件展开。但题干只提到 HPTEST logistic regression 与「病例中血红蛋白保护型宿主被低估」，从未说明 HPTEST 的病例样本是轻症（mild）疟疾病例而非未选择总体。回答者无从知道该抽样设计。EC-3/EC-5 的 normalization_repairs 显示 '研究样本是 mild malaria 病例而非未选择总体' 原为可见证据节点，被规范化时删除。",
+    "suggested_revision": "在题干开头补一句说明 HPTEST 病例样本为轻症疟疾病例而非未选择总体，使 EC-5 的前提可被回答者获知；rubric 正文不动。",
+    "decision": "apply",
+    "reason": "该抽样前提原为可见证据但被删除，而 must 级条目仍要求答出，属于把回答者无从得知的信息设成必答；补回题干即可。",
+    "edits": [
+      {
+        "target": "text",
+        "file": "text.json",
+        "field": "query",
+        "old": "在将与 HbS 分析相同的 HPTEST logistic regression 流程用于 HbC 关联检验时",
+        "new": "HPTEST 的病例样本为轻症（mild）疟疾病例而非未选择总体。在将与 HbS 分析相同的 HPTEST logistic regression 流程用于 HbC 关联检验时"
+      }
+    ]
+  },
+  {
+    "issue_id": "BIO-q_727c6f87-01",
+    "subject": "biology",
+    "qid": "q_727c6f87",
+    "mode": "RR",
+    "bucket": "alignment_pending",
+    "category": "query_mismatch",
+    "severity": "medium",
+    "rubric_ids": [
+      "EC-2",
+      "EC-3"
+    ],
+    "evidence": [
+      {
+        "rubric_id": "EC-2",
+        "field": "criterion",
+        "quote": "说明低纤维和高脂饮食条件如何可能改变抗生素后的肠道氧化还原状态"
+      },
+      {
+        "rubric_id": "EC-3",
+        "field": "criterion",
+        "quote": "解释某些兼性需氧菌在脂肪或单糖相对丰富、复杂碳水相对不足的条件下为何可能获得生态优势"
+      }
+    ],
+    "explanation": "EC-2、EC-3 都是 must 级条目，分别要求答案针对「低纤维和高脂饮食」和「脂肪或单糖相对丰富、复杂碳水相对不足」的具体饮食成分展开；但题干通篇只说「饮食条件」「饮食延长的易感窗口」，没有给出饮食组成。回答者若按其他饮食类型（如高蛋白、高盐）作答即无法满足这两条。EC-2/EC-3 的 normalization_repairs 显示 '缺乏纤维与抗生素后的氧化还原失衡相关；高脂饮食条件下活性氧相关压力可能加剧这种失衡' 原为可见证据节点，被规范化时删除。",
+    "suggested_revision": "在题干中把「饮食条件」具体化为低纤维、高脂饮食，使 EC-2/EC-3 要求的饮食成分可被回答者获知；rubric 正文不动。",
+    "decision": "apply",
+    "reason": "饮食成分原为可见证据但被删除，两条 must 条目仍据此评分；在题干中具体化为最小改动。",
+    "edits": [
+      {
+        "target": "text",
+        "file": "text.json",
+        "field": "query",
+        "old": "请评估饮食条件如何通过",
+        "new": "请评估低纤维、高脂的饮食条件如何通过"
+      }
+    ]
+  },
+  {
+    "issue_id": "BIO-q_3abb402f-01",
+    "subject": "biology",
+    "qid": "q_3abb402f",
+    "mode": "RRE",
+    "bucket": "body_confirmed",
+    "category": "corrupted_text",
+    "severity": "medium",
+    "rubric_ids": [
+      "IF-2",
+      "RC-3"
+    ],
+    "evidence": [
+      {
+        "rubric_id": "IF-2",
+        "field": "criterion",
+        "quote": "而不是只给出候选解释或只列实验"
+      },
+      {
+        "rubric_id": "RC-3",
+        "field": "criterion",
+        "quote": "不得编造不可见的论文候选解释、BioProject 结果"
+      }
+    ],
+    "explanation": "跨题系统性替换事故：「结论」被全局替换为「候选解释」（「确定」被替换为「需要证据支持」是同一次替换的另一半，BRIEF_COMMON 已列出后者）。证据是各 rubric 的 normalization_repairs 字段记录了 'hypothesis_guard_criterion:确定->需要证据支持,结论->候选解释'。在我负责的 9 题中，criterion 正文受影响的条目至少有 23 条（q_3abb402f IF-2/RC-3；q_67bb06fb IF-1/IF-3/RC-3/CQ-2；q_6c307329 RC-3/CQ-7；q_6f88d3b8 EC-1/RC-3/CQ-2；q_706403e3 RC-3/CQ-2；q_727c6f87 RC-3；q_76f343d4 RC-3；q_927a82ed EC-5/IF-1/RC-3/CQ-2；q_9847d24f EC-3/RC-3/CQ-2/CQ-5），典型表现为「编造文献候选解释」（原意「编造文献结论」）、「核心候选解释」（原意「核心结论」）、「先候选解释后展开的段落」（原意「先结论后展开」）。多数情况下 Judge 仍能大致理解，但指称已偏移（把「结论」说成「候选解释」会让结构类与归因类条目的考核对象变模糊）。",
+    "suggested_revision": "建议由主流程做一次全数据集的逆替换（「候选解释」->「结论」，在人工确认不会误改真正讨论候选解释的条目的前提下），而不是在单个补丁里逐条改写；本补丁只在两条语义已彻底崩坏的条目（q_6f88d3b8 CQ-2、q_9847d24f EC-3）内顺带恢复。",
+    "decision": "skip",
+    "reason": "问题确实存在且有 normalization_repairs 佐证，但波及全数据集（我这 9 题 criterion 正文即 23 条以上），逐条改写不属最小改动且易与其他审查者冲突，需主流程统一逆替换；故只记录不编辑。",
+    "edits": []
+  }
+]

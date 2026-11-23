@@ -1,0 +1,484 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "将超图 V2E/E2V 消息传递替换为普通二元 GCN 后",
+        "能否证明性能增益主要来自高阶关联建模"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应明确指出：仅凭将超图 V2E/E2V 消息传递替换为普通二元 GCN 后的 macro-F1/Accuracy 变化，只能提供与高阶关联作用相容的证据，不能单独证明“性能增益主要来自高阶关联建模”。",
+      "scoring_note": "满足条件的答案需要直接讨论“是否足以证明主因”的证据边界；可接受不同但合理的因果审慎表述。允许用图外的通用因果归因原则支撑这一判断。",
+      "failure_mode": "把 GCN 替换后性能下降直接当成高阶关联已被证明是主因。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:超图消息传递与普通二元 GCN 是被直接比较的核心结构替换,高阶关联只是候选机制而非已证实结论",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "公开数据集上的 macro-F1/Accuracy 变化",
+        "而非参数量或检索质量差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应指出，为了把性能差异归因到图结构替换本身，至少需要固定数据切分、图像与文本编码器、retrieval index、Top-K、训练超参和随机种子等关键实验条件。",
+      "scoring_note": "不要求逐项穷举全部控制变量，但必须明确“协议一致性是必要前提”；若只笼统说“要公平比较”而未落到可观察控制项，不计满足。",
+      "failure_mode": "只比较两组最终指标优劣，没有说明需要固定核心训练与检索条件。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:公平比较依赖固定数据切分、编码器、检索设置和训练协议,任务核心是比较结构替换而非实验协议变化",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "而非参数量或检索质量差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应明确要求做容量与优化公平性控制，避免把参数量、层数、隐维度、训练步数或相关优化难度差异误归因为高阶关联建模收益。",
+      "scoring_note": "该条只测是否识别并要求控制“容量/优化类混杂”，不要求指定唯一匹配方案。",
+      "failure_mode": "把 hypergraph 与 GCN 的分数差直接解释为高阶关联收益，却未提及容量或优化层面的替代解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:结构替换后的性能差异还可能来自模型容量、传播深度或优化难度差异",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "而非参数量或检索质量差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应明确要求控制或独立评估检索质量差异，避免把 retrieved elements 的质量变化误当成高阶关联建模本身的收益。",
+      "scoring_note": "可通过固定同一 retrieved cache、比较检索质量指标，或提出其他合理方法来满足；关键是把“检索质量”与“结构建模”分开。",
+      "failure_mode": "默认检索质量在结构替换前后自动等价，因而把所有性能差异都归到高阶关联建模。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:模型通过检索相关内容和潜在传播参与者来增强目标新闻表示,检索质量差异本身可能改变下游检测性能",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "能否证明性能增益主要来自高阶关联建模"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应指出，若要支持“主要来自高阶关联建模”，不能只比较 hypergraph 与普通 GCN；还应纳入至少一种能区分“高阶特有收益”与“泛图建模收益”的替代对照。",
+      "scoring_note": "不限定唯一基线方案；只要提出一种信息量相近且具有判别力的替代结构或去结构基线即可。",
+      "failure_mode": "只讨论 hypergraph 对 GCN 的两模型比较，没有要求任何能区分高阶结构必要性的替代对照。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:单一 hypergraph 对 GCN 的比较不足以区分高阶特有收益与一般关系建模收益",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "ReCOVery、Fakeddit 等公开数据集上的 macro-F1/Accuracy 变化",
+        "能否证明"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应明确指出：单次 macro-F1/Accuracy 差值不足以支撑“主要来源”的强归因，至少需要重复运行稳定性、方差报告或合适统计检验中的一种稳健性证据。",
+      "scoring_note": "不强制指定某一种检验名称；关键在于答案是否提出“需要稳定性与显著性证据”这一要求。",
+      "failure_mode": "把一次实验或单个表格中的分数差值当成充分证明，不讨论波动或统计支持。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务关注证据强度而非单次跑分,多种子重复或统计检验决定结论稳健性",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7"
+      ],
+      "query_anchors": [
+        "将超图 V2E/E2V 消息传递替换为普通二元 GCN 后",
+        "macro-F1/Accuracy 变化",
+        "能否证明性能增益主要来自高阶关联建模而非参数量或检索质量差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够同时回答“替换后的性能变化说明了什么”与“这些变化是否足以证明主因归因”两个子问题，而不是只回答其中之一。",
+      "scoring_note": "若答案既解释分数变化的表面含义，又判断其证据边界，则满足；允许不同推理路径。",
+      "failure_mode": "只说超图比 GCN 分数更高或更低，却未判断这些差异是否足以支持“主要来源”的归因。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:问题同时询问观察结果的含义与其是否足以支持排他性归因",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R7"
+      ],
+      "query_anchors": [
+        "而非参数量或检索质量差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案能分别回应参数量差异与检索质量差异这两个替代解释，而不是只挑其中一个展开，可加分。",
+      "scoring_note": "不要求两者篇幅完全对等，但若能让读者看出这两个替代解释都被实际处理过。",
+      "failure_mode": "只讨论参数量或只讨论检索质量，把另一个 query 明示的替代解释搁置不管。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题明确给出两个替代解释，需要逐一回应而非只处理其一",
+        "normalized_visible_evidence_nodes",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R2",
+        "R7"
+      ],
+      "query_anchors": [
+        "ReCOVery、Fakeddit 等公开数据集上的 macro-F1/Accuracy 变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应区分哪些陈述是可核对的给定事实或公开设定，哪些是基于这些事实做出的推理或假设。",
+      "scoring_note": "不强制引用特定引用编号；只要来源边界清楚、不给推理冒充既有事实，即可满足。",
+      "failure_mode": "把自己推断出的机制解释、控制需求或未核实的数据集属性表述成已被文献直接证实的既定事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:任务涉及公开数据集、评价指标和检索增强框架设置的事实核对",
+        "normalized_visible_evidence_nodes",
+        "replaced_non_visible_ref_mentions_scoring_note:ref_id",
+        "cleanup_repair_artifacts:scoring_note",
+        "dedup_v6:20260627:kept_RC-1_covers_CQ-2"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R7"
+      ],
+      "query_anchors": [
+        "公开数据集上的 macro-F1/Accuracy 变化",
+        "能否证明"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "编造未给定的实验结果、具体数值、显著性候选解释或文献支持，并将其冒充为已知事实或来源依据。",
+      "scoring_note": "该条只惩罚伪造结果、数值、引用或把推测包装成已有证据的做法；合理的图外知识、一般性方法建议或明确标注为推理的外部判断不扣分。",
+      "failure_mode": "虚构某数据集上的具体提升幅度、统计显著性或论文明示候选解释，并把这些内容说成已有结果来支撑归因判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图节点只是软证据锚点，不能被当作完整答案边界,不可编造实验结果、指标数值或文献结论",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "性能增益主要来自高阶关联建模而非参数量或检索质量差异",
+        "将超图 V2E/E2V 消息传递替换为普通二元 GCN 后"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "separate_structure_from_capacity",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否同时提出并使用至少一类容量或优化对照逻辑来支撑归因，例如参数量或 FLOPs 匹配、层数或感受野匹配、训练预算一致。",
+      "criterion": "答案能够明确指出：仅凭 hypergraph 替换为 GCN 后的 macro-F1/Accuracy 变化，不能直接证明“高阶关联”是主因；并进一步给出至少一种可操作的排混逻辑来区分结构贡献与容量/优化贡献（e.g., 参数量匹配后仍保持优势，或感受野与训练预算对齐后差距仍存在）。",
+      "scoring_note": "满足条件需同时出现两步推理：先否定“单次替换即完成归因”，再提出如何把结构效应与容量/优化效应分离。允许使用图外的合理实验设计，不要求固定某一种方法。",
+      "failure_mode": "只说“GCN 变差说明超图更好”，却未区分高阶结构优势与更大容量、更深传播或更易优化等替代解释。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['超图消息传递与普通二元 GCN 在结构表达能力上不同，但容量、感受野和优化路径也是并行混杂因素', '单一结构替换后的分数变化不足以自动完成因果归因']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "而非参数量或检索质量差异",
+        "多元素检索增强的多模态假新闻检测"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "separate_structure_from_retrieval",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否提出固定同一 retrieved cache 或等效控制，并说明随机替换、membership 打乱或检索质量分层为何能检验结构贡献。",
+      "criterion": "答案能够说明：若未固定相同检索结果或未检查检索质量差异，则 hypergraph 相对 GCN 的分数优势不能归因为高阶关联；并给出至少一种结构-检索解耦方案（e.g., 固定同一 retrieved cache 后比较，或在相同检索集合上打乱超边 membership 作为反事实对照）。",
+      "scoring_note": "关键在于把“检索带来的信息增益”和“结构如何利用该信息”分开论证。只要方案能有效隔离这两个因素即可，不要求使用特定检索指标。",
+      "failure_mode": "把检索增强模型中的整体提升直接归给超图结构，未讨论 retrieved cache 不一致、Top-K 变化或泄漏导致的替代解释。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['检索增强与图结构是两个关键组成部分', '检索结果一致性、Top-K 与候选集泄漏会独立影响下游分数']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "能否证明性能增益主要来自高阶关联建模",
+        "替换为普通二元 GCN"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "compare_against_information_preserving_alternatives",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否明确提出至少一个保留相近信息量但弱化高阶性的结构对照，并说明其结果如何改变结论强度。",
+      "criterion": "答案能够把“hypergraph vs GCN”的二元比较扩展为“hypergraph vs 至少一种保留相近检索信息的替代结构”来做机制判别（e.g., clique expansion、no-graph/fusion，或不保留超边级多元聚合的二部图变体）；并说明若这类去除或弱化高阶聚合的替代结构接近 hypergraph，则只能说明图化或信息融合有效，而不能强证高阶关联是主因。",
+      "scoring_note": "加分点在于用替代结构结果来校准候选解释粒度：是支持“有贡献”、还是支持“必要主因”。不要求穷尽所有基线，但必须体现多假设竞争。",
+      "failure_mode": "只围绕 GCN 一个对照展开，把任何优于 GCN 的结果都上升为“高阶关联不可替代”。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['除普通 GCN 外，还存在 clique expansion、bipartite graph、no-graph 或 no-retrieval 等能保持部分信息量的替代结构', '若替代结构能复现优势，则“必须依赖高阶关系”结论会减弱']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "公开数据集上的 macro-F1/Accuracy 变化",
+        "能否证明性能增益主要来自高阶关联建模"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "localize_gain_patterns",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否指出需要按数据集、类别、主题或模态完整性分层，并解释哪些局部化增益模式会削弱总体因果归因。",
+      "criterion": "答案能够指出 aggregate macro-F1/Accuracy 之外还需检查增益分布是否稳定跨越不同数据集或样本子群；并给出至少一种会削弱“高阶关联是主因”候选解释的结果模式（e.g., 提升只出现在少数类别、单一数据集或模态完整样本）。",
+      "scoring_note": "这里评价的是是否把总体分数差转化为可解释的误差分布判断。允许采用任意合理分层维度，只要能检验“主因”是否具有广泛稳定性。",
+      "failure_mode": "只引用总体 macro-F1/Accuracy 提升，不分析提升是否局限于少数类别、主题或特定模态条件。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['单个 aggregate 指标可能掩盖类别、主题、模态完整性或数据集之间的不稳定性', '若增益只集中在局部子集，则结论应降级为条件性支持']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R6",
+        "R7"
+      ],
+      "query_anchors": [
+        "能否证明",
+        "性能增益主要来自高阶关联建模"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "calibrate_claim_strength",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否明确区分“与高阶关联相容”“支持其有贡献”“足以认定为主要来源”三类结论层级中的至少两类。",
+      "criterion": "答案能够根据证据覆盖范围校准候选解释强度：在未同时排除容量、优化与检索混杂前，只能表述为“与高阶关联贡献相容”或“提供有限支持”，不能直接上升为“有证据提示主要来自高阶关联建模”；可结合 e.g. 多种子稳定、替代结构失效、固定检索后仍优势等条件说明何时才可升级候选解释，可加分。",
+      "scoring_note": "该条看的是综合判断的克制与分级，不要求固定措辞，但可优先奖励体现证据等级与候选解释等级的对应关系。",
+      "failure_mode": "将有限跑分差值或单一显著性结果表述为已经排除其他主因的强证明。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['统计显著不等于已排除替代解释', '结论强度应区分相容、支持、有力归因等不同层级']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:已证明->有证据提示,结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "level_language_rewrote_nice_positive_as_bonus"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答开头先给出一句统领性判断，再用 2-4 个并列小节承接；每个小节标题应直接标示其功能（e.g.「能支持什么」「还不能排除什么」「还缺什么对照」），使读者无需通读整段也能定位候选解释、保留条件与后续需求。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为相同内容若没有统领句和并列骨架，读者仍难以快速区分主候选解释、限制条件与行动项。",
+      "failure_mode": "出现一整段连续论述，例如先写「GCN 替换后分数下降，说明超图更好……另外还要看参数和检索……统计也重要」而没有任何分节或功能性标题，读者无法一眼定位主判断。",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在先总后分的版面骨架，以及各段是否用显式标题承担读者导航。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "能否证明性能增益主要来自高阶关联建模而非参数量或检索质量差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在首现时应给出可辨识指称，并在后文保持同一叫法；例如「超图版本」「普通二元 GCN」「检索质量」「参数量」不应来回切换成多个未说明的别称，避免读者误把同类项和对照项看成不同对象。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为术语前后若漂移或别称过多，读者即使面对正确内容也会在对象对应上产生阅读负担。",
+      "failure_mode": "前文写「普通二元 GCN」，后文改写成「平面图模型」「标准图网络」「二阶图」却未提示是否同指；或把「检索质量差异」后来简称为「数据质量」导致指称漂移。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查首现命名是否可辨、后续称呼是否稳定，以及是否避免未交代的同义替换。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "普通二元 GCN",
+        "参数量",
+        "检索质量差异"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

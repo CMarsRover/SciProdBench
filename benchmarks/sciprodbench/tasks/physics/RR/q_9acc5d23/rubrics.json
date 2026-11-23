@@ -1,0 +1,381 @@
+{
+  "rank": 25,
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query:threshold-existence"
+      ],
+      "query_anchors": [
+        "在高温情景下植被绿化的补偿效应是否存在一个临界阈值，超过该阈值后净效应会重新变为负值"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应明确讨论净效应反号的临界阈值的存在性条件（e.g., 当温度上升导致的热力学抑制超过绿化驱动的土壤 CO2/溶蚀通量增益时净效应转负），并将其表述为条件性候选解释而非模型已给出的具体数值结果。",
+      "scoring_note": "可给出定性机制论证或形式化条件（如 ∂[HCO3-]/∂T_total < 0 的临界点），不要求具体温度数值；明确标注为条件性推理即可。",
+      "failure_mode": "回避\"是否存在阈值\"这一直接提问，或编造具体温度阈值数值并将其当作模型已给的候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query-stated premise: warming should thermodynamically suppress carbonate dissolution while greening enhances it",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "query:relative-contribution-decomposition"
+      ],
+      "query_anchors": [
+        "如果将两者的相对贡献拆开来看"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应提出利用复绿集水区与裸岩（未复绿）集水区 [HCO3-] 变化的配对对照这类独立观测，作为绿化效应与无绿化基线的近似经验分解，用以独立检验模型对绿化正向贡献量级的估算，并说明该对照成立所需的可比性前提（如岩性、水文与气候条件相近）；不要求引用题干未给出的具体集水区数值。",
+      "scoring_note": "作为符号一致性或量级合理性的旁证；不要求与模型 5.8% 严格定量匹配，但应说明尺度差异。",
+      "failure_mode": "完全忽略集水区对照，或将其作为模型 5.8% 的直接定量证明而无尺度差异讨论。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:bundle-reported paired-catchment contrast: revegetated catchment [HCO3-] rose markedly while bare-rock catchment declined",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query:negative-thermodynamic-effect"
+      ],
+      "query_anchors": [
+        "温度升高的负向热力学效应"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应具体说明温度负向效应的至少一种热力学路径（e.g., CaCO3 溶解度随温度升高下降、CO2 在水中的溶解度下降导致 H2CO3 减少、相关平衡常数随 T 变化），而非只笼统地说\"温度抑制溶解\"。",
+      "scoring_note": "至少给出一种具体热力学路径即可；多路径论述酌情加分但不要求。",
+      "failure_mode": "只笼统断言\"升温抑制溶蚀\"而未指出任何具体溶解度或平衡常数依赖关系。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query-stated premise: warming exerts a negative thermodynamic effect on carbonate dissolution",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "植被绿化对 [HCO3-] 的正向贡献"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案可具体说明绿化正贡献的至少一条生物地球化学路径（e.g., 根系/微生物呼吸提升土壤 pCO2、有机酸输入降低土壤 pH、蒸腾改变土壤水分、凋落物分解促进 CO2 通量），并将其标注为机制候选。",
+      "scoring_note": "提到任一合理路径即可；多机制并列讨论酌情加分。",
+      "failure_mode": "未提及任何具体生物地球化学机制，或将候选机制直接断言为已证因果。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query-stated premise: vegetation greening provides a positive contribution to [HCO3-]",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query:attribution-separation-method"
+      ],
+      "query_anchors": [
+        "植被绿化对 [HCO3-] 的正向贡献与温度升高的负向热力学效应，各自的量级是如何分离的"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应明确指出分离两种贡献的归因方法学（e.g., 因子分解 factorial 实验、单因子敏感性实验、固定温度只变 NDVI/LAI 与固定植被只变 T 的情景对比、线性/方差分解），而不仅笼统地说\"模型可以分解\"。",
+      "scoring_note": "提到任一合理的分离方法（factorial、敏感性、留一法、线性分解、方差分解）均可得分；图外通用方法学描述同样可接受。",
+      "failure_mode": "只说\"模型分解了两种贡献\"或\"模型同时考虑了温度和植被\"，未给出任何可操作的分离设计。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query explicitly asks how the two contributions are separated within the biogeochemical model",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "如果将两者的相对贡献拆开来看"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案可将 bundle 中报告的大气 CO2 风化通量与 [HCO3-] 同向上升这一并行信号，作为对归因方向的内部一致性检验（e.g., 论证若主导驱动是纯热力学升温抑制，则风化 CO2 汇不应同步上升，因而支持绿化驱动的土壤 CO2/溶蚀通量为正向主导）。",
+      "scoring_note": "奖励使用风化 CO2 汇与 [HCO3-] 联合变化作为归因方向的交叉检验；不要求精确数值比。",
+      "failure_mode": "将风化 CO2 汇与 [HCO3-] 视为彼此独立的指标，或在归因推理中完全忽略二者联动。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:bundle-reported parallel rise of weathering atmospheric-CO2 sink alongside [HCO3-] over 1982–2018",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query:scale-link-catchment-to-basin"
+      ],
+      "query_anchors": [
+        "相对贡献",
+        "生物地球化学模型模拟"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应整合配对集水区对照（复绿与裸岩/未复绿集水区的 [HCO3-] 变化差异）与模型流域尺度信号，用以约束绿化正向贡献相对温度负向贡献的量级（e.g., 指出在两类集水区可比的假设下，其差值可作为绿化净效应的近似参照，而模型流域尺度信号是绿化覆盖比例加权后的净结果；不得在未说明可比性与混杂假设时把该差值直接当作绿化效应的因果上界）。",
+      "scoring_note": "奖励显式建立\"局地对照差 → 流域加权净效应\"的尺度链；不要求严格定量配平。",
+      "failure_mode": "只罗列两个数据来源而不建立尺度关联，或直接把局地集水区差值等同于流域模型结果。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:bundle-reported paired-catchment contrast between revegetated and bare-rock catchments,bundle-reported basin-wide modeled [HCO3-] change of order ~5.8%",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "query:net-effect-decomposition-framework"
+      ],
+      "query_anchors": [
+        "净效应",
+        "临界阈值"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应建立净效应的概念性分解框架（e.g., Δ[HCO3-]_net ≈ f_greening(ΔLAI, soil CO2, moisture) + f_thermo(ΔT)），并基于该框架讨论\"反号阈值\"出现的条件（如 |∂f_thermo/∂T|·ΔT 超过 f_greening 的饱和上限）。",
+      "scoring_note": "接受文字化或半形式化分解；只要分解结构能支撑阈值条件讨论即可；不要求具体函数形式。",
+      "failure_mode": "在未建立任何分解框架的情况下回答阈值问题，使阈值判断脱离机制叠加结构。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query frames net effect as the sum of a positive greening contribution and a negative thermodynamic contribution",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "在高温情景下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案可识别绿化补偿效应在高温情景下可能饱和或反转的至少一种非热力学耦合机制（e.g., 高温下蒸腾导致土壤水分下降反而抑制溶蚀、热胁迫下 LAI 增长趋缓、土壤呼吸-温度响应的 Q10 在高温段下降、径流减少导致 [HCO3-] 浓度与通量解耦），并将其作为额外候选解释。",
+      "scoring_note": "鼓励图外合理机制，只要科学合理且明确为机制候选；不要求穷举。",
+      "failure_mode": "只在纯热力学项内部讨论阈值，忽略绿化项自身随温度饱和或反转的可能性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query asks specifically about a high-temperature scenario where greening compensation may saturate",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "query:relative-magnitude-with-uncertainty"
+      ],
+      "query_anchors": [
+        "量级",
+        "相对贡献"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应对两项贡献的相对量级进行定性比较并指明不确定性来源（e.g., 指出在 1982–2018 升温幅度下绿化项主导净正信号，而模型对土壤 CO2 参数化和温度敏感性的不确定性会改变量级排序）。",
+      "scoring_note": "接受定性排序加不需要证据支持性陈述；将\"绝对量级\"写成精确百分比并伪装为模型结果则不得分。",
+      "failure_mode": "只给出量级候选解释而不指出参数化敏感性或不需要证据支持性来源，或回避相对量级比较。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query asks for the magnitudes of the two contributions to be separated",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:确定->需要证据支持,结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "query:two-sub-questions-structure"
+      ],
+      "query_anchors": [
+        "各自的量级是如何分离的",
+        "是否存在一个临界阈值"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应在结构上明确区分两个子问题（量级分离方法 vs 临界阈值条件），并分别给出对应的论证段落或小节，避免将两个问题混杂为单段叙述。",
+      "scoring_note": "形式不限（小标题、编号、明确过渡句均可），关键是子问题边界清晰。",
+      "failure_mode": "两个子问题被混在同一段且无法在阅读时分别定位候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query contains two sub-questions: attribution decomposition and threshold existence",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "生物地球化学模型模拟显示"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案在陈述每一项关键论断时可清晰标注其来源类型（bundle 提供的模型/野外数据、答案者自身的机制推理、或图外通用科学背景），使评审可追溯每条论断的证据等级。",
+      "scoring_note": "奖励显式区分\"模型结果/野外观测/机制推理/外部知识\"四类来源；不强求统一格式。",
+      "failure_mode": "将不同等级证据（模型、野外、推理）混为同质陈述，使读者无法判断证据强度。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:bundle distinguishes model-derived quantities, field-measured quantities, and candidate mechanisms",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "各自的量级是如何分离的",
+        "是否存在一个临界阈值，超过该阈值后净效应会重新变为负值"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案可同时正面回应 query 中的两个问句：(a) 模型中两种贡献的量级如何分离，(b) 高温情景下绿化补偿是否存在使净效应反号的临界阈值。",
+      "scoring_note": "两个子问题都得到显式回应可得分；若其中一个被降格为一句话顺带带过则该项不作为该加分项依据。",
+      "failure_mode": "只回答归因分离或只回答阈值问题，遗漏另一子问题。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query explicitly contains two interrogative clauses",
+        "normalized_visible_evidence_nodes",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "query:southwest-china-1982-2018-scope"
+      ],
+      "query_anchors": [
+        "生物地球化学模型模拟显示，1982 到 2018 年间西南中国碳酸盐区域"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案不应将问题偷换为与西南中国碳酸盐区域 1982–2018 模型情景无关的通用回答（e.g., 转为只讨论全球溶蚀理论或讨论与时间窗/区域无关的纯化学平衡），而应保持在 query 设定的时空与模型情景内。",
+      "scoring_note": "允许引入图外机制和通用理论作支撑，但论证主线应锚定在 query 指定的区域/时段/模型情景。",
+      "failure_mode": "答案脱离西南中国碳酸盐区域 1982–2018 模型情景，变为通用碳酸盐化学综述。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query frames the question specifically around Southwest China carbonate region 1982–2018",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "生物地球化学模型模拟显示"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应清晰区分 (a) bundle 提供的模型模拟结果（如流域尺度 [HCO3-] 上升约 5.8%）与 (b) bundle 提供的野外配对集水区测量（复绿与裸岩集水区对照），并据此分别表述其证据角色（模型主信号 vs 独立验证）。",
+      "scoring_note": "奖励显式注明数据来源类型；只要不混淆模型与野外测量即可。",
+      "failure_mode": "将模型模拟值与野外测量值混述为同一类\"观测\"，或将野外对照写成模型直接输出。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:bundle distinguishes model-simulated quantities from field-measured paired-catchment quantities",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:20260627_physics_batch18:kept_RC-1_covers_CQ-3,EC-5"
+      ]
+    }
+  ],
+  "question_id": "q_9acc5d23",
+  "text": "生物地球化学模型模拟显示，1982 到 2018 年间西南中国碳酸盐区域的 [HCO3-] 因植被绿化上升了约 5.8%，而气温升高本应通过热力学效应抑制碳酸盐溶解。那么在模型中，植被绿化对 [HCO3-] 的正向贡献与温度升高的负向热力学效应，各自的量级是如何分离的？如果将两者的相对贡献拆开来看，在高温情景下植被绿化的补偿效应是否存在一个临界阈值，超过该阈值后净效应会重新变为负值？"
+}

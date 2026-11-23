@@ -1,0 +1,146 @@
+{
+  "question_id": "q_5b04f278",
+  "query": "将2020年4–12月切分为三个连续季度后，重症患者IL-6浓度在首季度显著最高，这一时间效应究竟反映了疫情早期病原毒力或宿主暴露特征的真实变化，还是更可能由季度划分方式本身对异质性数据的人为聚合所驱动？若将同一数据集改为按月分层或按疫情波次分层，该首季度峰值模式是否仍然稳健，抑或会因分层粒度的改变而消解或重新分布？",
+  "rubrics": "区分时间区间划分粒度对连续变量聚合统计量的人为塑造效应与真实生物学趋势;评估疫情早期诊疗方案变迁、收治标准偏移等混杂因素对IL-6浓度时间分布的影响;分析按月分层能否打散季度聚合掩盖的月间异质性;辨析按疫情波次分层与按日历季度分层在捕捉病原学变化上的适用差异;指出对同一数据集进行多种时间分层的敏感性分析对验证时间效应稳健性的必要性。",
+  "source_subgraph": {
+    "seed_node": "experiment_4",
+    "sampling_strategy": "entropy_driven",
+    "depth": 2,
+    "node_count": 6,
+    "edge_count": 4,
+    "citation_edge_count": 2,
+    "cited_paper_count": 2,
+    "dimensions_present": [
+      "assumption",
+      "evidence",
+      "experiment"
+    ],
+    "nodes": {
+      "assumption_3": {
+        "dimension": "assumption",
+        "text": "Multidrug resistance was defined as non-susceptibility to at least one agent in three or more antimicrobial categories, following international consensus definitions [15].",
+        "confidence": 0,
+        "citations": [
+          "15"
+        ]
+      },
+      "assumption_4": {
+        "dimension": "assumption",
+        "text": "Carbapenem resistance was defined as resistance to either imipenem and/or meropenem.",
+        "confidence": 0
+      },
+      "experiment_4": {
+        "dimension": "experiment",
+        "text": "This nine-month period was divided into three consecutive quarterly phases to allow for longitudinal comparison: April-June 2020 (first period), July-September 2020 (second period), and October-December 2020 (third period).",
+        "confidence": 0
+      },
+      "experiment_3": {
+        "dimension": "experiment",
+        "text": "Microorganism identification and antimicrobial susceptibility testing were performed using automated systems and standard biochemical methods following CLSI guidelines.",
+        "confidence": 0
+      },
+      "evidence_5": {
+        "dimension": "evidence",
+        "text": "IL-6 concentrations differed significantly across periods (p = 0.022), with the highest levels in the first period.",
+        "confidence": 0
+      },
+      "assumption_1": {
+        "dimension": "assumption",
+        "text": "Healthcare-associated infections (HAIs) are defined as infections developing at least 48 hours after ICU admission.",
+        "confidence": 0,
+        "citations": [
+          "14"
+        ]
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_3",
+        "target": "assumption_3",
+        "relation_type": "requires",
+        "confidence": 0.93
+      },
+      {
+        "source": "experiment_3",
+        "target": "assumption_4",
+        "relation_type": "requires",
+        "confidence": 0.93
+      },
+      {
+        "source": "experiment_4",
+        "target": "assumption_1",
+        "relation_type": "requires",
+        "confidence": 0.56
+      },
+      {
+        "source": "experiment_4",
+        "target": "evidence_5",
+        "relation_type": "produces",
+        "confidence": 0.73
+      }
+    ],
+    "citation_edges": [
+      {
+        "source_node": "assumption_1",
+        "target_paper": "ref_14",
+        "relation_type": "CITED_DERIVATIVE",
+        "anchor_text": "HAIs were defined using the Centers for Disease Control and Prevention (CDC) National Healthcare Safety Network (NHSN) criteria",
+        "confidence": 0.97
+      },
+      {
+        "source_node": "assumption_3",
+        "target_paper": "ref_15",
+        "relation_type": "CITED_DERIVATIVE",
+        "anchor_text": "Multidrug resistance was defined as non-susceptibility to at least one agent in three or more antimicrobial categories",
+        "confidence": 0.98
+      }
+    ],
+    "cited_papers": {
+      "ref_14": {
+        "ref_num": 14,
+        "title": "CDC/NHSN Surveillance Definitions for Specific Types of Infections",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_15": {
+        "ref_num": 15,
+        "title": "Multidrug-resistant, extensively drug-resistant and pandrug-resistant bacteria: An international expert proposal for interim standard definitions for acquired resistance",
+        "citation_type": "supportive",
+        "citation_context": ""
+      }
+    }
+  },
+  "phase": "实验分析期",
+  "passed": false,
+  "overall_score": 0.97,
+  "status": "failed",
+  "failed_dimensions": [],
+  "target_dimensions": [
+    "experiment",
+    "evidence",
+    "open"
+  ],
+  "hard_dimensions": [
+    "structure_alignment",
+    "evidence_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "score": 0.97,
+  "failed": [],
+  "target": [
+    "experiment",
+    "evidence",
+    "open"
+  ],
+  "hard": [
+    "structure_alignment",
+    "evidence_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "question_id": "q_817a81a7",
+  "query": "在多元素检索增强的多模态假新闻检测中，将超图 V2E/E2V 消息传递替换为普通二元 GCN 后，在 ReCOVery、Fakeddit 等公开数据集上的 macro-F1/Accuracy 变化，能否证明性能增益主要来自高阶关联建模而非参数量或检索质量差异？",
+  "rubrics": "消息传递和简单 attention/fusion 的机制差异，避免把 GCN 替换后性能下降直接等同于高阶关联有效;能依据可靠来源核对 ReTIP 或同类 multi-element retrieval 模型的检索元素、超图信息增强模块、ReCOVery/Fakeddit 数据集属性、macro-F1/Accuracy 指标和多模态假新闻检测评价设置;能在沙盒或可复现实验环境中固定数据切分、图像/文本编码器、retrieval index、Top-K、训练超参和随机种子，重跑 hypergraph、GCN、clique expansion、bipartite graph、no-retrieval 和 no-graph/fusion baseline，并报告 macro-F1、Accuracy、AUC、per-class F1、方差和失败率;能做参数量、FLOPs、层数、隐维度、感受野和训练步数匹配实验，证明 hypergraph 相对 GCN 的优势不是由容量更大、传播路径更短、过平滑程度不同或优化难度差异造成;能做检索质量归因实验，包括固定同一 retrieved cache、记录 Recall@K/MRR/NDCG 或语义相似度、分层比较高质量/低质量检索样本、随机替换检索元素、打乱 hyperedge membership 和控制检索候选标签泄漏;能用统计检验和误差分析判断高阶关联是否真正贡献性能，例如多种子 paired bootstrap、McNemar/Wilcoxon 检验、按数据集/类别/新闻主题/模态缺失分层、混淆矩阵和 case study，并指出哪些结果会推翻“高阶关联是主因”的结论;能给出可复现配置、代码版本、数据版本、预处理、检索索引构建、seed 表、训练日志、显著性阈值和失败条件，并用克制语言区分“与高阶关联建模相容”“支持高阶关联有贡献”和“足以排除参数量或检索质量差异为主因”",
+  "source_subgraph": {
+    "seed_node": "claim_1",
+    "sampling_strategy": "dimension_cover",
+    "depth": 2,
+    "node_count": 6,
+    "edge_count": 8,
+    "dimensions_present": [
+      "claim",
+      "experiment",
+      "formulation",
+      "mechanism"
+    ],
+    "nodes": {
+      "claim_1": {
+        "dimension": "claim",
+        "text": "The proposed ReTIP framework enriches target news knowledge by retrieving relevant news content and potential diffusion participants.",
+        "confidence": 0.0
+      },
+      "claim_2": {
+        "dimension": "claim",
+        "text": "ReTIP captures higher-order correlations to align knowledge across modalities and instances at a fine-grained level.",
+        "confidence": 0.0
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "The model is evaluated on three datasets (Fakeddit, ReCOVery, and MM-COVID19) using Adam optimizer for 100 training epochs with early stopping.",
+        "confidence": 0.0
+      },
+      "mechanism_1": {
+        "dimension": "mechanism",
+        "text": "The hypergraph G_i^MEH undergoes message-passing between vertices and hyperedges, i.e., vertex-to-hyperedge (V2E) and hyperedge-to-vertex (E2V), where messages m_e^t and m_v^t are aggregated and updated to produce aligned latent representations for target and retrieved elements.",
+        "confidence": 0.0
+      },
+      "formulation_3": {
+        "dimension": "formulation",
+        "text": "The detection task is optimized by minimizing the crossentropy between the predicted and ground truth labels.",
+        "confidence": 0.0
+      },
+      "claim_4": {
+        "dimension": "claim",
+        "text": "Extensive experiments on three real-world multimodal fake news datasets confirm the effectiveness of ReTIP's individual components.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "formulation_3",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.9
+      },
+      {
+        "source": "mechanism_1",
+        "target": "claim_2",
+        "relation_type": "explains",
+        "confidence": 0.95
+      },
+      {
+        "source": "claim_2",
+        "target": "claim_1",
+        "relation_type": "refines",
+        "confidence": 0.8
+      },
+      {
+        "source": "claim_4",
+        "target": "claim_1",
+        "relation_type": "refines",
+        "confidence": 0.85
+      },
+      {
+        "source": "mechanism_1",
+        "target": "claim_1",
+        "relation_type": "explains",
+        "confidence": 0.85
+      },
+      {
+        "source": "mechanism_1",
+        "target": "claim_4",
+        "relation_type": "explains",
+        "confidence": 0.8
+      },
+      {
+        "source": "formulation_3",
+        "target": "claim_4",
+        "relation_type": "derives",
+        "confidence": 0.75
+      },
+      {
+        "source": "claim_4",
+        "target": "claim_2",
+        "relation_type": "refines",
+        "confidence": 0.8
+      }
+    ]
+  },
+  "phase": "实验设计期",
+  "passed": false,
+  "status": "done",
+  "original_question": "如果把假新闻检测中的超图消息传递机制（V2E 和 E2V 两阶段聚合）替换为普通的二元图卷积，在 ReCOVery 或 Fakeddit 上的 macro-F1 会下降多少？我想知道超图结构捕获高阶关联的增益，是否可以通过公开代码的消融实验来量化验证。",
+  "source_set": "paper_box_stage1_sandbox_20260613",
+  "paper_dir": "Birds_of_a_Feather_Enhancing_Multimodal_Fake_News_Detection_Via_Multi-Element_Retrieval",
+  "export_group": "paper_box_rewrite_13",
+  "eval_metrics": {
+    "error_count": 1,
+    "warning_count": 8
+  },
+  "overall_score": 0.8972727272727272,
+  "hard_dimensions": [
+    "structure_alignment",
+    "deepresearch_alignment"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "scores": {
+    "structure_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "结构对齐评估: 11/11 通过"
+    },
+    "citation_alignment": {
+      "score": 0.5167,
+      "passed": false,
+      "applicable": true,
+      "details": "引用对齐评估: 3/5 通过 (cite_edges=12, papers=12)"
+    },
+    "deepresearch_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "通过 DeepResearch 题面门禁"
+    },
+    "evidence_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 evidence 节点，跳过证据对齐检查"
+    },
+    "mechanism_alignment": {
+      "score": 0.51,
+      "passed": false,
+      "applicable": true,
+      "details": "机制对齐评估 (关键词): 3/5 通过"
+    },
+    "boundary_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 boundary 节点，跳过边界对齐检查"
+    },
+    "counterfactual_robustness": {
+      "score": 0.925,
+      "passed": true,
+      "applicable": true,
+      "details": "反事实评估 (LLM): 4/5 通过"
+    }
+  },
+  "score": 0.8972727272727272,
+  "hard": [
+    "structure_alignment",
+    "deepresearch_alignment"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

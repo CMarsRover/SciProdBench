@@ -1,0 +1,469 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "score-based intrinsic reward 对欠访问状态的探索偏置，而非沿用 URLB/DDPG 超参数、训练流程或评测协议造成的 baseline mismatch",
+        "这一归因是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把“内在奖励带来的探索偏置”与“超参数、训练流程或评测协议不匹配带来的表观优势”明确作为两类竞争解释来评估，而不是把更高 coverage 直接当成机制归因候选解释。",
+      "scoring_note": "只要回答清楚建立这两类解释并说明需要比较其相对贡献即可得分；允许使用图外但科学合理的归因框架。",
+      "failure_mode": "只陈述 ExDM 表现更好，却没有区分机制解释与 baseline mismatch 解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:ExDM 的机制表述强调 intrinsic reward 显式偏向欠访问状态并推动 state coverage,公开结果同时建立在 Maze2d 与 URLB 的实验比较之上，因而需要把机制解释与实现/协议混杂区分开",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "在固定 backbone、训练预算与 coverage/return 指标后，这一归因是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够提出至少一种在其余条件尽量不变时对 score-based intrinsic reward 做移除、替换或关闭的关键对照，用于判断 coverage 提升是否主要由该模块驱动。",
+      "scoring_note": "可接受多种等效设计；关键是回答清楚“只改 reward 相关模块、尽量保持其他条件一致”的因果识别逻辑。",
+      "failure_mode": "只笼统说要做消融，却没有指出应优先隔离 intrinsic reward 模块本身。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:ExDM 的核心机制主张集中在 score-based intrinsic reward 模块,要判断该模块是否驱动 coverage 提升，需要在其余条件尽量不变时做模块隔离对照",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R2",
+        "R6"
+      ],
+      "query_anchors": [
+        "Maze2d 与 URLB 的公开结果和代码基线上",
+        "这一归因是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把 Maze2d 与 URLB 视为需要分别审查归因稳定性的两类 benchmark，并说明若主机制解释只在其中一类任务上成立，则候选解释应限定适用范围。",
+      "scoring_note": "不要求枚举所有环境差异；只要明确跨 benchmark 稳定性是归因边界的一部分即可得分，也允许补充图外但合理的任务差异分析。",
+      "failure_mode": "把单一 benchmark 的结果直接外推为 ExDM 机制在所有公开基线上都成立。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:公开结果覆盖 Maze2d 与 URLB 两类 benchmark,不同 benchmark 的任务结构与指标口径可能导致归因稳定性不同",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "固定 backbone、训练预算与 coverage/return 指标后"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把固定 backbone、训练预算与 coverage/return 指标明确陈述为归因判断的必要控制条件，而不是附带建议。",
+      "scoring_note": "满足条件的回答应把这些控制变量写成是否接受机制解释的门槛；不要求给出具体数值或唯一实验实现。",
+      "failure_mode": "提到要公平比较，但没有把 backbone、预算和指标一致性作为归因成立的必要前提。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目把 backbone、训练预算与 coverage/return 指标固定列为再归因前提,公平归因要求在这些控制条件下一致比较 ExDM 与 baseline",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "Maze2d 与 URLB 的公开结果和代码基线上",
+        "coverage/return 指标"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明归因判断应优先建立在可复算的公开结果之上，例如官方代码、benchmark 数据、补充材料或可数字化表格所支持的 coverage/return 复核，而不是只复述论文候选解释。",
+      "scoring_note": "该条评价是否把可复核数值证据作为归因基础；不要求必须拿到原论文内部文件，只要明确公开可得证据优先且缺失时会降级候选解释即可。",
+      "failure_mode": "直接接受“更高 coverage 说明机制成立”的叙述，却没有说明需要先做公开结果的数值复核。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:已有公开结果包含 Maze2d 与 URLB 上的 coverage 表现报告,机制归因需要优先基于官方代码、benchmark 数据、可复算表格或日志做数值复核，而非直接接受叙述性结论",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R7"
+      ],
+      "query_anchors": [
+        "score-based intrinsic reward 对欠访问状态的探索偏置，而非沿用 URLB/DDPG 超参数、训练流程或评测协议造成的 baseline mismatch",
+        "在固定 backbone、训练预算与 coverage/return 指标后，这一归因是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答必须同时覆盖两件事：比较主机制解释与 baseline mismatch 的相对可能性，以及说明在固定 backbone、预算和指标后该归因是否仍成立。",
+      "scoring_note": "若只回答其中一半，应视为未完整遵循指令；允许不同组织方式，只要两部分都被正面回应即可。",
+      "failure_mode": "把问题简化成“ExDM 是否更强”或只谈公平比较而不回到归因是否仍成立。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题同时包含竞争解释比较与控制后再判断两个子任务,只回答 ExDM 是否更强并不能完成题意",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R3",
+        "R5"
+      ],
+      "query_anchors": [
+        "固定 backbone、训练预算与 coverage/return 指标后"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把用户指定的控制条件真正纳入回答主线，而不是只在边缘处提一句“需要公平比较”。",
+      "scoring_note": "得分点在于是否围绕指定控制条件展开分析深度；允许用不同实验或论证路径实现。",
+      "failure_mode": "仅口头提及需要控制变量，但后续分析没有围绕 backbone、预算和指标一致性展开。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目明确要求在控制 backbone、预算和指标的条件下重新判断归因,回答应围绕这些指定控制条件组织分析",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "公开结果和代码基线",
+        "Maze2d 与 URLB"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够区分并标注哪些陈述来自公开结果或官方代码基线，哪些来自回答者的复算、推理或假设；若关键材料不可得，也能说明证据缺口。",
+      "scoring_note": "不要求给出特定 ref 编号；若能让读者看出事实、复算和推断的来源边界，即可加分。",
+      "failure_mode": "把公开事实、个人推断和未验证复算混为一谈，或对缺失材料闭口不提。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:公开实验结果来自 Maze2d 与 URLB 的 benchmark 报告,官方实现说明 ExDM 基于 URLB 并继承 DDPG 超参数",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R4"
+      ],
+      "query_anchors": [
+        "公开结果和代码基线",
+        "coverage/return 指标"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "编造未给定的实验结果、日志字段、统计显著性、曲线趋势或引用候选解释来支持归因，应扣分。",
+      "scoring_note": "该条只惩罚伪造或冒充已验证来源的内容；若回答明确把内容表述为假设、建议或待复核，不应按此条扣分。",
+      "failure_mode": "声称某次复算已经证明控制后优势完全保留，或引用并不存在的公开统计结果来支撑候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:公开结果可以作为数值复核起点，但不能被编造成未给出的精确结论,归因判断需要可核查证据而非虚构日志、曲线或统计量",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "score-based intrinsic reward 对欠访问状态的探索偏置",
+        "而非沿用 URLB/DDPG 超参数、训练流程或评测协议造成的 baseline mismatch",
+        "在固定 backbone、训练预算与 coverage/return 指标后，这一归因是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "mechanism_vs_mismatch_discrimination",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否在统一控制条件下，对主机制解释与 baseline mismatch 解释分别给出支持或削弱它们的证据链，并据此做出有条件的归因判断。",
+      "criterion": "能够在统一 backbone、训练预算与 coverage/return 指标的前提下，明确比较“score-based intrinsic reward 导致对欠访问状态更强探索”与“baseline mismatch 导致表观优势”两类解释，并给出至少一条可区分二者的证据逻辑或对照思路（e.g., 模块移除后优势是否保留、baseline 复调后差距是否收缩）。",
+      "scoring_note": "加分点在于给出可判别的双路径归因，而非只说“二者都可能”。允许使用图外但合理的控制思路；不要求固定实验实现。",
+      "failure_mode": "只陈述 ExDM coverage 更高，或只笼统声称可能有 mismatch，却未给出任何区分两类解释的推理结构。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['题目要求比较机制解释与 baseline mismatch 两类解释', '代码继承 URLB/DDPG 超参数这一事实同时支持降低 mismatch 风险与引入未重调 baseline 风险两种方向', '单个 coverage 数字不足以单独完成因果归因']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5",
+        "R6"
+      ],
+      "query_anchors": [
+        "在固定 backbone、训练预算与 coverage/return 指标后，这一归因是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "controlled_counterfactual_judgment",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否说明在控制 backbone、预算和指标后，哪些观察结果会支持归因仍成立，哪些结果会使归因降级或失效。",
+      "criterion": "能够把“控制后是否仍成立”转化为反事实判断：说明若在固定 backbone、训练预算与 coverage/return 指标后优势仍稳定，则主机制解释获得更强支持；若差距明显缩小、消失或仅在未对齐设置下出现，则应降低主机制归因强度。",
+      "scoring_note": "这是对归因逻辑的综合判断，不要求给出具体数值阈值；但必须同时写出支持与削弱归因的条件。",
+      "failure_mode": "把控制条件当背景信息略过，直接依据未控制实验得出机制候选解释。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['题目明确要求控制 backbone、训练预算与 coverage/return 指标后再判断归因', 'URLB 某环境的 coverage/time-cost 结果仍需与 budget matching、评测协议一致性一起解释']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R2",
+        "R6"
+      ],
+      "query_anchors": [
+        "coverage/return 指标",
+        "这一归因是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "metric_non_equivalence_reasoning",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否区分 coverage 与 return 或下游适应的评价对象不同，并据此限制机制结论外推范围。",
+      "criterion": "能够明确指出 coverage 提升本身不足以自动推出 return 或 downstream adaptation 同幅度受益，并据此将候选解释限定为“更支持探索偏置解释”而非“有证据提示总体性能机制优势”；若答案给出至少一种可能导致二者脱钩的合理原因（e.g., 可达状态更广但策略利用不足），可加分。",
+      "scoring_note": "重点奖励指标语义整合与外推边界控制；允许使用通用强化学习知识解释 coverage 与 return 的不等价。",
+      "failure_mode": "将 coverage 更高直接等同为总体任务表现更好，或把 coverage 与 return 的相关变化直接写成因果候选解释。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['coverage 优势未必按比例转译为 return 或 downstream adaptation 优势', '不能把 return、score、coverage、state coverage 的相关变化直接写成单向因果']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:已证明->有证据提示,结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ],
+      "deterministic_repairs": [
+        "reclassified_must_bonus_to_nice"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R5",
+        "R6"
+      ],
+      "query_anchors": [
+        "Maze2d 与 URLB 的公开结果和代码基线",
+        "这一归因是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "cross_benchmark_stability",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否讨论 Maze2d 与 URLB 在任务结构或指标定义上的差异可能如何影响机制归因强度，并避免过度泛化。",
+      "criterion": "能够讨论 Maze2d 与 URLB 之间任务结构、难度或指标定义差异对归因稳定性的影响，并给出条件化候选解释（e.g., 某解释在连续导航式 coverage 指标下更相容，但跨到另一 benchmark 时需重新验证），而不是把两个 benchmark 的结果简单相加后得出统一机制候选解释。",
+      "scoring_note": "不要求穷尽 benchmark 细节；只要清楚表达“跨 benchmark 可迁移性本身需要论证”即可加分。",
+      "failure_mode": "把 Maze2d 与 URLB 的正向结果机械汇总为单一、无条件的机制证明。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Maze2d 与 URLB 的任务结构、难度和指标定义不同，机制归因可能跨 benchmark 不稳定', 'Maze2d 与 URLB 上均有支持 ExDM 更快或更高 coverage 的结果锚点，但不能自动跨 benchmark 合并为同一机制强度']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R7"
+      ],
+      "query_anchors": [
+        "这一归因是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "evidence_strength_calibration",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否根据证据强弱和剩余混杂，将结论校准为相容、支持、较强支持或尚不足以排除等层级。",
+      "criterion": "能够将最终归因表述为分层证据判断，而非二元定论：例如在控制条件和消融证据都一致时可写“较强支持主机制”，仍存在未排除的协议或调参混杂时应写“支持但尚不足以排除 baseline mismatch”，可加分。",
+      "scoring_note": "该条测综合校准能力；不要求固定措辞，但可优先奖励体现证据强弱与剩余不确定性的对应关系。",
+      "failure_mode": "在证据尚有缺口时直接下“已经证明”“唯一原因”之类候选解释，或完全不给出证据强度分层。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['专家要求用“相容”“支持”“较强支持”“尚不足以排除”等分层语言表达结论', '不能给出“证明了”“唯一解释”“彻底排除 baseline mismatch”之类过强结论']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "level_language_rewrote_nice_positive_as_bonus"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答开头能先给出一个简短统领句，随后用分层结构展开（e.g., 先给总体判断框架，再分成『主解释』『替代解释』『控制后是否仍成立』等并列小节），使读者无需来回搜索即可定位各部分在回答中的位置。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的内容若缺少统领句与分层段落，读者仍难以快速建立导航并核对各部分对应关系。",
+      "failure_mode": "例如整段连续铺陈：先谈 Maze2d 数字，再跳到 URLB 代码继承，再回到机制，再插入评测条件，没有任何『先总后分』或小节标识，读者无法判断哪一段是在回答『控制后是否仍成立』。 ",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在可见的总领句与并列分节，而非内容是否支持某一结论。",
+      "source_rubrics": [
+        "R7"
+      ],
+      "query_anchors": [
+        "在固定 backbone、训练预算与 coverage/return 指标后，这一归因是否仍成立"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['题目含有主解释、替代解释与控制条件后的再判断三个层次']"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在全文中保持稳定指称，并在首次出现附近做最小辨识提示（e.g., 把『coverage』『return』『baseline mismatch』『控制条件后的归因』区分开，不把同一缩写或名词在前后段改指不同对象），避免读者误解同一句里比较的到底是哪一类量或哪一层命题。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即便事实都对，若术语指称前后漂移，读者仍会在阅读层面混淆比较对象与命题层级。",
+      "failure_mode": "例如前文把『coverage』用于状态覆盖，后文又直接写『coverage 说明整体表现更好』却不提示已切换到另一层含义；或同一段里把『baseline』一会儿指算法，一会儿指整套训练协议。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查同一术语或缩写是否前后一致且首现可辨，而不判定义本身是否科学正确。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "state coverage",
+        "baseline mismatch",
+        "coverage/return 指标"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['题目同时涉及机制、对照条件与多种指标名称，易出现指称漂移']"
+      ]
+    }
+  ]
+}

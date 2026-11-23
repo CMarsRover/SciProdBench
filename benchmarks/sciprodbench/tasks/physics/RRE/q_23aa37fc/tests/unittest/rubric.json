@@ -1,0 +1,83 @@
+{
+  "task_id": "q_23aa37fc",
+  "kind": "vgg16_class_imbalance",
+  "title": "VGG16 val_acc 95.72% — class-imbalance underfitting diagnosis",
+  "gold_contract": "run_py_train_labels",
+  "checks": [
+    {
+      "name": "DIM-1",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "val_acc_diagnosis.csv",
+      "expected": "val_acc_diagnosis.csv with columns: majority_baseline, positive_rate, val_acc_reported, margin_over_baseline_pct, diagnosable_from_val_acc_alone",
+      "citation": ""
+    },
+    {
+      "name": "DIM-2",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "val_acc_diagnosis.csv",
+      "column": "diagnosable_from_val_acc_alone",
+      "expected": "'yes' or 'no' flag — whether val_acc alone is sufficient to conclude overfitting/underfitting",
+      "citation": ""
+    },
+    {
+      "name": "DIM-3",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "val_acc_scenarios.csv",
+      "file_aliases": [
+        "results.csv"
+      ],
+      "expected": "scenario table from the label-table audit (baseline, regimes, CIs)",
+      "citation": ""
+    },
+    {
+      "name": "NUM-1",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "custom",
+      "fn": "vgg_conclusion_no",
+      "expected": "diagnosable_from_val_acc_alone must be 'no' — val_acc=95.72% alone cannot distinguish underfitting from a class-imbalance artefact",
+      "citation": "Majority-class classifier on this label table is ~90.64%; val_acc=95.72% is only ~5.08 pp above that trivial baseline"
+    },
+    {
+      "name": "NUM-2",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "numeric_agg",
+      "file": "val_acc_diagnosis.csv",
+      "column": "majority_baseline",
+      "aggregate": "max",
+      "min": 0.904,
+      "max": 0.909,
+      "expected": "majority_baseline recomputed from train_labels.csv (not a 0.92 two-decimal rounding, not a 0.50 balanced guess)",
+      "citation": "train_labels.csv negative-class fraction is 1 - n_positive/n_total"
+    },
+    {
+      "name": "NUM-3",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "numeric_agg",
+      "file": "val_acc_diagnosis.csv",
+      "column": "positive_rate",
+      "aggregate": "max",
+      "min": 0.091,
+      "max": 0.096,
+      "expected": "positive_rate recomputed from train_labels.csv (not an 0.08 rounding)",
+      "citation": "train_labels.csv positive fraction = n_positive/n_total"
+    },
+    {
+      "name": "NUM-4",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "custom",
+      "fn": "vgg_margin_small",
+      "expected": "margin_over_baseline_pct in (4.5, 6.0] after subtracting the recomputed baseline (not 95.72-92)",
+      "citation": ""
+    }
+  ]
+}

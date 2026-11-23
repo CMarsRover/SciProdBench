@@ -1,0 +1,95 @@
+{
+  "task_id": "q_f71ec116",
+  "kind": "est_sinc_pruning",
+  "title": "EST vs SInC published timing/quality tables",
+  "gold_contract": "paper_est_tables",
+  "checks": [
+    {
+      "name": "DIM-1-mine",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "mining_performance.csv"
+    },
+    {
+      "name": "DIM-2-qual",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "rule_quality.csv"
+    },
+    {
+      "name": "DIM-3-pred",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "speedup_predictors.csv"
+    },
+    {
+      "name": "DIM-4-ds",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "mining_performance.csv",
+      "column": "dataset"
+    },
+    {
+      "name": "DIM-5-spd",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "mining_performance.csv",
+      "column": "speedup"
+    },
+    {
+      "name": "DIM-6-prune",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "mining_performance.csv",
+      "column": "pruning_rate_pct"
+    },
+    {
+      "name": "DIM-7-apca",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "rule_quality.csv",
+      "column": "EST_aPCA"
+    },
+    {
+      "name": "DIM-8-wn",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "custom",
+      "fn": "est_has_wn18rr"
+    },
+    {
+      "name": "NUM-1-speedup",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "numeric_agg",
+      "file": "mining_performance.csv",
+      "column": "speedup",
+      "aggregate": "max",
+      "min": 10.0
+    },
+    {
+      "name": "NUM-2-quality",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "custom",
+      "fn": "est_quality_close"
+    },
+    {
+      "name": "NUM-3-prune",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "numeric_agg",
+      "file": "mining_performance.csv",
+      "column": "pruning_rate_pct",
+      "aggregate": "max",
+      "min": 50.0
+    }
+  ]
+}

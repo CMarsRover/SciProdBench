@@ -1,0 +1,53 @@
+schema_version = "1.4"
+
+[task]
+name = "sciprodbench/q_c6104977"
+version = "1.0.0"
+description = "Streptomyces foraging carbon-depletion causality"
+authors = [{ name = "SciProdBench", email = "unknown" }]
+keywords = ["biology", "scientific_reasoning", "streptomyces_foraging", "pytest"]
+
+[metadata]
+difficulty = "hard"
+category = "scientific_reasoning"
+kind = "streptomyces_foraging"
+source_sciprodbench_task_id = "q_c6104977"
+paper = "10.1101_2024.04.15.589617"
+# Physics Harbor template paths (copy these keys on later tasks).
+workdir = "/app"
+data_dir = "/app/data"
+results_dir = "/app/results"
+report_path = "/app/report.md"
+tests_mount = "/tests"
+reward_path = "/logs/verifier/reward.txt"
+required_result_files = [
+    "microenvironment_confound_checks.csv",
+    "carbon_rescue_tests.csv",
+    "pathway_mutant_epistasis.csv",
+    "causality_decision_matrix.csv",
+]
+gold_contract = "run_py_foraging_rescue_epistasis"
+notes = """
+Environment: Linux python:3.12-slim base. Scientific packages are NOT preinstalled; the agent (and solve.sh) must pip install if needed.
+Data visible to the agent lives under /app (see data_dir). Hidden checks live in /tests and are mounted only at verify time.
+Do not use /app/result (singular). Only /app/results is scored.
+No rewrite field; instruction uses README scientific question aligned to data/run.py.
+Locked object is carbon timecourse plus rescue/analog and pathway-mutant tables (run.py analyze_foraging); not a colony-culture restudy.
+Dropped source_facts.csv and interpretation columns from perturbation/mutant tables.
+"""
+
+[agent]
+timeout_sec = 5400
+
+[verifier]
+timeout_sec = 180
+
+[environment]
+docker_image = "harbor-biology-slim:latest"
+os = "linux"
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+allow_internet = true

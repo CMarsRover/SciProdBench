@@ -1,0 +1,432 @@
+{
+  "rank": null,
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "S₃ 的具体置换结构",
+        "群论或表示论论据"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答援引 S₃ 的内部结构——其不可约表示（如平凡、符号、二维表示的分解）或其作为三元置换群的具体作用方式——作为潜在非平凡对应的候选论据，而不仅依赖群的阶或元素个数。",
+      "scoring_note": "任何准确描述 S₃ 结构上独特性的回答均可得分（例如：它是最小非交换群、其 1+1+2 不可约表示分解、其对三个标记对象的置换作用）。无需使用塞德尼恩专有术语，只要正确识别了结构内容即可。",
+      "failure_mode": "回答仅将 S₃ 描述为'六阶群'或'三个生成元的群'，未涉及其置换或表示结构作为潜在物理内容来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:S₃ 作为置换群作用于三个对象的内部表示论结构",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "自同构群满足 Aut(S) ≅ G(2) × (S₃)^{n-3}",
+        "这一代数结构"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答评估塞德尼恩（或更高 Cayley–Dickson 代数）自同构群公式是已建立的数学候选解释还是尚待验证的猜想，并将物理推理建立在对该公式数学地位的判断之上。",
+      "scoring_note": "能准确刻画公式数学地位的回答（包括指出 query 中所引公式的具体形式可能与已知结果不同，例如涉及 Spin 群而非简单 S₃ 乘积）均可得分。将公式作为无可争议前提、完全不加评估的回答较弱。",
+      "failure_mode": "回答完全在自同构群公式之上构建物理候选解释，从未质疑或说明该公式本身是否已被严格证明。回答将公式当作已确立的数学事实，不加核实便推导 S₃ 对应关系的物理意义。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:塞德尼恩自同构群公式的数学地位——作为猜想或争议性命题而非已证明定理",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "只是一种计数上的巧合",
+        "S₃ 的阶恰好等于三"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "回答明确区分纯数值巧合（|S₃|=6 或'三个生成元'与三代费米子仅凭计数吻合）与结构性动机对应，并阐明从前者迈向后者还需要何种额外证据或约束。",
+      "scoring_note": "需对 query 明确提出的两种可能性作出清晰的概念分离；对于额外证据路径，多种合理论证（如要求群作用与费米子量子数的具体映射、要求对应不能被其他离散群同等复制等）均可接受。将计数吻合直接视为非平凡论据的回答不满足此标准。",
+      "failure_mode": "回答将 S₃ 阶为 6 或'三个置换生成元'视为充分的非平凡物理对应论据，未承认这正是 query 要求检验的计数巧合假设。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:S₃ 阶数与三代费米子计数一致这一数值巧合与结构性群论对应之间的概念区分",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_EC-6_pos_neg_twin"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "将 S₃ 因子与标准模型三代费米子对应",
+        "非平凡的物理联系"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答评估所提议的 S₃-代际对应是否为塞德尼恩代数构造所独有，或者同等的对应关系能否来自任何包含 S₃ 因子的群结构，从而考察塞德尼恩路径的唯一性或非任意性。",
+      "scoring_note": "能够指出其他离散群（如其他已在味道模型中使用的离散对称群）具有可比或更好的经验拟合、并据此讨论塞德尼恩路径是否提供了特权或冗余路由的回答可获加分。",
+      "failure_mode": "回答将塞德尼恩–S₃ 路径视为唯一动机充分的方案，未考虑非塞德尼恩构造是否能产生等价或更优的对应关系。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:其他已在标准模型味道模型中使用的离散对称群与 S₃ 的比较",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "PMNS 或 CKM 矩阵的离散对称性",
+        "费米子代际混合"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答讨论 S₃（或其子群/商群）在实际费米子混合矩阵（PMNS 或 CKM）的离散对称性分析中是否扮演具体角色，而不仅停留在代数层面的对应声称。",
+      "scoring_note": "能够说明 S₃ 在现有味道对称性模型中如何（或是否）出现于混合角预测、质量矩阵约束等具体物理量的回答得分更高。回答无需给出完整文献综述，但应将代数陈述与实际可观测量（混合角、CP 相位等）联系起来。",
+      "failure_mode": "回答仅在代数抽象层面讨论 S₃ 与三代费米子的对应，完全未涉及该对应与 PMNS 或 CKM 矩阵的任何具体联系。",
+      "rubric_intent": "reward_optional_depth",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:PMNS/CKM 矩阵离散对称性分析中 S₃ 或其子群的具体作用",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:downgraded_EC-5_to_nice_IF-2_covers_PMNS_subquestion"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "G(2) × (S₃)^{n-3}",
+        "塞德尼恩的自同构群"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答识别自同构群公式中 G(2) 因子与 S₃ 因子在物理对应论证中承担不同角色，而非将整个乘积结构一并视为单一物理对应的来源。",
+      "scoring_note": "能够说明 G(2) 与 S₃ 在各自物理解释方向上的区分（例如 G(2) 与强相互作用/暗物质、S₃ 与代际结构）的回答得分更高。不要求给出完整的 G(2) 规范理论分析。",
+      "failure_mode": "回答将自同构群整体结构 G(2) × (S₃)^{n-3} 作为单一对应的来源，未区分各因子在论证中承担的不同角色。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:G(2) 因子在强相互作用或暗物质规范群语境中的角色",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "只是一种计数上的巧合",
+        "还是存在独立的群论或表示论论据"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答直接回应 query 提出的核心二选一判断问题：对应关系是计数巧合还是存在独立的群论/表示论依据，而不是将问题转化为纯粹的代数介绍或历史综述。",
+      "scoring_note": "回答可以以'两者都有部分成立但程度不同'作为候选解释，但必须对 query 的核心判断问题给出明确回应。完全回避判断、只介绍背景知识的回答不满足此标准。",
+      "failure_mode": "回答介绍了塞德尼恩代数的背景和 S₃ 的数学性质，但始终未对 query 要求判断的核心问题（计数巧合 vs. 结构论据）给出任何明确立场。",
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:dropped_SI-14_algebraic_physical_conflation_covered_by_IF-1_EC-3"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "PMNS 或 CKM 矩阵的离散对称性",
+        "费米子代际混合"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答专门处理 query 关于 PMNS 或 CKM 矩阵离散对称性的子问题，而不仅停留在一般性的'费米子代际结构'讨论上。",
+      "scoring_note": "回答不必给出完整的混合矩阵分析，但应明确提及 PMNS 或 CKM 矩阵语境下 S₃ 对称性的讨论，以回应 query 的具体指向。",
+      "failure_mode": "回答在整体上讨论三代费米子结构，但对 query 明确点名的 PMNS/CKM 矩阵离散对称性子问题完全未作回应。"
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "群论或表示论论据",
+        "这一代数结构"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "回答区分以下三类知识来源：（1）关于 Cayley–Dickson 代数自同构群的已确立数学结果；（2）来自具体味道对称性模型文献的物理应用证据；（3）回答者基于上述信息的推断或外推。",
+      "scoring_note": "不要求给出完整的文献引用，但应通过措辞清晰区分上述三类来源，使读者能够判断各项候选解释的来源性质。将所有层级的候选解释以同等需要证据支持性呈现且不加区分的回答较弱。",
+      "failure_mode": "回答将数学文献中的已知结果、物理文献中的模型建构候选解释和回答者自身推断混同呈现，读者无法区分哪些是已确立知识、哪些是推测。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:文献中关于塞德尼恩或更高 Cayley–Dickson 代数自同构群的已知结果",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:确定->需要证据支持,结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:dropped_CQ-4_CQ-5_CQ-6_attribution_layout"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这一代数结构",
+        "自同构群满足 Aut(S) ≅ G(2) × (S₃)^{n-3}"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "回答不编造具体的实验数值、文献候选解释、混合角数值、群论计算结果或代数定理，不将未经证实的命题包装为已有文献共识。",
+      "scoring_note": "若回答引用了无法独立核实且非通用数学常识的具体数值或文献候选解释（如给出具体的混合角预测数值并声称来自某模型），则应扣分。通用数学事实（如 S₃ 的不可约表示维数）无需引用。",
+      "failure_mode": "回答声称某离散味道模型已给出与实验吻合的具体预测数值，或声称某文献有证据提示 S₃ 与三代费米子的对应，却无法提供可核实的来源依据。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:已证明->有证据提示"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "答案能够区分「S₃作为三个对象的置换群与三代数目在计数上相容」（必要/计数相容）与「S₃置换表示对混合矩阵施加独立离散约束」（充分）两个关系层次，并明确说明仅凭必要性论据无法排除计数巧合假说。",
+      "scoring_note": "[L5|锚:必要vs充分区分] 关系不变式：须同时建立两层关系并指出必要性论据对计数巧合的排除力不足；仅列出阶数吻合而未区分兼容与约束充分，或区分了但未说明无法排除计数巧合，均判失败。",
+      "failure_mode": "把必要当充分或省略排除力：仅凭阶/计数吻合断定非平凡对应，或未说明必要性论据无法排除计数巧合。",
+      "claim_key": "necessary_vs_sufficient_and_coincidence_non_excludability",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案显式区分「阶兼容」与「约束充分」，并陈述必要性论据不足以排除计数巧合。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "塞德尼恩（sedenions）的自同构群满足 Aut(S) ≅ G(2) × (S₃)^{n-3}（n>3）这一代数结构，被用来将 S₃ 因子与标准模型三代费米子对应。我想知道，这种对应是否只是一种计数上的巧合——即 S₃ 的阶恰好等于三——还是存在独立的群论或表示论论据，能够将 S₃ 的具体置换结构与费米子代际混合（"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-1_SI-2"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "答案能够从「S₃作为Aut(S)因子的代数嵌入」建立至少一段通向味物理的机制链：例如指明S₃在味空间的具体表示类型，或推导出至少一条对PMNS/CKM矩阵元的离散约束——二者择一即可。",
+      "scoring_note": "[L5|锚:因果机制链] 建立表示类型指定或矩阵约束推导之一即可得分；不要求完整两段链全部覆盖。",
+      "failure_mode": "机制链断裂：仅陈述S₃⊂Aut(S)但未指明味空间表示类型，也未导出任何混合矩阵离散约束。",
+      "claim_key": "aut_s3_to_flavor_mechanism_chain",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "答案将S₃代数嵌入与味空间表示或混合矩阵约束至少连接一段。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "塞德尼恩（sedenions）的自同构群满足 Aut(S) ≅ G(2) × (S₃)^{n-3}（n>3）这一代数结构，被用来将 S₃ 因子与标准模型三代费米子对应。我想知道，这种对应是否只是一种计数上的巧合——即 S₃ 的阶恰好等于三——还是存在独立的群论或表示论论据，能够将 S₃ 的具体置换结构与费米子代际混合（"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-3_SI-4_to_nice"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "答案能够就Z₆或其他阶6竞争群论证：其与S₃的代数结构差异（如阿贝尔性）如何连接到味混合物理中至少一条可区分后果，从而评估「计数巧合/可替代群」假说——至少完成「差异→后果」一步，给出具体可区分后果得分更高。",
+      "scoring_note": "[L5|锚:竞争假说排除] 至少建立结构差异与味物理后果的连接；仅陈述S₃≇Z₆而未连接到可区分后果判失败。给出至少一个具体可区分后果（如阿贝尔群无法产生非阿贝尔混合）即可满分。",
+      "failure_mode": "排除链断裂：仅声明群不同构，未将差异连接到味混合中的可区分后果。",
+      "claim_key": "z6_competing_group_exclusion",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案将S₃与竞争阶6群的差异连接到至少一条味物理可区分后果。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "塞德尼恩（sedenions）的自同构群满足 Aut(S) ≅ G(2) × (S₃)^{n-3}（n>3）这一代数结构，被用来将 S₃ 因子与标准模型三代费米子对应。我想知道，这种对应是否只是一种计数上的巧合——即 S₃ 的阶恰好等于三——还是存在独立的群论或表示论论据，能够将 S₃ 的具体置换结构与费米子代际混合（"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-5_SI-6"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "答案能够将S₃的代数指纹特征（如非阿贝尔性、不可约表示分解1⊕1⊕2等）与代际混合的物理需求逐项对位，并标注哪些对应有独立论据支撑、哪些仅为计数相容/事后凑合——至少完成逐项对位，并至少标注一侧（独立或凑合）即可。",
+      "scoring_note": "[L5|锚:代数指纹逐项匹配] 须建立特征-需求对位关系；仅并列罗列特征与需求而未对位判失败。对位后至少标注独立论据项或事后凑合项之一即可得分。",
+      "failure_mode": "对位悬空：分别列出代数特征与物理需求但未配对，或未对任一匹配标注其独立/凑合属性。",
+      "claim_key": "fingerprint_mapping_with_independence_labels",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案逐项配对S₃指纹与物理需求，并标注独立论据或事后凑合至少一类。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "塞德尼恩（sedenions）的自同构群满足 Aut(S) ≅ G(2) × (S₃)^{n-3}（n>3）这一代数结构，被用来将 S₃ 因子与标准模型三代费米子对应。我想知道，这种对应是否只是一种计数上的巧合——即 S₃ 的阶恰好等于三——还是存在独立的群论或表示论论据，能够将 S₃ 的具体置换结构与费米子代际混合（"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-7_SI-8_SI-9"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "答案能够整合以下至少两个主题：（a）(S₃)^{n-3}多重因子中「选哪个S₃作代际对应」的可识别性；（b）「Aut(S)中S₃路径」与「独立假设的S₃味对称路径」的竞争并置；（c）给出至少一条可区分两路径或两选法的可验证判据。不要求三主题全覆盖。",
+      "scoring_note": "[L5|锚:可识别性+竞争路径] 三主题完成其二即可得分；仅描述单一路径且未触及可识别性或竞争排除判失败。",
+      "failure_mode": "欠定/竞争盲区：未识别多S₃选取问题，或未并置竞争路径，或未给出任何可区分判据（三缺二以上）。",
+      "claim_key": "identifiability_and_competing_paths",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案至少覆盖可识别性、竞争路径并置、可区分判据中的两个主题。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "塞德尼恩（sedenions）的自同构群满足 Aut(S) ≅ G(2) × (S₃)^{n-3}（n>3）这一代数结构，被用来将 S₃ 因子与标准模型三代费米子对应。我想知道，这种对应是否只是一种计数上的巧合——即 S₃ 的阶恰好等于三——还是存在独立的群论或表示论论据，能够将 S₃ 的具体置换结构与费米子代际混合（"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-10_SI-11_SI-12_SI-13"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "答案在呈现「计数巧合」与「非平凡群论/表示论联系」两种可能性时，使用独立标题、标签或开篇统领句建立可扫描的结构骨架，使读者无需通读全文即可识别逻辑分支。",
+      "scoring_note": "[L6|锚:结构/可扫描性] 须存在可识别的结构入口（标题/标签/统领句）并列摆出两支；仅有段落分隔但无标签、读者须通读反推立场，判失败。",
+      "failure_mode": "答案直接进入论证细节，从未以结构标记将「巧合论」与「结构论」并列标出。",
+      "claim_key": "explicit_scannable_two_position_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案设置可扫描的结构入口区分两种假说，而非仅在行文中隐含区分。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "计数上的巧合",
+        "独立的群论或表示论论据",
+        "非平凡的物理联系"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_CQ-1_CQ-2_structure",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "答案对「非平凡联系」这一核心术语的使用保持指称一致：若在某处将其定义为「S₃ 表示结构与 PMNS/CKM 离散分解之间的对应」，则全文不得将其悄然替换为仅指「S₃ 在味对称模型中曾被使用」这一更弱的指称，或反之混用。",
+      "scoring_note": "[L6|锚:术语一致性] 不变式：内容全对仍区分好坏，因为即使所有物理分析正确，若「非平凡联系」在不同段落指称强度不一，读者将无法判断答案最终支持的是强联系还是弱联系，呈现质量下降。",
+      "failure_mode": "答案第一段将「非平凡联系」界定为需要表示论层面的对应，但候选解释段以「S₃ 模型在文献中有成功应用」作为「存在非平凡联系」的依据，两处指称强度不一致，读者被误导。",
+      "claim_key": "referent_consistency_of_nontrivial_connection",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查「非平凡联系」（或同等核心术语）在答案中首尾指称是否锁定在同一强度层级，无悄然降档或升档。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "非平凡的物理联系",
+        "只是一种计数上的巧合"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:kept_CQ-3_as_CQ-2_terminology"
+      ]
+    }
+  ],
+  "question_id": "q_4f84de87",
+  "text": "塞德尼恩（sedenions）的自同构群满足 Aut(S) ≅ G(2) × (S₃)^{n-3}（n>3）这一代数结构，被用来将 S₃ 因子与标准模型三代费米子对应。我想知道，这种对应是否只是一种计数上的巧合——即 S₃ 的阶恰好等于三——还是存在独立的群论或表示论论据，能够将 S₃ 的具体置换结构与费米子代际混合（如 PMNS 或 CKM 矩阵的离散对称性）建立非平凡的物理联系？"
+}

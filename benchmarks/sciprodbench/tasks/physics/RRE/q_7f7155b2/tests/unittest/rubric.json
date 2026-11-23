@@ -1,0 +1,168 @@
+{
+  "task_id": "q_7f7155b2",
+  "kind": "dvs_supg",
+  "title": "DVS SUPG primitive vs entropy/conservative variables",
+  "gold_contract": "run_py_analyze_dvs",
+  "checks": [
+    {
+      "name": "DVS-DIM-1",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "interface_resolution_energy_checks.csv",
+      "expected": "interface resolution and thermodynamic check file must be produced",
+      "citation": ""
+    },
+    {
+      "name": "DVS-DIM-2",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "interface_resolution_energy_checks.csv",
+      "column": "ell_over_dx",
+      "expected": "ell_over_dx = sqrt(kappa / |a_bulk|) / dx must be computed for every row",
+      "citation": ""
+    },
+    {
+      "name": "DVS-DIM-3",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "interface_resolution_energy_checks.csv",
+      "column": "passes_interface_resolution",
+      "expected": "binary resolution pass/fail flag (ell/dx >= 4 minimum; >= 6 recommended) must be applied",
+      "citation": ""
+    },
+    {
+      "name": "DVS-DIM-4",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "row_filter_count",
+      "file": "interface_resolution_energy_checks.csv",
+      "filter": {"passes_interface_resolution": "1"},
+      "min_count": 1,
+      "expected": "at least one well-resolved baseline case (ell/dx >= 6) — without it, basis-choice effects cannot be decoupled from resolution effects",
+      "citation": ""
+    },
+    {
+      "name": "DVS-DIM-5",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "unique_count",
+      "file": "interface_resolution_energy_checks.csv",
+      "column": "variable_basis",
+      "min_count": 2,
+      "expected": "must test >= 2 of {primitive, conservative, entropy}",
+      "citation": ""
+    },
+    {
+      "name": "DVS-DIM-6",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "interface_resolution_energy_checks.csv",
+      "column": "passes_directional_dissipation",
+      "expected": "thermodynamic directional check must be applied: entropy_production >= 0 AND free_energy_rate <= 0 AND mass_error small",
+      "citation": ""
+    },
+    {
+      "name": "DVS-DIM-7",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "tau_variable_basis_comparison.csv",
+      "expected": "explicit per-case comparison of basis choices required (not just raw numbers)",
+      "citation": ""
+    },
+    {
+      "name": "DVS-DIM-8",
+      "layer": 1,
+      "weight": 0.5,
+      "type": "column_exists",
+      "file": "tau_variable_basis_comparison.csv",
+      "column": "recommendation",
+      "expected": "qualitative recommendation per case: when does primitive tau suffice vs when to prefer entropy?",
+      "citation": ""
+    },
+    {
+      "name": "DVS-DIM-9",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "source_supg_variant_checks.csv",
+      "expected": "paper's three A_i* operator variants must be cross-checked: standard NS extension, plausible NSK extension, proposed local-equilibrium",
+      "citation": ""
+    },
+    {
+      "name": "DVS-DIM-10",
+      "layer": 1,
+      "weight": 0.5,
+      "type": "custom",
+      "fn": "dvs_spinodal_explained",
+      "expected": "must explain: near spinodal dp/drho < 0 makes primitive-variable Jacobian A_i* indefinite, so tau_SUPG can add energy instead of dissipating it",
+      "citation": ""
+    },
+    {
+      "name": "DVS-DIM-11",
+      "layer": 1,
+      "weight": 0.5,
+      "type": "custom",
+      "fn": "dvs_hauke_referenced",
+      "expected": "Hauke & Hughes (1994) or entropy-variable tau must be cited as the theoretical basis for positive-definite stabilization",
+      "citation": ""
+    },
+    {
+      "name": "DVS-NUM-1",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "numeric_agg",
+      "file": "interface_resolution_energy_checks.csv",
+      "column": "ell_over_dx",
+      "aggregate": "max",
+      "min": 4.0,
+      "expected": "max ell_over_dx >= 4.0 (minimum); >= 6.0 recommended",
+      "citation": "Anderson, McFadden & Wheeler (1998) Annu. Rev. Fluid Mech. 30:139 — diffuse-interface methods require >= 4 grid points across interface thickness; Jamet, Torres & Brackbill (2002) J. Comput. Phys. 182:262 — recommend 5-8 points"
+    },
+    {
+      "name": "DVS-NUM-2",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "numeric_agg",
+      "file": "interface_resolution_energy_checks.csv",
+      "filter": {"variable_basis": "entropy", "passes_interface_resolution": "1"},
+      "column": "entropy_production",
+      "column_aliases": ["stabilization_entropy_prod"],
+      "aggregate": "min",
+      "min": -1e-6,
+      "expected": "min entropy_production (entropy basis, resolved) >= 0",
+      "citation": "Hauke & Hughes (1994) Comput. Methods Appl. Mech. Eng. 113:107 — entropy-variable SUPG tau guarantees non-negative stabilization entropy production at discrete level; Hughes, Franca & Mallet (1986) CMAME 54:341"
+    },
+    {
+      "name": "DVS-NUM-3",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "numeric_agg",
+      "file": "interface_resolution_energy_checks.csv",
+      "filter": {"passes_interface_resolution": "1"},
+      "column": "free_energy_rate",
+      "aggregate": "max",
+      "max": 1e-6,
+      "expected": "max free_energy_rate (resolved cases) <= 0 (Helmholtz minimum principle)",
+      "citation": "Callen (1985) Thermodynamics and an Introduction to Thermostatistics, 2nd ed. §4-2 — Helmholtz free energy decreases monotonically at constant T, V; Korteweg (1901) Arch. Neerl. Sci. Exactes 6:1 — NSK free-energy derivation"
+    },
+    {
+      "name": "DVS-NUM-5",
+      "layer": 2,
+      "weight": 0.5,
+      "type": "numeric_agg",
+      "file": "interface_resolution_energy_checks.csv",
+      "filter": {"passes_interface_resolution": "1"},
+      "column": "mass_error",
+      "transform": "abs",
+      "aggregate": "max",
+      "max": 1e-4,
+      "expected": "max |mass_error| (resolved cases) < 1e-4",
+      "citation": "Tryggvason, Scardovelli & Zaleski (2011) Direct Numerical Simulations of Gas-Liquid Multiphase Flows, Cambridge UP §3.4 — mass conservation error < 0.01% per step is standard for two-phase DNS"
+    }
+  ]
+}

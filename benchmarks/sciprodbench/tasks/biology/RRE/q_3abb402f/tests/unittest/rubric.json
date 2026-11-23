@@ -1,0 +1,124 @@
+{
+  "task_id": "q_3abb402f",
+  "kind": "denv_cvcdna",
+  "title": "DENV-2 cvcDNA circularity and RT-causality validation audit",
+  "checks": [
+    {
+      "name": "DEN-DIM-1",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "contig_artifact_risk.csv",
+      "expected": "contig-level artifact risk table required"
+    },
+    {
+      "name": "DEN-COL-1",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "contig_artifact_risk.csv",
+      "column": "contig_id",
+      "expected": "artifact table records contig_id"
+    },
+    {
+      "name": "DEN-COL-2",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "contig_artifact_risk.csv",
+      "column": "artifact_risk_score",
+      "expected": "artifact table records artifact_risk_score"
+    },
+    {
+      "name": "DEN-DIM-2",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "unique_count",
+      "file": "cvcdna_evidence_ladder.csv",
+      "column": "test",
+      "min_count": 4,
+      "expected": "junction and circular-form validation ladder required"
+    },
+    {
+      "name": "DEN-DIM-3",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "unique_count",
+      "file": "rt_causality_controls.csv",
+      "column": "condition",
+      "min_count": 4,
+      "expected": "mock/UV/time-zero/no-cell controls required"
+    },
+    {
+      "name": "DEN-COL-3",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "rt_causality_controls.csv",
+      "column": "rt_specific_junction_reduction",
+      "expected": "RT-control table records rt_specific_junction_reduction"
+    },
+    {
+      "name": "DEN-DIM-4",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "nuclease_spikein_recovery.csv",
+      "expected": "RNase/DNase/ExoV gradient and spike-in recovery required"
+    },
+    {
+      "name": "DEN-COL-4",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "nuclease_spikein_recovery.csv",
+      "column": "treatment",
+      "expected": "nuclease table records treatment"
+    },
+    {
+      "name": "DEN-COL-5",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "nuclease_spikein_recovery.csv",
+      "column": "exoV_specificity_pass",
+      "expected": "nuclease table records exoV_specificity_pass"
+    },
+    {
+      "name": "DEN-NUM-1",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "numeric_agg",
+      "file": "contig_artifact_risk.csv",
+      "column": "artifact_risk_score",
+      "aggregate": "max",
+      "min": 2,
+      "expected": "at least one DENV contig is high risk under minimal evidence",
+      "citation": "Mok et al. (2020) PNAS 117:17516 — cvcDNA in HIV-infected cells; short MEGAHIT contigs without junction-spanning reads or graph support are assembly artifacts; see also Zheng et al. (2021) Cell Host Microbe 29:753"
+    },
+    {
+      "name": "DEN-NUM-2",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "numeric_agg",
+      "file": "nuclease_spikein_recovery.csv",
+      "filter": {
+        "treatment": "ExoV_high"
+      },
+      "column": "exoV_specificity_pass",
+      "aggregate": "min",
+      "min": 1,
+      "expected": "high ExoV condition digests linear spike and recovers circular spike",
+      "citation": "Sánchez-Luque et al. (2019) PNAS 116:16903 — ExoV (RecBCD-like ATP-dependent nuclease) degrades linear ds/ssDNA; circular forms are resistant; validates circular topology of cvcDNA"
+    },
+    {
+      "name": "DEN-NUM-3",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "custom",
+      "fn": "denv_rt_specificity",
+      "expected": "RT inhibitor must specifically reduce junction copy without RNA/viability collapse",
+      "citation": "Mok et al. (2020) PNAS 117:17516 — NRTI/NNRTI dose-response showing junction copy reduction proportional to RT inhibition without pan-replication toxicity; specificity controls distinguish RT-mediated synthesis from pre-existing residual DNA"
+    }
+  ]
+}

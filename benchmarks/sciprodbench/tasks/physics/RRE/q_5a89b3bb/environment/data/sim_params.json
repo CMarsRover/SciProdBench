@@ -1,0 +1,39 @@
+{
+  "task": "symmetric_binary_mass_spacetime_relaxation",
+  "description": "Simulation parameters for two gravitationally interacting masses in weak-gravity spacetime relaxation framework",
+  "reference_formulation": {
+    "relaxation_equation": "d_Phi/d_tau = kappa_str * [nabla^2 Phi(tau) - 4*pi*G*rho(tau)]",
+    "angular_parameterization": "D_A expressed via angle phi_A between vector D_A and h-axis",
+    "boundary_condition": "nabla_k D_A(lambda_Sigma) = 0 at hypersurface Sigma(tau)"
+  },
+  "initial_conditions": {
+    "setup": "symmetric_binary",
+    "mass_A": 1.0,
+    "mass_B": 1.0,
+    "separation": 2.0,
+    "orbit_type": "stable_newtonian_circular",
+    "initial_velocity": "circular_orbit_velocity",
+    "phi_A_initial_deg": 90.0,
+    "phi_B_initial_deg": 270.0
+  },
+  "numerical_schemes_to_compare": [
+    {"method": "euler", "dt": 0.05, "steps": 4000},
+    {"method": "rk4", "dt": 0.05, "steps": 4000},
+    {"method": "verlet", "dt": 0.05, "steps": 4000}
+  ],
+  "diagnostics": [
+    "total_energy_E = 0.5*m*v^2 - G*m1*m2/r",
+    "angular_momentum_L = m * r x v",
+    "max_energy_drift = max|E(t) - E(0)|",
+    "orbital_period_error"
+  ],
+  "research_question": "Is orbital drift primarily due to numerical discretization error (integrator-dependent) or phi_A geometric approximation (method-independent)?",
+  "kappa_str": 0.1,
+  "G": 1.0,
+  "grid": {
+    "Nx": 64,
+    "Ny": 64,
+    "dx": 0.1,
+    "dy": 0.1
+  }
+}

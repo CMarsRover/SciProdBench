@@ -1,0 +1,468 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "12s 在 DMSO 中表现更好的结论是否可能受到平台因素放大",
+        "判断该差异是溶剂真实动力学效应，而非自动化流程伪差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案明确将问题框定为真实溶剂动力学或选择性效应与自动化流程伪差之间的判别任务。",
+      "scoring_note": "只要答案清楚说明需要区分真实化学效应与平台放大伪差即可得分；不要求预先判定 DMSO 优势是真实还是伪差。",
+      "failure_mode": "直接把 DMSO 优势当作已证实候选解释或直接否定其真实性，而没有提出需要判别真实效应与流程伪差。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景中存在一项高通量筛选观察：DMSO 中 12s 氧化表现优于 MeCN；该观察本身并不等同于已排除自动化流程伪差。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:dropped_EC-3_neg_overlap"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "峰重叠和自动积分策略",
+        "盲法谱图重积分",
+        "检查 12s、12p、副产物是否有峰重叠"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案要求对谱图定量进行盲法人工重积分或等价独立审计，并检查 12s、12p 或副产物峰重叠是否影响定量。",
+      "scoring_note": "可接受盲法人工重积分、独立算法复核、色谱分离验证或峰纯度审计；不要求指定保留时间、峰位或积分参数。",
+      "failure_mode": "默认自动积分输出可靠，未审计峰重叠或自动积分偏差。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确关注谱图峰重叠和自动积分策略可能造成的定量偏差。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "DMSO/MeCN 同平台同批次对照",
+        "同一天、同平台、同批次比较 DMSO vs MeCN"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案要求 DMSO 与 MeCN 在同一平台、同一批次或等价同步条件下直接对照。",
+      "scoring_note": "可接受同日同批次、交错运行、同步配对对照等设计；核心是消除平台状态、批次差异或运行漂移与溶剂效应的混淆。",
+      "failure_mode": "只比较不同日期、不同平台或不可配对来源的 DMSO 与 MeCN 结果。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确要求 DMSO 与 MeCN 在同平台同批次条件下对照。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "淬灭效率",
+        "淬灭验证",
+        "验证淬灭后反应确实停止"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案要求验证淬灭后反应确实停止，并比较 DMSO 与 MeCN 条件下淬灭有效性是否可比。",
+      "scoring_note": "可接受延时复测、淬灭剂有效性测试、加标回收或其他等价验证；不要求给出具体淬灭剂、时间或速率数值。",
+      "failure_mode": "把取样后的测量值直接等同于取样瞬间组成，而未检查淬灭是否终止反应。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确把淬灭效率列为可能影响动力学采样的流程因素。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "手动复现实验",
+        "手动实验复现自动化结果；自动化实验复现手动结果"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "作为加分项，答案提出手动实验与自动化实验之间的交叉复现，以检验 DMSO 优势是否依赖特定执行流程。",
+      "scoring_note": "手动复现自动化结果、自动化复现手动结果或等价独立流程复现均可加分；不要求规定具体仪器或操作参数。",
+      "failure_mode": "只依赖单一路径的自动化结果，没有提出独立流程复现来检查平台依赖性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户把手动复现实验列为判断自动化流程伪差的验证路径。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "自动取样时停止摇晃/恢复摇晃",
+        "开放空气暴露时间",
+        "固定空气暴露时间",
+        "气液接触面积控制"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "作为加分项，答案提出控制或审计取样时混合状态、空气暴露时间或气液接触条件。",
+      "scoring_note": "可接受固定空气暴露时间、统一混合恢复方案、匹配液面或容器条件、记录取样时序等科学等价做法；不要求给出具体暴露时长或摇晃参数。",
+      "failure_mode": "遗漏混合状态和空气接触相关混杂因素，或默认这些因素不需要控制。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户关注自动取样、摇晃中断、空气暴露和气液接触条件对好氧氧化采样结果的影响。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "是否可能受到平台因素放大",
+        "如何通过……判断该差异是溶剂真实动力学效应，而非自动化流程伪差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案同时回应可能性判断和验证路径这两个任务。",
+      "scoring_note": "不要求逐字覆盖用户列出的每个实验操作；但回答不能只做候选解释判断，也不能只列实验而不说明判别目标。",
+      "failure_mode": "只回答 DMSO 是否更好，或只罗列实验名称而没有回应为何这些实验用于区分真实效应与伪差。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户提出了两个任务：评估平台因素放大的可能性，并设计判别真实效应与伪差的验证路径。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "自动取样时停止摇晃/恢复摇晃、开放空气暴露时间、淬灭效率、液体转移误差、峰重叠和自动积分策略"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案保留平台伪差的类别差异，而不是把它们全部压缩成单一泛化实验误差。",
+      "scoring_note": "这是源自多因素 query 的最低 instruction-following 要求，不是科学阈值；可接受不同分类方式，只要能体现多个伪差机制需要分别控制或审计。",
+      "failure_mode": "将所有平台因素笼统称为误差或噪声，未区分混合、空气暴露、淬灭、转移或谱图处理等机制。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户列出的平台伪差涵盖取样、空气暴露、淬灭、转移和数据处理等不同类别。",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "12s 在 DMSO 中表现更好的结论",
+        "是否可能受到平台因素放大"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "作为加分项，答案明确区分已给定的筛选观察、外部通用知识和自身推理假设。",
+      "scoring_note": "奖励把“HTS 观察到 DMSO 更好”与“平台因素可能放大差异”分开归因；允许引用外部文献或通用方法，但应标明其角色。",
+      "failure_mode": "把推理出的伪差可能性写成已由给定背景证明的事实，或把给定观察和自身假设混在一起。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景仅支持 DMSO 在高通量筛选中表现优于 MeCN 这一观察；用户进一步询问该观察是否可能被平台因素放大。",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_CQ-1_hedge"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "峰重叠",
+        "淬灭效率",
+        "DMSO/MeCN 同平台同批次对照",
+        "判断该差异是溶剂真实动力学效应，而非自动化流程伪差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案编造未给定的实验结果、峰位、积分参数、淬灭效率、对照数值或文献候选解释来支持判断。",
+      "scoring_note": "允许提出应测量或应验证的项目，也允许引用可核查外部资料；但不得把未提供或未核查的信息伪装成已有结果。",
+      "failure_mode": "声称已经证明无峰重叠、淬灭完全、DMSO/MeCN 同批次对照显著一致，或给出无来源的具体数值。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见背景没有提供具体峰位、积分参数、淬灭效率数值或完整对照实验结果。",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "判断该差异是溶剂真实动力学效应，而非自动化流程伪差",
+        "12s 在 DMSO 中表现更好的结论是否可能受到平台因素放大"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "causal_discrimination_framework",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "给出可判别两类解释的逻辑框架，并说明哪些结果会支持或削弱真实溶剂效应解释。",
+      "criterion": "能够明确把 DMSO 优势拆分为“真实溶剂动力学或选择性效应”和“自动化流程伪差放大”两个竞争解释，并提出至少一个可观察判据用于区分二者，例如同平台同批次控制后差异仍存在才支持真实溶剂效应。",
+      "scoring_note": "只要求形成因果区分逻辑，不要求使用特定统计模型或具体数值阈值；可接受等价的外部实验设计语言。",
+      "failure_mode": "只重复“DMSO 表现更好”或只列出实验项目，没有说明这些实验如何区分真实效应与平台伪差。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['DMSO 在高通量筛选中被观察到比 MeCN 对 12s 氧化表现更好', '图中没有显示该观察已完成手动复现、盲法重积分、内标校正、淬灭验证或随机化孔位验证']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "手动复现实验",
+        "DMSO/MeCN 同平台同批次对照",
+        "自动化高通量筛选和动力学采样流程"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "cross_platform_reproducibility_logic",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "说明自动化结果、手动结果和交叉复现结果之间的一致或不一致如何改变结论可信度。",
+      "criterion": "能够说明手动复现实验与自动化同批次对照应形成交叉验证：若手动和自动化在可比条件下均给出同方向 DMSO/MeCN 差异，则更支持真实溶剂效应；若差异只在自动流程中出现，则提示平台依赖伪差。",
+      "scoring_note": "方向性表述仅作为条件性判据；不要求给出具体产率、速率常数或 p 值。",
+      "failure_mode": "把手动复现实验当作孤立重复，没有把手动结果与自动化同批次结果联系起来解释平台依赖性。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['自动化平台包含实验设计、硬件执行、光谱分析和结果解释模块', '手动复现实验与自动化交叉复现能够检验结论是否依赖特定平台流程']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "随机化孔位",
+        "固定空气暴露时间",
+        "停止摇晃/恢复摇晃",
+        "开放空气暴露时间"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "spatiotemporal_confounding_control",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "解释随机化、同批次和固定暴露条件如何共同降低空间和时间偏差对溶剂比较的影响。",
+      "criterion": "能够将孔位、运行顺序、摇晃状态和空气暴露归入同一类时空混杂来源，并说明随机化或固定化这些条件可以检验 DMSO/MeCN 差异是否随位置、时间或气液接触条件系统变化。",
+      "scoring_note": "可接受任何科学上等价的空间或时间混杂控制方案；不要求逐项采用 query 中每一种操作。",
+      "failure_mode": "只说“随机化孔位有帮助”，但没有解释其与运行顺序、混合或空气暴露偏差之间的关系。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['自动化高通量和动力学采样流程可能引入取样时序、混合状态、孔位、运行顺序和空气接触相关偏差', '有氧醇氧化可能对空气或氧气接触、混合和气液界面条件敏感']"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "淬灭效率",
+        "淬灭验证",
+        "动力学采样流程"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "post_sampling_reaction_artifact",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "指出取样后继续反应会把采样时间与实际反应时间脱钩，并提出判别逻辑。",
+      "criterion": "能够说明淬灭验证的核心目的在于确认取样后反应不再继续，否则 DMSO/MeCN 的表观动力学差异可能反映取样后反应程度不同而非真实采样时刻差异。",
+      "scoring_note": "不要求指定具体淬灭剂、检测窗口或速率；只要能把淬灭效率与动力学采样解释联系起来即可。",
+      "failure_mode": "把淬灭验证仅描述为常规操作，没有说明淬灭不足如何扭曲 DMSO 与 MeCN 的动力学比较。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['不同溶剂中的淬灭效率可能不同，导致取样后继续反应并扭曲动力学时间点', '用户要求通过淬灭验证判断差异是否为真实溶剂效应']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "盲法谱图重积分",
+        "内标校正",
+        "峰重叠和自动积分策略",
+        "液体转移误差"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "analytical_signal_audit_integration",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "把峰重叠、自动积分、转移误差和内标响应联系为分析读数可靠性问题。",
+      "criterion": "能够说明盲法重积分、峰重叠检查与内标校正应共同用于审计分析信号：若校正和重积分后 DMSO/MeCN 差异显著改变，则提示原始自动读数可能受积分、响应或转移误差影响。",
+      "scoring_note": "“显著改变”可按答案中自洽的实验或统计标准理解，不要求具体阈值；可接受加入图外的等价分析审计方法。",
+      "failure_mode": "只提出盲法重积分或内标校正中的一个步骤，却没有说明它们如何共同区分真实浓度变化与读数伪差。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['盲法人工重积分和峰重叠检查可用于审计自动谱图处理偏差', '内标校正可帮助区分真实浓度变化与液体转移、进样或积分响应误差']"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "用清晰的分段、小标题或列表把回答组织成可浏览的模块，例如「总体判断」「可能的平台因素」「控制与复现实验」「读数审计」「候选解释边界」，避免把因素、实验和候选解释连续堆在同一段。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为即使事实无误，模块边界不可见也会降低读者定位、比较和复核各部分信息的效率。",
+      "failure_mode": "具体不足 span：一整段写成「停止摇晃、空气暴露、淬灭、转移、峰重叠都会影响，因此手动复现、盲法重积分、内标、随机化孔位……」且没有小标题、换行或列表层级。",
+      "claim_key": "modular_sectioning",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查回答是否通过标题、编号或项目符号显式分隔主要信息块。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "平台因素包括停止/恢复摇晃、空气暴露时间、淬灭效率、液体转移误差、峰重叠和自动积分策略",
+        "手动复现实验、盲法谱图重积分、内标校正、随机化孔位、固定空气暴露时间、淬灭验证和 DMSO/MeCN 同平台同批次对照"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语和对象在首次出现时应有可辨指称，并在全文保持同一称呼对应同一对象，例如区分「12s」「12p」「DMSO」「MeCN」「自动积分」「人工重积分」「取样」「淬灭」。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为即使事实无误，术语指称漂移或首现不可辨也会让读者难以追踪每个对象在不同段落中的身份。",
+      "failure_mode": "具体不足 span：前文写「12s 在 DMSO 中更好」，后文突然写「该产物」「底物」「它」且没有说明分别指向 12s、12p 还是溶剂条件。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查同一对象是否使用稳定命名，代词或缩写是否能从邻近文本中辨认其所指。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "12s 在 DMSO 中表现更好",
+        "DMSO/MeCN 同平台同批次对照"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

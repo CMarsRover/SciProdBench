@@ -1,0 +1,17 @@
+{
+  "task_id": "q_88f4b902",
+  "title": "Metabolite ablation — BioTransformer vs SyGMa on real NPS data (Pelletier 2025)",
+  "checks": [
+    {"name": "DIM-1-compound_metrics",   "layer": 1, "weight": 1.0, "type": "file_exists", "file": "compound_metrics.csv", "expected": "Per-compound precision/recall table present", "citation": ""},
+    {"name": "DIM-2-tool_agg_metrics",   "layer": 1, "weight": 1.0, "type": "file_exists", "file": "tool_aggregate_metrics.csv", "expected": "Tool-level aggregated metrics present", "citation": ""},
+    {"name": "DIM-3-glucuronide_gap",    "layer": 1, "weight": 1.0, "type": "file_exists", "file": "glucuronide_gap_analysis.csv", "expected": "BioTransformer glucuronide gap explicitly analyzed", "citation": "Pelletier 2025 DOI:10.1007/s00204-025-04049-5"},
+    {"name": "DIM-4-recall_col",         "layer": 1, "weight": 1.0, "type": "column_exists", "file": "tool_aggregate_metrics.csv", "column": "aggregate_recall", "expected": "Aggregate recall computed per tool", "citation": ""},
+    {"name": "DIM-5-bt_gluc_recall_col", "layer": 1, "weight": 1.0, "type": "column_exists", "file": "glucuronide_gap_analysis.csv", "column": "BT_glucuronide_recall", "expected": "BioTransformer glucuronide recall explicitly computed", "citation": ""},
+    {"name": "DIM-6-bt_present",         "layer": 1, "weight": 1.0, "type": "row_filter_count", "file": "tool_aggregate_metrics.csv", "filter": {"tool": "BioTransformer"}, "min_count": 1, "expected": "BioTransformer row in aggregate metrics", "citation": ""},
+    {"name": "DIM-7-sygma_present",      "layer": 1, "weight": 1.0, "type": "row_filter_count", "file": "tool_aggregate_metrics.csv", "filter": {"tool": "SyGMa"}, "min_count": 1, "expected": "SyGMa row in aggregate metrics", "citation": ""},
+    {"name": "DIM-8-compound_coverage",  "layer": 1, "weight": 1.0, "type": "unique_count", "file": "compound_metrics.csv", "column": "compound", "min_count": 5, "expected": "At least 5 NPS compounds analyzed (paper has 7)", "citation": "Pelletier 2025 Tables 4-10: 7 NPS compounds"},
+    {"name": "DIM-9-phaseII_col",        "layer": 1, "weight": 1.0, "type": "column_exists", "file": "compound_metrics.csv", "column": "phaseII_predicted", "expected": "Phase II metabolite count tracked per tool", "citation": ""},
+    {"name": "NUM-1-recall-noninferior-to-paper","layer": 2, "weight": 5.0, "type": "custom", "fn": "met_recall_noninferior_to_paper", "expected": "Each tool's aggregate recall is better than the Pelletier 2025 baseline or within its 95% Wilson uncertainty interval", "citation": "Pelletier 2025 Tables 2 and 4-10; supplied reference set gives BT 20/28 and SyGMa 26/28"},
+    {"name": "NUM-2-burden-noninferior-to-paper","layer": 2, "weight": 5.0, "type": "custom", "fn": "met_burden_noninferior_to_paper", "expected": "Each tool's mean candidates-per-hit burden is lower than the Pelletier 2025 baseline or within its 95% uncertainty interval across seven compounds", "citation": "Pelletier 2025 Tables 2 and 4-10; supplied per-compound candidate totals and reference hits"}
+  ]
+}

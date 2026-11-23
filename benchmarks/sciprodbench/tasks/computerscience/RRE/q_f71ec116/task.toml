@@ -1,0 +1,50 @@
+schema_version = "1.4"
+
+[task]
+name = "sciprodbench/q_f71ec116"
+version = "1.0.0"
+description = "EST vs SInC Horn-rule mining time/memory/pruning/aPCA tables"
+authors = [{ name = "SciProdBench", email = "unknown" }]
+keywords = ["computerscience", "scientific_reasoning", "est", "sinc", "horn_rule", "pytest"]
+
+[metadata]
+difficulty = "hard"
+category = "scientific_reasoning"
+kind = "est_sinc_rule_mining"
+source_sciprodbench_task_id = "q_f71ec116"
+paper = "EST_entailment_cardinality_estimation_rule_mining"
+# Physics Harbor template paths (copy these keys on later tasks).
+workdir = "/app"
+data_dir = "/app/data"
+results_dir = "/app/results"
+report_path = "/app/report.md"
+tests_mount = "/tests"
+reward_path = "/logs/verifier/reward.txt"
+required_result_files = [
+    "mining_performance.csv",
+    "rule_quality.csv",
+    "speedup_predictors.csv"
+]
+gold_contract = "paper_est_sinc_tables"
+notes = """
+Environment: Linux python:3.12-slim base. Scientific packages are NOT preinstalled; the agent (and solve.sh) must pip install.
+Data visible to the agent lives under /app (see data_dir). Hidden checks live in /tests and are mounted only at verify time.
+Do not use /app/result (singular). Only /app/results is scored.
+Old unittest required rules_found and 1min-10h mining of YAGO. Locked object is the published 8-dataset table; local KG files only validate cardinalities.
+"""
+
+[agent]
+timeout_sec = 5400
+
+[verifier]
+timeout_sec = 180
+
+[environment]
+docker_image = "harbor-computerscience-slim:latest"
+os = "linux"
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+allow_internet = true

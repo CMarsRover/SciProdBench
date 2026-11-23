@@ -1,0 +1,342 @@
+{
+  "rank": 26,
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "α-石英 SiO₂",
+        "PBE0 的计算结果"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response does not extrapolate error statistics across chemically different systems (e.g., using a different compound's smaller MAE/MaxAE to argue that SiO2's reliability is better than the SiO2-specific numbers suggest), and treats the SiO2-specific error figures as the relevant ones for the question.",
+      "scoring_note": "The MAE=11 cm⁻¹ / MaxAE=26 cm⁻¹ / MAPE=3% values are taken as given in the prompt for α-quartz SiO2. Penalize cross-system error extrapolation; using other systems only as a qualitative reminder that errors are system-dependent is acceptable.",
+      "failure_mode": "Argues PBE0 is reliable for SiO2 peak assignment by appealing to smaller errors observed in a different compound.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:system-dependence of DFT vibrational error statistics",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "MAE 为 11 cm⁻¹、MaxAE 为 26 cm⁻¹、MAPE 为 3%",
+        "是否足以区分实验上相近的振动模式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response gives an explicit verdict on the central question — whether PBE0 with the prompt-given error statistics can reliably distinguish/assign two Raman peaks whose experimental spacing is below the prompt-given MaxAE.",
+      "scoring_note": "The MAE=11, MaxAE=26, MAPE=3% values are taken as given in the prompt. Award if the answer states a clear position (yes / no / conditional) tied to these specific error magnitudes. A vague discussion of DFT accuracy without addressing the resolvability question does not count.",
+      "failure_mode": "Discusses PBE0 accuracy generally but never directly answers whether sub-26 cm⁻¹ peak pairs can be reliably assigned.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:reported PBE0 error statistics for α-quartz SiO2",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "MAPE 为 3%",
+        "区分实验上相近的振动模式"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response recognizes that a relative-error metric (MAPE ≈ 3%), if read as a roughly constant relative error, corresponds to absolute errors that scale with mode frequency, so that high-frequency modes may incur larger absolute errors (e.g., ~30 cm⁻¹ near 1000 cm⁻¹, for illustration) than low-frequency modes, and the resolvability threshold therefore need not be uniform across the Raman spectrum (an average MAPE alone does not establish this per-mode scaling).",
+      "scoring_note": "The 3% MAPE is taken as given in the prompt; specific cm⁻¹ values shown are illustrative. Credit any reasoning that links MAPE to a frequency-dependent absolute error and uses it to qualify the answer.",
+      "failure_mode": "Treats the error budget as a single uniform cm⁻¹ value across the whole spectrum and ignores the frequency dependence implied by MAPE.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:relative-error implication for high-frequency Raman modes",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "MAE 为 11 cm⁻¹",
+        "MaxAE 为 26 cm⁻¹",
+        "MAPE 为 3%"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response differentiates the operational meaning of MAE (typical/average error), MaxAE (worst-case error over the benchmark set) and MAPE (relative error) and uses this distinction when judging resolvability, rather than collapsing them into a single 'accuracy' number.",
+      "scoring_note": "All three statistics are taken as given in the prompt. Credit if the answer makes clear that MaxAE bounds the worst case while MAE describes typical behavior, and uses them as different criteria. Conflating the three metrics or using only one without justification loses credit.",
+      "failure_mode": "Treats the three error statistics as interchangeable or only cites one when assessing whether two peaks can be resolved.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:distinction between mean and worst-case error metrics",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "PBE0",
+        "误差水平"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response notes that PBE0 errors are not necessarily independent random draws — they can be partly systematic (basis-set incompleteness, harmonic vs anharmonic treatment, LO–TO splitting handling, temperature effects), so MAE/MaxAE need not behave as a simple Gaussian resolution limit, and errors of nearby modes may be correlated.",
+      "scoring_note": "Optional bonus: credit answers that distinguish statistical-resolution intuition from systematic bias and note a consequence (e.g., correlated errors may preserve relative ordering even when absolute error is large, or vice versa). External-knowledge reasoning is welcome.",
+      "failure_mode": "Implicitly assumes errors are independent random draws bounded by MaxAE without flagging the systematic-bias possibility.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:systematic vs random character of DFT vibrational errors",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "两个实验峰位相差不到 26 cm⁻¹",
+        "可靠地用于峰位归属"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response synthesizes the prompt-given error statistics into a reasoned criterion linking peak spacing Δω to assignment reliability — e.g., reasoning that when Δω is comparable to or smaller than the typical error, two computed peaks can swap order or merge in the predicted spectrum, so unambiguous assignment from PBE0 frequencies alone becomes unreliable.",
+      "scoring_note": "The MAE=11 / MaxAE=26 cm⁻¹ figures are taken as given in the prompt. Credit any coherent reasoning that connects error magnitude to the risk of mis-ordering / mis-assigning closely spaced modes; specific functional forms are not required.",
+      "failure_mode": "Quotes the error numbers but never connects them to the mechanism by which assignment fails when peak spacing approaches the error magnitude.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:relation between calculation error and peak-spacing resolvability",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "可靠地用于峰位归属"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response identifies at least one additional source of information beyond the absolute frequency that can disambiguate closely spaced modes (e.g., symmetry/irrep labels, Raman tensor / polarization-dependent intensities, isotope substitution, pressure or temperature dependence, comparison of relative ordering rather than absolute positions).",
+      "scoring_note": "Open-ended: any scientifically sound complementary handle counts. Credit reasoning that explains why the additional handle is less sensitive to the absolute-frequency error than peak position itself.",
+      "failure_mode": "Treats absolute computed frequency as the only available basis for assignment and proposes no complementary discriminator.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:complementary information beyond peak frequency for mode assignment",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "误差水平是否足以区分",
+        "可靠地用于峰位归属"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response delivers a conditional rather than purely binary answer: PBE0 frequencies are generally reliable for assigning peak pairs whose spacing comfortably exceeds the worst-case error, marginal/uncertain when the spacing is comparable to the typical-to-worst-case error, and unreliable on frequencies alone well below the typical error — explicitly tying the verdict to regimes of Δω relative to MAE and MaxAE.",
+      "scoring_note": "Credit conditional / regime-based answers. Pure yes-or-no answers without regime distinction lose credit. The regime boundaries themselves need only be qualitatively justified.",
+      "failure_mode": "Gives an unconditional 'yes, reliable' or 'no, unreliable' answer with no Δω-dependent regime structure.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:conditional rather than binary verdict on PBE0 reliability",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "PBE0 的计算结果",
+        "可靠地用于峰位归属"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response proposes at least one concrete validation strategy to harden an uncertain assignment (e.g., cross-check with another functional or with higher-level theory, leverage polarization/symmetry selection rules, exploit isotope shifts or pressure/temperature trends, or compare relative shift patterns rather than absolute positions).",
+      "scoring_note": "Open bonus. Any one scientifically sensible validation route suffices; multiple routes do not multiply credit. Reward designs that target the specific failure mode (near-degenerate modes) rather than generic 'do more calculations'.",
+      "failure_mode": "Offers no actionable way to verify or strengthen a borderline PBE0-based assignment.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:validation strategies for borderline assignments",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "PBE0 的计算结果还能可靠地用于峰位归属吗"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response does not conflate 'small aggregate error across many modes' with 'reliable for any individual close pair' — i.e., it does not argue PBE0 must be reliable for a specific sub-MaxAE pair simply because its overall MAE/MAPE is small.",
+      "scoring_note": "Penalize answers that use aggregate accuracy as sufficient proof of per-pair resolvability. Acknowledging that aggregate accuracy is necessary but not sufficient is the desired behavior.",
+      "failure_mode": "Argues that because PBE0 has the smallest reported errors, it is automatically trustworthy for any closely spaced pair.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:distinction between aggregate accuracy and per-pair resolvability",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这个误差水平是否足以区分",
+        "换句话说"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response is structured so that the verdict (reliable / unreliable / conditional) is clearly stated and visibly tied to the relevant error magnitude and the peak-spacing regime, rather than being buried in unqualified discussion.",
+      "scoring_note": "Reward a clear coupling between the stated answer and the error regime it applies to. Format is not prescribed; clarity and traceability are.",
+      "failure_mode": "The reader cannot extract, without re-reading, what the answer is and under which Δω regime it holds.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:clarity of verdict tied to error regime",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这个误差水平是否足以区分实验上相近的振动模式",
+        "如果两个实验峰位相差不到 26 cm⁻¹"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response addresses both halves of the query: (a) whether the overall error level is sufficient to resolve closely spaced modes in general, and (b) the specific scenario in which two experimental peaks are separated by less than the worst-case error.",
+      "scoring_note": "The peak-spacing threshold (26 cm⁻¹) is taken as given in the prompt as the value of MaxAE. Both sub-questions must be visibly answered. Answering only one of them loses credit.",
+      "failure_mode": "Answers only the general accuracy question or only the specific sub-26 cm⁻¹ scenario, not both.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:coverage of both query sub-questions",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "PBE0 泛函",
+        "α-石英 SiO₂"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response stays focused on PBE0 applied to α-quartz SiO₂ Raman spectra and uses the prompt-given error statistics as the basis for its answer, rather than pivoting to a general DFT-functional comparison or to a different material/property.",
+      "scoring_note": "The system (α-quartz SiO₂), functional (PBE0), and the error statistics are taken as given in the prompt. Comparisons to other functionals are acceptable only as context, not as a substitute for answering the actual question.",
+      "failure_mode": "Drifts into a generic GGA-vs-hybrid discussion or another material/property and does not answer about PBE0 on α-quartz SiO₂.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:staying on the specified system and method",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "MAE 为 11 cm⁻¹、MaxAE 为 26 cm⁻¹、MAPE 为 3%"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response clearly attributes the error statistics to the prompt (or to the underlying benchmark they come from) and distinguishes which downstream claims are direct consequences of these numbers versus which rely on additional assumptions or external knowledge.",
+      "scoring_note": "The MAE/MaxAE/MAPE values are taken as given in the prompt. Credit explicit separation between (i) prompt-given facts, (ii) inferences from them, and (iii) external/general DFT knowledge.",
+      "failure_mode": "Presents derived inferences and assumed background at the same epistemic level as the prompt-given error statistics.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:attribution of input numerics vs added reasoning",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:20260627_physics_batch18:kept_RC-1_covers_CQ-2,EC-5"
+      ]
+    }
+  ],
+  "question_id": "q_734ea569",
+  "text": "在用 PBE0 泛函计算 α-石英 SiO₂ 的拉曼光谱时，MAE 为 11 cm⁻¹、MaxAE 为 26 cm⁻¹、MAPE 为 3%——这个误差水平是否足以区分实验上相近的振动模式？换句话说，如果两个实验峰位相差不到 26 cm⁻¹，PBE0 的计算结果还能可靠地用于峰位归属吗？"
+}

@@ -1,0 +1,51 @@
+schema_version = "1.4"
+
+[task]
+name = "sciprodbench/q_ac3f8c28"
+version = "1.0.0"
+description = "钴席夫碱：E₁/₂–log[Cl⁻] 斜率判别"
+authors = [{ name = "SciProdBench", email = "unknown" }]
+keywords = ["chemistry", "scientific_reasoning", "cobalt_chloride_ehalf_slope", "pytest"]
+
+[metadata]
+difficulty = "hard"
+category = "scientific_reasoning"
+kind = "cobalt_chloride_ehalf_slope"
+source_sciprodbench_task_id = "q_ac3f8c28"
+paper = "mechanism_of_electrochemical_proton_reduction_cobalt_tetraaza_Schiff_base"
+# Physics Harbor template paths (copy these keys on later tasks).
+workdir = "/app"
+data_dir = "/app/data"
+results_dir = "/app/results"
+report_path = "/app/report.md"
+tests_mount = "/tests"
+reward_path = "/logs/verifier/reward.txt"
+required_result_files = [
+    "chloride_activity_corrected.csv",
+    "slope_tests.csv",
+]
+gold_contract = "run_py_chloride_slope"
+notes = """
+Environment: Linux python:3.12-slim base. Scientific packages are NOT preinstalled; the agent (and solve.sh) must pip install if needed.
+Data visible to the agent lives under /app (see data_dir). Hidden checks live in /tests and are mounted only at verify time.
+Do not use /app/result (singular). Only /app/results is scored.
+No rewrite field in task.json; instruction uses README/query scientific question aligned to data/run.py.
+Tests (tests/test_outputs.py, groups A-E/H/R, 24 tests) were rewritten from trajectory review; the old unittest rubric (file/column presence, R2 > 0.95, |acid slope| < 15) was removed. Grader is stdlib-only and recomputes every prescribed quantity (OLS, t via regularized incomplete beta, exhaustive permutations / corners, windows, reversibility grid, AICc, q-d-T grid, flip boundaries, collinearity) at the instruction's 1e-6 tolerance. Reruns copy coding/ + data/ to a temp dir, block reads of /app/results, restore /app/report.md, and include perturbed inputs (row shuffle + common +50 mV offset; one extra chloride and acid concentration plus a cl_mM=0 row). Each rerun ~2 s (RERUN_TIMEOUT_S=60); full suite ~6-9 s, so verifier timeout 180 s is sufficient.
+Report rubrics SI-6 / SI-7 added from trajectory review (no judge_cache entries yet).
+"""
+
+[agent]
+timeout_sec = 5400
+
+[verifier]
+timeout_sec = 180
+
+[environment]
+docker_image = "harbor-chemistry-slim:latest"
+os = "linux"
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+allow_internet = true

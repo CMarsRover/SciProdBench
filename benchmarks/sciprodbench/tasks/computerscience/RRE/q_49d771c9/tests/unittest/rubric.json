@@ -1,0 +1,85 @@
+{
+  "task_id": "q_49d771c9",
+  "kind": "autotsf_benchmark",
+  "title": "Auto-TSF vs AutoTS published 22-dataset table",
+  "gold_contract": "paper_autotsf_tables",
+  "checks": [
+    {
+      "name": "DIM-1-bench",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "benchmark_results.csv"
+    },
+    {
+      "name": "DIM-2-rank",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "model_ranking.csv"
+    },
+    {
+      "name": "DIM-3-domain",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "domain_stability.csv"
+    },
+    {
+      "name": "DIM-4-dataset",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "benchmark_results.csv",
+      "column": "dataset"
+    },
+    {
+      "name": "DIM-5-auto",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "benchmark_results.csv",
+      "column": "Auto_TSF_smape"
+    },
+    {
+      "name": "DIM-6-autots",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "benchmark_results.csv",
+      "column": "AutoTS_smape"
+    },
+    {
+      "name": "DIM-7-n",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "unique_count",
+      "file": "benchmark_results.csv",
+      "column": "dataset",
+      "min_count": 22
+    },
+    {
+      "name": "NUM-1-top1",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "custom",
+      "fn": "autotsf_top1_ahead"
+    },
+    {
+      "name": "NUM-2-smape",
+      "layer": 2,
+      "weight": 2.0,
+      "type": "custom",
+      "fn": "autotsf_smape_majority"
+    },
+    {
+      "name": "NUM-3-n22",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "unique_count",
+      "file": "benchmark_results.csv",
+      "column": "dataset",
+      "min_count": 22
+    }
+  ]
+}

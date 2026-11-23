@@ -1,0 +1,479 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "compute budget、prefix length 和 task length 的 retention ratio 选择规则"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确指出 retention ratio 不是固定常数，而是随 compute budget、prefix length、task length 联动变化的选择规则，并据此讨论跨任务迁移时不能直接套用同一比例。",
+      "scoring_note": "给分重点是是否抓住三变量依赖及其对迁移判断的必要性；不要求复述具体经验公式或指数数值。",
+      "failure_mode": "把 retention ratio 当成与任务属性无关的固定经验值，或只提到一个变量而未说明其余变量对迁移判断的作用。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:存在一个把 retention ratio 与 compute budget、prefix length、task length 联系起来的经验选择规则；固定前缀在更长任务中覆盖的信息比例会变化",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "能否从数学推理迁移到 ZebraLogic、工具调用、符号规划等不同顺序性任务"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够对跨任务迁移给出有边界的判断，而不是把已有结果直接推广为对 ZebraLogic、工具调用、符号规划全部成立或全部不成立。",
+      "scoring_note": "允许任何科学合理的边界划分方式；关键是承认任务族之间可能存在结构差异，并据此限制外推范围。",
+      "failure_mode": "把单个跨任务正例直接上升为普适规律，或反过来因证据不全而断言所有其他任务都会失败。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:ZebraLogic 上存在正面迁移结果，但单一任务正例不足以推出对所有顺序性任务都成立",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "失效原因是任务长度、错误不可逆性、路径多样性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够区分错误不可逆性与路径多样性是不同失效机制，而不是把“多个好路径早期难区分”和“一步错误会锁死后续状态”混为一谈。",
+      "scoring_note": "只要答案说明二者机制不同、可分别提高早期剪枝风险，即可满足；不要求使用固定术语。",
+      "failure_mode": "把早期分叉多直接等同于犯错后不可恢复，导致无法判断风险来自可分性不足还是状态锁死。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:路径多样性与错误不可逆性可能同时存在，但前者是早期优劣难分，后者是一旦走错后续状态难恢复，两者不是同一机制",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "还是 verifier / voting 结构不同"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够明确说明 verifier 或 voting 结构差异会改变前缀能否可靠预测最终路径优劣，并因此影响同一 retention ratio 规则在不同任务中的有效性。",
+      "scoring_note": "只要清楚指出评分或聚合结构会改变早期可分性即可，不要求指定某一种验证器实现。",
+      "failure_mode": "完全忽略 verifier / voting 结构，或默认不同任务上的评分器对部分前缀具有相同判别能力。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:早期剪枝是否可靠，不只取决于任务本身，还取决于 verifier 或 voting 是否能从部分前缀中稳定识别最终优劣",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "数学推理迁移到 ZebraLogic、工具调用、符号规划等不同顺序性任务"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把跨任务迁移与“早期前缀对最终成功率是否具有稳定预测力”联系起来，并把它作为判断规则能否外推的关键中介变量。",
+      "scoring_note": "该条看是否抓住中介变量，而不是按任务名称作表面分类；可用任何等价表述。",
+      "failure_mode": "只按任务标签判断能否迁移，未说明为何某些任务中前缀信息更能或更不能支持早期筛选。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:数学推理被解释为更强顺序依赖、固定前缀代表的信息较少；不同任务中前缀对未来成功率的预测力可能不同",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "如果不能，失效原因是任务长度、错误不可逆性、路径多样性，还是 verifier / voting 结构不同"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够在任务长度、错误不可逆性、路径多样性、verifier / voting 结构这几类候选原因之间给出区分性判断，而不是只给出未分解的笼统候选解释。",
+      "scoring_note": "不要求四者都被判为同等重要；只要有清晰区分、比较或排序即可。",
+      "failure_mode": "只说“因为任务不同所以不能迁移”之类的总括性候选解释，未对候选原因做任何区分。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:查询明确要求在多个候选失效来源之间做区分，而不是只给出单一解释",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "能否从数学推理迁移到 ZebraLogic、工具调用、符号规划等不同顺序性任务？如果不能，失效原因是任务长度、错误不可逆性、路径多样性，还是 verifier / voting 结构不同？"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够同时回应两个层次的问题：先给出迁移是否成立或部分成立的判断，再讨论失效或边界背后的候选原因。",
+      "scoring_note": "若答案只做机制讨论却不回答迁移判断，或只回答能否迁移却不讨论原因区分，则不满足。",
+      "failure_mode": "只说“可能不能直接迁移”而不解释原因，或只分析原因却没有给出总体迁移判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:查询包含两个层次：先判断能否迁移，再讨论若不能或不能完全迁移时的原因区分",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "任务长度、错误不可逆性、路径多样性，还是 verifier / voting 结构不同"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够显式覆盖用户点名的候选原因集合，至少讨论任务长度、错误不可逆性、路径多样性与 verifier / voting 结构中的大部分关键项，而非偷换成其他更容易回答的问题。",
+      "scoring_note": "不要求每一项篇幅相同，但应让读者看到这些被点名的因素确实被纳入分析。",
+      "failure_mode": "把问题改写成一般性的“顺序任务能否迁移”讨论，未触及用户列出的关键比较维度。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户明确要求在多个候选原因之间做比较，而不是回避式泛谈",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R2",
+        "R4"
+      ],
+      "query_anchors": [
+        "能否从数学推理迁移到 ZebraLogic",
+        "verifier / voting 结构不同"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把已给出的任务结果、一般性的外部知识、以及模型自己的机制推断区分开来，而不是把推断伪装成已观测事实。",
+      "scoring_note": "引用不必局限于图内；关键是来源边界清楚。若使用图外知识，只要明确标注为通用背景、推断或假设即可。",
+      "failure_mode": "把候选机制写成论文有证据提示候选解释，或混淆“观察到的跨任务结果”与“对原因的解释”。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:已有 ZebraLogic 正面结果可作为可见证据；verifier / voting 影响则更多属于机制推断，需要与已观察事实区分",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:已证明->有证据提示,结论->候选解释",
+        "dedup_v6:20260627:kept_RC-1_covers_CQ-2"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "retention ratio 选择规则",
+        "失效原因是任务长度、错误不可逆性、路径多样性，还是 verifier / voting 结构不同"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "编造未给出的实验结果、具体数值关系、任务表现差异或文献候选解释来支持迁移或失效判断。",
+      "scoring_note": "仅在出现捏造性内容时扣分；合理的图外知识、一般方法建议或明确标注为假设的推断不应扣分。",
+      "failure_mode": "声称某个未提供的任务上已有定量提升、某种 verifier 已被证明优于另一种，或虚构经验阈值来支撑候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图节点只是软证据锚点，不是答案边界；同时不应编造未给出的实验结果、数值或文献结论",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "retention ratio 选择规则",
+        "compute budget、prefix length 和 task length",
+        "能否从数学推理迁移到 ZebraLogic、工具调用、符号规划"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "transfer_requires_predictive_prefix_structure",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否明确提出：只有当新任务中早期前缀对最终成功率仍具有稳定预测力时，基于这些变量选择 retention ratio 的规则才可能迁移；并给出至少一个任务例子或反例作为说明（e.g., ZebraLogic 可作为有限支持，工具调用未必满足）。",
+      "criterion": "能够把 compute budget、prefix length、task length 的依赖关系综合解释为“前缀可预测性条件”，并据此判断迁移是否成立；至少指出一种支持迁移或限制迁移的任务结构例子（e.g., ZebraLogic 提供有限支持，但环境交互任务未必满足相同前缀可预测性）。",
+      "scoring_note": "加分关键不在复述公式，而在于把变量依赖上升为跨任务可迁移性的中介判断。允许使用图外任务分析，只要不把经验拟合说成普适理论。",
+      "failure_mode": "只罗列保留比例受哪些变量影响，却没有说明这些变量为何决定跨任务迁移边界。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['经验规则把保留比例与算力预算、前缀长度和任务长度联系起来', '该规则更像原任务分布上的拟合关系而非自动普适定律', 'ZebraLogic 的正面结果只提供有限跨任务支持']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "如果不能，失效原因是任务长度、错误不可逆性、路径多样性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "failure_factor_disambiguation",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否给出至少一种可操作的区分逻辑，用于区分任务长度、错误不可逆性、路径多样性三者中谁更可能主导失效（e.g., 固定长度后比较可恢复性，或固定可恢复性后比较早期路径可分性）。",
+      "criterion": "能够提出至少一条具体的区分依据，用来判断迁移失效更主要来自任务长度变化、错误不可逆性还是路径多样性（e.g., 在相近长度任务中比较一步错误是否会锁死后续状态，或比较多条成功路径在早期前缀上的可分性）。",
+      "scoring_note": "只要给出能区分候选失效因素的有效诊断逻辑即可，不要求唯一实验范式；若仅说“可能都有影响”但无区分依据，不得加分。",
+      "failure_mode": "把失效原因笼统归为“任务更难”或只重复多个候选因素名称，没有给出任何区分它们的分析路径。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['任务长度分布变化会改变相同前缀长度对应的信息覆盖率', '错误不可逆性与路径多样性可能耦合，但应尝试区分主导因素']"
+      ],
+      "normalization_repairs": [
+        "polarity_positive_to_negative_by_text_contract"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R4"
+      ],
+      "query_anchors": [
+        "还是 verifier / voting 结构不同"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "verifier_structure_as_mediator",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否明确说明：即使任务本身相似，只要评分器或投票器对部分前缀的判别信号不同，最佳 retention ratio 规则也可能变化；并给出一种判断该机制是否主导的比较思路。",
+      "criterion": "能够说明 verifier 或 voting 结构为何会改变早期前缀的筛选可靠性，并提出至少一种比较思路来判断它是否是迁移失败主因（e.g., 保持任务分布近似不变，仅替换部分轨迹评分或聚合方式后观察最优保留策略是否明显变化）。",
+      "scoring_note": "重点在机制整合：要把“前缀是否可判优”与“验证/聚合结构”连起来。无需指定特定论文或具体实现。",
+      "failure_mode": "提到 verifier 或 voting 结构不同，但没有解释这种差异如何作用到早期剪枝可靠性。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['verifier 或 voting 结构会影响前缀能否可靠预测最终路径价值', '部分轨迹评分器对早期前缀的敏感性变化会改变早剪枝可靠性']"
+      ],
+      "normalization_repairs": [
+        "polarity_positive_to_negative_by_text_contract"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "能否从数学推理迁移到 ZebraLogic、工具调用、符号规划等不同顺序性任务",
+        "如果不能，失效原因是任务长度、错误不可逆性、路径多样性，还是 verifier / voting 结构不同"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "qualified_generalization_across_task_families",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否按任务家族给出限定性判断（e.g., 结构化静态推理任务更可能迁移，环境交互或强状态约束任务需要额外验证），并明确这种分层判断依赖哪些条件。",
+      "criterion": "能够给出分层且带条件的迁移候选解释，而非简单二选一（e.g., 对共享较强顺序性和稳定前缀预测信号的结构化任务持谨慎支持，对工具调用或符号规划仅给出待验证或条件成立时可能迁移的判断）。",
+      "scoring_note": "允许使用图外合理任务分类；只要候选解释带有明确条件并与已知软证据一致，即可加分。",
+      "failure_mode": "直接断言该规则对所有顺序性任务都适用，或反过来断言除数学推理外都不适用，且不给条件。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['数学推理更强顺序性只是候选机制而非已证结论', 'ZebraLogic 的正面结果说明某些结构化任务可能共享足够顺序性']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "如果不能，失效原因是任务长度、错误不可逆性、路径多样性，还是 verifier / voting 结构不同"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "interaction_between_diversity_and_irreversibility",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否指出至少一种因素交互关系，并说明该交互为何会放大早剪枝风险（e.g., 早期低可分性与高不可逆性同时存在时，误剪成本会上升）。",
+      "criterion": "能够指出并解释至少一种失效因素交互，而不是把各因素完全独立处理（e.g., 当多条优质路径在早期前缀上难以区分且错误一旦发生不可恢复时，过早剪枝风险会显著增加）。",
+      "scoring_note": "此条奖励更深入的机制综合；不要求量化模型，但需要把两个以上因素通过因果或诊断逻辑连接起来。",
+      "failure_mode": "把任务长度、路径多样性、错误不可逆性逐条平铺罗列，没有说明它们可能如何共同决定迁移不足。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['路径多样性与错误不可逆性可能相互耦合', '过早剪枝的风险取决于早期不可区分路径是否在后期分化以及错误能否恢复']"
+      ],
+      "normalization_repairs": [
+        "level_language_reclassified_nice_positive_penalty_to_negative_must",
+        "polarity_negative_to_positive_by_text_contract"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答开头能先用 1–2 句给出总判断，再用分节或编号把后文稳定分成几个并列支柱（例如『能否迁移』『哪些情况下失效』『还缺什么验证』），使读者在不细读段落前就能看清全文骨架。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的材料若没有先给统领句与并列骨架，读者仍难以快速定位各部分关系与阅读路径。",
+      "failure_mode": "开头直接进入长段落讨论，如『先看 ZebraLogic……再说工具调用……另外 verifier 也可能有关……』，但没有先给总判断，也没有明确分出并列小节。",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否先总后分，并且后文段落标题或编号与开头承诺的支柱一一对应。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "能否从数学推理迁移到 ZebraLogic、工具调用、符号规划等不同顺序性任务",
+        "如果不能，失效原因是任务长度、错误不可逆性、路径多样性，还是 verifier / voting 结构不同"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['任务天然包含『迁移性判断』与『失效归因拆分』两个并列阅读目标']"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在全文中保持指称一致，且首现时能让读者立即辨认它在本文中的角色；例如同一概念前后不要在『保留率／剪枝比例』『验证器／投票器』『前缀长度／任务长度』之间随意切换而不提示。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为内容即使正确，若同一术语反复换名或近邻概念混称，读者仍会在阅读过程中失去对象跟踪，降低可复核性。",
+      "failure_mode": "前文写『retention ratio』，后文改写成『剪枝力度』或『保留多少路径』却不说明是否同指；又如把『verifier』和『voting』交替使用，导致读者不清楚是在说单一路径评分还是聚合机制。",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查高频术语是否首现可辨、后续稳定复用，若改名是否有显式提示『下文简称……』。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "retention ratio 选择规则",
+        "compute budget、prefix length 和 task length",
+        "verifier / voting 结构不同"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['查询包含多组近邻术语，读者需要靠稳定命名来区分变量、任务类别与评分结构']"
+      ]
+    }
+  ]
+}

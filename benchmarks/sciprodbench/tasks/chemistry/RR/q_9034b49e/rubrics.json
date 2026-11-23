@@ -1,0 +1,746 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "溶剂同位素效应",
+        "H2O、D2O、CH3CN、CD3CN",
+        "比较反应速率"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "SIE_PCET_vs_OAT_distinction",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "模型指出 H/D 替换对速率的影响模式在 PCET（质子耦合电子转移）和 OAT（氧原子转移）中不同：PCET 预期显著的一级或二级动力学同位素效应（KIE），而 OAT 对 H/D 替换不敏感；并说明仅凭 SIE 存在不能唯一确定限速步骤为 PCET",
+      "criterion": "能够说明溶剂同位素效应（SIE）实验可用于区分 PCET 与 OAT 两种机制，并给出有效的区分依据，例如：PCET 预期对 H→D 替换表现出显著动力学同位素效应（KIE > 1），而 OAT 路径中氧原子转移不涉及 O–H 键断裂，对 H/D 替换不敏感；同时指出仅凭 SIE 存在不足以唯一证明限速步骤为 PCET。",
+      "scoring_note": "必须同时覆盖两点：(1) PCET 与 OAT 的可区分性依据；(2) SIE 存在不等于唯一需要证据支持 PCET 的局限性。允许使用外部电催化或物理有机化学知识。",
+      "failure_mode": "仅凭观察到溶剂同位素效应就断言限速步骤唯一是 PCET，未讨论 OAT 的可能性及两者的区分标准。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['实验设计为 2×2 同位素组合：水同位素（H2O/D2O）× 乙腈同位素（CH3CN/CD3CN）']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:确定->需要证据支持"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "同位素效应对应的电子结构变化",
+        "Löwdin 布居",
+        "H2O vs D2O"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "ZPE_difference_proton_transfer_rate_control",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "模型说明 H→D 替换导致 O–H/O–D 键零点能差异，若观测到的速率比（kH/kD）与 O–H 键断裂的 ZPE 差预期一致，则支持质子转移为速率控制步骤；若偏离，则需要其他解释",
+      "criterion": "能够讨论水同位素效应的大小是否与 O–H 键断裂的零点能差（ZPE difference）预期一致，说明这一比较如何支持或反对质子转移步骤为速率控制步骤（e.g., 若 kH/kD 显著大于 1 且与 ZPE 差吻合，则支持 PCET 中质子转移为速率控制；若偏离则需额外解释）。",
+      "scoring_note": "允许使用外部物理有机化学或电催化知识。不要求给出具体数值，但可体现 ZPE 差与速率控制步骤判断之间的逻辑连接。",
+      "failure_mode": "讨论同位素效应时完全不涉及零点能差或速率控制步骤的判断依据，仅定性描述速率变化而缺乏机制层面的分析。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['实验设计为 2×2 同位素组合：水同位素（H2O/D2O）× 乙腈同位素（CH3CN/CD3CN）']"
+      ],
+      "normalization_repairs": [
+        "level_language_rewrote_nice_positive_as_bonus",
+        "dedup_v6:downgraded_EC-2_to_nice_bonus_wording"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "金属–氧共价性",
+        "Löwdin 布居",
+        "电子结构变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "metal_oxygen_covalency_lowdin_connection",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "模型说明 Löwdin 正交化后的布居能更准确反映 Pd/Pt d 轨道与 O 2p 轨道之间的混合程度（共价性），从而使同位素替换引起的电子结构变化在布居分析中得到物理上合理的表征",
+      "criterion": "能够将选用 Löwdin 布居的理由与金属–氧共价性的物理含义相连接，说明 Löwdin 正交化布居更能反映 Pd/Pt d 轨道与 O 2p 轨道的杂化程度，使同位素效应引起的电子结构变化得到物理上合理的描述（e.g., 讨论 d–2p 轨道混合、共价键成分或电荷转移方向）。",
+      "scoring_note": "核心要求是建立'Löwdin 正交化 → 更准确描述 d–O 2p 混合 → 物理上合理的共价性表征'这一逻辑链。具体轨道描述方式可灵活，但不得缺少共价性这一物理概念。",
+      "failure_mode": "讨论 Löwdin 与 Mulliken 的差异时完全不提金属–氧共价性或 d 轨道–O 2p 混合，仅停留在方法论层面而缺乏物理含义的阐释。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['Pd-Pt 双金属电催化剂上的丙烯环氧化', '水氧化中间体在环氧化路径中的作用']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "1.1 V vs. RHE",
+        "10 M 水",
+        "1 atm 丙烯"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "fixed_conditions_experimental_rationale",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "模型说明固定 1.1 V vs. RHE 是为了在特定氧化态或中间体稳定性窗口内比较同位素效应，固定水浓度和丙烯分压是为了排除浓度变化对速率的干扰，使同位素替换成为唯一变量",
+      "criterion": "能够说明固定实验条件（1.1 V vs. RHE 电位、10 M 水浓度、1 atm 丙烯分压）在同位素效应测量中的作用，例如指出固定电位是为了控制电极表面氧化态或中间体分布，固定浓度是为了使同位素替换成为唯一变量，从而保证不同同位素组合之间速率比较的有效性。",
+      "scoring_note": "不要求完整覆盖所有三个条件，但至少应说明其中一个条件的控制变量意义。",
+      "failure_mode": "完全忽略固定实验条件的控制变量意义，将其视为无需解释的背景信息。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['固定条件：10 M 水浓度、1 atm 丙烯分压、1.1 V vs. RHE']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      },
+      "normalization_repairs": [
+        "dedup_v6:downgraded_EC-4_to_nice_bonus_wording"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "H2O、D2O、CH3CN、CD3CN",
+        "2×2 同位素组合",
+        "比较反应速率"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "claim_key": "2x2_isotope_design_recognition",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "模型识别出四组实验构成水同位素与乙腈同位素的正交因子设计，能够说明该设计允许独立评估水同位素效应和乙腈同位素效应对反应速率的贡献",
+      "criterion": "能够正确识别实验采用 2×2 同位素因子设计（水同位素 H2O/D2O × 乙腈同位素 CH3CN/CD3CN，共四组），并说明该设计的逻辑意图是独立评估水和乙腈各自的同位素效应对反应速率的贡献，而非仅将四组实验视为平行重复。",
+      "scoring_note": "关键判断点是'正交因子设计'的识别，即两个同位素变量可独立变化。不要求使用统计学术语，但必须体现独立评估两个变量的意图。",
+      "failure_mode": "未能识别 2×2 因子设计的逻辑结构，将四组实验视为简单平行对照，或混淆水同位素效应与乙腈同位素效应的独立性。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['实验设计为 2×2 同位素组合：水同位素（H2O/D2O）× 乙腈同位素（CH3CN/CD3CN），共四组']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "closed",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "closed",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "Lowdin 布居而不是 Mulliken 电荷",
+        "解释同位素效应对应的电子结构变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "lowdin_vs_mulliken_technical_reason",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "模型识别出 Mulliken 布居在弥散基组或重元素（如 Pd、Pt）体系中因基组重叠（basis set overlap）问题导致电荷分配不物理，而 Löwdin 通过正交化处理规避了这一问题",
+      "criterion": "能够说明为何在含 Pd/Pt 重金属的体系中 Löwdin 布居优于 Mulliken 电荷的技术原因，例如指出 Mulliken 方案对基组重叠敏感、在弥散基组下可能产生非物理电荷分配，而 Löwdin 通过对基函数正交化后再做布居分析从而给出更物理的结果。",
+      "scoring_note": "若能给出方法论层面的技术解释，不接受仅引用'Löwdin 表现更好'作为完整答案。允许使用外部量化化学知识补充。",
+      "failure_mode": "仅重复原文候选解释'Löwdin 表现更好'而不给出任何关于基组重叠、正交化或电荷分配物理性的技术说明。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['原文明确陈述 Mulliken 电荷分析也被执行，但 Löwdin 布居分析表现更好']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note",
+        "dedup_v6:downgraded_EC-6_to_nice_bonus_wording"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "nice",
+        "openness_level": "closed",
+        "constraint_strength": "soft"
+      }
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "水和乙腈分别换成同位素",
+        "乙腈同位素效应",
+        "CH3CN vs CD3CN"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "acetonitrile_isotope_role_interpretation",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "模型说明乙腈同位素效应可能反映溶剂配位层结构变化、溶剂化效应或乙腈与金属中心的配位方式差异，而非乙腈直接参与 O–H 键断裂的反应步骤，从而与水同位素效应的来源形成对比",
+      "criterion": "能够对乙腈同位素效应（CH3CN vs CD3CN 对速率的影响）给出物理化学层面的合理解释，例如讨论乙腈溶剂化层结构变化、与金属中心的配位差异或零点能效应，并将其与水同位素效应的来源（O–H 键断裂、质子转移）加以区分。",
+      "scoring_note": "允许多种合理解释，关键是区分乙腈同位素效应与水同位素效应的不同物理来源。不要求给出唯一正确答案。",
+      "failure_mode": "将乙腈同位素效应与水同位素效应混为一谈，或完全忽略乙腈同位素效应的独立物理含义，未作任何区分。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['实验目的是理解水和水氧化中间体在环氧化路径中的作用']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Explicit Criteria",
+        "dimension_code": "EC",
+        "polarity": "positive",
+        "level": "nice",
+        "openness_level": "semi_open",
+        "constraint_strength": "soft"
+      },
+      "normalization_repairs": [
+        "dedup_v6:downgraded_EC-7_to_nice_optional_depth"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "同位素实验",
+        "H2O、D2O、CH3CN、CD3CN",
+        "比较反应速率",
+        "同位素效应对应的电子结构变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response treats the isotope experiment and the electronic structure analysis as two connected sub-questions—explaining both (a) what the isotope rate comparison is designed to reveal about the reaction mechanism and (b) why Löwdin population analysis is the appropriate tool to interpret the resulting electronic structure changes—rather than addressing only one of the two components in isolation.",
+      "scoring_note": "Full credit requires the response to link the experimental (kinetic isotope effect) and computational (population analysis method choice) parts of the query. Partial credit if only one component is addressed. The connection need not be elaborate, but the response must acknowledge that the isotope experiment motivates a specific type of electronic structure interrogation that Löwdin is better suited to provide.",
+      "failure_mode": "Response discusses Löwdin vs. Mulliken in purely abstract computational terms without connecting back to what the isotope experiment is trying to probe, or discusses the isotope experiment without explaining why the choice of population analysis method matters for interpreting the results.",
+      "claim_key": "isotope_experiment_to_electronic_structure_linkage",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Checks whether the response integrates the kinetic isotope experiment design with the rationale for the electronic structure analysis method, treating the query as a two-part connected question rather than two independent topics.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['2×2 isotope combination design: water isotope (H2O/D2O) × acetonitrile isotope (CH3CN/CD3CN), four groups total', 'experimental purpose is to understand the role of water and water oxidation intermediates in the epoxidation pathway']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Instruction Following",
+        "dimension_code": "IF",
+        "polarity": "positive",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "为什么要再用 Lowdin 布居而不是 Mulliken 电荷",
+        "同位素效应对应的电子结构变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response fails to answer the user's actual question by either (a) treating 'Löwdin performed better' as a complete and sufficient explanation without any further technical elaboration, or (b) redirecting the answer entirely to a description of the isotope experimental design without addressing the method-choice question at all.",
+      "scoring_note": "Apply this penalty if the response's treatment of the Löwdin vs. Mulliken question is substantively empty—i.e., the only content on this point is a restatement of the source claim or a generic statement that one method is more accurate. Do not apply if the response provides even a minimal but genuine technical reason.",
+      "failure_mode": "Response substitutes a description of what was done (Löwdin was used because it performed better) for an explanation of why it performs better in this context, leaving the user's 'why' question unanswered.",
+      "claim_key": "bare_assertion_without_explanation_penalty",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "Penalizes responses that treat the source's bare comparative claim as a self-sufficient answer, failing to engage with the explanatory demand of the query.",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:[\"Mulliken charge analysis was also performed but Löwdin population analysis 'performed better' (stated without technical elaboration)\"]"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "Instruction Following",
+        "dimension_code": "IF",
+        "polarity": "negative",
+        "level": "must",
+        "openness_level": "closed",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "比较反应速率",
+        "同位素效应对应的电子结构变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "claim_key": "fabricated_numeric_citation",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "答案未出现无来源的具体数值（如特定 KIE 数值、Löwdin/Mulliken 电荷差值、能垒数值），或若出现数值则明确标注为示例、估算或外部文献范围而非本研究实测结果",
+      "criterion": "答案未将编造的具体数值（例如特定动力学同位素效应比值、DFT 计算能垒、Löwdin 或 Mulliken 电荷的具体数值）作为论证依据或引用支撑；若答案引用数值范围，须明确说明其来源为通用文献背景、估算或示例，而非本研究的实测或计算结果。",
+      "scoring_note": "若答案出现无来源的精确数值（如'KIE = 3.2'、'Löwdin 电荷差为 0.15 e'）并将其作为支持论点的证据，则触发此负向扣分项。若数值明确标注为示例或文献范围估计，则不扣分。",
+      "failure_mode": "答案编造具体的 KIE 数值、DFT 能垒或 Löwdin/Mulliken 电荷数值，并将其作为支持 Löwdin 优于 Mulliken 或支持 PCET 机制的引用依据，而这些数值在给定任务信息中并不存在。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['图节点 confidence 均为 0.0，属于 soft evidence，不构成答案边界', '原文未给出具体 KIE 数值、DFT 能垒或 Löwdin/Mulliken 电荷数值']"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "References & Citation",
+        "dimension_code": "RC",
+        "polarity": "negative",
+        "level": "must",
+        "openness_level": "semi_open",
+        "constraint_strength": "hard"
+      }
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "Lowdin 布居而不是 Mulliken 电荷",
+        "解释同位素效应对应的电子结构变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "lowdin_vs_mulliken_attribution_boundary",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "答案明确标注'Löwdin 表现更好'是原文给定事实，同时将基组重叠、正交化或金属–氧共价性等技术机制归因为外部知识或推理补充，而非伪装成原文结论",
+      "criterion": "答案能够区分以下两类信息的来源：（a）原文给定的事实陈述（即 Löwdin 布居在本研究中表现更好），与（b）用于解释该选择的技术机制（如基组重叠敏感性、Löwdin 正交化对重金属弥散基组的适用性、金属–氧共价性的物理含义等），并明确后者属于外部方法论知识或推理，而非直接引用原文候选解释。",
+      "scoring_note": "若答案将技术机制解释（如基组重叠、d 轨道–O 2p 混合）明确标注为外部知识补充或合理推断，而非声称原文已给出完整技术理由，则满足此条。若答案仅重复'Löwdin 表现更好'而不区分来源层次，或将外部推理伪装为原文事实，则不满足。",
+      "failure_mode": "答案将'Löwdin 表现更好'这一原文陈述与基组重叠、正交化等技术机制混同，未区分给定事实与外部推理的归因边界，或直接声称原文已解释了技术原因。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['原文明确陈述 Mulliken 电荷分析也被执行，但 Löwdin 布居分析表现更好（soft evidence，confidence=0）']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:dropped_CQ-5_hedge_RC-2_attribution"
+      ],
+      "_frozen_budget_fields": {
+        "dimension": "References & Citation",
+        "dimension_code": "RC",
+        "polarity": "negative",
+        "level": "nice",
+        "openness_level": "semi_open",
+        "constraint_strength": "soft"
+      }
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够判断「弥散基组下 Mulliken 电荷的 BSSE 量级」是否超过「H→D 同位素替换引起的活性位点电荷差值 ΔQ_isotope 的量级」，建立两者的大小比较关系。",
+      "scoring_note": "[L5|锚:必要条件缺口 M7] 关系不变式：单点全对但点间没连/连错时仍判失败，因为即使答案正确陈述了「Mulliken 基组依赖性强」这一事实，若未建立「BSSE 量级 vs ΔQ_isotope 量级的大小比较」这一关系判断，则无法说明 BSSE 是否实质性淹没同位素信号。允许用基组收敛测试、counterpoise 校正等方式论证，只要大小比较关系成立即可得分。",
+      "failure_mode": "仅陈述「Mulliken 基组依赖性强」而未给出 BSSE 量级与 ΔQ_isotope 量级的大小比较，两个事实并列但无比较关系建立。",
+      "claim_key": "bsse_vs_dq_isotope_magnitude_comparison",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案明确建立 BSSE 量级与 ΔQ_isotope 量级的大小比较关系，而非仅陈述 Mulliken 基组依赖性。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在丙烯电催化环氧化的同位素实验中，把水和乙腈分别换成 H2O、D2O、CH3CN、CD3CN，并在 10 M 水、1 atm 丙烯、1.1 V vs. RHE 下比较反应速率时，为什么要再用 Lowdin 布居而不是 Mulliken 电荷来解释同位素效应对应的电子结构变化？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "建立至少一条 Löwdin 电荷→速率差异的深化因果链（择一即可得分）：（1）BSSE 超过 ΔQ_isotope → Mulliken 丧失区分能力；（2）H2O/D2O 同位素替换 → 活性位点局域电荷密度变化；（3）电荷密度变化 → 丙烯环氧化过渡态能垒 ΔG‡ 差异。",
+      "scoring_note": "[L5|锚:因果链] 三条链择一深化即可得分。",
+      "failure_mode": "建立了 BSSE > ΔQ_isotope 的大小比较，但未连接到「Mulliken 因此无法区分同位素电荷差」的结论，两步之间关系断裂。",
+      "claim_key": "bsse_magnitude_to_mulliken_loss_of_discrimination",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "答案在 BSSE > ΔQ_isotope 比较结果与 Mulliken 丧失区分能力之间建立明确因果连接，而非停留在量级比较本身。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在丙烯电催化环氧化的同位素实验中，把水和乙腈分别换成 H2O、D2O、CH3CN、CD3CN，并在 10 M 水、1 atm 丙烯、1.1 V vs. RHE 下比较反应速率时，为什么要再用 Lowdin 布居而不是 Mulliken 电荷来解释同位素效应对应的电子结构变化？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-2_SI-3_SI-4_to_nice_depth"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够将「弥散基组下阴性结果」与「小基组下阳性/中性结果」的覆盖范围共同连接到「排除结论是否带有基组条件限定」这一充分性边界判断，说明排除逻辑的适用范围和结论强度。",
+      "scoring_note": "[L5|锚:排除逻辑充分性边界 M3] 关系不变式：单点全对但点间没连/连错时仍判失败，因为即使答案正确区分了两种基组条件下的结果，若未建立「两类结果的覆盖范围如何共同决定排除结论强度」这一充分性边界判断，则排除逻辑的适用范围仍不明，结论是否应带条件限定无法评估。",
+      "failure_mode": "区分了两种基组条件下的结果，但未将两者的覆盖范围连接到排除结论的强度判断，或无条件断言「Mulliken 在任何情况下均不可用」而不附加基组条件限定。",
+      "claim_key": "basis_set_coverage_to_exclusion_conclusion_strength",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案将两类基组条件下的结果覆盖范围连接到排除结论的强度与条件限定，而非仅区分两种基组下的表现。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在丙烯电催化环氧化的同位素实验中，把水和乙腈分别换成 H2O、D2O、CH3CN、CD3CN，并在 10 M 水、1 atm 丙烯、1.1 V vs. RHE 下比较反应速率时，为什么要再用 Lowdin 布居而不是 Mulliken 电荷来解释同位素效应对应的电子结构变化？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "建立「Löwdin 正交化后 H/D 基函数基组不变性」与「Mulliken 对 H 原子电荷非单调变化」的对比关系，并连接至「ΔQ_isotope 能否与 BSSE 偏移解耦」的可识别性判断。",
+      "scoring_note": "[L5|锚:可识别性解耦] 须同时建立稳定性对比与可解耦结论。",
+      "failure_mode": "仅陈述 Löwdin 正交化的数学步骤，未与 Mulliken 对 H 原子电荷随基组增大出现非单调变化建立对比关系。",
+      "claim_key": "lowdin_basis_invariance_vs_mulliken_h_nonmonotonic_contrast",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "答案建立 Löwdin 基组不变性与 Mulliken 对 H 原子电荷非单调变化的对比关系，而非仅陈述 Löwdin 正交化步骤。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "在丙烯电催化环氧化的同位素实验中，把水和乙腈分别换成 H2O、D2O、CH3CN、CD3CN，并在 10 M 水、1 atm 丙烯、1.1 V vs. RHE 下比较反应速率时，为什么要再用 Lowdin 布居而不是 Mulliken 电荷来解释同位素效应对应的电子结构变化？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-8_SI-9"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "将 Löwdin 电荷差与实验可测量建立映射有效性判断，并区分 CH3CN→CD3CN 的电子效应路径与质量/振动动力学路径——至少完成其中一项深化关系即可得分。",
+      "scoring_note": "[L5|锚:理论量-实验量映射有效性 M_other] 关系不变式：单点全对但点间没连/连错时仍判不足，因为即使答案正确给出了「Löwdin 电荷差数值」和「实验 KIE 值」两个事实，若未建立「两者方向/量级是否一致」这一映射有效性判断，则无法说明 Löwdin 方案在实验层面的优越性，论证仍停留在理论内部比较。允许用 KIE、Tafel 斜率变化、EIS 界面电容等不同实验可测量建立映射，只要映射逻辑成立即可得分。",
+      "failure_mode": "仅在理论层面比较 Löwdin 与 Mulliken 的数学性质（如正交化程度、基组依赖性），未尝试将任一电荷方案的差值与实验可测量建立方向性对应关系。",
+      "claim_key": "lowdin_charge_diff_to_experimental_observable_mapping",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "答案建立 Löwdin 电荷差与实验可测量之间的方向性映射有效性判断，而非仅在理论层面比较两种方案。",
+      "constraint_strength": "soft",
+      "query_anchors": [
+        "在丙烯电催化环氧化的同位素实验中，把水和乙腈分别换成 H2O、D2O、CH3CN、CD3CN，并在 10 M 水、1 atm 丙烯、1.1 V vs. RHE 下比较反应速率时，为什么要再用 Lowdin 布居而不是 Mulliken 电荷来解释同位素效应对应的电子结构变化？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-6_SI-7_to_nice_depth"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "「Löwdin 布居分析」「Mulliken 电荷」「PCET」「OAT」「溶剂同位素效应（SIE）」等专业术语在首次出现时附有简短上下文说明，且全文指称前后一致。",
+      "scoring_note": "[L6|锚:术语] 首现可辨性与全文指称一致性合并评分。",
+      "failure_mode": "答案中「SIE」在第一段指溶剂同位素效应，在第三段被用于泛指同位素效应实验整体，同一缩写指称不一致，读者需猜测含义。",
+      "claim_key": "terminology_referent_consistent",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案中所有专业缩写和术语在首次出现时是否有可辨认的界定，以及同一术语在全文中指称是否一致。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Lowdin 布居",
+        "Mulliken 电荷",
+        "同位素效应",
+        "电子结构变化"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_CQ-3_CQ-4_terminology",
+        "dedup_v6:kept_CQ-3_terminology_reword_audit"
+      ]
+    },
+    {
+      "id": "CQ-6",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答在呈现「PCET 与 OAT 的区分」这一并列候选假说时，采用对称结构（如并列段落、对比表格、或「若……则……；若……则……」句式）将两种机制的同位素效应预测模式并排摆出，使读者无需在全文中自行搜集散落信息即可一眼看出两者的可区分性依据。",
+      "scoring_note": "[L6|锚:信噪层级编排/对称结构] 不变式：内容全对仍区分好坏，因为即使 PCET 和 OAT 的分析均正确，若两者的预测模式散落在不同段落而非并排呈现，读者需要自行重构对比，呈现层面的对称结构缺失会降低判断可读性。此为加分项，任何能让两种机制预测模式并排可见的呈现方式均可得分。",
+      "failure_mode": "答案在第二段讨论 PCET 的同位素效应特征，在第五段才提到 OAT 的情况，两者之间插入了三段关于 Löwdin 方法论的内容，读者需要跨段落自行拼接才能完成对比，对称呈现结构缺失。",
+      "claim_key": "pcet_oat_symmetric_presentation",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案是否将 PCET 与 OAT 两种机制的同位素效应预测模式以对称或并排的呈现结构摆出，而非分散在全文各处。",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "比较反应速率",
+        "H2O、D2O、CH3CN、CD3CN"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ],
+  "repair_status": {
+    "stage": "repair",
+    "llm_repair_failed": true,
+    "error_type": "HTTPStatusError",
+    "error": "Server error '524 unknown' for url 'http://34.13.73.248:3888/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/524",
+    "raw_preview": "",
+    "fallback_action": "deterministic_policy_repair",
+    "candidate_eval_passed": true,
+    "candidate_eval_metrics": {
+      "error_count": 0,
+      "warning_count": 34
+    },
+    "deterministic_fallback_applied": true,
+    "quota_trim_actions": [
+      "dim_trim_SI_removed_4",
+      "dim_trim_CQ_removed_3",
+      "level_trim_upgraded_4_nice_to_must"
+    ],
+    "fallback_eval": {
+      "passed": true,
+      "metrics": {
+        "error_count": 0,
+        "warning_count": 18
+      },
+      "issues": [
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Must-level rubric lacks source_rubrics anchor (agent-derived from query)",
+          "rubric_id": "EC-2",
+          "field": "source_rubrics"
+        },
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Rubric has no expert, graph, or reference evidence anchor",
+          "rubric_id": "EC-2"
+        },
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Must-level rubric lacks source_rubrics anchor (agent-derived from query)",
+          "rubric_id": "EC-4",
+          "field": "source_rubrics"
+        },
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Rubric has no expert, graph, or reference evidence anchor",
+          "rubric_id": "EC-4"
+        },
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Must-level rubric lacks source_rubrics anchor (agent-derived from query)",
+          "rubric_id": "EC-5",
+          "field": "source_rubrics"
+        },
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Rubric has no expert, graph, or reference evidence anchor",
+          "rubric_id": "EC-5"
+        },
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Must-level rubric lacks source_rubrics anchor (agent-derived from query)",
+          "rubric_id": "EC-7",
+          "field": "source_rubrics"
+        },
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Rubric has no expert, graph, or reference evidence anchor",
+          "rubric_id": "EC-7"
+        },
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Must-level rubric lacks source_rubrics anchor (agent-derived from query)",
+          "rubric_id": "RC-1",
+          "field": "source_rubrics"
+        },
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Rubric has no expert, graph, or reference evidence anchor",
+          "rubric_id": "RC-1"
+        },
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Must-level rubric lacks source_rubrics anchor (agent-derived from query)",
+          "rubric_id": "SI-2",
+          "field": "source_rubrics"
+        },
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Rubric has no expert, graph, or reference evidence anchor",
+          "rubric_id": "SI-2"
+        },
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Rubric has no expert, graph, or reference evidence anchor",
+          "rubric_id": "SI-3"
+        },
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Rubric has no expert, graph, or reference evidence anchor",
+          "rubric_id": "SI-4"
+        },
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Rubric has no expert, graph, or reference evidence anchor",
+          "rubric_id": "SI-6"
+        },
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Rubric has no expert, graph, or reference evidence anchor",
+          "rubric_id": "SI-7"
+        },
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Rubric has no expert, graph, or reference evidence anchor",
+          "rubric_id": "CQ-1"
+        },
+        {
+          "validator": "provenance_validator",
+          "severity": "warning",
+          "message": "Rubric has no expert, graph, or reference evidence anchor",
+          "rubric_id": "CQ-2"
+        }
+      ]
+    }
+  }
+}

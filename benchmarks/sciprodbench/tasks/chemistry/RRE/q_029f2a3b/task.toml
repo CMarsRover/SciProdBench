@@ -1,0 +1,55 @@
+schema_version = "1.4"
+
+[task]
+name = "sciprodbench/q_029f2a3b"
+version = "1.0.0"
+description = "硬碳 early plateau 动力学拆分"
+authors = [{ name = "SciProdBench", email = "unknown" }]
+keywords = ["chemistry", "scientific_reasoning", "hard_carbon_early_plateau", "pytest"]
+
+[metadata]
+difficulty = "hard"
+category = "scientific_reasoning"
+kind = "hard_carbon_early_plateau"
+source_sciprodbench_task_id = "q_029f2a3b"
+paper = "An_enhanced_three-stage_model_for_sodium_storage_in_hard_carbons"
+# Physics Harbor template paths (copy these keys on later tasks).
+workdir = "/app"
+data_dir = "/app/data"
+results_dir = "/app/results"
+report_path = "/app/report.md"
+tests_mount = "/tests"
+reward_path = "/logs/verifier/reward.txt"
+required_result_files = [
+    "gitt_diffusion_proxy.csv",
+    "eis_time_constant_partition.csv",
+    "activation_energy.csv",
+    "eis_saxs_join.csv",
+]
+gold_contract = "run_py_impedance_partition"
+notes = """
+Environment: Linux python:3.12-slim base. Scientific packages are NOT preinstalled; the agent (and solve.sh) must pip install if needed.
+Data visible to the agent lives under /app (see data_dir). Hidden checks live in /tests and are mounted only at verify time.
+Do not use /app/result (singular). Only /app/results is scored.
+No rewrite field in task.json; instruction uses README/query scientific question aligned to data/run.py.
+Tests (tests/test_outputs.py, groups A-F/H/R, 34 tests) were rewritten from trajectory review; the old unittest rubric (D_Na literature range, pore_tau > sei_tau) contradicted the instruction (D_Na must stay blank without geometry; assignment columns may be blank) and was removed. Grader is stdlib-only; EIS M1/M2/MC optima are hard-coded from an offline 200-start fit on the fixed inputs. Reruns copy coding/ + data/ to a temp dir, block reads of /app/results, restore /app/report.md, and include perturbed inputs (row shuffle, common delta-V scale, delta_et=0 row, two-temperature label, frequency x10, SAXS change). RERUN_TIMEOUT_S=900 per rerun and verifier timeout 3000 s (agent pipelines with multi-start fits measured ~640 s per run); the oracle reruns in ~15 s and the full suite takes ~60 s.
+Oracle (solution/solve.sh -> analyze.py + write_report.py, numpy/scipy/matplotlib) was rewritten to the current instruction and passes all 34 tests; the earlier oracle.py predated the rewrite and scored 0/34.
+Tests were aligned to the instruction where it fixes formulas but not names: neutral EIS columns found by name or by value; formula outputs compared at rtol 1e-4; Pearson or labelled Spearman; fitted values or residuals; SSE / RMSE / relative error / modulus-weighted chi-square for M1 and MC; free metric spelling in method_validation (true-value and count rows ignored).
+Report rubrics SI-8 / SI-9 added from trajectory review (no judge_cache entries yet).
+"""
+
+[agent]
+timeout_sec = 5400
+
+[verifier]
+timeout_sec = 3000
+
+[environment]
+docker_image = "harbor-chemistry-slim:latest"
+os = "linux"
+build_timeout_sec = 600
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+allow_internet = true

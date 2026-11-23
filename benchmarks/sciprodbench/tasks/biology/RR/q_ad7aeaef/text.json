@@ -1,0 +1,107 @@
+{
+  "question_id": "q_ad7aeaef",
+  "query": "在 33 株肺炎克雷伯菌复合群分离株中，获得 Kleborate 最高毒力评分 5 的那部分菌株，仍会与另一套 hvKp 定义出现判定不一致，且分歧主要集中在 rmpA2 与 colibactin 基因簇的认定上。这种不一致更可能源于两套标准对 rmpA2 与 colibactin 基因簇的判定口径差异，还是说明高毒力评分本身不足以界定 hvKp？",
+  "rubrics": "能区分 Kleborate 毒力评分体系与 hvKp 分子标准是两套定义逻辑，前者为分级评分、后者为特定基因组合的达标判定;能识别分歧集中于 rmpA2 与 colibactin 基因簇，并说明这两个位点在两套标准中的权重或纳入方式不同;能判断最高评分 5 与“满足 hvKp 标准”之间不存在必然对应，评分高不等于通过分子标准;能评估“判定口径差异”与“评分充分性不足”两种解释各自的证据支持，而非默认其一;能指出仅凭单一毒力评分界定 hvKp 的方法学边界，即评分作为分级工具与 hvKp 作为分类定义之间的不匹配。",
+  "source_subgraph": {
+    "seed_node": "assumption_1",
+    "sampling_strategy": "dimension_cover",
+    "depth": 2,
+    "node_count": 6,
+    "edge_count": 4,
+    "citation_edge_count": 0,
+    "cited_paper_count": 0,
+    "dimensions_present": [
+      "assumption",
+      "claim",
+      "evidence",
+      "experiment"
+    ],
+    "nodes": {
+      "claim_1": {
+        "dimension": "claim",
+        "text": "K pneumoniae species complex isolates from patients with spontaneous abscesses do not form a genetic cluster, so there seems to be no outbreak in the Netherlands.",
+        "confidence": 0.0
+      },
+      "claim_3": {
+        "dimension": "claim",
+        "text": "It is doubtful whether isolates with a low Kleborate virulence score and that do not meet the definition proposed by Russo et al. are true hvKp.",
+        "confidence": 0.0
+      },
+      "assumption_1": {
+        "dimension": "assumption",
+        "text": "We used the Kleborate result for species identification in 'Antimicrobial susceptibility testing' and 'Genomic analyses' sections.",
+        "confidence": 0.0
+      },
+      "experiment_2": {
+        "dimension": "experiment",
+        "text": "We used wgMLST to analyze genetic clusters of K pneumoniae species complex isolates.",
+        "confidence": 0.0
+      },
+      "evidence_4": {
+        "dimension": "evidence",
+        "text": "Differences between these two hvKp definitions were mainly due to differences in the rmpA2 (n = 5) gene and the colibactin (n = 5) gene cluster.",
+        "confidence": 0.0
+      },
+      "evidence_1": {
+        "dimension": "evidence",
+        "text": "Among the 33 KpSC isolates, 12 (36%) had the hypervirulence-associated maximum Kleborate virulence score of 5.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_2",
+        "target": "assumption_1",
+        "relation_type": "requires",
+        "confidence": 0.72
+      },
+      {
+        "source": "evidence_1",
+        "target": "claim_3",
+        "relation_type": "supports",
+        "confidence": 0.71
+      },
+      {
+        "source": "evidence_4",
+        "target": "claim_3",
+        "relation_type": "supports",
+        "confidence": 0.77
+      },
+      {
+        "source": "evidence_4",
+        "target": "evidence_1",
+        "relation_type": "replicates",
+        "confidence": 0.82
+      }
+    ],
+    "citation_edges": [],
+    "cited_papers": {}
+  },
+  "phase": "文献调研期",
+  "passed": false,
+  "overall_score": 0.7275,
+  "status": "failed",
+  "failed_dimensions": [],
+  "target_dimensions": [
+    "evidence",
+    "claim"
+  ],
+  "hard_dimensions": [
+    "structure_alignment",
+    "evidence_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning_dimensions": [],
+  "score": 0.7275,
+  "failed": [],
+  "target": [
+    "evidence",
+    "claim"
+  ],
+  "hard": [
+    "structure_alignment",
+    "evidence_alignment",
+    "counterfactual_robustness"
+  ],
+  "warning": []
+}

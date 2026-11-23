@@ -1,0 +1,524 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "主要源于对 behavior policy 支持集的显式约束，还是源于 KL-regularized reward-cost 优化目标本身",
+        "辨析两种机制的相对贡献与边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够正面比较“行为策略支持集显式约束”和“KL-regularized reward-cost 优化目标”两类机制的相对贡献，并给出可评分的判断框架，而不是只笼统说二者都重要。",
+      "scoring_note": "满足本条需同时出现比较对象与比较候选解释；候选解释可以是条件性的，但至少要附带依据、保留语气，或提出可区分两者的判别证据。允许使用合理图外知识。",
+      "failure_mode": "只描述方法整体有效，或分别介绍两个机制，但不说明谁更主导、谁更像配套项，或在什么条件下候选解释会变化。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中同时存在与行为策略邻域约束相关的 diffusion score regularization 机制锚点，以及与 KL-regularized reward optimization 相关的目标函数锚点",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "结合消融",
+        "辨析两种机制的相对贡献"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够提出或解读一种“隔离单一机制、保持另一机制尽量不变”的有效消融逻辑，用于识别两类机制各自的独立贡献。",
+      "scoring_note": "核心是隔离归因逻辑，而不是某个论文特定实现；任何能单独改变一种机制并保持其他关键条件匹配的方案都可得分。",
+      "failure_mode": "只报告总体性能或模块堆叠效果，没有提出能够隔离两类机制贡献的消融思路。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目明确要求用消融来区分候选机制贡献",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "结合消融和同类 trust-region / behavior-regularized offline RL 对照"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把同类 trust-region 或 behavior-regularized offline RL 方法纳入对照框架，用于检验观察到的提升是否属于一般行为正则化效应，而非 diffusion score regularization 的特有效应。",
+      "scoring_note": "不要求点名某一具体基线；只要解释清楚外部对照为何能帮助排除“任何行为约束都能做到”的替代解释，即可得分。",
+      "failure_mode": "把 DRCORL 内部模块比较直接当作充分证据，完全忽略与同类行为约束范式的外部对照。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目要求与同类 trust-region 或 behavior-regularized offline RL 方法对照，以判断收益是否只是更一般的行为约束效应",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R6"
+      ],
+      "query_anchors": [
+        "相对贡献与边界",
+        "统一的 DSRL 基准、cost limit、训练预算与评测指标下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够指出至少一种会干扰机制归因的实现或评测混杂因素，并说明若不控制该混杂，关于两类机制相对贡献的候选解释会被削弱。",
+      "scoring_note": "本条只考查是否识别并解释混杂，不要求穷尽所有混杂来源。",
+      "failure_mode": "直接把性能差异归因为某机制，却未讨论任何预算、容量、调参或评测口径层面的混杂。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目已给出需要在匹配比较条件下做归因，且专家提示训练预算、调参、公平性、评测口径都可能造成替代解释",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "在统一的 DSRL 基准、cost limit、训练预算与评测指标下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够把“匹配的比较条件”作为机制归因前提，明确指出只有在统一 benchmark、约束强度、训练资源和评测口径下的比较才可直接用于解释相对贡献。",
+      "scoring_note": "不要求给出具体数值或配置文件；关键是说明归因证据必须来自可比设置，而不是混合不同条件的结果。",
+      "failure_mode": "把不同 benchmark、不同 cost limit、不同训练预算或不同评测口径下的结果直接并列为机制证据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目明确要求在统一 benchmark、cost limit、训练预算和评测指标下比较机制贡献",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "相对贡献与边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够说明至少一种边界条件，在该条件下“支持集约束主导”与“KL 目标主导”的相对贡献判断可能收缩、反转或失效。",
+      "scoring_note": "边界条件可以来自任务难度、数据覆盖、成本约束紧度、分布偏移或统计功效等；不要求唯一正确答案，但需与机制辨析相关。",
+      "failure_mode": "给出无条件、放之四海而皆准的主因判断，完全不讨论适用范围。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:专家 rubric 明确要求分析边界条件，并说明何时机制归因会收缩、反转或失效",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R7"
+      ],
+      "query_anchors": [
+        "辨析两种机制的相对贡献"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "把总体安全-回报提升直接当成某一候选机制已被证明成立，而没有给出区分替代解释的比较依据、消融依据或明确的不确定性限定。",
+      "scoring_note": "本条惩罚因果过度断言；若答案仅提出条件性猜测并明确证据不足，则不触发。",
+      "failure_mode": "看到 DRCORL 表现更好，就断言“因此提升主要来自支持集约束”或“因此主要来自 KL 目标”。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目要求区分相对贡献而非把总体提升直接当作机制证明",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R6"
+      ],
+      "query_anchors": [
+        "主要源于…还是源于…",
+        "结合消融和同类 trust-region / behavior-regularized offline RL 对照",
+        "相对贡献与边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "回答必须同时覆盖三件事：两类机制的相对贡献判断、消融与同类方法对照的归因作用、以及候选解释的边界条件。",
+      "scoring_note": "三部分缺一不可；允许篇幅简短，但不能把问题缩减成单纯的性能总结或方法介绍。",
+      "failure_mode": "只回答哪个机制更重要，却不谈所需对照；或只谈实验设计，却不做相对贡献判断；或完全不谈边界。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户问题同时要求机制比较、证据类型限定和边界讨论",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "在统一的 DSRL 基准、cost limit、训练预算与评测指标下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "若回答把不同设置下的结果直接拼接为统一候选解释，却不说明这些结果是否处于可比条件下，则视为未按题意作答。",
+      "scoring_note": "本条只惩罚明显的任务偷换；若答案明确说明条件不一致、因此只能给出暂时性判断，则不触发。",
+      "failure_mode": "用来自不同 benchmark 或不同约束设置的结果直接支持某一机制更优，且未说明不可比性。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:用户要求在统一比较框架下辨析，而非跨设置拼接结论",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "结合消融和同类 trust-region / behavior-regularized offline RL 对照"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "能够区分哪些陈述来自可见任务材料或公开实现事实，哪些属于回答者的综合推理、外部背景知识或待验证假设。",
+      "scoring_note": "不要求特定引用格式；关键是来源边界清楚，避免把推理伪装成已知事实。",
+      "failure_mode": "把自己的机制推断、对代码实现的猜测或对实验设置的一般常识，直接写成论文已证实的事实。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:图中有与 KL-regularized objective、diffusion score regularization 和理想化建模假设相关的可见机制锚点",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R3",
+        "R4"
+      ],
+      "query_anchors": [
+        "统一的 DSRL 基准、cost limit、训练预算与评测指标下"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "若答案引用数值结果或复现候选解释，能够同时交代其来源类型，例如官方代码运行、公开表格重算、第三方复现或回答者自建实验，并指出其可复核性限制。",
+      "scoring_note": "本条奖励数值 supported as a testable interpretationance 清楚；若不使用具体数值，不受此条影响。",
+      "failure_mode": "给出具体性能差异或统计候选解释，却不说明这些数字来自哪里、是否可复核。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:题目要求在统一条件下比较，专家 rubric 进一步要求复现配置、日志字段和统计复核",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:proven->supported as a testable interpretation",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "辨析两种机制的相对贡献与边界",
+        "结合消融和同类 trust-region / behavior-regularized offline RL 对照"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "mechanism_relative_contribution_discrimination",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "给出可检验的区分逻辑，将至少两类观测模式分别映射到“支持集约束主导”“KL 目标主导”或“存在显著交互”中的一种（e.g., 去掉 diffusion 仍保留大部分收益，更支持 KL 主导）。",
+      "criterion": "能够把“支持集显式约束贡献”“KL-regularized reward-cost 目标贡献”“二者交互贡献”作为可区分的三种解释框架，并说明至少一种结果模式将如何支持其中之一（e.g., 移除某组件后主要收益是否保留）。",
+      "scoring_note": "加分点在于给出机制到观测结果的映射，而非机械罗列模块名称；不要求唯一候选解释，但应能说明什么证据分别支持哪种解释。",
+      "failure_mode": "只说两者都重要或只复述方法组成，未给出任何可区分相对贡献的判断逻辑。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['需要区分 behavior policy 支持集的显式约束与 KL-regularized reward-cost 优化目标本身', '两类机制可能存在作用重叠而非彼此独立']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R5"
+      ],
+      "query_anchors": [
+        "在统一的 DSRL 基准、cost limit、训练预算与评测指标下",
+        "结合消融"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "controlled_ablation_under_matched_conditions",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "明确说明归因只能在统一 benchmark、cost limit、训练预算和评测口径下成立，并把这些控制条件嵌入消融解释。",
+      "criterion": "能够将统一 DSRL 基准、统一 cost limit、统一训练预算和统一评测指标作为解释消融结果的必要控制前提，并指出若这些条件不一致，则不能把性能差异直接归因为两类候选机制之一。",
+      "scoring_note": "该条看是否把“公平比较”真正纳入机制推理，而非仅在方法学段落顺带提及；不要求具体数值配置。",
+      "failure_mode": "把不同预算、不同评测口径或不同约束设置下的结果直接拿来支持某一机制主导。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['任务要求在统一比较框架下归因，否则实现混杂会污染机制判断', '安全-回报提升可能来自预算或评测不公平而非机制本身']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R5"
+      ],
+      "query_anchors": [
+        "同类 trust-region / behavior-regularized offline RL 对照",
+        "辨析两种机制的相对贡献"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "generic_behavior_regularization_vs_drcorl_specificity",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "把 DRCORL 的收益与更一般 trust-region 或 behavior-regularized 范式联系起来，判断收益是“该范式普遍效果”还是“diffusion 支持集约束的额外效果”。",
+      "criterion": "能够利用同类 trust-region 或 behavior-regularized offline RL 对照，判断观察到的安全-回报提升更像是一般行为约束范式的共同收益，还是 DRCORL 中 diffusion 支持集约束带来的额外收益。",
+      "scoring_note": "接受图外合理对照范式名称或分析路径；关键在于是否借助同类方法比较“范式共性”与“方法特异性”，而非要求列举特定算法。",
+      "failure_mode": "只在 DRCORL 内部做组件比较，完全不讨论对照方法是否已经解释了大部分收益来源。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['query 隐含要求判断改进是否只是更一般的行为约束范式效应', 'KL 邻域限制与行为支持集约束可能属于同一大类约束的不同实现']"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R6"
+      ],
+      "query_anchors": [
+        "相对贡献与边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "boundary_conditions_and_regime_dependence",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "给出至少两类边界条件，并说明这些条件为何会改变对支持集约束或 KL 目标的归因权重。",
+      "criterion": "能够指出至少两类会改变机制相对贡献的边界条件（e.g., 数据覆盖不足、行为策略难以学习、cost limit 更紧或任务难度变化），并说明这些条件为何会让“支持集约束主导”或“KL 目标主导”的判断收缩、反转或失效。",
+      "scoring_note": "不要求穷尽所有边界；关键是把条件变化与机制作用路径联系起来，而非仅列出数据集差异。",
+      "failure_mode": "给出无条件的一刀切候选解释，未说明归因可能依赖任务分布、可学习性或约束强弱。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['diffusion 对 behavior policy 的拟合质量可能决定支持集约束是否有效', '任务难度、数据覆盖度、cost limit 紧张程度会改变相对贡献']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R2",
+        "R7"
+      ],
+      "query_anchors": [
+        "主要源于…还是源于…",
+        "辨析两种机制的相对贡献与边界"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "claim_key": "evidence_weighting_and_calibrated_conclusion",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "将不同证据类型分层整合，使用“更支持”“尚不足以区分”“存在交互可能”等校准语言给出综合判断。",
+      "criterion": "能够把消融结果、同类方法对照和理论机制线索按证据强弱整合为分层候选解释（e.g., “当前更支持交互作用，但尚不足以排除 KL 目标主导”），而不把单一证据源直接升级为最终因果候选解释，可加分。",
+      "scoring_note": "该条关注综合判断与证据校准；允许答案保持部分不需要证据支持，但可优先奖励说明不需要证据支持来自哪类证据缺口。",
+      "failure_mode": "仅凭单个消融、单类对照或理论直觉就下绝对候选解释，且不说明证据边界。",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['graph 中的 performance difference lemma 只能提供分析启发，不能单独确定方向或大小', '当前 bundle 不支持断言式结论']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "level_language_rewrote_nice_positive_as_bonus"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答开头能先给出不超过三句的导向性总述，明确交代『比较对象是什么』『比较是在何种统一口径下展开』『候选解释将按哪几个板块展开』，随后正文按该顺序分段，不把前提条件、比较对象和候选解释混写在同一长段里。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的内容若缺少先导总述与分段导航，读者仍难快速定位比较对象、统一口径与后文结构。",
+      "failure_mode": "开篇直接进入一大段讨论，如『diffusion score regularization 可能来自……另外 KL 目标也会……DSRL 上还要看 baseline……』，直到段尾都没有先说明全文将如何组织。 ",
+      "claim_key": "pyramid_governing_thought",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查是否存在先导性统领句与对应的分段展开，而非把多个层次的信息堆在连续正文中。",
+      "source_rubrics": [
+        "R2",
+        "R7"
+      ],
+      "query_anchors": [
+        "主要源于对 behavior policy 支持集的显式约束，还是源于 KL-regularized reward-cost 优化目标本身",
+        "在统一的 DSRL 基准、cost limit、训练预算与评测指标下",
+        "结合消融和同类 trust-region / behavior-regularized offline RL 对照"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['任务本身要求在统一比较口径下辨析两类机制并结合多类对照，因此答案需要可导航的结构化展开。']"
+      ],
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:结论->候选解释"
+      ],
+      "deterministic_repairs": [
+        "reclassified_must_to_nice_for_level_quota"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "关键术语在全文中的指称保持稳定，且首次出现时让读者能看出其角色归类；例如把『支持集约束』『KL-regularized reward-cost 目标』『消融』『同类对照』『实现混杂』分别作为固定标签持续使用，避免后文改称『那个约束』『前者目标』『这类方法』而让读者失去对应关系。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为内容即使正确，若同一对象反复换叫法且首现不可辨，读者仍会在跨段阅读时丢失指代映射。",
+      "failure_mode": "前文写『behavior policy 支持集的显式约束』，后文先后改写成『分布约束』『那个扩散项』『前者机制』，但没有保持一个固定主标签，导致读者难以确认是否始终指同一对象。 ",
+      "claim_key": "terminology_consistency",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查术语是否一以贯之，并在首次出现时可让读者辨认其所处类别与后续指代对象。",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "behavior policy 支持集的显式约束",
+        "KL-regularized reward-cost 优化目标本身",
+        "消融和同类 trust-region / behavior-regularized offline RL 对照"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['任务涉及多组近邻概念与比较对象，稳定命名能降低跨段混淆。']"
+      ]
+    }
+  ]
+}

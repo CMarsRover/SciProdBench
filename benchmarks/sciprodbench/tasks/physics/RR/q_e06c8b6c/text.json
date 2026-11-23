@@ -1,0 +1,49 @@
+{
+  "question_id": "q_e06c8b6c",
+  "phase": "实验分析期",
+  "query": "涡粒子法中，粒子的涡强度向量被定义为 β_k = v_k · ω_k（其中 v_k 为粒子体积，ω_k 为局部涡量），重要性采样方案在此基础上对 P_k 进行非均匀分配。如果某一流场区域的涡量 ω_k 极小但体积 v_k 极大（例如大尺度低涡量背景流），重要性采样会系统性地欠采样这些区域——这种欠采样会不会在长时间积分中累积误差，最终反而破坏全局涡量守恒？",
+  "rubrics": "",
+  "source_subgraph": {
+    "seed_node": "contrast_2",
+    "sampling_strategy": "entropy_driven",
+    "depth": 2,
+    "node_count": 3,
+    "edge_count": 2,
+    "dimensions_present": [
+      "claim",
+      "contrast",
+      "formulation"
+    ],
+    "nodes": {
+      "formulation_2": {
+        "dimension": "formulation",
+        "text": "In practice, the vortex strength vector is typically defined as: \\pmb { \\beta } _ { k } = v _ { k } \\boldsymbol { \\omega } _ { k }, where v _ { k } is the volume of the vortex particle, and \\omega _ { k } is its vorticity.",
+        "confidence": 0.0
+      },
+      "claim_1": {
+        "dimension": "claim",
+        "text": "Our importance sampling vortex particle method effectively reduces vorticity field variance by about 27% compared to uniform sampling, thereby improving simulation accuracy.",
+        "confidence": 0.0
+      },
+      "contrast_2": {
+        "dimension": "contrast",
+        "text": "Existing studies commonly adopt a uniform distribution for P_k, whereas we introduce importance sampling to mitigate accuracy loss and capture localized vortical structures.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "formulation_2",
+        "target": "claim_1",
+        "relation_type": "derives",
+        "confidence": 0.85
+      },
+      {
+        "source": "claim_1",
+        "target": "contrast_2",
+        "relation_type": "rebuts",
+        "confidence": 0.9
+      }
+    ]
+  }
+}

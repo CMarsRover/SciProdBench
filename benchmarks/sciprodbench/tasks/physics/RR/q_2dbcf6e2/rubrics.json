@@ -1,0 +1,448 @@
+{
+  "rank": 24,
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "对最终拉曼频率的误差贡献有多大",
+        "PBE0"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应进行误差量级对照：将相对论效应被遗漏对拉曼频率的估计贡献（亚 cm⁻¹ 到约 1 cm⁻¹）与 PBE0 泛函自身的典型频率误差（数 cm⁻¹ 至十余 cm⁻¹ 量级，例如文献报告的 Na₃PS₄ MAE≈3 cm⁻¹、SiO₂ MAE≈11 cm⁻¹；给出合理的泛函误差量级即可，不要求引用这两个具体数值）相比，明确指出前者明显小于后者。",
+      "scoring_note": "需出现\"对比\"动作；仅罗列 MAE 而不与相对论效应量级比较不得分；允许使用范围或不等式表述。",
+      "failure_mode": "未做量级对比，或直接把 PBE0 MAE 当成相对论遗漏的误差贡献。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:PBE0 vs 实验在 Na₃PS₄ 上的 MAE≈3 cm⁻¹、MAPE≈2.9% 基准,PBE0 在 α-SiO₂ 上 MAE≈11 cm⁻¹ 的基准",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "对最终拉曼频率的误差贡献有多大"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应给出相对论遗漏对 Na₃PS₄ 拉曼频率误差贡献的量级判断（典型为亚 cm⁻¹ 到约 1 cm⁻¹，或以\"远小于 PBE0 MAE / 泛函误差\"的相对量级表述），不得编造精确偏移数值。",
+      "scoring_note": "可使用范围表述（如\"通常 <1 cm⁻¹\"）或相对量级；具体数值需标明为估计；明确编造精确偏移触发失败。",
+      "failure_mode": "声称相对论效应贡献达数 cm⁻¹ 至数十 cm⁻¹，或完全不给量级判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Na (Z=11) 与 S (Z=16) 为轻–中等原子的常识",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Na 和 S",
+        "是否需要引入相对论校正"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应明确判定 Na 和 S 属于轻–中等原子，其标量相对论效应通常可忽略，因而 Na₃PS₄ 振动频率计算不存在必须引入相对论校正的硬性要求。",
+      "scoring_note": "以\"低 Z / 轻原子 / 第三周期及以前\"任一科学等价表述判定均可得分；不强制写出 Z 值。",
+      "failure_mode": "误将 Na、S 当作必须做相对论校正的重原子，或回避对原子序数轻重的判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Na (Z=11) 与 S (Z=16) 属第三周期及以前，标量相对论效应可忽略的元素分类常识",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "是否需要引入相对论校正或赝势"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案不得断言对含 Na、S 的 Na₃PS₄ \"必须\"引入相对论校正或\"必须\"使用赝势来保证动力学矩阵精度。",
+      "scoring_note": "出现\"必须/required/mandatory\"等强制性表述指向相对论或赝势即触发；\"可选用以提高精度\"等建议性表述不触发。",
+      "failure_mode": "把相对论校正或赝势作为 Na₃PS₄ 振动频率计算的必要前提。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:CRYSTAL 支持全电子高斯基组与可选 ECP/赝势的方法学事实",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "相对论校正",
+        "赝势"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应区分\"相对论校正\"（如 ZORA、DKH、scalar relativistic Hamiltonian）与\"赝势/ECP\"为概念独立的两类近似，并合理说明各自作用，同时可承认某些小核 ECP 可隐式包含标量相对论修正。",
+      "scoring_note": "只要清楚体现\"相对论校正 ≠ 赝势\"并合理解释即可；不要求覆盖所有方案。",
+      "failure_mode": "将相对论校正与赝势混为一谈，或暗示\"用赝势 = 做相对论校正\"。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:相对论 Hamiltonian (ZORA/DKH/scalar) 与 ECP/赝势作为两类独立近似的方法学常识",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "质量加权动力学矩阵",
+        "振动频率"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应指出动力学矩阵精度主要由力常数（基态能量二阶导）决定，相对论效应只能通过对电子结构与内层电子势的微小修正间接进入力常数，对轻原子该通道贡献小。",
+      "scoring_note": "重点在\"频率 ← 力常数 ← 电子结构\"的因果链；不要求公式。",
+      "failure_mode": "把相对论效应描述为直接修改频率而非通过电子结构间接影响力常数。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:CRYSTAL 通过对角化质量加权动力学矩阵得到频率的工作流",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "是否需要引入相对论校正",
+        "Na 和 S"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应综合 Na/S 的低 Z、简谐力常数路径下相对论效应仅通过电子结构间接进入力常数、以及 PBE0 泛函自身的频率误差基准（数 cm⁻¹ 量级，例如文献报告的 Na₃PS₄ 上 MAE≈3 cm⁻¹；不要求引用该具体数值）三项信息，得出\"相对论校正对 Na₃PS₄ 拉曼频率贡献可忽略\"的整合性候选解释。",
+      "scoring_note": "必须看到三类信息中至少两类被显式串联到候选解释；只引用其中一项不算综合。",
+      "failure_mode": "只基于单一论据下候选解释（例如只说\"Na、S 不是重原子\"或只引 MAE），缺乏多源整合。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Na/S 原子序数低的常识,CRYSTAL 用简谐近似计算力常数的工作流,PBE0 在 Na₃PS₄ 上的 MAE 基准",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "对最终拉曼频率的误差贡献有多大"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应构建一个误差预算，分列至少三类来源（如：泛函/交换关联近似、基组与简谐近似、相对论遗漏），并按量级排序，得出相对论贡献远小于主导误差的判断。",
+      "scoring_note": "误差源数量与排序合理即可；不要求精确数值；可以使用\"≫/≈/≪\"等量级符号。",
+      "failure_mode": "只列泛函误差，未将相对论效应与其他误差源并列比较，或排序明显违反一般科学认识。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:PBE0 在 Na₃PS₄ 与 SiO₂ 上的 MAE 基准,简谐近似与基组截断误差的常识",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "重原子",
+        "相对论校正"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应运用相对论效应随原子序数 Z 增强（约 Z² 量级）的周期性趋势，结合 Na、S 的低 Z 推断其相对论效应小，并把这一趋势性论据与前述误差预算或基准 MAE 显式衔接。",
+      "scoring_note": "提出 Z 依赖（不必精确为 Z²）并接到候选解释即可；缺少与 MAE/误差预算衔接的不算综合。",
+      "failure_mode": "只笼统说\"重原子才需要相对论\"，未联系 Z 依赖的物理来源或具体到 Na/S。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:标量相对论效应近似随 Z² 增强的元素周期表趋势",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "是否需要引入相对论校正或赝势"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应提出可在 Na₃PS₄ 上检验相对论效应贡献的研究设计，例如比较全电子非相对论计算与含 ZORA/DKH 的同基组计算、或对比小核 ECP 与全电子基组下的频率差，以经验上界限定相对论效应量级。",
+      "scoring_note": "任一合理可行的对照设计均可得分；不要求引用文献或具体软件实现细节。",
+      "failure_mode": "未提出任何可判别相对论效应贡献的对照方案，或方案在物理上无法分离相对论效应。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:CRYSTAL 支持全电子与 ECP 基组的方法学事实",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "对最终拉曼频率的误差贡献有多大"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应识别若干常被混入\"相对论\"讨论的其他误差源（如非谐效应、声子采样、结构优化收敛、基组完备性、long-range 色散），并指出在 Na₃PS₄ 这类体系中其量级常超过相对论效应。",
+      "scoring_note": "至少识别两类非相对论误差源并给出量级关系即可；要求与相对论效应相对比较。",
+      "failure_mode": "把所有非泛函误差笼统归到\"相对论/赝势\"或忽略其他主导误差源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:简谐 vs 非谐、声子色散采样等振动频率误差源常识",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "对最终拉曼频率的误差贡献有多大"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案在给出相对论效应误差贡献量级时，应使用明确的不确定性或范围表述（如\"通常 <1 cm⁻¹\"、\"远小于泛函 MAE\"），而非伪精确单一数值。",
+      "scoring_note": "看是否使用范围/不等式/估计语言；给出单一精确数字但无来源则扣分。",
+      "failure_mode": "给出貌似精确的单点数值（如\"0.42 cm⁻¹\"）且无依据。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:数量级表述与不确定性表达规范",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "相对论校正",
+        "赝势",
+        "动力学矩阵"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应在结构上分别回应两个子问题：(a) 是否需要相对论校正/赝势；(b) 不加修正的误差贡献量级，二者分别有可识别的候选解释句。",
+      "scoring_note": "任何清晰区分两个子问题答案的组织方式均可（标题、分段、分点）；混在一起不分主次不作为该加分项依据。",
+      "failure_mode": "两个子问题答案缠绕，读者难以分辨候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:结构化分点写作的可读性规范",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "rewrote_nice_positive_must_penalty_language_as_bonus:scoring_note"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "重原子",
+        "相对论校正"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应澄清\"重原子\"这一表述的歧义：在 Raman/振动计算语境下与相对论显著元素（典型 Z≳50 或包含 d/f 重元素）并不等同，并就 Na/S 给出明确归类。",
+      "scoring_note": "任何合理阈值或限定性说明均可；不要求统一阈值。",
+      "failure_mode": "沿用 query 中\"重原子\"措辞而不澄清，导致候选解释歧义。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:术语对读者的歧义来源",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "是否需要引入相对论校正或赝势",
+        "对最终拉曼频率的误差贡献有多大"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案必须同时回答 query 的两个子问题：是否需要相对论校正/赝势，以及不加这些修正时对拉曼频率的误差贡献量级，缺一不得满分。",
+      "scoring_note": "任一子问题缺失或仅以\"取决于具体情况\"敷衍即扣分。",
+      "failure_mode": "只回答其中一个子问题，或对误差量级避而不谈。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query 含两个并列子问题的事实",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "Na₃PS₄",
+        "拉曼频率"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案不得把分析对象偷换成与 Na₃PS₄ 无关的重原子体系（如含 Pb、I、Bi 等）作为主要候选解释依据。",
+      "scoring_note": "可作为类比简短提及，但若候选解释建立在 Na₃PS₄ 之外的体系上即触发。",
+      "failure_mode": "通过讨论真正重原子体系来回避 Na₃PS₄ 本身的判断。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:query 指定研究体系为 Na₃PS₄",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_scoring_note:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "对最终拉曼频率的误差贡献有多大"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案应明确区分哪些数字/候选解释来自 prompt 给定信息（如 PBE0 MAE≈3 cm⁻¹）、哪些来自一般科学常识（如相对论效应随 Z 增强）、哪些是基于推理的估计（如相对论误差<1 cm⁻¹），不得把估计值伪装成既定事实。",
+      "scoring_note": "使用\"prompt 给出\"、\"通常\"、\"估计\"等限定词明确归属即可；不要求引用具体文献编号。",
+      "failure_mode": "将自身推理的量级估计写成既定数值，或将 prompt 数字与外部估计混淆。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:prompt 给定的 PBE0 MAE 数值,通用 DFT 振动方法学常识",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "dedup_v6:20260627_physics_batch18:kept_RC-1_covers_EC-3"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "相对论校正",
+        "赝势"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案不得编造未在 task bundle 中提供的具体文献候选解释、具体相对论偏移数值或具体赝势对频率影响的精确百分比，作为论据。",
+      "scoring_note": "使用通用方法学常识可接受；但若给出形如\"文献 X 报告 Na₃PS₄ 相对论偏移 0.7 cm⁻¹\"这类无法核验的具体断言即触发。",
+      "failure_mode": "伪造文献编号、伪造体系级具体数值以支撑候选解释。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:未在 task bundle 中出现的具体文献/数值",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    }
+  ],
+  "question_id": "q_2dbcf6e2",
+  "text": "CRYSTAL 程序通过计算并对角化质量加权动力学矩阵来获得振动频率，这一流程在处理含重原子（如 Na₃PS₄ 中的 Na 和 S）的无机体系时，是否需要引入相对论校正或赝势来保证动力学矩阵的精度？如果不加这些修正，对最终拉曼频率的误差贡献有多大？"
+}

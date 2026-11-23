@@ -1,0 +1,84 @@
+{
+  "question_id": "q_f91ecf04",
+  "phase": "实验分析期",
+  "query": "在 ATLAS Run 2 全数据集（139 fb⁻¹）的 H→bb 衰变测量中，多喷注本底被认为是主要挑战——那么 b/c 夸克喷注的次级顶点位移识别（b-tagging）在多大程度上能将这一本底压低到可接受水平？如果把 b-tagging 工作点从当前的典型效率（约 70%）放宽到 85%，信噪比会如何变化，最终对 H→bb 截面测量精度的影响是定量可估的吗？",
+  "rubrics": "",
+  "source_subgraph": {
+    "seed_node": "experiment_1",
+    "sampling_strategy": "dimension_cover",
+    "depth": 2,
+    "node_count": 6,
+    "edge_count": 5,
+    "dimensions_present": [
+      "boundary",
+      "claim",
+      "evidence",
+      "experiment",
+      "open"
+    ],
+    "nodes": {
+      "claim_1": {
+        "dimension": "claim",
+        "text": "These tests reveal that the Higgs boson discovered ten years ago is remarkably consistent with the predictions of the theory and provide stringent constraints on many models of new phenomena beyond the standard model.",
+        "confidence": 0.0
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "In this Article, the full Run 2 dataset, corresponding to an integrated luminosity of 139 inverse femtobarns (fb^-1), is used for the measurements of Higgs boson production and decay rates.",
+        "confidence": 0.0
+      },
+      "experiment_3": {
+        "dimension": "experiment",
+        "text": "Because the jets from b quarks and c quarks contain hadrons with relatively long lifetimes, they can be identified by observing a decay vertex, which typically occurs at a measurable distance from the collision point.",
+        "confidence": 0.0
+      },
+      "evidence_2": {
+        "dimension": "evidence",
+        "text": "For the ggF and VBF production processes, the cross-sections are measured with a precision of 7% and 12%, respectively.",
+        "confidence": 0.0
+      },
+      "boundary_1": {
+        "dimension": "boundary",
+        "text": "The measurement of the dominant H -> bb decay mode is particularly challenging owing to a very large multi-jet background.",
+        "confidence": 0.0
+      },
+      "open_1": {
+        "dimension": "open",
+        "text": "Some of its key properties—such as the coupling of the Higgs boson to itself—remain to be measured.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_1",
+        "target": "evidence_2",
+        "relation_type": "produces",
+        "confidence": 0.98
+      },
+      {
+        "source": "experiment_3",
+        "target": "evidence_2",
+        "relation_type": "produces",
+        "confidence": 0.8
+      },
+      {
+        "source": "boundary_1",
+        "target": "experiment_1",
+        "relation_type": "limits",
+        "confidence": 0.88
+      },
+      {
+        "source": "evidence_2",
+        "target": "claim_1",
+        "relation_type": "supports",
+        "confidence": 0.95
+      },
+      {
+        "source": "boundary_1",
+        "target": "experiment_3",
+        "relation_type": "limits",
+        "confidence": 0.88
+      }
+    ]
+  }
+}

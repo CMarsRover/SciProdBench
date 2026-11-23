@@ -1,0 +1,281 @@
+{
+  "question_id": "q_3ad40c98",
+  "query": "在相同总内存、trace、两流切分方式、哈希族/随机种子、编译器与优化选项、I/O 路径和查询集合下，LETFramework 公开 C++ 实现中 inner-product estimation 的 AAE 或相对误差下降，究竟主要来自 lossless extraction 与统一 substitution strategy 对乘积估计偏差/方差的改善，还是来自 baseline 的 sketch 层数、top-k/CountSketch 内存比例、哈希冲突分布、数据预处理、内存分配和实现配置差异？应如何通过关闭 substitution、固定 heavy-hitter extraction、层数/宽度/内存匹配、per-flow 误差分解和多随机种子复核，把算法机制贡献与实现/配置差异分开？",
+  "rubrics": "能准确区分 LETFramework 的 lossless extraction、universal sketch、top-k substitution strategy、CountSketch 层数/宽度、heavy-hitter extraction 和 inner-product / similarity 查询之间的机制关系，避免把 AAE 下降直接归因于 substitution strategy;能依据可靠来源核对 LETFramework 论文/代码版本、C++ CPU 实现、similarity / innerProduction 查询接口、total_mem、topk、countSketch、d、lambda 等配置参数，以及 CAIDA、Zipf、Webdocs 等公开样例数据设置;能在沙盒或可复现实验环境中固定总内存、trace、两流切分、哈希函数、随机种子、编译参数、I/O 方式和查询集合，重跑 universal sketch baseline、LETFramework full、LET without substitution、LET without lossless extraction、层数/宽度匹配 baseline 和内存比例扫描版本，并报告 AAE、ARE、MSE、p50/p95/p99 相对误差、吞吐和失败率;能做参数公平性消融，包括固定 d、数组宽度、top-k 内存比例、CountSketch 内存比例、heavy-hitter 阈值、counter 位宽和哈希族，比较等总内存、等 sketch cells、等更新时间、等吞吐或等 heavy-hitter recall 下的误差 frontier;能直接检验 substitution 对乘积估计的作用机制，例如分解 heavy hitters、middle-frequency items 和 tail items 对 inner-product 误差的贡献，统计碰撞项、偏差、方差、协方差、符号抵消和 per-key 误差分布，判断误差下降是否集中在 substitution 理论应影响的频率区间;能检查 baseline 层数、内存分配与实现配置是否解释结果，包括扫描 baseline 的层数/宽度、替换相同 allocator、统一 batch/update loop、禁用不公平缓存优化、记录 cache miss、branch miss、内存带宽和运行时间，并说明哪些结果会推翻“substitution 是主因”的结论;能用多随机种子、bootstrap 置信区间和配对检验评估 AAE/相对误差下降是否稳定，并按数据分布、skewness、流大小、heavy-hitter 占比和查询难度分层报告;能给出可复现实验配置、代码 commit、编译命令、数据版本、配置文件、日志字段、误差计算脚本、统计检验和失败条件，并用克制语言区分“与 substitution 机制相容”“支持 substitution 有贡献”和“足以排除 baseline 配置差异为主因”",
+  "source_subgraph": {
+    "seed_node": "formulation_1",
+    "sampling_strategy": "bfs",
+    "depth": 4,
+    "node_count": 8,
+    "edge_count": 11,
+    "dimensions_present": [
+      "claim",
+      "evidence",
+      "experiment",
+      "formulation"
+    ],
+    "nodes": {
+      "formulation_1": {
+        "dimension": "formulation",
+        "text": "The inner-production is defined as \\begin{array} { r } { \\sum _ { x } f _ { A } ( x ) \\cdot f _ { B } ( x ) } \\end{array}, which has wide applications [4], [36], [37].",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "GitHub",
+          "accession_id": "LETFramework",
+          "url_hint": "https://github.com/",
+          "computable_type": "statistical"
+        },
+        "computable_ref": {
+          "source_type": "formula",
+          "algorithm_name": "Inner-production estimation",
+          "implementation_scope": "metric_recompute",
+          "required_inputs": [
+            "frequency vectors f_A, f_B"
+          ],
+          "expected_outputs": [
+            "scalar product"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "formulation_2": {
+        "dimension": "formulation",
+        "text": "The cosine similarity is defined as: We have discussed how to estimate \\begin{array} { r } { \\sum _ { x } f _ { A } ( x ) \\cdot f _ { B } ( x ) } \\end{array}above, and estimating \\begin{array} { r } { \\sum _ { x } f _ { A } ^ { 2 } ( x ) , \\sum _ { x } f _ { B } ^ { 2 } ( x ) } \\end{array}is already supported by LETFramework.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "GitHub",
+          "accession_id": "LETFramework",
+          "url_hint": "",
+          "computable_type": "statistical"
+        },
+        "computable_ref": {
+          "source_type": "formula",
+          "algorithm_name": "Cosine similarity estimation",
+          "implementation_scope": "metric_recompute",
+          "required_inputs": [
+            "inner-production",
+            "L2 norms"
+          ],
+          "expected_outputs": [
+            "similarity score"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "formulation_3": {
+        "dimension": "formulation",
+        "text": "The Jaccard similarity is defined as: \\begin{array} { r } { J ( A , B ) = \\frac { | S _ { A } \\cap S _ { B } | } { | S _ { A } \\cup S _ { B } | } .",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "GitHub",
+          "accession_id": "LETFramework",
+          "url_hint": "",
+          "computable_type": "statistical"
+        },
+        "computable_ref": {
+          "source_type": "formula",
+          "algorithm_name": "Jaccard similarity",
+          "implementation_scope": "metric_recompute",
+          "required_inputs": [
+            "set sizes of A and B",
+            "intersection size"
+          ],
+          "expected_outputs": [
+            "Jaccard index"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "claim_2": {
+        "dimension": "claim",
+        "text": "Besides, we show that some query tasks on multiple data streams can be supported, including the estimation of inner-production, cosine similarity, and Jaccard similarity.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "GitHub",
+          "accession_id": "LETFramework",
+          "url_hint": "",
+          "computable_type": "benchmark"
+        }
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "We implement in C++ the four versions of the LETFramework... on a machine with Intel Core i9-10980XE CPU @3.00GHz and 125GB DRAM memory.",
+        "confidence": 0.0,
+        "dataset_ref": {
+          "repository": "GitHub",
+          "accession_id": "LETFramework",
+          "url_hint": "",
+          "computable_type": "code_repo"
+        },
+        "computable_ref": {
+          "source_type": "protocol",
+          "algorithm_name": "S-LETSketch/F-LETSketch/H-LETSketch/E-LETSketch",
+          "implementation_scope": "toy_reimplementation",
+          "required_inputs": [
+            "C++ environment",
+            "i9 CPU"
+          ],
+          "expected_outputs": [
+            "insertion throughput",
+            "AAE"
+          ],
+          "sandbox_feasibility": "high"
+        }
+      },
+      "claim_8": {
+        "dimension": "claim",
+        "text": "We introduce a unified methodology to incorporate the substitution strategies from top-k algorithms into LETFramework.",
+        "confidence": 0.0
+      },
+      "evidence_4": {
+        "dimension": "evidence",
+        "text": "For inner-production estimation, LETFramework reduces the relative error by up to 2330.39×.",
+        "confidence": 0.0
+      },
+      "evidence_5": {
+        "dimension": "evidence",
+        "text": "For cosine similarity estimation, LETFramework improves the accuracy by up to 3216.02×.",
+        "confidence": 0.0
+      }
+    },
+    "edges": [
+      {
+        "source": "experiment_1",
+        "target": "evidence_4",
+        "relation_type": "produces",
+        "confidence": 0.95
+      },
+      {
+        "source": "experiment_1",
+        "target": "evidence_5",
+        "relation_type": "produces",
+        "confidence": 0.95
+      },
+      {
+        "source": "evidence_4",
+        "target": "claim_2",
+        "relation_type": "supports",
+        "confidence": 0.9
+      },
+      {
+        "source": "evidence_5",
+        "target": "claim_2",
+        "relation_type": "supports",
+        "confidence": 0.9
+      },
+      {
+        "source": "formulation_2",
+        "target": "claim_2",
+        "relation_type": "derives",
+        "confidence": 0.9
+      },
+      {
+        "source": "formulation_3",
+        "target": "claim_2",
+        "relation_type": "derives",
+        "confidence": 0.9
+      },
+      {
+        "source": "formulation_1",
+        "target": "claim_2",
+        "relation_type": "derives",
+        "confidence": 0.95
+      },
+      {
+        "source": "formulation_1",
+        "target": "experiment_1",
+        "relation_type": "guides",
+        "confidence": 0.8
+      },
+      {
+        "source": "claim_8",
+        "target": "formulation_1",
+        "relation_type": "formalizes",
+        "confidence": 0.8
+      },
+      {
+        "source": "claim_8",
+        "target": "formulation_2",
+        "relation_type": "formalizes",
+        "confidence": 0.8
+      },
+      {
+        "source": "claim_8",
+        "target": "formulation_3",
+        "relation_type": "formalizes",
+        "confidence": 0.8
+      }
+    ]
+  },
+  "phase": "实验分析期",
+  "passed": true,
+  "status": "done",
+  "original_question": "我想知道，LETFramework 在 inner-product estimation 上出现大幅相对误差下降时，这个增益更像是统一替换策略本身改善了频率向量乘积的估计偏差，还是 C++ 实现与 baseline 的工程配置差异放大了 AAE gap？如果基于 LETFramework 的 GitHub 代码？",
+  "source_set": "paper_box_stage1_sandbox_20260613",
+  "paper_dir": "LETFramework_Let_the_Universal_Sketch_be_Accurate",
+  "export_group": "paper_box_rewrite_13",
+  "eval_metrics": {
+    "error_count": 0,
+    "warning_count": 8
+  },
+  "overall_score": 0.8958260869565218,
+  "hard_dimensions": [
+    "structure_alignment",
+    "deepresearch_alignment"
+  ],
+  "warning_dimensions": [
+    "citation_alignment"
+  ],
+  "scores": {
+    "structure_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": true,
+      "details": "结构对齐评估: 11/11 通过"
+    },
+    "citation_alignment": {
+      "score": 0.5667,
+      "passed": false,
+      "applicable": true,
+      "details": "引用对齐评估: 2/5 通过 (cite_edges=6, papers=6)"
+    },
+    "deepresearch_alignment": {
+      "score": 0.9,
+      "passed": true,
+      "applicable": true,
+      "details": "通过 DeepResearch 题面门禁"
+    },
+    "evidence_alignment": {
+      "score": 0.68,
+      "passed": true,
+      "applicable": true,
+      "details": "证据对齐评估 (LLM): 6/8 通过"
+    },
+    "mechanism_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 mechanism 节点，跳过机制对齐检查"
+    },
+    "boundary_alignment": {
+      "score": 1.0,
+      "passed": true,
+      "applicable": false,
+      "details": "子图中无 boundary 节点，跳过边界对齐检查"
+    },
+    "counterfactual_robustness": {
+      "score": 0.925,
+      "passed": true,
+      "applicable": true,
+      "details": "反事实评估 (LLM): 4/5 通过"
+    }
+  },
+  "score": 0.8958260869565218,
+  "hard": [
+    "structure_alignment",
+    "deepresearch_alignment"
+  ],
+  "warning": [
+    "citation_alignment"
+  ]
+}

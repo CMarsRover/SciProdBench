@@ -1,0 +1,339 @@
+{
+  "question_id": "q_c36f0a2a",
+  "phase": "实验设计期",
+  "query": "在使用 PubChem BioAssay 五个 CYP 抑制数据集构建多任务预测模型时，如何设计因子化消融实验，把性能提升拆分为三部分：① 多任务共享表示带来的收益；② 缺失标签数据填补带来的收益；③ GCN 图表示架构本身相对于指纹/描述符模型的收益？具体而言，是否应在相同训练/验证/测试划分、相同标签阈值、相同样本量和相同评价指标下，比较 ST-GCN、MT-GCN、MT-GCN+imputation、ST-MLP/RF/XGBoost、MT-MLP+imputation，并用配对 bootstrap、DeLong、McNemar 或置换检验评估 AUROC、AUPRC、MCC、Balanced Accuracy 的差异显著性？",
+  "rubrics": "单任务 vs 多任务；原始标签 vs 填补标签；GCN vs 非图模型；真实填补 vs 随机填补；random split vs scaffold split；AUROC/AUPRC/MCC/BA；统计显著性；模型增益的交互项",
+  "source_subgraph": {
+    "seed_node": "claim_1",
+    "sampling_strategy": "entropy_driven",
+    "depth": 2,
+    "node_count": 6,
+    "edge_count": 4,
+    "citation_edge_count": 19,
+    "cited_paper_count": 19,
+    "dimensions_present": [
+      "boundary",
+      "claim",
+      "contrast",
+      "experiment"
+    ],
+    "nodes": {
+      "claim_1": {
+        "dimension": "claim",
+        "text": "Notably, the multitask models with data imputation demonstrated significant improvement in CYP inhibition prediction over the single-task models.",
+        "confidence": 0.0
+      },
+      "claim_2": {
+        "dimension": "claim",
+        "text": "This study underscores the significant potential of multitask deep learning, particularly when utilising a graph convolutional network with data imputation, to enhance the accuracy of CYP inhibition predictions under the conditions of limited data availability.",
+        "confidence": 0.0
+      },
+      "experiment_1": {
+        "dimension": "experiment",
+        "text": "Chemical and activity data retrieved from the PubChem Bioassay Database (consisted of AID410-1A2—9174 data; AID883-2C9—10,296 data; AID899-2C19—10,296 data; AID891-2D6—10,296 data; AID885-3A4—14,115 data, AID884-3A4—14,115 data), the ChEMBL Database (consisted of 1A2—4812 data; 2B6—572 data; 2C8—795 data; 2C9—6366 data; 2C19—4303 data; 2D6—7231 data; 3A4—11,712 data), and Rudik et al. yielding a total of 170,355 data points.",
+        "confidence": 0.0,
+        "citations": [
+          "21"
+        ]
+      },
+      "experiment_2": {
+        "dimension": "experiment",
+        "text": "We employed a graph convolutional network (GCN) implemented in the kMoL library (version 1.1.5) for model construction.",
+        "confidence": 0.0,
+        "citations": [
+          "26"
+        ]
+      },
+      "boundary_0": {
+        "dimension": "boundary",
+        "text": "Due to the limited amount of available data, it is often difficult to build a predictive model for pharmacokinetic parameters.",
+        "confidence": 0.0
+      },
+      "contrast_1": {
+        "dimension": "contrast",
+        "text": "Li et al. [7] constructed a multitask learning model... and concluded that multitask models tend to improve the performance compared to single-task models.",
+        "confidence": 0.0,
+        "citations": [
+          "7"
+        ]
+      }
+    },
+    "edges": [
+      {
+        "source": "boundary_0",
+        "target": "experiment_1",
+        "relation_type": "limits",
+        "confidence": 0.83
+      },
+      {
+        "source": "boundary_0",
+        "target": "experiment_2",
+        "relation_type": "limits",
+        "confidence": 0.76
+      },
+      {
+        "source": "claim_1",
+        "target": "claim_2",
+        "relation_type": "refines",
+        "confidence": 0.91
+      },
+      {
+        "source": "claim_1",
+        "target": "contrast_1",
+        "relation_type": "contradicts",
+        "confidence": 0.62
+      }
+    ],
+    "citation_edges": [
+      {
+        "source_node": "contrast_1",
+        "target_paper": "ref_1",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "Similar results were reported by Nguyen-Vo et al. [1]",
+        "confidence": 0.85
+      },
+      {
+        "source_node": "contrast_1",
+        "target_paper": "ref_7",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "Li et al. [7] constructed a multitask learning model",
+        "confidence": 0.95
+      },
+      {
+        "source_node": "boundary_0",
+        "target_paper": "ref_16",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "measured inhibition data were limited",
+        "confidence": 0.88
+      },
+      {
+        "source_node": "boundary_0",
+        "target_paper": "ref_17",
+        "relation_type": "CITED_CONTRASTING",
+        "anchor_text": "the measured inhibition data were limited due to these CYPs being added later",
+        "confidence": 0.85
+      },
+      {
+        "source_node": "boundary_0",
+        "target_paper": "ref_18",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "Building a predictive model for small datasets... is challenging",
+        "confidence": 0.92
+      },
+      {
+        "source_node": "experiment_1",
+        "target_paper": "ref_19",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "data points of IC50 values... were obtained from ChEMBL [19]",
+        "confidence": 0.88
+      },
+      {
+        "source_node": "experiment_1",
+        "target_paper": "ref_20",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "data points of IC50 values... were obtained from... PubChem [20]",
+        "confidence": 0.88
+      },
+      {
+        "source_node": "experiment_1",
+        "target_paper": "ref_21",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "data points... were obtained from... Rudik et al. [21]",
+        "confidence": 0.95
+      },
+      {
+        "source_node": "experiment_1",
+        "target_paper": "ref_22",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "Generally, IC50 values from 1 to 10 uM are used [22, 23]",
+        "confidence": 0.75
+      },
+      {
+        "source_node": "experiment_1",
+        "target_paper": "ref_23",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "Generally, IC50 values from 1 to 10 uM are used [22, 23]",
+        "confidence": 0.75
+      },
+      {
+        "source_node": "experiment_1",
+        "target_paper": "ref_24",
+        "relation_type": "CITED_DERIVATIVE",
+        "anchor_text": "we set the inhibitor threshold to 10 uM, as reported by Goldwaser et al. [24]",
+        "confidence": 0.82
+      },
+      {
+        "source_node": "experiment_2",
+        "target_paper": "ref_26",
+        "relation_type": "CITED_DERIVATIVE",
+        "anchor_text": "employed a graph convolutional network (GCN) implemented in the kMoL library",
+        "confidence": 0.98
+      },
+      {
+        "source_node": "boundary_0",
+        "target_paper": "ref_32",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "detrimental effects of missing data on model performance",
+        "confidence": 0.82
+      },
+      {
+        "source_node": "claim_1",
+        "target_paper": "ref_33",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "multi-imputation strategy using single-task, fine-tuning, and multitask model prediction",
+        "confidence": 0.85
+      },
+      {
+        "source_node": "claim_1",
+        "target_paper": "ref_34",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "multi-imputation strategy using single-task, fine-tuning, and multitask model prediction",
+        "confidence": 0.85
+      },
+      {
+        "source_node": "claim_1",
+        "target_paper": "ref_35",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "multi-imputation strategy using single-task, fine-tuning, and multitask model prediction",
+        "confidence": 0.85
+      },
+      {
+        "source_node": "claim_1",
+        "target_paper": "ref_36",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "multi-imputation strategy using single-task, fine-tuning, and multitask model prediction",
+        "confidence": 0.85
+      },
+      {
+        "source_node": "claim_1",
+        "target_paper": "ref_37",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "filled in missing values, providing improvements in their diabetes prediction model",
+        "confidence": 0.82
+      },
+      {
+        "source_node": "experiment_1",
+        "target_paper": "ref_38",
+        "relation_type": "CITED_SUPPORTING",
+        "anchor_text": "created a dataset of 1,808 human-approved drugs... taken from DrugBank [37]",
+        "confidence": 0.92
+      }
+    ],
+    "cited_papers": {
+      "ref_1": {
+        "ref_num": 1,
+        "title": "iCYP-MFE: identifying human cytochrome P450 inhibitors using multitask learning and molecular fingerprint-embedded encoding",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_7": {
+        "ref_num": 7,
+        "title": "Prediction of human cytochrome P450 inhibition using a multitask deep autoencoder neural network",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_16": {
+        "ref_num": 16,
+        "title": "Guidance for industry: drug interaction studies - study design, data analysis, implications for dosing, and labeling recommendations",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_17": {
+        "ref_num": 17,
+        "title": "Guidance for industry: drug interaction studies - study design, data analysis, and implications for dosing and labeling",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_18": {
+        "ref_num": 18,
+        "title": "Small data machine learning in materials science",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_19": {
+        "ref_num": 19,
+        "title": "ChEMBL: towards direct deposition of bioassay data",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_20": {
+        "ref_num": 20,
+        "title": "PubChem 2023 update",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_21": {
+        "ref_num": 21,
+        "title": "Computational prediction of inhibitors and inducers of the major isoforms of cytochrome P450",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_22": {
+        "ref_num": 22,
+        "title": "hERG liability classification models using machine learning techniques",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_23": {
+        "ref_num": 23,
+        "title": "In silico prediction of CYP2C8 inhibition with machine-learning methods",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_24": {
+        "ref_num": 24,
+        "title": "Machine learning-driven identification of drugs inhibiting cytochrome P450 2C9",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_26": {
+        "ref_num": 26,
+        "title": "kGCN: a graph-based deep learning framework for chemical structures",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_32": {
+        "ref_num": 31,
+        "title": "Impact of missing data on bias and precision when estimating change in patient-reported outcomes from a clinical registry",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_33": {
+        "ref_num": 32,
+        "title": "A survey on missing data in machine learning",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_34": {
+        "ref_num": 33,
+        "title": "Review: a gentle introduction to imputation of missing values",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_35": {
+        "ref_num": 34,
+        "title": "The impact of imputation quality on machine learning classifiers for datasets with missing values",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_36": {
+        "ref_num": 35,
+        "title": "Missing value imputation affects the performance of machine learning: a review and analysis of the literature (2010-2021)",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_37": {
+        "ref_num": 36,
+        "title": "Diabetes prediction using ensembling of different machine learning classifiers",
+        "citation_type": "supportive",
+        "citation_context": ""
+      },
+      "ref_38": {
+        "ref_num": 37,
+        "title": "37. Knox C, Wilson M, Klinger CM, Franklin M, Oler E, Wilson A, Pon A, Cox J, Chin NE, Strawbridge SA, Garcia-Patino M, ",
+        "citation_type": "supportive",
+        "citation_context": ""
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+schema_version = "1.4"
+
+[task]
+name = "sciprodbench/q_0c3df0f7"
+version = "1.0.0"
+description = "SC-Insert vs SC-Baseline sparse-certificate timing attribution"
+authors = [{ name = "SciProdBench", email = "unknown" }]
+keywords = ["computerscience", "scientific_reasoning", "sparse_certificate", "union_find", "dynamic_connectivity", "pytest"]
+
+[metadata]
+difficulty = "hard"
+category = "scientific_reasoning"
+kind = "sc_insert_timing"
+source_sciprodbench_task_id = "q_0c3df0f7"
+paper = "Dynamic_Sparse_Certificate_Maintenance_for_Graphs"
+# Physics Harbor template paths (copy these keys on later tasks).
+workdir = "/app"
+data_dir = "/app/data"
+results_dir = "/app/results"
+report_path = "/app/report.md"
+tests_mount = "/tests"
+reward_path = "/logs/verifier/reward.txt"
+required_result_files = [
+    "operation_timing.csv",
+    "mechanism_checks.csv",
+    "synthetic_ba_timing.csv"
+]
+gold_contract = "paper_sc_insert_timing"
+notes = """
+Environment: Linux python:3.12-slim. numpy, pandas, scipy, networkx, matplotlib, pytest, and Codex CLI 0.118.0 are preinstalled. No public SC-Insert implementation is in the image; the agent writes the comparison code. Docker Desktop cannot enforce a host allowlist, so egress is public. A local proxy rewrites Codex 0.118's null reasoning field and skips its WebSocket. The instruction still tells the agent not to pip-install or clone. solution/oracle.py and result tables are not copied into the image.
+Data visible to the agent lives under /app (see data_dir). Hidden checks live in /tests and are mounted only at verify time.
+Do not use /app/result (singular). Only /app/results is scored.
+tests/test_outputs.py was rewritten for the current instruction (groups A-H, R); the old tests/unittest rubric was removed.
+The H group re-runs /app/coding/run_analysis.py on a seed-shifted copy of experiment_config.json (RERUN_TIMEOUT_S, default 1500 s), so the verifier timeout covers one full rerun.
+"""
+
+[agent]
+timeout_sec = 5400
+
+[verifier]
+timeout_sec = 2400
+
+[environment]
+docker_image = "harbor-computerscience-slim:latest"
+os = "linux"
+build_timeout_sec = 1800
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+network_mode = "public"

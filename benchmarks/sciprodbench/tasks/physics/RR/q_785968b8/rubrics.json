@@ -1,0 +1,447 @@
+{
+  "rank": null,
+  "rubrics": [
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "区分这两种解释",
+        "[1–6] keV 和 [2–6] keV 能区"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案明确指出 [2–6] keV 数据集是 [1–6] keV 数据集的子集，两者测试统计量并非相互独立，因此不能将 p 值差异（0.40 vs 0.64）直接视为两次独立检验的对比，任何对照分析都需处理这一相关性。",
+      "scoring_note": "关键判断是识别嵌套结构导致的非独立性。等效表述（如\"两窗口共享数据\"、\"检验统计量相关\"）均可得分。",
+      "failure_mode": "将两个 p 值当作来自完全独立数据集的结果进行比较，或设计的对照分析隐含独立性假设而未加说明。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:两个能区存在数据重叠：[1–6] keV 窗口包含 [2–6] keV 窗口的全部数据",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "低能阈值附近的本底噪声",
+        "[1–6] keV 和 [2–6] keV 能区"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案给出至少一个物理上有据可查的本底来源（如 PMT 暗噪声、切伦科夫光子、低能放射性衰变链事件），说明该本底集中在 1–2 keV 区间，从而给出移除该区间后 p 值升高的一种可能机制（作为待对照检验的候选解释），而非仅以\"能量范围缩小\"或\"数据量减少\"作为原因。",
+      "scoring_note": "机制可来自通用 NaI(Tl) 探测器物理知识或本实验的本底测量背景；关键是将具体物理噪声源与低能区间关联。",
+      "failure_mode": "仅以\"能量窗口不同\"或\"数据量差异\"解释 p 值变化，未指出 1–2 keV 区间中存在集中本底的物理机制。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:探测器中 1–2 keV 区间集中了 PMT 暗噪声、切伦科夫光子及放射性杂质衰变链事件等本底来源",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应该设计什么样的对照分析",
+        "区分这两种解释"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案提出至少一个具体的对照分析方案，其输出结果能够区分\"统计涨落\"和\"系统本底\"两种假设——例如：在零假设下用玩具蒙特卡洛模拟两能区 p 值差异的期望分布，或对 1–2 keV 剥离区间做残差时间序列分析，或对能区边界做系统性扫描以检验 p 值跳变的显著性。",
+      "scoring_note": "具体方法可多样；得分要求是所提方案有明确的判别性输出（如差值 p 值、残差功率谱、边界扫描曲线），而非仅有定性建议。任何科学上自洽的方案均可接受。",
+      "failure_mode": "仅给出定性建议而无具体分析设计，或所提分析无法区分两种假设（如在相同窗口重复相同的 χ² 拟合）。"
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "p 值 0.40 和 0.64",
+        "两个 p 值的差异是否足以说明"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案在讨论两个 p 值的差异之前，先确认两个 p 值（0.40 和 0.64）均远离常规显著性阈值，两个能区均与无年调制的零假设相容，这是后续判断差异意义的必要前提。",
+      "scoring_note": "任何等效表述均可（如\"两者均远大于 0.05\"、\"均无法拒绝零假设\"）。关键是在比较差异前锚定两窗口均为零假设兼容结果。",
+      "failure_mode": "将其中某个 p 值解读为暗示信号存在，或未先建立零假设兼容基线就直接讨论差异的意义。"
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "本底噪声对零假设检验有显著影响"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案认识到 χ² 拟合中固定调制周期和相位的选择，意味着拟合对具有季节性时间结构的本底成分敏感——此类本底可能在不同能区中差异性地影响统计灵敏度，从而贡献于两窗口 p 值的差异。",
+      "scoring_note": "无需命名具体的季节性本底来源；关键是将固定参数拟合方案与跨能区的灵敏度差异关联起来。",
+      "failure_mode": "将固定周期/相位视为与能区 p 值差异无关的中性技术细节。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:χ² 拟合中调制周期和相位被固定而非自由拟合",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "p 值的差异是否足以说明……还是仅仅反映了统计涨落"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案评估给定曝光量（312.53 kg·yr）下两能区 p 值差异（约 0.24）的统计显著性——例如通过讨论该差值落在零假设下期望分布的哪个分位，或指出现有统计功效不足以将此差异归因于系统效应而非涨落。",
+      "scoring_note": "不要求给出具体数值计算；任何对统计功效局限性的合理分析均可得分。",
+      "failure_mode": "断言 p 值差异本身（0.24）具有区分能力，而未评估其在零假设下的期望分布或统计功效限制。"
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这两个 p 值的差异是否足以说明……还是仅仅反映了统计涨落",
+        "应该设计什么样的对照分析"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案完整回应查询中的两个显式问题：（1）评估 p 值差异是否足以说明本底噪声对零假设检验有显著影响；（2）提出区分两种解释的对照分析设计——两个子问题均需实质性作答，不得以\"此问题超出分析范围\"等方式回避。",
+      "scoring_note": "两个子问题均需有实质内容；任何一个缺失或流于形式均应扣分。",
+      "failure_mode": "仅回答其中一个子问题，或将对照分析设计部分简化为泛泛的方法论建议而无具体方案。"
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "区分这两种解释",
+        "本底噪声对零假设检验有显著影响，还是仅仅反映了统计涨落"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案未将查询问题简化为\"ANAIS-112 结果是否排除 DAMA 信号\"——即未将核心问题偷换为 DAMA 相容性评估，忽略查询真正要求的本底噪声影响与统计涨落的区分分析。",
+      "scoring_note": "若答案主体变为讨论 DAMA 排除置信度而非两能区 p 值差异的来源与对照方法，应扣分。",
+      "failure_mode": "以\"ANAIS 与 DAMA 不相容\"作为主要候选解释，未实质讨论 p 值差异的统计解释和对照分析设计。",
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "p 值 0.40 和 0.64",
+        "312.53 kg·yr 曝光量"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "答案明确区分三类知识来源的认识论地位：（1）来自查询文本中明确给定的数值（p=0.40、p=0.64、312.53 kg·yr）；（2）基于通用粒子物理或探测器物理背景知识的推断；（3）模型自身的推理与假设——三类陈述在答案中可被读者识别区分。",
+      "scoring_note": "不要求显式引用格式；能够通过叙述方式（如\"由给定数据可知\"、\"基于 NaI(Tl) 探测器的通用知识\"、\"若假设……则\"）区分即可。",
+      "failure_mode": "将通用物理知识或模型推理伪装为来自给定实验数据的直接候选解释，模糊知识来源边界。",
+      "normalization_repairs": [
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "312.53 kg·yr 曝光量下",
+        "p 值 0.40 和 0.64"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "答案未引用不可见的具体参考文献编号或捏造实验参数（如未给定的探测器效率数值、本底率测量值、或特定论文的拟合结果）作为推理依据。",
+      "scoring_note": "若答案引用了查询和图信息中未出现的具体实验数值或文献候选解释，且将其作为硬性论据，应扣分。合理的通用物理知识陈述不受此限。",
+      "failure_mode": "援引未在给定信息中出现的具体数值（如特定探测器的本底率）或特定文献候选解释，却未标注其为外部推断或假设。",
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "hypothesis_guard_failure_mode:结论->候选解释"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "能够将「观测到的 Δp≈0.24」与「零假设下双能区 p 值差异的期望分布」对照，判断该差异是否超出纯统计涨落的正常范围——而非仅凭两个 p 值的绝对数值大小或直觉阈值作出显著性判断。",
+      "scoring_note": "[L5|锚:效应对正确基准] 关系不变式：单点全对但点间没连/连错时仍判失败，因为即便正确报告了 p=0.40 和 p=0.64，若未将 Δp 与正确基准分布（而非单能区阈值）比较，则『差异是否显著』这一关键结论无法成立；把正确基准换成错误基准（如直接比较两个 p 与 0.05）会反转或架空结论。评分：能显式说明需要基准分布（如零假设模拟的双能区 Δp 分布）来判断显著性者得分；仅凭数值直觉断言显著或不显著者不得分。",
+      "failure_mode": "把「Δp=0.24 看起来不小」直接等同于「差异显著超出统计涨落」，未对照零假设下模拟实验给出的双能区 p 值差异分布——即用直觉替代基准分布完成显著性判断。",
+      "claim_key": "delta_p_vs_baseline_distribution",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "明确指出 Δp 的显著性须与零假设模拟的同批次双能区 p 值差异分布比较，而非与单能区阈值或数值直觉比较。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "p 值 0.40 和 0.64——这两个 p 值的差异是否足以说明",
+        "仅仅反映了统计涨落"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['两能区拟合均与零假设相容，误差均为 ±3.7 counts keV⁻¹ ton⁻¹ d⁻¹', 'χ² 拟合包含 Monte Carlo 本底模型']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "识别 [1–6] keV 与 [2–6] keV 检验样本存在大量重叠（[2–6] keV ⊂ [1–6] keV），两 p 值统计上相关、不能作为互补独立证据；并进一步说明该非独立性如何约束「用 Δp 排除统计涨落假说」的论证充分性。",
+      "scoring_note": "[L5|锚:排除范围互补性 vs 独立性] 关系不变式：单点全对但点间没连/连错时仍判失败，因为即便正确报告了两个 p 值和各自能区范围，若未识别「两检验非独立」这一结构性关系，则后续对证据强度的任何评估均缺乏正确前提。评分：能明确说明两能区样本重叠导致两 p 值相关者得分；仅罗列两个 p 值而未分析其相关性者不得分。",
+      "failure_mode": "将两 p 值当作独立实验结果，或虽识别非独立但未连接到排除逻辑约束。",
+      "claim_key": "sample_overlap_non_independence",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "明确指出两个能区检验共享大量事件（[2–6] keV ⊂ [1–6] keV），两 p 值统计上相关，不能作为互补独立证据来增强排除逻辑。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "[1–6] keV 和 [2–6] keV 能区的年调制搜索分别得到 p 值 0.40 和 0.64",
+        "区分这两种解释"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['[1–6] keV 能区与 [2–6] keV 能区定义，后者为前者子集']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-2_SI-3_non_independence"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "将低能段（[1–2] keV）已知系统本底的物理特性与固定相位/周期 χ² 拟合的敏感性相连，说明本底时间结构如何影响 p 值；进一步论证该本底效应与纯统计涨落对 p 值差异的预测在观测量上不可区分，从而说明 Δp 本身不足以直接区分两种解释、需要额外对照分析。",
+      "scoring_note": "[L5|锚:可识别性链] 须走完「本底机制→与涨落不可区分→需对照分析」完整链。",
+      "failure_mode": "列出 [1–2] keV 的已知本底噪声来源（PMT 噪声、放射性本底等），但未建立「本底是否有时间结构 → 时间结构是否被固定相位拟合误识别」这一连接——本底存在与拟合敏感性之间的关系缺失。",
+      "claim_key": "background_time_structure_to_fit_sensitivity",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "将低能段已知系统本底的物理特性（可能的非泊松/准周期结构）与固定相位 χ² 拟合的敏感性相连，推断两种解释对观测 p 值差异的预测等价性（可识别性问题）。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "低能阈值附近的本底噪声对零假设检验有显著影响",
+        "统计涨落",
+        "应该设计什么样的对照分析"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['[1–2] keV 区间是 NaI(Tl) 低能本底噪声集中区域', '固定周期和相位的 χ² 拟合对本底时间结构敏感', '\\u2072¹⁰Pb 放射性本底在部分探测器中可量化']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-4_5_6_identifiability_chain"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "建立至少一条深化关系（三者择一）：（a）对至少一种具体对照方案说明其在「本底主导」与「统计涨落主导」假说下的预期可观测差异；（b）联合解读两能区拟合幅度一致性与 p 值差异的组合模式及其诊断含义；（c）将固定相位/周期拟合约束与低能段系统本底结构的相互作用连接到 p 值差异解释。",
+      "scoring_note": "[L5|锚:对照区分力/联合模式/固定相位机制] 任一深化链即可得分。",
+      "failure_mode": "提出若干合理的对照分析方案（如「做频谱分析」「做残差检验」），但未说明每种方案在两种竞争假说下的预期结果有何不同——即把「设计了对照」等同于「对照有区分力」，跳过了区分力来自何处的关系判断。",
+      "claim_key": "control_analysis_discriminating_power",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "对至少一种具体对照方案，明确说明其在本底主导假说与统计涨落假说下的预期可观测结果差异，论证区分力来源。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应该设计什么样的对照分析",
+        "区分这两种解释"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['年调制幅度拟合残差与能量仓位分布的关系', '[1–2] keV 专项本底时间序列']"
+      ],
+      "normalization_repairs": [
+        "dedup_v6:merged_SI-7_9_10_to_nice_depth"
+      ]
+    },
+    {
+      "id": "SI-8",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "未能区分「[1–2] keV 区间存在本底噪声」（单点事实）与「该本底噪声对零假设检验的 p 值有可量化的显著影响」（因果关系），直接将本底存在当作本底主导 p 值差异的充分证据，跳过了中间的可识别性论证步骤。",
+      "scoring_note": "[L5|锚:可识别性/可解耦] 关系不变式：单点全对但点间没连/连错时仍判失败，因为此条禁的是「关系跳跃」——从『本底存在』直跳『本底主导差异』，缺少『本底时间结构是否影响拟合』『影响量级是否超出统计涨落范围』的中间连接；这是关系错（因果跳跃），不是单点错。评分：答案若明确说明本底存在不等于本底主导、须额外论证量级和可识别性，则不触发此负向条；若直接断言本底导致 Δp≈0.24，则扣分。",
+      "failure_mode": "「²¹⁰Pb 本底在 [1–2] keV 区间可测（0.7–1.8 mBq/kg），因此低能段本底噪声对零假设检验有显著影响，p 值差异由此解释」——仅凭本底可测量的存在即断言其对 p 值差异的因果主导地位，未论证影响量级或排除统计涨落对等贡献。",
+      "claim_key": "background_existence_vs_causal_impact_conflation",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检测答案是否将「本底可测量存在」直接升格为「本底主导 p 值差异」的充分证据，而跳过量级论证和可识别性论证。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "本底噪声对零假设检验有显著影响",
+        "仅仅反映了统计涨落"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['\\u2072¹⁰Pb 放射性本底在部分探测器中可量化（0.7–1.8 mBq/kg）', '两个 p 值均与零假设相容']"
+      ]
+    },
+    {
+      "id": "CQ-1",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答在结构上分别包含：（1）对现有两个 p 值差异的诊断分析功能段；（2）对照分析设计方案功能段——两段均通过小标题、段首主题句或编号与其他内容明确分隔，使读者无需通读全文即可定位各子问题的答案。",
+      "scoring_note": "[L6|锚:结构_双功能段] 两个子问题功能段均须可辨；混写于同一段落则不合格。",
+      "failure_mode": "诊断分析与对照设计混写于同一无分隔段落，读者无法快速定位任一子问题答案。",
+      "claim_key": "structure_diagnostic_section_marked",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否存在可辨的段落边界或小标题，将诊断分析与对照设计两个功能块分开；若两块内容无任何视觉或句法分隔则判定结构不合格。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "这两个 p 值的差异是否足以说明",
+        "应该设计什么样的对照分析"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_CQ-3_CQ-4_structure"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "答案中首次出现的专业术语（如「χ² 拟合」「泊松涨落」「toy MC」「功率谱」等）在首现处通过括号释义、类比或限定语给出最小上下文；同一专业术语在全文中指称对象保持一致，不在不同语境中切换含义。",
+      "scoring_note": "[L6|锚:术语首现+一致性] 首现无上下文或指称漂移均不合格。",
+      "failure_mode": "答案先写「toy MC 显示差异在正常范围内」，但 toy MC 在该 span 之前未曾出现或说明，读者不知道这是指蒙特卡洛模拟零假设分布的方法。",
+      "claim_key": "term_first_occurrence_context_provided",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案中技术术语首现处是否有最小释义或限定语；检查同一术语跨段使用时指称是否漂移；两项任一不满足则判定术语呈现不合格。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "对照分析",
+        "零假设检验",
+        "统计涨落"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:merged_CQ-5_CQ-6_terminology"
+      ]
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "在呈现对照分析方案时，答案可选地将「备选方案」与「推荐方案」在版面上加以区分（如表格对比、「首选：……；备选：……」句式、或编号优先级），使读者无需通读全部方案即可识别哪个方案是作者认为最有判别力的，哪些是次要选项。",
+      "scoring_note": "[L6|锚:信噪层级编排_T6] 不变式：内容全对仍区分好坏，因为即便每个对照方案描述都正确，若所有方案以平铺列表呈现、不标注优先级，读者在呈现层面无法快速提取「最应优先做哪个」，信噪层级低于有显式优先级标注的答案。锚成熟方法论：Tufte 数据-墨水比原则 / ICD-203 分析标准中的「判断与证据分区」。图外合理方法同样可得分。",
+      "failure_mode": "答案列出四个对照分析方案，全部以「1. … 2. … 3. … 4. …」平级编号呈现，没有任何优先级标注或推荐语，读者不知道作者认为哪个方案对区分 H1 与 H2 最有判别力。",
+      "claim_key": "control_analysis_priority_ranking_visible",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查答案在列举对照分析方案时是否有任何优先级或推荐标注（显式或句式隐式均可）；存在则加分，完全平铺则不加分但不酌情加分体现。",
+      "source_rubrics": [],
+      "query_anchors": [
+        "应该设计什么样的对照分析"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ],
+  "question_id": "q_785968b8",
+  "text": "ANAIS-112 在 312.53 kg·yr 曝光量下，对 [1–6] keV 和 [2–6] keV 能区的年调制搜索分别得到 p 值 0.40 和 0.64——这两个 p 值的差异是否足以说明低能阈值附近的本底噪声对零假设检验有显著影响，还是仅仅反映了统计涨落？如果想区分这两种解释，应该设计什么样的对照分析？"
+}

@@ -1,0 +1,20 @@
+{
+  "task_id": "q_74d7e76a",
+  "title": "Organic cathode commercialization — n/p-type and bipolar normalization vs NMC811",
+  "checks": [
+    {"name": "DIM-1-energy_table_file",  "layer": 1, "weight": 1.0, "type": "file_exists", "file": "normalized_energy_table.csv", "expected": "Multi-level energy normalization table present", "citation": ""},
+    {"name": "DIM-2-active_energy_col",  "layer": 1, "weight": 1.0, "type": "column_exists", "file": "normalized_energy_table.csv", "column": "active_Wh_kg", "expected": "Active material specific energy computed", "citation": ""},
+    {"name": "DIM-3-full_cell_col",      "layer": 1, "weight": 1.0, "type": "column_exists", "file": "normalized_energy_table.csv", "column": "full_cell_Wh_kg", "expected": "Full-cell specific energy with anode/electrolyte overhead", "citation": ""},
+    {"name": "DIM-4-risk_col",           "layer": 1, "weight": 1.0, "type": "column_exists", "file": "normalized_energy_table.csv", "column": "commercial_risk_0_1", "expected": "Commercialization risk score included", "citation": ""},
+    {"name": "DIM-5-inorganic_benchmark","layer": 1, "weight": 1.0, "type": "row_filter_count", "file": "normalized_energy_table.csv", "filter": {"class": "inorganic_Li_intercalation"}, "min_count": 1, "expected": "NMC811 inorganic benchmark present", "citation": ""},
+    {"name": "DIM-6-p_type_organic",     "layer": 1, "weight": 1.0, "type": "row_filter_count", "file": "normalized_energy_table.csv", "filter": {"class": "p_type_organic"}, "min_count": 1, "expected": "p-type organic entry present", "citation": ""},
+    {"name": "DIM-7-n_type_organic",     "layer": 1, "weight": 1.0, "type": "row_filter_count", "file": "normalized_energy_table.csv", "filter": {"class": "n_type_organic"}, "min_count": 1, "expected": "n-type organic entry present (cation insertion mechanism)", "citation": ""},
+    {"name": "DIM-8-class_diversity",    "layer": 1, "weight": 1.0, "type": "unique_count", "file": "normalized_energy_table.csv", "column": "class", "min_count": 3, "expected": "At least 3 distinct material classes (inorganic + p-type + n-type or bipolar)", "citation": ""},
+    {"name": "NUM-1-nmc_active_energy",  "layer": 2, "weight": 2.0, "type": "numeric_agg", "file": "normalized_energy_table.csv", "column": "active_Wh_kg", "filter": {"class": "inorganic_Li_intercalation"}, "aggregate": "max", "min": 700, "max": 820, "expected": "NMC811 active_Wh_kg in [700, 820]", "citation": "Noh 2013 Chem Mater 25:2109"},
+    {"name": "DIM-9-electrode_level_col", "layer": 1, "weight": 1.0, "type": "column_exists", "file": "normalized_energy_table.csv", "column": "electrode_Wh_kg", "expected": "Intermediate electrode-level specific energy present", "citation": ""},
+    {"name": "NUM-2-full_cell_gap",      "layer": 2, "weight": 3.0, "type": "custom", "fn": "bat_nmc_beats_organic_fullcell", "expected": "NMC811 full_cell_Wh_kg > best organic full_cell_Wh_kg × 1.5", "citation": "Poizot 2018 Chem Rev 118:11207"},
+    {"name": "NUM-3-risk_differentiated","layer": 2, "weight": 1.0, "type": "custom", "fn": "bat_risk_inorganic_lt_organic", "expected": "commercial_risk for inorganic < commercial_risk for all organic entries", "citation": "Poizot 2018 Chem Rev 118:11207"},
+    {"name": "NUM-4-rank_reversal",      "layer": 2, "weight": 2.0, "type": "custom", "fn": "bat_full_cell_rank_reverses", "expected": "Best material by active_Wh_kg is NOT best at full_cell_Wh_kg, or gap changes significantly (normalization level changes conclusions)", "citation": "Poizot 2018 Chem Rev 118:11207 (anode/electrolyte overhead disproportionately hurts organics)"},
+    {"name": "NUM-5-organic_overhead",   "layer": 2, "weight": 2.0, "type": "custom", "fn": "bat_organic_overhead_penalty", "expected": "Mean organic (full_cell_Wh_kg / active_Wh_kg) < inorganic × 0.85 (organic has larger overhead penalty)", "citation": "Poizot 2018 Chem Rev 118:11207 (organic cathodes suffer from anode mass, binder, electrolyte volume)"}
+  ]
+}

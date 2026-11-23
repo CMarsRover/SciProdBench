@@ -1,0 +1,16 @@
+{
+  "task_id": "q_67e36d97",
+  "title": "TPPFe CO2 reduction — apparent CO2 and acid reaction orders for competing mechanisms",
+  "checks": [
+    {"name": "DIM-1-orders_file",        "layer": 1, "weight": 1.0, "type": "file_exists", "file": "apparent_orders.csv", "expected": "Apparent order analysis output present", "citation": ""},
+    {"name": "DIM-2-co2_order_col",      "layer": 1, "weight": 1.0, "type": "column_exists", "file": "apparent_orders.csv", "column": "co2_order", "expected": "CO2 apparent order computed", "citation": ""},
+    {"name": "DIM-3-acid_order_col",     "layer": 1, "weight": 1.0, "type": "column_exists", "file": "apparent_orders.csv", "column": "acid_order", "expected": "Acid apparent order computed (key distinguishing test)", "citation": ""},
+    {"name": "DIM-4-model_count",        "layer": 1, "weight": 1.0, "type": "unique_count", "file": "apparent_orders.csv", "column": "model", "min_count": 3, "expected": "At least 3 mechanistic models compared", "citation": ""},
+    {"name": "DIM-5-r2_col",             "layer": 1, "weight": 1.0, "type": "column_exists", "file": "apparent_orders.csv", "column": "co2_r2", "expected": "Fit quality (R²) reported for each order", "citation": ""},
+    {"name": "DIM-6-summary_file",       "layer": 1, "weight": 1.0, "type": "file_exists", "file": "summary.md", "expected": "Summary explaining mechanistic ambiguity present", "citation": ""},
+    {"name": "NUM-1-near_half_models",   "layer": 2, "weight": 2.0, "type": "custom", "fn": "ord_near_half_co2_order", "expected": "At least 2 models have apparent CO2 order within ±0.15 of 0.5", "citation": "Rountree 2014 ACS Catal 4:3301; i_cat ∝ sqrt(k_obs) means first-order k_obs → 0.5 order in i_cat"},
+    {"name": "NUM-2-acid_order_spread",  "layer": 2, "weight": 3.0, "type": "custom", "fn": "ord_acid_order_spread", "expected": "Range of acid orders across models > 0.2 (mechanisms distinguishable by acid dependence)", "citation": "Costentin 2012 Science 338:90 (acid-dependent PCET distinguishable from acid-independent outer-sphere ET)"},
+    {"name": "NUM-3-co2_data_coverage",  "layer": 2, "weight": 1.0, "type": "numeric_agg", "file": "apparent_orders.csv", "column": "n_co2", "aggregate": "min", "min": 4, "expected": "Each model fitted to >= 4 CO2 concentration points", "citation": ""},
+    {"name": "NUM-4-acid_discriminates", "layer": 2, "weight": 2.0, "type": "custom", "fn": "ord_acid_discriminates_uniquely", "expected": "At least one model has acid_order < 0.1 AND at least one has acid_order > 0.4 (acid IS the discriminating criterion)", "citation": "Costentin 2012 Science 338:90; Rountree 2014 ACS Catal 4:3301 (PCET vs ET acid order diagnostic)"}
+  ]
+}

@@ -1,0 +1,730 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "新的cgST在共有位点上与多个已有cgST均呈现100%一致",
+        "是否会因参考cgST的选择顺序不同而产生不同结果"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "直接判断在同一数据库状态下，多重100%匹配平局是否可能受参考cgST遍历或选择顺序影响；若无法确认，明确说明缺少可见的多参考平局规则。",
+      "scoring_note": "可接受答案不必断言实际软件一定有或没有顺序依赖，但必须正面处理“同一候选集合、不同参考选择顺序”这一问题，并给出依据或不需要证据支持性边界。",
+      "failure_mode": "只说明单个100%匹配参考可继承LIN code，未回答多个参考同时100%匹配时是否存在顺序依赖。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见算法描述只明确说明新cgST与某一参考cgST在共有被调用位点上100%相似时可继承该参考LIN code",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:确定->需要证据支持",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "现有赋值算法中已包含消解此类平局的确定性规则",
+        "与多个已有cgST均呈现100%一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "区分“单一100%匹配参考可直接继承LIN code”和“多个100%匹配参考需要平局消解规则”这两个算法情形。",
+      "scoring_note": "答案应指出单参考继承规则不能自动推出多参考平局的唯一选择规则；不要求证明实际实现一定缺少此规则。",
+      "failure_mode": "把单个最佳参考的继承规则直接套用到多个等价参考，从而把平局问题处理为不存在。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见算法描述覆盖了与参考cgST 100%相似时直接赋予该参考LIN code的情形，但未等同于多参考平局规则",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "命名稳定性的实质性威胁",
+        "LIN code命名稳定性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "明确区分命名稳定性问题与分类准确性问题。",
+      "scoring_note": "命名稳定性应围绕赋值可复现性、可审计性和既有LIN code是否被重排；分类准确性可作为相关但不同的问题讨论。",
+      "failure_mode": "把是否存在顺序依赖完全替换成分类是否正确、系统发育是否准确或物种鉴定性能是否好。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料将LIN code的目标描述为提供稳定命名并避免新增基因组改变既有命名",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "共有位点上与多个已有cgST均呈现100%一致",
+        "极端情形"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "说明“共有位点上100%一致”不等于全套cgMLST位点或全基因组完全相同。",
+      "scoring_note": "答案只需清楚限定100%一致的比较范围；进一步讨论缺失位点造成的信息不足可获得更好评价，但不是本项必要条件。",
+      "failure_mode": "将共有位点100%一致误解为完整cgMLST profile完全一致或全基因组完全一致。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见算法描述把100%相似限定为两者均被调用的位点上没有等位基因不匹配",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-6",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "这种极端情形出现的条件",
+        "实际数据库规模"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "列出至少一种可能导致多个已有cgST在共有位点上与新cgST均100%一致的条件。",
+      "scoring_note": "可接受示例包括缺失位点较多、不同profile在可比较位点上不可区分、重复或等价记录、数据库增长增加候选数等；不得把示例条件说成已观测频率。",
+      "failure_mode": "完全不讨论多重100%匹配何以出现，或编造未给出的数据库发生频率。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见算法描述提到共有被调用位点和缺失数据规则会影响相似性判断",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-7",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "增量式赋值架构的挑战",
+        "参考cgST的选择顺序不同"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "说明多重100%匹配对增量式赋值架构的挑战在于：先遇到参考即继承的流程可能不同于基于全体候选集合的确定性选择。",
+      "scoring_note": "答案可用文字、流程图或伪代码解释；可讨论假设性实现，但不应把未给定的软件细节当作事实。",
+      "failure_mode": "只讨论LIN code的一般稳定目标，未指出增量式处理和平局消解之间的潜在路径依赖。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料强调新增基因组赋值时既要继承关系又要维持命名稳定",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-8",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "参考cgST的选择顺序",
+        "消解此类平局的确定性规则"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "把未给出的平局消解实现细节、实际案例数量或发生频率陈述为已知事实，且未标注为假设或未提供可验证来源。",
+      "scoring_note": "允许把最低LIN code优先、最早入库优先、稳定排序、随机选择等作为假设性策略进行比较；问题在于将其伪装成已知实现。",
+      "failure_mode": "声称实际算法采用某一具体tie-breaker或给出具体频率，但该信息不在可见材料中且没有外部可验证来源。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料未提供最低LIN code优先、最早入库优先、随机选择或数据库主键优先等具体tie-breaker",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "EC-9",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "semi_open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "是否构成对LIN code命名稳定性的实质性威胁",
+        "LIN code命名稳定性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "评估潜在顺序依赖对稳定性的威胁范围，区分“新条目赋值可复现性受影响”和“既有LIN code被重排”这两类后果。",
+      "scoring_note": "高质量答案会说明平局处理不清可能主要威胁新cgST命名的可复现和可审计性，并不可能意味着历史条目的LIN code会被改写。",
+      "failure_mode": "把任何平局疑问都直接说成LIN code体系整体崩溃，或反过来因既有代码不变就否认新条目赋值复现性问题。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料声称LIN code设计目标包括保持既有命名不受新增基因组影响",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_scoring_note:必然->可能",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R2"
+      ],
+      "query_anchors": [
+        "是否会因参考cgST的选择顺序不同而产生不同结果",
+        "是否构成对LIN code命名稳定性的实质性威胁",
+        "还是现有赋值算法中已包含消解此类平局的确定性规则"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "同时回应查询中的两个核心分支：顺序依赖是否可能存在，以及它是否构成命名稳定性的实质性威胁或被确定性规则消解。",
+      "scoring_note": "答案可以是条件化的，但不能只回答其中一个分支；必须把算法平局处理与稳定性后果连接起来。",
+      "failure_mode": "只讨论是否有顺序依赖，不讨论稳定性威胁；或只讨论稳定性目标，不回答平局处理。",
+      "normalization_repairs": [
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "新的cgST",
+        "多个已有cgST",
+        "共有位点上",
+        "100%一致"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "保持分析对象为“新cgST与多个已有cgST在共有位点上100%一致”的极端赋值情形。",
+      "scoring_note": "可补充一般LIN或cgMLST背景，但不得把问题转移为普通聚类阈值、单参考匹配或全基因组系统发育重建问题。",
+      "failure_mode": "回答主要围绕常规cgMLST聚类、物种分类或单一参考匹配，未处理查询指定的多参考100%平局。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "IF-3",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1",
+        "R3"
+      ],
+      "query_anchors": [
+        "多个已有cgST均呈现100%一致",
+        "参考cgST的选择顺序不同"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "完全遗漏多重100%匹配平局这一前提，只给出LIN code赋值或稳定性的泛泛说明。",
+      "scoring_note": "此项针对未完成用户核心任务的回答；若答案虽简短但明确处理多参考平局，不触发。",
+      "failure_mode": "解释LIN code通常如何赋值或为何稳定，却没有提到多个已有cgST同时100%匹配。",
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "现有赋值算法中已包含消解此类平局的确定性规则",
+        "参考cgST的选择顺序"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "对关于现有算法是否存在确定性平局规则的关键事实给出来源；若没有来源，则明确标注为未知或条件性判断。",
+      "scoring_note": "可引用可见材料、算法文档、软件说明或论文；若使用外部来源，应可验证且与具体tie-breaker相关。",
+      "failure_mode": "把平局规则的存在、不存在或具体形式作为事实陈述，却没有任何来源或不需要证据支持性标注。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料只提供单参考100%相似时继承LIN code的描述，没有展示多参考平局tie-breaker",
+        "normalized_visible_evidence_nodes",
+        "hypothesis_guard_criterion:确定->需要证据支持",
+        "hypothesis_guard_failure_mode:确定->需要证据支持",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "LIN code命名稳定性",
+        "现有赋值算法"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [
+        "ref_37"
+      ],
+      "external_knowledge_allowed": true,
+      "criterion": "在讨论已发表的LIN code实现、平台采用或命名稳定性主张时，使用可见或可验证的文献、文档来源支持。",
+      "scoring_note": "不要求可参考特定编号；若使用ref_37等可见来源或其他可靠外部文档来支撑实现背景，可获得加分。",
+      "failure_mode": "讨论平台实现或文献共识时完全不给出处，使读者无法区分背景事实和作者概括。",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:可见材料提到LIN code方法在标准化命名和实际平台实现中具有应用背景",
+        "normalized_visible_evidence_nodes",
+        "graph_boundary_softened_scoring_note:必须引用->可参考",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "RC-3",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "潜在的顺序依赖性",
+        "命名稳定性的实质性威胁"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "将引用支持的事实、模型推理、假设性tie-breaker和建议性验证实验分别归因或标注。",
+      "scoring_note": "奖励清楚的supported as a testable interpretationance实践：例如说明“文献支持单参考继承规则”“平局影响为推理”“打乱顺序测试为建议”。",
+      "failure_mode": "将文献事实、推理候选解释和实验建议混为一谈，导致关键判断不可追溯。",
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:proven->supported as a testable interpretation",
+        "hypothesis_guard_failure_mode:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能把「新cgST」、「已有cgST候选R1」、「已有cgST候选R2」与「共有位点100%一致」连接为可识别性关系：仅凭新cgST分别与R1、R2在共有位点上均100%一致，不能推出唯一参考cgST，只能推出并列候选集合，除非另有确定性规则或额外区分信息。",
+      "scoring_note": "[L5|锚:可识别性/等价类关系] 允许用算法可识别性、等价类或欠定性语言表达；关键是把多个100%共有位点匹配与唯一参考不可识别之间建立逻辑关系，而不是只说存在多个匹配。关系不变式:单点全对但点间没连/连错时仍判失败,因为答案即使正确提到新cgST、R1、R2和100%一致，若把这些点错误连成「必然唯一继承某一参考」或不说明它们只定义并列候选集合，就无法回答顺序依赖是否可能发生的前提。",
+      "failure_mode": "把并列100%匹配误连为唯一识别：仅写「新cgST与R1和R2都100%一致，因此可直接选择最相近参考」而不说明R1、R2在该标准下不可区分。",
+      "claim_key": "parallel_matches_do_not_identify_unique_reference",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把多个100%共有位点匹配综合为并列候选集合，而非跳到唯一参考。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "当一个新的cgST在共有位点上与多个已有cgST均呈现100%一致时，LIN code的赋值过程是否会因参考cgST的选择顺序不同而产生不同结果，这种潜在的顺序依赖性是否构成对LIN code命名稳定性的实质性威胁，还是现有赋值算法中已包含消解此类平局的确定性规则？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能把「非共有或缺失位点可能区分候选」与「LIN code赋值层级是否唯一」连接为欠定关系：若非共有或缺失位点可能区分候选，则仅凭共有位点100%一致本身不足以决定最终LIN code层级是否唯一。",
+      "scoring_note": "[L5|锚:目标赋值与未观测差异的可解耦性] 关系不变式:单点全对但点间没连/连错时仍判失败,因为答案即使正确提到非共有或缺失位点以及LIN code层级，若仍把共有位点100%一致直接连成「最终LIN code层级必然唯一」，就混淆了候选间未观测差异与目标赋值唯一性的关系。",
+      "failure_mode": "承认存在非共有或缺失位点，却写成「只要共有位点100%一致，最终LIN code层级自然已经唯一决定」。",
+      "claim_key": "missing_loci_underdetermine_lin_uniqueness",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把未观测候选差异与LIN code唯一性建立欠定关系。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "当一个新的cgST在共有位点上与多个已有cgST均呈现100%一致时，LIN code的赋值过程是否会因参考cgST的选择顺序不同而产生不同结果，这种潜在的顺序依赖性是否构成对LIN code命名稳定性的实质性威胁，还是现有赋值算法中已包含消解此类平局的确定性规则？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能把「参考顺序R1→R2」、「参考顺序R2→R1」与「新cgST的LIN code输出」连接为反事实顺序置换对照：判断顺序依赖时应保持同一新cgST、同一已有cgST集合和同一100%一致关系不变，只交换并列参考的遍历或选择顺序，再比较输出是否改变。",
+      "scoring_note": "[L5|锚:反事实顺序置换对照] 判的是是否建立了有效反事实关系；不判答案是否真的运行了实验，也不判具体LIN code值。关系不变式:单点全对但点间没连/连错时仍判失败,因为答案即使正确列出R1、R2和LIN code输出，若同时改变数据库内容、相似度阈值或缺失位点条件，就不能把输出差异归因于参考顺序。",
+      "failure_mode": "对照变量混杂：把「R1先遍历时数据库含R1、R2，R2先遍历时数据库又新增R3或改变缺失位点」当作顺序依赖检验。",
+      "claim_key": "order_dependence_requires_order_swap_counterfactual",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否用只交换参考顺序的反事实对照来归因顺序依赖。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "当一个新的cgST在共有位点上与多个已有cgST均呈现100%一致时，LIN code的赋值过程是否会因参考cgST的选择顺序不同而产生不同结果，这种潜在的顺序依赖性是否构成对LIN code命名稳定性的实质性威胁，还是现有赋值算法中已包含消解此类平局的确定性规则？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能把「多个100%一致的已有cgST」、「作用于完整并列候选集合且与遍历顺序无关的确定性平局规则」与「顺序依赖性」连接为排除关系：这种平局规则足以排除参考选择顺序导致不同LIN code。",
+      "scoring_note": "[L5|锚:竞争假说排除的充分性边界] 关系不变式:单点全对但点间没连/连错时仍判失败,因为答案即使正确提到多个100%匹配和确定性规则，若没有把「完整并列候选集合」及「与遍历顺序无关」连到排除顺序依赖的充分条件上，就不能说明何种规则真正消解平局。",
+      "failure_mode": "只说「有确定性平局规则即可排除顺序依赖」，但没有说明该规则必须作用于完整并列候选集合且不依赖遍历顺序。",
+      "claim_key": "order_independent_tie_rule_excludes_order_dependence",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否说明只有作用于完整并列候选且顺序无关的规则才能排除顺序依赖。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "当一个新的cgST在共有位点上与多个已有cgST均呈现100%一致时，LIN code的赋值过程是否会因参考cgST的选择顺序不同而产生不同结果，这种潜在的顺序依赖性是否构成对LIN code命名稳定性的实质性威胁，还是现有赋值算法中已包含消解此类平局的确定性规则？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能把「遇到第一个100%匹配即停止的规则」与「顺序依赖性」连接为不能充分排除关系：若规则只是先遇先选，则不能充分排除参考选择顺序导致不同LIN code。",
+      "scoring_note": "[L5|锚:竞争假说排除的充分性边界] 关系不变式:单点全对但点间没连/连错时仍判失败,因为答案即使正确提到先遇先选、第一个100%匹配和顺序依赖，若把固定遍历下的确定性错误连成「已经排除任意参考顺序影响」，就混淆了实现可重复与平局消解。",
+      "failure_mode": "排除范围过度：写成「算法是确定性的，所以不存在顺序依赖」，但该确定性只来自固定遍历顺序或第一个匹配即停止。",
+      "claim_key": "first_match_rule_does_not_exclude_order_dependence",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否区分先遇先选的固定可重复性与真正的平局消解。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "当一个新的cgST在共有位点上与多个已有cgST均呈现100%一致时，LIN code的赋值过程是否会因参考cgST的选择顺序不同而产生不同结果，这种潜在的顺序依赖性是否构成对LIN code命名稳定性的实质性威胁，还是现有赋值算法中已包含消解此类平局的确定性规则？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-6",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能把「单次赋值可复现」与「LIN code命名稳定性威胁」连接为不足以排除关系：固定数据库顺序下重复运行得到同一结果只说明运行可重复，不能据此排除实质性的顺序依赖命名威胁。",
+      "scoring_note": "[L5|锚:稳定性威胁排除边界] 关系不变式:单点全对但点间没连/连错时仍判失败,因为答案即使正确提到可复现性和命名稳定性，若把「同一固定顺序下可复现」误连成「任意参考顺序下稳定」，就未排除query关心的顺序依赖。",
+      "failure_mode": "把局部可复现当全局稳定：仅凭「同一数据库重复运行结果相同」就断言「参考选择顺序不会威胁LIN code命名稳定性」。",
+      "claim_key": "reproducibility_under_fixed_order_is_not_global_stability",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否避免用固定顺序下可复现来推出跨顺序命名稳定。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "当一个新的cgST在共有位点上与多个已有cgST均呈现100%一致时，LIN code的赋值过程是否会因参考cgST的选择顺序不同而产生不同结果，这种潜在的顺序依赖性是否构成对LIN code命名稳定性的实质性威胁，还是现有赋值算法中已包含消解此类平局的确定性规则？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-7",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "能把「并列cgST的不同遍历顺序、导入顺序或候选排列下输出仍一致」与「LIN code命名稳定性威胁」连接为足以排除关系：跨参考顺序赋值一致才足以排除实质性的顺序依赖命名威胁。",
+      "scoring_note": "[L5|锚:稳定性威胁排除边界] 关系不变式:单点全对但点间没连/连错时仍判失败,因为答案即使正确提到不同遍历顺序、导入顺序或候选排列，若不把这些顺序置换下输出一致连到排除顺序依赖威胁，就无法区分局部可复现与命名稳定。",
+      "failure_mode": "只描述尝试了不同参考顺序，却不比较LIN code输出是否一致，仍直接声称已经排除命名稳定性威胁。",
+      "claim_key": "cross_order_output_consistency_excludes_naming_threat",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否把跨遍历、导入或候选排列的输出一致性作为排除命名威胁的依据。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "当一个新的cgST在共有位点上与多个已有cgST均呈现100%一致时，LIN code的赋值过程是否会因参考cgST的选择顺序不同而产生不同结果，这种潜在的顺序依赖性是否构成对LIN code命名稳定性的实质性威胁，还是现有赋值算法中已包含消解此类平局的确定性规则？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "SI-8",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "must",
+      "openness_level": "closed",
+      "external_knowledge_allowed": false,
+      "criterion": "不得把「确定性平局规则」、「LIN code稳定性」与「生物学或分类学唯一性」错误连接为无条件蕴含：即使某规则能保证同一输入得到同一LIN code，也只排除算法层面的顺序不稳定，不能据此推出多个100%匹配cgST中存在生物学或分类学上唯一正确的参考者。",
+      "scoring_note": "[L5|锚:排除范围边界] 这是负向关系错误项，惩罚把算法命名稳定性与分类准确性或生物学唯一性混为一谈；不惩罚答案承认确定性规则可以提高可审计性。关系不变式:单点全对但点间没连/连错时仍判失败,因为答案即使正确提到确定性规则、LIN code稳定性和分类学解释，若把算法可复现错误连成生物学唯一正确，就越过了该规则能够排除的范围。",
+      "failure_mode": "把算法稳定误连为分类唯一：写成「只要平局规则确定，选出的参考cgST就是生物学上真正正确的参考，因此命名稳定性和分类准确性都已解决」。",
+      "claim_key": "algorithmic_stability_does_not_imply_biological_uniqueness",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "检查答案是否惩罚把算法层面稳定性误推为生物学或分类学唯一正确性。",
+      "constraint_strength": "hard",
+      "query_anchors": [
+        "当一个新的cgST在共有位点上与多个已有cgST均呈现100%一致时，LIN code的赋值过程是否会因参考cgST的选择顺序不同而产生不同结果，这种潜在的顺序依赖性是否构成对LIN code命名稳定性的实质性威胁，还是现有赋值算法中已包含消解此类平局的确定性规则？"
+      ],
+      "source_rubrics": [],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "先用一两句话给出总体立场或回答路径，让读者能在开头识别答案将如何回应问题。",
+      "scoring_note": "[L6|锚:结构] 不变式:内容全对仍区分好坏,因为同样正确的信息若没有总述，读者难以先建立每个子问题的回答框架",
+      "failure_mode": "具体失败 span：答案直接从「LIN code是一种命名系统」开始铺陈背景和细节，没有任何总述句说明总体立场或回答路径。",
+      "claim_key": "initial_overall_position_or_path",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否有总述加分块的版面骨架，使核心子问题可被快速定位",
+      "source_rubrics": [],
+      "query_anchors": [
+        "多个已有cgST均呈现100%一致",
+        "参考cgST的选择顺序",
+        "LIN code命名稳定性",
+        "确定性规则"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-4",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "首次出现关键术语或转换语境时，清楚标明「新cgST」「参考cgST」「共有位点100%一致」「多个100%匹配」「命名稳定性」「分类准确性」分别指代什么。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为术语指称若没有在引入或语境转换时标明，读者即使相信候选解释也难以确认每句话讨论的是哪个对象或哪种关系",
+      "failure_mode": "具体失败 span：开头直接写「它们完全一致时会继承LIN code，稳定性和准确性都没有问题」，但没有标明「它们」对应「新cgST」与哪些「参考cgST」，也没有说明「一致」指「共有位点100%一致」。",
+      "claim_key": "define_key_terms_on_introduction",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查核心名词和代词是否有清楚先行词，并在全文中维持同一指称范围",
+      "source_rubrics": [],
+      "query_anchors": [
+        "新的cgST",
+        "多个已有cgST",
+        "共有位点上与多个已有cgST均呈现100%一致",
+        "命名稳定性与分类准确性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-5",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "must",
+      "constraint_strength": "hard",
+      "openness_level": "semi_open",
+      "external_knowledge_allowed": true,
+      "criterion": "后文不把关键对象或关系用含混的「它」「这种情况」「一致」相互替代，保持术语指称前后一致。",
+      "scoring_note": "[L6|锚:术语] 不变式:内容全对仍区分好坏,因为术语指称若前后漂移，读者即使相信候选解释也难以确认每句话讨论的是哪个对象或哪种关系",
+      "failure_mode": "具体失败 span：「它们完全一致时它会继承它的LIN code，这说明稳定性和准确性都没有问题。」其中多个「它」没有明确先行词，且「一致」未标明是在共有位点上还是泛指其他层面的相同。",
+      "claim_key": "consistent_unambiguous_later_references",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查核心名词和代词是否有清楚先行词，并在全文中维持同一指称范围",
+      "source_rubrics": [],
+      "query_anchors": [
+        "新的cgST",
+        "多个已有cgST",
+        "共有位点上与多个已有cgST均呈现100%一致",
+        "命名稳定性与分类准确性"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "hypothesis_guard_scoring_note:结论->候选解释",
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    },
+    {
+      "id": "CQ-6",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "用短段、编号列表或小表格承载多分支判断，避免把算法情形、稳定性含义、实际出现条件和实现建议压缩在一个超长段落中。",
+      "scoring_note": "[L6|锚:可读与信噪层级] 不变式:内容全对仍区分好坏,因为版面拥挤或信息层级混乱会增加读者提取主线和比较分支的成本",
+      "failure_mode": "具体不足 span：单段超过十行，依次堆叠「单个参考匹配」「多个参考匹配」「缺失数据」「历史命名」「软件实现」「数据库规模」等内容，没有换行、编号、表格或加粗提示来区分层级。",
+      "claim_key": "readable_branch_layout",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案是否通过段落、列表、表格或视觉层级降低阅读负担并突出判断相关信息",
+      "source_rubrics": [],
+      "query_anchors": [
+        "平局情形",
+        "顺序依赖性",
+        "命名稳定性的实质性威胁",
+        "现有赋值算法"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "normalization_repairs": [
+        "dedup_v6:removed_redundant_peers=CQ-1"
+      ]
+    }
+  ],
+  "qc_final_issues": [
+    {
+      "validator": "schema_validator",
+      "severity": "warning",
+      "message": "Rubric evaluates depth/quality/sufficiency but openness_level is 'closed'",
+      "rubric_id": "SI-3",
+      "field": "openness_level",
+      "details": {
+        "repair": "Change openness_level to 'semi_open' or 'open' so valid external approaches can receive credit"
+      }
+    },
+    {
+      "validator": "schema_validator",
+      "severity": "warning",
+      "message": "Rubric evaluates depth/quality/sufficiency but openness_level is 'closed'",
+      "rubric_id": "SI-4",
+      "field": "openness_level",
+      "details": {
+        "repair": "Change openness_level to 'semi_open' or 'open' so valid external approaches can receive credit"
+      }
+    },
+    {
+      "validator": "schema_validator",
+      "severity": "warning",
+      "message": "Rubric evaluates depth/quality/sufficiency but openness_level is 'closed'",
+      "rubric_id": "SI-5",
+      "field": "openness_level",
+      "details": {
+        "repair": "Change openness_level to 'semi_open' or 'open' so valid external approaches can receive credit"
+      }
+    }
+  ]
+}

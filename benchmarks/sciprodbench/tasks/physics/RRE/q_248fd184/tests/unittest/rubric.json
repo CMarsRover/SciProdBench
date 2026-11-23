@@ -1,0 +1,115 @@
+{
+  "task_id": "q_248fd184",
+  "kind": "earendel_lensing",
+  "title": "Earendel microlensing Sigma_star uncertainty",
+  "gold_contract": "run_py_analyze_earendel",
+  "checks": [
+    {
+      "name": "EAR-DIM-1",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "magnification_by_sigma_star.csv",
+      "expected": "magnification scan over Sigma_star values must be produced"
+    },
+    {
+      "name": "EAR-DIM-2",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "unique_count",
+      "file": "magnification_by_sigma_star.csv",
+      "column": "Sigma_star_Msun_pc2",
+      "min_count": 3,
+      "expected": "scan >= 3 distinct Sigma_star values to characterize the uncertainty range"
+    },
+    {
+      "name": "EAR-DIM-3",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "magnification_by_sigma_star.csv",
+      "column": "mu_total",
+      "expected": "mu_total = |mu_parallel * mu_perp| must be computed for each model row"
+    },
+    {
+      "name": "EAR-DIM-4",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "magnification_by_sigma_star.csv",
+      "column": "delensed_radius_pc",
+      "expected": "delensed source radius = observed_arc_pc / |mu_parallel| must be estimated"
+    },
+    {
+      "name": "EAR-DIM-5",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "magnification_by_sigma_star.csv",
+      "column": "single_star_consistent",
+      "expected": "binary flag: single-star consistency check (radius < stellar scale AND mu > threshold)"
+    },
+    {
+      "name": "EAR-DIM-6",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "microlensing_monte_carlo_sigma_scan.csv",
+      "expected": "MC uncertainty scan required — point estimate alone insufficient near critical curve"
+    },
+    {
+      "name": "EAR-DIM-7",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "microlensing_monte_carlo_sigma_scan.csv",
+      "column": "mu_p16",
+      "expected": "16th percentile of MC magnification distribution"
+    },
+    {
+      "name": "EAR-DIM-8",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "microlensing_monte_carlo_sigma_scan.csv",
+      "column": "mu_p84",
+      "expected": "84th percentile of MC magnification distribution (p84-p16 = 1-sigma uncertainty band)"
+    },
+    {
+      "name": "EAR-DIM-9",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "unique_count",
+      "file": "microlensing_monte_carlo_sigma_scan.csv",
+      "column": "Sigma_star_Msun_pc2",
+      "min_count": 3,
+      "expected": "MC scan must cover >= 3 Sigma_star values (matching deterministic scan)"
+    },
+    {
+      "name": "EAR-DIM-10",
+      "layer": 1,
+      "weight": 0.5,
+      "type": "file_exists",
+      "file": "sigma_star_uncertainty_ratios.csv",
+      "expected": "ratio analysis showing how much mu and radius change across Sigma_star"
+    },
+    {
+      "name": "EAR-DIM-12",
+      "layer": 1,
+      "weight": 0.5,
+      "type": "column_exists",
+      "file": "microlensing_monte_carlo_sigma_scan.csv",
+      "column": "qualitative_change_risk",
+      "expected": "flag whether MC uncertainty spans across the critical curve (qualitative change in interpretation)"
+    },
+    {
+      "name": "EAR-NUM-3",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "custom",
+      "fn": "ear_mc_consistent_with_deterministic",
+      "expected": "declared MC uncertainty bounds must be finite and ordered: mu_p16 < mu_p84",
+      "citation": ""
+    }
+  ]
+}

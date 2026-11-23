@@ -1,0 +1,400 @@
+{
+  "rubrics": [
+    {
+      "id": "EC-1",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "外部临床药物验证是否足以支持'优于现有方法'，还是只能作为临床相关性展示"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response explicitly distinguishes between a clinical relevance demonstration (showing predictions are plausible on real-world therapeutic drugs) and a statistically powered benchmark comparison (providing controlled evidence of superiority over competing models), and reaches a clear judgment about which category the 15-drug TDM validation belongs to.",
+      "scoring_note": "Must articulate at least two concrete reasons why a small external case study differs in evidentiary strength from a controlled benchmark comparison (e.g., small sample size, lack of head-to-head competitor evaluation, absence of statistical significance testing). Merely stating they are different without reasoning is insufficient.",
+      "failure_mode": "Treats the TDM validation as interchangeable with a benchmark comparison, or fails to address whether the evidence supports a superiority claim versus a clinical relevance signal.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The TDM validation on 15 drugs with 6 identified inhibitors at 51–80% accuracy represents a clinical applicability demonstration rather than a controlled benchmark",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-2",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "同一外部未见药物集、同一 CYP 亚型标签、同一 scaffold split、同一类别阈值和相同指标如 MCC、AUPRC、BA、F1 下重新评估"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response affirms that a fair head-to-head comparison requires aligning multiple evaluation axes simultaneously — including at minimum the test set composition, activity/inhibition label definitions, data splitting strategy, and performance metrics — rather than treating any single axis alignment as sufficient.",
+      "scoring_note": "The response should convey that misalignment on any one axis can invalidate a comparison. It need not list all five axes named in the query but must convey the principle of multi-axis alignment and name at least three specific axes.",
+      "failure_mode": "Mentions only one or two alignment requirements (e.g., 'same metrics') without recognizing that simultaneous control of multiple axes is necessary for a valid comparison.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Competing models such as GTransCYPs and PubChem-based deep learning CYP inhibition models use their own benchmark protocols and evaluation settings",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-3",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R3"
+      ],
+      "query_anchors": [
+        "同一 scaffold split"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response explains why controlling structural similarity (e.g., via scaffold splitting or Tanimoto-distance-based splitting) between training and external test compounds is essential, and why merely excluding exact compounds from training is insufficient to demonstrate genuine generalization.",
+      "scoring_note": "Must convey that molecular similarity leakage can inflate apparent performance on 'unseen' drugs. Acceptable if the response uses any scientifically sound description of this issue (scaffold split, analog bias, nearest-neighbor leakage, etc.).",
+      "failure_mode": "Accepts the claim that drugs were 'not in training data' as sufficient evidence of an unbiased external test, without questioning structural overlap.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The 15 TDM drugs were stated to be absent from training/validation data, but structural similarity to training compounds was not explicitly controlled",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-4",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "相同指标如 MCC、AUPRC、BA、F1"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response recognizes that metric choice is consequential because CYP450 inhibition datasets typically exhibit class imbalance, and explains why imbalance-sensitive metrics (e.g., MCC, AUPRC, balanced accuracy) provide more informative assessments than overall accuracy alone when comparing models.",
+      "scoring_note": "The response should connect class imbalance to the inadequacy of accuracy as a sole comparison metric. Must articulate why at least one imbalance-aware metric is essential. Query requirement justifies must-level despite no expert rubric anchor.",
+      "failure_mode": "Lists metrics mechanically without explaining why class imbalance makes metric choice consequential for model comparison validity.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:CYP450 inhibition datasets typically exhibit class imbalance; accuracy alone can be misleading",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "EC-5",
+      "dimension": "Explicit Criteria",
+      "dimension_code": "EC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "同一类别阈值"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response identifies that the definition of 'CYP450 inhibitor' depends on the activity threshold chosen (e.g., IC50 cutoff), and that comparing models trained or evaluated with different inhibition thresholds introduces a confound that must be controlled.",
+      "scoring_note": "Acceptable if the response discusses this in terms of label consistency, threshold harmonization, or bioactivity cutoff alignment. Need not specify a particular IC50 value.",
+      "failure_mode": "Assumes all compared models use the same definition of 'inhibitor' without questioning label consistency.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:Different studies may use different activity cutoffs (e.g., IC50 thresholds) to define 'inhibitor' vs 'non-inhibitor'",
+        "normalized_visible_evidence_nodes"
+      ]
+    },
+    {
+      "id": "IF-1",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "closed",
+      "constraint_strength": "hard",
+      "source_rubrics": [],
+      "query_anchors": [
+        "外部临床药物验证是否足以支持'优于现有方法'，还是只能作为临床相关性展示",
+        "若要与 GTransCYPs 或基于 PubChem 的深度学习 CYP 抑制模型公平比较，是否必须…下重新评估"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": false,
+      "criterion": "The response addresses both explicit questions in the query: (1) whether the TDM validation is sufficient for a superiority claim or only serves as clinical relevance evidence, and (2) whether a controlled re-evaluation under unified conditions is necessary for fair comparison with named competing models.",
+      "scoring_note": "Must-level because the query contains two distinct question marks representing two sub-questions, both of which require explicit answers. Answering only one constitutes incomplete instruction following.",
+      "failure_mode": "Addresses only one of the two questions (either the sufficiency question or the re-evaluation necessity question) while ignoring or only tangentially touching the other."
+    },
+    {
+      "id": "IF-2",
+      "dimension": "Instruction Following",
+      "dimension_code": "IF",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "GTransCYPs 或基于 PubChem 的深度学习 CYP 抑制模型"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response engages with the named competing models (GTransCYPs and/or PubChem-based deep learning CYP inhibition models) as concrete comparators rather than discussing fair comparison only in generic abstract terms.",
+      "scoring_note": "Must demonstrate awareness that the query asks about specific model families, not abstract competitors. Acceptable if the response discusses properties of these model types (e.g., their data sources, architectures, or evaluation protocols) even without citing specific papers. Alternative valid approaches to characterizing these models should receive credit.",
+      "failure_mode": "Discusses fair comparison requirements only in generic terms without engaging with the specific competing model types named in the query."
+    },
+    {
+      "id": "RC-1",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "medium",
+      "source_rubrics": [],
+      "query_anchors": [
+        "与 GTransCYPs 或基于 PubChem 的深度学习 CYP 抑制模型公平比较"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response clearly distinguishes between claims derived from the query's stated facts (e.g., 15 drugs, 6 inhibitors identified, 51–80% accuracy), claims that would require access to the original study's full data, and claims based on general scientific knowledge or reasoning about model comparison methodology.",
+      "scoring_note": "Must-level because the query asks the reader to evaluate evidence quality, which inherently requires distinguishing between given facts and inferred conclusions. Alternative framings of source attribution (e.g., 'based on the reported results' vs. 'from general methodological principles') should receive credit.",
+      "failure_mode": "Presents inferences or general methodological claims as if they were directly stated facts from the query, or vice versa, without distinguishing evidence sources.",
+      "normalization_repairs": [
+        "removed_non_visible_evidence_nodes:The query implicitly references published models that have their own evaluation protocols and published results",
+        "normalized_visible_evidence_nodes",
+        "dedup_v6:dropped_CQ-1_hedge_RC-1_covers"
+      ]
+    },
+    {
+      "id": "RC-2",
+      "dimension": "References & Citation",
+      "dimension_code": "RC",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "GTransCYPs 或基于 PubChem 的深度学习 CYP 抑制模型"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response provides When making claims about competing models' evaluation protocols, data sources, or performance characteristics, the response either cites relevant literature or explicitly marks such claims as based on general domain knowledge, avoiding unsourced assertions presented as established facts.",
+      "scoring_note": "Award credit for transparent attribution practices. Acceptable to mark claims as 'based on typical practices in the CYP prediction literature' or similar hedging when specific citations are not available. No penalty for omission if the response simply avoids making unsourced factual claims about competitors.",
+      "failure_mode": "Makes specific factual claims about competing models' training data, performance, or protocols without any source attribution or uncertainty marking.",
+      "normalization_repairs": [
+        "rewrote_criterion_to_the_response_template"
+      ]
+    },
+    {
+      "id": "SI-1",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "外部临床药物验证是否足以支持'优于现有方法'，还是只能作为临床相关性展示"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response integrates the small sample size (15 drugs), the absence of comparator model results on the same drug set, and the lack of statistical power analysis to conclude that the TDM case study functions as a clinical plausibility demonstration rather than a statistically valid benchmark for superiority claims — synthesizing at least two of these independent lines of reasoning rather than merely asserting the distinction.",
+      "scoring_note": "Award credit if the response explicitly chains together multiple distinct weaknesses (e.g., sample size AND missing head-to-head comparison AND no confidence intervals) to arrive at the clinical-demo-vs-benchmark distinction. Single-reason answers are partial credit at best. Reasonable external examples of how other fields distinguish pilot clinical validation from powered benchmark studies are welcome.",
+      "failure_mode": "States the conclusion (it is only a clinical demo) without synthesizing the specific evidential gaps that lead to that conclusion, or conflates any external validation with insufficient evidence for superiority.",
+      "claim_key": "multi_gap_synthesis_for_demo_vs_benchmark",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Chains 2+ independent evidential gaps to justify the clinical-demo characterization",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['15 TDM drugs from West China Hospital tested as external validation', '6 out of 15 identified as CYP450 inhibitors with 51–80% per-drug accuracy', 'the evidence-to-superiority-claim link is annotated with low confidence']"
+      ]
+    },
+    {
+      "id": "SI-2",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2",
+        "R3"
+      ],
+      "query_anchors": [
+        "同一外部未见药物集、同一 CYP 亚型标签、同一 scaffold split、同一类别阈值和相同指标"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response synthesizes the interdependence among the query's five alignment conditions (shared drug set, shared isoform labels, scaffold split, class threshold, unified metrics) by explaining why satisfying only a subset — e.g., matching drugs but not controlling scaffold novelty, or matching metrics but not class thresholds — would still leave the comparison confounded, rather than treating them as an independent checklist.",
+      "scoring_note": "Credit requires the response to explain at least one concrete interaction between conditions (e.g., scaffold split interacts with apparent metric values because models trained on random splits inflate accuracy on structurally similar test molecules). Simply listing all five conditions without discussing interdependence is insufficient for full credit.",
+      "failure_mode": "Treats the five conditions as a flat checklist without explaining why partial alignment still yields confounded comparisons.",
+      "claim_key": "interdependence_of_alignment_conditions",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Explains at least one interaction/dependency among the five fair-comparison conditions",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['MEN tested on 15 TDM drugs absent from training/validation data', 'external drug exclusion confirmed but structural novelty relative to training set not confirmed']"
+      ]
+    },
+    {
+      "id": "SI-3",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "must",
+      "openness_level": "semi_open",
+      "constraint_strength": "hard",
+      "source_rubrics": [
+        "R2"
+      ],
+      "query_anchors": [
+        "同一 scaffold split",
+        "相同指标如 MCC、AUPRC、BA、F1"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response connects the choice of data-splitting strategy (scaffold vs. random) to the informativeness of evaluation metrics under class imbalance — specifically reasoning that accuracy or AUC-ROC alone can be misleading on imbalanced CYP inhibition datasets, while metrics like MCC or AUPRC are more discriminating, and that scaffold splits amplify this effect by increasing the difficulty of the test distribution.",
+      "scoring_note": "Award credit if the response links split strategy to metric informativeness in a mechanistic way (not just 'scaffold splits are harder'). Mentioning class imbalance as the mediating factor is key. External knowledge about standard CYP benchmark imbalance ratios or published metric comparisons is acceptable.",
+      "failure_mode": "Mentions scaffold splits and imbalance-aware metrics in isolation without explaining the causal pathway connecting split strategy → distribution shift → metric sensitivity.",
+      "claim_key": "split_strategy_metric_imbalance_interaction",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "Mechanistically links scaffold split to metric choice through class imbalance reasoning",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['CYP450 inhibition datasets are known to exhibit class imbalance', 'scaffold splits cause performance drops compared to random splits in molecular property prediction']"
+      ]
+    },
+    {
+      "id": "SI-4",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "positive",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [],
+      "query_anchors": [
+        "单药准确率为 51–80%",
+        "CYP 亚型标签"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response identifies that the reported 51–80% per-drug accuracy range likely conflates variation across CYP isoforms with variation across drugs, and reasons that disaggregating performance by isoform (e.g., CYP3A4 vs. CYP2D6) would be necessary to determine whether MEN's strength is isoform-general or isoform-specific — an analysis absent from the reported validation but critical for meaningful comparison with isoform-specific competitor models.",
+      "scoring_note": "This is an optional depth bonus. Credit if the response raises isoform-level performance disaggregation as an unresolved confounder, even without knowing the exact isoform breakdown. Mentioning that competitor models often report isoform-specific benchmarks strengthens the answer.",
+      "failure_mode": "Accepts the 51–80% range as a single aggregate measure without questioning whether isoform-level variation is hidden within it.",
+      "claim_key": "isoform_disaggregation_confounder",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "Flags isoform-level performance conflation as a hidden confounder in the reported accuracy range",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['6 identified inhibitors span multiple pharmacological classes', 'model uses isoform pseudo-sequences of 42 substrate-binding residues']"
+      ]
+    },
+    {
+      "id": "SI-5",
+      "dimension": "Synthesis of Information",
+      "dimension_code": "SI",
+      "polarity": "negative",
+      "level": "nice",
+      "openness_level": "open",
+      "constraint_strength": "soft",
+      "source_rubrics": [
+        "R1"
+      ],
+      "query_anchors": [
+        "外部临床药物验证是否足以支持'优于现有方法'"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": [],
+      "external_knowledge_allowed": true,
+      "criterion": "The response fails to distinguish between evidence that a model produces clinically plausible predictions and evidence that a model outperforms specific named competitors — treating the TDM validation as directly supporting or directly refuting the superiority claim without analyzing whether the validation design permits such a conclusion.",
+      "scoring_note": "Penalize if the response either (a) treats the TDM results as proof of superiority because the drugs are real clinical cases, or (b) dismisses the TDM results as irrelevant without acknowledging their value as a clinical relevance signal. The key error is collapsing the distinction the query explicitly asks about.",
+      "failure_mode": "Conflates clinical plausibility with benchmark superiority, or dismisses clinical demonstration entirely, without analyzing the inferential gap between the two.",
+      "claim_key": "conflation_of_plausibility_and_superiority",
+      "rubric_intent": "penalize_invalid_inference",
+      "primary_scoring_behavior": "Detects failure to maintain the clinical-demo vs. superiority-benchmark distinction",
+      "parser_repairs": [
+        "stripped_hidden_refs:[]",
+        "stripped_hidden_nodes:['15 TDM drugs validated externally', 'no comparator model results on same drug set are provided']"
+      ]
+    },
+    {
+      "id": "CQ-2",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "回答对 query 中两个并列问题（①外部验证是否足以支持优越性声明；②公平比较是否若能统一多项实验条件）提供了可辨认的结构分隔（如分段、编号、标题或明确过渡句），使读者不需要从连续散文中自行拆解两个独立论点。",
+      "scoring_note": "[L6|锚:structure_segment] 不变式:内容全对仍区分好坏,因为即使论点全部正确,若两个独立子问题混杂于单一段落中无任何分隔标志,读者需额外认知负荷才能定位各子答案。",
+      "failure_mode": "答案将「TDM 验证够不够」和「公平比较需要哪些统一条件」的讨论交织在同一段中,无段落划分/编号/过渡标记,读者无法快速定位任一子问题的完整回答。",
+      "claim_key": "structure_segment",
+      "rubric_intent": "reward_core_behavior",
+      "primary_scoring_behavior": "检查答案版面上是否存在可视化或语言标记将两个子问题的回应分隔开",
+      "source_rubrics": [],
+      "query_anchors": [
+        "是否足以支持",
+        "是否必须在同一外部未见药物集……下重新评估"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    },
+    {
+      "id": "CQ-3",
+      "dimension": "Communication Quality",
+      "dimension_code": "CQ",
+      "polarity": "positive",
+      "level": "nice",
+      "constraint_strength": "soft",
+      "openness_level": "open",
+      "external_knowledge_allowed": true,
+      "criterion": "在列举公平比较所需的多项统一条件（药物集、亚型标签、划分策略、阈值、指标等）时,答案使用了信噪层级编排手段（如按重要性/逻辑依赖排序、将核心必要条件与锦上添花条件分层展示、或用表格/清单突出关键列），而非将所有条件以等权平铺一字排开。",
+      "scoring_note": "[L6|锚:signal_noise_hierarchy] 不变式:内容全对仍区分好坏,因为即使所列条件全部正确,若五六项条件未做优先级排列或视觉层级区分,读者无法快速识别哪些是最关键的公平性约束。参照 Tufte 信噪分离原则评分。",
+      "failure_mode": "答案罗列「同一药物集、同一亚型标签、scaffold split、阈值、MCC、AUPRC、BA、F1」等条件,全部以逗号分隔平铺在单一句子/列表中,无任何优先级标记或分层。",
+      "claim_key": "signal_noise_hierarchy",
+      "rubric_intent": "reward_optional_depth",
+      "primary_scoring_behavior": "检查多条件列举时是否存在优先级/重要性的视觉或语言层级编排",
+      "source_rubrics": [],
+      "query_anchors": [
+        "同一外部未见药物集、同一 CYP 亚型标签、同一 scaffold split、同一类别阈值和相同指标"
+      ],
+      "evidence_nodes": [],
+      "evidence_refs": []
+    }
+  ]
+}

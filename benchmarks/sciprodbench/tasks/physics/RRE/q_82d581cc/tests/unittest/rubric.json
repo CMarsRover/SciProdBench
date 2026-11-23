@@ -1,0 +1,133 @@
+{
+  "task_id": "q_82d581cc",
+  "kind": "climate_asymmetry",
+  "title": "CMIP6 warming asymmetry reference-period sensitivity",
+  "gold_contract": "run_py_analyze_climate_asymmetry",
+  "checks": [
+    {
+      "name": "CLM-DIM-1",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "reference_period_comparison.csv",
+      "expected": "reference_period_comparison.csv — how much 1961-1990 vs 1981-2010 changes the asymmetry analysis"
+    },
+    {
+      "name": "CLM-DIM-2",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "unique_count",
+      "file": "asymmetry_acceleration_sensitivity.csv",
+      "column": "reference_period",
+      "min_count": 2,
+      "expected": "both reference periods (1961-1990 and 1981-2010) must be tested"
+    },
+    {
+      "name": "CLM-DIM-2a",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "row_filter_count",
+      "file": "asymmetry_acceleration_sensitivity.csv",
+      "filter": {"reference_period": "1961-1990"},
+      "min_count": 1,
+      "expected": "1961-1990 rows must exist (an eta/OLP table or a single-period table fails)"
+    },
+    {
+      "name": "CLM-DIM-2b",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "row_filter_count",
+      "file": "asymmetry_acceleration_sensitivity.csv",
+      "filter": {"reference_period": "1981-2010"},
+      "min_count": 1,
+      "expected": "1981-2010 rows must exist"
+    },
+    {
+      "name": "CLM-DIM-3",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "unique_count",
+      "file": "asymmetry_acceleration_sensitivity.csv",
+      "column": "scenario",
+      "min_count": 3,
+      "expected": "the three declared SSP scenarios must be tested; a separate historical row is not required in this result table"
+    },
+    {
+      "name": "CLM-DIM-4",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "reference_period_comparison.csv",
+      "column": "emergence_shift_years_0p20",
+      "expected": "emergence year shift between reference periods must be computed"
+    },
+    {
+      "name": "CLM-DIM-5",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "reference_period_comparison.csv",
+      "column": "sensitive",
+      "expected": "binary sensitive flag classifying whether reference period choice materially affects the analysis"
+    },
+    {
+      "name": "CLM-DIM-6",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "asymmetry_acceleration_sensitivity.csv",
+      "column": "nonlinear_acceleration",
+      "expected": "nonlinear_acceleration = late_slope - early_slope must be computed"
+    },
+    {
+      "name": "CLM-DIM-7",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "observed_temperature_source_baselines.csv",
+      "expected": "must use real observed temperature series, not purely unlabeled synthetic projections"
+    },
+    {
+      "name": "CLM-DIM-8",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "file_exists",
+      "file": "baseline_offsets.csv",
+      "expected": "baseline temperature and asymmetry offsets for each reference period must be recorded"
+    },
+    {
+      "name": "CLM-DIM-9",
+      "layer": 1,
+      "weight": 1.0,
+      "type": "column_exists",
+      "file": "baseline_offsets.csv",
+      "column": "temp_baseline_C",
+      "expected": "absolute temperature baseline for each reference period must be stored"
+    },
+    {
+      "name": "CLM-DIM-11",
+      "layer": 1,
+      "weight": 0.5,
+      "type": "file_exists",
+      "file": "reference_period_anomalies.csv",
+      "expected": "per-year anomalies relative to each reference period must be stored"
+    },
+    {
+      "name": "CLM-DIM-12",
+      "layer": 1,
+      "weight": 0.5,
+      "type": "column_exists",
+      "file": "observed_temperature_source_baselines.csv",
+      "column": "asym_index_formula",
+      "expected": "the asymmetry index formula must be documented"
+    },
+    {
+      "name": "CLM-NUM-5",
+      "layer": 2,
+      "weight": 1.0,
+      "type": "custom",
+      "fn": "clm_ssp85_emergence_shift_numeric",
+      "expected": "SSP5-8.5 emergence_shift_years_0p20 must be a finite number (empty/NA/OLP tables fail)"
+    }
+  ]
+}

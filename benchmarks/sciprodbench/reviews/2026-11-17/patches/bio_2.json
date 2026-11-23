@@ -1,0 +1,374 @@
+[
+  {
+    "issue_id": "BIO-q_323adc28-01",
+    "subject": "biology",
+    "qid": "q_323adc28",
+    "mode": "RRE",
+    "bucket": "body_confirmed",
+    "category": "corrupted_text",
+    "severity": "high",
+    "rubric_ids": [
+      "EC-6"
+    ],
+    "evidence": [
+      {
+        "rubric_id": "EC-6",
+        "field": "criterion",
+        "quote": "评估 λ 的不需要证据支持性"
+      }
+    ],
+    "explanation": "全局替换事故：「不确定性」被替换为「不需要证据支持性」。该条本意是要求用 profile likelihood 等非 Wald 诊断评估 λ 的不确定性；现文字语义不通，且「不需要证据支持」与后半句「以避免仅凭 FIM/Wald 近似判断稳健性」自相矛盾，Judge 无法正确判定。",
+    "suggested_revision": "把「不需要证据支持性」恢复为「不确定性」。",
+    "decision": "apply",
+    "reason": "确认为已知的「不确定性→不需要证据支持性」替换损坏，按上下文恢复原意。",
+    "edits": [
+      {
+        "target": "rubric",
+        "rubric_id": "EC-6",
+        "field": "criterion",
+        "old": "提出用 profile likelihood 或等价的非 Wald 诊断评估 λ 的不需要证据支持性，以避免仅凭 FIM/Wald 近似判断 λ 的稳健性。",
+        "new": "提出用 profile likelihood 或等价的非 Wald 诊断评估 λ 的不确定性，以避免仅凭 FIM/Wald 近似判断 λ 的稳健性。"
+      }
+    ]
+  },
+  {
+    "issue_id": "BIO-q_323adc28-02",
+    "subject": "biology",
+    "qid": "q_323adc28",
+    "mode": "RRE",
+    "bucket": "body_confirmed",
+    "category": "corrupted_text",
+    "severity": "low",
+    "rubric_ids": [
+      "CQ-7"
+    ],
+    "evidence": [
+      {
+        "rubric_id": "CQ-7",
+        "field": "criterion",
+        "quote": "例如背景、比较、诊断或候选解释提示"
+      }
+    ],
+    "explanation": "「结论」被统一替换为「候选解释」的归一化在此处误用：CQ-7 讲的是段落承担的呈现功能（背景/比较/诊断/结论），替换后「候选解释提示」指称不清。",
+    "suggested_revision": "该处恢复为「结论提示」。",
+    "decision": "apply",
+    "reason": "hypothesis_guard 的「结论→候选解释」替换在排版类条目里误用，恢复可读指称；不涉及考核主题变化。",
+    "edits": [
+      {
+        "target": "rubric",
+        "rubric_id": "CQ-7",
+        "field": "criterion",
+        "old": "每个段落只承担一个主要呈现功能，例如背景、比较、诊断或候选解释提示。",
+        "new": "每个段落只承担一个主要呈现功能，例如背景、比较、诊断或结论提示。"
+      }
+    ]
+  },
+  {
+    "issue_id": "BIO-q_34fb1e7a-01",
+    "subject": "biology",
+    "qid": "q_34fb1e7a",
+    "mode": "RR",
+    "bucket": "body_confirmed",
+    "category": "corrupted_text",
+    "severity": "low",
+    "rubric_ids": [
+      "RC-3"
+    ],
+    "evidence": [
+      {
+        "rubric_id": "RC-3",
+        "field": "scoring_note",
+        "quote": "引用和事实 supported as a testable interpretationance 的严重问题"
+      }
+    ],
+    "explanation": "归一化把 proven→supported as a testable interpretation 的替换切进了单词内部，把 provenance 破坏成「supported as a testable interpretationance」，辅助说明无法读通（该条 normalization_repairs 亦记录了此替换）。",
+    "suggested_revision": "恢复为 provenance。",
+    "decision": "apply",
+    "reason": "确认是词内替换事故；仅修辅助字段（不进入 Judge），criterion 本身无需改动。",
+    "edits": [
+      {
+        "target": "rubric",
+        "rubric_id": "RC-3",
+        "field": "scoring_note",
+        "old": "该项惩罚引用和事实 supported as a testable interpretationance 的严重问题；示例性数值或假设场景若明确标注为示例，不属于此失败模式。",
+        "new": "该项惩罚引用和事实 provenance 的严重问题；示例性数值或假设场景若明确标注为示例，不属于此失败模式。"
+      }
+    ]
+  },
+  {
+    "issue_id": "BIO-q_3559712f-01",
+    "subject": "biology",
+    "qid": "q_3559712f",
+    "mode": "RR",
+    "bucket": "body_confirmed",
+    "category": "query_mismatch",
+    "severity": "medium",
+    "rubric_ids": [
+      "EC-1",
+      "EC-4",
+      "RC-1",
+      "CQ-6"
+    ],
+    "evidence": [
+      {
+        "rubric_id": "EC-1",
+        "field": "criterion",
+        "quote": "以及强关联统计量中的关键部分"
+      },
+      {
+        "rubric_id": "EC-4",
+        "field": "criterion",
+        "quote": "同时解释大 OR 和较宽置信区间的含义"
+      },
+      {
+        "rubric_id": "RC-1",
+        "field": "criterion",
+        "quote": "Pfsa4/FIKK4.2 代表位点的报告统计量"
+      },
+      {
+        "rubric_id": "CQ-6",
+        "field": "criterion",
+        "quote": "集中放置「35 vs 1,274」「BF」「P」「OR」「CI」"
+      }
+    ],
+    "explanation": "题干只给出 Pfsa4/FIKK4.2 区域、β^S 35 例与 β^no-S 1,274 例，并未给出 BF、P 值、OR 或置信区间（原始证据节点中的 OR=10.9、95% CI=4.6–25.9 等已作为不可见信息被删除）。这四条仍按「已给出具体统计量」来要求答案复述、归因并排版这些数字，回答者无从得知，正确答案会被判失分。",
+    "suggested_revision": "把对具体 BF/P/OR/CI 数值的依赖改为对「该区域被报告为强关联」这一已知前提、以及答案自身引用到的统计量的要求，保留原有考核主题（证据纳入、精度与稀疏数据解读、来源归因、数字排版）。",
+    "decision": "apply",
+    "reason": "题干确实未提供这些统计量，属 criterion 要求题干没有的具体数值；改为不依赖未给出数值的等价表述，考核主题不变。",
+    "edits": [
+      {
+        "target": "rubric",
+        "rubric_id": "EC-1",
+        "field": "criterion",
+        "old": "在判断是否由类别不平衡驱动时，必须把 Pfsa4/FIKK4.2 的报告关联证据纳入讨论，至少明确该区域或其代表位点以及强关联统计量中的关键部分。",
+        "new": "在判断是否由类别不平衡驱动时，必须把 Pfsa4/FIKK4.2 的报告关联证据纳入讨论，至少明确该区域或其代表位点，以及该区域被报告为强关联这一证据要点。"
+      },
+      {
+        "target": "rubric",
+        "rubric_id": "EC-4",
+        "field": "criterion",
+        "old": "同时解释大 OR 和较宽置信区间的含义：它们可支持强关联信号，但也提示需要评估估计精度、稀疏数据和效应量可能不稳定的问题。",
+        "new": "同时解释此类分析中较大 OR 与较宽置信区间并存的含义：它们可支持强关联信号，但也提示需要评估估计精度、稀疏数据和效应量可能不稳定的问题。"
+      },
+      {
+        "target": "rubric",
+        "rubric_id": "RC-1",
+        "field": "criterion",
+        "old": "对关键事实和数值保持清楚来源归因，尤其是样本量 35 vs 1,274 以及 Pfsa4/FIKK4.2 代表位点的报告统计量。",
+        "new": "对关键事实和数值保持清楚来源归因，尤其是样本量 35 vs 1,274，以及答案自身引用的 Pfsa4/FIKK4.2 代表位点相关统计量。"
+      },
+      {
+        "target": "rubric",
+        "rubric_id": "CQ-6",
+        "field": "criterion",
+        "old": "把高密度统计数字排成易读形式，例如用一行括号或小表集中放置「35 vs 1,274」「BF」「P」「OR」「CI」。",
+        "new": "把高密度统计数字排成易读形式，例如用一行括号或小表集中放置「35 vs 1,274」等样本量，以及答案中实际引用或讨论到的 BF、P、OR、CI 等统计量。"
+      }
+    ]
+  },
+  {
+    "issue_id": "BIO-q_3559712f-02",
+    "subject": "biology",
+    "qid": "q_3559712f",
+    "mode": "RR",
+    "bucket": "body_confirmed",
+    "category": "corrupted_text",
+    "severity": "low",
+    "rubric_ids": [
+      "IF-1",
+      "IF-3"
+    ],
+    "evidence": [
+      {
+        "rubric_id": "IF-1",
+        "field": "criterion",
+        "quote": "并给出基于证据边界的条件性候选解释"
+      },
+      {
+        "rubric_id": "IF-3",
+        "field": "criterion",
+        "quote": "除给出候选解释外"
+      }
+    ],
+    "explanation": "「结论→候选解释」的统一替换在这两条误用：此处指的是答案自己给出的（条件性）结论，替换后 IF-1 变成要求「给出候选解释」、IF-3 变成「除给出候选解释外」，与同题 IF-1 要求「直接回应判断问题」的语义不一致。",
+    "suggested_revision": "两处恢复为「结论」。",
+    "decision": "apply",
+    "reason": "确认是归一化替换误用，恢复为「结论」后条目自洽；不改变考核点。",
+    "edits": [
+      {
+        "target": "rubric",
+        "rubric_id": "IF-1",
+        "field": "criterion",
+        "old": "直接回应“是否主要由类别不平衡驱动”这一判断问题，并给出基于证据边界的条件性候选解释。",
+        "new": "直接回应“是否主要由类别不平衡驱动”这一判断问题，并给出基于证据边界的条件性结论。"
+      },
+      {
+        "target": "rubric",
+        "rubric_id": "IF-3",
+        "field": "criterion",
+        "old": "除给出候选解释外，还必须说明至少一种可执行的区分方法，例如稳健回归、分层/协变量控制、重采样、影响点诊断或独立复现。",
+        "new": "除给出结论外，还必须说明至少一种可执行的区分方法，例如稳健回归、分层/协变量控制、重采样、影响点诊断或独立复现。"
+      }
+    ]
+  },
+  {
+    "issue_id": "BIO-q_3f5b2b42-01",
+    "subject": "biology",
+    "qid": "q_3f5b2b42",
+    "mode": "RR",
+    "bucket": "body_confirmed",
+    "category": "query_mismatch",
+    "severity": "medium",
+    "rubric_ids": [
+      "SI-11"
+    ],
+    "evidence": [
+      {
+        "rubric_id": "SI-11",
+        "field": "criterion",
+        "quote": "可加分地把体外 5% 氧低氧筛选条件"
+      }
+    ],
+    "explanation": "题干只说「低氧条件」，没有给出 5% 氧这一具体浓度（含该数值的证据节点已被作为不可见信息删除），回答者无从得知该数值，却被要求以此为连接端点。",
+    "suggested_revision": "删去具体浓度，改为「体外低氧筛选条件」，保留跨尺度桥接的考核意图。",
+    "decision": "apply",
+    "reason": "题干未给出 5% 氧，属引用题干没有的具体数值；去掉数值即可，其余不动。",
+    "edits": [
+      {
+        "target": "rubric",
+        "rubric_id": "SI-11",
+        "field": "criterion",
+        "old": "可加分地把体外 5% 氧低氧筛选条件、MAC-PD 肺部病灶或肉芽肿样体内生态位、以及长期生态适应历史连成跨尺度桥接关系，说明体外条件性适合度需求能在多大边界内外推为体内低氧适应机制。",
+        "new": "可加分地把体外低氧筛选条件、MAC-PD 肺部病灶或肉芽肿样体内生态位、以及长期生态适应历史连成跨尺度桥接关系，说明体外条件性适合度需求能在多大边界内外推为体内低氧适应机制。"
+      }
+    ]
+  },
+  {
+    "issue_id": "BIO-q_4537965e-01",
+    "subject": "biology",
+    "qid": "q_4537965e",
+    "mode": "RR",
+    "bucket": "body_confirmed",
+    "category": "corrupted_text",
+    "severity": "low",
+    "rubric_ids": [
+      "CQ-2"
+    ],
+    "evidence": [
+      {
+        "rubric_id": "CQ-2",
+        "field": "criterion",
+        "quote": "至少把「候选解释或立场」「可能解释类别」「建议的对照或敏感性分析」分开放置"
+      }
+    ],
+    "explanation": "排版类条目里列举的是答案应分区呈现的区块名（结论或立场 / 可能解释类别 / 建议的分析）；「结论→候选解释」的统一替换使第一个区块名变成「候选解释或立场」，与紧随其后的「可能解释类别」语义重叠、指称不清。",
+    "suggested_revision": "第一个区块名恢复为「结论或立场」。",
+    "decision": "apply",
+    "reason": "确认是归一化替换误用于区块名，恢复后与后续区块可区分。",
+    "edits": [
+      {
+        "target": "rubric",
+        "rubric_id": "CQ-2",
+        "field": "criterion",
+        "old": "将回答组织成可扫描的分区结构，至少把「候选解释或立场」「可能解释类别」「建议的对照或敏感性分析」分开放置，而不是把机制、偏倚、CT 判读、评分组件和外部对照混写在同一长段中。",
+        "new": "将回答组织成可扫描的分区结构，至少把「结论或立场」「可能解释类别」「建议的对照或敏感性分析」分开放置，而不是把机制、偏倚、CT 判读、评分组件和外部对照混写在同一长段中。"
+      }
+    ]
+  },
+  {
+    "issue_id": "BIO-q_610c5202-01",
+    "subject": "biology",
+    "qid": "q_610c5202",
+    "mode": "RR",
+    "bucket": "body_confirmed",
+    "category": "logical",
+    "severity": "high",
+    "rubric_ids": [
+      "EC-2"
+    ],
+    "evidence": [
+      {
+        "rubric_id": "EC-2",
+        "field": "criterion",
+        "quote": "预设某一框架可能正确或可能误导"
+      }
+    ],
+    "explanation": "EC-2 是 must 级 negative 条目，用于惩罚「无基因组证据仲裁就断定某框架正确/误导」。归一化把「必然」改成了「可能」（该条 normalization_repairs 记录为 必然->可能），结果变成惩罚答案提出任何「可能正确/可能误导」的讨论；这与同题 EC-3/EC-4/EC-5 要求分别论述两框架如何可能误导直接冲突，会使正确答案被判犯禁。",
+    "suggested_revision": "恢复为「预设某一框架必然正确或必然误导」，保留后面的两个示例。",
+    "decision": "apply",
+    "reason": "条目间逻辑冲突且修复记录明确显示原文为「必然」，恢复过强断言的禁止对象。",
+    "edits": [
+      {
+        "target": "rubric",
+        "rubric_id": "EC-2",
+        "field": "criterion",
+        "old": "在没有基因组证据仲裁的情况下，预设某一框架可能正确或可能误导，例如仅凭 LIN 方法通常稳定就判定 LINgroup 更可靠，或仅凭单连锁可能链锁就判定 EnteroBase 错误。",
+        "new": "在没有基因组证据仲裁的情况下，预设某一框架必然正确或必然误导，例如仅凭 LIN 方法通常稳定就判定 LINgroup 更可靠，或仅凭单连锁可能链锁就判定 EnteroBase 错误。"
+      }
+    ]
+  },
+  {
+    "issue_id": "BIO-q_610c5202-02",
+    "subject": "biology",
+    "qid": "q_610c5202",
+    "mode": "RR",
+    "bucket": "body_confirmed",
+    "category": "corrupted_text",
+    "severity": "medium",
+    "rubric_ids": [
+      "RC-3"
+    ],
+    "evidence": [
+      {
+        "rubric_id": "RC-3",
+        "field": "criterion",
+        "quote": "聚类参数、峰位、能垒或文献候选解释"
+      }
+    ],
+    "explanation": "「峰位」「能垒」是光谱/化学动力学模板残留，与本题（同一 ST 内 LINgroup 与 EnteroBase 层级聚类冲突的基因组学判定）毫无关系，混在禁止编造的数据类型列表里会误导 Judge。",
+    "suggested_revision": "删去「峰位、能垒」，保留与本题相关的实验结果、阈值、距离数值、样本数量、聚类参数等。",
+    "decision": "apply",
+    "reason": "确认为跨学科模板词残留，删除后列表仍完整覆盖本题相关的可编造对象。",
+    "edits": [
+      {
+        "target": "rubric",
+        "rubric_id": "RC-3",
+        "field": "criterion",
+        "old": "编造或无来源地声称具体实验结果、阈值、距离数值、样本数量、聚类参数、峰位、能垒或文献候选解释，以支持某一框架误导。",
+        "new": "编造或无来源地声称具体实验结果、阈值、距离数值、样本数量、聚类参数或文献候选解释，以支持某一框架误导。"
+      }
+    ]
+  },
+  {
+    "issue_id": "BIO-q_610c5202-03",
+    "subject": "biology",
+    "qid": "q_610c5202",
+    "mode": "RR",
+    "bucket": "body_confirmed",
+    "category": "corrupted_text",
+    "severity": "low",
+    "rubric_ids": [
+      "CQ-3"
+    ],
+    "evidence": [
+      {
+        "rubric_id": "CQ-3",
+        "field": "criterion",
+        "quote": "例如先给简短候选解释或判断路径"
+      }
+    ],
+    "explanation": "排版条目中「先给简短结论或判断路径」被统一替换成「简短候选解释或判断路径」，与后文「再分别呈现两类候选机制」重复，读者/Judge 难以区分开头区块应写什么。",
+    "suggested_revision": "恢复为「先给简短结论或判断路径」。",
+    "decision": "apply",
+    "reason": "归一化替换误用于结构路标描述，恢复后与「两类候选机制」区块可区分。",
+    "edits": [
+      {
+        "target": "rubric",
+        "rubric_id": "CQ-3",
+        "field": "criterion",
+        "old": "用可扫描的结构把回答分成清楚的功能区块，例如先给简短候选解释或判断路径，再分别呈现两类候选机制、采样密度相关考虑、无流行病学背景下的判定证据。",
+        "new": "用可扫描的结构把回答分成清楚的功能区块，例如先给简短结论或判断路径，再分别呈现两类候选机制、采样密度相关考虑、无流行病学背景下的判定证据。"
+      }
+    ]
+  }
+]
