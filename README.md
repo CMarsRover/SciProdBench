@@ -167,11 +167,60 @@ Arrows show the change from the base harness to the listed harness. Δ equals ha
 
 The [release manifest](benchmarks/sciprodbench/tasks/manifest.json) lists 184 tasks and 3,581 rubric items, with file paths and hashes. The release places [chemistry task `q_67739ef4`](benchmarks/sciprodbench/tasks/chemistry/RR/q_67739ef4/text.json) in RR, giving **154 RR and 30 RRE tasks**. The paper evaluated it as RRE.
 
+| Mode | Input for the agent | Evaluation files |
+|---|---|---|
+| [RR example](benchmarks/sciprodbench/tasks/physics/RR/q_0f948913/) | Only the `query` field from `text.json` | `rubrics.json` |
+| [RRE example](benchmarks/sciprodbench/tasks/physics/RRE/q_23aa37fc/) | `instruction.md` and the inputs provided by the Harbor environment | `tests/rubrics/report_rubrics.json` and executable tests in `tests/` |
+
+Keep grading criteria, reference solutions and tests out of the agent's context. For RRE, pair the report with the verifier result from the same trial.
+
 ## Evaluation
 
-The [standalone report evaluator](EulerFlow/eval_rubric/README.md) scores saved reports without rerunning EulerFlow. From the repository root, use `python -m EulerFlow.eval_rubric.run --help`. Supply an evaluation manifest with the model, report and rubric paths for each task. RRE also uses the binary verifier result from the same trial.
+### Run an RR task
 
-Use `--dry-run` to check the inputs or `--verdicts` to recompute scores offline from matching judgments. Both modes work with standard Python. The guide covers Judge dependencies and configuration for new judgments.
+After configuring EulerFlow in Quick Start, return to the repository root to run this example. If you have a saved report, skip to scoring.
+
+```bash
+task=benchmarks/sciprodbench/tasks/physics/RR/q_0f948913
+question=$(python -X utf8 -c 'import json, sys; print(json.load(sys.stdin)["query"])' < "$task/text.json")
+output_dir="$PWD/../runs/q_0f948913"
+(
+  cd EulerFlow || exit 1
+  uv run --locked python scripts/run_single_task.py \
+    --config config/agent_multi_deep_research.yaml \
+    --task-question "$question" \
+    --output-dir "$output_dir"
+)
+```
+
+The command prints the Markdown report path after `Report:`. Pair it with the dataset ID `q_0f948913` when scoring.
+
+### Score a saved report
+
+The [standalone evaluator](EulerFlow/eval_rubric/README.md) scores saved Markdown reports from any agent. Save an evaluation manifest as `../runs/manifest.json` and replace the model and report path below. The evaluator looks up the rubric by `subject`, `query_id` (the dataset's `qid`) and `mode`. For RRE, include the binary `verifier` result from the same trial.
+
+```json
+{
+  "tasks": [
+    {
+      "model": "model-name",
+      "subject": "physics",
+      "query_id": "q_0f948913",
+      "mode": "RR",
+      "report_path": "/absolute/path/to/report.md"
+    }
+  ]
+}
+```
+
+Check the inputs from the repository root without making model calls.
+
+```bash
+python -m EulerFlow.eval_rubric.run --manifest ../runs/manifest.json \
+  --output-dir ../runs/judged --dry-run
+```
+
+To judge reports, follow the [setup and scoring commands](EulerFlow/eval_rubric/README.md#执行). To recompute scores offline, replace `--dry-run` with `--verdicts ../runs/judged/verdicts.jsonl` and choose a separate output directory. The evaluator writes per-item judgments, report scores and a summary. RR uses the report score. RRE averages the report score and the verifier result.
 
 ## License and Acknowledgments
 
