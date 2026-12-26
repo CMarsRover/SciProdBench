@@ -12,10 +12,10 @@
   <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-![sciprodbench-RRE-example · 9-second preview at 30 fps](benchmarks/sciprodbench/assets/EulerFlow-MLS-Bench-270.gif)
+![sciprodbench-RRE-example · 9-second preview at 30 fps](benchmarks/sciprodbench/assets/sciprodbench-RRE-example.gif)
 
 <p align="center">
-  <a href="benchmarks/sciprodbench/assets/EulerFlow-MLS-Bench-EN-Stages.mp4">▶ sciprodbench-RRE-example (59 s, Chinese, MP4)</a>
+  <a href="benchmarks/sciprodbench/assets/sciprodbench-RRE-example.mp4">▶ sciprodbench-RRE-example (59 s, Chinese, MP4)</a>
 </p>
 
 ## Overview
