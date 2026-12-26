@@ -97,7 +97,7 @@ The paper evaluates 184 tasks across 23 subdomains. Each subdomain contributes 3
 
 [▶ EulerFlow demo · SETI classification (59 seconds, Chinese, MP4)](benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4)
 
-[![An independent reviewer checks reported metrics against the experiment logs](benchmarks/sciprodbench/assets/EulerFlow-SETI-preview.jpg)](benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4)
+[![EulerFlow SETI workflow from task assignment to final results](benchmarks/sciprodbench/assets/EulerFlow-SETI-preview.gif)](benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4)
 
 - **Architecture:** a Coordinator delegates evidence retrieval and synthesis to Research Agents and sandboxed computation to Coding Agents. Workers of the same type can run concurrently, return structured reports, and save artifacts to a shared filesystem.
 - **Shared plan:** the plan records task scopes, expected artifacts, statuses, and delivery notes. Workers report progress; the Coordinator decides whether to accept their submissions.

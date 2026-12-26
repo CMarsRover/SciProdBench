@@ -97,7 +97,7 @@ AI Agent 已能检索文献、设计实验并撰写研究报告，但报告中�
 
 [▶ EulerFlow 演示 · SETI 二分类任务（59 秒，MP4）](benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4)
 
-[![独立审查器对照实验原始记录复核报告指标](benchmarks/sciprodbench/assets/EulerFlow-SETI-preview.jpg)](benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4)
+[![EulerFlow SETI 任务从分配到交付的完整演示](benchmarks/sciprodbench/assets/EulerFlow-SETI-preview.gif)](benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4)
 
 - **协作架构**：Coordinator 将任务分配给负责检索与证据综合的 Research Agent，以及负责沙箱计算的 Coding Agent。同类任务可并行执行，Agent 返回结构化报告并将产物写入共享文件系统。
 - **共享计划**：共享计划记录任务范围、预期产物、状态和交付说明。执行者报告完成情况，由 Coordinator 决定是否接受交付。
