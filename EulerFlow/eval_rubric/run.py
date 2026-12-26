@@ -1,4 +1,4 @@
-"""Judge an explicit task manifest or score existing verdicts without model calls."""
+"""Score saved SciProdBench reports or recompute scores from matching verdicts."""
 from __future__ import annotations
 
 import argparse
@@ -12,6 +12,17 @@ from . import config, judge
 from .scoring import aggregate, report_score
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+DATASET_ROOT = REPO_ROOT / "benchmarks" / "sciprodbench"
+
+
+def benchmark_rubrics() -> dict[tuple[str, str, str], Path]:
+    """Index the bundled tasks using the paths relative to the benchmark directory."""
+    manifest = DATASET_ROOT / "tasks" / "manifest.json"
+    entries = json.loads(manifest.read_text(encoding="utf-8"))["tasks"]
+    return {
+        (entry["subject"], entry["qid"], entry["mode"]): DATASET_ROOT / entry["path"] / entry["rubric_file"]
+        for entry in entries
+    }
 
 
 def load_manifest(path: Path) -> list[dict]:
@@ -20,6 +31,7 @@ def load_manifest(path: Path) -> list[dict]:
     if not isinstance(tasks, list) or not tasks:
         raise ValueError("Manifest must contain a nonempty tasks list")
     identities = set()
+    rubrics = None
     for task in tasks:
         if not isinstance(task, dict):
             raise TypeError("Each manifest task must be an object")
@@ -42,6 +54,15 @@ def load_manifest(path: Path) -> list[dict]:
                     raise ValueError(f"{field} must be a path string")
                 task[field] = str((path.parent / task[field]).resolve())
         if not task.get("report_missing"):
+            if "rubrics_path" not in task:
+                if rubrics is None:
+                    rubrics = benchmark_rubrics()
+                task_key = (task["subject"], task["query_id"], task["mode"])
+                if task_key not in rubrics:
+                    raise ValueError(
+                        f"Unknown SciProdBench task {task_key}. Check subject, query_id and mode or set rubrics_path."
+                    )
+                task["rubrics_path"] = str(rubrics[task_key])
             for field in ("report_path", "rubrics_path"):
                 if not task.get(field) or not Path(task[field]).is_file():
                     raise ValueError(f"Missing {field}; use report_missing=true only for an explicit absent report slot")
@@ -126,7 +147,11 @@ async def evaluate(tasks: list[dict], args: argparse.Namespace) -> tuple[list[di
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifest", required=True, type=Path)
+    parser.add_argument(
+        "--manifest", required=True, type=Path,
+        help="Evaluation JSON with model, subject, query_id, mode and report_path. "
+             "Omit rubrics_path to use the bundled SciProdBench task manifest.",
+    )
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--verdicts", type=Path, help="Offline scoring from successful verdict JSONL")
     parser.add_argument("--dry-run", action="store_true")

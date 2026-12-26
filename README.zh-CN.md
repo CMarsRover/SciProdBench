@@ -167,11 +167,60 @@ uv run --locked python scripts/run_single_task.py \
 
 [发布版任务清单](benchmarks/sciprodbench/tasks/manifest.json)列出 184 个任务、3,581 条评分标准及相关文件的路径和哈希值。
 
+| 模式 | 提供给 Agent 的输入 | 评测文件 |
+|---|---|---|
+| [RR 示例](benchmarks/sciprodbench/tasks/physics/RR/q_0f948913/) | 只读取 `text.json` 的 `query` 字段 | `rubrics.json` |
+| [RRE 示例](benchmarks/sciprodbench/tasks/physics/RRE/q_23aa37fc/) | `instruction.md` 和 Harbor 环境提供的输入文件 | `tests/rubrics/report_rubrics.json` 和 `tests/` 中的可执行测试 |
+
+请勿把评分标准、参考解法和测试文件提供给被测 Agent。评估 RRE 时，报告与程序验收结果必须来自同一次运行。
+
 ## 评估
 
-[独立评分器](EulerFlow/eval_rubric/README.md)直接读取已有报告，无需重跑 EulerFlow。从仓库根目录运行 `python -m EulerFlow.eval_rubric.run --help` 查看参数。评测清单按题指定模型、报告和 rubric 路径，RRE 还需提供同一次运行的二值验收结果。
+### 运行一道 RR 任务
 
-用 `--dry-run` 检查输入，或用 `--verdicts` 读取匹配的判定文件离线复算。这两种模式只需 Python 标准库。重新调用 Judge 的依赖和配置见评分器说明。
+按上方快速开始配置 EulerFlow 后，回到仓库根目录运行以下示例。已有报告时可直接跳到评分步骤。
+
+```bash
+task=benchmarks/sciprodbench/tasks/physics/RR/q_0f948913
+question=$(python -X utf8 -c 'import json, sys; print(json.load(sys.stdin)["query"])' < "$task/text.json")
+output_dir="$PWD/../runs/q_0f948913"
+(
+  cd EulerFlow || exit 1
+  uv run --locked python scripts/run_single_task.py \
+    --config config/agent_multi_deep_research.yaml \
+    --task-question "$question" \
+    --output-dir "$output_dir"
+)
+```
+
+终端会在 `Report:` 后打印 Markdown 报告路径。评测时将该路径与题号 `q_0f948913` 配对。
+
+### 评估已有报告
+
+[独立评分器](EulerFlow/eval_rubric/README.md)可以读取任意 Agent 已生成的 Markdown 报告。将以下评测清单保存为 `../runs/manifest.json`，替换模型名和报告路径。评分器按 `subject`、`query_id`（题库的 `qid`）和 `mode` 自动查找评分标准。RRE 还需填写同一次运行的二值验收结果 `verifier`。
+
+```json
+{
+  "tasks": [
+    {
+      "model": "model-name",
+      "subject": "physics",
+      "query_id": "q_0f948913",
+      "mode": "RR",
+      "report_path": "/absolute/path/to/report.md"
+    }
+  ]
+}
+```
+
+从仓库根目录运行以下命令检查输入，此操作不会调用模型。
+
+```bash
+python -m EulerFlow.eval_rubric.run --manifest ../runs/manifest.json \
+  --output-dir ../runs/judged --dry-run
+```
+
+重新判定报告请按[评分器说明](EulerFlow/eval_rubric/README.md#执行)配置 Judge。离线复算时，将 `--dry-run` 换成 `--verdicts ../runs/judged/verdicts.jsonl`，另选输出目录。评分器会生成逐条判定、逐题报告分和汇总。RR 采用报告分，RRE 取报告分和程序验收结果的平均值。
 
 ## 许可与致谢
 
