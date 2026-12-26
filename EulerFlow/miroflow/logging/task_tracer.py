@@ -175,8 +175,7 @@ class TaskLogFile(BaseModel):
     current_span: Optional[Span] = None
     # Canonical append-only event stream (authoritative source of truth).
     events: List[Event] = Field(default_factory=list)
-    # Legacy projections. Kept written during P0/P1 for backward compatibility;
-    # under event-sourced mode (P2) they are derived from ``events`` on read.
+    # Legacy projections are derived from ``events`` on read in event-sourced mode.
     agent_states: Dict[str, AgentStateEntry] = Field(default_factory=dict)
     worker_runs: Dict[str, List[WorkerRunEntry]] = Field(default_factory=dict)
     step_logs: list[Dict[str, Any]] = Field(default_factory=list)
@@ -211,7 +210,7 @@ class TaskTracer:
         self._run_counters: Dict[str, Dict[str, int]] = {}
         self._span_parent: Dict[str, Dict[str, Optional[str]]] = {}
 
-        # Path B (append-only run-dir layout) bookkeeping (per context key):
+        # Append-only run directory bookkeeping (per context key):
         #   _trace_dirs[key]      = traces/ directory this key writes the three
         #                           append-only files into. Absent => legacy
         #                           single-file ``{key}.json`` monolith (default).
@@ -236,12 +235,12 @@ class TaskTracer:
             self.log_path.mkdir(parents=True, exist_ok=True)
 
     def bind_run_dir(self, traces_dir: Path | str) -> None:
-        """Switch the *current* context to the Path B append-only layout.
+        """Switch the *current* context to the append-only layout.
 
         Once bound, ``flush``/``finish`` write three files under ``traces_dir``
         (``trajectory.jsonl`` + ``steps.jsonl`` append-only, ``meta.json``
         rewritten) instead of the legacy ``{key}.json`` monolith. Unbound keys
-        keep the monolith layout (D4 coexistence). Idempotent per key.
+        keep the monolith layout. Idempotent per key.
 
         The runner (RunLayout) resolves the per-run ``traces/`` directory and
         calls this before ``start()``.
@@ -292,8 +291,8 @@ class TaskTracer:
         except Exception as e:
             print(f"Error writing log file {file_path}: {e}")
 
-    def _flush_path_b(self, key: str, log_obj: TaskLogFile) -> None:
-        """Append-only three-file flush for the Path B run-dir layout.
+    def _flush_trace_files(self, key: str, log_obj: TaskLogFile) -> None:
+        """Append-only three-file flush for the run directory layout.
 
         - ``trajectory.jsonl`` / ``steps.jsonl``: append only the slices added
           since the last flush (O(1) amortised, no O(n^2) monolith rewrite).
@@ -302,7 +301,7 @@ class TaskTracer:
         Cursor bookkeeping and the (tiny) appends run under ``_data_lock`` so
         concurrent flushes for the same key never skip or duplicate a line.
         ``agent_states`` / ``worker_runs`` are never written — they are derived
-        from ``events`` on read (Path B is inherently event-sourced on disk).
+        from ``events`` on read (the directory layout stores only events on disk).
         """
         traces_dir = self._trace_dirs[key]
         try:
@@ -336,12 +335,12 @@ class TaskTracer:
                 f.write(meta_json)
             os.replace(tmp_path, meta_path)
         except Exception as e:
-            print(f"Error writing Path B trace files for {key}: {e}")
+            print(f"Error writing trace files for {key}: {e}")
 
     def _do_flush(self, key: str, log_obj: TaskLogFile) -> None:
-        """Dispatch to the bound layout: Path B run-dir vs legacy monolith."""
+        """Dispatch to the bound layout: run directory or single JSON file."""
         if key in self._trace_dirs:
-            self._flush_path_b(key, log_obj)
+            self._flush_trace_files(key, log_obj)
         else:
             self._flush_to_disk(key, log_obj)
 
@@ -355,11 +354,11 @@ class TaskTracer:
             if key not in self._active_tasks:
                 return
             log_obj = self._active_tasks[key]
-            # Path B appends are tiny — do them under the lock so the per-key
+            # Trace appends are tiny — do them under the lock so the per-key
             # write cursor stays consistent. The legacy monolith dump is large,
             # so for that path we only grab the reference and serialize outside.
             if key in self._trace_dirs:
-                self._flush_path_b(key, log_obj)
+                self._flush_trace_files(key, log_obj)
                 return
 
         # Legacy monolith: perform (large) IO outside the lock.
@@ -434,7 +433,7 @@ class TaskTracer:
             log_file = self._get_or_create_log(key)
 
             # Legacy projections (agent_states / worker_runs). Skipped under
-            # event-sourced mode (P2) — they are derived from `events` on read,
+            # event-sourced mode — they are derived from `events` on read,
             # so storing them too would duplicate the message content on disk.
             if not event_sourced_mode():
                 # Archive completed worker runs (when state contains "summary")
@@ -774,7 +773,7 @@ def project_events(
 
 def ensure_legacy_shape(data: Dict[str, Any]) -> Dict[str, Any]:
     """Fill ``agent_states``/``worker_runs`` from ``events`` when they are absent
-    (event-sourced / P2 logs). Mutates and returns ``data``. No-op for legacy
+    (event-sourced logs). Mutates and returns ``data``. No-op for legacy
     logs that already carry ``agent_states``. Works on a dict from disk JSON or
     an in-memory ``TaskLogFile.model_dump()``.
     """
@@ -806,7 +805,7 @@ def _read_jsonl(path: Path) -> List[Dict[str, Any]]:
 
 
 def _is_traces_dir(p: Path) -> bool:
-    """A Path B ``traces/`` dir is identified by ``meta.json`` (written on every
+    """A ``traces/`` dir is identified by ``meta.json`` (written on every
     flush, including ``start()``). ``trajectory.jsonl`` / ``steps.jsonl`` may be
     empty or absent (e.g. a run with only step logs and no events yet)."""
     return (
@@ -817,7 +816,7 @@ def _is_traces_dir(p: Path) -> bool:
 
 
 def _resolve_traces_dir(p: Path) -> Optional[Path]:
-    """Resolve the Path B ``traces/`` directory from a path that may be the
+    """Resolve the ``traces/`` directory from a path that may be the
     traces dir itself or a run dir containing it. ``None`` if neither is one."""
     if _is_traces_dir(p):
         return p
@@ -827,11 +826,10 @@ def _resolve_traces_dir(p: Path) -> Optional[Path]:
 
 
 def _load_from_traces_dir(traces_dir: Path) -> Dict[str, Any]:
-    """Reassemble the legacy ``TaskLogFile`` shape from the Path B three files.
+    """Reassemble the legacy ``TaskLogFile`` shape from the three trace files.
 
     The reconstructed ``events`` list is byte-for-byte the in-memory stream the
-    tracer appended (each line is one ``Event.model_dump_json()``); this is the
-    load-side half of the §4.2 round-trip invariant.
+    tracer appended (each line is one ``Event.model_dump_json()``).
     """
     meta: Dict[str, Any] = {}
     meta_path = traces_dir / "meta.json"
@@ -853,8 +851,8 @@ def _load_from_traces_dir(traces_dir: Path) -> Dict[str, Any]:
 def load_task_log(path: "Path | str") -> Dict[str, Any]:
     """Load a task log into the legacy shape regardless of how it was written.
 
-    Accepts (discovery layer collapsed in — §4.3):
-      - a Path B ``traces/`` dir or a run dir containing it → reassembled from
+    Accepted inputs:
+      - a ``traces/`` dir or a run dir containing it → reassembled from
         ``trajectory.jsonl`` + ``steps.jsonl`` + ``meta.json``;
       - a run/log dir holding a single ``task_*.json`` monolith → that file;
       - an explicit ``{key}.json`` monolith file → as-is.
@@ -873,7 +871,7 @@ def load_task_log(path: "Path | str") -> Dict[str, Any]:
         candidates = sorted(p.glob("task_*.json"))
         if not candidates:
             raise FileNotFoundError(
-                f"No Path B traces/ nor task_*.json found under directory: {p}"
+                f"No traces/ directory or task_*.json file found in: {p}"
             )
         p = candidates[0]
 
@@ -883,7 +881,7 @@ def load_task_log(path: "Path | str") -> Dict[str, Any]:
 
 
 def update_meta(run_dir: "Path | str", patch: Dict[str, Any]) -> Dict[str, Any]:
-    """Read-modify-write the Path B ``meta.json`` ``task_meta`` (writer helper).
+    """Read-modify-write the ``meta.json`` ``task_meta`` (writer helper).
 
     ``load_task_log`` is read-only, so consumers that mutate ``task_meta`` (e.g.
     ``eval_utils.update_log_with_evaluation`` writing judge results) go through

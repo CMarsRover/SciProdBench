@@ -60,8 +60,8 @@ def test_single_task(cfg: DictConfig, task: Task):
 
     # Set up output directory.
     #
-    # Two layouts coexist (D4):
-    #  - Path B / RunLayout (latest, DEFAULT): the task-major
+    # Two layouts are supported:
+    #  - RunLayout (default): the task-major
     #    runs/<task_id>/<run_id>/ tree with traces/ + workspace/ subtrees.
     #  - flat (legacy, opt-in via EULER_RUN_LAYOUT=0): the old
     #    <output_dir>/single_task_<id>_<ts>/{task_*.json, plan.json, report_*.md}.
@@ -76,7 +76,7 @@ def test_single_task(cfg: DictConfig, task: Task):
     if _use_run_layout:
         from miroflow.logging.run_layout import RunLayout
 
-        # §3.2 graceful degradation: only the core dirs are pre-created. The
+        # Only the core directories are created up front. The
         # sandbox subtree (workspace/{input,scratch,artifacts}) appears on demand
         # when a sandbox actually runs (Docker cleanup mkdirs artifacts/ during
         # copy); a pure-research run leaves it absent. The Docker backend below
@@ -89,10 +89,10 @@ def test_single_task(cfg: DictConfig, task: Task):
         # run_single_retry binds this traces dir before tracer.start().
         os.environ["EULER_TRACES_DIR"] = str(layout.traces_dir)
         # The docker sandbox MCP server (subprocess, inherits this env) writes
-        # each exec to sandbox_exec.jsonl + live console.md (real-time, §3.1/§6.2).
+        # each exec to sandbox_exec.jsonl + live console.md in real time.
         os.environ["EULER_SANDBOX_EXEC_JSONL"] = str(layout.sandbox_exec_jsonl)
         os.environ["EULER_CONSOLE_MD"] = str(layout.console_log)
-        # Infra fallback archives & Agent downloads land inside the run tree (§3.2.1).
+        # Infra fallback archives & Agent downloads land inside the run tree.
         os.environ["SANDBOX_ARCHIVE_DIR"] = str(layout.run_dir / "sandbox_archives")
         os.environ["SANDBOX_TMPFILES_DIR"] = str(layout.run_dir / "tmpfiles")
         tracer.set_log_path(str(layout.run_dir))
@@ -150,7 +150,7 @@ def test_single_task(cfg: DictConfig, task: Task):
     # 1. Sweep orphan registry entries whose containers are already dead.
     # 2. Snapshot the surviving IDs so the finally-block cleanup only destroys
     #    sandboxes created *during this run*, leaving concurrent runs' sandboxes
-    #    untouched (fixes R8).
+    #    untouched.
     registry_dir = os.environ.get("SANDBOX_REGISTRY_DIR", "./logs/sandboxes")
     _registry_path = Path(registry_dir) / "registry.json"
     pre_run_ids: set[str] = set()
@@ -361,7 +361,7 @@ def _docker_preflight(config_path: str) -> None:
 
     Only runs when *config_path* contains the word 'docker' (cheap heuristic).
     Exits with a clear error message instead of letting the first tool call fail
-    deep inside the agent loop (fixes R1).
+    deep inside the agent loop.
     """
     if "docker" not in config_path.lower():
         return
@@ -473,7 +473,7 @@ def main():
     cfg = load_config(args.config_path, f"output_dir={args.output_dir}", *extra_overrides)
     print(f"[DEBUG] main_agent.llm = {dict(cfg.main_agent.llm)}")
 
-    # Fast-fail if Docker daemon or image is missing (R1)
+    # Fast-fail if Docker daemon or image is missing
     _docker_preflight(args.config_path)
 
     # Determine which task to run

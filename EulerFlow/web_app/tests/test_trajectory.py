@@ -284,9 +284,9 @@ def test_disk_roundtrip_identical(tracer, tmp_path):
 
     live = build_trajectory(events, task_id="t", status="completed")
 
-    p2_file = tmp_path / "task_x.json"
-    p2_file.write_text(json.dumps({"task_meta": {"task_id": "t"}, "events": events}), "utf-8")
-    disk_events = load_task_log(p2_file).get("events")
+    event_file = tmp_path / "task_x.json"
+    event_file.write_text(json.dumps({"task_meta": {"task_id": "t"}, "events": events}), "utf-8")
+    disk_events = load_task_log(event_file).get("events")
     persisted = build_trajectory(disk_events, task_id="t", status="completed")
 
     assert live.model_dump() == persisted.model_dump()
@@ -308,7 +308,7 @@ def test_route_disk_path_matches_inmemory(tracer, tmp_path):
     )
     events = _events(tracer)
 
-    # Write a P2-shaped on-disk log the route will discover.
+    # Write an event log the route will discover.
     (tmp_path / "task_disk.json").write_text(
         json.dumps({"task_meta": {"task_id": "t"}, "events": events}), "utf-8"
     )
@@ -325,14 +325,14 @@ def test_route_disk_path_matches_inmemory(tracer, tmp_path):
     assert len(_all_workers(routed)) == 1
 
 
-def test_route_path_b_disk_matches_inmemory(tmp_path, request):
-    """Path B layout: a run dir with traces/{trajectory,steps}.jsonl + meta.json
+def test_route_trace_directory_matches_inmemory(tmp_path, request):
+    """A run directory with traces/{trajectory,steps}.jsonl + meta.json
     renders identically to the live in-memory run (history ≡ live for the new
     on-disk format the route discovers via _resolve_task_log_target)."""
     from types import SimpleNamespace
     from web_app.api.routes.tasks import _build_task_trajectory, _load_disk_events
 
-    # Drive a real tracer bound to a Path B run dir so the three files are
+    # Drive a real tracer bound to a run directory so the three files are
     # written exactly as the harness would.
     set_current_task_context_var(
         TaskContextVar(task_id=request.node.name, attempt_id=1, retry_id=0)
@@ -505,17 +505,13 @@ def test_text_protocol_context_window_stays_raw(tracer):
 
 def test_real_log_text_protocol_smoke(tmp_path):
     """End-to-end on a real text-protocol event stream (skipped if absent)."""
+    import os
     from pathlib import Path
 
-    from miroflow.logging.task_tracer import load_task_log
-
-    p = (
-        Path(__file__).resolve().parents[2]
-        / "logs" / "web_runs" / "20260604_232052_f0a44821"
-        / "task_task_60965a8d37d8_attempt_1_retry_0.json"
-    )
-    if not p.exists():
-        pytest.skip("real log not present")
+    log_path = os.environ.get("EULERFLOW_TEST_LOG")
+    if not log_path:
+        pytest.skip("Set EULERFLOW_TEST_LOG to run this optional check")
+    p = Path(log_path)
 
     events = load_task_log(p).get("events")
     traj = build_trajectory(events, status="completed")

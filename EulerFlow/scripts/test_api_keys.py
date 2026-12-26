@@ -7,7 +7,7 @@ Reads env vars (and optional .env in EulerFlow root), then probes:
   - JINA_API_KEY
 
 Usage:
-  cd env/EulerMind/EulerFlow
+  cd EulerFlow
   python scripts/test_api_keys.py
   python scripts/test_api_keys.py --only llm
   python scripts/test_api_keys.py --api-key sk-xxx --base-url http://host/v1

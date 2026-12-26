@@ -15,7 +15,7 @@ from atomic_write import atomic_write_json  # noqa: E402
 from llm_client import call_llm  # noqa: E402
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
-SKILL_PROMPT_PATH = _PROJECT_ROOT / "prompts" / "Skill_gemini_fix.md"
+SKILL_PROMPT_PATH = _PROJECT_ROOT / "prompts" / "Skill_gemini_corrector.md"
 
 
 def load_skill_prompt(path: Path | None = None) -> str:
@@ -147,7 +147,7 @@ def parse_args() -> argparse.Namespace:
         description="Gemini correction executor: reads Claude review + original epistemic units, outputs corrected JSON"
     )
     ap.add_argument("--config", required=True, type=Path, help="Gemini config yaml (model_name, api_key, api_base_url)")
-    ap.add_argument("--skill-prompt", type=Path, default=None, help="Skill prompt .md (default: prompts/Skill_gemini_fix.md)")
+    ap.add_argument("--skill-prompt", type=Path, default=None, help=f"Skill prompt .md (default: prompts/{SKILL_PROMPT_PATH.name})")
     ap.add_argument("--units", type=Path, help="单文件模式：*_epistemic_units.json")
     ap.add_argument("--review", type=Path, help="单文件模式：*_review_claude.json")
     ap.add_argument("--output", type=Path, help="单文件模式：corrected output json")

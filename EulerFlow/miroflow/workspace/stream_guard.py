@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Stream output byte guardrails (problem #1's surviving part, §6, D8).
+"""Byte limits for streamed output.
 
 Orthogonal to the directory layout: even with bind-mounted artifacts, a runaway
 ``print`` loop or a giant base64 image can blow up kernel memory / the exec log.

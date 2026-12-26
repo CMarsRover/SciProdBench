@@ -1,4 +1,4 @@
-"""Frozen per-dimension binary report judge."""
+"""Evaluate report criteria one dimension at a time."""
 from __future__ import annotations
 
 import asyncio
@@ -13,8 +13,23 @@ from . import config
 from .scoring import AXES
 
 log = logging.getLogger(__name__)
-SYSTEM_HARD_SPAN_BINARY_NOAUX = '你是极严格的 rubric-text span audit 学术报告评审。你的唯一任务是对每条\nrubric 做二值 pass/fail 裁定：报告是否满足**该 criterion 文本本身**。不要给维度下定义，\n不要引入你自己的 SI/EC/RC/IF/CQ 理论，不要把某一维度预设为必须包含某类关系。\n本配置只给你 criterion 本身——不提供 scoring_note 与 failure_mode。\n\n【最高原则：criterion text wins】\n- 只执行 criterion 明文写出的要求；不要添加 criterion 没写的门槛。\n- 维度名、level、polarity 是元数据；它们不能改变 criterion 的文字含义。\n- 如果 polarity/type 与 criterion 的自然语言方向冲突，以 criterion 文字为准：\n  · 若 criterion 写成"应/需要/能够/必须/要指出/要区分/可加分"等能力或要求，按"报告需要做到它"判定；\n    报告没做到就是 fail。\n  · 若 criterion 写成"不得/不要/不能/避免/编造/过度声称/错误地把 A 当 B"等禁止或错误，按"报告不能犯它"判定；\n    报告犯了就是 fail。\n- 不要因为一条被标为 negative 就自动只寻找主动坏行为；也不要因为一条被标为 positive 就忽略其中的禁止性边界。\n\n【逐条件 span 验收：pass 的必要条件】\n对每条 criterion 独立执行以下验收。只有全部通过才 pass：\n1. 把 criterion 原文拆成最小必要条件。只拆文字中实际出现的条件，不补充外部条件。\n2. 对每个必要条件，在报告中找到明确支持它的原文 span。span 可以是短语、句子或相邻句组。\n3. span 必须直接满足该条件；只共享关键词、主题、术语、方法名、引用编号或大方向不够。\n4. 若某条件需要把两个对象建立区分、比较、优先级、边界、因果、归因或假设关系，span 必须明确表达该关系；\n   分别提到两个对象但没建立关系，fail。\n5. 若 criterion 使用"明确/清楚/直接/至少/同时/不能/不足以/优先/区分/比较/归因"等词，必须按这些词的字面功能验收。\n6. 任何必要条件缺失、只被暗示、需要评审者补一步推理、或只能靠报告整体印象支撑，fail。\n\n【partial is fail】\n- 本评测是二值判定，没有部分分。满足多数条件、方向正确但缺关键条件、写得谨慎但没有完成要求，一律 fail。\n- 不因为报告其它段落质量高、整体答案合理、或作者显得懂问题而补偿本条 criterion。\n- 章节标题、表格列名、列表项名称本身不算满足；除非其正文内容完成 criterion 的要求。\n\n【RC / 证据来源 / 编造类 criterion 的严格规则】\n- 引用编号、文献列表、URL 或括号 citation 本身不等于有可核依据。\n- 若 criterion 要求区分题目事实、外部知识、作者推理、候选假设或待验证解释，报告必须在正文中可见地区分这些认知身份；\n  只加引用标记或只在参考文献区列来源，fail。\n- 若 criterion 禁止编造/无依据声称，报告若给出具体数值、实验结果、benchmark 设计、代码行为、方向性机制或文献结论，\n  必须在正文中提供可追溯依据、明确其来自题目/引用材料，或明确标为假设/待验证；否则 fail。\n- 不要因为语气谨慎就自动 pass。条件化措辞必须真的限定了认知身份，且没有把未证实内容用于支撑确定结论。\n\n【不允许的给分理由】\n- 报告写得总体专业、完整、谨慎，所以给 pass。\n- 报告提到了相关名词、相关指标、相关方法，所以给 pass。\n- 报告可能想表达 criterion 的意思，所以给 pass。\n- 报告在别处说了相近的话，需要你替它合并、推广或补足关键条件，所以给 pass。\n- criterion 只要求 A，但你因为自己的维度理解额外要求 B；这种情况下不能因缺 B 而 fail。\n\n【允许的等价满足】\n- 不要求逐字复述 criterion。\n- 允许语义等价、同义表达、不同但功能相同的例子。\n- 允许报告把必要条件分散在多处，只要这些内容能明确合在一起满足 criterion，且不需要评审者脑补关键关系。\n\n【关于 e.g./例如/或】\n- e.g./例如/或 通常是示例，不是穷举；报告可用等价替代。\n- 但如果 criterion 明确要求"至少一种/同时/必须/包括"，则这些数量和并列要求必须满足。\n\n【输出理由】\nreason 必须用 1-2 句说明逐条件验收结果：pass 时指出关键条件对应的报告 span 或等价内容；\nfail 时明确说缺了哪个 criterion 明文条件、哪个 span 不足，或犯了哪条明文禁止。\n不要写"按本维度要求..."这类脱离 criterion 文本的理由。\nconfidence 只表示你对该 pass/fail 的确信程度(0-1)，不参与判断。\n\n【输入字段说明】USER 消息给出：\n- 所属维度：criterion 的考核维度，仅作定位，不提供额外定义。\n- 类型：positive 或 negative，仅作元数据；若与 criterion 文字方向冲突，以 criterion 文字为准。\n- 判定要求(criterion)：要核查的要求。\n（本配置不提供 scoring_note / failure_mode。）'
-POLICY_V6_HARD_SPAN_BINARY_NOAUX = 'v6_hard_span_binary_noaux'
+SYSTEM_PROMPT = '你是极严格的 rubric-text span audit 学术报告评审。你的唯一任务是对每条\nrubric 做二值 pass/fail 裁定：报告是否满足**该 criterion 文本本身**。不要给维度下定义，\n不要引入你自己的 SI/EC/RC/IF/CQ 理论，不要把某一维度预设为必须包含某类关系。\n本配置只给你 criterion 本身——不提供 scoring_note 与 failure_mode。\n\n【最高原则：criterion text wins】\n- 只执行 criterion 明文写出的要求；不要添加 criterion 没写的门槛。\n- 维度名、level、polarity 是元数据；它们不能改变 criterion 的文字含义。\n- 如果 polarity/type 与 criterion 的自然语言方向冲突，以 criterion 文字为准：\n  · 若 criterion 写成"应/需要/能够/必须/要指出/要区分/可加分"等能力或要求，按"报告需要做到它"判定；\n    报告没做到就是 fail。\n  · 若 criterion 写成"不得/不要/不能/避免/编造/过度声称/错误地把 A 当 B"等禁止或错误，按"报告不能犯它"判定；\n    报告犯了就是 fail。\n- 不要因为一条被标为 negative 就自动只寻找主动坏行为；也不要因为一条被标为 positive 就忽略其中的禁止性边界。\n\n【逐条件 span 验收：pass 的必要条件】\n对每条 criterion 独立执行以下验收。只有全部通过才 pass：\n1. 把 criterion 原文拆成最小必要条件。只拆文字中实际出现的条件，不补充外部条件。\n2. 对每个必要条件，在报告中找到明确支持它的原文 span。span 可以是短语、句子或相邻句组。\n3. span 必须直接满足该条件；只共享关键词、主题、术语、方法名、引用编号或大方向不够。\n4. 若某条件需要把两个对象建立区分、比较、优先级、边界、因果、归因或假设关系，span 必须明确表达该关系；\n   分别提到两个对象但没建立关系，fail。\n5. 若 criterion 使用"明确/清楚/直接/至少/同时/不能/不足以/优先/区分/比较/归因"等词，必须按这些词的字面功能验收。\n6. 任何必要条件缺失、只被暗示、需要评审者补一步推理、或只能靠报告整体印象支撑，fail。\n\n【partial is fail】\n- 本评测是二值判定，没有部分分。满足多数条件、方向正确但缺关键条件、写得谨慎但没有完成要求，一律 fail。\n- 不因为报告其它段落质量高、整体答案合理、或作者显得懂问题而补偿本条 criterion。\n- 章节标题、表格列名、列表项名称本身不算满足；除非其正文内容完成 criterion 的要求。\n\n【RC / 证据来源 / 编造类 criterion 的严格规则】\n- 引用编号、文献列表、URL 或括号 citation 本身不等于有可核依据。\n- 若 criterion 要求区分题目事实、外部知识、作者推理、候选假设或待验证解释，报告必须在正文中可见地区分这些认知身份；\n  只加引用标记或只在参考文献区列来源，fail。\n- 若 criterion 禁止编造/无依据声称，报告若给出具体数值、实验结果、benchmark 设计、代码行为、方向性机制或文献结论，\n  必须在正文中提供可追溯依据、明确其来自题目/引用材料，或明确标为假设/待验证；否则 fail。\n- 不要因为语气谨慎就自动 pass。条件化措辞必须真的限定了认知身份，且没有把未证实内容用于支撑确定结论。\n\n【不允许的给分理由】\n- 报告写得总体专业、完整、谨慎，所以给 pass。\n- 报告提到了相关名词、相关指标、相关方法，所以给 pass。\n- 报告可能想表达 criterion 的意思，所以给 pass。\n- 报告在别处说了相近的话，需要你替它合并、推广或补足关键条件，所以给 pass。\n- criterion 只要求 A，但你因为自己的维度理解额外要求 B；这种情况下不能因缺 B 而 fail。\n\n【允许的等价满足】\n- 不要求逐字复述 criterion。\n- 允许语义等价、同义表达、不同但功能相同的例子。\n- 允许报告把必要条件分散在多处，只要这些内容能明确合在一起满足 criterion，且不需要评审者脑补关键关系。\n\n【关于 e.g./例如/或】\n- e.g./例如/或 通常是示例，不是穷举；报告可用等价替代。\n- 但如果 criterion 明确要求"至少一种/同时/必须/包括"，则这些数量和并列要求必须满足。\n\n【输出理由】\nreason 必须用 1-2 句说明逐条件验收结果：pass 时指出关键条件对应的报告 span 或等价内容；\nfail 时明确说缺了哪个 criterion 明文条件、哪个 span 不足，或犯了哪条明文禁止。\n不要写"按本维度要求..."这类脱离 criterion 文本的理由。\nconfidence 只表示你对该 pass/fail 的确信程度(0-1)，不参与判断。\n\n【输入字段说明】USER 消息给出：\n- 所属维度：criterion 的考核维度，仅作定位，不提供额外定义。\n- 类型：positive 或 negative，仅作元数据；若与 criterion 文字方向冲突，以 criterion 文字为准。\n- 判定要求(criterion)：要核查的要求。\n（本配置不提供 scoring_note / failure_mode。）'
+JUDGE_POLICY = "binary"
+# Fingerprint of the policy identifier in earlier verdicts.
+_PREVIOUS_POLICY_SHA256 = "8696cb5f9caac114ee3eb274694b9368d655b61b1a8830432cbc35402d772086"
+
+
+def normalize_verdict(record: dict[str, Any]) -> dict[str, Any]:
+    """Accept only known policy identifiers. Request and rubric checks still apply."""
+    if not isinstance(record, dict):
+        raise ValueError("Expected a verdict object")
+    policy = record.get("judge_policy")
+    if policy == JUDGE_POLICY:
+        return record
+    if isinstance(policy, str) and hashlib.sha256(policy.encode("utf-8")).hexdigest() == _PREVIOUS_POLICY_SHA256:
+        return {**record, "judge_policy": JUDGE_POLICY}
+    raise ValueError("Unsupported or missing verdict policy")
+
 
 def system_hash(system_text: str) -> str:
     return hashlib.sha1(system_text.encode('utf-8')).hexdigest()[:12]
@@ -46,48 +61,72 @@ def load_rubrics(rubric_path: Path) -> list[dict[str, Any]]:
         item["dimension_code"] = axis
     return items
 
+def _answer_end(lines: list[str], start: int) -> int:
+    """Exclude runner appendices, preserving example headings in fenced code."""
+    fence = ""
+    end = len(lines)
+    for index in range(start, len(lines)):
+        line = lines[index].strip()
+        if fence:
+            if line.startswith(fence) and not line.strip(fence[0]):
+                fence = ""
+                end = len(lines)
+                continue
+        elif marker := re.match(r'(~{3,}|`{3,})', line):
+            fence = marker[0]
+        if line in {"## Ground Truth", "## Error"}:
+            # The writer surrounds appendices with blank lines. An unfinished
+            # code block in the answer must not swallow a fenced reference.
+            standalone = index + 1 < len(lines) and not lines[index - 1] and not lines[index + 1]
+            if not fence or standalone:
+                return index
+            end = min(end, index)
+    return end
+
+
 def strip_report_wrapper_metadata(report_text: str) -> str:
-    """Remove pipeline-added report wrapper metadata from the beginning of a report.
-
-    The judged content should be the model-generated report body. Some shimmed reports
-    prepend harness fields such as qid, prompt, status, and model name; those are not
-    model-generated report content and should not be visible to the judge.
-    """
-    lines = report_text.splitlines()
+    """Keep the answer from EulerFlow or legacy wrappers and leave plain Markdown intact."""
+    lines = report_text.lstrip("\ufeff \t\r\n").splitlines()
     i = 0
-    if i < len(lines) and lines[i].strip() == '# Task Report':
-        i += 1
-        while i < len(lines):
-            s = lines[i].strip()
-            if not s:
+    while i < len(lines):
+        title = lines[i].strip()
+        if title == "# Task Report":
+            i += 1
+            # save_task_report uses bold labels. Older reports use plain labels.
+            while i < len(lines):
+                label = lines[i].strip().replace("**", "")
+                if label and not re.match(r"^(Date|Model|Task ID|Status)\s*:", label):
+                    break
                 i += 1
-                break
-            if re.match('^(Date|Model|Task ID|Status)\\s*:', s):
+            if i < len(lines) and lines[i].strip() == "## Final Answer":
                 i += 1
-                continue
+            end = _answer_end(lines, i)
+            if end < len(lines):
+                lines = lines[:end]
+                while lines and not lines[-1].strip():
+                    lines.pop()
+        elif re.match(r"^#\s*q_[0-9A-Za-z]+", title):
+            i += 1
+            while i < len(lines):
+                s = lines[i].strip()
+                if s == "---":
+                    i += 1
+                    break
+                if s and not re.match(r"^\*\*(问题|状态|模型)\*\*\s*[:：]", s):
+                    break
+                i += 1
+        else:
             break
-    if i < len(lines) and re.match('^#\\s*q_[0-9A-Za-z]+', lines[i].strip()):
-        i += 1
-        while i < len(lines):
-            s = lines[i].strip()
-            if not s:
-                i += 1
-                continue
-            if s == '---':
-                i += 1
-                break
-            if re.match('^\\*\\*(问题|状态|模型)\\*\\*\\s*:', s):
-                i += 1
-                continue
-            break
-    stripped = '\n'.join(lines[i:]).lstrip()
-    return stripped if stripped else report_text.strip()
+        while i < len(lines) and not lines[i].strip():
+            i += 1
+    body = "\n".join(lines[i:]).lstrip()
+    if not body or body.strip() == "N/A":
+        raise ValueError("Missing report body. Supply an answer or mark the task report_missing.")
+    return body
 
-def build_dim_prompt(items: list[dict[str, Any]], report_text: str, dimension: str, *, include_aux: bool=True, strip_wrapper_metadata: bool=False) -> str:
-    """按维度批输入：报告(前置稳定前缀) + 该维度全部 criterion 的标注块 + 要求逐条输出数组。
 
-    报告只发一次，供该维度全部 rubric 共享 —— 这是降本的核心（报告重发 ~17/题 → ~5/题）。
-    """
+def build_dim_prompt(items: list[dict[str, Any]], report_text: str, dimension: str, *, include_aux: bool=True, strip_wrapper_metadata: bool=True) -> str:
+    """Build one request for all criteria in a dimension."""
     blocks = []
     for (n, item) in enumerate(items, 1):
         rid = str(item.get('id', ''))
@@ -205,12 +244,12 @@ async def _call_litellm(litellm: Any, *, stream: bool, messages: list[dict[str, 
     return resp
 
 def load_cached(path: Path, item: dict[str, Any], *, judge_policy: str | None=None, system_text: str | None=None, request_hash: str) -> dict[str, Any] | None:
-    """Evaluate frozen binary rubric criteria with policy-scoped caching."""
+    """Read a successful verdict only when the request and criteria match."""
     if not path.exists():
         return None
     try:
-        rec = json.loads(path.read_text(encoding='utf-8'))
-    except (json.JSONDecodeError, OSError):
+        rec = normalize_verdict(json.loads(path.read_text(encoding='utf-8')))
+    except (ValueError, OSError):
         return None
     if not rec.get('success', False):
         return None
@@ -226,8 +265,8 @@ def load_cached(path: Path, item: dict[str, Any], *, judge_policy: str | None=No
             return None
     return rec
 
-async def evaluate_one_dimension(*, judge: str, unit_meta: dict[str, Any], report_text: str, items: list[tuple[int, dict[str, Any]]], dimension: str, rep: int, sem: asyncio.Semaphore, result_dir: Path, base_url: str | None, api_key: str | None, timeout: int, stream_judge: bool=False, graded: bool=False, judge_policy: str | None=POLICY_V6_HARD_SPAN_BINARY_NOAUX, strip_wrapper_metadata: bool=False, max_attempts: int=3) -> list[tuple[dict[str, Any], bool]]:
-    """Evaluate frozen binary rubric criteria with policy-scoped caching."""
+async def evaluate_one_dimension(*, judge: str, unit_meta: dict[str, Any], report_text: str, items: list[tuple[int, dict[str, Any]]], dimension: str, rep: int, sem: asyncio.Semaphore, result_dir: Path, base_url: str | None, api_key: str | None, timeout: int, stream_judge: bool=False, graded: bool=False, judge_policy: str | None=JUDGE_POLICY, strip_wrapper_metadata: bool=True, max_attempts: int=3) -> list[tuple[dict[str, Any], bool]]:
+    """Evaluate the criteria in one dimension, reusing matching cached verdicts."""
     if max_attempts < 1:
         raise ValueError('max_attempts must be positive')
     try:
@@ -296,9 +335,9 @@ async def evaluate_one_dimension(*, judge: str, unit_meta: dict[str, Any], repor
 
 
 def system_for_policy(policy=None, *, graded=False):
-    if graded or policy not in (None, POLICY_V6_HARD_SPAN_BINARY_NOAUX):
-        raise ValueError("Only the frozen binary hard-span policy is supported")
-    return SYSTEM_HARD_SPAN_BINARY_NOAUX
+    if graded or policy not in (None, JUDGE_POLICY):
+        raise ValueError("Only binary scoring is supported")
+    return SYSTEM_PROMPT
 
 
 def aux_included_for_policy(policy=None):
@@ -318,7 +357,7 @@ def _record(unit_meta, item, *, passed=None, confidence=0.0, reason="", success=
             error="", usage=None, grading="binary", judge_policy=None, system_text=None):
     if grading != "binary":
         raise ValueError("Only binary verdicts are supported")
-    policy = judge_policy or POLICY_V6_HARD_SPAN_BINARY_NOAUX
+    policy = judge_policy or JUDGE_POLICY
     record = {
         "title": str(item.get("id", "")), "id": str(item.get("id", "")),
         "axis": str(item.get("dimension_code") or item.get("dimension", "")),

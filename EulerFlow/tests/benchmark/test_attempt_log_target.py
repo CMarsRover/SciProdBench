@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""The flat-vs-Path B log-target decision in task_runner (P3b)."""
+"""Check how task_runner selects a flat file or a trace directory."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def test_flat_default_when_no_env(tmp_path, monkeypatch):
     assert log_path == tmp_path / "task_t1_attempt_1_retry_0.json"
 
 
-def test_path_b_when_traces_dir_env_set(tmp_path, monkeypatch):
+def test_directory_when_traces_dir_env_set(tmp_path, monkeypatch):
     traces = tmp_path / "runs" / "t1" / "20260101" / "traces"
     monkeypatch.setenv("EULER_TRACES_DIR", str(traces))
     log_path, traces_dir = _attempt_log_target(_cfg(tmp_path), "t1", 1, 0)

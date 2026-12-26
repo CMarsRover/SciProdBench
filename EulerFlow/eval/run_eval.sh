@@ -3,12 +3,12 @@
 #        eval/run_eval.sh ablation [batch options]
 #
 #   single   one agent, search and code (Harbor baseline)
-#   multi    multi-agent deep research and compute (MDR)
+#   multi    coordinate research and compute agents
 #   --review full|coordinator|none   multi only, default full
 #   ablation compare multi/full, multi/none and single on the same task list
 #
 #   --task <directory>      foreground Harbor task
-#   --tasks <file|name>     tmux batch, e.g. reviewtask (default: 12 tasks)
+#   --tasks <file|name>     task list for a tmux batch
 #   --model <name>          override EULERFLOW_MODEL in EulerFlow/.env
 #   --protocol openai       OpenAI function tools for every role (default)
 #   --logs <dir>            default EulerFlow/logs/eval
@@ -19,13 +19,13 @@
 #   --dry-run               show the plan without starting Harbor
 #
 # Examples from EulerFlow/:
-#   eval/run_eval.sh single --task ../../../harborformat/chemistry/q_909fa571
-#   eval/run_eval.sh multi --tasks reviewtask --name my_run
-#   eval/run_eval.sh multi --review none --tasks reviewtask --dry-run
-#   eval/run_eval.sh ablation --dry-run
+#   eval/run_eval.sh single --task /path/to/harbor-task --dry-run
+#   eval/run_eval.sh multi --tasks /path/to/tasks.txt --name my_run
+#   eval/run_eval.sh multi --review none --tasks /path/to/tasks.txt --dry-run
+#   eval/run_eval.sh ablation --tasks /path/to/tasks.txt --dry-run
 #
-# Credentials: copy .env.template to .env and fill in the providers in use.
-# Legacy commands: baseline, review, coordinator, none keep their run names.
+# Only --task with --dry-run works without the external Harbor launch scripts.
+# For setup and credentials, see EulerFlow/README.md.
 
 set -euo pipefail
 EULERFLOW_ROOT="$(cd "$(dirname "$0")/.." && pwd)"

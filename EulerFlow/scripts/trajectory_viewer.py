@@ -1,4 +1,4 @@
-"""Standalone trajectory viewer for EulerMind single_task test runs.
+"""Standalone trajectory viewer for EulerFlow single_task test runs.
 
 Usage:
     python scripts/trajectory_viewer.py
@@ -18,7 +18,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-# Read task logs through the canonical loader so event-sourced (P2) logs get
+# Read task logs through the canonical loader so event-sourced logs get
 # their agent_states/worker_runs derived from the event stream.
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from miroflow.logging.task_tracer import load_task_log  # noqa: E402
@@ -29,25 +29,25 @@ from miroflow.logging.task_tracer import load_task_log  # noqa: E402
 PROJECT_ROOT = Path(__file__).parent.parent
 DEFAULT_LOGS_DIR = PROJECT_ROOT / "logs" / "single_task_tests"
 
-app = FastAPI(title="EulerMind Trajectory Viewer")
+app = FastAPI(title="EulerFlow Trajectory Viewer")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 LOGS_DIR: Path = DEFAULT_LOGS_DIR
 
 
 # ---------------------------------------------------------------------------
-# Discovery helpers — recognise both legacy (task_*.json) and Path B (traces/)
+# Discovery helpers — recognise both legacy (task_*.json) and run directories (traces/)
 # ---------------------------------------------------------------------------
 
 def _attempt_targets(run_dir: Path) -> list[Path]:
     """Task-log read targets in a run dir: legacy ``task_*.json`` monoliths, or
-    the Path B ``traces/`` dir (which ``load_task_log`` accepts directly)."""
+    the ``traces/`` dir (which ``load_task_log`` accepts directly)."""
     targets = sorted(
         f for f in run_dir.iterdir() if re.match(r"task_.+\.json$", f.name)
     )
     if targets:
         return targets
-    # Path B: identified by traces/meta.json (always written; jsonl may be empty).
+    # Run directories are identified by traces/meta.json (always written; jsonl may be empty).
     if (run_dir / "traces" / "meta.json").exists():
         return [run_dir / "traces"]
     if (run_dir / "meta.json").exists():
@@ -57,7 +57,7 @@ def _attempt_targets(run_dir: Path) -> list[Path]:
 
 def _resolve_plan(run_dir: Path) -> Path | None:
     """Plan file location across layouts: legacy ``plan.json`` at run root, or
-    Path B / RunLayout ``workspace/plan/plan.json``."""
+    RunLayout ``workspace/plan/plan.json``."""
     for candidate in (run_dir / "plan.json", run_dir / "workspace" / "plan" / "plan.json"):
         if candidate.exists():
             return candidate
@@ -187,7 +187,7 @@ def _build_static_html(run_name: str, safe_json: str) -> str:
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>EulerMind · {run_name}</title>
+<title>EulerFlow · {run_name}</title>
 {_SHARED_CSS}
 <style>
   /* static-only overrides */
@@ -204,7 +204,7 @@ def _build_static_html(run_name: str, safe_json: str) -> str:
 </head>
 <body>
 <nav>
-  <span class="logo">◈ EulerMind</span>
+  <span class="logo">◈ EulerFlow</span>
   <span class="subtitle">Trajectory Export</span>
   <span class="export-badge" id="exported-at"></span>
 </nav>
@@ -610,7 +610,7 @@ HTML = r"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>EulerMind Trajectory Viewer</title>
+<title>EulerFlow Trajectory Viewer</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f1f5f9;color:#0f172a;height:100vh;display:flex;flex-direction:column;overflow:hidden}
@@ -775,7 +775,7 @@ HTML = r"""<!DOCTYPE html>
 <body>
 
 <nav>
-  <span class="logo">◈ EulerMind</span>
+  <span class="logo">◈ EulerFlow</span>
   <span class="subtitle">Trajectory Viewer</span>
   <button class="btn-export" id="btn-export" onclick="exportCurrentRun()">↓ Export HTML</button>
 </nav>
@@ -1259,7 +1259,7 @@ def frontend():
 
 def main():
     global LOGS_DIR
-    parser = argparse.ArgumentParser(description="EulerMind Trajectory Viewer")
+    parser = argparse.ArgumentParser(description="EulerFlow Trajectory Viewer")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--logs-dir", default=str(DEFAULT_LOGS_DIR), help="Path to single_task_tests directory")

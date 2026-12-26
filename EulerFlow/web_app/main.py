@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""MiroFlow Web API - FastAPI application entry point."""
+"""EulerFlow Web API - FastAPI application entry point."""
 
 import os
 import sys
@@ -14,7 +14,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-# Add parent directory for MiroFlow imports
+# Add parent directory for local imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 # Load environment variables
@@ -53,8 +53,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="MiroFlow API",
-    description="REST API for MiroFlow AI Research Agent",
+    title="EulerFlow API",
+    description="REST API for EulerFlow",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -89,7 +89,7 @@ if static_dir.exists() and any(static_dir.iterdir()):
 async def root():
     """Root endpoint - returns API info or redirects to frontend."""
     return {
-        "name": "MiroFlow API",
+        "name": "EulerFlow API",
         "version": "1.0.0",
         "docs": "/docs",
         "health": "/api/health",

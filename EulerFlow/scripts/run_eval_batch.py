@@ -25,7 +25,7 @@ Usage:
         --config config/eulerbench/agent_baseline_none.yaml config/agent_baseline_search.yaml \\
         --model config/llm/base_custom.yaml
 
-    # Keep the single_task Path B / RunLayout tree (no category-major reshape)
+    # Keep the single_task RunLayout tree (no category-major reshape)
     uv run python scripts/run_eval_batch.py \\
         --queries queries.jsonl \\
         --config config/agent_baseline_search.yaml --run-layout
@@ -36,7 +36,7 @@ Output structure (category-major, DEFAULT):
     │   ├── summary.md                 ← metadata table + query index
     │   ├── reports/<task_id>_report.md
     │   ├── console/<task_id>.log      ← captured stdout/stderr per task
-    │   ├── traces/<task_id>_attempt_1_retry_0.json   (or Path B traces/<key>/)
+    │   ├── traces/<task_id>_attempt_1_retry_0.json   (or traces/<key>/)
     │   ├── plans/<task_id>.json
     │   └── artifacts/<task_id>/workspace/
     │           coding/   ← sandbox Python scripts
@@ -44,7 +44,7 @@ Output structure (category-major, DEFAULT):
     │           results/  ← sandbox computation outputs (JSON, PNG, …)
     └── ...
 
-Output structure (--run-layout, Path B tree per task, same as single_task):
+Output structure (--run-layout, one directory per task as in single_task):
     logs/eval_batch/batch_{timestamp}/<config>/<model>/<task_id>/<run_id>/
     ├── metadata.json
     ├── traces/{trajectory.jsonl, steps.jsonl, meta.json}
@@ -137,7 +137,7 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
       model's ``traces/``), plan → ``plan_log_path``, stdout/stderr →
       ``console_log_path``. The parent process writes the per-task report into
       ``reports/``.
-    - **run_layout** (``--run-layout``): build a single_task-style Path B tree
+    - **run_layout** (``--run-layout``): build a single_task-style directory tree
       under ``run_layout_root/<task_id>/<run_id>/`` (RunLayout). The worker sets
       the same four env vars single_task does, points the tracer at the run dir,
       and writes plan / traces / report / console *inside* that tree. A
@@ -214,7 +214,7 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
         os.environ["PLAN_FILE_PATH"] = plan_log_path
 
     # MCP subprocess inherits these envs; archives & downloads land inside the
-    # batch tree instead of global dirs (§3.2.1).
+    # batch tree instead of global dirs.
     if sandbox_archive_dir:
         os.environ["SANDBOX_ARCHIVE_DIR"] = sandbox_archive_dir
     if artifact_layout is not None:
@@ -274,7 +274,7 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
             )
         )
         if run_layout:
-            # In Path B mode the worker owns report writing (parent skips it),
+            # With --run-layout the worker owns report writing (parent skips it),
             # so the report lands in workspace/report/ of this task's tree.
             try:
                 summary = ""
@@ -495,7 +495,7 @@ def run_eval_tasks(
     plan → ``plans_dir/{id}.json``, and the parent streams the report into
     ``reports_dir/{id}_report.md`` as each task finishes.
 
-    run_layout (``--run-layout``): each worker builds its own Path B tree under
+    run_layout (``--run-layout``): each worker builds its own directory tree under
     ``run_layout_root/<task_id>/<run_id>/`` and writes plan / traces / report /
     console there itself, so the category dirs are unused and the parent skips
     the report write.
@@ -713,7 +713,7 @@ def _result_trace_paths(result: TaskResult, reports_dir: Path) -> List[Path]:
     paths.extend(
         sorted(traces_dir.glob(f"task_{result.task.task_id}_attempt_*_retry_*.json"))
     )
-    # Path B (transparent .jsonl, D5): per-task traces/<key>/ dirs carrying
+    # Per-task traces/<key>/ directories contain
     # meta.json. load_task_log accepts the dir directly.
     paths.extend(
         sorted(p.parent for p in traces_dir.glob(f"*{result.task.task_id}*/meta.json"))
@@ -730,8 +730,7 @@ def _result_trace_paths(result: TaskResult, reports_dir: Path) -> List[Path]:
 
 
 def _last_assistant_reply_from_trace(trace_path: Path, min_chars: int = 500) -> str:
-    # Read through the normalising loader so a flat {key}.json monolith and a
-    # Path B traces/ dir are both consumed transparently (§4.3 / D5).
+    # The loader accepts both a single {key}.json file and a traces/ directory.
     try:
         from miroflow.logging.task_tracer import load_task_log
 
@@ -1119,7 +1118,7 @@ def main() -> int:
     parser.add_argument(
         "--run-layout", action="store_true",
         help=(
-            "保留 single_task 的 Path B / RunLayout 每任务目录树，不做 category-major 重构："
+            "按任务分别保存运行目录，布局与 single_task 相同："
             "<out>/batch_<ts>/<config>/<model>/<task_id>/<run_id>/{traces,workspace,logs}。"
             "默认关（沿用 reports/console/traces/plans 分层）。"
         ),
@@ -1276,7 +1275,7 @@ def main() -> int:
                 print(f"  workers    : {args.max_concurrent}")
                 print(f"  pass@k     : {dry_pass_at_k}")
                 print(f"  task_retry : {dry_max_retry}")
-                print(f"  layout     : {'run-layout (Path B tree)' if args.run_layout else 'category-major'}")
+                print(f"  layout     : {'run-layout' if args.run_layout else 'category-major'}")
                 print(f"  output     : {model_dir}")
                 print("  Dry run: not starting workers.")
                 continue
@@ -1311,7 +1310,7 @@ def main() -> int:
             print(f"  workers    : {args.max_concurrent}")
             print(f"  pass@k     : {pass_at_k}")
             print(f"  task_retry : {max_retry}")
-            print(f"  layout     : {'run-layout (Path B tree)' if args.run_layout else 'category-major'}")
+            print(f"  layout     : {'run-layout' if args.run_layout else 'category-major'}")
             print(f"  output     : {model_dir}")
             if not args.run_layout:
                 print(f"  reports    : {reports_dir}")

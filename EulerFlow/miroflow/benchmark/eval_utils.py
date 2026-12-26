@@ -199,7 +199,7 @@ class AttemptResult:
     ):
         """Update the task log's ``task_meta`` with the judge result.
 
-        Two layouts (§4.3 hole #2): in Path B the mutable ``task_meta`` lives in
+        When using a run directory, the mutable ``task_meta`` lives in
         ``traces/meta.json`` (the trajectory file is append-only and must not be
         rewritten), so writes route through ``update_meta``. The legacy
         ``{key}.json`` monolith keeps the read-modify-write-whole-file path.
@@ -213,13 +213,13 @@ class AttemptResult:
             patch["verifier_name"] = verifier_name
 
         try:
-            is_path_b = (
+            uses_trace_directory = (
                 log_file.is_dir()
                 or log_file.name == "meta.json"
                 or (log_file.parent / "trajectory.jsonl").exists()
                 or (log_file.parent / "traces" / "meta.json").exists()
             )
-            if is_path_b:
+            if uses_trace_directory:
                 from miroflow.logging.task_tracer import update_meta
 
                 target = log_file if log_file.is_dir() else log_file.parent

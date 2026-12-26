@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Path B (append-only run-dir layout) round-trip tests.
+"""Round-trip tests for the append-only trace directory.
 
 The §4.2 load-bearing invariant: the ``events`` list read back from the on-disk
 ``traces/`` three-file layout must be byte-for-byte identical to the in-memory
@@ -121,7 +121,7 @@ def test_three_files_written_and_byte_identical_events(tracer, tmp_path):
     assert (traces_dir / "trajectory.jsonl").exists()
     assert (traces_dir / "steps.jsonl").exists()
     assert (traces_dir / "meta.json").exists()
-    # Path B never writes legacy projections to disk
+    # Directory-based traces never write legacy projections to disk.
     assert not (traces_dir / "agent_states.json").exists()
 
     # Byte-identical events on raw jsonl read
@@ -249,7 +249,7 @@ def test_update_meta_writer_helper(tracer, tmp_path):
 
 
 def test_unbound_key_keeps_legacy_monolith(tracer):
-    """Without bind_run_dir the tracer keeps writing {key}.json (D4 default)."""
+    """Without bind_run_dir the tracer keeps writing {key}.json."""
     tracer.start()
     _simulate_run(tracer, "main_agent", "sp_m",
                   [(_asst("x", tool="search"), _tool_result("s"))], summary="ans")

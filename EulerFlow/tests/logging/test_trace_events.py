@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Equivalence tests for the canonical event stream (P0).
+"""Equivalence tests for the canonical event stream.
 
 Because ``save_agent_states`` dual-writes both the legacy ``agent_states`` /
 ``worker_runs`` and the new ``events`` stream into the same ``TaskLogFile``, the
@@ -11,7 +11,7 @@ tracer is its own oracle: ``project_events(log.events)`` must reproduce the same
 
 Covers single worker, 4 sequential worker calls, parallel same-named workers,
 a truncated worker, rollback (pop), and the ``load_task_log`` round-trip used by
-the P2 disk-dedup path.
+event-only storage.
 """
 
 from __future__ import annotations
@@ -204,14 +204,14 @@ def test_rollback_pop_is_faithful(tracer):
 
 
 def test_load_task_log_roundtrip_p2(tracer, tmp_path):
-    """P2 shape: drop legacy fields on disk, load_task_log re-derives them."""
+    """load_task_log restores the fields omitted from event-only storage."""
     _simulate_run(tracer, "main_agent", "sp_m",
                   [(_asst("x", tool="execute_subtask"), _tool_result("s"))], summary="ans")
     _simulate_run(tracer, "agent-worker", "sp_w",
                   [(_asst("y", tool="search"), _tool_result("h"))], summary="wf")
     legacy_as, legacy_wr, events = _legacy(tracer)
 
-    # Simulate a P2 on-disk file: task_meta + events only.
+    # Simulate a file with only task_meta and events.
     p2_file = tmp_path / "p2_task.json"
     p2_file.write_text(json.dumps({"task_meta": {"task_id": "t"}, "events": events}), "utf-8")
     loaded = load_task_log(p2_file)
@@ -227,7 +227,7 @@ def test_load_task_log_roundtrip_p2(tracer, tmp_path):
 
 
 def test_event_sourced_mode_skips_legacy_writes(tracer, monkeypatch):
-    """P2: under TRACE_EVENT_SOURCED the legacy projections are NOT stored, but
+    """Under TRACE_EVENT_SOURCED the legacy projections are not stored, but
     `events` is, and ensure_legacy_shape rebuilds them losslessly."""
     monkeypatch.setenv("TRACE_EVENT_SOURCED", "1")
     _simulate_run(tracer, "main_agent", "sp_m",

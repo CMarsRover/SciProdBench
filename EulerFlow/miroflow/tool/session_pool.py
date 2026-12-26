@@ -5,10 +5,7 @@
 The legacy code path in ``ToolManager.execute_tool_call`` opens a fresh
 ``stdio_client`` + ``ClientSession`` for *every* tool call. Each call therefore
 re-spawns the MCP server subprocess, runs the JSON-RPC handshake, executes the
-tool, and tears the subprocess down again. Four blocking points (spawn /
-handshake / call_tool / close) each get a fresh chance to deadlock on every
-single tool invocation — which is exactly what the production runs showed
-(see ``docs/HANDOFF_mcp_session_pool.md``).
+tool, and tears the subprocess down again. Each of those steps can block.
 
 This pool keeps one ``ClientSession`` per MCP server alive for the lifetime
 of its owning ``ToolManager``. The first call to ``call_tool`` for a server

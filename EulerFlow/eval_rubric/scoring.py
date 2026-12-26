@@ -1,4 +1,4 @@
-"""AXIS75 report scores and domain-balanced RR/RRE aggregation."""
+"""Report scoring and domain-balanced RR/RRE aggregation."""
 from collections import defaultdict
 from statistics import mean
 from typing import Any
@@ -39,11 +39,9 @@ def report_score(rows: list[dict]) -> float:
             base = 0.75 * mean(must) + 0.25 * mean(nice)
         else:
             base = mean(must or nice) if must or nice else 1.0
-        penalties = []
-        for level, weight in (("must", 0.35), ("nice", 0.15)):
-            failures = [1 - r["score"] for r in items if r["polarity"] == "negative" and r["level"] == level]
-            penalties.append(weight * mean(failures) if failures else 0.0)
-        value = max(0.0, min(1.0, base - min(0.45, sum(penalties))))
+        negative_nice = [r for r in items if r["polarity"] == "negative" and r["level"] == "nice"]
+        failure_rate = mean(1 - r["score"] for r in negative_nice) if negative_nice else 0.0
+        value = max(0.0, min(1.0, base - 0.15 * failure_rate))
         total += AXES[axis] * value
     return total / sum(AXES[axis] for axis in grouped)
 

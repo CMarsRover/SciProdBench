@@ -38,7 +38,7 @@ router = APIRouter(prefix="/api/tasks", tags=["tasks"])
 
 # --------------------------------------------------------------------------
 # Layout-agnostic discovery — recognise both legacy flat (task_*.json /
-# plan.json at log_path root) and Path B / RunLayout (traces/ subtree +
+# plan.json at log_path root) and RunLayout (traces/ subtree +
 # workspace/plan/plan.json). All disk reads funnel through load_task_log.
 # --------------------------------------------------------------------------
 
@@ -46,10 +46,10 @@ router = APIRouter(prefix="/api/tasks", tags=["tasks"])
 def _resolve_task_log_target(log_dir: Path, task_id: str | None = None) -> Path | None:
     """Path to hand to ``load_task_log`` for a task's log dir.
 
-    Prefers the Path B ``traces/`` subtree; falls back to the legacy
+    Prefers the ``traces/`` subtree; falls back to the legacy
     ``task_*.json`` monolith that actually carries content (events or
     agent_states), not the empty root-context file or a stale attempt."""
-    # Path B: identified by traces/meta.json (always written; jsonl may be empty).
+    # Run directories are identified by traces/meta.json (always written; jsonl may be empty).
     traces = log_dir / "traces"
     if (traces / "meta.json").exists():
         return traces
@@ -411,7 +411,7 @@ async def get_task_logs(
         raise HTTPException(status_code=404, detail="Log file not found")
 
     # load_task_log derives agent_states/worker_runs from events for both the
-    # Path B traces/ layout and event-sourced (P2) monoliths.
+    # directory-based traces and event-sourced single-file logs.
     from miroflow.logging.task_tracer import load_task_log
 
     try:
@@ -442,7 +442,7 @@ def _read_plan_items(task) -> list[dict]:
 def _load_disk_events(task) -> list[dict]:
     """Load the canonical event stream for a finished task from disk.
 
-    Resolves the task-log target across layouts (Path B ``traces/`` or legacy
+    Resolves the task-log target across layouts (``traces/`` or legacy
     monolith) and, for legacy logs without ``events``, synthesizes a stream
     from ``agent_states`` so old tasks still render through the same builder."""
     if not task.log_path:

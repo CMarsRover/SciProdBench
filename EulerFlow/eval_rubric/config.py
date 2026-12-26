@@ -12,7 +12,7 @@ JUDGE_PARAMS = {
 
 def judge_model(judge: str, base_url: str | None = None) -> str:
     if judge != "gemini":
-        raise ValueError("This evaluator uses the frozen Gemini report-judge protocol")
+        raise ValueError("This evaluator expects a Gemini judge")
     return os.environ.get("JUDGE_MODEL", "openai/gemini-3.1-pro-preview")
 
 

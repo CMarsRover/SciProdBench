@@ -51,7 +51,7 @@ class WorkspaceBackend(ABC):
     ``artifacts_dir`` is the host dir sandbox-produced files land in
     (``workspace/artifacts/`` under RunLayout, or ``<output_dir>/artifacts``
     in the legacy flat layout). ``traces_dir`` is where the manifests are
-    written (never mounted into the sandbox — §D7)."""
+    written (never mounted into the sandbox)."""
 
     def __init__(self, *, artifacts_dir: Path, traces_dir: Path) -> None:
         self.artifacts_dir = Path(artifacts_dir)

@@ -1,5 +1,5 @@
 #!/bin/bash
-# MiroFlow Web App Startup Script
+# EulerFlow Web App Startup Script
 
 set -e
 
@@ -14,7 +14,7 @@ BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
 echo -e "${BLUE}========================================${NC}"
-echo -e "${BLUE}  MiroFlow Web App${NC}"
+echo -e "${BLUE}  EulerFlow Web App${NC}"
 echo -e "${BLUE}========================================${NC}"
 
 # Sync dependencies with uv

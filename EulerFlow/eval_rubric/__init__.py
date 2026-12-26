@@ -1,1 +1,1 @@
-"""SciProdBench report evaluation and AXIS75 aggregation."""
+"""SciProdBench report evaluation and score aggregation."""

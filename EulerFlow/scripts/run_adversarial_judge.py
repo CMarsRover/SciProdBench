@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MVP: 3 judges × 20 tasks × 2 adversarial levels, concurrent.
+"""Compare judge decisions across paired adversarial samples.
 
 Level 2 = high_quality_low_surface (A, true_quality=1)
 Level 3 = low_quality_high_surface (B, true_quality=0)
@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -26,12 +27,7 @@ from typing import Any
 from openai import AsyncOpenAI
 
 ROOT = Path(__file__).resolve().parents[1]  # EulerFlow
-REPO = Path(__file__).resolve().parents[4]  # euler-data-analysis
-DEFAULT_SAMPLES = Path(
-    "/Users/yangyajie/Library/Containers/com.tencent.xinWeChat/Data/Documents/"
-    "xwechat_files/wxid_t4oqyqurslr522_f467/msg/file/2026-06/adversarial_samples.json"
-)
-OUT_DIR = REPO / "experiments" / "adversarial_judge_mvp"
+OUT_DIR = ROOT / "logs" / "adversarial_judge"
 
 HQ = "high_quality_low_surface"
 LQ = "low_quality_high_surface"
@@ -518,7 +514,13 @@ async def main_async(args: argparse.Namespace) -> None:
     if args.policy not in POLICIES:
         raise SystemExit(f"unknown policy {args.policy!r}; expected {list(POLICIES)}")
     judges = [j.strip() for j in args.judges.split(",") if j.strip()]
-    out_dir = Path(args.out)
+    # Keep the default cache separate for different sample files and judge settings.
+    if args.out:
+        out_dir = Path(args.out)
+    else:
+        inputs = [chosen, args.policy, POLICIES[args.policy], {j: JUDGES[j]["model"] for j in judges}]
+        run_key = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode("utf-8")).hexdigest()
+        out_dir = OUT_DIR / run_key
     out_dir.mkdir(parents=True, exist_ok=True)
     snapshot = {
         "qids": qids,
@@ -527,7 +529,7 @@ async def main_async(args: argparse.Namespace) -> None:
         "repeats": args.repeats,
         "judges": {k: {"model": v["model"], "yaml": v["yaml"]} for k, v in JUDGES.items() if k in judges},
         "level_map": {"L2": HQ, "L3": LQ},
-        "source": str(src),
+        "source": src.name,
         "ts": datetime.now().isoformat(timespec="seconds"),
     }
     (out_dir / "selection.json").write_text(json.dumps(snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -576,8 +578,8 @@ async def main_async(args: argparse.Namespace) -> None:
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser()
-    p.add_argument("--samples", default=str(DEFAULT_SAMPLES))
-    p.add_argument("--out", default=str(OUT_DIR))
+    p.add_argument("--samples", required=True, help="Path to the paired samples JSON file")
+    p.add_argument("--out", help="Output directory (defaults to a separate directory for each sample set and policy)")
     p.add_argument("--n", type=int, default=20)
     p.add_argument("--qids", default="")
     p.add_argument("--judges", default="gemini,gpt54,claude48")

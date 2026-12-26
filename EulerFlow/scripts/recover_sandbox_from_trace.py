@@ -9,14 +9,14 @@ Sources (in priority order):
    files under ``/home/user/workspace/results/``
 3. Optional: re-execute recovered ``.py`` scripts into ``results/`` (--rerun-scripts)
 
-Usage:
+Usage (set MODEL_DIR to the model output directory):
     uv run python scripts/recover_sandbox_from_trace.py \\
-        logs/eval_batch/.../claude47/traces/task_q_c6104977_attempt_1_retry_0.json \\
-        --out logs/eval_batch/.../claude47/artifacts/q_c6104977/workspace
+        "$MODEL_DIR/traces/task_example_attempt_1_retry_0.json" \\
+        --out "$MODEL_DIR/artifacts/example/workspace"
 
     # Batch: all traces under a model dir
     uv run python scripts/recover_sandbox_from_trace.py \\
-        --batch logs/eval_batch/eulerbench_sandbox/biology/batch_20260627_174156/claude47
+        --batch "$MODEL_DIR"
 """
 
 from __future__ import annotations

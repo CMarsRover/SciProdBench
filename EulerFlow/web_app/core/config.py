@@ -11,7 +11,7 @@ from pathlib import Path
 
 @dataclass
 class AppConfig:
-    """Configuration for MiroFlow Web API."""
+    """Configuration for the EulerFlow web API."""
 
     # Server settings
     host: str = "0.0.0.0"

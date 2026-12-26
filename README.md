@@ -51,7 +51,7 @@ The source corpus contains **868 papers**, including 139 with associated code re
 
 Node attributes in each evidence subgraph are divided into exposed and withheld views. For example, experiment setups and input data are exposed to the agent, while reference outcomes are withheld for verifier construction.
 
-[Graph Construction and Question Generation](ResearchFish/README.md) · [Rubric Generation](researchrubrics_harness/README.md)
+[Graph Construction and Question Generation](ResearchFish/README.md#english) · [Rubric Generation](researchrubrics/README.md#english)
 
 ### Dataset Composition
 
@@ -111,7 +111,7 @@ The paper evaluates 184 tasks across 23 subdomains. Each subdomain contributes 3
 
 ### Installation
 
-Use Python 3.11–3.13 and `uv`. The multi-agent literature search below runs without Docker. If you already cloned the release branch, run `cd EulerFlow` from the repository root and start at `uv sync`.
+Use Python 3.11–3.13 and `uv`. The multi-agent literature search below runs without Docker.
 
 ```bash
 git clone https://github.com/CMarsRover/SciProdBench.git
@@ -139,7 +139,7 @@ uv run --locked python scripts/run_single_task.py \
   --output-dir "$HOME/eulerflow-runs/exoplanets"
 ```
 
-Find the report and run logs in `$HOME/eulerflow-runs/exoplanets`. Use `--file-path` to attach files. For the Docker compute backend, run `uv sync --locked --extra sandbox-docker`. See the [EulerFlow guide](EulerFlow/README.md) for more configurations.
+Find the report and run logs in `$HOME/eulerflow-runs/exoplanets`. Use `--file-path` to attach files. For the Docker compute backend, run `uv sync --locked --extra sandbox-docker`. See the [EulerFlow guide](EulerFlow/README.md#english) for more configurations.
 
 ## Results
 
@@ -151,7 +151,7 @@ Results from the paper's main table.
 
 ### Paired RRE Results
 
-After the Q1 correction, both the report score and the executable pass rate come from the same runs on all 31 RRE tasks. A task passes only if every check passes.
+Both the report score and the executable pass rate come from the same runs on all 31 RRE tasks. A task passes only if every check passes.
 
 Arrows show the change from the base harness to the listed harness. Δ equals harness minus base, with pass rate changes in percentage points (pp). We computed 95% confidence intervals by resampling paired tasks 10,000 times. W/L counts tasks passed only by the listed harness / only by the base.
 
@@ -197,7 +197,7 @@ The command prints the Markdown report path after `Report:`. Pair it with the da
 
 ### Score a saved report
 
-The [standalone evaluator](EulerFlow/eval_rubric/README.md) scores saved Markdown reports from any agent. Save an evaluation manifest as `../runs/manifest.json` and replace the model and report path below. The evaluator looks up the rubric by `subject`, `query_id` (the dataset's `qid`) and `mode`. For RRE, include the binary `verifier` result from the same trial.
+The [standalone evaluator](EulerFlow/eval_rubric/README.md) accepts Markdown reports from any agent. Save this example as `../runs/manifest.json` and replace the model name and report path. For RRE, also include the `verifier` result from the same trial.
 
 ```json
 {
@@ -220,8 +220,8 @@ python -m EulerFlow.eval_rubric.run --manifest ../runs/manifest.json \
   --output-dir ../runs/judged --dry-run
 ```
 
-To judge reports, follow the [setup and scoring commands](EulerFlow/eval_rubric/README.md#执行). To recompute scores offline, replace `--dry-run` with `--verdicts ../runs/judged/verdicts.jsonl` and choose a separate output directory. The evaluator writes per-item judgments, report scores and a summary. RR uses the report score. RRE averages the report score and the verifier result.
+Next, [score the report](EulerFlow/eval_rubric/README.md#首次评分) or [recompute scores offline](EulerFlow/eval_rubric/README.md#离线复算) with an existing `verdicts.jsonl`.
 
 ## License and Acknowledgments
 
-The code is licensed under [Apache-2.0](LICENSE). EulerFlow builds on and extends MiroFlow; see [NOTICE](NOTICE) for upstream attribution and copyright notices. Sources and rights information for the paper example are provided in the [example directory](ResearchFish/examples/paper/README.md). See [Data](#data) for the release scope.
+The code is licensed under [Apache-2.0](LICENSE). EulerFlow builds on MiroFlow. See [NOTICE](NOTICE) for upstream attribution and the source and rights of the example paper. See [Data](#data) for the release scope.

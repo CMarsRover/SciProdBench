@@ -1,7 +1,7 @@
 """
-Convert MiroFlow deep research logs to standardized QA-trajectory format.
+Convert EulerFlow research logs to standardized QA-trajectory format.
 
-Input:  task_*.json (MiroFlow native log format)
+Input:  task_*.json (native task log format)
 Output: QA trajectory JSON with structured orchestrator + worker turns
 
 Usage:
@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# Read logs through the canonical loader so event-sourced (P2) logs get their
+# Read logs through the canonical loader so event-sourced logs get their
 # agent_states/worker_runs derived from the event stream.
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from miroflow.logging.task_tracer import load_task_log  # noqa: E402
@@ -256,7 +256,7 @@ def extract_config_from_system(messages: list[dict]) -> dict:
 
 
 def convert_file(input_path: Path) -> dict:
-    """Convert a single MiroFlow log file to QA-trajectory format."""
+    """Convert a single EulerFlow log file to QA-trajectory format."""
     data = load_task_log(input_path)
 
     task_meta = data.get("task_meta", {})
@@ -355,7 +355,7 @@ def convert_file(input_path: Path) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Convert MiroFlow logs to QA-trajectory format"
+        description="Convert EulerFlow logs to QA-trajectory format"
     )
     parser.add_argument("input", help="Input file or directory")
     parser.add_argument("--output", "-o", help="Output file path")
@@ -374,7 +374,7 @@ def main():
         output_dir = Path(args.output_dir) if args.output_dir else input_path / "qa_trajectories"
         output_dir.mkdir(parents=True, exist_ok=True)
 
-        # Legacy monoliths + Path B run dirs (traces/trajectory.jsonl).
+        # Legacy monoliths + run directories (traces/trajectory.jsonl).
         files = sorted(input_path.rglob("task_*.json"))
         files += [p.parent for p in input_path.rglob("traces/meta.json")]
         print(f"Found {len(files)} task files")
@@ -382,7 +382,7 @@ def main():
         for f in files:
             try:
                 result = convert_file(f)
-                # Path B target is a traces dir ("traces"); name output by the
+                # The target is a traces dir ("traces"); name output by the
                 # run dir so batch outputs stay distinct.
                 stem = f.parent.name if f.name == "traces" else f.stem
                 out_name = stem + "_qa.json"

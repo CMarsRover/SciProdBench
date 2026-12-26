@@ -100,9 +100,11 @@ class PromptManager:
 # Example Usage
 # ============================================================
 if __name__ == "__main__":
-    renderer = PromptManager(
-        "/home/muyan_zhong/dev/MiroFlow-baseline/config/agent_prompts/prompt_v0.yaml"
-    )
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Render an example prompt from a YAML template")
+    parser.add_argument("config", help="Path to the prompt template YAML file")
+    renderer = PromptManager(parser.parse_args().config)
 
     context = {
         "task_description": "Explain the concept of reinforcement learning.",

@@ -1,4 +1,6 @@
 import asyncio
+import hashlib
+import io
 import json
 import sys
 import tempfile
@@ -12,6 +14,7 @@ from unittest.mock import patch
 from EulerFlow.eval_rubric import config, judge
 from EulerFlow.eval_rubric.run import evaluate, load_manifest, main, task_result
 from EulerFlow.eval_rubric.scoring import aggregate, report_score
+from EulerFlow.miroflow.utils.report_utils import save_task_report
 
 
 def row(axis="EC", score=1, polarity="positive", level="must", identifier="a"):
@@ -40,7 +43,10 @@ class ScoringTests(unittest.TestCase):
         async def completion(**kwargs):
             self.assertTrue(kwargs["stream"])
             self.assertEqual(kwargs["base_url"], "https://judge.example/v1")
-            self.assertNotIn("Task ID:", kwargs["messages"][1]["content"])
+            prompt = kwargs["messages"][1]["content"]
+            self.assertIn("## Results\nMeasured value: 23", prompt)
+            for hidden in ("Task ID:", "PRIVATE_MODEL", "PRIVATE_ANSWER", "PRIVATE_LOG", "**Status:**"):
+                self.assertNotIn(hidden, prompt)
             return ["first", "second"]
 
         def build(chunks, messages):
@@ -51,15 +57,25 @@ class ScoringTests(unittest.TestCase):
         mock_llm = SimpleNamespace(acompletion=completion, stream_chunk_builder=build)
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            (root / "report.md").write_text("# Task Report\nTask ID: q\n\nbody", encoding="utf-8")
+            report = save_task_report(
+                root, "q", "completed", "## Results\nMeasured value: 23",
+                model_info="PRIVATE_MODEL", ground_truth="PRIVATE_ANSWER", error_message="PRIVATE_LOG",
+            )
+            (root / "test-stdout.txt").write_text("1 failed, 8 passed in 1.04s\n", encoding="utf-8")
             item = {"id": "a", "axis": "EC", "level": "must", "polarity": "positive", "criterion": "test"}
             (root / "rubrics.json").write_text(json.dumps({"rubrics": [item]}), encoding="utf-8")
             task = {"model": "m", "subject": "physics", "query_id": "q", "mode": "RRE",
-                    "report_path": "report.md", "rubrics_path": "rubrics.json", "verifier": 0}
+                    "report_path": report.name, "rubrics_path": "rubrics.json", "verifier_log_path": "test-stdout.txt"}
             manifest = root / "manifest.json"
             manifest.write_text(json.dumps([task]), encoding="utf-8")
             args = ["run", "--manifest", str(manifest), "--output-dir"]
             online, offline = root / "first", root / "second"
+            with (
+                patch.object(sys, "argv", [*args, str(online), "--dry-run"]),
+                patch("sys.stdout", new_callable=io.StringIO) as stdout,
+            ):
+                main()
+            self.assertEqual(json.loads(stdout.getvalue()), {"tasks": 1, "policy": "binary", "model_calls": 0})
             with (
                 patch.dict(sys.modules, {"litellm": mock_llm}),
                 patch.object(config, "load_env", return_value=("https://judge.example/v1", "dummy")),
@@ -75,6 +91,98 @@ class ScoringTests(unittest.TestCase):
                 self.assertEqual((online / name).read_bytes(), (offline / name).read_bytes())
             summary = json.loads((offline / "summary.json").read_text(encoding="utf-8"))
             self.assertEqual(summary["m"]["domains"]["RRE"]["physics"], 0.5)
+            row = json.loads((online / "verdicts.jsonl").read_text(encoding="utf-8"))
+            self.assertEqual(row["judge_policy"], "binary")
+            previous = root / "previous.jsonl"
+            previous.write_text(json.dumps(dict(row, judge_policy="previous")), encoding="utf-8")
+            with (
+                patch.object(config, "load_env", return_value=("https://judge.example/v1", None)),
+                patch.object(judge, "_PREVIOUS_POLICY_SHA256", hashlib.sha256(b"previous").hexdigest()),
+                patch.object(sys, "argv", [*args, str(offline), "--verdicts", str(previous)]),
+            ):
+                main()
+            self.assertEqual((online / "verdicts.jsonl").read_bytes(), (offline / "verdicts.jsonl").read_bytes())
+            self.assertEqual(json.loads(previous.read_text(encoding="utf-8"))["judge_policy"], "previous")
+            with (
+                patch.object(sys, "argv", [*args, str(online), "--verdicts", str(online / "verdicts.jsonl")]),
+                patch("sys.stderr", new_callable=io.StringIO) as stderr,
+                self.assertRaises(SystemExit),
+            ):
+                main()
+            self.assertIn("separate output directory", stderr.getvalue())
+
+    def test_report_body_preserves_markdown_and_legacy_inputs(self):
+        body = "## Methods\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n## Results\nDone"
+        for prefix in ("# Task Report\nTask ID: q\n\n", "# q_123\n**模型**: private\n---\n",
+                       "\ufeff# Task Report\r\n\r\n**Model:** private\r\n\r\n## Final Answer\r\n\r\n"):
+            with self.subTest(prefix=prefix):
+                self.assertEqual(judge.strip_report_wrapper_metadata(prefix + body), body)
+        plain = "## Final Answer\nModel: instrument\n## Error\nMeasured error"
+        self.assertEqual(judge.strip_report_wrapper_metadata(plain), plain)
+        self.assertEqual(judge.strip_report_wrapper_metadata(plain + "\n\n"), plain + "\n")
+        with tempfile.TemporaryDirectory() as folder:
+            path = save_task_report(Path(folder), "q", "completed", body, error_message="PRIVATE_LOG")
+            self.assertEqual(judge.strip_report_wrapper_metadata(path.read_text(encoding="utf-8")), body)
+
+    def test_verdict_requires_a_known_policy(self):
+        for record in (None, {}, {"judge_policy": "unknown"}, {"judge_policy": None}):
+            with self.subTest(record=record), self.assertRaises(ValueError):
+                judge.normalize_verdict(record)
+
+    def test_nested_headers_and_markdown_fences(self):
+        body = "## Methods\n```md\n## Error\n```\n~~~\n## Ground Truth\n~~~\n## Results\nMeasured value: 42"
+        with tempfile.TemporaryDirectory() as folder:
+            path = save_task_report(Path(folder), "q", "completed", body, model_info="PRIVATE", ground_truth="ref")
+            wrapped = path.read_text(encoding="utf-8")
+            for prefix in (" \t\n", "# q_a1\n**模型**: private\n---\n\n"):
+                with self.subTest(prefix=prefix):
+                    self.assertEqual(judge.strip_report_wrapper_metadata(prefix + wrapped), body)
+
+    def test_missing_answer_never_falls_back_to_wrapper(self):
+        for answer in ("", "N/A"):
+            with self.subTest(answer=answer), self.assertRaises(ValueError):
+                judge.strip_report_wrapper_metadata(
+                    f"# Task Report\n\n**Model:** private\n\n## Final Answer\n\n{answer}\n\n## Ground Truth\nreference"
+                )
+
+    def test_truncated_code_block_does_not_expose_reference(self):
+        body = "Results\n```python\n## Error\nprint(42)"
+        with tempfile.TemporaryDirectory() as folder:
+            path = save_task_report(Path(folder), "q", "completed", body, ground_truth="```\nPRIVATE\n```")
+            self.assertEqual(judge.strip_report_wrapper_metadata(path.read_text(encoding="utf-8")), body)
+
+    def test_verifier_uses_complete_same_trial_pytest_summary(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "manifest.json"
+            log = path.with_name("test-stdout.txt")
+            task = {"model": "m", "subject": "physics", "query_id": "q", "mode": "RRE",
+                    "report_missing": True, "verifier_log_path": log.name}
+            path.write_text(json.dumps([task]), encoding="utf-8")
+            for output, expected in [
+                ("========= 9 passed, 1 warning in 1.25s =========", 1),
+                ("9 passed in 120.55s (0:02:00)", 1),
+                ("1 failed, 8 passed in 0.5s", 0),
+                ("8 passed, 1 skipped in 0.7s", 0),
+                ("9 passed in 0.7s\nverifier failed with rc=1", 0),
+                ("1 error in 0.4s", 0),
+            ]:
+                log.write_text(output, encoding="utf-8")
+                with self.subTest(output=output):
+                    self.assertEqual(load_manifest(path)[0]["verifier"], expected)
+            for invalid in (
+                "", "0.96", "9 passed", "no tests ran in 0.2s", "1 failed in 0.1s\n9 passed in 0.2s",
+                "9 passed in 1s\nno tests ran in 0.1s", "1 passed, 2 passed in 0.2s",
+                "1 passed, 1 unknown in 0.1s", "1 warning in 0.1s",
+                "!!!! KeyboardInterrupt !!!!\n1 passed in 0.1s",
+            ):
+                log.write_text(invalid, encoding="utf-8")
+                with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                    load_manifest(path)
+            log.write_text("9 passed in 1.2s", encoding="utf-8")
+            for invalid_task in (dict(task, verifier=0), dict(task, mode="RR")):
+                path.write_text(json.dumps([invalid_task]), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    load_manifest(path)
 
     def test_only_explicit_binary_judgments_are_accepted(self):
         for value in (True, 1, "pass", "true"):
@@ -111,6 +219,13 @@ class ScoringTests(unittest.TestCase):
     def test_nice_weight_and_negative_penalty(self):
         rows = [row(), row(score=0, level="nice", identifier="b"), row(score=0, polarity="negative", level="nice", identifier="c")]
         self.assertAlmostEqual(report_score(rows), 0.60)
+
+    def test_paper_dimension_scoring_without_both_positive_groups(self):
+        negative = row(polarity="negative", level="nice", score=0, identifier="n")
+        self.assertEqual(report_score([negative]), 0.85)
+        self.assertEqual(report_score([negative, row(polarity="negative", level="nice")]), 0.925)
+        self.assertEqual(report_score([negative, row(level="nice", score=0)]), 0.0)
+        self.assertEqual(report_score([row(score=0), row(level="nice", identifier="b")]), 0.0)
 
     def test_judge_failure_is_not_a_model_zero(self):
         with self.assertRaises(ValueError):
@@ -154,7 +269,6 @@ class ScoringTests(unittest.TestCase):
             self.assertNotIn(hidden, text)
 
     def test_offline_verdicts_bind_report_and_rubric(self):
-        import hashlib
         with tempfile.TemporaryDirectory() as folder:
             rubric_path = Path(folder) / "rubrics.json"
             report_path = Path(folder) / "report.md"
@@ -215,6 +329,14 @@ class JudgeCacheTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(second[0][1])
             self.assertEqual(len(calls), 1)
             self.assertEqual(report_score([first[0][0]]), 1.0)
+            cache = next(Path(folder).rglob("*.json"))
+            original = json.loads(cache.read_text(encoding="utf-8"))
+            self.assertEqual(original["judge_policy"], "binary")
+            cache.write_text(json.dumps(dict(original, judge_policy="previous")), encoding="utf-8")
+            with patch.object(judge, "_PREVIOUS_POLICY_SHA256", hashlib.sha256(b"previous").hexdigest()):
+                reused = await judge.evaluate_one_dimension(**kwargs)
+            self.assertEqual(reused[0], (original, False))
+            self.assertEqual(len(calls), 1)
             with patch.object(config, "judge_model", return_value="openai/other-judge"):
                 changed = await judge.evaluate_one_dimension(**kwargs)
             self.assertTrue(changed[0][1])

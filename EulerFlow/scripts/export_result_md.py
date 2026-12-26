@@ -1,12 +1,12 @@
-"""Extract the Final Report from a MiroFlow task log (monolith JSON or Path B run dir)."""
+"""Extract the Final Report from an EulerFlow task log (JSON file or run directory)."""
 
 import argparse
 import sys
 from pathlib import Path
 
 # Reuse the single normalising read entry-point so this script transparently
-# handles both the legacy {key}.json monolith and the Path B traces/ layout
-# (step_logs reassembled from steps.jsonl). Direct json.load was §4.3 hole #1.
+# handles both the legacy {key}.json monolith and the traces/ layout
+# (step_logs reassembled from steps.jsonl).
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from miroflow.logging.task_tracer import load_task_log  # noqa: E402
 
@@ -39,7 +39,7 @@ def find_latest_log(log_dir: Path) -> Path:
     """Pick the most recently modified task log under ``log_dir``.
 
     Recognises both layouts: legacy ``task_*_attempt_*.json`` monoliths and
-    Path B ``traces/trajectory.jsonl`` run dirs (returns the traces dir, which
+    ``traces/trajectory.jsonl`` run dirs (returns the traces dir, which
     ``load_task_log`` accepts directly)."""
     candidates: list[Path] = list(log_dir.glob("**/task_*_attempt_*.json"))
     candidates += [p.parent for p in log_dir.glob("**/traces/meta.json")]
@@ -50,7 +50,7 @@ def find_latest_log(log_dir: Path) -> Path:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Extract Final Report from MiroFlow task log")
+    parser = argparse.ArgumentParser(description="Extract Final Report from an EulerFlow task log")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--json", type=Path, help="Path to a specific task log JSON file")
     group.add_argument(

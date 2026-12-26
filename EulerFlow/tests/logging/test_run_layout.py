@@ -30,7 +30,7 @@ def test_task_major_paths(tmp_path):
     assert lo.sandbox_exec_jsonl == run / "traces" / "sandbox_exec.jsonl"
     assert lo.file_manifest_initial == run / "traces" / "file_manifest_initial.json"
     assert lo.file_manifest_final == run / "traces" / "file_manifest_final.json"
-    # workspace subtree (no {domain} layer — D3)
+    # The workspace has no domain subdirectory.
     assert lo.plan_json == run / "workspace" / "plan" / "plan.json"
     assert lo.report_md == run / "workspace" / "report" / "final_report.md"
     assert lo.artifacts_dir == run / "workspace" / "artifacts"

@@ -267,14 +267,10 @@ def _build_exceed_max_turn_summary_text(
 def _attempt_log_target(
     cfg: DictConfig, task_id: str, attempt_id: int, retry_id: int
 ) -> tuple[Path, Optional[Path]]:
-    """Resolve where this retry's task log lives — flat vs Path B run-dir.
+    """Choose a single log file or a run directory for this retry.
 
-    Path B is opt-in (D4 coexistence): when ``EULER_TRACES_DIR`` is set (single_task
-    / batch / benchmark point it at a RunLayout / BatchTraceLayout traces dir),
-    the tracer binds there and the consumer-facing ``log_path`` is that run dir
-    (``load_task_log`` / ``update_meta`` accept a dir). Otherwise the legacy flat
-    ``<output_dir>/task_<id>_attempt_N_retry_M.json`` monolith — byte-identical
-    to the prior behaviour.
+    If set, ``EULER_TRACES_DIR`` holds the trace files. Log readers use its parent
+    directory. Otherwise the runner writes one JSON file per retry.
     """
     traces_dir = os.environ.get("EULER_TRACES_DIR", "").strip()
     if traces_dir:
@@ -312,8 +308,7 @@ async def run_single_retry(
     )
     token = set_current_task_context_var(task_context_var)
     tracer = get_tracer()
-    # Path B: bind the run's traces dir BEFORE start() so the three append-only
-    # files are written instead of the flat monolith.
+    # Bind the trace directory before start() opens the log files.
     if traces_dir is not None:
         tracer.bind_run_dir(traces_dir)
 

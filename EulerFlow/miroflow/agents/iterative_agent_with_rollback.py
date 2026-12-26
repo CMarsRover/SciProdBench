@@ -332,7 +332,7 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                 finished_normally = True
                 break
 
-            # ── Config-driven call routing (P2) ───────────────────────────────
+            # ── Config-driven call routing ───────────────────────────────
             sub_names = self._sub_agent_names
             skill_names = self._skill_server_names
             all_server_names = sub_names | skill_names

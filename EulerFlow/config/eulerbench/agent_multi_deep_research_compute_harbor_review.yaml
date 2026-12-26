@@ -1,6 +1,6 @@
 # @package _global_
 # EulerFlow multi-agent harness with artifact review — the reference configuration
-# for Harbor tasks. Manual: docs/architecture/phased_harness.md.
+# for Harbor tasks.
 #
 #   coordinator (main_agent)   plans, delegates, judges, writes /app/report.md
 #   agent-worker               literature search
@@ -44,7 +44,7 @@ tool_protocol: openai
 # by a placeholder. Dropping one per turn changes the request prefix on every call,
 # which defeats the provider's prompt cache. With a batch of 15 the cut-off moves
 # once every 15 results, so 15–29 results are kept and the prefix stays stable in
-# between. 1 restores the one-per-turn trimming of the runs before 2026-11-17.
+# between. Set the batch size to 1 to trim on each turn.
 # ─────────────────────────────────────────────
 keep_tool_result_batch: ${oc.env:EULERFLOW_TRIM_BATCH,15}
 
@@ -57,7 +57,7 @@ keep_tool_result_batch: ${oc.env:EULERFLOW_TRIM_BATCH,15}
 # the worker ends with its report instead of being cut off. A worker that is cut
 # off counts as "reached_limit", not "completed".
 # The notices are added to the tool results, so the system prompts are unchanged.
-# EULERFLOW_WORKER_TURN_CLOCK=false restores the runs before 2026-11-17.
+# Set EULERFLOW_WORKER_TURN_CLOCK=false to disable these notices.
 # ─────────────────────────────────────────────
 worker_turns:
   clock: ${oc.env:EULERFLOW_WORKER_TURN_CLOCK,true}

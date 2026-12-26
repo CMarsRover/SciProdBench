@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2025 MiromindAI
 # SPDX-License-Identifier: Apache-2.0
 #
-# EulerBench 沙盒题批量评测：多模型 × 生物/化学/物理/CS 沙盒 query 集。
+# 沙盒题批量评测：多模型 × 生物/化学/物理/CS 沙盒 query 集。
 # 使用 agent_baseline_search_code（search + code sandbox），默认依次跑 glm-5.1 与 kimi-k2.7。
 #
 # Usage:
@@ -11,7 +11,7 @@
 #   ./scripts/run_eulerbench_sandbox_eval.sh --computerscience-only
 #   ./scripts/run_eulerbench_sandbox_eval.sh --model config/llm/base_gpt.yaml
 #   ./scripts/run_eulerbench_sandbox_eval.sh --dry-run
-#   ./scripts/run_eulerbench_sandbox_eval.sh --resume-from logs/eval_batch/eulerbench_sandbox/physics/batch_20260627_154832/default/reports
+#   ./scripts/run_eulerbench_sandbox_eval.sh --resume-from "$MODEL_DIR/reports"
 #
 # 输出目录（默认）:
 #   logs/eval_batch/eulerbench_sandbox/{biology,chemistry,physics,computerscience}/batch_<timestamp>/<model>/
@@ -46,7 +46,7 @@ NC='\033[0m'
 
 usage() {
     cat <<'EOF'
-EulerBench 沙盒题多模型批量评测
+沙盒题多模型批量评测
 
 Usage:
   ./scripts/run_eulerbench_sandbox_eval.sh [options] [-- extra run_eval_batch args]
@@ -206,7 +206,7 @@ done
 unset OPENAI_API_KEY OPENAI_BASE_URL SUMMARY_LLM_API_KEY SUMMARY_LLM_BASE_URL || true
 
 echo "============================================================"
-echo "EulerBench Sandbox Eval — multi-model batch"
+echo "Sandbox evaluation — multi-model batch"
 echo "============================================================"
 echo -e "${YELLOW}Agent config:${NC}     $AGENT_CONFIG"
 echo -e "${YELLOW}Max concurrent:${NC}   $MAX_CONCURRENT"

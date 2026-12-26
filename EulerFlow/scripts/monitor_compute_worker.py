@@ -2,6 +2,7 @@
 """Monitor compute-worker activity for an active eval batch."""
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import subprocess
@@ -9,10 +10,6 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-BATCH = ROOT / "logs/eval_batch/eulerbench_sandbox/chemistry/batch_20260715_204415/glm52"
-TASK = "q_67e36d97"
-LOG = ROOT / "logs/eval_batch/eulerbench_sandbox/chemistry/MONITOR_compute_worker_67e36d97_v5.log"
 INTERVAL = 90
 
 COMPUTE_PAT = re.compile(
@@ -37,8 +34,8 @@ def worker_alive() -> bool:
         return False
 
 
-def plan_snapshot() -> str:
-    plan_path = BATCH / "plans" / f"{TASK}.json"
+def plan_snapshot(batch: Path, task: str) -> str:
+    plan_path = batch / "plans" / f"{task}.json"
     if not plan_path.exists():
         return "plan: (none yet)"
     data = json.loads(plan_path.read_text())
@@ -57,19 +54,19 @@ def plan_snapshot() -> str:
     return "\n".join(lines)
 
 
-def report_status() -> str:
-    rep = BATCH / "reports" / f"{TASK}_report.md"
+def report_status(batch: Path, task: str) -> str:
+    rep = batch / "reports" / f"{task}_report.md"
     if not rep.exists():
         return "report: (none)"
     n = len(rep.read_text(errors="ignore").splitlines())
     return f"report: YES ({n} lines, {rep.stat().st_size} bytes)"
 
 
-def scan_console() -> list[str]:
-    con = BATCH / "console"
+def scan_console(batch: Path, task: str) -> list[str]:
+    con = batch / "console"
     if not con.is_dir():
         return ["console: (none yet)"]
-    logs = sorted(con.glob(f"{TASK}*.log"), key=lambda p: p.stat().st_mtime)
+    logs = sorted(con.glob(f"{task}*.log"), key=lambda p: p.stat().st_mtime)
     if not logs:
         return ["console: (none yet)"]
     active = logs[-1]
@@ -85,8 +82,8 @@ def scan_console() -> list[str]:
     return out
 
 
-def scan_trace() -> list[str]:
-    traces = sorted((BATCH / "traces").glob(f"task_{TASK}*.json"), key=lambda p: p.stat().st_mtime)
+def scan_trace(batch: Path, task: str) -> list[str]:
+    traces = sorted((batch / "traces").glob(f"task_{task}*.json"), key=lambda p: p.stat().st_mtime)
     if not traces:
         return ["trace: (none)"]
     raw = traces[-1].read_text(errors="ignore")
@@ -100,18 +97,21 @@ def scan_trace() -> list[str]:
     ]
 
 
-def scan_artifacts() -> list[str]:
-    results = list(BATCH.rglob("results/*"))
-    archives = list((BATCH / "sandbox_archives").rglob("*")) if (BATCH / "sandbox_archives").is_dir() else []
+def scan_artifacts(batch: Path) -> list[str]:
+    results = list(batch.rglob("results/*"))
+    archives = list((batch / "sandbox_archives").rglob("*")) if (batch / "sandbox_archives").is_dir() else []
     return [
         f"artifacts: results_files={len(results)} sandbox_archive_entries={len(archives)}",
-        *[f"  - {p.relative_to(BATCH)}" for p in sorted(results)[:8]],
+        *[f"  - {p.relative_to(batch)}" for p in sorted(results)[:8]],
     ]
 
 
-def scan_alerts() -> list[str]:
+def scan_alerts(batch: Path, run_log: Path | None) -> list[str]:
     alerts: list[str] = []
-    for p in [ROOT / "logs/eval_batch/eulerbench_sandbox/chemistry/chem_rerun_q_67e36d97_v5.log", *BATCH.rglob("*.log")]:
+    logs = list(batch.rglob("*.log"))
+    if run_log and run_log not in logs:
+        logs.append(run_log)
+    for p in logs:
         if not p.exists():
             continue
         try:
@@ -119,39 +119,49 @@ def scan_alerts() -> list[str]:
         except OSError:
             continue
         if API_PAT.search(text):
-            alerts.append(f"API/timeout alert in {p.relative_to(ROOT)}")
+            alerts.append(f"API/timeout alert in {p}")
         if "StallGuard" in text or "compute-worker" in text.lower() and "nudge" in text.lower():
-            alerts.append(f"StallGuard/nudge in {p.relative_to(ROOT)}")
+            alerts.append(f"StallGuard/nudge in {p}")
     return alerts or ["alerts: none"]
 
 
-def snapshot() -> str:
+def snapshot(batch: Path, task: str, run_log: Path | None = None) -> str:
     lines = [f"========== {ts()} ==========", f"[process] {'RUNNING' if worker_alive() else 'STOPPED'}"]
-    lines.append(plan_snapshot())
-    lines.append(report_status())
-    lines.extend(scan_console())
-    lines.extend(scan_trace())
-    lines.extend(scan_artifacts())
-    lines.extend(scan_alerts())
+    lines.append(plan_snapshot(batch, task))
+    lines.append(report_status(batch, task))
+    lines.extend(scan_console(batch, task))
+    lines.extend(scan_trace(batch, task))
+    lines.extend(scan_artifacts(batch))
+    lines.extend(scan_alerts(batch, run_log))
     lines.append("")
     return "\n".join(lines)
 
 
 def main() -> None:
-    LOG.parent.mkdir(parents=True, exist_ok=True)
-    seen = LOG.read_text(errors="ignore") if LOG.exists() else ""
-    while worker_alive() or not (BATCH / "reports" / f"{TASK}_report.md").exists():
-        block = snapshot()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--batch", type=Path, required=True, help="Model output directory for the active batch")
+    parser.add_argument("--task", required=True, help="Task identifier to monitor")
+    parser.add_argument("--run-log", type=Path, help="Optional additional worker log")
+    parser.add_argument("--log", type=Path, help="Monitor output file")
+    args = parser.parse_args()
+    batch, task = args.batch, args.task
+    if not batch.is_dir() or not re.fullmatch(r"[\w.-]+", task):
+        parser.error("Expected an existing batch directory and a task identifier")
+    log = args.log or batch.parent / f"monitor_{batch.name}_{task}.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    seen = log.read_text(errors="ignore") if log.exists() else ""
+    while worker_alive() or not (batch / "reports" / f"{task}_report.md").exists():
+        block = snapshot(batch, task, args.run_log)
         if block not in seen:
-            with LOG.open("a", encoding="utf-8") as f:
+            with log.open("a", encoding="utf-8") as f:
                 f.write(block)
             seen += block
             print(block, flush=True)
-        if not worker_alive() and (BATCH / "reports" / f"{TASK}_report.md").exists():
+        if not worker_alive() and (batch / "reports" / f"{task}_report.md").exists():
             break
         time.sleep(INTERVAL)
-    final = snapshot() + "=== MONITOR DONE ===\n"
-    with LOG.open("a", encoding="utf-8") as f:
+    final = snapshot(batch, task, args.run_log) + "=== MONITOR DONE ===\n"
+    with log.open("a", encoding="utf-8") as f:
         f.write(final)
     print(final, flush=True)
 

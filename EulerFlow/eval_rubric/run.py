@@ -5,6 +5,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -23,6 +24,30 @@ def benchmark_rubrics() -> dict[tuple[str, str, str], Path]:
         (entry["subject"], entry["qid"], entry["mode"]): DATASET_ROOT / entry["path"] / entry["rubric_file"]
         for entry in entries
     }
+
+
+def verifier_from_log(path: Path) -> int:
+    """Require one complete pytest run and a pass for every required check."""
+    log = re.sub(r"\x1b\[[0-9;]*m", "", path.read_text(encoding="utf-8-sig"))
+    if re.search(r"(?m)^\s*(?:!+\s*)?(?:KeyboardInterrupt|Interrupted:|INTERNALERROR>)", log):
+        raise ValueError(f"{path}: interrupted pytest run")
+    summary = re.compile(r"((?:\d+ \w+|no tests ran).*) in \d+(?:\.\d+)?s(?: \([\d:]+\))?")
+    results = [m[1] for line in log.splitlines() if (m := summary.fullmatch(line.strip("= \t")))]
+    if len(results) != 1:
+        raise ValueError(f"{path}: expected one complete pytest summary for a single trial")
+
+    states = set()
+    for part in results[0].split(", "):
+        match = re.fullmatch(r"[1-9]\d* (passed|failed|errors?|skipped|xfailed|xpassed|warnings?)", part)
+        if not match or match[1] in states:
+            raise ValueError(f"{path}: invalid pytest summary")
+        states.add(match[1])
+    states -= {"warning", "warnings"}
+    if not states:
+        raise ValueError(f"{path}: no test results")
+    if re.search(r"(?m)^\s*(?:FAILED |ERROR |verifier failed with rc=)", log):
+        return 0
+    return int(states == {"passed"})
 
 
 def load_manifest(path: Path) -> list[dict]:
@@ -46,6 +71,13 @@ def load_manifest(path: Path) -> list[dict]:
         identities.add(identity)
         if task["subject"] not in config.SUBJECTS or task["mode"] not in {"RR", "RRE"}:
             raise ValueError("Unknown task domain or mode")
+        if "verifier_log_path" in task:
+            log_path = task["verifier_log_path"]
+            if task["mode"] != "RRE" or task.get("verifier") is not None:
+                raise ValueError("Use verifier_log_path only for RRE and supply either the log or verifier")
+            if not isinstance(log_path, str) or not log_path.strip():
+                raise ValueError("verifier_log_path must be a nonempty path string")
+            task["verifier"] = verifier_from_log((path.parent / log_path).resolve())
         if task.get("verifier") is not None and task["verifier"] not in (0, 1):
             raise ValueError("verifier must be a same-trial binary 0 or 1")
         for field in ("report_path", "rubrics_path"):
@@ -67,6 +99,7 @@ def load_manifest(path: Path) -> list[dict]:
                 if not task.get(field) or not Path(task[field]).is_file():
                     raise ValueError(f"Missing {field}; use report_missing=true only for an explicit absent report slot")
             judge.load_rubrics(Path(task["rubrics_path"]))
+            judge.strip_report_wrapper_metadata(Path(task["report_path"]).read_text(encoding="utf-8"))
     return tasks
 
 
@@ -80,7 +113,7 @@ def task_result(task: dict, rows: list[dict]) -> dict:
         by_id = {str(row["id"]): row for row in rows}
         report_text = Path(task["report_path"]).read_text(encoding="utf-8")
         expected_report = hashlib.sha256(report_text.encode("utf-8")).hexdigest()
-        policy = judge.POLICY_V6_HARD_SPAN_BINARY_NOAUX
+        policy = judge.JUDGE_POLICY
         groups = defaultdict(list)
         for item in expected:
             groups[item["dimension_code"]].append(item)
@@ -94,7 +127,7 @@ def task_result(task: dict, rows: list[dict]) -> dict:
         for item in expected:
             row = by_id[str(item["id"])]
             if any(row.get(key) != item[key] for key in ("level", "polarity")) or row.get("axis") != item["dimension_code"]:
-                raise ValueError("Verdict metadata differs from the frozen rubric")
+                raise ValueError("Verdict metadata differs from the rubric")
             expected_meta = {
                 "report_model": task["model"], "subject": task["subject"], "query_id": task["query_id"],
                 "criterion": item["criterion"], "rubric_hash": judge.rubric_hash(item),
@@ -135,7 +168,7 @@ async def evaluate(tasks: list[dict], args: argparse.Namespace) -> tuple[list[di
                 judge="gemini", unit_meta=meta, report_text=text, items=entries,
                 dimension=axis, rep=0, sem=semaphore, result_dir=args.output_dir / task["subject"] / report_hash,
                 base_url=base_url, api_key=api_key, timeout=args.timeout,
-                stream_judge=True, judge_policy=judge.POLICY_V6_HARD_SPAN_BINARY_NOAUX,
+                stream_judge=True, judge_policy=judge.JUDGE_POLICY,
                 strip_wrapper_metadata=True, max_attempts=args.max_attempts,
             ) for axis, entries in groups.items()
         ])
@@ -167,10 +200,14 @@ def main() -> None:
     try:
         tasks = load_manifest(args.manifest.resolve())
         if args.dry_run:
-            print(json.dumps({"tasks": len(tasks), "policy": judge.POLICY_V6_HARD_SPAN_BINARY_NOAUX, "model_calls": 0}))
+            print(json.dumps({"tasks": len(tasks), "policy": judge.JUDGE_POLICY, "model_calls": 0}))
             return
         if args.verdicts:
-            rows = [json.loads(line) for line in args.verdicts.read_text(encoding="utf-8").splitlines() if line.strip()]
+            output = args.output_dir / "verdicts.jsonl"
+            if output.exists() and output.samefile(args.verdicts):
+                raise ValueError("Use a separate output directory to preserve the input verdicts")
+            with args.verdicts.open(encoding="utf-8") as source:
+                rows = [judge.normalize_verdict(json.loads(line)) for line in source if line.strip()]
             grouped = defaultdict(list)
             for row in rows:
                 grouped[(row["report_model"], row["subject"], row["query_id"])].append(row)

@@ -81,11 +81,13 @@ esac
     (["review"], "full"), (["baseline"], "baseline"),
     (["coordinator"], "coordinator"), (["none"], "none"),
 ])
-def test_modes_and_legacy_aliases(launch, args, arm):
+def test_modes_and_legacy_aliases(launch, tmp_path, args, arm):
     run, settings = launch
     settings.unlink()
     assert f"arm={arm} " in run(*args, "--task", TASK, "--dry-run")
-    assert f"({arm})" in run(*args, "--tasks", "reviewtask", "--dry-run")
+    tasks = tmp_path / "tasks.txt"
+    tasks.write_text(TASK + "\n")
+    assert f"({arm})" in run(*args, "--tasks", str(tasks), "--dry-run")
 
 
 def test_single_and_multi_share_openai_endpoint(launch, tmp_path):

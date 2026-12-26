@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""``SANDBOX_FS_BACKEND`` resolution — platform-adaptive bind vs copy (D2, §5.1).
+"""``SANDBOX_FS_BACKEND`` resolution — platform-adaptive bind vs copy.
 
 The bind-mount zero-copy win only holds on **native Linux** (same kernel, same
 inode). On Docker Desktop (Windows/Mac) the container runs in a hidden Linux VM,

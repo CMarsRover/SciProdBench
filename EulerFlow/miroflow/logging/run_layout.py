@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Run output path resolver (§7.2 of docs/design/run_output_layout.md).
+"""Resolve paths for run outputs.
 
 The single source of truth for *where* a run's artifacts live, so the three run
 modes ask one resolver for sub-paths instead of each hard-coding strings:
@@ -18,8 +18,7 @@ modes ask one resolver for sub-paths instead of each hard-coding strings:
 
 - ``BatchTraceLayout`` — **category-major** emitter used by eval_batch, which
   keeps its ``<batch>/<model>/{reports,console,traces,plans}/`` shape and only
-  routes the per-task tracer into a Path B ``traces/<key>/`` subdir (D5: "only
-  the traces filenames eat .jsonl, the rest of the layout is untouched").
+  routes the per-task tracer into a ``traces/<key>/`` subdirectory.
 
 Both expose ``traces_dir`` — exactly what ``TaskTracer.bind_run_dir`` wants —
 and ``ensure()`` to materialise the directory skeleton.
@@ -175,7 +174,7 @@ class BatchTraceLayout:
     """Category-major per-task trace emitter for eval_batch.
 
     The batch keeps its ``<model>/{reports,console,traces,plans}/`` shape; this
-    only resolves the Path B ``traces/<key>/`` subdir for one task's tracer, so
+    only resolves the ``traces/<key>/`` subdir for one task's tracer, so
     ``bind_run_dir`` gets a directory rather than the legacy ``traces/<key>.json``
     single file. The other category dirs are owned by the batch runner.
     """
@@ -193,7 +192,7 @@ class BatchTraceLayout:
 
     @property
     def traces_dir(self) -> Path:
-        """Per-task Path B traces dir (= old ``traces/<key>.json`` slot)."""
+        """Per-task trace directory, replacing ``traces/<key>.json``."""
         return self.traces_root / self.key
 
     @property

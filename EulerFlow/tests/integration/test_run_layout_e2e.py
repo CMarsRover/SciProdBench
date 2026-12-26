@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""End-to-end integration: one task through the Path B / RunLayout plumbing.
+"""End-to-end integration for a task using RunLayout.
 
 Drives the *real* modules — RunLayout, task_runner.run_single_retry (so
 _attempt_log_target → tracer.bind_run_dir → three-file append-only write all
@@ -111,7 +111,7 @@ def test_single_task_run_layout_end_to_end(tmp_path, monkeypatch):
     # consumer-facing log_path is the run dir (load_task_log accepts a dir)
     assert result.log_path == layout.run_dir
 
-    # --- the three Path B files exist, agent_states/worker_runs NOT on disk ---
+    # The three trace files exist, without redundant agent_states/worker_runs.
     assert (layout.traces_dir / "trajectory.jsonl").exists()
     assert (layout.traces_dir / "steps.jsonl").exists()
     assert (layout.traces_dir / "meta.json").exists()

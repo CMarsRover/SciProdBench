@@ -51,7 +51,7 @@ AI Agent 已能检索文献、设计实验并撰写研究报告，但报告中�
 
 证据子图的节点属性分为公开与保留两类：例如，实验设置和输入数据对 Agent 公开，参考结果保留用于构建验证器。
 
-[构图与出题说明](ResearchFish/README.zh-CN.md) · [Rubric 生成说明](researchrubrics_harness/README.zh-CN.md)
+[构图与出题说明](ResearchFish/README.md#中文) · [Rubric 生成说明](researchrubrics/README.md#中文)
 
 ### 数据构成
 
@@ -111,7 +111,7 @@ AI Agent 已能检索文献、设计实验并撰写研究报告，但报告中�
 
 ### 安装
 
-准备 Python 3.11–3.13 和 `uv`。下方的多智能体文献检索示例无需 Docker。若已克隆发布分支，从仓库根目录执行 `cd EulerFlow`，再从 `uv sync` 开始。
+准备 Python 3.11–3.13 和 `uv`。下方的多智能体文献检索示例无需 Docker。
 
 ```bash
 git clone https://github.com/CMarsRover/SciProdBench.git
@@ -139,7 +139,7 @@ uv run --locked python scripts/run_single_task.py \
   --output-dir "$HOME/eulerflow-runs/exoplanets"
 ```
 
-在 `$HOME/eulerflow-runs/exoplanets` 查看报告和运行记录。可用 `--file-path` 添加附件。使用 Docker 计算后端时，执行 `uv sync --locked --extra sandbox-docker`。更多配置见 [EulerFlow 中文指南](EulerFlow/README_CN.md)。
+在 `$HOME/eulerflow-runs/exoplanets` 查看报告和运行记录。可用 `--file-path` 添加附件。使用 Docker 计算后端时，执行 `uv sync --locked --extra sandbox-docker`。更多配置见 [EulerFlow 中文指南](EulerFlow/README.md#中文)。
 
 ## 实验结果
 
@@ -151,7 +151,7 @@ uv run --locked python scripts/run_single_task.py \
 
 ### RRE 配对评测结果
 
-以下结果采用 Q1 修正后的数据。报告分和可执行测试通过率来自同一批 31 个 RRE 任务的相同运行记录。只有全部检查项通过，任务才算通过。
+报告分和可执行测试通过率来自同一批 31 个 RRE 任务的相同运行记录。只有全部检查项通过，任务才算通过。
 
 箭头表示从基础框架切换到对比框架。Δ 为对比框架减去基础框架，通过率差值以百分点计。95% 置信区间按任务配对重采样 10,000 次计算。W/L 分别表示仅对比框架通过和仅基础框架通过的任务数。
 
@@ -197,7 +197,7 @@ output_dir="$PWD/../runs/q_0f948913"
 
 ### 评估已有报告
 
-[独立评分器](EulerFlow/eval_rubric/README.md)可以读取任意 Agent 已生成的 Markdown 报告。将以下评测清单保存为 `../runs/manifest.json`，替换模型名和报告路径。评分器按 `subject`、`query_id`（题库的 `qid`）和 `mode` 自动查找评分标准。RRE 还需填写同一次运行的二值验收结果 `verifier`。
+[独立评分器](EulerFlow/eval_rubric/README.md)可读取任意 Agent 生成的 Markdown 报告。将以下清单保存为 `../runs/manifest.json`，替换模型名和报告路径。RRE 还需填写同一次运行的验收结果 `verifier`。
 
 ```json
 {
@@ -220,8 +220,8 @@ python -m EulerFlow.eval_rubric.run --manifest ../runs/manifest.json \
   --output-dir ../runs/judged --dry-run
 ```
 
-重新判定报告请按[评分器说明](EulerFlow/eval_rubric/README.md#执行)配置 Judge。离线复算时，将 `--dry-run` 换成 `--verdicts ../runs/judged/verdicts.jsonl`，另选输出目录。评分器会生成逐条判定、逐题报告分和汇总。RR 采用报告分，RRE 取报告分和程序验收结果的平均值。
+检查通过后，可按[首次评分](EulerFlow/eval_rubric/README.md#首次评分)运行评审模型。已有 `verdicts.jsonl` 时，可直接[离线复算](EulerFlow/eval_rubric/README.md#离线复算)。
 
 ## 许可与致谢
 
-代码采用 [Apache-2.0 许可证](LICENSE)。EulerFlow 基于 MiroFlow 重构与扩展，上游来源及版权声明见 [NOTICE](NOTICE)。论文案例的来源与权利说明见 [案例目录](ResearchFish/examples/paper/README.md)。发布范围见[数据](#数据)。
+代码采用 [Apache-2.0 许可证](LICENSE)。EulerFlow 基于 MiroFlow 开发。上游项目与示例论文的来源及权利说明见 [NOTICE](NOTICE)。发布范围见[数据](#数据)。
