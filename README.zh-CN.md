@@ -5,7 +5,7 @@
 <p align="center"><em>Evaluating and Improving Scientific Research by AI Agents</em></p>
 
 <p align="center">
-  <strong><a href="#sciprodbench-基准">基准与数据</a> &nbsp;·&nbsp; <a href="#eulerflow">EulerFlow</a> &nbsp;·&nbsp; <a href="#实验结果">实验结果</a> &nbsp;·&nbsp; <a href="#快速开始">快速开始</a> &nbsp;·&nbsp; <a href="#数据">发布数据</a></strong>
+  <strong><a href="#sciprodbench-基准">基准与数据</a> &nbsp;·&nbsp; <a href="#eulerflow">EulerFlow</a> &nbsp;·&nbsp; <a href="#实验结果">实验结果</a> &nbsp;·&nbsp; <a href="#安装">快速开始</a> &nbsp;·&nbsp; <a href="#数据">发布数据</a></strong>
 </p>
 
 <p align="center">
@@ -109,6 +109,38 @@ AI Agent 已能检索文献、设计实验并撰写研究报告，但报告中�
 - **共享计划**：共享计划记录任务范围、预期产物、状态和交付说明。执行者报告完成情况，由 Coordinator 决定是否接受交付。
 - **检查与修订**：Coordinator 打开提交文件，对照保存的结果与执行日志核验报告中的数值和结论，将证据缺失或结果不一致的提交退回修订。
 
+### 安装
+
+准备 Python 3.11–3.13 和 `uv`。下方的多智能体文献检索示例无需 Docker。若已克隆发布分支，从仓库根目录执行 `cd EulerFlow`，再从 `uv sync` 开始。
+
+```bash
+git clone --branch release/sciprodbench-clean https://github.com/CMarsRover/SciProdBench.git
+cd SciProdBench/EulerFlow
+uv sync --locked
+cp -n .env.template .env
+uv run --locked python scripts/run_single_task.py --help
+```
+
+最后一条命令显示帮助信息，无需 API 密钥。`cp -n` 会保留已有的 `.env`。
+
+### 快速开始
+
+在 `EulerFlow/` 目录下配置两个文件。
+
+1. 参照 [环境变量模板](EulerFlow/.env.template)填写本地 `.env`。将 `OPENAI_BASE_URL` 和 `OPENAI_API_KEY` 设为同一服务的地址和密钥。该服务须支持 OpenAI 兼容的 Chat Completions 工具调用。
+2. 在 [模型配置](EulerFlow/config/llm/base_custom.yaml)中将 `model_name` 设为服务提供的模型 ID。此示例的协调器和研究智能体共用该配置。
+
+本例使用 `SERPER_API_KEY` 搜索文献，使用 `JINA_API_KEY` 读取网页。请在 `.env` 中填写这两个密钥，并配置网页摘要服务的 `SUMMARY_LLM_BASE_URL`、`SUMMARY_LLM_API_KEY` 和 `SUMMARY_LLM_MODEL_NAME`。
+
+```bash
+uv run --locked python scripts/run_single_task.py \
+  --config config/agent_multi_deep_research.yaml \
+  --task-question "比较两种系外行星探测方法，列出各自的局限并引用来源。" \
+  --output-dir "$HOME/eulerflow-runs/exoplanets"
+```
+
+在 `$HOME/eulerflow-runs/exoplanets` 查看报告和运行记录。可用 `--file-path` 添加附件。使用 Docker 计算后端时，执行 `uv sync --locked --extra sandbox-docker`。更多配置见 [EulerFlow 中文指南](EulerFlow/README_CN.md)。
+
 ## 实验结果
 
 论文在统一基础 harness 下评测九个模型，并比较 Claude Code、Codex 和 EulerFlow。Claude Code 使用 Claude-Opus-4.8，Codex 使用 GPT-5.5；EulerFlow 分别使用 Claude-Opus-4.8 与 DeepSeek-V4-Pro。
@@ -134,37 +166,6 @@ AI Agent 已能检索文献、设计实验并撰写研究报告，但报告中�
 ## 数据
 
 [发布版任务清单](benchmarks/sciprodbench/tasks/manifest.json)列出 184 个任务、3,581 条评分标准及相关文件的路径和哈希值，包含 **154 个 RR 任务和 30 个 RRE 任务**。
-
-## 安装
-
-需要 Python 3.11–3.13 和 uv。
-
-```bash
-git clone --branch release/sciprodbench-clean https://github.com/CMarsRover/SciProdBench.git
-cd SciProdBench
-uv sync --project EulerFlow
-```
-
-使用 Docker 计算后端时，添加 `--extra sandbox-docker`；E2B 已包含在常规依赖中。后端配置见 [EulerFlow 文档](EulerFlow/README.md#一安装)。
-
-## 快速开始
-
-在[模型配置](EulerFlow/config/llm/base_custom.yaml)中设置 `model_name`，并配置模型接口和检索服务。将下面的凭证和输出路径替换为实际配置，输出目录使用仓库外路径。
-
-```bash
-export OPENAI_API_KEY="your-api-key"
-export OPENAI_BASE_URL="https://api.openai.com/v1"
-export SERPER_API_KEY="your-serper-key"
-export JINA_API_KEY="your-jina-key"
-
-cd EulerFlow
-uv run python scripts/run_single_task.py \
-  --config config/agent_multi_deep_research.yaml \
-  --task-question "你的研究问题" \
-  --output-dir /absolute/path/to/runs/eulerflow-example
-```
-
-附带文件可通过 `--file-path` 传入。批量任务、计算配置和 WebUI 分别见 [EulerFlow 文档](EulerFlow/README.md)与 [WebUI 文档](EulerFlow/docs/architecture/webapp.md)。
 
 ## 评估
 

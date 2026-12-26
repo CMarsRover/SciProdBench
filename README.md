@@ -5,7 +5,7 @@
 <p align="center"><em>Evaluating and Improving Scientific Research by AI Agents</em></p>
 
 <p align="center">
-  <strong><a href="#sciprodbench-benchmark">Benchmark</a> &nbsp;·&nbsp; <a href="#eulerflow">EulerFlow</a> &nbsp;·&nbsp; <a href="#results">Results</a> &nbsp;·&nbsp; <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp; <a href="#data">Dataset</a></strong>
+  <strong><a href="#sciprodbench-benchmark">Benchmark</a> &nbsp;·&nbsp; <a href="#eulerflow">EulerFlow</a> &nbsp;·&nbsp; <a href="#results">Results</a> &nbsp;·&nbsp; <a href="#installation">Quick Start</a> &nbsp;·&nbsp; <a href="#data">Dataset</a></strong>
 </p>
 
 <p align="center">
@@ -109,6 +109,38 @@ The paper evaluates 184 tasks across 23 subdomains. Each subdomain contributes 3
 - **Shared plan:** the plan records task scopes, expected artifacts, statuses, and delivery notes. Workers report progress; the Coordinator decides whether to accept their submissions.
 - **Review and revision:** the Coordinator opens submitted files and checks reported values and conclusions against saved results and execution logs. Submissions with missing evidence or inconsistent results are returned for revision.
 
+### Installation
+
+Use Python 3.11–3.13 and `uv`. The multi-agent literature search below runs without Docker. If you already cloned the release branch, run `cd EulerFlow` from the repository root and start at `uv sync`.
+
+```bash
+git clone --branch release/sciprodbench-clean https://github.com/CMarsRover/SciProdBench.git
+cd SciProdBench/EulerFlow
+uv sync --locked
+cp -n .env.template .env
+uv run --locked python scripts/run_single_task.py --help
+```
+
+The last command prints CLI help without using API keys. `cp -n` preserves an existing `.env`.
+
+### Quick Start
+
+Configure two files in `EulerFlow/`.
+
+1. Fill in your local `.env` using the [environment template](EulerFlow/.env.template). Set `OPENAI_BASE_URL` and `OPENAI_API_KEY` for the same OpenAI-compatible Chat Completions endpoint with tool calling enabled.
+2. Set `model_name` in the [model configuration](EulerFlow/config/llm/base_custom.yaml) to a model ID served by that endpoint. The coordinator and research workers share this configuration.
+
+For this example, add `SERPER_API_KEY` for search and `JINA_API_KEY` for reading web pages to `.env`. Set `SUMMARY_LLM_BASE_URL`, `SUMMARY_LLM_API_KEY`, and `SUMMARY_LLM_MODEL_NAME` for page summaries.
+
+```bash
+uv run --locked python scripts/run_single_task.py \
+  --config config/agent_multi_deep_research.yaml \
+  --task-question "Compare two methods for detecting exoplanets. Cite sources and explain each method’s limitations." \
+  --output-dir "$HOME/eulerflow-runs/exoplanets"
+```
+
+Find the report and run logs in `$HOME/eulerflow-runs/exoplanets`. Use `--file-path` to attach files. For the Docker compute backend, run `uv sync --locked --extra sandbox-docker`. See the [EulerFlow guide](EulerFlow/README.md) for more configurations.
+
 ## Results
 
 The paper evaluates nine models under a shared base harness and compares Claude Code, Codex, and EulerFlow. Claude Code uses Claude-Opus-4.8, Codex uses GPT-5.5, and EulerFlow is evaluated with both Claude-Opus-4.8 and DeepSeek-V4-Pro.
@@ -134,37 +166,6 @@ Arrows show the change from the base harness to the listed harness. Δ equals ha
 ## Data
 
 The [release manifest](benchmarks/sciprodbench/tasks/manifest.json) lists 184 tasks and 3,581 rubric items, with file paths and hashes. The release places [chemistry task `q_67739ef4`](benchmarks/sciprodbench/tasks/chemistry/RR/q_67739ef4/text.json) in RR, giving **154 RR and 30 RRE tasks**. The paper evaluated it as RRE.
-
-## Installation
-
-Requires Python 3.11–3.13 and uv.
-
-```bash
-git clone --branch release/sciprodbench-clean https://github.com/CMarsRover/SciProdBench.git
-cd SciProdBench
-uv sync --project EulerFlow
-```
-
-For the Docker backend, add `--extra sandbox-docker`. E2B is included in the standard dependencies. See the [EulerFlow guide](EulerFlow/README.md#一安装) for backend configuration.
-
-## Quick Start
-
-Set `model_name` in [the model configuration](EulerFlow/config/llm/base_custom.yaml), then configure the model endpoint and retrieval services. Replace the credentials and output path below with your settings; use an output directory outside the repository.
-
-```bash
-export OPENAI_API_KEY="your-api-key"
-export OPENAI_BASE_URL="https://api.openai.com/v1"
-export SERPER_API_KEY="your-serper-key"
-export JINA_API_KEY="your-jina-key"
-
-cd EulerFlow
-uv run python scripts/run_single_task.py \
-  --config config/agent_multi_deep_research.yaml \
-  --task-question "Your research question" \
-  --output-dir /absolute/path/to/runs/eulerflow-example
-```
-
-Pass attachments with `--file-path`. For batch tasks, computation configurations, and the WebUI, see the [EulerFlow guide](EulerFlow/README.md) and [WebUI documentation](EulerFlow/docs/architecture/webapp.md).
 
 ## Evaluation
 
