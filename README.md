@@ -195,9 +195,27 @@ output_dir="$PWD/../runs/q_0f948913"
 
 The command prints the Markdown report path after `Report:`. Pair it with the dataset ID `q_0f948913` when scoring.
 
+### Run an RRE task with Harbor
+
+RRE tasks use the **standard Harbor task format**. Pass the [entire task directory](benchmarks/sciprodbench/tasks/physics/RRE/q_23aa37fc/) to Harbor. It builds the environment, gives the agent `instruction.md` and the task inputs, then runs `tests/test.sh` to check the submitted artifacts.
+
+This example uses Harbor's built-in Codex agent. Start Docker, install Harbor with `uv tool install harbor==0.20.0`, and export `OPENAI_API_KEY` and `CODEX_MODEL` (your model ID) in the shell. Run from the repository root.
+
+```bash
+task=benchmarks/sciprodbench/tasks/physics/RRE/q_23aa37fc
+harbor run --path "$task" --env docker --force-build \
+  --agent codex --model "$CODEX_MODEL" \
+  --artifact /app/report.md --artifact /app/results \
+  --jobs-dir "$PWD/../runs/harbor"
+```
+
+Under `../runs/harbor/<job>/<trial>/`, pair `artifacts/app/report.md` with `verifier/reward.txt` from the **same trial**. The verifier returns `1` only when all required checks pass, otherwise `0`. Score the report separately using the manifest below. The RRE score averages the report score and the binary reward on a 0–1 scale.
+
+To run EulerFlow instead of Codex, see the [EulerFlow Harbor guide](EulerFlow/README.md#evaluate-harbor-tasks). Its adapter and launch scripts require a separate `harborformat/` workspace.
+
 ### Score a saved report
 
-The [standalone evaluator](EulerFlow/eval_rubric/README.md) accepts Markdown reports from any agent. Save this example as `../runs/manifest.json` and replace the model name and report path. For RRE, also include the `verifier` result from the same trial.
+The [standalone evaluator](EulerFlow/eval_rubric/README.md) accepts Markdown reports from any agent. Save the manifest as `../runs/manifest.json`. Keep only the tasks you ran and replace the example model names, report paths and RRE `verifier` value with your results.
 
 ```json
 {
@@ -207,7 +225,15 @@ The [standalone evaluator](EulerFlow/eval_rubric/README.md) accepts Markdown rep
       "subject": "physics",
       "query_id": "q_0f948913",
       "mode": "RR",
-      "report_path": "/absolute/path/to/report.md"
+      "report_path": "/absolute/path/to/rr/report.md"
+    },
+    {
+      "model": "model-name",
+      "subject": "physics",
+      "query_id": "q_23aa37fc",
+      "mode": "RRE",
+      "report_path": "harbor/<job>/<trial>/artifacts/app/report.md",
+      "verifier": 1
     }
   ]
 }

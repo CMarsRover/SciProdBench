@@ -195,9 +195,27 @@ output_dir="$PWD/../runs/q_0f948913"
 
 终端会在 `Report:` 后打印 Markdown 报告路径。评测时将该路径与题号 `q_0f948913` 配对。
 
+### 使用 Harbor 运行一道 RRE 任务
+
+RRE 任务采用 **Harbor 标准任务格式**。将[完整任务目录](benchmarks/sciprodbench/tasks/physics/RRE/q_23aa37fc/)传给 Harbor。Harbor 构建运行环境，将 `instruction.md` 和输入数据提供给智能体，待智能体提交产物后执行 `tests/test.sh` 验收。
+
+本例使用 Harbor 内置的 Codex 智能体。启动 Docker，运行 `uv tool install harbor==0.20.0` 安装 Harbor，在当前终端导出 `OPENAI_API_KEY` 和 `CODEX_MODEL`（模型 ID），然后从仓库根目录运行以下命令。
+
+```bash
+task=benchmarks/sciprodbench/tasks/physics/RRE/q_23aa37fc
+harbor run --path "$task" --env docker --force-build \
+  --agent codex --model "$CODEX_MODEL" \
+  --artifact /app/report.md --artifact /app/results \
+  --jobs-dir "$PWD/../runs/harbor"
+```
+
+在 `../runs/harbor/<job>/<trial>/` 下，取**同一次运行**的报告 `artifacts/app/report.md` 和验收结果 `verifier/reward.txt`。全部必需检查通过时验收结果为 `1`，否则为 `0`。按下方清单单独评估报告。报告分和验收结果均按 0–1 计分，两者的平均值即 RRE 得分。
+
+如需使用 EulerFlow，请参阅 [EulerFlow 的 Harbor 评测指南](EulerFlow/README.md#harbor-评测)。其适配器和启动脚本依赖单独的 `harborformat/` 工作区。
+
 ### 评估已有报告
 
-[独立评分器](EulerFlow/eval_rubric/README.md)可读取任意 Agent 生成的 Markdown 报告。将以下清单保存为 `../runs/manifest.json`，替换模型名和报告路径。RRE 还需填写同一次运行的验收结果 `verifier`。
+[独立评分器](EulerFlow/eval_rubric/README.md)可读取任意 Agent 生成的 Markdown 报告。将清单保存为 `../runs/manifest.json`。只保留实际运行的任务，按实际结果替换模型名、报告路径和 RRE 的 `verifier` 值。
 
 ```json
 {
@@ -207,7 +225,15 @@ output_dir="$PWD/../runs/q_0f948913"
       "subject": "physics",
       "query_id": "q_0f948913",
       "mode": "RR",
-      "report_path": "/absolute/path/to/report.md"
+      "report_path": "/absolute/path/to/rr/report.md"
+    },
+    {
+      "model": "model-name",
+      "subject": "physics",
+      "query_id": "q_23aa37fc",
+      "mode": "RRE",
+      "report_path": "harbor/<job>/<trial>/artifacts/app/report.md",
+      "verifier": 1
     }
   ]
 }
