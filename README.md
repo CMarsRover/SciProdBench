@@ -12,7 +12,7 @@
   <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-![EulerFlow SETI demo · 15-second preview](benchmarks/sciprodbench/assets/SETI-demo.gif)
+![EulerFlow SETI demo · 15-second preview](benchmarks/sciprodbench/assets/SETI-HD.webp)
 
 <p align="center">
   <a href="benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4">▶ Full SETI demo (59 s, Chinese, MP4)</a> · <a href="benchmarks/sciprodbench/assets/EulerFlow-SETI-preview.gif">Full GIF</a>
