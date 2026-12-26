@@ -12,10 +12,10 @@
   <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
+![EulerFlow SETI 演示 · 15 秒预览](benchmarks/sciprodbench/assets/SETI-demo.gif)
+
 <p align="center">
-  <a href="benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4"><img src="benchmarks/sciprodbench/assets/EulerFlow-SETI-preview.gif" width="100%" alt="EulerFlow SETI 任务从分配到交付的完整演示"></a>
-  <br>
-  <a href="benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4">▶ EulerFlow 演示 · SETI 二分类任务（59 秒，MP4）</a>
+  <a href="benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4">▶ SETI 完整演示（59 秒，MP4）</a> · <a href="benchmarks/sciprodbench/assets/EulerFlow-SETI-preview.gif">完整动图</a>
 </p>
 
 ## 概述
