@@ -19,6 +19,23 @@ def row(axis="EC", score=1, polarity="positive", level="must", identifier="a"):
 
 
 class ScoringTests(unittest.TestCase):
+    def test_manifest_resolves_benchmark_rubrics_from_task_ids(self):
+        with tempfile.TemporaryDirectory() as folder:
+            manifest = Path(folder) / "manifest.json"
+            manifest.with_name("report.md").write_text("report", encoding="utf-8")
+            shared = {"model": "m", "subject": "physics", "report_path": "report.md"}
+            rr = {**shared, "query_id": "q_0f948913", "mode": "RR"}
+            rre = {**shared, "query_id": "q_23aa37fc", "mode": "RRE", "verifier": 1}
+            manifest.write_text(json.dumps({"tasks": [rr, rre]}), encoding="utf-8")
+            tasks = load_manifest(manifest)
+            dataset = Path(__file__).resolve().parents[3] / "benchmarks/sciprodbench/tasks"
+            self.assertEqual(Path(tasks[0]["rubrics_path"]), dataset / "physics/RR/q_0f948913/rubrics.json")
+            self.assertEqual(Path(tasks[1]["rubrics_path"]), dataset / "physics/RRE/q_23aa37fc/tests/rubrics/report_rubrics.json")
+            for invalid in ({**rr, "mode": "RRE"}, {**rr, "subject": "chemistry"}, {**rr, "query_id": "unknown"}):
+                manifest.write_text(json.dumps([invalid]), encoding="utf-8")
+                with self.subTest(task=invalid), self.assertRaisesRegex(ValueError, invalid["query_id"]):
+                    load_manifest(manifest)
+
     def test_cli_streaming_judge_then_offline_rescore(self):
         async def completion(**kwargs):
             self.assertTrue(kwargs["stream"])
