@@ -19,12 +19,10 @@ def gen_webwalkerqa(hf_token: str) -> Generator[Task, None, None]:
         metadata: MutableMapping = x
         question = metadata.pop("question", "")
         answer = metadata.pop("answer", "")
-        # root_url = metadata.pop("root_url", "")
         task = Task(
             task_id=str(idx),
             task_question=question,
             ground_truth=answer,
-            # TODO: maybe put root url_here???
             file_path=None,
             metadata=metadata,
         )

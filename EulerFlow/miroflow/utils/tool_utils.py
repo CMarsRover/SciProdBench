@@ -2,49 +2,9 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-import importlib
-
 from miroflow.logging.task_tracer import get_tracer
 
 logger = get_tracer()
-
-
-def _load_agent_prompt_class(prompt_class_name: str):
-    # Dynamically import the class from the config.agent_prompts module
-    if not isinstance(prompt_class_name, str) or not prompt_class_name.isidentifier():
-        raise ValueError(f"Invalid prompt class name: {prompt_class_name}")
-
-    try:
-        # Import the module dynamically
-        agent_prompts_module = importlib.import_module("config.agent_prompts")
-        # Get the class from the module
-        PromptClass = getattr(agent_prompts_module, prompt_class_name)
-    except (ModuleNotFoundError, AttributeError) as e:
-        raise ImportError(
-            f"Could not import class '{prompt_class_name}' from 'config.agent_prompts': {e}"
-        )
-    return PromptClass()
-
-
-# def expose_sub_agents_as_tools(sub_agents_cfg: DictConfig):
-#     """Expose sub-agents as tools"""
-#     sub_agents_server_params = []
-#     for sub_agent in sub_agents_cfg.keys():
-#         if not sub_agent.startswith("agent-"):
-#             raise ValueError(
-#                 f"Sub-agent name must start with 'agent-': {sub_agent}. Please check the sub-agent name in the agent's config file."
-#             )
-#         try:
-#             sub_agent_prompt_instance = _load_agent_prompt_class(
-#                 sub_agents_cfg[sub_agent].prompt_class
-#             )
-#             sub_agent_tool_definition = sub_agent_prompt_instance.expose_agent_as_tool(
-#                 subagent_name=sub_agent
-#             )
-#             sub_agents_server_params.append(sub_agent_tool_definition)
-#         except Exception as e:
-#             raise ValueError(f"Failed to expose sub-agent {sub_agent} as a tool: {e}")
-#     return sub_agents_server_params
 
 
 CONTINUE_SUBTASK_TOOL = dict(

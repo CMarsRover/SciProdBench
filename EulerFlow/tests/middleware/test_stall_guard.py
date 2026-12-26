@@ -235,7 +235,7 @@ async def test_require_write_report_after_sandbox():
 
 
 @pytest.mark.asyncio
-async def test_q_23aa37fc_pattern_blocked_by_harbor_flags():
+async def test_harbor_retries_when_file_read_is_followed_by_script_dump():
     mw = _mw(
         require_sandbox_before_exit=True,
         reject_script_dump_exit=True,

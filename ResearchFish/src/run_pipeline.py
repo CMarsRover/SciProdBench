@@ -219,7 +219,7 @@ def process_one_paper(
     try:
 
         if paper["need"][2] and from_step <= 2:
-            logger.info(f"[{stem}] Step2 开始 (Gemini EU 抽取)")
+            logger.info(f"[{stem}] Step2 开始 (认知单元抽取)")
             extract_one(
                 restored_path=paper["restored"],
                 output_path=paper["eu_file"],
@@ -233,7 +233,7 @@ def process_one_paper(
             if not _file_ok(eu_for_review):
                 raise FileNotFoundError(
                     f"Step 3 需要 EU 文件但不存在: {eu_for_review}")
-            logger.info(f"[{stem}] Step3 开始 (Claude 审校)")
+            logger.info(f"[{stem}] Step3 开始 (认知单元审校)")
             validate_one(
                 units_path=eu_for_review,
                 restored_path=paper["restored"],
@@ -248,7 +248,7 @@ def process_one_paper(
             if not _file_ok(paper["review_file"]):
                 raise FileNotFoundError(
                     f"Step 4 需要 review 文件但不存在: {paper['review_file']}")
-            logger.info(f"[{stem}] Step4 开始 (GPT 修正)")
+            logger.info(f"[{stem}] Step4 开始 (认知单元修正)")
             fix_one(
                 units_path=eu_for_review,
                 review_path=paper["review_file"],
@@ -486,9 +486,9 @@ def main() -> None:
     print()
     for s in range(2, 7):
         names = {
-            2: "Gemini EU 抽取",
-            3: "Claude 审校",
-            4: "GPT 修正",
+            2: "认知单元抽取",
+            3: "认知单元审校",
+            4: "认知单元修正",
             5: "层级关系构建",
             6: "完整图谱构建",
         }

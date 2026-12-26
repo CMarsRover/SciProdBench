@@ -41,8 +41,7 @@ def worker(monkeypatch):
     monkeypatch.setattr(pm, "PLAN_ROLE", "worker")
 
 
-def test_r0_split_object_call_is_rejected_with_hint(plan, worker):
-    # Real compute-worker call: parent_id landed in a separate object.
+def test_parent_id_in_separate_object_is_rejected_with_hint(plan, worker):
     ops = [
         {"op": "add", "descriptions": ["audit", "gitt", "eis", "join"]},
         {"parent_id": "1", "reason": "pipeline"},

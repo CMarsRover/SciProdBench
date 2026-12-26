@@ -1,12 +1,9 @@
-# config/llm/base_claude48.yaml — claude-opus-4-8 via relay endpoint (OPENAI_BASE_URL).
-# Same OpenAI-compatible client/endpoint as base_custom/base_gpt55; only model_name differs.
-# Thinking variant available on the relay as "claude-opus-4-8-thinking".
 provider_class: "GPT5OpenAIClient"
 tool_protocol: openai
 model_name: "grok-4.6"
 
 api_key: ${oc.env:OPENAI_API_KEY,???}
-base_url: ${oc.env:OPENAI_BASE_URL,http://35.220.164.252:3888/v1}
+base_url: ${oc.env:OPENAI_BASE_URL}
 
 temperature: 1.0
 top_p: 1.0
@@ -17,7 +14,6 @@ max_tokens: 128000
 max_context_length: -1
 async_client: true
 
-# Reasoning is controlled by the model id (-thinking suffix), not this param on the relay.
 reasoning_effort: null
 repetition_penalty: 1.0
 
@@ -27,8 +23,7 @@ keep_tool_result: -1
 use_tool_calls: true
 oai_tool_thinking: false
 
-# Pricing (USD per million tokens), disc.aws group (0.905x).
-# Cache-write price 5.656 has no schema field — recorded here for reference.
+# Pricing (USD per million tokens).
 billing_enabled: true
 billing_price_input: 4.525
 billing_price_cached_input: 0.4525

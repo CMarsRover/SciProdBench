@@ -226,8 +226,8 @@ def _eval_worker(task_dict, cfg_dict, pass_at_k, max_retry, console_log_path,
     # timeouts that make the model think the sandbox is "unstable").
     os.environ["MCP_USE_SESSION_POOL"] = "1"
 
-    # Scheme B: one registry dir per task so MCP persist cannot clobber other
-    # workers' handles. MCP child inherits SANDBOX_REGISTRY_DIR / EULER_TASK_ID.
+    # Each task has a separate sandbox registry. MCP processes inherit
+    # SANDBOX_REGISTRY_DIR and EULER_TASK_ID from their worker.
     task_sandbox_dir: _Path | None = None
     if model_dir:
         task_sandbox_dir = _Path(model_dir) / "sandboxes" / task.task_id

@@ -110,7 +110,7 @@ def _collect_sandbox_ids(
 ) -> list[str]:
     """Collect every sandbox belonging to this task.
 
-    Sources (merged, de-duplicated, in priority order — scheme B):
+    Merge and deduplicate sandbox IDs from these sources in priority order.
 
     1. All ``sbx_*`` literals in trace / console logs (primary; task-scoped).
     2. ``sandbox_id=...`` strings in ``plan.json`` notes.

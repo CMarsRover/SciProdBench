@@ -77,7 +77,7 @@ def test_collect_sandbox_ids_from_trace_and_registry(tmp_path: Path) -> None:
         pre_run_ids={"sbx_oldbatch0001"},
         sid_source_files=[trace],
     )
-    # Scheme B: trace is authoritative; registry-only stray sbx_a1b2... is ignored.
+    # Ignore sandbox IDs present only in the registry when the trace supplies IDs.
     assert ids == [
         "sbx_b2c3d4e5f6a1",
         "sbx_c3d4e5f6a1b2",

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 MiromindAI
 # SPDX-License-Identifier: Apache-2.0
-"""Scheme B isolation: per-task registry dirs + log-first cleanup (no API keys)."""
+"""Test task-specific sandbox registries and cleanup based on run logs."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def test_concurrent_cleanup_does_not_touch_other_task_registry_strays(
         json.dumps({"sbx_bbbbbbbbbbbb": {"container_name": "sbx_bbbbbbbbbbbb"}}),
         encoding="utf-8",
     )
-    # Task A uses its own registry file (scheme B layout).
+    # Task A uses its own registry file.
     (task_a_dir / "registry.json").write_text(
         json.dumps(
             {

@@ -1,15 +1,7 @@
 // Shared Block helpers used by both the live renderer and the HTML export, so
 // the web view and the exported file are always in sync.
 
-import type { Block, ToolResultBlock, ToolUseBlock } from '../types/trajectory';
-
-export interface SearchResult {
-  title?: string;
-  link?: string;
-  url?: string;
-  favicon?: string;
-  snippet?: string;
-}
+import type { ToolResultBlock, ToolUseBlock } from '../types/trajectory';
 
 export type ToolKind = 'search' | 'read' | 'code' | 'reasoning' | 'subtask' | 'default';
 
@@ -17,26 +9,6 @@ export interface ToolDisplay {
   kind: ToolKind;
   action: string;
   detail: string;
-}
-
-/** Flatten one block to plain text (for token estimates / previews). */
-export function blockText(block: Block): string {
-  switch (block.type) {
-    case 'text':
-      return block.text;
-    case 'thinking':
-      return block.thinking;
-    case 'tool_use':
-      return `${block.name} ${safeJson(block.input)}`;
-    case 'tool_result':
-      return typeof block.content === 'string' ? block.content : safeJson(block.content);
-    default:
-      return '';
-  }
-}
-
-export function blocksToPlainText(blocks: Block[]): string {
-  return blocks.map(blockText).filter(Boolean).join('\n');
 }
 
 export function safeJson(value: unknown): string {
@@ -91,38 +63,6 @@ export function toolDisplay(block: ToolUseBlock): ToolDisplay {
     return { kind: 'reasoning', action: '推理', detail: '' };
   }
   return { kind: 'default', action: block.name || '工具', detail: '' };
-}
-
-/** Detect a search-result list inside a tool_result content or arbitrary value. */
-export function detectSearchResults(content: unknown): SearchResult[] | null {
-  const tryParse = (val: unknown): unknown => {
-    if (typeof val === 'string') {
-      try {
-        return JSON.parse(val);
-      } catch {
-        return null;
-      }
-    }
-    return val;
-  };
-
-  const parsed = tryParse(content);
-  if (!parsed || typeof parsed !== 'object') return null;
-  const obj = parsed as Record<string, unknown>;
-  const candidates = [obj.organic, obj.organic_results, obj.results];
-  for (const c of candidates) {
-    if (Array.isArray(c) && c.length > 0) return c.slice(0, 10) as SearchResult[];
-  }
-  if (Array.isArray(parsed) && parsed.length > 0) {
-    const first = parsed[0] as SearchResult;
-    if (first && (first.link || first.url)) return (parsed as SearchResult[]).slice(0, 10);
-  }
-  return null;
-}
-
-export function faviconFor(result: SearchResult): string {
-  if (result.favicon) return result.favicon;
-  return faviconForUrl(result.link || result.url || '');
 }
 
 export function faviconForUrl(url: string): string {

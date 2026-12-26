@@ -50,11 +50,6 @@ review_claude.json 可能存在以下两种格式，必须都能处理：
 
 ## Dimension 定义速查
 
-执行 RECLASSIFY 前，用下表验证 new_values.dimension 与节点 text
-的语义是否真正匹配：
-
-## Dimension 定义速查
-
 执行 RECLASSIFY 前，用下表验证 new_values.dimension 与节点 text 的语义是否真正匹配：
 
 | dimension   | 核心判断问题                                                                 | 典型触发词                                                                                      |

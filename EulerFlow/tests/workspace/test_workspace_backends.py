@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Deterministic tests for the WorkspaceBackend layer (§5/§6/§8).
+"""Deterministic tests for the WorkspaceBackend layer.
 
 No real Docker: fs_backend auto is driven by injected probes, manifests by
 synthetic dirs, byte guards by synthetic streams, and the Docker backend's
@@ -26,7 +26,7 @@ from miroflow.workspace.stream_guard import ByteBudget, bound_outputs
 
 
 # -------------------------------------------------------------------------
-# §5.1 FS backend auto resolution (mocked docker info / platform)
+# Filesystem backend selection with simulated Docker and platform information
 # -------------------------------------------------------------------------
 
 def test_fs_backend_explicit_overrides():
@@ -49,7 +49,7 @@ def test_fs_backend_auto_native_linux_is_bind():
 
 
 def test_fs_backend_auto_fallback_copy_on_nonlinux_unknown():
-    # §5.1 兜底: not Docker Desktop, not native Linux → copy.
+    # Use the copy backend when neither Docker Desktop nor native Linux is detected.
     assert resolve_fs_backend("auto", server_os_probe=lambda: None, system="Windows") == "copy"
     assert resolve_fs_backend("auto", server_os_probe=lambda: None, system="Darwin") == "copy"
 
@@ -65,7 +65,7 @@ def test_fs_backend_unknown_falls_back_to_auto():
 
 
 # -------------------------------------------------------------------------
-# §8 file_manifest snapshot + diff
+# File manifest snapshots and differences
 # -------------------------------------------------------------------------
 
 def test_snapshot_and_diff_created_modified_unchanged(tmp_path):
@@ -99,7 +99,7 @@ def test_snapshot_hash_skipped_for_large_files(tmp_path):
 
 
 # -------------------------------------------------------------------------
-# §6.1 ByteBudget
+# ByteBudget
 # -------------------------------------------------------------------------
 
 def test_byte_budget_truncates_at_limit():
@@ -119,7 +119,7 @@ def test_byte_budget_unicode_boundary_safe():
 
 
 # -------------------------------------------------------------------------
-# §6.2 bound_outputs
+# bound_outputs
 # -------------------------------------------------------------------------
 
 def test_bound_outputs_elides_large_image():
@@ -147,7 +147,7 @@ def test_bound_outputs_small_image_kept():
 
 
 # -------------------------------------------------------------------------
-# §5 WorkspaceBackend impls
+# WorkspaceBackend implementations
 # -------------------------------------------------------------------------
 
 def test_nosandbox_all_noop(tmp_path):

@@ -1,11 +1,9 @@
-# config/llm/base_gpt55.yaml — gpt-5.5 via relay endpoint (OPENAI_BASE_URL).
-# Same client/params as base_custom, only model_name differs.
 provider_class: "GPT5OpenAIClient"
 tool_protocol: openai
 model_name: "gpt-5.5"
 
 api_key: ${oc.env:OPENAI_API_KEY,???}
-base_url: ${oc.env:OPENAI_BASE_URL,http://35.220.164.252:3888/v1}
+base_url: ${oc.env:OPENAI_BASE_URL}
 
 temperature: 1.0
 top_p: 1.0

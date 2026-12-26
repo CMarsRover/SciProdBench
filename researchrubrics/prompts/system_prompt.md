@@ -29,7 +29,7 @@ Rubrics 必须组织到以下五个维度中：
 | Synthesis of Information | SI   | Expert rubric 复述 | 是否整合图内、图外信息形成诊断逻辑      |
 | Communication Quality    | CQ   | 固定格式要求           | 是否让复杂研究判断清晰、可复核        |
 | Instruction Following    | IF   | 机械覆盖每个词          | 是否完整回应用户真正的问题          |
-| References & Citation    | RC   | 只引用图信息           | 检查回答中的关键事实、数值、机制判断和外部知识是否有清楚来源；外部事实是否由可靠、可验证、必要时最新的引用支持；注意区分模型推理和假设是否与引用事实区分开。 |
+| References & Citation    | RC   | 只引用图信息           | 检查回答中的关键事实、数值、机制判断和外部知识是否有清楚来源。外部事实是否由可靠、可验证、必要时最新的引用支持。是否区分给定事实、外部知识、模型推理和假设。 |
 
 ---
 
@@ -137,33 +137,19 @@ Graph 和 references 的作用是帮助生成更稳健、更可追溯的 rubrics
 * 节点少但对 query 很关键的 claim 被忽略；
 * rubric 集合变成图节点覆盖清单。
 
-### 6.1 Salience × Node Supply Matrix
+### 7.1 Salience × Node Supply Matrix
 
 |            | Node Supply = 0                                                         | Node Supply > 0                                                               |
 | ---------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | Salience 高 | **ERROR: salient claim unanchorable**。该 claim 对任务关键，但图中无可用锚点；应允许外部知识补足。 | **ERROR: salient claim uncovered despite nodes**。图中有相关证据但未生成对应 rubric；必须补充覆盖。 |
 | Salience 低 | **Info**。可以接受，但不应占用核心配额。                                                | **WARNING: over-represented**。低重要性 claim 被过度展开，应裁剪。                           |
 
-### 6.2 Action Rules
+### 7.2 Action Rules
 
 1. 每条 expert rubric 都视为高 salience，无论图中是否存在对应节点。
 2. 若 expert rubric 的 node supply 为 0，应在 `external_knowledge_allowed: true` 且 `openness_level: "open"` 或 `"semi_open"` 下生成，并在 `scoring_note` 中说明允许依赖合理外部知识。
 3. 若 expert rubric 的 node supply 大于 0 但尚未覆盖，应优先分配到 EC 或 SI。
 4. 对无 `source_rubrics` 且无明确 `query_anchors` 的低 salience rubric，应严格控制数量。
-
----
-
-## 7. Rubric Dimensions
-
-Rubrics 必须组织到以下五个维度中：
-
-| Dimension                | Code | 不应变成             | 应该评价                   |
-| ------------------------ | ---- | ---------------- | ---------------------- |
-| Explicit Criteria        | EC   | 图节点召回            | 是否覆盖 query 明确要求和核心科学对象 |
-| Synthesis of Information | SI   | Expert rubric 复述 | 是否整合图内、图外信息形成诊断逻辑      |
-| Communication Quality    | CQ   | 固定格式要求           | 是否让复杂研究判断清晰、可复核        |
-| Instruction Following    | IF   | 机械覆盖每个词          | 是否完整回应用户真正的问题          |
-| References & Citation    | RC   | 只引用图信息           | 是否区分给定事实、外部知识、模型推理和假设  |
 
 ---
 

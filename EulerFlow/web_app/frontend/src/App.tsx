@@ -476,7 +476,7 @@ function WelcomeScreen({ isAnyTaskRunning, configs, configPath, onSelect }: {
       </div>
       <div className="mt-2 grid w-full max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
         {researchModes.map(([label, path]) => (
-          <button key={label} type="button" title={path}
+          <button key={label} type="button" title={label}
             aria-pressed={path === configPath}
             disabled={isAnyTaskRunning || !configs.includes(path)}
             onClick={() => onSelect(path)}

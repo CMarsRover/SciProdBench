@@ -89,7 +89,7 @@ def test_single_task_run_layout_end_to_end(tmp_path, monkeypatch):
                 ground_truth="Paris")
 
     # --- mirror run_single_task.py's EULER_RUN_LAYOUT opt-in branch ---
-    # mirror run_single_task: core dirs only; sandbox subtree on demand (§3.2)
+    # As in run_single_task, create sandbox directories only when needed.
     layout = RunLayout.create(str(out_root), task.task_id, "20260622_run").ensure(sandbox=False)
     monkeypatch.setenv("EULER_RUN_LAYOUT", "1")
     monkeypatch.setenv("EULER_TRACES_DIR", str(layout.traces_dir))
@@ -126,7 +126,7 @@ def test_single_task_run_layout_end_to_end(tmp_path, monkeypatch):
     seqs = [e["seq"] for e in raw_events]
     assert seqs == sorted(seqs) and len(seqs) == len(set(seqs))
 
-    # --- finalize on a PURE-RESEARCH run (no sandbox): §3.2 graceful degradation ---
+    # Finalization must also handle a research run without a sandbox.
     # Empty registry → cleanup no-ops → no manifests, no sandbox subtree appear.
     backend = DockerBackend(
         artifacts_dir=layout.artifacts_dir, traces_dir=layout.traces_dir,

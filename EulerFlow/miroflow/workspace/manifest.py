@@ -2,10 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""File manifests: workspace snapshots + created/modified/unchanged diff (§8).
-
-There was previously *no* "which files did the sandbox create/modify" record —
-cleanup just ``docker cp``'d the whole task dir. This adds:
+"""Snapshot workspace files and compare them across a run.
 
 - ``snapshot_tree(root)`` → ``{rel_path: {size, mtime, sha256?}}`` for a host
   directory (bind backend, or already-copied artifacts).
@@ -13,7 +10,7 @@ cleanup just ``docker cp``'d the whole task dir. This adds:
 
 sha256 is best-effort and skipped for files above ``hash_max_bytes`` (marked
 ``hash_skipped``); those fall back to size+mtime for change detection. The
-``too_large`` flag piggy-backs the §6.3 copy-size guardrail.
+``too_large`` flag records when a file exceeds the copy size limit.
 """
 
 from __future__ import annotations

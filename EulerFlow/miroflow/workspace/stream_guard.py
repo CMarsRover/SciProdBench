@@ -4,16 +4,9 @@
 
 """Byte limits for streamed output.
 
-Orthogonal to the directory layout: even with bind-mounted artifacts, a runaway
-``print`` loop or a giant base64 image can blow up kernel memory / the exec log.
-Two pure, injectable helpers:
-
-- ``ByteBudget`` — bound accumulation *at the append site* (§6.1) so we never
-  buffer the full firehose before truncating.
-- ``bound_outputs`` — sanitise a jupyter ``raw_outputs`` list before it is
-  persisted (§6.2): cap total bytes and replace oversized base64 ``image/png``
-  with a reference marker (the replay re-reads the file from artifacts/, so the
-  inline base64 was double storage anyway).
+``ByteBudget`` limits data as it arrives, before the full output is buffered.
+``bound_outputs`` caps the stored Jupyter output and replaces oversized inline
+images with references that replay can resolve from the artifacts directory.
 """
 
 from __future__ import annotations
@@ -21,8 +14,8 @@ from __future__ import annotations
 import os
 from typing import Any, Dict, List
 
-DEFAULT_STREAM_BUDGET = 256 * 1024  # §6.1 per-exec kernel accumulation cap
-DEFAULT_RECORD_BUDGET = 256 * 1024  # §6.2 per-record outputs byte cap
+DEFAULT_STREAM_BUDGET = 256 * 1024  # per-exec kernel accumulation cap
+DEFAULT_RECORD_BUDGET = 256 * 1024  # per-record outputs byte cap
 DEFAULT_IMAGE_INLINE_MAX = 64 * 1024  # base64 image/png above this → reference
 
 

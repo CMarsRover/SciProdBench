@@ -33,10 +33,8 @@ def _reraise_with_log(retry_state):
 )
 async def extract_hints(
     question: str,
-    # api_key: str,
     add_message_id: bool,
     llm_client: LLMClientBase,
-    # base_url: str = "https://api.openai.com/v1",
 ) -> str:
     """Use LLM to extract task hints"""
 
@@ -89,8 +87,6 @@ Here is the question:
     retry_error_callback=_reraise_with_log,
 )
 async def get_gaia_answer_type(task_description: str, llm_client: LLMClientBase) -> str:
-    # client = AsyncOpenAI(api_key=api_key, timeout=600, base_url=base_url)
-
     instruction = f"""Input:
 `{task_description}`
 
@@ -128,14 +124,10 @@ Return exactly one of the [number, date, time, string], nothing else.
 async def extract_gaia_final_answer(
     task_description_detail: str,
     summary: str,
-    # api_key: str,
     llm_client: LLMClientBase,
-    # base_url: str = "https://api.openai.com/v1",
 ) -> str:
     """Use LLM to extract final answer from summary"""
     answer_type = await get_gaia_answer_type(task_description_detail, llm_client)
-
-    # client = AsyncOpenAI(api_key=api_key, timeout=600, base_url=base_url)
 
     output_format_section = """
 # Output Format
@@ -411,7 +403,6 @@ The boxed content must be **one** of:
 
     message_id = _generate_message_id()
     response = await llm_client.create_message(
-        # model="o3",
         message_text=f"[{message_id}] {full_prompt}"
     )
     result = response.response_text
@@ -437,7 +428,7 @@ The boxed content must be **one** of:
     stop=stop_after_attempt(5),
     retry_error_callback=_reraise_with_log,
 )
-async def extract_browsecomp_zh_final_answer(  # TODO Gaia is implemented, browsecomp not yet updated
+async def extract_browsecomp_zh_final_answer(
     task_description_detail: str,
     summary: str,
     api_key: str,

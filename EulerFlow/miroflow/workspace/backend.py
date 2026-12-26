@@ -2,24 +2,10 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""WorkspaceBackend — the unified sandbox artifact-collection interface (§5).
+"""Collect sandbox artifacts and record file manifests for each run.
 
-Runner code talks to one interface; "no sandbox" / "E2B" / "Docker" become three
-implementations rather than scattered ``if backend == ...`` special-cases.
-
-    WorkspaceBackend (ABC)
-      ├─ NoSandboxBackend : every method a no-op (pure-research path; the
-      │                     sandbox subtree simply never appears — §3.2)
-      ├─ E2BBackend       : artifacts via E2B download, manifest via E2B list
-      │                     API. (E2B is a never-exercised interface stub here;
-      │                     kept minimal and host-dir based.)
-      └─ DockerBackend    : delegates artifact copy + report rewrite + rm +
-                            registry prune to the proven ``cleanup_task_sandboxes``
-                            pipeline, and adds initial/final file_manifests around
-                            it. FS backend (bind|copy) recorded via resolve_fs_backend.
-
-Lifecycle (§5):  snapshot_initial() → [agent runs] → finalize() where
-finalize = collect_artifacts() + snapshot_final()+diff + teardown().
+Runners call ``snapshot_initial()`` before the agent starts and ``finalize()``
+after it finishes. Each backend handles its own collection and cleanup order.
 """
 
 from __future__ import annotations
@@ -99,8 +85,7 @@ class WorkspaceBackend(ABC):
 
 
 class NoSandboxBackend(WorkspaceBackend):
-    """Pure-research path: no sandbox, so every method is a no-op and the
-    sandbox subtree never appears (graceful degradation, §3.2)."""
+    """Leave sandbox directories and manifests absent for pure research runs."""
 
     def snapshot_initial(self) -> Dict[str, Dict[str, Any]]:
         return {}
@@ -119,12 +104,9 @@ class NoSandboxBackend(WorkspaceBackend):
 
 
 class E2BBackend(WorkspaceBackend):
-    """E2B sandbox (interface stub — never exercised in this repo).
+    """Snapshot local artifacts downloaded by the E2B tool layer.
 
-    The E2B SDK self-manages teardown and downloads artifacts via its own API;
-    here we only snapshot whatever already landed in the host ``artifacts_dir``
-    (E2B download target). Manifests still get written so the trace subtree is
-    uniform across backends.
+    The E2B SDK handles downloads and teardown.
     """
 
     def snapshot_initial(self) -> Dict[str, Dict[str, Any]]:
@@ -145,12 +127,10 @@ class E2BBackend(WorkspaceBackend):
 
 
 class DockerBackend(WorkspaceBackend):
-    """Docker sandbox backend (the real, exercised path).
+    """Collect Docker artifacts and write initial and final manifests.
 
-    Artifact copy / report rewrite / container rm / registry prune all delegate
-    to the proven ``miroflow.utils.sandbox_cleanup.cleanup_task_sandboxes`` — no
-    behaviour change to the tested pipeline. This backend only *adds* the
-    initial/final file_manifests (§8) around it.
+    ``cleanup_task_sandboxes`` copies artifacts, rewrites report references,
+    removes containers and updates the sandbox registry.
     """
 
     def __init__(
@@ -219,10 +199,7 @@ class DockerBackend(WorkspaceBackend):
         summary = self.teardown(
             report_path=report_path, keep_alive=keep_alive, debug=debug
         )
-        # §3.2 graceful degradation: the sandbox subtree (incl. file_manifests)
-        # only appears when a sandbox was actually used. A pure-research run
-        # (no sandbox created → empty registry → no ids/copies) writes no
-        # manifests, so traces/ stays sandbox-free.
+        # Write manifests only when the run used a sandbox.
         used_sandbox = bool(summary.get("sandbox_ids") or summary.get("copied"))
         if used_sandbox:
             try:

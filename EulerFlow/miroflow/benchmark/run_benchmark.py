@@ -12,7 +12,6 @@ from pathlib import Path
 import dotenv
 from omegaconf import DictConfig, OmegaConf
 
-# from config import load_config, config_name, config_path
 from config import load_config
 from miroflow.benchmark.eval_utils import (
     Task,
@@ -142,6 +141,3 @@ if __name__ == "__main__":
 
     # Run benchmark
     asyncio.run(test_benchmark(cfg))
-
-# example:
-# uv test_benchmark.py --config-path config/agent-gaia-validation-gpt5-single-agent.yaml

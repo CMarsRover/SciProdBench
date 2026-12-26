@@ -2,4 +2,4 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Workspace backends: sandbox artifact collection + file manifests (§5)."""
+"""Workspace backends for sandbox artifacts and file manifests."""

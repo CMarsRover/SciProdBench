@@ -10,7 +10,7 @@ ResearchFish builds a graph from a paper’s sections, claims and citations. QaA
 
 1. **Prepare the paper.** Set `GRAPH_API_KEY` and optionally `GRAPH_API_BASE_URL` for an OpenAI-compatible model. To parse the PDF again, set `MINERU_API_TOKEN` and follow the optional step below.
 2. **Build the graph.** Set `CITATION_API_KEY` and `CITATION_MODEL`. Citation parsing uses Anthropic Messages. For a custom service, set `CITATION_MESSAGES_URL` to the full URL ending in `/v1/messages`. `S2_API_KEY` is optional. The pipeline skips nonempty outputs. Use `--dry-run` to preview pending work or `--force` to overwrite stage outputs.
-3. **Generate questions.** Set `QA_API_KEY` and optionally `QA_API_BASE_URL`. QaAgent accepts a paper graph, a hierarchy or a file of epistemic units. The example requests eight questions. Use `--generator-config` and `--rewriter-config` to select separate models, or `--no-llm` for template generation and heuristic rewriting.
+3. **Generate questions.** Set `QA_API_KEY` and optionally `QA_API_BASE_URL`. QaAgent accepts a paper graph, a hierarchy or a file of epistemic units. The example requests eight questions. Use `--generator-config` and `--rewriter-config` to select separate models, or `--no-llm` to generate questions from templates without rewriting them.
 
 `$RUN/questions.json` contains questions, quality scores and source subgraphs. Pass it to the [rubric generator](../researchrubrics/README.md#english). By default, QaAgent saves run memory and error logs beside the output. Override these locations with `--memory-dir` and `--error-log-dir`.
 
@@ -22,7 +22,7 @@ ResearchFish 根据论文的章节、论点和引用构建图谱。QaAgent 从�
 
 1. **准备论文。** 设置 `GRAPH_API_KEY`，使用兼容 OpenAI 接口的模型。自定义服务地址可用 `GRAPH_API_BASE_URL` 指定。如需重新解析 PDF，设置 `MINERU_API_TOKEN` 后执行下方可选步骤。
 2. **构建图谱。** 设置 `CITATION_API_KEY` 和 `CITATION_MODEL`。引用解析使用 Anthropic Messages 协议。自定义服务需将 `CITATION_MESSAGES_URL` 设为以 `/v1/messages` 结尾的完整地址。`S2_API_KEY` 可选。程序跳过已有非空结果的阶段，`--dry-run` 预览待执行任务，`--force` 覆盖已有结果。
-3. **生成问题。** 设置 `QA_API_KEY`，自定义服务地址可用 `QA_API_BASE_URL` 指定。QaAgent 可读取论文图谱、层级文件或认知单元文件。示例以生成 8 个问题为目标。`--generator-config` 和 `--rewriter-config` 分别指定生成与改写模型，`--no-llm` 则使用模板生成和启发式改写。
+3. **生成问题。** 设置 `QA_API_KEY`，自定义服务地址可用 `QA_API_BASE_URL` 指定。QaAgent 可读取论文图谱、层级文件或认知单元文件。示例以生成 8 个问题为目标。`--generator-config` 和 `--rewriter-config` 分别指定生成与改写模型，使用 `--no-llm` 时只用模板生成问题，跳过改写。
 
 `$RUN/questions.json` 包含问题、质量评分和来源子图，可直接交给[评分标准生成器](../researchrubrics/README.md#中文)。运行记忆和错误日志默认写在输出文件旁，可分别用 `--memory-dir` 和 `--error-log-dir` 指定目录。
 

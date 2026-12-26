@@ -4,9 +4,8 @@
 
 """Round-trip tests for the append-only trace directory.
 
-The §4.2 load-bearing invariant: the ``events`` list read back from the on-disk
-``traces/`` three-file layout must be byte-for-byte identical to the in-memory
-tracer's event stream. These tests synthesise events, flush them to the three
+The ``events`` list read back from ``traces/`` must match the in-memory
+tracer's event stream byte for byte. These tests synthesise events, flush them to the three
 files (``trajectory.jsonl`` / ``steps.jsonl`` / ``meta.json``), reload via
 ``load_task_log``, and compare against the in-memory ``TaskLogFile``.
 """
@@ -97,8 +96,7 @@ def _mh(state_entry) -> list:
 # --------------------------------------------------------------------------
 
 def test_three_files_written_and_byte_identical_events(tracer, tmp_path):
-    """Bind a run dir → three append-only files appear; reloaded events are
-    byte-identical to the in-memory stream (the §4.2 invariant)."""
+    """Reloading the three trace files must preserve every event byte for byte."""
     traces_dir = tmp_path / "runs" / "t1" / "run1" / "traces"
     tracer.bind_run_dir(traces_dir)
     tracer.start()

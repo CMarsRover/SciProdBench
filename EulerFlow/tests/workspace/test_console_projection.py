@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""sandbox_exec.jsonl + console.md projection (§3.1/§6.2)."""
+"""Test how sandbox_exec.jsonl events are rendered in console.md."""
 
 from __future__ import annotations
 

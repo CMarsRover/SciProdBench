@@ -15,14 +15,6 @@ from tenacity import (
     stop_after_attempt,
     wait_exponential,
 )
-# Temporarily disabled: Sogou search functionality
-# from tencentcloud.common import credential
-# from tencentcloud.common.common_client import CommonClient
-# from tencentcloud.common.exception.tencent_cloud_sdk_exception import (
-#     TencentCloudSDKException,
-# )
-# from tencentcloud.common.profile.client_profile import ClientProfile
-# from tencentcloud.common.profile.http_profile import HttpProfile
 
 from .utils.url_unquote import decode_http_urls_in_dict
 
@@ -31,10 +23,6 @@ logger = logging.getLogger("miroflow")
 
 SERPER_BASE_URL = os.getenv("SERPER_BASE_URL", "https://google.serper.dev")
 SERPER_API_KEY = os.getenv("SERPER_API_KEY", "")
-
-# Temporarily disabled: Sogou search functionality
-# TENCENTCLOUD_SECRET_ID = os.getenv("TENCENTCLOUD_SECRET_ID", "")
-# TENCENTCLOUD_SECRET_KEY = os.getenv("TENCENTCLOUD_SECRET_KEY", "")
 
 # Initialize FastMCP server
 mcp = FastMCP("tool-serper-search")

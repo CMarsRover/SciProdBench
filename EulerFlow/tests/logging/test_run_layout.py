@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Unit tests for the RunLayout / BatchTraceLayout path resolvers (§7.2)."""
+"""Unit tests for the RunLayout and BatchTraceLayout path resolvers."""
 
 from __future__ import annotations
 
@@ -48,9 +48,8 @@ def test_ensure_creates_core_skeleton_not_sandbox_by_default(tmp_path):
     assert lo.logs_dir.is_dir()
     assert lo.plan_dir.is_dir()
     assert lo.report_dir.is_dir()
-    # console/ is a sandbox-exec projection → on demand, not pre-created (§3.2)
+    # A run without a sandbox needs no console, artifact or input directories.
     assert not lo.console_dir.exists()
-    # sandbox subtree only on demand (graceful degradation §3.2)
     assert not lo.artifacts_dir.exists()
     assert not lo.input_dir.exists()
 

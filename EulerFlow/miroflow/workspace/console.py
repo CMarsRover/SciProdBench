@@ -7,10 +7,9 @@
 Each sandbox op (run_python_code / run_command) is, the moment it completes,
 appended to two run-dir files:
 
-- ``traces/sandbox_exec.jsonl`` — one bounded JSON record per op (§6.2 normalised
-  exec log, the machine-readable source of truth).
+- ``traces/sandbox_exec.jsonl`` — one bounded JSON record per operation.
 - ``workspace/console/console.md`` — a human-readable projection of the same
-  record (§3.1), appended live so ``tail -f`` shows progress during the run.
+  record, appended live so ``tail -f`` shows progress during the run.
 
 Both append-and-close per op (no long-lived handle) so the on-disk file is
 always flushed and readable mid-run. Pure render + thin append helpers, kept

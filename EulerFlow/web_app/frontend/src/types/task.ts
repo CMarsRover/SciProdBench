@@ -31,24 +31,6 @@ export interface TaskCreate {
   file_id?: string;
 }
 
-export interface Message {
-  role: string;
-  content: string;
-  agent_name?: string;
-}
-
-export interface TaskStatusUpdate {
-  id: string;
-  status: TaskStatus;
-  current_turn: number;
-  step_count: number;
-  recent_logs: unknown[];
-  messages: Message[];
-  final_answer: string | null;
-  summary: string | null;
-  error_message: string | null;
-}
-
 export interface TaskListResponse {
   tasks: Task[];
   total: number;
@@ -67,10 +49,6 @@ export interface PlanItem {
   status: 'pending' | 'in_progress' | 'done' | 'cancelled';
   notes?: string;
   parent_id?: string;
-}
-
-export interface PlanResponse {
-  items: PlanItem[];
 }
 
 export interface UploadResponse {

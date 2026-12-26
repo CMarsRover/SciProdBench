@@ -4,8 +4,8 @@
 
 """Tests for ToolManager.execute_tool_calls_batch parallel vs sequential paths.
 
-Verifies the Commit 1 change: when parallel=True and >1 tool_call, wall-clock
-should be ~max(per_call_latency) rather than sum.
+With parallel=True, several calls should finish in roughly the time
+it takes to complete the slowest call.
 """
 
 from __future__ import annotations

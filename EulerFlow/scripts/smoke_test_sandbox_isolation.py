@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 MiromindAI
 # SPDX-License-Identifier: Apache-2.0
-"""Stress-ish isolation smoke test for scheme B (no LLM / API keys).
+"""Check sandbox isolation across tasks without model calls or API keys.
 
 Validates:
 * Per-task ``SANDBOX_REGISTRY_DIR`` → separate registry.json files.

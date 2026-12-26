@@ -1,11 +1,9 @@
-# config/llm/base_glm51.yaml — glm-5.1 via relay endpoint (OPENAI_BASE_URL).
-# Same OpenAI-compatible client/endpoint as base_custom/base_gpt55; only model_name differs.
 provider_class: "GPT5OpenAIClient"
 tool_protocol: openai
 model_name: "glm-5.1"
 
 api_key: ${oc.env:OPENAI_API_KEY,???}
-base_url: ${oc.env:OPENAI_BASE_URL,http://35.220.164.252:3888/v1}
+base_url: ${oc.env:OPENAI_BASE_URL}
 
 temperature: 1.0
 top_p: 1.0
@@ -25,7 +23,7 @@ keep_tool_result: -1
 use_tool_calls: true
 oai_tool_thinking: false
 
-# Pricing (USD per million tokens), bailian group (0.146124x).
+# Pricing (USD per million tokens).
 billing_enabled: true
 billing_price_input: 0.876744
 billing_price_output: 3.507

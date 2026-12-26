@@ -2901,54 +2901,8 @@ def generate_candidate_rubrics_by_dimension(
     return candidate
 
 
-def _compact_rubrics_for_aggregation(rubrics: Sequence[Mapping[str, Any]]) -> List[JsonDict]:
-    compact: List[JsonDict] = []
-    for rubric in rubrics:
-        compact.append(
-            {
-                "id": rubric.get("id"),
-                "dimension_code": rubric.get("dimension_code"),
-                "polarity": rubric.get("polarity"),
-                "level": rubric.get("level"),
-                "openness_level": rubric.get("openness_level"),
-                "source_rubrics": rubric.get("source_rubrics", []),
-                "query_anchors": rubric.get("query_anchors", []),
-                "evidence_nodes": rubric.get("evidence_nodes", []),
-                "evidence_refs": rubric.get("evidence_refs", []),
-                "criterion": rubric.get("criterion"),
-                "scoring_note": rubric.get("scoring_note"),
-                "failure_mode": rubric.get("failure_mode"),
-            }
-        )
-    return compact
-
-
-def build_central_aggregation_prompt(context: JsonDict, dimension_candidate: JsonDict, candidate_eval: EvalReport) -> str:
-    compact_rubrics = _compact_rubrics_for_aggregation(dimension_candidate.get("rubrics", []))
-    return (
-        "你是中央聚合器。输入来自 EC/SI/CQ/IF/RC 并发 worker 的候选 rubrics。\n"
-        "不要直接拼接。你必须做全局理解、跨维度去重、层级预算校准，然后输出最终 Candidate Rubrics。\n\n"
-        "硬性输出：只输出 JSON object，schema 为 {\"rubrics\": [...25 items...], \"aggregation_report\": {...}}。\n"
-        "必须保持总数 25、维度配额 EC=9/SI=6/CQ=4/IF=3/RC=3、positive=21、negative=4。\n"
-        f"全局 level_budget 必须为：{json.dumps(GLOBAL_LEVEL_BUDGET, ensure_ascii=False)}。\n"
-        f"维度内 level_budget 目标为：{json.dumps(GLOBAL_DIMENSION_LEVEL_BUDGET, ensure_ascii=False)}。\n"
-        "worker 的 level 只是建议，最终 must/nice 由你统一决定。\n\n"
-        "跨维度去重规则：\n"
-        "- 如果 EC/SI/RC/IF 多条 rubric 都惩罚同一失败模式，只保留最适合的一个维度；其他维度改写为不同可观察能力，或删除并补充缺口。\n"
-        "- 例如“把相关性当因果证明”只能作为一个核心失败模式出现一次；SI 可保留综合推理，EC 应聚焦显式科学对象，RC 应聚焦证据/引用边界。\n"
-        "- 不要只按“最像专家 R”筛选；必须保留能奖励开放式 deep research 的合理图外研究设计、验证策略或综合表达。\n"
-        f"- 最终至少保留 {OPEN_RESEARCH_BONUS_MIN} 条 SI/CQ 的 nice 且 open/semi_open 加分项，用于奖励合理图外研究设计或综合判断。\n"
-        "- 不要让 nice-to-have 变成隐性 must；nice 应奖励深度、验证设计、清晰度或额外综合，而不是惩罚没覆盖 graph 外扩展。\n"
-        "- 保持 graph 是 soft evidence，不得要求命中特定节点或 ref id。\n\n"
-        "aggregation_report 需要包含：dedup_merges、level_budget_applied、open_research_bonus_retained、dropped_or_rewritten、residual_risks。\n\n"
-        f"VISIBLE CONTEXT:\n{json.dumps(context, ensure_ascii=False, indent=2)[:10000]}\n\n"
-        f"PRE_AGGREGATION_EVAL:\n{json.dumps(candidate_eval.to_dict(), ensure_ascii=False, indent=2)[:8000]}\n\n"
-        f"WORKER CANDIDATES:\n{json.dumps(compact_rubrics, ensure_ascii=False, indent=2)[:18000]}"
-    )
-
-
 def deterministic_central_aggregate(dimension_candidate: JsonDict, *, reason: str) -> JsonDict:
-    """Fallback central aggregator that preserves quotas and policy invariants."""
+    """Aggregate candidates while preserving quotas and policy invariants."""
 
     stabilized_candidate = candidate_pool_stabilized(dimension_candidate)
     deduped_candidate = semantic_dedup_pre_budget(stabilized_candidate)
@@ -3166,44 +3120,10 @@ def central_aggregate_candidates(
     candidate_eval: EvalReport,
     trace: TraceWriter,
 ) -> JsonDict:
-
-
     aggregated = deterministic_central_aggregate(dimension_candidate, reason="default_reliable_central_aggregator")
     aggregated.setdefault("aggregation_report", {})
     aggregated["aggregation_report"].setdefault("level_budget", GLOBAL_LEVEL_BUDGET)
     aggregated["aggregation_report"].setdefault("dimension_level_budget", GLOBAL_DIMENSION_LEVEL_BUDGET)
-    return aggregated
-
-    prompt = build_central_aggregation_prompt(context, dimension_candidate, candidate_eval)
-    try:
-        text = call_chat_completion(
-            config,
-            [{"role": "system", "content": system_prompt}, {"role": "user", "content": prompt}],
-            max_tokens=20000,
-            retries=1,
-        )
-        try:
-            aggregated = extract_json_object(text)
-        except Exception:
-            trace.write_event(
-                "on_error",
-                {"stage": "central_aggregation_json_parse", "raw_text": text[:4000]},
-                artifact_name="central_aggregation_raw.json",
-            )
-            aggregated = repair_json_object_with_llm(
-                config,
-                text,
-                schema_hint='{"rubrics": [exactly 25 rubric objects], "aggregation_report": {...}}',
-                max_tokens=16000,
-            )
-    except Exception as exc:
-        trace.write_event("on_error", {"stage": "central_aggregation", "error": str(exc)}, artifact_name="error_central_aggregation.json")
-        aggregated = deterministic_central_aggregate(dimension_candidate, reason=str(exc))
-
-    aggregated.setdefault("aggregation_report", {})
-    aggregated["aggregation_report"].setdefault("level_budget", GLOBAL_LEVEL_BUDGET)
-    aggregated["aggregation_report"].setdefault("dimension_level_budget", GLOBAL_DIMENSION_LEVEL_BUDGET)
-    aggregated["generation_strategy"] = "dimension_parallel_then_central_aggregate"
     return aggregated
 
 

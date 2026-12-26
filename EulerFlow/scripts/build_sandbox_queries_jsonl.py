@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-"""Build run_eval_batch JSONL from execu-cases *_reset.json or eulerbench finaltasks.
+"""Convert sandbox exports or task directories to JSONL for run_eval_batch.
 
-Sandbox reset JSONL: intent_calibration > text (same rule as chemistry_queries.jsonl).
-Finaltasks JSONL: query > intent_calibration > text from text.json / text_source.
+Sandbox exports prefer intent_calibration over text. Task directories use
+query, intent_calibration or text, in that order. Presets expect local data.
 
 Usage:
-    uv run python scripts/build_sandbox_queries_jsonl.py --preset biology-sandbox
-    uv run python scripts/build_sandbox_queries_jsonl.py --preset chemistry-sandbox
-    uv run python scripts/build_sandbox_queries_jsonl.py --preset physics-sandbox
-    uv run python scripts/build_sandbox_queries_jsonl.py --all
+    uv run python scripts/build_sandbox_queries_jsonl.py --source input_reset.json --output queries.jsonl
 """
 
 from __future__ import annotations
@@ -234,7 +231,7 @@ def main() -> int:
     parser.add_argument(
         "--preset",
         choices=preset_choices,
-        help="Use built-in sandbox or finaltasks source/output paths",
+        help="Use preset input and output paths for a local dataset",
     )
     parser.add_argument(
         "--all",

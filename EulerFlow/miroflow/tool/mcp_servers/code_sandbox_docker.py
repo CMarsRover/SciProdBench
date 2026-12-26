@@ -542,10 +542,10 @@ def _record_op(
 ) -> None:
     """Record one sandbox op to up to three sinks, best-effort (never raises):
 
-    1. ``traces/sandbox_exec.jsonl`` — normalised, bounded exec log (§6.2), when
+    1. ``traces/sandbox_exec.jsonl`` — normalised, bounded exec log, when
        ``EULER_SANDBOX_EXEC_JSONL`` is set (RunLayout single_task). Always on for
        such runs, not gated by ``SANDBOX_DEBUG``.
-    2. ``workspace/console/console.md`` — human-readable projection (§3.1),
+    2. ``workspace/console/console.md`` — human-readable projection,
        appended live for ``tail -f``, when ``EULER_CONSOLE_MD`` is set.
     3. ``<registry>/ops/<sid>.jsonl`` — legacy replay source, only when
        ``SANDBOX_DEBUG`` is set (drives the .ipynb replay at cleanup).
@@ -557,7 +557,7 @@ def _record_op(
     if not (exec_jsonl or console_md or SANDBOX_DEBUG):
         return  # zero overhead on plain flat / non-debug runs
     try:
-        # §6.2: bound the persisted outputs (byte cap + base64 image/png dedup)
+        # Bound the persisted outputs (byte cap + base64 image/png dedup)
         # so the logs can't grow unbounded from giant figures / runaway prints.
         from miroflow.workspace.stream_guard import bound_outputs
 
@@ -657,7 +657,7 @@ async def _execute_in_kernel(
     saw_reply = False
     msg_count = 0
 
-    # §6.1 kernel accumulation cap: bound stdout/stderr at the append site so a
+    # Bound stdout/stderr at the append site so a
     # runaway print loop can't buffer the whole firehose into memory. raw_outputs
     # (replay side-channel) keeps the untruncated text; only the LLM-facing
     # stdout/stderr is bounded here (the returned string is further capped by

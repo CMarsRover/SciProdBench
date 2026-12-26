@@ -18,6 +18,21 @@ interface TaskComposerProps {
   fileInputRef: RefObject<HTMLInputElement>;
 }
 
+const configLabels: Record<string, string> = {
+  'config/agent_deep_research.yaml': '文献调研',
+  'config/eulerbench/agent_baseline_none.yaml': '逻辑推演',
+  'config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml': '模拟计算',
+  'config/agent_review_harness.yaml': '多智能体研究（含审查）',
+  'config/agent_no_review.yaml': '多智能体研究（无审查）',
+  'config/agent_baseline_search.yaml': '文献检索',
+  'config/agent_deep_research_plan.yaml': '文献调研与规划',
+  'config/agent_multi_deep_research.yaml': '多智能体文献调研',
+  'config/agent_multi_deep_research_compute.yaml': '多智能体调研与计算',
+  'config/eulerbench/agent_baseline_code.yaml': '代码计算',
+  'config/eulerbench/agent_baseline_search_code.yaml': '检索与计算',
+  'config/eulerbench/agent_baseline_search_code_harbor.yaml': '检索与计算（Harbor）',
+};
+
 /** Bottom composer: config selector, file attach, prompt textarea, send. */
 export default function TaskComposer(props: TaskComposerProps) {
   const { disabled } = props;
@@ -34,7 +49,6 @@ export default function TaskComposer(props: TaskComposerProps) {
           <span className="flex-shrink-0 text-xs text-[#8a8176]">研究配置</span>
           <select
             aria-label="研究配置"
-            title={props.configPath}
             value={props.configPath}
             onChange={(e) => props.onConfigChange(e.target.value)}
             disabled={disabled}
@@ -46,7 +60,7 @@ export default function TaskComposer(props: TaskComposerProps) {
           >
             {props.configs.map((cfg) => (
               <option key={cfg} value={cfg}>
-                {cfg.replace('config/', '').replace('.yaml', '')}
+                {configLabels[cfg] ?? cfg.replace('config/', '').replace('.yaml', '')}
               </option>
             ))}
           </select>

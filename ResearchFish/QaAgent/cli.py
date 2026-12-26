@@ -92,7 +92,7 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument(
         "--no-llm",
         action="store_true",
-        help="禁用 LLM，只使用模板生成和启发式改写",
+        help="禁用模型调用，使用模板生成问题，不执行改写",
     )
     ap.add_argument(
         "--max-iterations",
@@ -173,7 +173,7 @@ def main() -> None:
 
 
     gen_model = agent_config.effective_generator_llm.model_name if use_llm else "模板"
-    rw_model = agent_config.effective_rewriter_llm.model_name if use_llm else "启发式"
+    rw_model = agent_config.effective_rewriter_llm.model_name if use_llm else "未启用"
     print(f"[INFO] 输入: {args.input}")
     print(f"[INFO] 目标问题数: {args.target}")
     print(f"[INFO] 策略: {args.strategies or '自动选择'}")

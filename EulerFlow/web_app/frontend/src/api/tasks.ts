@@ -3,10 +3,8 @@ import type {
   Task,
   TaskCreate,
   TaskListResponse,
-  TaskStatusUpdate,
   ConfigListResponse,
   UploadResponse,
-  PlanResponse,
   TaskLogData,
 } from '../types/task';
 
@@ -24,11 +22,6 @@ export async function listTasks(page = 1, pageSize = 20): Promise<TaskListRespon
 
 export async function getTask(taskId: string): Promise<Task> {
   const response = await apiClient.get<Task>(`/api/tasks/${taskId}`);
-  return response.data;
-}
-
-export async function getTaskStatus(taskId: string): Promise<TaskStatusUpdate> {
-  const response = await apiClient.get<TaskStatusUpdate>(`/api/tasks/${taskId}/status`);
   return response.data;
 }
 
@@ -59,11 +52,6 @@ export async function uploadFile(file: File): Promise<UploadResponse> {
   const response = await apiClient.post<UploadResponse>('/api/upload', formData, {
     headers: { 'Content-Type': 'multipart/form-data' },
   });
-  return response.data;
-}
-
-export async function getTaskPlan(taskId: string): Promise<PlanResponse> {
-  const response = await apiClient.get<PlanResponse>(`/api/tasks/${taskId}/plan`);
   return response.data;
 }
 
