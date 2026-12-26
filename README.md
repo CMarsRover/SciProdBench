@@ -165,7 +165,7 @@ Arrows show the change from the base harness to the listed harness. Δ equals ha
 
 ## Data
 
-The [release manifest](benchmarks/sciprodbench/tasks/manifest.json) lists 184 tasks and 3,581 rubric items, with file paths and hashes. The release places [chemistry task `q_67739ef4`](benchmarks/sciprodbench/tasks/chemistry/RR/q_67739ef4/text.json) in RR, giving **154 RR and 30 RRE tasks**. The paper evaluated it as RRE.
+The [release manifest](benchmarks/sciprodbench/tasks/manifest.json) lists 184 tasks and 3,581 rubric items, with file paths and hashes.
 
 ## Evaluation
 
