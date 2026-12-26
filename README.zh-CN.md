@@ -2,11 +2,21 @@
   <img src="benchmarks/sciprodbench/assets/north_star_researcher_logo.svg" alt="" width="64" height="64" align="middle"> SciProdBench
 </h1>
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+<p align="center"><em>Evaluating and Improving Scientific Research by AI Agents</em></p>
 
-**Evaluating and Improving Scientific Research by AI Agents**
+<p align="center">
+  <strong><a href="#sciprodbench-基准">基准与数据</a> &nbsp;·&nbsp; <a href="#eulerflow">EulerFlow</a> &nbsp;·&nbsp; <a href="#实验结果">实验结果</a> &nbsp;·&nbsp; <a href="#快速开始">快速开始</a> &nbsp;·&nbsp; <a href="#数据">发布数据</a></strong>
+</p>
 
-[基准与数据](#sciprodbench-基准) · [EulerFlow](#eulerflow) · [实验结果](#实验结果) · [快速开始](#快速开始) · [发布数据](#数据)
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
+  <a href="benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4"><img src="benchmarks/sciprodbench/assets/EulerFlow-SETI-preview.gif" width="100%" alt="EulerFlow SETI 任务从分配到交付的完整演示"></a>
+  <br>
+  <a href="benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4">▶ EulerFlow 演示 · SETI 二分类任务（59 秒，MP4）</a>
+</p>
 
 ## 概述
 
@@ -94,10 +104,6 @@ AI Agent 已能检索文献、设计实验并撰写研究报告，但报告中�
 ## EulerFlow
 
 **EulerFlow** 是论文提出的多 Agent 研究框架。
-
-[▶ EulerFlow 演示 · SETI 二分类任务（59 秒，MP4）](benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4)
-
-[![EulerFlow SETI 任务从分配到交付的完整演示](benchmarks/sciprodbench/assets/EulerFlow-SETI-preview.gif)](benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4)
 
 - **协作架构**：Coordinator 将任务分配给负责检索与证据综合的 Research Agent，以及负责沙箱计算的 Coding Agent。同类任务可并行执行，Agent 返回结构化报告并将产物写入共享文件系统。
 - **共享计划**：共享计划记录任务范围、预期产物、状态和交付说明。执行者报告完成情况，由 Coordinator 决定是否接受交付。

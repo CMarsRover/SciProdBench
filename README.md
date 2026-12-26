@@ -2,11 +2,21 @@
   <img src="benchmarks/sciprodbench/assets/north_star_researcher_logo.svg" alt="" width="64" height="64" align="middle"> SciProdBench
 </h1>
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+<p align="center"><em>Evaluating and Improving Scientific Research by AI Agents</em></p>
 
-**Evaluating and Improving Scientific Research by AI Agents**
+<p align="center">
+  <strong><a href="#sciprodbench-benchmark">Benchmark</a> &nbsp;·&nbsp; <a href="#eulerflow">EulerFlow</a> &nbsp;·&nbsp; <a href="#results">Results</a> &nbsp;·&nbsp; <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp; <a href="#data">Dataset</a></strong>
+</p>
 
-[Benchmark](#sciprodbench-benchmark) · [EulerFlow](#eulerflow) · [Results](#results) · [Quick Start](#quick-start) · [Dataset](#data)
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
+  <a href="benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4"><img src="benchmarks/sciprodbench/assets/EulerFlow-SETI-preview.gif" width="100%" alt="EulerFlow SETI workflow from task assignment to final results"></a>
+  <br>
+  <a href="benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4">▶ EulerFlow demo · SETI classification (59 seconds, Chinese, MP4)</a>
+</p>
 
 ## Overview
 
@@ -94,10 +104,6 @@ The paper evaluates 184 tasks across 23 subdomains. Each subdomain contributes 3
 ## EulerFlow
 
 **EulerFlow** is the multi-agent research harness introduced in the paper.
-
-[▶ EulerFlow demo · SETI classification (59 seconds, Chinese, MP4)](benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4)
-
-[![EulerFlow SETI workflow from task assignment to final results](benchmarks/sciprodbench/assets/EulerFlow-SETI-preview.gif)](benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4)
 
 - **Architecture:** a Coordinator delegates evidence retrieval and synthesis to Research Agents and sandboxed computation to Coding Agents. Workers of the same type can run concurrently, return structured reports, and save artifacts to a shared filesystem.
 - **Shared plan:** the plan records task scopes, expected artifacts, statuses, and delivery notes. Workers report progress; the Coordinator decides whether to accept their submissions.
