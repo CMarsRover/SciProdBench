@@ -12,10 +12,10 @@
   <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-![EulerFlow MLS-Bench 演示 · 9 秒预览，30 帧/秒](benchmarks/sciprodbench/assets/EulerFlow-MLS-Bench-270.gif)
+![sciprodbench-RRE-example · 9 秒预览，30 帧/秒](benchmarks/sciprodbench/assets/EulerFlow-MLS-Bench-270.gif)
 
 <p align="center">
-  <a href="benchmarks/sciprodbench/assets/EulerFlow-MLS-Bench-EN-Stages.mp4">▶ MLS-Bench 完整演示（59 秒，MP4）</a>
+  <a href="benchmarks/sciprodbench/assets/EulerFlow-MLS-Bench-EN-Stages.mp4">▶ sciprodbench-RRE-example（59 秒，MP4）</a>
 </p>
 
 ## 概述
