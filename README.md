@@ -1,8 +1,6 @@
-<p align="center">
-  <img src="benchmarks/sciprodbench/assets/north_star_researcher_logo.svg" alt="SciProdBench logo" width="160">
-</p>
-
-# SciProdBench
+<h1 align="center">
+  <img src="benchmarks/sciprodbench/assets/north_star_researcher_logo.svg" alt="" width="64" height="64" align="middle"> SciProdBench
+</h1>
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
@@ -49,16 +47,49 @@ Node attributes in each evidence subgraph are divided into exposed and withheld 
 
 The paper evaluates 184 tasks across 23 subdomains. Each subdomain contributes 3–15 tasks. Eleven subdomains include RRE tasks with runnable code and reference results.
 
-| Discipline | RR | RRE | Total |
-|---|---:|---:|---:|
-| Biology | 40 | 5 | 45 |
-| Chemistry | 35 | 10 | 45 |
-| Computer Science | 43 | 7 | 50 |
-| Physics | 35 | 9 | 44 |
-| **Total** | **153** | **31** | **184** |
-
-
-[![Tasks by subdomain, with hatched segments showing execution tasks](benchmarks/sciprodbench/assets/fig_task_distribution.png)](benchmarks/sciprodbench/assets/fig_task_distribution.pdf)
+<table>
+  <tbody>
+    <tr>
+      <th align="left">Discipline</th>
+      <th align="right">RR</th>
+      <th align="right">RRE</th>
+      <th align="right">Total</th>
+      <td rowspan="6" width="60%" align="center" valign="middle">
+        <a href="benchmarks/sciprodbench/assets/fig_task_distribution.pdf"><img src="benchmarks/sciprodbench/assets/fig_task_distribution.png" width="100%" alt="Tasks by subdomain, with hatched segments showing execution tasks"></a>
+      </td>
+    </tr>
+    <tr>
+      <td align="left">Biology</td>
+      <td align="right">40</td>
+      <td align="right">5</td>
+      <td align="right">45</td>
+    </tr>
+    <tr>
+      <td align="left">Chemistry</td>
+      <td align="right">35</td>
+      <td align="right">10</td>
+      <td align="right">45</td>
+    </tr>
+    <tr>
+      <td align="left">Computer Science</td>
+      <td align="right">43</td>
+      <td align="right">7</td>
+      <td align="right">50</td>
+    </tr>
+    <tr>
+      <td align="left">Physics</td>
+      <td align="right">35</td>
+      <td align="right">9</td>
+      <td align="right">44</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>Total</strong></td>
+      <td align="right"><strong>153</strong></td>
+      <td align="right"><strong>31</strong></td>
+      <td align="right"><strong>184</strong></td>
+    </tr>
+  </tbody>
+</table>
 
 ## EulerFlow
 

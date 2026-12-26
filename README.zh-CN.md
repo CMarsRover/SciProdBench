@@ -1,8 +1,6 @@
-<p align="center">
-  <img src="benchmarks/sciprodbench/assets/north_star_researcher_logo.svg" alt="SciProdBench 标志" width="160">
-</p>
-
-# SciProdBench
+<h1 align="center">
+  <img src="benchmarks/sciprodbench/assets/north_star_researcher_logo.svg" alt="" width="64" height="64" align="middle"> SciProdBench
+</h1>
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
@@ -49,17 +47,49 @@ AI Agent 已能检索文献、设计实验并撰写研究报告，但报告中�
 
 论文评测的 184 个任务覆盖 23 个子领域，每个子领域有 3–15 个任务。其中 11 个子领域包含 RRE 任务，相关论文提供了可运行的代码和可供核验的参考结果。
 
-| 学科 | RR | RRE | 合计 |
-|---|---:|---:|---:|
-| 生物 | 40 | 5 | 45 |
-| 化学 | 35 | 10 | 45 |
-| 计算机科学 | 43 | 7 | 50 |
-| 物理 | 35 | 9 | 44 |
-| **合计** | **153** | **31** | **184** |
-
-
-
-[![各子领域的任务数量，斜线部分表示 RRE 任务](benchmarks/sciprodbench/assets/fig_task_distribution.png)](benchmarks/sciprodbench/assets/fig_task_distribution.pdf)
+<table>
+  <tbody>
+    <tr>
+      <th align="left">学科</th>
+      <th align="right">RR</th>
+      <th align="right">RRE</th>
+      <th align="right">合计</th>
+      <td rowspan="6" width="60%" align="center" valign="middle">
+        <a href="benchmarks/sciprodbench/assets/fig_task_distribution.pdf"><img src="benchmarks/sciprodbench/assets/fig_task_distribution.png" width="100%" alt="各子领域的任务数量，斜线部分表示 RRE 任务"></a>
+      </td>
+    </tr>
+    <tr>
+      <td align="left">生物</td>
+      <td align="right">40</td>
+      <td align="right">5</td>
+      <td align="right">45</td>
+    </tr>
+    <tr>
+      <td align="left">化学</td>
+      <td align="right">35</td>
+      <td align="right">10</td>
+      <td align="right">45</td>
+    </tr>
+    <tr>
+      <td align="left">计算机科学</td>
+      <td align="right">43</td>
+      <td align="right">7</td>
+      <td align="right">50</td>
+    </tr>
+    <tr>
+      <td align="left">物理</td>
+      <td align="right">35</td>
+      <td align="right">9</td>
+      <td align="right">44</td>
+    </tr>
+    <tr>
+      <td align="left"><strong>合计</strong></td>
+      <td align="right"><strong>153</strong></td>
+      <td align="right"><strong>31</strong></td>
+      <td align="right"><strong>184</strong></td>
+    </tr>
+  </tbody>
+</table>
 
 ## EulerFlow
 
