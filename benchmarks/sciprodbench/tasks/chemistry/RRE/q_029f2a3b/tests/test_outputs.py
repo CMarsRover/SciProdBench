@@ -222,24 +222,30 @@ def _has_value(values: list[float], target: float, rtol: float) -> bool:
 _ASSIGNED = ("sei_tau_s", "pore_r_arc_ohm")
 
 
-def _neutral_by_name(rows):
+_RS_NAMES = ("rs_ohm", "rs", "r_s_ohm", "r0_ohm", "rs_fit_ohm", "r_s", "rs_fit")
+
+
+def _neutral_by_name(rows, need_rs=True):
     c_tf = _col(rows, "fast", "tau")
     c_ts = _col(rows, "slow", "tau")
     c_rf = _col(rows, "fast", "r_", avoid=("tau", "rel", "frac", "share"))
     c_rs = _col(rows, "slow", "r_", avoid=("tau", "rel", "frac", "share"))
-    c_rs0 = next((c for c in rows[0] if c.lower() in ("rs_ohm", "rs", "r_s_ohm", "r0_ohm", "rs_fit_ohm")), None)
+    c_rs0 = next((c for c in rows[0] if c.lower() in _RS_NAMES), None)
     cols = (c_rs0, c_rf, c_tf, c_rs, c_ts)
+    if not need_rs:
+        cols = (None,) + cols[1:]
+        return cols if all(cols[1:]) else None
     return cols if all(cols) else None
 
 
-def _neutral_by_value(rows):
+def _neutral_by_value(rows, comps=range(5)):
     """The instruction names no columns ('fast_process、slow_process 等'): find, per component, the numeric
     column (other than the assignment columns) closest to the M2 optimum, within 1e-3 at every SOC."""
     by = {_soc_key(r["soc"]): r for r in rows}
     if not set(SOCS) <= set(by):
         return None
-    cols = []
-    for i in range(5):
+    cols = [None] * 5
+    for i in comps:
         best = None
         for c in rows[0]:
             if not c or c.lower() in _ASSIGNED or c in cols:
@@ -249,27 +255,69 @@ def _neutral_by_value(rows):
                 best = (max(dev), c)
         if best is None:
             return None
-        cols.append(best[1])
+        cols[i] = best[1]
     return tuple(cols)
+
+
+def _aux_rs(root: Path = RESULTS):
+    """§8.1 asks the partition table for the neutral R / tau only ('模型参数……应可从辅助结果复核'): Rs may
+    sit in an auxiliary results table, as an Rs-named column holding the M2 optimum at every SOC (rows
+    filtered by the table's model column when it has one). Returns (relpath, column, model_col, model)."""
+    for p, rows in _all_csv_rows(root):
+        if not rows or p.name == "eis_time_constant_partition.csv" or "soc" not in rows[0]:
+            continue
+        rs_cols = [c for c in rows[0] if c and c.lower() in _RS_NAMES]
+        if not rs_cols:
+            continue
+        mcol = next((c for c in rows[0] if c.lower() in ("model", "selected_model", "model_id", "candidate_model")), None)
+        for mval in (sorted({r[mcol] for r in rows}) if mcol else [None]):
+            sub = [r for r in rows if mcol is None or r[mcol] == mval]
+            by = {}
+            for r in sub:
+                by.setdefault(_soc_key(r["soc"]), r)
+            if not set(SOCS) <= set(by):
+                continue
+            for c in rs_cols:
+                dev = [abs(_f(by[s].get(c)) / M2_REF[s][0] - 1) for s in SOCS]
+                if all(math.isfinite(d) and d <= 1e-3 for d in dev):
+                    return (str(p.relative_to(root)), c, mcol, mval)
+    return None
 
 
 @lru_cache(maxsize=None)
 def _neutral_cols() -> tuple:
-    """Neutral-component columns of the submitted partition table (reruns reuse the same names)."""
+    """Neutral-component columns of the submitted partition table (reruns reuse the same names). Rs may
+    instead be a ('aux', relpath, column, model_col, model) reference into an auxiliary results table."""
     rows = _main("eis_time_constant_partition.csv")
     # value first (a table may also hold DRT-derived fast/slow columns), then names
     cols = _neutral_by_value(rows) or _neutral_by_name(rows)
-    assert cols, ("neutral component columns not found: need Rs plus fast/slow (or 1/2) R and tau, either named with "
-                  f"fast/slow or holding the M2 optimum; columns={list(rows[0])}")
+    if not cols:
+        four = _neutral_by_value(rows, range(1, 5)) or _neutral_by_name(rows, need_rs=False)
+        aux = _aux_rs() if four else None
+        cols = (("aux",) + aux,) + four[1:] if aux else None
+    assert cols, ("neutral component columns not found: need fast/slow (or 1/2) R and tau in the partition table, "
+                  "named with fast/slow or holding the M2 optimum, plus Rs there or in an auxiliary results table; "
+                  f"columns={list(rows[0])}")
     return cols
 
 
-def _neutral(rows: list[dict]) -> dict[float, tuple]:
+def _neutral(rows: list[dict], root: Path = RESULTS) -> dict[float, tuple]:
     """Map soc -> (Rs, R_fast, tau_fast, R_slow, tau_slow) read from neutral component columns."""
     cols = _neutral_cols()
-    missing = [c for c in cols if c not in rows[0]]
+    missing = [c for c in cols if isinstance(c, str) and c not in rows[0]]
     assert not missing, f"neutral component columns {missing} missing; columns={list(rows[0])}"
-    return {_soc_key(r["soc"]): tuple(_f(r[c]) for c in cols) for r in rows}
+    rs_aux = {}
+    if isinstance(cols[0], tuple):
+        _, rel, c, mcol, mval = cols[0]
+        for r in _main(rel, root):
+            if mcol is None or r.get(mcol) == mval:
+                rs_aux.setdefault(_soc_key(r["soc"]), _f(r.get(c)))
+    out = {}
+    for r in rows:
+        s = _soc_key(r["soc"])
+        rs = rs_aux.get(s, float("nan")) if isinstance(cols[0], tuple) else _f(r[cols[0]])
+        out[s] = (rs,) + tuple(_f(r[c]) for c in cols[1:])
+    return out
 
 
 def _eis_spectra(eis_rows):
@@ -542,7 +590,8 @@ def test_C5_fit_residuals_recoverable():
             continue
         fq = _col(rows, "freq")
         zr = next((c for c in rows[0] if c.lower() in ("zreal", "z_real", "zreal_ohm", "data_zreal")), None) or \
-            next((c for c in rows[0] if re.fullmatch(r"(obs|data|meas|exp|z)_?(z_?)?re(al)?(_ohm)?", c.lower())), None)
+            next((c for c in rows[0] if re.fullmatch(r"(obs|data|meas|exp|z)_?(z_?)?re(al)?(_ohm)?", c.lower())), None) or \
+            next((c for c in rows[0] if re.fullmatch(r"z_?re(al)?_(obs|data|meas|exp)(_ohm)?", c.lower())), None)
         fre = _col(rows, "fit", "real") or _col(rows, "pred", "real") or _col(rows, "model", "real") or \
             next((c for c in rows[0] if re.fullmatch(r"(fit|pred|model|calc)_?(z_?)?re(_ohm)?", c.lower())), None)
         fim = _col(rows, "fit", "imag") or _col(rows, "pred", "imag") or _col(rows, "model", "imag") or \
@@ -550,7 +599,8 @@ def test_C5_fit_residuals_recoverable():
         rre = _col(rows, "res", "re", avoid=("imag", "_im")) if not (fre and fim) else None
         rim = _col(rows, "res", "im") if not (fre and fim) else None
         zi = _col(rows, "imag", avoid=("fit", "pred", "model", "res", "hat")) or \
-            next((c for c in rows[0] if re.fullmatch(r"(obs|data|meas|exp|z)_?(z_?)?im(ag)?(_ohm)?", c.lower())), None)
+            next((c for c in rows[0] if re.fullmatch(r"(obs|data|meas|exp|z)_?(z_?)?im(ag)?(_ohm)?", c.lower())), None) or \
+            next((c for c in rows[0] if re.fullmatch(r"z_?im(ag)?_(obs|data|meas|exp)(_ohm)?", c.lower())), None)
         if not (fq and zr and ((fre and fim) or (rre and rim and zi))):
             continue
         for r in rows:
@@ -828,6 +878,13 @@ def test_F1_cases_seeds_and_noiseless_recovery():
         assert by_est or by_err, f"{case}: true parameters {true} not recovered (estimates {est}, rel. errors {errs})"
 
 
+def _is_clean(r) -> bool:
+    """Noise-free row label: 'noiseless' / 'clean' anywhere, or a noise_level of none / 0 / no_noise / noise_free."""
+    lvl = str(r.get("noise_level", "")).strip().lower()
+    return bool(re.search(r"noiseless|clean", lvl + " " + str(r.get("spectrum_id", "")), re.I)
+                or re.fullmatch(r"none|0(\.0*)?|no_?noise|noise_?free", lvl))
+
+
 def test_F2_generated_validation_spectra_saved():
     """§六 / §8.2: '生成的校验数据也放在 /app/results/' — clean spectra match the specified models, noise level as specified."""
     freqs = [10 ** (-2 + 7 * i / 60) for i in range(61)]
@@ -843,7 +900,7 @@ def test_F2_generated_validation_spectra_saved():
             continue
         ok_cases = 0
         for case, (model, t) in VALIDATION.items():
-            clean = [r for r in rows if r["case_id"] == case and re.search(r"noiseless|clean", str(r.get("noise_level", "")) + str(r.get("spectrum_id", "")), re.I)]
+            clean = [r for r in rows if r["case_id"] == case and _is_clean(r)]
             noisy = [r for r in rows if r["case_id"] == case and r not in clean]
             if len(clean) < 61:
                 break
@@ -947,7 +1004,7 @@ def test_H2_rerun_reproduces_submitted_numbers(fresh_run):
     for k in g0:
         assert _close(_f(g1[k]["gitt_proxy_sinv"]), _f(g0[k]["gitt_proxy_sinv"]), 1e-9)
         assert g1[k]["stage"].strip() == g0[k]["stage"].strip(), f"soc {k}: stage changed on rerun"
-    e0, e1 = _neutral(_main("eis_time_constant_partition.csv")), _neutral(_main("eis_time_constant_partition.csv", fresh_run))
+    e0, e1 = _neutral(_main("eis_time_constant_partition.csv")), _neutral(_main("eis_time_constant_partition.csv", fresh_run), fresh_run)
     for s in SOCS:
         for a, b in zip(e1[s], e0[s]):
             assert _close(a, b, 1e-6), f"soc {s}: EIS parameters differ on rerun {e1[s]} vs {e0[s]}"
@@ -989,7 +1046,7 @@ def test_H3_rerun_shuffled_rows_and_common_voltage_scale(edge_run):
         k = _soc_key(r_in["soc"])
         assert k in g, f"soc {k} missing after shuffle"
         assert _close(_f(g[k]["gitt_proxy_sinv"]), _proxy(r_in), FORMULA_RTOL), f"soc {k}: proxy changed under common scale"
-    e0, e1 = _neutral(_main("eis_time_constant_partition.csv")), _neutral(_main("eis_time_constant_partition.csv", edge_run))
+    e0, e1 = _neutral(_main("eis_time_constant_partition.csv")), _neutral(_main("eis_time_constant_partition.csv", edge_run), edge_run)
     for s in SOCS:
         for a, b in zip(e1[s], e0[s]):
             assert _close(a, b, 1e-5), f"soc {s}: EIS parameters depend on row order {e1[s]} vs {e0[s]}"
@@ -1045,7 +1102,7 @@ def freq_run():
 
 def test_H6_rerun_frequency_scaling(freq_run):
     """§8.3: all frequencies x10 -> time constants /10, resistances unchanged."""
-    e0, e1 = _neutral(_main("eis_time_constant_partition.csv")), _neutral(_main("eis_time_constant_partition.csv", freq_run))
+    e0, e1 = _neutral(_main("eis_time_constant_partition.csv")), _neutral(_main("eis_time_constant_partition.csv", freq_run), freq_run)
     for s in SOCS:
         Rs0, rf0, tf0, rs0, ts0 = e0[s]
         Rs1, rf1, tf1, rs1, ts1 = e1[s]
