@@ -12,10 +12,10 @@
   <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-![EulerFlow SETI demo · 15-second preview](benchmarks/sciprodbench/assets/SETI-HD.webp)
+![EulerFlow SETI demo · 9-second preview at 30 fps](benchmarks/sciprodbench/assets/SETI-30fps.webp)
 
 <p align="center">
-  <a href="benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4">▶ Full SETI demo (59 s, Chinese, MP4)</a> · <a href="benchmarks/sciprodbench/assets/EulerFlow-SETI-preview.gif">Full GIF</a>
+  <a href="benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4">▶ Full SETI demo (59 s, Chinese, MP4)</a>
 </p>
 
 ## Overview
