@@ -111,11 +111,6 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                 AgentContext(
                     **ctx,
                     mcp_server_definitions=self.mcp_server_definitions,
-                    native_tool_calls=getattr(self.llm_client, "native_tool_calls", False),
-                    # The tool section of the system prompt comes from the LLM's tool protocol.
-                    tool_use_instructions_template=getattr(
-                        getattr(self.llm_client, "tool_protocol", None), "instructions", None
-                    ),
                     worker_continuation=bool(self.cfg.get("worker_continuation", False)),
                 )
             )
@@ -163,6 +158,12 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
         middleware_session: dict = {LLM_CLIENT_SESSION_KEY: self.llm_client}
         for mw in self.middleware:
             await mw.on_run_start(ctx, middleware_session)
+
+        checkpoint = getattr(self, "turn_checkpoint", None)
+        if checkpoint:
+            turn_count = checkpoint.restore(self.middleware, middleware_session, message_history, self)
+            if turn_count:
+                tracer.save_agent_states(self.name, states={"message_history": message_history})
 
         finished_normally = False
         while True:
@@ -225,15 +226,19 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                     f"{self.llm_client.__class__.__name__}({self.llm_client.model_name})"
                 )
                 tracer.flush()
-                llm_coro = self.llm_client.create_message(
-                    system_prompt=effective_system_prompt,
-                    message_history=message_history,
-                    tool_definitions=self.tool_definitions,
-                )
-                if timeout_s > 0:
-                    llm_output = await asyncio.wait_for(llm_coro, timeout=timeout_s)
+                async def request():
+                    call = self.llm_client.create_message(
+                        system_prompt=effective_system_prompt,
+                        message_history=message_history,
+                        tool_definitions=self.tool_definitions,
+                    )
+                    return await asyncio.wait_for(call, timeout_s) if timeout_s > 0 else await call
+
+                if self.name.endswith("-worker") and os.getenv("EULERFLOW_RETRY_LOG"):
+                    from .worker_retry import retry_request
+                    llm_output = await retry_request(request, self.name, turn_count)
                 else:
-                    llm_output = await llm_coro
+                    llm_output = await request()
             except ContextLimitError:
                 tracer.log(
                     f"ContextLimitError caught at turn {turn_count}, "
@@ -276,9 +281,16 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                 self.name, states={"input_ctx": ctx, "message_history": message_history}
             )
 
-            tool_and_sub_agent_calls = self.llm_client.extract_tool_calls_info(
+            parsed = self.llm_client.extract_tool_calls_info(
                 llm_output.raw_response, llm_output.response_text
-            )[0]
+            )
+            tool_and_sub_agent_calls = parsed[0]
+            argument_errors = parsed[1] if len(parsed) > 1 else []
+            if argument_errors and not tool_and_sub_agent_calls:
+                # A malformed tool turn is not a final answer. Charge the turn
+                # and let the model correct the arguments without dispatching.
+                self.llm_client.update_message_history(message_history, argument_errors)
+                continue
 
             if self.verbose and tool_and_sub_agent_calls:
                 print(f"[Turn {turn_count}] Tool calls ({len(tool_and_sub_agent_calls)}):")
@@ -394,6 +406,7 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
                     )
                     print(f"  -> {result_preview}")
 
+            all_call_results.extend(argument_errors)
             get_user_msg = getattr(
                 self.llm_client, "get_user_msg_from_tool_call", None
             )
@@ -411,6 +424,10 @@ class IterativeAgentWithToolAndRollback(BaseAgent):
             # ── after_turn middleware chain ────────────────────────────────────
             for mw in self.middleware:
                 await mw.after_turn(turn_count, message_history, middleware_session)
+
+            if checkpoint:
+                await asyncio.to_thread(checkpoint.save, turn_count, message_history,
+                                        self.middleware, middleware_session, self)
 
             # Proactive context limit check
             if _summary_prompt_for_context_check:

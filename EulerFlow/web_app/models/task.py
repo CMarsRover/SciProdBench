@@ -45,6 +45,8 @@ class TaskResponse(BaseModel):
     updated_at: datetime
 
     # Progress info
+    has_checkpoint: bool = False
+    previous_runs: list[str] = Field(default_factory=list)
     current_turn: int = 0
     max_turns: int = 0
     step_count: int = 0

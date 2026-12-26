@@ -147,3 +147,7 @@ class Trajectory(BaseModel):
     truncated: bool = False
     # Highest event seq folded in — the ``since`` cursor for SSE incremental.
     last_seq: int = 0
+    last_event_at: str | None = None
+    worker_retries: int = 0
+    checkpoint_failed: bool = False
+    run_id: str | None = None

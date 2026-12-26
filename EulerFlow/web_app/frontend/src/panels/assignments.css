@@ -1,0 +1,17 @@
+.assignments { width: max-content; flex: none; padding: 20px; margin: auto; }
+.assignments li { display: flex; align-items: center; position: relative; padding: 5px 0; }
+.assignments ul { position: relative; padding-left: 20px; }
+.assignments ul li { padding-left: 20px; }
+.assignments ul::before, .assignments ul li::before, .assignments ul li::after {
+  content: ''; position: absolute; left: 0; top: 50%; width: 20px; border-top: 1.5px solid #99aca5;
+}
+.assignments ul li::after { top: 0; height: 100%; width: 0; border: 0; border-left: 1.5px solid #99aca5; }
+.assignments ul li:first-child::after { top: 50%; height: 50%; }
+.assignments ul li:last-child::after { height: 50%; }
+.assignments ul li:only-child::after { display: none; }
+.assignment-node { width: 235px; padding: 9px 12px; border-radius: 7px; background: #eeefef; color: #586060; }
+.assignment-node[data-state="running"], .assignment-node[data-state="in_progress"] { background: #dfedfb; color: #22558a; }
+.assignment-node[data-state="done"] { background: #e1f1e8; color: #246744; }
+.assignment-node[data-state="truncated"], .assignment-node[data-state="failed"] { background: #fae4dd; color: #96391f; }
+.assignments > li > .assignment-node { background: #234942; color: white; width: 175px; }
+.assignments > li > .assignment-node button { color: white; }

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EulerFlow 录制台</title>
+<style>
+body{margin:24px auto;padding:0 16px;max-width:960px;background:#fafafa;color:#20352e;font:16px system-ui}
+header,section{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+h1{font-size:22px;margin-right:auto}
+button,a{font:inherit;color:white;background:#216755;border:0;border-radius:6px;padding:9px 14px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+#end{background:#a33832}
+video{width:100%;max-height:52vh;background:#17221f;aspect-ratio:16/9}
+section a{font-size:13px;padding:5px;background:#e0ebe5;color:#174135}
+img{display:block;width:175px}
+</style>
+<header><h1>EulerFlow 录制台</h1><a href="http://127.0.0.1:8000/" target="_blank" rel="noopener">EulerFlow 自动演示</a><button id="start">手动录制标签页</button>
+<button disabled id="shot">截图</button><button disabled id="end">停止录制</button></header>
+<p id="state" role="status">未录制</p>
+<video muted autoplay playsinline></video>
+<p id="output"></p><section></section>
+<p id="backup"></p>
+<button id="restore">查看本地录制备份</button>
+<div id="history"></div>
+<script src="../web_app/frontend/public/record-store.js"></script>
+<script>
+const el = id => document.getElementById(id);
+el('restore').onclick = () => window.eulerRecordings.list(el('history'));
+const video = document.querySelector('video');
+function link(blob, name, target) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.textContent = name;
+  target.prepend(a);
+  return a;
+}
+el('start').onclick = async () => {
+  el('start').disabled = true;
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      audio:false, video:{displaySurface:'browser',frameRate:24},
+      selfBrowserSurface:'exclude',surfaceSwitching:'exclude',monitorTypeSurfaces:'exclude'
+    });
+    const track = stream.getVideoTracks()[0];
+    if (track.getSettings().displaySurface !== 'browser') throw Error('请仅选择 EulerFlow 标签页');
+    video.srcObject = stream;
+    await video.play();
+    const recorder = new MediaRecorder(stream, {mimeType:'video/webm',videoBitsPerSecond:4500000});
+    const chunks = [];
+    const backup = window.eulerRecordings.create(message => el('backup').textContent = message);
+    const prefix = 'EulerFlow-' + Date.now();
+    const begin = performance.now();
+    const elapsed = () => Math.floor((performance.now()-begin)/1000);
+    let count = 0;
+    function capture() {
+      if (!video.videoWidth || recorder.state !== 'recording') return;
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video,0,0);
+      const name = prefix + '-' + elapsed() + 's-' + (++count) + '.jpg';
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        backup.write('photo',blob,name);
+        const a = link(blob,name,document.querySelector('section'));
+        const img = new Image();
+        img.src = a.href;
+        a.prepend(img);
+      },'image/jpeg',0.94);
+    }
+    const stop = () => { if (recorder.state === 'recording') recorder.stop(); };
+    track.onended = stop;
+    el('end').onclick = stop;
+    el('shot').onclick = capture;
+    recorder.ondataavailable = e => {
+      if (e.data.size) { chunks.push(e.data); backup.write('video',e.data); }
+    };
+    recorder.onstop = () => {
+      clearInterval(timer);
+      track.stop();
+      video.srcObject = null;
+      el('end').disabled = el('shot').disabled = true;
+      el('start').disabled = false;
+      el('state').textContent = chunks.length ? '录制结束，请下载视频和所需截图后再关闭页面' : '录制失败，未收到视频数据';
+      if (chunks.length) link(new Blob(chunks,{type:'video/webm'}),prefix+'.webm',el('output'));
+    };
+    recorder.start(2000);
+    el('end').disabled = el('shot').disabled = false;
+    let next = 15;
+    const tick = () => {
+      el('state').textContent = '录制中 · '+elapsed()+' 秒 · '+count+' 张截图';
+      if (elapsed() >= next && count < 80) { capture(); next = elapsed()+15; }
+    };
+    const timer = setInterval(tick,1000);
+    capture();
+    tick();
+  } catch (e) {
+    stream?.getTracks().forEach(t => t.stop());
+    el('state').textContent = '未录制 · '+e.message;
+    el('start').disabled = false;
+  }
+};
+</script>
+</html>

@@ -80,6 +80,10 @@ export interface Trajectory {
   context_tokens: number;
   truncated: boolean;
   last_seq: number;
+  last_event_at?: string | null;
+  worker_retries?: number;
+  checkpoint_failed?: boolean;
+  run_id?: string;
 }
 
 // One entry of the canonical event stream (SSE payload).

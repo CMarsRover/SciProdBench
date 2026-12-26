@@ -19,20 +19,22 @@ interface Result {
  * - Fetches the authoritative `/trajectory` once (React Query).
  * - While the task is active, an SSE stream nudges a throttled refetch on every
  *   new event so the live view stays current, then a final refetch on `done`.
- * - When terminal, the result is cached forever (refresh shows identical
- *   content — same builder, same events).
+ * - Cache terminal results by execution directory so a resumed task cannot
+ *   display a previous attempt's final answer.
  */
 export function useTrajectory(
   taskId: string | null,
   sessionStatus: TaskStatus | undefined,
+  logPath?: string | null,
 ): Result {
   const isActive = !!sessionStatus && ACTIVE.includes(sessionStatus);
 
   const query = useQuery({
-    queryKey: ['trajectory', taskId],
+    queryKey: ['trajectory', taskId, sessionStatus, logPath],
     queryFn: () => getTrajectory(taskId as string),
-    enabled: !!taskId,
-    staleTime: isActive ? 0 : Infinity,
+    enabled: !!taskId && !!sessionStatus,
+    refetchInterval: isActive ? 15000 : false,
+    staleTime: isActive || sessionStatus === 'paused' ? 0 : Infinity,
     refetchOnWindowFocus: false,
   });
 
@@ -45,7 +47,7 @@ export function useTrajectory(
     if (timer.current) return;
     timer.current = setTimeout(() => {
       timer.current = null;
-      refetchRef.current();
+      refetchRef.current({ cancelRefetch: false });
     }, 250);
   }, []);
 

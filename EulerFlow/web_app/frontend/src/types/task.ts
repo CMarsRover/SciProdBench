@@ -15,6 +15,7 @@ export interface Task {
   created_at: string;
   updated_at: string;
   current_turn: number;
+  has_checkpoint?: boolean;
   max_turns: number;
   step_count: number;
   final_answer: string | null;

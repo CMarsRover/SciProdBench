@@ -58,7 +58,8 @@ async def test_mcp_tags_without_parsed_calls_retries_with_format_hint():
     assert result.should_retry is True
     assert result.retry_reason == "mcp_tag_without_tool_calls"
     assert result.inject_message is not None
-    assert "use_mcp_tool" in result.inject_message
+    assert "OpenAI function calls" in result.inject_message
+    assert "use_mcp_tool" not in result.inject_message
     assert result.pop_assistant is True
 
 

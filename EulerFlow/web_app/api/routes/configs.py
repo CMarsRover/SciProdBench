@@ -21,7 +21,7 @@ async def list_configs(
     configs = []
     config_dir = config.configs_dir
 
-    for f in config_dir.glob("agent*.yaml"):
+    for f in config_dir.rglob("agent*.yaml"):
         configs.append(str(f.relative_to(config.project_root)).replace("\\", "/"))
 
     # Sort but put default first

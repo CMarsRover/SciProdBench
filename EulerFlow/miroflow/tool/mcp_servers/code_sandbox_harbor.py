@@ -27,14 +27,12 @@ Optional:
 from __future__ import annotations
 
 import asyncio
-import contextlib
 import hashlib
 import io
 import json
 import os
 import shlex
 import tarfile
-import tempfile
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -548,18 +546,7 @@ async def write_file(path: str, content: str, sandbox_id: str = "") -> str:
     Use this for Python scripts and CSVs. For the scored report, prefer
     ``write_report``. Do not put file bodies inside ``run_command`` JSON.
 
-    When you write tool calls as text (``<use_mcp_tool>``), do NOT pass the file
-    as a JSON string: escaping every quote and newline of a long file by hand
-    goes wrong and the call is lost. Give the arguments as tags and put the file
-    text between them exactly as it should appear on disk, with no escaping::
-
-        <arguments>
-        <path>/app/coding/analyze.py</path>
-        <content>
-        import json
-        print("hello")
-        </content>
-        </arguments>
+    Pass the destination as path and the complete text as content.
 
     Keep one file per call to a few hundred lines; split larger programs into
     modules.
@@ -589,7 +576,7 @@ async def write_report(
     """Write the scored Harbor report to ``/app/report.md``.
 
     Chat and host ``report_*.md`` wrappers are not scored. Put the markdown in
-    XML ``<markdown>`` or ``<content>``. Do not write a receipt, a shell
+    the markdown argument. Do not write a receipt, a shell
     script, or ``N/A``.
 
     PNG/SVG under ``/app/results/figures/`` are rewritten to Markdown image
@@ -669,15 +656,10 @@ async def run_python_code(code_block: str, sandbox_id: str = "") -> str:
         return err
     sandbox_id = sid or sandbox_id
     remote = f"/tmp/harbor_snippet_{uuid.uuid4().hex[:8]}.py"
-    host_path: str | None = None
     try:
-        with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as fh:
-            fh.write(code_block)
-            host_path = fh.name
         container = await _get_container()
-        tar_bytes = await asyncio.to_thread(
-            _tar_bytes_for_local_file, host_path, os.path.basename(remote)
-        )
+        # Docker extracts as root. A host tempfile's 0600 mode blocks the worker.
+        tar_bytes = _tar_bytes_for_content(code_block, os.path.basename(remote), time.time())
         ok = await asyncio.to_thread(container.put_archive, "/tmp", tar_bytes)
         if not ok:
             return f"[ERROR]: docker put_archive returned False for {remote}"
@@ -692,10 +674,6 @@ async def run_python_code(code_block: str, sandbox_id: str = "") -> str:
             exit_code=None, error=message,
         )
         return _with_exec_log(message, log_path)
-    finally:
-        if host_path:
-            with contextlib.suppress(OSError):
-                os.unlink(host_path)
     log_path = await _record_exec(
         tool="run_python_code", code=code_block, stdout=stdout, stderr=stderr,
         exit_code=exit_code,

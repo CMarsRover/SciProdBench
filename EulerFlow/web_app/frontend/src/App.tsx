@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Bot, File, Loader2, Square } from 'lucide-react';
+import { Bot, File, Loader2, Square, GitFork, Activity, Presentation } from 'lucide-react';
+import DemoRecorder from './panels/DemoRecorder';
+import AssignmentMap from './panels/AssignmentMap';
 import {
   cancelTask,
   createTask,
@@ -31,10 +33,24 @@ import MarkdownRenderer from './components/common/MarkdownRenderer';
 const ACTIVE_STATUSES: TaskStatus[] = ['running', 'pending'];
 
 export default function App() {
-  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(() => {
+    const id = new URLSearchParams(location.search).get('task');
+    return id && /^task_[a-f0-9]{12}$/.test(id) ? id : null;
+  });
+  const [showMap, setShowMap] = useState(() => new URLSearchParams(location.search).get('view') === 'map');
+  const mapVisible = !!selectedTaskId && showMap;
+  const [demo, setDemo] = useState(false);
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (selectedTaskId) url.searchParams.set('task', selectedTaskId);
+    else url.searchParams.delete('task');
+    if (mapVisible) url.searchParams.set('view', 'map');
+    else url.searchParams.delete('view');
+    history.replaceState(null, '', url);
+  }, [selectedTaskId, mapVisible]);
   const [inputValue, setInputValue] = useState('');
   const [configPath, setConfigPath] = useState('');
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(!mapVisible);
   const [uploadedFile, setUploadedFile] = useState<UploadResponse | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
@@ -59,13 +75,15 @@ export default function App() {
     refetchInterval: 5000,
   });
 
-  const { data: selectedTask, refetch: refetchSelectedTask } = useQuery({
+  const { data: selectedTask, refetch: refetchSelectedTask, isError: taskUnavailable } = useQuery({
     queryKey: ['task', selectedTaskId],
+    retry: 1,
+    refetchIntervalInBackground: true,
     queryFn: () => (selectedTaskId ? getTask(selectedTaskId) : null),
     enabled: !!selectedTaskId,
     refetchInterval: (query) => {
       const s = query.state.data?.status;
-      return s === 'running' || s === 'pending' ? 1500 : false;
+      return query.state.error ? 4000 : s === 'running' || s === 'pending' ? 1500 : false;
     },
   });
 
@@ -74,7 +92,7 @@ export default function App() {
   const runningTask = taskList?.tasks.find((t) => t.status === 'running' || t.status === 'pending');
   const isAnyTaskRunning = !!runningTask;
 
-  const { trajectory } = useTrajectory(selectedTaskId, status);
+  const { trajectory } = useTrajectory(selectedTaskId, status, selectedTask?.log_path);
 
   // Refresh sidebar + selected task when a run reaches a terminal state.
   useEffect(() => {
@@ -86,6 +104,7 @@ export default function App() {
   // --- mutations ---
   const createMutation = useMutation({
     mutationFn: createTask,
+    onError: () => alert('任务启动失败，请检查网页服务和沙箱占用状态。'),
     onSuccess: (task) => {
       setSelectedTaskId(task.id);
       setInputValue('');
@@ -97,6 +116,7 @@ export default function App() {
   });
   const deleteMutation = useMutation({
     mutationFn: deleteTask,
+    onError: () => alert('删除失败，请检查后端连接并刷新研究列表。'),
     onSuccess: (_, id) => {
       if (selectedTaskId === id) setSelectedTaskId(null);
       refetchTasks();
@@ -104,7 +124,11 @@ export default function App() {
   });
   const cancelMutation = useMutation({ mutationFn: cancelTask, onSuccess: () => { refetchTasks(); refetchSelectedTask(); } });
   const pauseMutation = useMutation({ mutationFn: pauseTask, onSuccess: () => { refetchTasks(); refetchSelectedTask(); } });
-  const resumeMutation = useMutation({ mutationFn: resumeTask, onSuccess: () => { refetchTasks(); refetchSelectedTask(); } });
+  const resumeMutation = useMutation({
+    mutationFn: resumeTask,
+    onSuccess: () => { refetchTasks(); refetchSelectedTask(); },
+    onError: () => alert('暂时无法恢复，请检查后端连接及沙箱占用状态。'),
+  });
 
   // --- handlers ---
   const handleSubmit = () => {
@@ -207,8 +231,20 @@ export default function App() {
           selectedTaskId={selectedTaskId}
           isAnyTaskRunning={isAnyTaskRunning}
           onSelect={setSelectedTaskId}
-          onNew={() => { setSelectedTaskId(null); setInputValue(''); }}
-          onDelete={(id) => { if (confirm('删除这次研究会话？')) deleteMutation.mutate(id); }}
+          onNew={() => {
+            if (isUploading || createMutation.isPending) return;
+            if ((uploadedFile || inputValue) && !confirm('清空当前草稿和附件选择？')) return;
+            setSelectedTaskId(null);
+            setShowMap(false);
+            setInputValue('');
+            handleRemoveFile();
+          }}
+          onDelete={task => {
+            const action = ACTIVE_STATUSES.includes(task.status) ? '停止并删除' : '删除';
+            if (!deleteMutation.isPending && confirm(`${action}研究「${task.task_description.slice(0, 40)}」？会话将移除，运行日志保留。`)) {
+              deleteMutation.mutate(task.id);
+            }
+          }}
         />
       </div>
 
@@ -223,21 +259,63 @@ export default function App() {
           stepCount={trajectory?.step_count ?? selectedTask?.step_count ?? 0}
           onPause={() => runningTask && pauseMutation.mutate(runningTask.id)}
           onStop={() => runningTask && cancelMutation.mutate(runningTask.id)}
-          onResume={() => selectedTask?.status === 'paused' && resumeMutation.mutate(selectedTask.id)}
+          hasCheckpoint={selectedTask?.has_checkpoint}
+          onResume={() => selectedTask && resumeMutation.mutate(selectedTask.id)}
           pausePending={pauseMutation.isPending}
           stopPending={cancelMutation.isPending}
           resumePending={resumeMutation.isPending}
           panels={PANELS}
-          layout={layout}
+          layout={mapVisible ? { ...layout, isOpen: () => false,
+            toggle: id => { setShowMap(false); layout.openPanel(id); } } : layout}
           panelCtx={panelCtx}
           onShare={handleShare}
           sharing={isSharing}
         />
 
+        {trajectory?.checkpoint_failed && <p role="alert" className="bg-amber-50 p-2 text-xs">
+          本轮断点未保存，恢复将使用上一个完整断点。
+        </p>}
+        {selectedTaskId && taskUnavailable && (
+          <div role="alert" className="bg-red-50 px-4 py-2 text-sm text-red-800">
+            无法获取任务状态，正在重连。当前画面可能是旧记录。
+          </div>
+        )}
+        {selectedTaskId && !taskUnavailable && isActive && trajectory && (
+          <div className="flex flex-wrap gap-x-4 px-4 pt-2 text-xs text-stone-600">
+            <span>主 Agent 第 {trajectory.current_turn} 轮</span>
+            {trajectory.turns.flatMap(t => t.worker_runs).filter(w => w.status === 'running').map(w =>
+              <span key={w.worker_name + w.run_index}>{w.worker_name} · {w.blocks.filter(b => b.type === 'tool_use').length} 次工具调用</span>)}
+            {trajectory.last_event_at && <span>最近事件 {new Date(trajectory.last_event_at).toLocaleTimeString()}</span>}
+          </div>
+        )}
+        {selectedTaskId && (
+          <nav className="flex shrink-0 flex-wrap gap-x-4 border-b border-[#ded4c6] bg-white/60 px-3 text-sm" aria-label="任务视图">
+            <button aria-pressed={!showMap} onClick={() => setShowMap(false)}
+              className="flex items-center gap-2 border-b-2 border-transparent py-3 aria-pressed:border-[#23594a] aria-pressed:font-semibold">
+              <Activity size={16}/>研究轨迹
+            </button>
+            <button aria-pressed={showMap} onClick={() => setShowMap(true)}
+              className="flex items-center gap-2 border-b-2 border-transparent py-3 aria-pressed:border-[#23594a] aria-pressed:font-semibold">
+              <GitFork size={16}/>任务分工图
+            </button>
+            <button disabled={!trajectory} onClick={() => setDemo(true)}
+              className="ml-auto flex items-center gap-1 whitespace-nowrap py-2 font-medium text-[#23594a] disabled:opacity-50">
+              <Presentation size={16}/>自动演示
+            </button>
+          </nav>
+        )}
+        {demo && selectedTaskId && <DemoRecorder key={selectedTaskId} ctx={panelCtx}
+          offline={taskUnavailable} onClose={() => setDemo(false)} />}
+        {mapVisible && <main className="min-h-0 flex-1">
+          <AssignmentMap key={selectedTaskId} {...panelCtx}
+            openPanel={id => { setShowMap(false); layout.openPanel(id); }} />
+        </main>}
+        {!mapVisible && <>
         <AppShell ctx={panelCtx} layout={layout} narrow={narrow}>
           <div ref={scrollRef} onScroll={handleScroll} className="h-full overflow-y-auto overscroll-contain bg-transparent">
             {!selectedTask ? (
-              <WelcomeScreen isAnyTaskRunning={isAnyTaskRunning} />
+              <WelcomeScreen isAnyTaskRunning={isAnyTaskRunning} configs={configData?.configs ?? []}
+                configPath={configPath} onSelect={setConfigPath} />
             ) : (
               <div className="mx-auto max-w-3xl space-y-6 p-4">
                 <UserBubble content={selectedTask.task_description} fileInfo={selectedTask.file_info} />
@@ -267,6 +345,7 @@ export default function App() {
           createPending={createMutation.isPending}
           fileInputRef={fileInputRef}
         />
+        </>}
       </div>
     </div>
   );
@@ -371,7 +450,18 @@ function UserBubble({ content, fileInfo }: { content: string; fileInfo: FileInfo
   );
 }
 
-function WelcomeScreen({ isAnyTaskRunning }: { isAnyTaskRunning: boolean }) {
+const researchModes = [
+  ['文献调研', 'config/agent_deep_research.yaml'],
+  ['逻辑推演', 'config/eulerbench/agent_baseline_none.yaml'],
+  ['模拟计算', 'config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml'],
+];
+
+function WelcomeScreen({ isAnyTaskRunning, configs, configPath, onSelect }: {
+  isAnyTaskRunning: boolean;
+  configs: string[];
+  configPath: string;
+  onSelect: (path: string) => void;
+}) {
   return (
     <div className="flex h-full flex-col items-center justify-center px-8 py-10">
       <div className="mb-7 flex flex-col items-center gap-5">
@@ -385,10 +475,14 @@ function WelcomeScreen({ isAnyTaskRunning }: { isAnyTaskRunning: boolean }) {
         <p className="text-[11px] leading-relaxed tracking-[0.18em] text-[#9a948c] sm:text-sm sm:tracking-[0.36em]">探索 · 发现 · 照亮</p>
       </div>
       <div className="mt-2 grid w-full max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
-        {['文献调研', '逻辑推演', '模拟计算'].map((label) => (
-          <div key={label} className="rounded-lg border border-[#ded4c6] bg-white/55 px-4 py-3 text-center text-sm text-[#6f665d] shadow-[0_10px_30px_rgba(39,35,31,0.08)]">
+        {researchModes.map(([label, path]) => (
+          <button key={label} type="button" title={path}
+            aria-pressed={path === configPath}
+            disabled={isAnyTaskRunning || !configs.includes(path)}
+            onClick={() => onSelect(path)}
+            className="rounded-lg border border-[#ded4c6] bg-white/55 px-4 py-3 text-center text-sm text-[#6f665d] enabled:hover:border-[var(--euler-sage)] aria-pressed:border-[var(--euler-sage)] aria-pressed:bg-[#e2ecdf] aria-pressed:text-[#355339] disabled:opacity-50">
             {label}
-          </div>
+          </button>
         ))}
       </div>
       {isAnyTaskRunning && (

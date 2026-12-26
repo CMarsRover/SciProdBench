@@ -17,6 +17,7 @@ export async function getTaskBilling(taskId: string): Promise<BillingResponse> {
 }
 
 export interface EventStreamHandlers {
+  onUpdate?: (revision: { artifacts?: string; run?: string; retry?: string }) => void;
   onEvent?: (event: TraceEvent) => void;
   onStatus?: (status: string) => void;
   onDone?: (info: { last_seq: number }) => void;
@@ -35,6 +36,7 @@ export function openEventStream(
 ): EventSource {
   const url = `/api/tasks/${taskId}/events?since=${since}`;
   const es = new EventSource(url);
+  es.addEventListener('update', (e) => handlers.onUpdate?.(JSON.parse((e as MessageEvent).data).revision));
 
   es.addEventListener('event', (e) => {
     try {

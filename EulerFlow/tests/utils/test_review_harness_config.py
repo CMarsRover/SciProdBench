@@ -65,3 +65,28 @@ def test_coordinator_arm_only_drops_the_independent_reviewer():
     arm["review_layers"]["independent"] = True
     arm["main_agent"]["subtask_review"]["enabled"] = True
     assert arm == harness
+
+
+def test_all_agent_configs_resolve_to_openai_tools(monkeypatch):
+    from miroflow.llm.factory import build_llm_client
+    from miroflow.llm.gpt5_openai import GPT5OpenAIClient
+
+    monkeypatch.delenv("ACTIVE_LLM_CONFIG", raising=False)
+    monkeypatch.delenv("EULERFLOW_REVIEWER_LLM", raising=False)
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://example.invalid/v1")
+    monkeypatch.setenv("OPENAI_API_KEY", "fixture")
+    monkeypatch.setattr(GPT5OpenAIClient, "_create_client", lambda *args: None)
+    paths = [*CONFIG_DIR.glob("agent*.yaml"), *(CONFIG_DIR / "eulerbench").rglob("*.yaml")]
+    for path in paths:
+        cfg = compose(str(path.relative_to(CONFIG_DIR).with_suffix("")))
+        assert cfg["entrypoint"] in cfg
+        for role in cfg.values():
+            if not isinstance(role, dict) or "llm" not in role:
+                continue
+            client = build_llm_client(role["llm"])
+            assert isinstance(client, GPT5OpenAIClient) and client.tool_protocol.name == "openai"
+            for resource in [role["prompt"], *role.get("tools", [])]:
+                assert (CONFIG_DIR.parent / resource).is_file(), (path, resource)
+    for path in (CONFIG_DIR / "llm").glob("*.yaml"):
+        client = build_llm_client({"_base_": str(path)})
+        assert client.use_tool_calls and client.tool_protocol.name == "openai"

@@ -1,10 +1,14 @@
+<p align="center">
+  <img src="benchmarks/sciprodbench/assets/north_star_researcher_logo.svg" alt="SciProdBench logo" width="160">
+</p>
+
 # SciProdBench
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 **Evaluating and Improving Scientific Research by AI Agents**
 
-[Benchmark](#sciprodbench-benchmark) · [EulerFlow](#eulerflow) · [Results](#results) · [Quick Start](#quick-start) · [Dataset](benchmarks/sciprodbench/original/README.md)
+[Benchmark](#sciprodbench-benchmark) · [EulerFlow](#eulerflow) · [Results](#results) · [Quick Start](#quick-start) · [Dataset](#data)
 
 ## Overview
 
@@ -43,19 +47,26 @@ Node attributes in each evidence subgraph are divided into exposed and withheld 
 
 ### Dataset Composition
 
-| Discipline | Tasks |
-|---|---:|
-| Biology | 45 |
-| Chemistry | 45 |
-| Computer Science | 50 |
-| Physics | 44 |
-| **Total** | **184** |
+The paper evaluates 184 tasks across 23 subdomains. Each subdomain contributes 3–15 tasks. Eleven subdomains include RRE tasks with runnable code and reference results.
 
-Each subdomain contains 3–15 tasks. The 31 RRE tasks cover 11 subdomains whose source papers provide runnable code and reference results for checking computational outputs.
+| Discipline | RR | RRE | Total |
+|---|---:|---:|---:|
+| Biology | 40 | 5 | 45 |
+| Chemistry | 35 | 10 | 45 |
+| Computer Science | 43 | 7 | 50 |
+| Physics | 35 | 9 | 44 |
+| **Total** | **153** | **31** | **184** |
+
+
+[![Tasks by subdomain, with hatched segments showing execution tasks](benchmarks/sciprodbench/assets/fig_task_distribution.png)](benchmarks/sciprodbench/assets/fig_task_distribution.pdf)
 
 ## EulerFlow
 
 **EulerFlow** is the multi-agent research harness introduced in the paper.
+
+[▶ EulerFlow demo · SETI classification (59 seconds, Chinese, MP4)](benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4)
+
+[![An independent reviewer checks reported metrics against the experiment logs](benchmarks/sciprodbench/assets/EulerFlow-SETI-preview.jpg)](benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4)
 
 - **Architecture:** a Coordinator delegates evidence retrieval and synthesis to Research Agents and sandboxed computation to Coding Agents. Workers of the same type can run concurrently, return structured reports, and save artifacts to a shared filesystem.
 - **Shared plan:** the plan records task scopes, expected artifacts, statuses, and delivery notes. Workers report progress; the Coordinator decides whether to accept their submissions.
@@ -69,11 +80,23 @@ Results from the paper's main table.
 
 ![SciProdBench main results](benchmarks/sciprodbench/assets/main-results.png)
 
+### Paired RRE Results
+
+After the Q1 correction, both the report score and the executable pass rate come from the same runs on all 31 RRE tasks. A task passes only if every check passes.
+
+Arrows show the change from the base harness to the listed harness. Δ equals harness minus base, with pass rate changes in percentage points (pp). We computed 95% confidence intervals by resampling paired tasks 10,000 times. W/L counts tasks passed only by the listed harness / only by the base.
+
+| Model | Harness | Report score (Δ [95% CI]) | Pass rate % (Δ pp [95% CI]) | W/L |
+|---|---|---:|---:|---:|
+| Claude-Opus-4.8 | EulerFlow | 40.8 → 49.2 (+8.4 [+2.5, +17.2]) | 51.6 → 58.1 (+6.5 [−9.7, +22.6]) | 4/2 |
+| DeepSeek-V4-Pro | EulerFlow | 45.5 → 38.6 (−6.9 [−17.8, −1.2]) | 22.6 → 41.9 (+19.4 [+3.2, +35.5]) | 7/1 |
+| Claude-Opus-4.8 | Claude Code | 40.8 → 56.0 (+15.2 [+1.7, +22.9]) | 51.6 → 45.2 (−6.5 [−22.6, +9.7]) | 2/4 |
+| GPT-5.5 | Codex | 49.8 → 61.3 (+11.5 [+3.6, +19.8]) | 64.5 → 61.3 (−3.2 [−16.1, +9.7]) | 2/3 |
+
+
 ## Data
 
-The [original task package](benchmarks/sciprodbench/original/README.md) contains instructions for 184 tasks and 3,595 rubric items. File paths and hashes are listed in the [task manifest](benchmarks/sciprodbench/original/manifest.json).
-
-**To be added:** complete execution environments, task attachments, and hidden verifiers.
+The [release manifest](benchmarks/sciprodbench/tasks/manifest.json) lists 184 tasks and 3,581 rubric items, with file paths and hashes. The release places [chemistry task `q_67739ef4`](benchmarks/sciprodbench/tasks/chemistry/RR/q_67739ef4/text.json) in RR, giving **154 RR and 30 RRE tasks**. The paper evaluated it as RRE.
 
 ## Installation
 
@@ -112,4 +135,4 @@ Pass attachments with `--file-path`. For batch tasks, computation configurations
 
 ## License and Acknowledgments
 
-The code is licensed under [Apache-2.0](LICENSE). EulerFlow builds on and extends MiroFlow; see [NOTICE](NOTICE) for upstream attribution and copyright notices. Sources and rights information for the paper example are provided in the [example directory](ResearchFish/examples/paper/README.md). Dataset provenance and release scope are described in the [original task package](benchmarks/sciprodbench/original/README.md).
+The code is licensed under [Apache-2.0](LICENSE). EulerFlow builds on and extends MiroFlow; see [NOTICE](NOTICE) for upstream attribution and copyright notices. Sources and rights information for the paper example are provided in the [example directory](ResearchFish/examples/paper/README.md). See [Data](#data) for the release scope.

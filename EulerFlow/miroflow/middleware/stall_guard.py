@@ -86,7 +86,7 @@ _DEFAULT_SCRIPT_DUMP_NUDGE = (
 
 _DEFAULT_WRITE_REPORT_NUDGE = (
     "Sandbox work is not the scored report. Harbor scores only "
-    "/app/report.md. Call write_report (XML <markdown>) to write the full "
+    "/app/report.md. Call write_report with the markdown argument to write the full "
     "argumentative report. A short chat confirmation is allowed only after "
     "that tool succeeds."
 )

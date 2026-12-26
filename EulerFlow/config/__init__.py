@@ -38,7 +38,8 @@ def load_config(config_path: str, *overrides) -> omegaconf.DictConfig:
                 config_dir=str(pathlib.Path(__file__).parent.absolute()), version_base=None
             )
             cfg = hydra.compose(config_name=config_name, overrides=list(overrides))
-            print(f"[DEBUG after compose] main_agent.llm = {dict(cfg.main_agent.llm)}")
+            if cfg.get("tool_protocol", "openai") not in ("openai", "native"):
+                raise ValueError("Only OpenAI function tools are supported.")
             cfg = omegaconf.OmegaConf.create(
                 omegaconf.OmegaConf.to_container(cfg, resolve=True)
             )

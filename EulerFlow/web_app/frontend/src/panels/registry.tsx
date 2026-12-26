@@ -69,8 +69,8 @@ export const PANELS: PanelDef[] = [
     icon: Boxes,
     dock: 'bottom',
     order: 3,
-    status: 'reserved',
-    render: (ctx) => <SandboxPanel {...ctx} />,
+    status: 'ready',
+    render: (ctx) => <SandboxPanel key={ctx.taskId} {...ctx} />,
   },
 ];
 

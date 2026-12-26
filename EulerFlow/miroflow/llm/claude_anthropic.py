@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import asyncio
-import json
 import re
 
 from anthropic import (
@@ -31,33 +30,6 @@ from miroflow.llm.tool_protocol import (
 from miroflow.logging.task_tracer import get_tracer
 
 logger = get_tracer()
-
-
-def _tool_use_to_text(name: str, tool_input) -> str:
-    """Render a tool_use block as the harness's <use_mcp_tool> text protocol.
-
-    Without declared tools, Claude sometimes emits the text protocol as a
-    structured ``use_mcp_tool`` block (input = server_name / tool_name /
-    arguments) instead of writing the XML; the parser only reads text.
-    """
-    tool_input = tool_input if isinstance(tool_input, dict) else {}
-    if name == "use_mcp_tool":
-        server = tool_input.get("server_name", "")
-        tool = tool_input.get("tool_name", "")
-        arguments = tool_input.get("arguments", {})
-    else:
-        sep = "::" if "::" in name else "__"
-        server, _, tool = name.rpartition(sep)
-        arguments = tool_input
-    if not isinstance(arguments, str):
-        arguments = json.dumps(arguments, ensure_ascii=False)
-    return (
-        "<use_mcp_tool>\n"
-        f"<server_name>{server}</server_name>\n"
-        f"<tool_name>{tool}</tool_name>\n"
-        f"<arguments>\n{arguments}\n</arguments>\n"
-        "</use_mcp_tool>"
-    )
 
 
 # The native protocol's provider-neutral parts live in tool_protocol.py; the old
@@ -206,63 +178,32 @@ class ClaudeAnthropicClient(LLMClientBase):
             logger.debug("[ERROR] LLM response is empty or doesn't contain content.")
             return "", True, {}
 
-        if self.native_tool_calls:
-            text = "\n\n".join(
-                b.text for b in llm_response.content if b.type == "text" and b.text
-            )
-            content = []
-            for block in llm_response.content:
-                if block.type == "text" and block.text:
-                    content.append({"type": "text", "text": block.text})
-                elif block.type == "tool_use":
-                    content.append(
-                        {
-                            "type": "tool_use",
-                            "id": block.id,
-                            "name": block.name,
-                            "input": block.input,
-                        }
-                    )
-            assistant_message = {
-                "role": "assistant",
-                "content": content or [{"type": "text", "text": " "}],
-            }
-            logger.debug(f"LLM Response: {text}")
-            return text, False, assistant_message
-
-        # Extract response content. tool_use blocks are folded into the text as
-        # <use_mcp_tool> blocks so tool parsing and history stay on the text protocol
-        # (tool results come back as plain user text, never as tool_result blocks).
-        parts = []
+        text = "\n\n".join(
+            b.text for b in llm_response.content if b.type == "text" and b.text
+        )
+        content = []
         for block in llm_response.content:
-            if block.type == "text":
-                parts.append(block.text)
+            if block.type == "text" and block.text:
+                content.append({"type": "text", "text": block.text})
             elif block.type == "tool_use":
-                parts.append(_tool_use_to_text(block.name, block.input))
-        assistant_response_text = "\n\n".join(p for p in parts if p)
-
+                content.append(
+                    {
+                        "type": "tool_use",
+                        "id": block.id,
+                        "name": block.name,
+                        "input": block.input,
+                    }
+                )
         assistant_message = {
             "role": "assistant",
-            "content": [{"type": "text", "text": assistant_response_text or " "}],
+            "content": content or [{"type": "text", "text": " "}],
         }
-
-        logger.debug(f"LLM Response: {assistant_response_text}")
-
-        return assistant_response_text, False, assistant_message
+        logger.debug(f"LLM Response: {text}")
+        return text, False, assistant_message
 
     def extract_tool_calls_info(self, llm_response, assistant_response_text):
         """Extract tool call information from Anthropic LLM response"""
-        from miroflow.utils.parsing_utils import (
-            coerce_write_report_arguments,
-            parse_llm_response_for_tool_calls,
-        )
-
-        # Text protocol (also a fallback in native mode, if the model writes XML).
-        calls, bad_calls = parse_llm_response_for_tool_calls(
-            assistant_response_text, getattr(self, "tool_definitions", None)
-        )
-        if not self.native_tool_calls:
-            return calls, bad_calls
+        from miroflow.utils.parsing_utils import coerce_write_report_arguments
 
         native = []
         for block in getattr(llm_response, "content", None) or []:
@@ -278,28 +219,14 @@ class ClaudeAnthropicClient(LLMClientBase):
                     "id": block.id,
                 }
             )
-        return native + calls, bad_calls
+        return native, []
 
     def update_message_history(
         self, message_history, tool_call_info, tool_calls_exceeded: bool = False
     ):
         """Update message history with tool calls data (llm client specific)"""
 
-        if self.native_tool_calls:
-            return append_tool_results(message_history, tool_call_info, tool_calls_exceeded)
-
-        merged_text = "\n".join(
-            [item[1]["text"] for item in tool_call_info if item[1]["type"] == "text"]
-        )
-
-        message_history.append(
-            {
-                "role": "user",
-                "content": [{"type": "text", "text": merged_text}],
-            }
-        )
-
-        return message_history
+        return append_tool_results(message_history, tool_call_info, tool_calls_exceeded)
 
     def handle_max_turns_reached_summary_prompt(self, message_history, summary_prompt):
         """Handle max turns reached summary prompt"""

@@ -1,10 +1,11 @@
 # config/llm/base_minimax.yaml
 # MiniMax M2.7 via OpenAI-compatible API
 # API docs: https://platform.minimax.io/docs/api-reference/text-openai-api
-provider_class: "MiniMaxClient"
+provider_class: "GPT5OpenAIClient"
+tool_protocol: openai
 model_name: "MiniMax-M2.7"
-api_key: ${oc.env:OPENAI_API_KEY,???}
-base_url: ${oc.env:MINIMAX_BASE_URL,https://api.minimax.io/v1}
+api_key: ${oc.env:OPENAI_API_KEY}
+base_url: ${oc.env:OPENAI_BASE_URL}
 
 temperature: 1.0
 top_p: 0.95
@@ -21,4 +22,4 @@ repetition_penalty: 1.0
 disable_cache_control: true
 keep_tool_result: -1
 
-use_tool_calls: false
+use_tool_calls: true

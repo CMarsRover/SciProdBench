@@ -25,10 +25,79 @@ import logging
 import os
 import subprocess
 import tempfile
+import threading
+import time
 import zipfile
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
+
+# The web launcher shares one container. Serialize snapshots with resets so a
+# historical task can only read its own archived output.
+_lock = threading.Lock()
+_owner: Path | None = None
+
+
+def _autosave(directory: Path) -> None:
+    # A closed panel or disconnected browser must not stop archiving.
+    while True:
+        time.sleep(15)
+        try:
+            if not snapshot(directory):
+                return
+        except (OSError, subprocess.SubprocessError, zipfile.BadZipFile):
+            (directory / "sandbox.failed").touch()
+            logger.warning("Sandbox snapshot failed for %s", directory, exc_info=True)
+
+
+def prepare_run(directory: Path, description: str, upload: str | None) -> str:
+    global _owner
+    with _lock:
+        if _owner is not None:
+            raise RuntimeError("计算沙箱正在使用中，请等待上一任务结束。")
+        prompt = prepare(description, upload)
+        _owner = directory
+        (directory / "snapshot.live").touch()
+        threading.Thread(target=_autosave, args=(directory,), daemon=True).start()
+        return prompt
+
+
+def snapshot(directory: Path, *, finish: bool = False) -> bool:
+    global _owner
+    with _lock:
+        if _owner != directory:
+            return False
+        target = directory / "sandbox.zip"
+        pending = directory / "sandbox.zip.tmp"
+        try:
+            command = [
+                "docker", "exec", "-i", "--user", os.getenv("HARBOR_SANDBOX_USER", "user"),
+                os.environ["HARBOR_SANDBOX_CONTAINER"], "python", "-I", "-",
+            ]
+            with pending.open("wb") as out:
+                subprocess.run(command, input=Path(__file__).with_name("snapshot_outputs.py").read_bytes(),
+                               stdout=out, stderr=subprocess.PIPE, timeout=15, check=True)
+            if not zipfile.is_zipfile(pending):
+                raise zipfile.BadZipFile("Invalid sandbox snapshot")
+            pending.replace(target)
+            (directory / "sandbox.failed").unlink(missing_ok=True)
+            return True
+        finally:
+            if finish:
+                _owner = None
+                (directory / "snapshot.live").unlink(missing_ok=True)
+            pending.unlink(missing_ok=True)
+
+
+def finish_run(directory: Path) -> None:
+    try:
+        snapshot(directory, finish=True)
+    except Exception:
+        logger.exception("Failed to archive sandbox outputs")
+        try:
+            (directory / "sandbox.failed").touch()
+        except OSError:
+            logger.warning("Cannot write archive failure marker")
 
 DATA_DIR = "/app/data"
 _DIRS = "/app/data /app/results /app/coding /app/logs"

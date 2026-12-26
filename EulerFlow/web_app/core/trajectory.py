@@ -587,6 +587,7 @@ def build_trajectory(
         context_tokens=context_tokens,
         truncated=truncated,
         last_seq=last_seq,
+        last_event_at=(str(_ev(events[-1], "ts") or "") or None) if events else None,
     )
 
 

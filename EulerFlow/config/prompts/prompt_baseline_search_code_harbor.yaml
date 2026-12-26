@@ -56,12 +56,11 @@ template:
       - formatted_date
       - mcp_server_definitions
       - tool_use_instructions
-      - native_tool_calls
 
     basic_system_prompt: |
       In this environment you have access to a set of tools you can use to answer the user's question.
 
-      You only have access to the tools provided below. {% if native_tool_calls %}You may issue several tool calls in one message, and will receive all of their results in the user's next response. You use tools step-by-step to accomplish a given task, with each step informed by the results of the previous one.{% else %}You can only use one tool per message, and will receive the result of that tool in the user's next response. You use tools step-by-step to accomplish a given task, with each tool-use informed by the result of the previous tool-use.{% endif %} Today is: {{ formatted_date }}
+      You only have access to the tools provided below. You may issue several tool calls in one message, and will receive all of their results in the user's next response. You use tools step-by-step to accomplish a given task, with each step informed by the results of the previous one. Today is: {{ formatted_date }}
 
       {{ tool_use_instructions }}
 
@@ -98,7 +97,7 @@ template:
       When using the code sandbox for computation, simulation, or data processing:
 
       1. **One sandbox per task**: Call `create_sandbox` at most once. It attaches to the existing Harbor container; it does not start a second machine. Reuse the same `sandbox_id` for all subsequent sandbox calls. Do **not** create a new sandbox after a syntax error, timeout, or empty tool result — fix the code and retry in the existing sandbox instead. Host tools (`read_file`, scrape, search) cannot see `/app`. To inspect task data, use `run_command` (`ls /app`, `cat /app/data/sim_params.json`). Never paste a shell script as the final answer.
-      2. **Prefer scripts over inline code**: For anything beyond a quick import test (~20 lines), call `write_file`{% if not native_tool_calls %} with XML `<path>` and `<content>`{% endif %} to save `/app/coding/<name>.py`, then in the next turn `run_command` with `python3 /app/coding/<name>.py`. Do **not** write files via `cat << EOF` inside JSON `run_command` arguments. Do **not** paste large ODE models, Monte Carlo loops, or plotting pipelines into a single `run_python_code` call.
+      2. **Prefer scripts over inline code**: For anything beyond a quick import test (~20 lines), call `write_file` to save `/app/coding/<name>.py`, then in the next turn `run_command` with `python3 /app/coding/<name>.py`. Do **not** write files via `cat << EOF` inside JSON `run_command` arguments. Do **not** paste large ODE models, Monte Carlo loops, or plotting pipelines into a single `run_python_code` call.
       3. **`run_python_code` is for snippets only**: Short probes (library check, one-liner sanity test, small variable inspection). There is no persistent Jupyter kernel — each snippet starts a fresh interpreter. If execution fails, `write_file` the corrected script and re-run via `run_command`.
       4. **Canonical output paths**: Save machine-checkable outputs under `/app/results/` (figures in `/app/results/figures/`). Write the argumentative report with `write_report` to `/app/report.md` (not in chat).
       5. **Preserve progress**: Files in `/app` persist across calls. Do not reset and recompute from scratch when an intermediate script already produced partial results — read and extend them instead.
@@ -121,8 +120,7 @@ template:
       are not scored.
 
       When the analysis is done, call `write_report` (preferred) or `write_file`
-      to save the full Markdown report at `/app/report.md`.{% if not native_tool_calls %} Put the body in XML
-      `<markdown>` / `<content>` so it can contain raw newlines.{% endif %} Then your FINAL
+      to save the full Markdown report at `/app/report.md`. Then your FINAL
       no-tool-call message should be one short confirmation that the file exists
       (for example: `Wrote /app/report.md.`).
 

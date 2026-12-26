@@ -3,9 +3,9 @@
 Run a single task with the configured agent.
 
 Usage:
-    python run_single_task.py --config config/standard_gaia-validation-text-103_kimi_k25.yaml --task-id <task_id>
-    python run_single_task.py --config config/standard_gaia-validation-text-103_kimi_k25.yaml --task-question "What is 2+2?"
-    python run_single_task.py --config config/standard_gaia-validation-text-103_kimi_k25.yaml --task-index 0
+    python run_single_task.py --config config/agent_deep_research.yaml --task-id <task_id>
+    python run_single_task.py --config config/agent_deep_research.yaml --task-question "What is 2+2?"
+    python run_single_task.py --config config/agent_deep_research.yaml --task-index 0
 """
 
 import argparse
@@ -420,7 +420,7 @@ def main():
         "--config",
         type=str,
         required=True,
-        help="Path to configuration file (e.g., config/standard_gaia-validation-text-103_kimi_k25.yaml)",
+        help="Path to configuration file (e.g., config/agent_deep_research.yaml)",
     )
     parser.add_argument(
         "--task-id",
@@ -465,7 +465,7 @@ def main():
     args = parser.parse_args()
 
     # Load environment variables
-    dotenv.load_dotenv(dotenv_path=Path(__file__).parent.parent / ".env")
+    dotenv.load_dotenv(dotenv_path=os.getenv("EULERFLOW_ENV") or Path(__file__).parent.parent / ".env")
 
     # Load configuration
     print(f"Loading configuration from: {args.config_path}")

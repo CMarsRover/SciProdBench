@@ -34,15 +34,8 @@ defaults:
 entrypoint: main_agent
 
 # ─────────────────────────────────────────────
-# How the coordinator and the two workers exchange tool calls with their model
-# (config/tool_protocol/<name>.yaml, see miroflow/llm/tool_protocol.py):
-#   text    the model writes <use_mcp_tool> blocks in its reply (works everywhere)
-#   native  tools are declared to the API, structured calls come back
-# It also decides the tool section of their system prompts. The value here wins
-# over the one in the model's config/llm/base_*.yaml. The reviewer is not
-# affected: it keeps the protocol of its own pinned LLM config (native).
-# ─────────────────────────────────────────────
-tool_protocol: ${oc.env:EULERFLOW_TOOL_PROTOCOL,text}
+# All roles use OpenAI Chat Completions function tools.
+tool_protocol: openai
 
 # ─────────────────────────────────────────────
 # History trimming of the workers and the reviewer
@@ -390,7 +383,8 @@ reviewer:
       billing_log_path: ""
 
   llm:
-    _base_: ${oc.env:EULERFLOW_REVIEWER_LLM,config/llm/base_claude48_anthropic.yaml}
+    _base_: ${oc.env:EULERFLOW_REVIEWER_LLM,config/llm/base_claude48.yaml}
+    tool_protocol: ${tool_protocol}
     pin_base: true            # ACTIVE_LLM_CONFIG (Harbor --model) must not retarget the reviewer
     keep_tool_result: 15
     keep_tool_result_batch: ${keep_tool_result_batch}

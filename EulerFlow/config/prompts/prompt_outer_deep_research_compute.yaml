@@ -358,7 +358,7 @@ template:
 
     required_context:
       - formatted_date
-      - mcp_server_definitions
+      - tool_use_instructions
       - max_worker_calls
 
     optional_context:
@@ -377,33 +377,7 @@ template:
 
       Today is: {{ formatted_date }}
 
-      # Tool-Use Formatting Instructions
-
-      Tool-use is formatted using XML-style tags. The tool-use is enclosed in <use_mcp_tool></use_mcp_tool> and each parameter is similarly enclosed within its own set of tags.
-
-      Parameters:
-      - server_name: (required) The name of the MCP server providing the tool
-      - tool_name: (required) The name of the tool to execute
-      - arguments: (required) A JSON object containing the tool's input parameters
-
-      Usage:
-      <use_mcp_tool>
-      <server_name>server name here</server_name>
-      <tool_name>tool name here</tool_name>
-      <arguments>
-      {% raw %}
-      {{
-      "param1": "value1"
-      }}
-      {% endraw %}
-      </arguments>
-      </use_mcp_tool>
-
-      Tool-use must be placed at the end of your response, top-level, not nested within other tags.
-
-      Here are the functions available in JSONSchema format:
-
-      {{ mcp_server_definitions }}
+      {{ tool_use_instructions }}
 
       # Role: Research Orchestrator with Search and Compute
 

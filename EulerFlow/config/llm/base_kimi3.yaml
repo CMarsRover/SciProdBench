@@ -1,9 +1,10 @@
-# config/llm/base_kimi3.yaml — kimi-k3 via relay. Key is KIMI3_API_KEY in .env.
+# config/llm/base_kimi3.yaml — kimi-k3 via relay. Uses OPENAI_API_KEY in .env.
 provider_class: "GPT5OpenAIClient"
+tool_protocol: openai
 model_name: "kimi-k3"
 
-api_key: ${oc.env:KIMI3_API_KEY,???}
-base_url: ${oc.env:OPENAI_BASE_URL,http://35.220.164.252:3888/v1}
+api_key: ${oc.env:OPENAI_API_KEY}
+base_url: ${oc.env:OPENAI_BASE_URL}
 
 temperature: 1.0
 top_p: 0.95
@@ -20,7 +21,7 @@ repetition_penalty: 1.0
 disable_cache_control: true
 keep_tool_result: 5
 
-use_tool_calls: false
+use_tool_calls: true
 oai_tool_thinking: false
 
 billing_enabled: true

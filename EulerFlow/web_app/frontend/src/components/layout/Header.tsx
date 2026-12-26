@@ -17,6 +17,7 @@ interface HeaderProps {
   pausePending: boolean;
   stopPending: boolean;
   resumePending: boolean;
+  hasCheckpoint?: boolean;
   panels: PanelDef[];
   layout: PanelLayout;
   panelCtx: PanelContext;
@@ -38,7 +39,7 @@ export default function Header(props: HeaderProps) {
       </button>
       <HeaderWordmark />
 
-      <div className="ml-auto flex items-center gap-3 text-sm">
+      <div className="ml-auto flex min-w-0 items-center gap-3 overflow-x-auto whitespace-nowrap text-sm">
         {isActive && (
           <>
             <div className="flex items-center gap-2 text-[var(--euler-blue)]">
@@ -63,21 +64,20 @@ export default function Header(props: HeaderProps) {
             </button>
           </>
         )}
-        {status === 'paused' && (
+        {(status === 'paused' || status === 'failed') && (
           <>
-            <span className="font-medium text-[var(--euler-copper)]">已暂停</span>
+            <span className="font-medium text-[var(--euler-copper)]">{status === 'paused' ? '已暂停' : '失败'}</span>
             <button
               onClick={props.onResume}
               disabled={props.resumePending}
               className="flex items-center gap-1.5 rounded-lg bg-[var(--euler-blue)] px-3 py-1.5 text-white transition-colors hover:bg-[#344b56] disabled:opacity-50"
             >
               <svg className="w-3 h-3 fill-current" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21" /></svg>
-              <span>继续</span>
+              <span>{props.hasCheckpoint ? '从断点继续' : '重新运行'}</span>
             </button>
           </>
         )}
         {status === 'completed' && <span className="font-medium text-[var(--euler-sage)]">已完成</span>}
-        {status === 'failed' && <span className="font-medium text-[var(--euler-copper)]">失败</span>}
         {status === 'cancelled' && <span className="font-medium text-[#7d746a]">已停止</span>}
 
         {props.hasTask && (
@@ -90,6 +90,8 @@ export default function Header(props: HeaderProps) {
                   key={p.id}
                   onClick={() => layout.toggle(p.id)}
                   title={p.title}
+                  aria-label={p.title}
+                  aria-pressed={open}
                   className={`relative flex items-center gap-1 rounded-lg px-2 py-1.5 transition-colors ${
                     open
                       ? 'bg-[#eae0d0] text-[var(--euler-ink)]'

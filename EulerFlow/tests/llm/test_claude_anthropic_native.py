@@ -112,10 +112,8 @@ def test_repair_merges_back_to_back_assistant_turns():
     assert [b.get("tool_use_id") for b in out[2]["content"][:2]] == ["a", "b"]
 
 
-def test_text_mode_unchanged():
-    client = _client(native=False)
-    text, _, assistant = client.process_llm_response(
-        _reply(NS(type="tool_use", id="t", name="use_mcp_tool",
-                  input={"server_name": "agent-worker", "tool_name": "execute_subtask", "arguments": {"subtask": "s"}}))
-    )
-    assert "<use_mcp_tool>" in text and assistant["content"][0]["type"] == "text"
+def test_text_mode_is_disabled():
+    import pytest
+
+    with pytest.raises(ValueError, match="native_tool_calls"):
+        _client(native=False).native_tool_calls

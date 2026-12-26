@@ -7,7 +7,7 @@ interface SidebarProps {
   isAnyTaskRunning: boolean;
   onSelect: (id: string) => void;
   onNew: () => void;
-  onDelete: (id: string) => void;
+  onDelete: (task: Task) => void;
 }
 
 /** Left column: logo, new-research button, task history list. */
@@ -48,7 +48,7 @@ export default function Sidebar({ tasks, selectedTaskId, isAnyTaskRunning, onSel
             }`}
             onClick={() => onSelect(task.id)}
           >
-            <div className="flex-1 break-words text-sm leading-snug text-[var(--euler-graphite)]">
+            <div className="min-w-0 flex-1 line-clamp-2 break-all text-sm leading-snug text-[var(--euler-graphite)]">
               {task.task_description}
             </div>
             {(task.status === 'running' || task.status === 'pending') && (
@@ -58,9 +58,11 @@ export default function Sidebar({ tasks, selectedTaskId, isAnyTaskRunning, onSel
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                onDelete(task.id);
+                onDelete(task);
               }}
-              className="p-1 opacity-0 transition-all hover:text-red-500 group-hover:opacity-100"
+              title="删除研究"
+              aria-label={`删除研究：${task.task_description.slice(0, 32)}`}
+              className="shrink-0 rounded p-2 text-stone-500 hover:bg-red-50 hover:text-red-600"
             >
               <Trash2 className="w-4 h-4" />
             </button>

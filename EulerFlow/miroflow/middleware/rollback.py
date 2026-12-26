@@ -112,16 +112,9 @@ class RollbackMiddleware(BaseMiddleware):
         inject = None
         if reason == "mcp_tag_without_tool_calls":
             inject = (
-                "Your previous reply looked like a tool call but could not be "
-                "parsed. Re-emit tools using either:\n"
-                "1) <use_mcp_tool><server_name>...</server_name>"
-                "<tool_name>...</tool_name><arguments>{...}</arguments>"
-                "</use_mcp_tool>, or\n"
-                '2) <invoke name="TOOL"><parameter name="ARG">VALUE'
-                "</parameter></invoke>.\n"
-                "Do not use opaque DSML wrappers alone; if you use DSML, keep "
-                "plain <invoke>/<parameter> tags inside (or the framework "
-                "normalized form)."
+                "Your previous reply contained tool markup in plain text. "
+                "Retry using OpenAI function calls through the provided tools. "
+                "If you are finished, give the final answer without a tool call."
             )
         return AfterModelResult(
             should_retry=True,

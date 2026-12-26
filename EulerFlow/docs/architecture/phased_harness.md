@@ -16,8 +16,12 @@
 |---|---|
 | 2026-11-17 | 整理为自包含的最终配置，`review_layers` 集中三层审查开关；记录 12 题审查消融结果 |
 | 2026-11-17 | 工具协议改为配置项（`tool_protocol`：`text` / `native`） |
-| 2026-11-17 | worker 回合时钟（`worker_turns`）、被截断的提交也送审（`independent_on_turn_limit`）、成批裁剪历史（`keep_tool_result_batch`）与 Claude 缓存断点；记录 Claude 原生协议首轮运行的问题。实跑结果待补（`logs/eval/claude48_native_v2`） |
+| 2026-11-17 | 加入 worker 回合时钟、截断送审、批量裁剪与 Claude 缓存断点，记录 Claude 原生协议首轮问题。后续验证见第十二节 |
 | 2026-11-17 | 网页端入口：`web_app/run_review_web.sh` + `config/agent_review_harness.yaml` |
+| 2026-12-26 | 新增 [README 启动调用链与源码导航](../../README.md#启动调用链)，校正角色权限、会话生命周期和截断后的审查分支 |
+| 2026-12-26 | 将回合、工具并发、截断送审和缓存策略同步到运行机制与配置，另存[2026 年 11 月 Harbor 实测结果](../experiments/2026-11_harbor_evaluation.md)，涵盖 Claude 验证与 DeepSeek 审查消融。[四项修复及复现设置](../changes/2026-11-17_phased_harness.md)单独存档 |
+| 2026-12-26 | 统一从 EulerFlow 的 `.env` 加载服务凭据。Harbor 配置按 `single` 和 `multi` 选择，独立审查与 coordinator 评审由 `--review` 配置 |
+| 2026-12-26 | 所有角色统一使用 OpenAI 函数调用，清理 XML 协议和无引用的配置。reviewer 改用 OpenAI 兼容的 Claude 配置 |
 
 ---
 
@@ -33,7 +37,7 @@
 | 一切重试都有上限 | 每种重试各有计数，上限用尽后或推进、或放行、或如实上报，不会原地空转 |
 | 检查者不经过被检查者 | 审查者的输入由框架组装，缺陷由框架送达，coordinator 不在这条路径上 |
 
-"相对无状态"的准确含义：每个 agent 实例都是一次性的，调用结束即销毁，自己不保存任何跨调用的东西。worker 之所以能"接着干"，是因为**框架**保存了它的对话，并在下一次调用时重新交给一个新建的实例。
+coordinator 贯穿整个任务。worker 和 reviewer 按调用新建实例，调用结束后关闭工具会话。worker 续做时，框架把保存的对话交给新实例。
 
 ---
 
@@ -49,11 +53,11 @@
             （拆解/综合）                         │              │ 写文件、跑代码
                  ▲                                │◄─────────────┘ 报告
                  │                                │ ① 文件检查 ──缺失──► 同一 worker 续做
-                 │                                │ ② 冻结快照
-                 │                                │ ③ reviewer（一次性实例，独立模型）
+                 │                                │ ② 冻结计算交付快照，启动 reviewer
                  │                                │      阻断缺陷 ──原样──► 同一 worker 修
                  │                                │      修完 ──► reviewer 复核
                  └──── 报告 + 结果块 + 审查结论 ──┘
+                 └──── ③ 仅对尚无裁决的条目给出 VERDICT
 ```
 
 四类 agent 共用同一个主循环类 `IterativeAgentWithToolAndRollback`，区别只在 prompt、工具集、middleware 和生命周期。
@@ -83,14 +87,14 @@
 |---|---|---|
 | coordinator | 自己的对话历史 | 任务结束 |
 | worker | 本次调用的对话历史、middleware 运行状态 | 调用结束。对话被框架存入会话存储；middleware 状态丢弃 |
-| reviewer | 本次调用的对话历史 | 调用结束。不存入任何地方 |
+| reviewer | 本次审查的对话历史 | 解析失败时可用原对话重发一次结论。下一次复核使用新上下文 |
 
 ### 三条通信通道
 
 | 通道 | 方向 | 内容 |
 |---|---|---|
 | 工具调用的参数与返回值 | coordinator ⇄ 框架 ⇄ worker | 契约（结构化）、任务文本、报告、结果块 |
-| `plan.json` | 所有 agent 读；coordinator 写顶层条目的内容，worker 写子条目，框架写顶层条目的状态 | 任务清单、进度、缺陷备注 |
+| `plan.json` | coordinator 管理顶层条目，worker 可读计划并编辑子条目，框架更新顶层进度。reviewer 从审查任务中获取工作拆分 | 任务清单、进度、缺陷备注 |
 | sandbox 文件系统 | worker 写，reviewer 读快照，coordinator 用只读工具读 | 代码、结果、图、执行记录、快照 |
 
 agent 之间没有直接通信。worker 与 reviewer 的往返全部经框架中转，不经过 coordinator。
@@ -128,7 +132,9 @@ agent 之间没有直接通信。worker 与 reviewer 的往返全部经框架中
 - 每次调用新建 worker 实例（LLM client、工具管理器、MCP 子进程），结束后关闭。
 - 主循环的 middleware 负责单轮质量：格式残缺或截断时重试（Rollback）、完全相同的调用拦截（Duplicate）、单条工具结果截断（ResultTruncation）、配额耗尽停批（QuotaGuard）。
 - worker 结果与普通工具结果走同一套 `after_tool_call` / `after_tool_calls_batch`。
-- 到达 `max_turns` 时强制生成结构化总结，状态记为 `reached_limit`。
+- [回合时钟](../../miroflow/middleware/turn_clock.py#L85)把通知追加到最近一次工具结果后。两个 worker 每次运行限 50 回合，首轮后告知预算和多调用策略，剩 25、10、4 回合时提醒。reviewer 限 40 回合，剩 10、4 回合时提醒。两者末轮仍调用工具时最多被打回两次。coordinator 由阶段机管理派发额度，不挂时钟。
+- 一次模型回复中的多个调用共占一回合。[普通工具](../../miroflow/tool/manager.py#L630)默认同批并发执行前 10 个调用，按原顺序返回。独立查询可合并，依赖前一步输出的操作应串入同一脚本或分轮执行。该并发与上节的 worker 并发独立。
+- [主循环](../../miroflow/agents/iterative_agent_with_rollback.py#L432)将末轮正常交卷记为 `completed`。回合用尽仍未收尾或提前触及上下文限制时，记为 `reached_limit`，按下一节分流。
 - worker 抛异常时转成一条错误结果交还 coordinator，状态记为 `aborted`，不拖垮整个任务。
 - 工具参数解析对长文本宽容：文件内容可用标签形式原样给出；JSON 中长文本字段转义出错时按位置恢复（`utils/parsing_utils.py`）。
 
@@ -136,15 +142,17 @@ agent 之间没有直接通信。worker 与 reviewer 的往返全部经框架中
 
 ### 4.3 检查
 
-三层检查，由便宜到昂贵，前一层不过就不进入后一层。
+文件检查和独立审查在派发循环中完成，coordinator 只评审没有裁决的条目。默认独立审查仅覆盖 compute-worker。
 
 | 层 | 检查什么 | 谁判定 | 不通过时 |
 |---|---|---|---|
-| ① 文件检查 | 契约声明的每个交付物存在且非空 | 框架，在 sandbox 内执行 | 缺失清单退回同一 worker |
+| ① 文件检查 | 契约声明的每个交付物存在且非空 | 框架，在 sandbox 内执行 | 正常结束且有对话历史时，默认让原会话补交一次 |
 | ② 独立审查 | 交付内容是否满足任务原文中属于本条目的要求 | reviewer，独立上下文、独立模型 | 阻断缺陷原样退回同一 worker |
 | ③ coordinator 评审 | 同上 | coordinator | 给出 `VERDICT[id]: REVISE` |
 
 第 ③ 层只在前两层没有给出结论时才发生：独立审查未启用、不覆盖该 worker、或审查运行出错。前两层给出的结论是最终的，coordinator 不能把审查者判不通过的改判为通过。
+
+[截断送审分支](../../miroflow/agents/base.py#L404)要求有会话历史，`independent` 和 `independent_on_turn_limit` 开启，worker 在审查范围内，且未查出缺失。框架标注截断时的强制总结。若文件检查不可用，`missing=None` 也可进入此分支，结果块标记 `NOT verified`。若确认缺文件，跳过补交与独立审查，状态机判返工。
 
 **独立审查的输入由框架组装**（`agents/subtask_review.py: build_brief`）：
 
@@ -188,7 +196,7 @@ agent 之间没有直接通信。worker 与 reviewer 的往返全部经框架中
 
 - **恢复的是对话，不是实例。** 每次续做都新建 worker 实例，把保存的对话加上一条追加消息交给它。middleware 运行状态不随对话恢复。
 - **缺陷跟随后续返工。** 审查留下的未解决缺陷存在会话里。coordinator 之后再发 `continue_subtask` 时，框架把这份清单原样附在它的指令后面。
-- **被截断的 worker 不自动续做。** 状态为 `reached_limit` 时不触发自动续做和独立审查，交由状态机处理：有缺失就直接进入 REVISE。
+- **被截断的 worker 不自动补交。** `reached_limit` 且缺文件时交给状态机判返工。参考配置开启 `independent_on_turn_limit`，保留对话且未查出缺失的 compute-worker 仍可送审，见[派发循环](../../miroflow/agents/base.py#L404)。
 - **返工后的交付同样经过文件检查和独立审查。**
 
 ---
@@ -200,7 +208,7 @@ agent 之间没有直接通信。worker 与 reviewer 的往返全部经框架中
 | 职责 | 拆解、派发、综合成报告 | 搜索、阅读，产出带引用的发现 | 在 sandbox 里写代码、计算、产出文件 | 对照任务原文审一次交付 |
 | 由谁启动 | 任务入口 | coordinator 的工具调用 | coordinator 的工具调用 | 框架，在派发循环内 |
 | 输入 | 任务原文 | 渲染后的契约 | 渲染后的契约，含 sandbox | 框架组装的审查任务 |
-| 工具 | plan、`create_sandbox`、只读查看、`write_report`，按阶段开放 | 搜索、抓取、阅读、plan 子条目 | sandbox 读写与执行、轻量搜索、plan 子条目 | sandbox 只读查看与执行 |
+| 工具 | plan、`create_sandbox`、只读查看、`write_report`，按阶段开放 | 搜索、抓取、读取容器文件、plan 子条目，无代码执行和写文件工具 | sandbox 读写与执行、轻量搜索、plan 子条目 | 查看文件、执行命令，提示词限制写入快照的 `scratch/` 目录 |
 | 模型 | 随运行指定 | 随运行指定 | 随运行指定 | 固定，默认 Claude |
 | 生命周期 | 整个任务一个实例 | 每次调用新建 | 每次调用新建 | 每次审查新建 |
 | 跨调用的连续性 | 自身对话 | 框架保存对话，可续做 | 框架保存对话，可续做 | 无；复核时由框架给出上一轮清单 |
@@ -209,17 +217,16 @@ agent 之间没有直接通信。worker 与 reviewer 的往返全部经框架中
 
 reviewer 的模型通过 `llm.pin_base: true` 固定，不受 `ACTIVE_LLM_CONFIG` 或 Harbor `--model` 的全局覆盖影响。可用环境变量 `EULERFLOW_REVIEWER_LLM` 更换。
 
+### 请求历史与缓存
+
+- [LLMClientBase](../../miroflow/llm/base.py#L246) 在发给模型的消息副本上裁剪，保留原会话供续做。首条任务消息始终保留，之后按 `user` / `tool` 消息计数，一条消息中的多个结果只计一次。worker 和 reviewer 在第 30 条时替换最早 15 条内容，此后每增加 15 条再替换一批。默认 coordinator 不做这项裁剪。
+- [OpenAI 客户端](../../miroflow/llm/gpt5_openai.py)修复历史中的调用与结果配对，转换为 `tool_calls` 和 `role: tool` 消息。批量裁剪减少历史前缀变化，实际缓存命中量由服务端返回。
+
 ---
 
 ## 六、阶段状态机
 
-实现：`middleware/phase_machine.py`。
-
-```
-PLAN ──► DISPATCH ──► REVIEW ──► REVISE ──► SYNTHESIZE
-             ▲           │          │
-             └───────────┴──────────┘     还有未关闭条目且预算未尽
-```
+实现见 [PhaseMachineMiddleware](../../miroflow/middleware/phase_machine.py#L145)，分支图见 [README 阶段状态机](../../README.md#阶段状态机)。独立审查在派发循环内运行，只有尚无裁决的条目才进入 coordinator 的 REVIEW 阶段。
 
 | 阶段 | 可用工具（phased 配置） | 何时离开 |
 |---|---|---|
@@ -337,7 +344,7 @@ export EULERFLOW_HARBOR_CONFIG=config/eulerbench/agent_multi_deep_research_compu
 
 Harbor 的 `--model` 会同时作用于 coordinator 和两个 worker（适配器只对文件名含 `multi_deep_research_compute` 的配置这样做，派生配置须保留这一段名字）；reviewer 的模型是固定的，默认 Claude，可用 `EULERFLOW_REVIEWER_LLM` 指向其他 `config/llm/base_*.yaml`。
 
-coordinator 和两个 worker 与模型交换工具调用的方式由顶层的 `tool_protocol` 决定，取值对应 `config/tool_protocol/` 下的文件：`text`（默认，模型在正文里写 `<use_mcp_tool>`）或 `native`（向接口声明工具，收发结构化调用）。也可以用环境变量 `EULERFLOW_TOOL_PROTOCOL` 切换。prompt 里"如何调用工具"那一节由所选协议的文件提供，prompt 模板本身不写调用格式。详见 `miroflow/llm/tool_protocol.py` 和仓库根目录 README 的"框架如何给模型配工具"一节。2026-11 的消融是在 `text` 下跑的；DeepSeek 走 `native` 尚未经真实运行验证。
+所有角色固定使用 `tool_protocol: openai`。提示词从 [openai.yaml](../../config/tool_protocol/openai.yaml) 加载工具说明。请求用 `tools` 声明函数，只执行模型返回的 `tool_calls`，每个结果带对应的 `tool_call_id`。历史文本协议仅见实验记录。
 
 三层审查的开关集中在顶层的 `review_layers`，下面各块通过插值引用它，消融配置只需覆盖这一块：
 
@@ -405,9 +412,9 @@ worker_turns:
     ...                        # 独立的调用合并进同一轮、有依赖的步骤串在一条命令里
 ```
 
-两个 worker 的 middleware 列表各有一个引用它的 `TurnClockMiddleware`（`conclude_turns: 1`：最后一轮拒绝工具调用，要求交报告）。这样正常收尾的 worker 状态是 `completed` 而不是 `reached_limit`。
+两个 worker 的 `TurnClockMiddleware` 引用上述开关。关闭时钟会同时停用首轮通知、提醒和末轮拦截，保留 `max_turns` 上限，reviewer 的独立时钟照常运行。
 
-worker 和 reviewer 只保留最近 15 个工具结果（`keep_tool_result: 15`），更早的替换为占位文字。顶层的 `keep_tool_result_batch`（默认 15，环境变量 `EULERFLOW_TRIM_BATCH`）决定裁剪位置多久移动一次：取 1 时每轮移动，请求前缀每轮都变，服务商的 prompt 缓存从裁剪处起全部失效；取 15 时每 15 个结果移动一次，窗口内保留 15–29 个结果，其间前缀不变。
+两个 worker 和 reviewer 配置 `llm.keep_tool_result: 15`，共享 `keep_tool_result_batch`（默认 15，环境变量 `EULERFLOW_TRIM_BATCH`）。达到保留量后，每次请求保留最近 15–29 条符合条件的消息。批量设为 1 时逐条裁剪。
 
 reviewer 是顶层的独立 agent 块。除常规 middleware 外同样带一个回合时钟，防止它一直调查到轮数用尽而没有结论：
 
@@ -418,14 +425,15 @@ reviewer:
     - type: TurnClockMiddleware
       max_turns: ${reviewer.max_turns}
       remind_at: [10, 4]        # 剩余这些轮数时提醒一次
-      conclude_turns: 1         # 最后这几轮拒绝工具调用，只允许给出结论
+      conclude_turns: 1         # 末轮请求工具时要求交卷，最多打回两次
       deliverable: "your review in the required <review> format"
   llm:
-    _base_: ${oc.env:EULERFLOW_REVIEWER_LLM,config/llm/base_claude48_anthropic.yaml}
+    _base_: ${oc.env:EULERFLOW_REVIEWER_LLM,config/llm/base_claude48.yaml}
+    tool_protocol: ${tool_protocol}
     pin_base: true              # Harbor --model 不改变 reviewer 的模型
 ```
 
-回合时钟的通知和提醒都追加在最近一条工具结果之后，不改动更早的消息和 system prompt，因此不破坏 prompt 缓存。
+普通工具并发由各角色的 `tool_execution.parallel` 控制，默认开启。`ParallelWorkerMiddleware.max_concurrency: 4` 单独控制同题并发 worker 数。
 
 ---
 
@@ -455,7 +463,8 @@ reviewer:
 
 | 脚本 | 用途 |
 |---|---|
-| `env/EulerMind/EulerFlow/eval/run_eval.sh <模式> ...` | 统一入口：选模式（review / none / coordinator / baseline / ablation）、工具协议、模型、题单和结果目录，再调用下面的脚本。用法见 `eval/README.md` |
+| [eval/run_eval.sh](../../eval/run_eval.sh) | 单 agent 用 `single`，多 agent 用 `multi`，审查角色由 `--review` 控制。`ablation` 执行批量对照，见[评测说明](../../eval/README.md) |
+| [eval/launch_env.py](../../eval/launch_env.py) | 从 EulerFlow 的 `.env` 读取启动配置，按主模型与独立 reviewer 的接口校验地址和密钥，字段见[模板](../../.env.template) |
 | `harborformat/scripts/run_phased_review.sh [任务目录]` | 用 phased 配置跑一道 Harbor 题，实时显示事件流，结束时打印奖励与失败项 |
 | `harborformat/scripts/replay_review.sh <trial 目录> <条目>` | 重放某次交付的独立审查：只运行 reviewer，使用当前代码与 prompt，约十几分钟 |
 | `scripts/replay_review.py` | 重放的 Python 部分，可单独使用，`--dry-run` 只生成审查任务文本 |
@@ -492,9 +501,13 @@ reviewer:
 
 ## 十二、实测情况
 
-### 审查消融（2026-11）
+### 修复后验证（Claude，原生协议）
 
-在 12 道题的子集上（4 个学科各 3 道，含 3 道审查题）对比了三种配置，每题每臂运行 1 次。coordinator 与 worker 为 `deepseek-v4-pro-0813`，reviewer 为 `claude-opus-4-8`；各臂的轮数、worker 调用次数、时限、沙盒资源相同。
+`logs/eval/claude48_native_v2` 的[最终计分表](../../logs/eval/claude48_native_v2/scoreboard.csv)包含 6 个 trial，解出 1 题，测试共通过 129/188，逐题通过率均值 68.9%。每题平均 142 分钟，计分表平均成本 $25.93。`q_0c3df0f7` 使用第 2 次尝试的产物补评分。36 次 worker 运行中 1 次截断，确认缺文件。27 次独立审查中 10 次判返工。详见 [独立修复记录](../changes/2026-11-17_phased_harness.md#修复验证)。
+
+### 审查消融（2026-11，DeepSeek，修复前）
+
+在 12 道题上（4 个学科各 3 道）对比修复前的三种配置。coordinator 与 worker 为 `deepseek-v4-pro-0813`，reviewer 为 `claude-opus-4-8`。两组多 agent 配置共用 40 回合的 coordinator、每次 50 回合的 worker 和 4 次常规派发加 1 次返工。单 agent 基线上限为 200 回合。
 
 - `full`：本配置。
 - `none`：三层审查全部关闭，规划、派发、汇总不变。
@@ -527,13 +540,12 @@ reviewer:
 | coordinator 把带交付物的计算项派给了 search worker | search worker 没有沙盒，只能在回复里"写"文件，生成极长、反复超时。契约目前不拒绝这种派发 |
 | 单次生成过长导致请求超时 | worker 在一次回复里写完整个大脚本，超过 300 秒被切断后原样重试；两层重试叠加，一轮可耗 45 分钟以上 |
 | coordinator 把整道题塞进一个计划项 | `q_029f2a3b` 的 `full` 臂把 7 个交付物交给一个 worker，只用了 1 次 worker 调用；独立审查判通过，最终 34 项只过 11 项 |
-| 审查只对照 coordinator 写的验收条件 | 验收条件漏掉的题目要求，审查者查不出来 |
-| reviewer 读不到 `/app/data` | 输入数据目录不在 `read_artifact` 的可读范围内 |
+| 旧版审查遗漏验收条件之外的要求 | 当前 [reviewer 提示词](../../config/prompts/prompt_reviewer.yaml#L49)要求对照任务原文核查本条目范围内的要求 |
+| `read_artifact` 读不到 `/app/data` | 输入目录在该工具的可读范围之外。reviewer 仍可执行命令 |
 | Claude 做 worker 时全部撞轮数上限，独立审查一次未启动（2026-11-17，`logs/eval/claude48_native`） | worker 看不到 50 轮的上限，一轮只发一个调用；当时框架只审正常结束的 worker。3 道题 10 次 worker 运行全部 `reached_limit`。已改：`worker_turns` 回合时钟、`independent_on_turn_limit` |
 | 同一次运行单题成本 $61.67，输入 token 近半按全价计费 | 原生协议下工具结果那一轮只有 `tool_result` 块，原来的缓存断点只打在文本块上，对话部分从未被缓存；逐条裁剪又使前缀每轮变化。已改：断点也打在 `tool_result` 块上，成批裁剪 |
 | 网页抓取全部失败 | `scrape_and_extract_info` 的摘要模型返回 `Invalid token`（`.env` 里的 `SUMMARY_LLM_*`）。消融批次里同样如此。search worker 因此只能依靠搜索摘要。未修，属环境配置 |
 
-上面两项修改已有单元测试，真实运行的效果以 `logs/eval/claude48_native_v2` 为准（2026-11-17 14:19 启动，撰写时尚无结果）。
 
 ### 更早的单次运行
 
@@ -545,7 +557,7 @@ reviewer:
 
 | 限制 | 说明 |
 |---|---|
-| 没有上下文压缩 | 只有工具结果截断和成批丢弃；worker 自己写的长内容始终留在历史里。coordinator 没有任何保护 |
+| 历史裁剪范围有限 | 批量裁剪只替换旧的 `user` / `tool` 消息内容，长篇 `assistant` 消息仍占上下文，默认 coordinator 不使用该裁剪策略 |
 | 运行限额只有轮数 | 没有单个 worker 的墙钟上限和 token 上限，没有任务级总预算 |
 | 派发是同步阻塞的 | coordinator 在 worker 返回前不能做任何事，不能中途取消 |
 | search worker 不经过独立审查 | 没有工具层的搜索证据记录可供核查 |
@@ -558,7 +570,8 @@ reviewer:
 | 契约不校验 worker 是否有沙盒 | 带交付物的条目可以被派给 search worker（见第十二节） |
 | 超时重试有两层 | 框架 3 次 × SDK 2 次，且不会提示 worker 分段写文件 |
 | 回合时钟与"文件未写完不许结束"可能相互作用 | compute worker 最后一轮被拒绝工具调用后，若交付物仍缺，StallGuard 会再要求它写文件；两边各有重试上限，最坏情况仍以截断结束。未经真实运行验证 |
-| worker prompt 仍写着一轮一个 sandbox 调用 | "合并调用"只由框架通知提出，prompt 未改；模型是否照做有待实测 |
+| 合并调用由模型决定 | 框架建议合并独立调用，计算 worker 的提示词仍倾向每轮执行下一次沙盒调用 |
+| 并发环境变量的布尔解析 | 参考 YAML 将 `PARALLEL_TOOL_EXECUTION=false` 解析为非空字符串，`ToolManager` 仍启用并发。串行执行需在角色配置中直接设置布尔值 `tool_execution.parallel: false` |
 | 计费汇总偏低 | reviewer 的 token 计入 coordinator 的计数并按其单价计算 |
 | 文件修改需整份重写 | 没有按片段修改文件的工具 |
 | 只适配了 Harbor sandbox | 文件检查与快照的 `harbor` 模式依赖任务容器；Docker、E2B 版工具未同步 |
@@ -579,10 +592,11 @@ reviewer:
 | `miroflow/utils/parsing_utils.py` | 长文本工具参数的宽容解析 |
 | `miroflow/llm/factory.py` | `pin_base`：固定某个 agent 的模型 |
 | `miroflow/logging/progress.py` | `[EF]` 进度事件 |
-| `miroflow/llm/tool_protocol.py`、`config/tool_protocol/{text,native}.yaml` | 工具协议：是否声明工具、prompt 中的调用说明、原生协议的历史修复与格式转换 |
-| `miroflow/middleware/turn_clock.py` | 回合时钟：开场告知预算，临近轮数上限时提醒，最后几轮只允许给结论；worker 和 reviewer 共用 |
-| `miroflow/llm/base.py`、`miroflow/llm/claude_anthropic.py` | 历史裁剪（`keep_tool_result`、`keep_tool_result_batch`）；Claude 的缓存断点 |
+| `miroflow/llm/tool_protocol.py`、`config/tool_protocol/openai.yaml` | OpenAI 函数声明、提示词、历史配对与消息转换 |
+| `miroflow/middleware/turn_clock.py` | worker 首轮预算通知，worker 与 reviewer 的余量提醒和末轮收尾 |
+| `miroflow/llm/base.py`、`miroflow/llm/gpt5_openai.py` | 历史裁剪（`keep_tool_result`、`keep_tool_result_batch`）和请求构造 |
 | `eval/run_eval.sh`、`eval/README.md` | 评测统一入口与说明 |
+| `.env.template`、`eval/launch_env.py`、`tests/utils/test_eval_launcher.py` | 模型和工具环境配置、按角色校验及离线启动测试 |
 | `web_app/run_review_web.sh`、`config/agent_review_harness.yaml` | 网页端运行本配置：本地常驻沙盒容器代替 Harbor 任务容器 |
 | `tests/llm/test_history_trim_cache.py`、`tests/middleware/test_turn_clock.py` | 裁剪与缓存前缀；回合时钟 |
 | `config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml` | 本配置（自包含） |

@@ -4,6 +4,7 @@
 
 """MiroFlow Web API - FastAPI application entry point."""
 
+import os
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -17,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 # Load environment variables
-dotenv.load_dotenv()
+dotenv.load_dotenv(dotenv_path=os.getenv("EULERFLOW_ENV") or Path(__file__).resolve().parents[1] / ".env")
 
 from .api.dependencies import init_dependencies  # noqa: E402
 from .api.routes import configs, health, tasks, uploads  # noqa: E402
@@ -33,20 +34,19 @@ async def lifespan(app: FastAPI):
     config.logs_dir.mkdir(parents=True, exist_ok=True)
     init_dependencies()
 
-    # Reset tasks stuck in running/pending state from a previous server process
-    from .core.session_manager import SessionManager
-
-    _session_manager = SessionManager(config.sessions_dir)
-    stuck_tasks, _ = _session_manager.list_tasks(page=1, page_size=1000)
-    for task in stuck_tasks:
-        if task.status in ("running", "pending"):
-            _session_manager.update_task(
-                task.id,
-                {
-                    "status": "failed",
-                    "error_message": "Server restarted — task was interrupted",
-                },
-            )
+    # Runners survive Uvicorn restarts. Reconcile only abandoned leases.
+    from .api.dependencies import get_task_executor, get_session_manager
+    sessions = get_session_manager()
+    runtime = get_task_executor()
+    for task in sessions.list_tasks(page_size=1000000)[0]:
+        if task.status not in ("pending", "running"):
+            continue
+        if (runtime.root / task.id).is_dir():
+            runtime.reconcile(task)
+        else:
+            sessions.update_task(task.id, {
+                "status": "failed", "error_message": "旧版进程内任务未能跨服务重启保留。",
+            })
 
     yield
     # Shutdown - cleanup if needed

@@ -1,294 +1,399 @@
-# EulerFlow
+# EulerFlow Framework Design Guide
 
-EulerFlow 是一个多 agent 科研任务框架。本文说明它的参考 harness：**多 agent + 三层 artifact 审查**，用于 Harbor 格式的科研任务（给定数据和要求，产出代码、结果文件和报告，由隐藏测试评分）。
+## Overview
 
-核心设计一句话：**框架有状态，agent 相对无状态。** 流程、预算、检查、重试由框架持有和执行；agent 只在被调用的那一次里做判断和执行。
+EulerFlow is a multi-agent framework built for scientific research tasks. Its core architecture combines **multi-agent collaboration with three-layer artifact review**, designed for Harbor-format research benchmarks (given input data and task requirements, produce code, result files, and a research report evaluated by a hidden test suite).
 
-| 想了解 | 看哪里 |
-|---|---|
-| 怎么装、怎么跑 | 本文第一、二节 |
-| 框架怎么组织 agent | 本文第三节；完整说明书 [`docs/architecture/phased_harness.md`](docs/architecture/phased_harness.md) |
-| 有哪些配置开关 | 本文第四节 |
-| 2026-11-17 修复的四个问题 | 本文第五节 |
-| 实测结果与已知限制 | 本文第六、七节 |
-| 评测模式、每个角色的工具清单、启动后的检查项 | [`eval/README.md`](eval/README.md) |
+Core design principle: **"Stateful framework, relatively stateless agents."** Workflow orchestration, budget enforcement, deliverable verification, and retries are owned and executed by the framework; agents focus solely on reasoning and execution within each individual invocation.
+
+| Topic | Section / Document |
+| --- | --- |
+| Installing dependencies and running evaluations | Sections 1 and 2 |
+| Tracing from CLI launch commands to the Python main loop | [Startup Call Chain](#startup-call-chain) |
+| Modifying role permissions, dispatch contracts, and review logic | [Role Allocation](#role-allocation) · [State Ownership](#state-ownership) · [Phase State Machine](#phase-state-machine) · [Typed Dispatch](#typed-dispatch) · [Review Loop](#review-loop) |
+| How the framework organizes and schedules agents | Section 3; full specification in [`docs/architecture/phased_harness.md`](docs/architecture/phased_harness.md) |
+| Turn control, tool concurrency, and context caching | [Turns and Tool Execution](#turns-and-tool-execution) · [Context and Caching](#context-and-caching) |
+| Configuration options and environment switches | Section 4 |
+| Known limitations | Section 5 |
+| Running the web app, checkpoint recovery, and troubleshooting | Section 6 |
+| Running custom queries via CLI | Section 7 |
+| Evaluation modes, per-role tool lists, and post-launch checks | [`eval/README.md`](eval/README.md) |
 
 ---
 
-## 一、安装
+## 1. Installation
 
-依赖用 uv 管理（`uv.lock` 自动生成，不需要手工维护）。
+EulerFlow manages dependencies with `uv` (`uv.lock` is auto-generated and requires no manual maintenance):
 
 ```bash
 cd EulerFlow
-uv sync          # 按 lock 安装依赖到 .venv
+uv sync          # Install dependencies into .venv according to uv.lock
 ```
 
-需要准备的密钥：
+### Configuring API Keys
 
-| 文件 | 内容 | 谁用 |
-|---|---|---|
-| 仓库根目录 `tensior-dpsk-v4.yaml` | OpenAI 兼容接口的地址与密钥 | coordinator、worker、单 agent 基线（走 OpenAI 兼容客户端时） |
-| 仓库根目录 `config-claude48.yaml` | Anthropic 接口的地址与密钥 | reviewer；以及 `--model claude-opus-4-8-anthropic` 时的全部角色 |
-| `EulerFlow/.env` | `SERPER_*`（搜索）、`JINA_*` 与 `SUMMARY_LLM_*`（网页抓取与摘要）等工具密钥 | 搜索和抓取工具 |
+Run `cp -n .env.template .env` inside `EulerFlow` and edit your local `.env`. If the file already exists, fill in any missing fields based on the [template](.env.template).
 
-评测脚本启动时读前两个文件并导出为 `OPENAI_*`、`ANTHROPIC_*` 环境变量；可用 `LLM_YAML`、`REVIEWER_YAML` 指向别的文件。
+| Purpose | `.env` Field | When to Configure |
+| --- | --- | --- |
+| Primary model | `EULERFLOW_MODEL` | Defaults to `deepseek-v4-pro-0813` in Harbor; override per run with `--model` |
+| OpenAI-compatible API | `OPENAI_BASE_URL`, `OPENAI_API_KEY` | Shared by all roles; the endpoint must support `tools` and `tool_calls` in Chat Completions |
+| Search & web scraping | `SERPER_API_KEY`, `JINA_API_KEY` | Required when using search or web-scraping tools |
+| Webpage summarization | `SUMMARY_LLM_BASE_URL`, `SUMMARY_LLM_API_KEY`, `SUMMARY_LLM_MODEL_NAME` | Required when scraping webpages and generating summaries |
+
+Single-task evaluation, batch evaluation, review replay, and the web app all share the [environment loader script](../../../harborformat/scripts/_llm_env.sh) and [launch_env.py](eval/launch_env.py), with no dependency on root-level repository credential files. Base URLs and API keys are read as pairs, and exported environment variables take precedence over `.env`. Within the same source, the optional `EULERFLOW_OPENAI_BASE_URL` / `EULERFLOW_OPENAI_API_KEY` pair takes precedence over the generic `OPENAI_*` pair for evaluation and web runs. When default full review is enabled, the same service must support both the primary model and the reviewer model.
 
 ---
 
-## 二、启动评测
+## 2. Running Evaluations
 
-统一入口是 `eval/run_eval.sh`。
+### Choosing an Agent Configuration
+
+The first argument to [eval/run_eval.sh](eval/run_eval.sh) selects the agent organization mode for Harbor tasks. The table below also lists standalone research configurations loaded via `--config` in [run_single_task.py](scripts/run_single_task.py):
+
+| Mode | Harbor Evaluation Config | General Research Config |
+| --- | --- | --- |
+| `single` (single-agent) | [Search & Code Execution](config/eulerbench/agent_baseline_search_code_harbor.yaml): one agent handles search, computation, and report writing | [Basic Search](config/agent_baseline_search.yaml) · [Deep Research](config/agent_deep_research.yaml) · [Planned Deep Research](config/agent_deep_research_plan.yaml) |
+| `multi` (multi-agent) | [Research & Compute](config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml): coordinator decomposes and dispatches search/compute subtasks and synthesizes the report | [Multi-Agent Search](config/agent_multi_deep_research.yaml) · [Multi-Agent Search & Compute](config/agent_multi_deep_research_compute.yaml) |
+
+`multi` enables full review by default; use `--review` to configure which roles participate in verification (see [Role Allocation](#role-allocation)). `ablation` runs a batch controlled comparison across the same task list with three arms: multi-agent full review, multi-agent without review, and single-agent baseline.
 
 ```bash
 cd env/EulerMind/EulerFlow
 
-# 参考 harness，跑一道题（前台，实时显示事件）
-eval/run_eval.sh review --task ../../../harborformat/chemistry/q_909fa571
+# Single-agent: run a single task in the foreground
+eval/run_eval.sh single --task ../../../harborformat/chemistry/q_909fa571
 
-# 参考 harness，跑一个题单（后台 tmux，可断点续跑）
-eval/run_eval.sh review --tasks reviewtask --name my_run
+# Multi-agent: preview the task list, then launch in the background
+eval/run_eval.sh multi --tasks reviewtask --dry-run
+eval/run_eval.sh multi --tasks reviewtask --name my_run
 
-# 换模型和工具协议：Claude 走 Anthropic 接口，原生工具调用
-eval/run_eval.sh review --tasks reviewtask --protocol native \
-    --model claude-opus-4-8-anthropic --name claude48_native
+# Multi-agent: specify Claude as the primary model
+eval/run_eval.sh multi --tasks reviewtask \
+    --model claude-opus-4-8 --name claude48_openai
 
-# 审查消融：同一批题上跑 full / none / baseline
-eval/run_eval.sh ablation
+# Preview batch ablation experiment
+eval/run_eval.sh ablation --dry-run
 
-# 看进度 / 跟日志 / 停止
-eval/run_eval.sh review --name my_run --status
-eval/run_eval.sh review --name my_run --follow
-eval/run_eval.sh review --name my_run --stop
+# Check status, tail logs, or stop a run
+eval/run_eval.sh multi --name my_run --status
+eval/run_eval.sh multi --name my_run --follow
+eval/run_eval.sh multi --name my_run --stop
 ```
 
-| 模式 | 含义 |
-|---|---|
-| `review` | 多 agent + 三层审查（参考 harness） |
-| `none` | 多 agent，审查全关（消融用） |
-| `coordinator` | 多 agent，只关独立审查者（消融用） |
-| `baseline` | 单 agent，自己搜索加写代码 |
-| `ablation` | `review` + `none` + `baseline` 跑同一批题，给出配对计分表 |
+Single-task runs write to `logs/eval/single/<config_name>/` by default; batch runs write to `logs/eval/<name>/`. Always assign a distinct `--name` to each batch.
 
-结果默认写到 `logs/eval/<name>/`：
+| Log / Artifact File | Description |
+| --- | --- |
+| `journal.md` | Appends one summary line per completed task (passed tests, elapsed time, cost) |
+| `scoreboard.txt` / `.csv` | Aggregated evaluation scoreboard |
+| `<arm>/<task>__a<n>/<trial>/agent/eulerflow.stdout` | Full per-task stdout log; run `grep '^\[EF '` to extract the event stream |
+| `launches.log` | Full launch arguments recorded for each run |
 
-| 文件 | 内容 |
-|---|---|
-| `journal.md` | 每完成一题记一行（测试通过数、耗时、成本） |
-| `scoreboard.txt` / `.csv` | 计分表 |
-| `<臂>/<题>__a<n>/<试验>/agent/eulerflow.stdout` | 单题完整日志；`grep '^\[EF '` 得到事件流 |
-| `launches.log` | 每次启动的参数 |
+### Model Selection
 
-跑批量时保持电脑不睡眠（接电、开盖，`caffeinate -dims -t 86400 &`）。
+The primary model is resolved in order of precedence: `--model` > exported `MODEL` > `EULERFLOW_MODEL` > default. The adapter applies the [model mapping table](../../../harborformat/agents/eulerflow_search_code.py#L128) and [_euler_llm_overrides](../../../harborformat/agents/eulerflow_search_code.py#L380) to override either the single agent or the coordinator and both workers.
 
-### 模型怎么选
+| `--model` | Config File | Protocol |
+| --- | --- | --- |
+| `deepseek-v4-pro` | `config/llm/base_deepseek.yaml` | OpenAI-compatible |
+| `claude-opus-4-8` | `config/llm/base_claude48.yaml` | OpenAI-compatible |
 
-`--model` 的名字决定用 `config/llm/` 下的哪个文件，作用于 coordinator 和两个 worker（映射表在 `harborformat/agents/eulerflow_search_code.py`）：
+The reviewer model is pinned via `pin_base` in [build_llm_client](miroflow/llm/factory.py#L31) and does not change with `--model`. It defaults to `config/llm/base_claude48.yaml`. If your endpoint does not serve that model, set `EULERFLOW_REVIEWER_LLM` in `.env` to point to another available config.
 
-| `--model` | 配置文件 | 接口 |
-|---|---|---|
-| `deepseek-v4-pro`（默认） | `config/llm/base_deepseek.yaml` | OpenAI 兼容 |
-| `claude-opus-4-8` | `config/llm/base_claude48.yaml` | OpenAI 兼容（经中转） |
-| `claude-opus-4-8-anthropic` | `config/llm/base_claude48_anthropic.yaml` | Anthropic |
-
-reviewer 的模型固定为 `base_claude48_anthropic.yaml`，不随 `--model` 变；用 `EULERFLOW_REVIEWER_LLM` 更换。
-
-接口与工具协议的组合里，实跑过的有三种：OpenAI 兼容 + 文本协议（DeepSeek）、Anthropic + 文本协议、Anthropic + 原生协议。**OpenAI 兼容 + 原生协议只有单元测试，没有对真实接口跑过。**
+All roles use OpenAI function calling uniformly: requests declare tools via `tools`, models invoke them via `tool_calls`, and the framework returns outputs with `role: tool` and matching `tool_call_id`. XML tags inside response text do not trigger tool execution.
 
 ---
 
-## 三、框架怎么工作
+## 3. Core Architecture and Execution Mechanics
 
-### 设计立场
+### Startup Call Chain
 
-| 原则 | 含义 |
-|---|---|
-| 确定的事归代码 | 现在处于哪一步、还剩多少预算、文件在不在、缺陷送给谁，都由代码判定 |
-| 判断的事归模型 | 怎么拆题、用哪个 worker、怎么写代码、内容是否达标、报告怎么写 |
-| 模型输出不可信其形式 | 代码要解析的模型输出都有宽容解析、一次修复机会和原文兜底 |
-| 一切重试都有上限 | 上限用尽后或推进、或放行、或如实上报，不会原地空转 |
-| 检查者不经过被检查者 | 审查者的输入由框架组装，缺陷由框架送达，coordinator 不在这条路径上 |
+The table below traces the default `eval/run_eval.sh multi` execution path. `harborformat/` resides at the workspace root (three levels above this README); if only the `EulerMind` sub-repository is checked out, inspect these external scripts in the full workspace.
 
-"相对无状态"的含义：每个 agent 实例是一次性的，调用结束即销毁。worker 能"接着干"，是因为框架保存了它的对话，下一次调用时交给一个新建的实例。
+| Stage | Code Entry Point | Responsibility |
+| --- | --- | --- |
+| 1. Config selection | [eval/run_eval.sh](eval/run_eval.sh#L77) | Selects the config based on `single` / `multi` and review policy; the default MDR batch arm is `full` |
+| 2a. Single-task launch | [single-task branch](eval/run_eval.sh#L106) → [run_phased_review.sh](../../../harborformat/scripts/run_phased_review.sh#L48) | Exports `EULERFLOW_HARBOR_CONFIG`, loads `.env`, validates required model credentials, and runs `harbor run` in the foreground |
+| 2b. Batch launch | [task-list branch](eval/run_eval.sh#L125) → [run_review_ablation.sh](../../../harborformat/scripts/run_review_ablation.sh#L154) → [_review_ablation_worker.sh](../../../harborformat/scripts/_review_ablation_worker.sh#L16) | Loads `.env` before spawning tmux; `arm_config` picks per-arm configs (`full` uses [the YAML inheriting the reference config](config/eulerbench/ablation/multi_deep_research_compute_phased_review_full.yaml)), and `--parallel` sets trial concurrency |
+| 3. Harbor adapter | [EulerFlowSearchCodeAgent.run](../../../harborformat/agents/eulerflow_search_code.py#L257) | Resolves the existing task container, injects `HARBOR_SANDBOX_CONTAINER`, passes the prompt, config, and model overrides to the host EulerFlow subprocess, and writes stdout to `agent/eulerflow.stdout` |
+| 4. Config load & main agent init | [main in run_single_task.py](scripts/run_single_task.py#L416) → [load_config](config/__init__.py#L17) → [test_single_task](scripts/run_single_task.py#L47) → [build_agent_from_config](miroflow/agents/factory.py#L26) | Merges config and CLI overrides via Hydra; initializes the run directory and `PLAN_FILE_PATH`, then instantiates the coordinator according to `entrypoint: main_agent` and `type` |
+| 5. Main loop | [run_single_task](miroflow/benchmark/task_runner.py#L396) → [run_single_retry](miroflow/benchmark/task_runner.py#L290) → [BaseAgent.run](miroflow/agents/base.py#L133) → [run_internal](miroflow/agents/iterative_agent_with_rollback.py#L101) | Executes each turn sequentially: LLM call, tool call validation, regular tool and subtask execution, result handling, and phase transition commit |
+| 6. Delivery & export | [write_report](miroflow/tool/mcp_servers/code_sandbox_harbor.py#L574) → [adapter teardown](../../../harborformat/agents/eulerflow_search_code.py#L339) | For standard research tasks, the coordinator writes `/app/report.md`; after subprocess exit, the adapter checks/recovers the report as needed, embeds charts, exports artifacts, and records usage |
 
+> **Tip**: Always inspect `agent/task_question.txt` first when verifying review criteria. While preserving Harbor's original `instruction.md`, the adapter strips environment and grading wrapper sections via [_euler_task_question](../../../harborformat/agents/eulerflow_search_code.py#L146). Throughout this document, "original task prompt" refers to this filtered text passed to EulerFlow.
+
+The web app uses a separate entry point: [run_review_web.sh](web_app/run_review_web.sh) launches the container and web server, [Runtime](web_app/core/runtime.py) spawns an isolated Python execution process, and [TaskExecutor](web_app/core/task_executor.py) calls [sandbox_prep](web_app/core/sandbox_prep.py) to prepare task inputs. When [agent_review_harness.yaml](config/agent_review_harness.yaml) is selected, everything from main-agent construction onward reuses the exact same factory and main loop.
+
+### Design Stance
+
+| Principle | Meaning |
+| --- | --- |
+| Deterministic logic belongs in code | Current phase, remaining budget, deliverable existence, and defect routing are all decided by deterministic code |
+| Judgment belongs to the model | Task decomposition, worker selection, coding, quality assessment, and report synthesis are delegated to the LLM |
+| Never trust model output formatting | Every model output parsed by code has tolerant parsing, one formatting-repair opportunity, and a raw-text fallback |
+| Every retry has an upper bound | Once exhausted, the framework advances, allows pass-through, or reports honestly—never spinning indefinitely |
+| Reviewers bypass the reviewed | Review inputs are assembled directly by the framework, and defects are delivered verbatim to workers without passing through the coordinator |
+
+The coordinator persists for the entire task lifecycle. Workers and reviewers are freshly instantiated on every invocation and close their tool sessions upon exit; worker continuation works by injecting the saved conversation history into a fresh instance.
+
+```text
+                         ┌──────────────────────── Framework (Stateful) ─────────────────────────┐
+                         │ Phase State Machine │ Budget Ledger │ Plan Item States                │
+                         │ Session Store │ Ownership Ledger │ Contracts │ Snapshots │ Turn Clock │
+                         └───────────────────────────────────────────────────────────────────────┘
+                                 ▲ R/W                           ▲ R/W
+   Task ──► coordinator ── execute_subtask ──► Dispatch Loop ──► worker (ephemeral instance)
+            (plan / synth)                          │                │ write files, run code
+                 ▲                                  │◄───────────────┘ report
+                 │                                  │ (1) File check ──missing──► resume same worker
+                 │                                  │ (2) Freeze compute snapshot, launch reviewer
+                 │                                  │       blocking defects ──verbatim──► same worker fixes
+                 │                                  │       after fix ──► reviewer re-verifies
+                 └──── report + result block + verdict ──┘
+                 └──── (3) Issue VERDICT only for undecided items
 ```
-                         ┌──────────────── 框架（有状态）────────────────┐
-                         │ 阶段状态机 │ 预算账本 │ plan 条目状态        │
-                         │ 会话存储   │ 归属台账 │ 契约 │ 快照 │ 回合时钟 │
-                         └────────────────────────────────────────────────┘
-                                 ▲ 读写                    ▲ 读写
-   任务 ──► coordinator ── execute_subtask ──► 派发循环 ──► worker（一次性实例）
-            （拆解/综合）                         │              │ 写文件、跑代码
-                 ▲                                │◄─────────────┘ 报告
-                 │                                │ ① 文件检查 ──缺失──► 同一 worker 续做
-                 │                                │ ② 冻结快照
-                 │                                │ ③ reviewer（一次性实例，独立模型）
-                 │                                │      阻断缺陷 ──原样──► 同一 worker 修
-                 │                                │      修完 ──► reviewer 复核
-                 └──── 报告 + 结果块 + 审查结论 ──┘
+
+### Role Allocation
+
+All four roles belong to `multi` mode. Use `--review` to adjust verification ownership while keeping planning, dispatch, and computation workflows unchanged.
+
+| Multi-Agent Review Policy | (1) File Check | (2) Independent Reviewer | (3) Coordinator Review |
+| --- | --- | --- | --- |
+| `--review full` (default) | On | Reviews compute deliverables | Reviews undecided items and orchestrates revisions |
+| [`--review coordinator`](config/eulerbench/ablation/multi_deep_research_compute_phased_review_coordinator.yaml) | On | Off | Handles all content review and revision scheduling |
+| [`--review none`](config/eulerbench/ablation/multi_deep_research_compute_phased_review_none.yaml) | Off | Off | Skips review and revision; proceeds directly to report synthesis |
+
+| Dimension | coordinator | agent-worker | compute-worker | reviewer |
+| --- | --- | --- | --- | --- |
+| Core responsibility | Task decomposition, dispatch, and final report synthesis | Literature search and reading; produces cited findings | Writes code, runs computations, and produces files in the sandbox | Independently audits a single deliverable against the original task prompt |
+| Role config | [main_agent](config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml#L84) | [agent-worker](config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml#L240) | [compute-worker](config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml#L291) | [reviewer](config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml#L359) |
+| Role prompt | [Coordination & Synthesis](config/prompts/prompt_outer_deep_research_compute_harbor_phased.yaml) | [Search & Citation](config/prompts/prompt_worker_deep_research.yaml) | [Compute & Delivery](config/prompts/prompt_compute_worker_harbor.yaml) | [Review & Verification](config/prompts/prompt_reviewer.yaml) |
+| Tools & boundaries | Plan management, subtask dispatch, sandbox connection, artifact inspection, `write_report` | Search, scraping, [container file reading](miroflow/tool/mcp_servers/reading_mcp_harbor.py#L115), sub-item management; no code execution or file-writing tools | Search, sub-item management, code execution, file read/write; no `write_report` | Artifact inspection, code execution/re-runs; no dedicated file-writing tool; prompt restricts writes to snapshot `scratch/` |
+| Lifecycle | Single instance for the entire task | New instance per call | New instance per call | New instance per review |
+| Turn limit | 40 | 50 | 50 | 40 |
+
+All four roles share `IterativeAgentWithToolAndRollback`. When modifying permissions, check each role's `tools` and `tool_blacklist` first, then inspect tool filtering in [ToolManager.get_all_tool_definitions](miroflow/tool/manager.py#L325). The coordinator is additionally constrained by [phase rules](config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml#L173). Note that only the two workers are registered under [main_agent.sub_agents](config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml#L120); the reviewer is instantiated dynamically by the framework inside the dispatch loop.
+
+### State Ownership
+
+| Tracked State | Owner & Update Timing | Code Location |
+| --- | --- | --- |
+| Current phase, regular/revision counts, pending reviews, verdicts, successful calls | The main loop creates a `middleware_session` per run; each middleware stores state per instance, and the phase machine settles accounting in `after_turn` | [BaseMiddleware._state](miroflow/middleware/base.py#L53) · [PhaseMachineMiddleware._init_state](miroflow/middleware/phase_machine.py#L183) |
+| Original task prompt, sessions, deliverable ownership | The framework maintains `_task_description`, `_worker_sessions`, `_worker_session_counters`, and `_contracts_by_item` on the coordinator instance to resume conversations by session and query file ownership by plan item | [save task text](miroflow/agents/iterative_agent_with_rollback.py#L107) · [register ownership](miroflow/agents/base.py#L341) · [save session](miroflow/agents/base.py#L489) |
+| Plan & progress | `PLAN_FILE_PATH` points to the run's `plan.json`; the coordinator creates top-level items, workers may edit only sub-items, and the phase machine updates top-level status and defect notes | [plan_file_path](miroflow/plan/schema.py#L35) · [plan permission check](miroflow/tool/mcp_servers/plan_manager_mcp_server.py#L27) · [_set_item](miroflow/middleware/phase_machine.py#L209) |
+| Sandbox & delivery evidence | `create_sandbox` attaches to the Harbor container and middleware caches `sandbox_id`; the container persists `/app/coding`, `/app/results`, `/app/logs/exec`, and `/app/logs/review_snapshots` | [attach container](miroflow/tool/mcp_servers/code_sandbox_harbor.py#L407) · [log execution](miroflow/tool/mcp_servers/code_sandbox_harbor.py#L490) · [create snapshot](miroflow/agents/subtask_review.py#L147) |
+
+Three core identifiers have distinct roles: `plan_item_id` identifies a work item, `session_id` identifies a resumable worker conversation, and `sandbox_id` identifies the execution environment. `plan.json` tracks plan progress only and cannot restore worker conversations after a process restart on its own.
+
+### Phase State Machine
+
+```text
+PLAN → DISPATCH → Dispatch loop returns
+                    ├─ Items still missing verdicts → REVIEW → Aggregate verdicts
+                    └─ All verdicts present ──────────────────→ Aggregate verdicts
+Aggregate verdicts
+  ├─ Defects found & revision budget left → REVISE → Re-enter dispatch loop
+  ├─ Pending work & regular budget left ──→ DISPATCH
+  └─ Otherwise ───────────────────────────→ SYNTHESIZE → write_report
 ```
 
-### 四个角色
+**Independent review happens inside the dispatch loop.** Seeing a reviewer in logs while the coordinator skips the `REVIEW` phase is completely normal. To trace a single coordinator turn, read [PhaseMachineMiddleware](miroflow/middleware/phase_machine.py#L145) in this order:
 
-| | coordinator | agent-worker | compute-worker | reviewer |
-|---|---|---|---|---|
-| 职责 | 拆解、派发、综合成报告 | 搜索、阅读，产出带引用的发现 | 在沙盒里写代码、计算、产出文件 | 对照任务原文审一次交付 |
-| 工具 | plan、只读查看、`write_report`，按阶段开放；把 worker 当工具调用 | 搜索、抓取、阅读 | 沙盒读写与执行、搜索 | 沙盒只读查看与执行 |
-| 沙盒 | 只读 | 无 | 读写 | 只读（审的是冻结快照） |
-| 生命周期 | 整个任务一个实例 | 每次调用新建 | 每次调用新建 | 每次审查新建 |
-| 回合上限 | 40 | 50 | 50 | 40 |
+1. [before_llm_call & after_model](miroflow/middleware/phase_machine.py#L457): Injects phase instructions, parses `VERDICT` entries, and validates tool permissions, plan items, and remaining budget. Out-of-bounds calls are rejected up to 3 times by default, after which a warning is logged and execution proceeds.
+2. [after_tool_calls_batch](miroflow/middleware/phase_machine.py#L489) & [after_turn](miroflow/middleware/phase_machine.py#L503): Collects structured outcomes by call ID, excludes pre-dispatch rejections, settles dispatch budgets, updates the plan, and decides whether `REVIEW` is needed.
+3. [_finish_review](miroflow/middleware/phase_machine.py#L265) & [_on_no_calls](miroflow/middleware/phase_machine.py#L395): Marks passed items `done`, records unresolved defects in the plan, transitions to `REVISE` when budget allows, or marks failed items `cancelled` when budget is exhausted. `_on_no_calls` handles plain-text replies without tool calls, checking whether required `compute-worker` calls and a successful `write_report` occurred (with bounded nudges).
 
-### 阶段状态机
+### Turns and Tool Execution
 
-```
-PLAN ──► DISPATCH ──► REVIEW ──► REVISE ──► SYNTHESIZE
-             ▲           │          │
-             └───────────┴──────────┘     还有未关闭条目且预算未尽
-```
+A single model response may emit multiple tool calls, counting collectively as one turn. Turn limits apply per agent invocation; when a worker resumes, its history is restored while its turn counter resets. Coordinator dispatches to workers are budgeted separately.
 
-coordinator 每个阶段只能用该阶段开放的工具，越界的一轮会被打回。阶段切换只依据事实：已执行的调用、worker 结果里的结构化结论、plan 文件、剩余预算（默认 4 次 worker 调用加 1 次返工）。模型的叙述不参与判断。
+| Role | Default Limit | [Turn Clock](miroflow/middleware/turn_clock.py#L85) Notifications |
+| --- | --- | --- |
+| coordinator | 40 turns | No turn clock attached; the phase machine reports remaining dispatch budget |
+| Both workers | 50 turns per run | Announces total turn budget and call-batching guidance after turn 1; reminds at 25, 10, and 4 turns left |
+| reviewer | 40 turns per review | Reminds at 10 and 4 turns left; skips the worker turn-1 announcement |
 
-### 类型化派发
+The turn clock appends reminders to the latest tool result without mutating the system prompt. If a worker or reviewer still requests tools on its final turn, [after_model](miroflow/middleware/turn_clock.py#L104) rejects the call up to twice, instructing it to submit a final report or review verdict. The [main loop](miroflow/agents/iterative_agent_with_rollback.py#L432) records a clean final-turn submission as `completed` and marks `reached_limit` only when turns are exhausted without wrapping up (or when approaching the context limit triggers truncation).
 
-coordinator 调 `execute_subtask` 时必须给出：`subtask`（目标）、`plan_item_id`（对应哪个计划条目）、`deliverables`（必须产出的文件路径）、`acceptance`（验收条件）。框架在创建 worker 之前校验，不合法就不运行 worker、不扣预算。沙盒由框架注入，不由模型填写。
+**Same-turn parallel execution**: [ToolManager.execute_tool_calls_batch](miroflow/tool/manager.py#L630) executes standard tool calls in the same batch concurrently by default (up to the first 10 calls per batch, returned in original call order). Workers can search multiple queries or read multiple independent files in one turn; sequential steps (such as writing a script and running it) should be chained into a single command or split across turns. The [turn-1 announcement](config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml#L65) encourages batching independent calls, though the framework does not merge calls automatically. Concurrent worker dispatches from the coordinator follow a separate [parallel dispatch path](miroflow/middleware/parallel_worker.py#L57).
 
-### 三层审查
+### Typed Dispatch
 
-由便宜到昂贵，前一层不过就不进入后一层。
+[BaseAgent.init_tool_definitions](miroflow/agents/base.py#L204) calls [expose_sub_agents_as_tools](miroflow/utils/tool_utils.py#L65) to expose both workers as callable tools for the coordinator, using the tool name to distinguish new tasks from session resumptions:
 
-| 层 | 检查什么 | 谁判定 | 不通过时 |
-|---|---|---|---|
-| ① 文件检查 | 契约声明的每个交付物存在且非空 | 框架 | 缺失清单退回同一 worker |
-| ② 独立审查 | 交付内容是否满足任务原文中属于本条目的要求 | reviewer：独立上下文、独立模型，审冻结快照 | 阻断缺陷原样退回同一 worker，修完复核 |
-| ③ coordinator 评审 | 同上 | coordinator | 判 REVISE，占返工额度 |
+| Tool | Interface Contract | Framework Handling |
+| --- | --- | --- |
+| [execute_subtask](miroflow/agents/subtask_contract.py#L83) | Requires `subtask`, `plan_item_id`, and `deliverables` (`[]` for pure search). Dispatch prompts instruct listing `acceptance` criteria item by item, though the schema allows omitting it (defaults to `[]`) | [Injects sandbox_id](miroflow/middleware/sandbox_autofill.py#L97) → [parse](miroflow/agents/subtask_contract.py#L136) validates top-level item, file paths, and compute sandbox → [render_task](miroflow/agents/subtask_contract.py#L185) renders the task prompt. Invalid contracts immediately return `rejected` without launching a worker or consuming budget |
+| [continue_subtask](miroflow/utils/tool_utils.py#L50) | Requires `session_id` (from `worker_session_id` in prior reports) and `instruction`. When revising multiple items simultaneously, include `Plan item ID: <id>` in the instruction so the [phase machine can locate the item](miroflow/middleware/phase_machine.py#L320) | [Resumes the session](miroflow/agents/base.py#L295) by reusing the original contract, system prompt, and conversation history, appending unresolved blocking defects, and spinning up a fresh worker instance |
 
-第 ③ 层只在前两层没有给出结论时发生。reviewer 的阻断缺陷必须逐字引用任务原文，框架核对引用确实存在，核对不上的降级为备注。
+[run_sub_agents_as_mcp_tools](miroflow/agents/base.py#L529) selects serial or [parallel dispatch](miroflow/middleware/parallel_worker.py#L57) (up to 4 concurrent workers per turn in the reference config), and the coordinator awaits the full batch. Every call flows through `_dispatch` inside [_make_sub_agent_dispatch](miroflow/agents/base.py#L268), orchestrating execution, missing-file recovery, review, repair, and session persistence.
 
-### 回合预算由框架告知
+### Review Loop
 
-`max_turns` 是 agent 看不到的硬上限。回合时钟（`TurnClockMiddleware`）把它放进对话：第一回合后告知总回合数；剩余回合到达设定值时提醒；最后一回合拒绝工具调用，要求交出结论。worker 和 reviewer 都挂了回合时钟。通知追加在工具结果之后，不改 system prompt。
+The three review layers divide responsibility as follows: Layers 1 and 2 execute before worker output returns to the coordinator, while Layer 3 handles only items that still lack a framework verdict.
+
+| Layer | Code Entry Point | Conditions & Routing |
+| --- | --- | --- |
+| (1) File check | [missing_deliverables](miroflow/agents/subtask_contract.py#L242) · [resume & review branch](miroflow/agents/base.py#L389) | Verifies that declared deliverables exist and are non-empty. If a worker finishes normally with missing files, the original session is resumed once by default to supply them. Truncated submissions follow the rule below |
+| (2) Independent review | [subtask_review config](config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml#L143) · [run_review](miroflow/agents/subtask_review.py#L434) | Covers `compute-worker` only by default. [build_brief](miroflow/agents/subtask_review.py#L367) assembles the original task prompt, work breakdown, contract, snapshot, and worker report so the reviewer audits this item's scope against the original prompt. If snapshotting is unavailable, the reviewer is instructed to inspect live deliverables read-only |
+| (3) Coordinator review | [_framework_verdict](miroflow/middleware/phase_machine.py#L296) · [after_model](miroflow/middleware/phase_machine.py#L460) | Worker failure, abort, missing files, or reviewer rejection causes the framework to issue `REVISE` directly; reviewer approval yields `PASS`. Undecided items (e.g., search reports or reviewer errors) go to the coordinator to emit `VERDICT[id]`; existing framework verdicts cannot be overridden |
+
+- **Handling truncated submissions**: The [dispatch loop](miroflow/agents/base.py#L404) checks deliverables first. If status is `reached_limit` with missing files, automatic file-recovery and independent review are skipped and the state machine marks `REVISE`. If the session was preserved, no missing files were found, and both `independent` and `independent_on_turn_limit` are enabled, compute tasks still enter independent review while the framework [warns the reviewer](miroflow/agents/base.py#L430) that the report is a forced wrap-up from truncation. When file checking is unavailable (`missing=None`), review still proceeds and the result block is tagged `NOT verified`.
+- **Routing defects back to workers**: [parse_review](miroflow/agents/subtask_review.py#L314) validates that blocking defects include concrete evidence and quotes matching the original task prompt; items failing either check are downgraded to notes. [ReviewOutcome.followup](miroflow/agents/subtask_review.py#L196) compiles the defect list, and the [dispatch loop](miroflow/agents/base.py#L472) sends it verbatim to the original worker session. After repair, file checking, snapshot freezing, and reviewer re-verification run again. Notes and `req_gap` entries are forwarded to the coordinator.
+- **Revisions and dispatch budget accounting**: Each dispatch includes up to 1 missing-file resumption and 1 independent-review repair round by default; these consume LLM calls without deducting extra coordinator dispatch budget. [attach_outcome](miroflow/agents/subtask_contract.py#L274) formats the output as `[subtask_result]` for the coordinator and `result["contract"]` for the phase machine. If revision is still required, calls dispatched during `REVISE` draw from 1 reserved revision slot first, then from the remaining balance of the 4 regular dispatch slots.
+- **Tracing issues in logs**: In per-task `agent/eulerflow.stdout`, filter by `[EF ` and the session label (e.g., `compute-worker#1`) to trace `dispatch → finished → file check → review → continue`. Automated tests cover the [phase loop](tests/agents/test_phase_machine_loop.py), [contracts and file recovery](tests/agents/test_subtask_contract.py), [blocking defects, repair, and re-review](tests/agents/test_subtask_review.py#L170), and [ablation arm configs](tests/utils/test_review_harness_config.py).
+
+### Context and Caching
+
+The framework persists worker sessions for resumption; before each LLM request, the client builds a separate message copy to control the exact payload sent on that turn:
+
+1. **Batch trimming**: [LLMClientBase._remove_tool_result_from_messages](miroflow/llm/base.py#L246) always preserves the initial task message. Both workers and the reviewer count subsequent `user` / `tool` messages (multiple tool results within a single message count as one). Both the retention floor and batch size default to 15: up to 29 messages are kept intact; at message 30, the oldest 15 are replaced with placeholders; at message 45, the next 15 are replaced. Keeping the trim boundary fixed between batches improves prompt-prefix cache reuse. `assistant` messages are never trimmed, and this trimming is disabled for the coordinator by default.
+2. **Call-result pair repair**: Before sending a request, [pair repair](miroflow/llm/tool_protocol.py#L116) inserts placeholder results for any unmatched tool calls before [converting to OpenAI message format](miroflow/llm/tool_protocol.py#L231). Multiple results from the same turn are returned individually by `tool_call_id`.
+3. **Cache accounting**: Batch trimming reduces mutations to the historical message prefix; reported cache hits depend on usage fields returned by the OpenAI-compatible endpoint (see [billing tracker](miroflow/billing/tracker.py#L98)).
 
 ---
 
-## 四、配置
+## 4. Configuration
 
-参考 harness 是一个自包含的文件：
+The reference harness is a single self-contained file:
 
-```
+```text
 config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml
 ```
 
-所有开关集中在文件顶部，下面各块通过插值引用。
+Shared switches sit at the top of the file; per-role turn limits, tool concurrency, review targets, and repair rounds live inside each role block.
 
-| 配置项 | 默认 | 作用 | 环境变量 |
-|---|---|---|---|
-| `tool_protocol` | `text` | 工具调用的交换方式：`text`（模型在正文里写 `<use_mcp_tool>`）或 `native`（向接口声明工具，收发结构化调用）。对应 `config/tool_protocol/` 下的文件 | `EULERFLOW_TOOL_PROTOCOL` |
-| `worker_turns.clock` | `true` | 是否给 worker 开回合时钟 | `EULERFLOW_WORKER_TURN_CLOCK` |
-| `worker_turns.remind_at` | `[25, 10, 4]` | 剩余这些回合时各提醒一次 | — |
-| `worker_turns.announce` | 见文件 | 第一回合后发给 worker 的通知原文：总回合数、一回合的定义、合并调用的做法 | — |
-| `keep_tool_result_batch` | `15` | worker 和 reviewer 保留最近 15 个工具结果；本项决定裁剪位置每多少个结果移动一次。取 1 为逐条裁剪 | `EULERFLOW_TRIM_BATCH` |
-| `review_layers.file_check` | `harbor` | 第 ① 层；`none` 关闭 | — |
-| `review_layers.file_check_resume` | `1` | 缺文件时让 worker 续做的次数 | — |
-| `review_layers.independent` | `true` | 第 ② 层：独立审查 | — |
-| `review_layers.independent_on_turn_limit` | `true` | worker 被回合上限截断但交付物齐全时，是否同样送审 | — |
-| `review_layers.coordinator` | `true` | 第 ③ 层：coordinator 的 REVIEW 阶段 | — |
-| `review_layers.revision` | `true` | 判不通过后的 REVISE 阶段 | — |
+| Option | Default | Description | Env Variable |
+| --- | --- | --- | --- |
+| `tool_protocol` | `openai` | Loads the [unified tool protocol](config/tool_protocol/openai.yaml) for all roles; clients execute structured function calls only | Fixed |
+| `worker_turns.clock` | `true` | Enables turn announcements, reminders, and final-turn wrap-up for both workers (turn limits still apply when disabled; reviewer is configured separately) | `EULERFLOW_WORKER_TURN_CLOCK` |
+| `worker_turns.remind_at` | `[25, 10, 4]` | Remaining turn counts at which workers receive reminders | — |
+| `worker_turns.announce` | See YAML | Text sent to workers after turn 1 explaining total turns, turn semantics, and call batching | — |
+| Reviewer `TurnClockMiddleware.remind_at` | `[10, 4]` | Remaining turn thresholds for reviewer reminders | — |
+| Per-role `tool_execution.parallel` | `true` | Enables concurrent execution of regular tool calls within a turn (see Section 5 for env-var boolean parsing caveat) | `PARALLEL_TOOL_EXECUTION` |
+| `ParallelWorkerMiddleware.max_concurrency` | `4` | Maximum workers running concurrently within a single task | — |
+| Worker / reviewer `llm.keep_tool_result` | `15` | Minimum recent messages retained beyond the initial task message during trimming | — |
+| `keep_tool_result_batch` | `15` | Number of old messages replaced per trim batch (creates a 15–29 message window with the retention floor; set to `1` for per-message trimming) | `EULERFLOW_TRIM_BATCH` |
+| `review_layers.file_check` | `harbor` | Layer 1 file check policy; set to `none` to disable | — |
+| `review_layers.file_check_resume` | `1` | Number of resumptions allowed when deliverables are missing | — |
+| `review_layers.independent` | `true` | Enables Layer 2 independent review | — |
+| `review_layers.independent_on_turn_limit` | `true` | Allows `reached_limit` submissions meeting the [review criteria](#review-loop) to enter independent review | — |
+| `main_agent.subtask_review.workers` / `rounds` | `[compute-worker]` / `1` | Workers covered by independent review and maximum repair rounds per dispatch | — |
+| `review_layers.coordinator` | `true` | Enables Layer 3 coordinator `REVIEW` phase | — |
+| `review_layers.revision` | `true` | Enables the `REVISE` phase after failed reviews | — |
 
-消融配置在 `config/eulerbench/ablation/` 下，继承自本文件，只覆盖 `review_layers`。单 agent 基线是 `config/eulerbench/agent_baseline_search_code_harbor.yaml`。
+Ablation configs live under `config/eulerbench/ablation/`, inheriting from this reference file and overriding only `review_layers`. The single-agent baseline is `config/eulerbench/agent_baseline_search_code_harbor.yaml`.
 
-**复现 2026-11 审查消融时的行为**（下一节的修复全部关闭）：把 `independent_on_turn_limit` 改为 `false`，并在启动时加
+For tool-protocol details (available tools per role and prompt injection mechanics), see [`eval/README.md`](eval/README.md) and the tool configuration section in `env/EulerMind/README.md`.
+
+---
+
+## 5. Known Limitations
+
+| Limitation | Details |
+| --- | --- |
+| Webpage scraping currently unavailable | The summarizer model used by `scrape_and_extract_info` returns `Invalid token`; check `SUMMARY_LLM_*` in `.env`. When scraping fails, `agent-worker` relies solely on search snippets |
+| File deliverables can be dispatched to `agent-worker` | `agent-worker` can read container files but has no file-writing tools. Contract validation does not yet reject such dispatches, leaving missing files unrecoverable by that worker |
+| `compute-worker` still leans toward turn-by-turn execution | The [compute prompt](config/prompts/prompt_compute_worker_harbor.yaml#L124) frames actions around "the next sandbox call" (allowing concurrent plan updates). While turn announcements encourage batching, grouping remains up to the model |
+| Boolean parsing bug for parallel tool env var | `oc.env` in the reference YAML passes `PARALLEL_TOOL_EXECUTION=false` as a non-empty string, which [ToolManager](miroflow/tool/manager.py#L119) evaluates as truthy. To force serial execution, set boolean `tool_execution.parallel: false` directly in the role YAML |
+| Native OpenAI-compatible protocol untested end-to-end | Currently covered by unit tests only |
+| Interaction between turn clock and missing-file guard | After `compute-worker` is blocked from calling tools on its final turn, a separate guard may still demand missing deliverables. Both checks have retry caps; in the worst case, the run ends as truncated |
+| Review scope boundaries depend on model judgment | Omitted requirements within an item's scope can still raise blocking defects; unassigned requirements are recorded only as `req_gap` for the coordinator (see [scope rules](config/prompts/prompt_reviewer.yaml#L49)) |
+| Reviewer read-only restriction is not hard-isolated | The [file inspection tool](miroflow/tool/mcp_servers/code_sandbox_harbor.py#L325) excludes `/app/data` from readable paths; moreover, the reviewer can still execute commands, so write boundaries rely on prompt compliance |
+| Two stacked retry layers on timeout | Framework 3 retries × SDK 2 retries; when single generations run long, one turn can exceed 45 minutes |
+| Execution budget caps turns only | No per-worker wall-clock time cap or token cap is enforced yet |
+| Billing attribution undercounts reviewer cost | Reviewer token usage is currently folded into coordinator counts and priced at the coordinator's rate |
+
+See Section 13 of the architecture specification for the complete list.
+
+---
+
+## 6. Running the Web App
+
+The web app shares the same agent main loop as Harbor evaluations and provides the `/app` workspace via a local Docker container. By default, it runs one research task at a time. Run all commands below from the `EulerFlow/` directory.
+
+### First-Time Setup
+
+Requires macOS or Linux with Docker, `uv`, Node.js, and npm installed. Verify dependencies, Docker connectivity, and the local sandbox image:
 
 ```bash
-EULERFLOW_WORKER_TURN_CLOCK=false EULERFLOW_TRIM_BATCH=1 eval/run_eval.sh review ...
+uv sync
+docker info
+docker image inspect miroflow-sandbox:latest --format '{{.Id}}'
 ```
 
-工具协议的细节（每个角色有哪些工具、prompt 里如何插入调用说明）见 [`eval/README.md`](eval/README.md) 和 `env/EulerMind/README.md` 的"框架如何给模型配工具"。
+- Run `bash docker/sandbox/build.sh` only if Docker is reachable and the image is missing. If you encounter `permission denied`, check your user's Docker permissions first.
+- Configure your local `.env` as described in [Configuring API Keys](#configuring-api-keys) (see the [template](.env.template)): base URLs and API keys must be set in pairs, following the same precedence rules as Section 1 (exported env vars > `.env`; within the same source, `EULERFLOW_OPENAI_*` > `OPENAI_*`). Add `SERPER_API_KEY` and `JINA_API_KEY` when using literature search and webpage scraping.
 
----
-
-## 五、2026-11-17 修复的四个问题
-
-起因是第一次用 Claude 做全部角色、走原生工具协议的运行（`logs/eval/claude48_native`）：3 道题里 10 次 worker 运行全部被回合上限截断，独立审查一次都没启动，第一题成本 $61.67。DeepSeek 运行时这些问题没有暴露，因为它的 worker 平均 16 回合就结束。
-
-四项修复都是框架行为加配置开关，**没有改任何 prompt**。
-
-| # | 问题 | 原因 | 修复 | 开关 |
-|---|---|---|---|---|
-| 1 | worker 全部做到第 50 回合被截断 | worker 看不到自己的回合上限，没有理由提前收尾 | 框架在第一回合后告知总回合数，剩 25、10、4 回合时提醒，最后一回合拒绝工具调用、要求交报告 | `worker_turns` |
-| 2 | 一回合只发一个工具调用，回合消耗快 | 没有人告诉 worker 一回合可以放多个调用 | 写进同一条框架通知：独立的调用放进同一回合，有依赖的步骤串在一条命令或一个脚本里 | `worker_turns.announce` |
-| 3 | 配了完整审查，但独立审查没有运行 | 框架只对正常结束的 worker 启动 reviewer，被截断的直接交回 coordinator | 被截断但交付物齐全的提交也送审，并告知 reviewer 这份报告是截断时的强制总结；交付物不齐的仍交回 coordinator | `review_layers.independent_on_turn_limit` |
-| 4 | 成本异常高，输入 token 近半按全价计费 | 两处让 prompt 缓存失效：① 原生协议下工具结果那一轮只有 `tool_result` 块，缓存断点原来只打在文本块上，对话部分从未被缓存；② 每回合替换掉最早的一个工具结果，请求前缀每回合都变 | ① 断点也打在 `tool_result` 块上；② 成批裁剪，每 15 个结果才移动一次裁剪位置，其间前缀不变 | `keep_tool_result_batch` |
-
-### 实跑验证
-
-修复后的运行是 `logs/eval/claude48_native_v2`（同样 6 道题，2026-11-17 14:19 启动）。截至 15:17，两道题在跑，**尚无题目出分**，以下是运行过程中能确认的：
-
-| # | 修复前（`claude48_native`） | 修复后（`claude48_native_v2`，进行中） | 结论 |
-|---|---|---|---|
-| 1 | 10 次 worker 运行，10 次被截断 | 7 次 worker 运行，0 次被截断 | 生效 |
-| 2 | compute-worker 200 回合中 5 回合是多调用 | agent-worker 约九成回合是多调用；compute-worker 仍基本一回合一个调用 | 部分生效 |
-| 3 | reviewer 启动 0 次 | reviewer 启动 4 次，已给出"通过"和"需修改（3 个阻断缺陷）"两种结论 | 审查恢复运行。这是因为 worker 不再被截断；"被截断也送审"这条路径本身还没有被触发过 |
-| 4 | 整题缓存命中占输入的 52% | 运行中途的费用摘要里命中占 79%–95% | 方向正确，整题成本待出分后确认 |
-
-第 2 项没有完全生效的原因：compute-worker 的 prompt 里写着每回合发下一个沙盒调用，它听的是 prompt。按"不改 prompt"的约定没有动。
-
-修复对应的测试：`tests/middleware/test_turn_clock.py`、`tests/agents/test_subtask_review.py`、`tests/llm/test_history_trim_cache.py`。
-
----
-
-## 六、实测结果
-
-### 审查消融（2026-11，DeepSeek，文本协议）
-
-12 道题（4 个学科各 3 道），每题每臂运行 1 次。coordinator 与 worker 为 `deepseek-v4-pro-0813`，reviewer 为 `claude-opus-4-8`；各臂的回合数、worker 调用次数、时限、沙盒资源相同。有 3 格因系统睡眠和断网无效，下表是其余 10 道题：
-
-| 配置 | 解出 | 测试通过数 | 平均通过率 | 每题耗时 (min) | 每题成本 ($) |
-|---|---|---|---|---|---|
-| `review`（三层审查全开） | 6/10 | 173/224 | 84.8% | 136 | 3.90 |
-| `none`（审查全关） | 2/10 | 166/224 | 81.4% | 126 | 1.04 |
-| `baseline`（单 agent） | 6/10 | 182/224 | 87.7% | 37 | 3.22 |
-
-- **多 agent 框架内，审查是必要的。** 关闭审查后解出数从 6 降到 2；有 4 道题在无审查时各差 1–3 个测试，有审查时全部通过。
-- **审查的作用集中在"最后几个测试"。** 通过率只差 3.4 个百分点，解出率差 40 个百分点。
-- **参考 harness 没有超过单 agent。** 解出数相同，通过率略低，耗时约 3.7 倍。
-- 31 次独立审查中 10 次判返工，没有出错。
-
-读这些数字时注意：样本小、未做显著性检验；reviewer 用的是比 worker 更强的模型，收益不能完全归因于审查流程本身。这批结果是在第五节的修复之前得到的。
-
-完整数据：仓库根目录 `logs/review_ablation/main/interim_report.md`、`scoreboard.csv`。
-
----
-
-## 七、已知限制
-
-| 限制 | 说明 |
-|---|---|
-| 网页抓取当前不可用 | `scrape_and_extract_info` 的摘要模型返回 `Invalid token`，需检查 `.env` 的 `SUMMARY_LLM_*`。消融批次和 Claude 运行里都是全部失败，agent-worker 只能依靠搜索摘要 |
-| 带交付物的条目可以被派给 agent-worker | agent-worker 没有沙盒，写不了文件；契约目前不拒绝这种派发，文件检查会一直报缺失 |
-| compute-worker 不合并调用 | 见第五节第 2 项 |
-| OpenAI 兼容接口的原生协议未实测 | 只有单元测试 |
-| 回合时钟与"文件未写完不许结束"可能相互作用 | compute-worker 最后一回合被拒绝工具调用后，若交付物仍缺，另一道检查会再要求它写文件。两边都有重试上限，最坏情况是仍以截断结束 |
-| 审查只对照 coordinator 写的验收条件 | 验收条件漏掉的题目要求，reviewer 只能作为缺口上报 |
-| reviewer 读不到 `/app/data` | 输入数据目录不在只读工具的可读范围内 |
-| 超时重试有两层 | 框架 3 次 × SDK 2 次；单次生成过长时一轮可耗 45 分钟以上 |
-| 运行限额只有回合数 | 没有单个 worker 的墙钟上限和 token 上限 |
-| 计费汇总偏低 | reviewer 的 token 计入 coordinator 的计数并按其单价计算 |
-
-完整清单见说明书第十三节。
-
----
-
-## 八、其他用法
-
-参考 harness 之外，EulerFlow 也可以直接跑自定义问题（需已配置 `.env` 中的 `OPENAI_*`、`SERPER_*` 等）。
+### Starting and Reconnecting
 
 ```bash
-# 单个问题
+bash web_app/run_review_web.sh
+```
+
+The [launch script](web_app/run_review_web.sh) automatically builds the frontend and starts the web server (no separate Vite process required). Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). If the port is in use, run `MIROFLOW_PORT=8001 bash web_app/run_review_web.sh` and open the URL printed in the terminal.
+
+| Terminal Message | Meaning |
+| --- | --- |
+| `Sandbox OK` | Verified that the container user can write to coding/results directories and read artifact snapshots |
+| `Reconnecting Web to active runner` | The detached execution runner is still active, so container setup and self-checks are skipped; reopen the existing session to continue viewing without resubmitting |
+
+> **Note**: Before upgrading, wait for any legacy in-process tasks to finish. Newer runs execute inside a [detached runner process](web_app/core/runner.py). To restart only the web server, press `Ctrl+C` in its terminal and rerun the launch command (active runs continue with their original config). Stopping Docker, killing the runner process, or rebooting will interrupt execution.
+
+### Submitting a Research Task
+
+1. Click **New Research** and pick a preset under **Research Configuration** from the table below.
+2. Enter your research question and attach a single file or ZIP workspace via the paperclip button. In the Harbor sandbox, uploaded inputs land in `/app/data/` (if a ZIP archive has a single top-level folder, that wrapper directory is stripped on extraction). Editable copies belong in `/app/coding/`, outputs in `/app/results/`, and the final report at `/app/report.md`.
+3. After submission, inspect calls and results in **Research Trace**, view the coordinator–plan–worker topology in **Task Graph** (click any worker for details), and preview, download, or browse historical file versions in **Compute Sandbox**.
+
+| Config | Purpose |
+| --- | --- |
+| [agent_review_harness.yaml](config/agent_review_harness.yaml) | Default web config; inherits the reference harness. Use `EULERFLOW_WEB_MODEL` to set the coordinator and worker model, and `EULERFLOW_REVIEWER_LLM` for the reviewer |
+| [agent_multi_deep_research_compute_harbor_review.yaml](config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml) | **Simulation Compute** shortcut; uses the reference config's per-role model settings directly |
+| [agent_no_review.yaml](config/agent_no_review.yaml) | Disables the review loop for baseline/control runs |
+
+> **Note**: Starting a new task wipes `/app` inside the shared container—ensure any needed artifacts are archived or downloaded first. Only use `bash web_app/run_review_web.sh --reset` (clears workspace and starts the server) or `bash web_app/run_review_web.sh --stop` (removes the container) when the sandbox is idle; neither flag should be used for routine web-server restarts.
+
+### Checkpoints and Retries
+
+- **Automatic checkpoints & resume**: After each coordinator tool turn, the [checkpoint module](web_app/core/checkpoint.py) persists the conversation, phase state, plan, worker sessions, and sandbox outputs. After a pause or failure, click **Resume from Checkpoint** when available to restore the latest complete checkpoint; **Rerun** starts from scratch.
+- **Resume requirements & side effects**: Resuming requires the original uploaded files, a compatible config, and the same container image. Incomplete turns may re-invoke tools and LLM calls, causing duplicate operations and additional cost.
+- **Worker request retries & timeout**: Worker LLM requests encountering connection errors, timeouts, or HTTP `408` / `500` / `502` / `503` / `504` automatically receive up to 2 additional retries (2s and 4s backoff). Authentication and billing errors are not retried. The default web LLM call timeout is 300s and can be adjusted via `LLM_CALL_TIMEOUT`.
+
+### Run Artifacts and Troubleshooting
+
+| Path | Contents |
+| --- | --- |
+| `web_app/sessions/<id>.json` | Session state and current run directory `log_path` |
+| `web_app/sessions/.runtime/<id>/` | Detached runner log `runner.log` and latest complete checkpoint `checkpoint.zip` |
+| `logs/web_runs/<run>/` | Per-run trace, plan, report, retry log `retries.jsonl`, and artifact archive `sandbox.zip` (generated as execution progresses) |
+
+Sandbox snapshots refresh roughly every 15 seconds during execution and are archived upon completion. Archiving covers regular non-hidden files under `/app/coding/`, `/app/results/`, and `/app/report.md`, capped at 500 files and 64 MiB total; if a snapshot is incomplete, the previous complete checkpoint is retained. Deleting a session in the UI does not delete on-disk logs, checkpoints, or archives.
+
+**Common Web Issues**
+
+- **UI shows disconnected**: Check the [web health endpoint](http://127.0.0.1:8000/api/health) (substitute your custom port if changed). If the server exited, restart it following [Starting and Reconnecting](#starting-and-reconnecting).
+- **Coordinator turn count stops advancing**: Inspect worker tool activity, latest event timestamps, and `runner.log` (the coordinator turn counter remains static while awaiting parallel workers). If HTTP `402` appears, check quota and billing status on your model account.
+- **Sandbox shows zero artifacts**: Run `docker exec eulerflow-web-sandbox ls -lh /app/coding /app/results` to verify actual files inside the container (replace the container name with `WEB_SANDBOX_NAME` if customized). If the UI shows a historical snapshot, confirm the latest run is selected.
+
+**Developer Debugging (SSE Event Stream)**
+
+Research Trace, Task Graph, Compute Sandbox, and metrics all subscribe to `GET /api/tasks/{id}/events?since=N`: SSE `event` replays events with sequence numbers greater than `N`, `update` triggers view refreshes, and `status` / `done` signal state transitions and run completion. When a run resumes as a new execution, the event cursor resets to `0`.
+
+---
+
+## 7. Running Custom Queries via CLI
+
+Outside of Harbor evaluations and the web app, EulerFlow can run custom research queries directly from the CLI (requires `OPENAI_*`, `SERPER_*`, etc. in `.env`):
+
+```bash
+# Single query
 .venv/bin/python scripts/run_single_task.py \
   --config config/agent_deep_research.yaml \
-  --task-question "你的问题"
+  --task-question "Your research question"
 
-# 一批问题：把题目组织成 data/my_queries.jsonl
+# Batch queries: place prompts in data/my_queries.jsonl
 LLM_REQUEST_TIMEOUT=120 LLM_CALL_TIMEOUT=180 LLM_MAX_RETRIES=2 \
 .venv/bin/python scripts/run_eval_batch.py \
   --queries data/my_queries.jsonl \
@@ -296,54 +401,31 @@ LLM_REQUEST_TIMEOUT=120 LLM_CALL_TIMEOUT=180 LLM_MAX_RETRIES=2 \
   --max-concurrent 1
 ```
 
-结果在 `logs/single_task_tests/`，或 `--output-dir` 指定的目录。
-
-### 网页端运行参考 harness
-
-参考 harness 在任务容器的 `/app` 下工作。评测时容器由 Harbor 提供；网页端用 `web_app/run_review_web.sh` 从本地沙盒镜像起一个常驻容器来代替，并导出模型密钥。
-
-```bash
-# 终端 A：沙盒容器 + 后端（8000）
-web_app/run_review_web.sh
-# 终端 B：前端（5173）
-cd web_app/frontend && npm install && npm run dev
-```
-
-打开 http://localhost:5173 ，配置选 `config/agent_review_harness.yaml`（排在第一个）。它与参考 harness 完全相同，只是多指定了模型名（`EULERFLOW_WEB_MODEL`，默认取 `tensior-dpsk-v4.yaml` 里的模型）。原生协议在启动前加 `EULERFLOW_TOOL_PROTOCOL=native`。
-
-每个网页任务开始前，后端自动清空容器的 `/app`，并把随任务上传的文件放进 `/app/data`（`.zip` 会解压，一次上传即可带一整套数据），再把文件清单附在题目后面交给 agent（`web_app/core/sandbox_prep.py`）。所有任务共用这一个容器，所以一次只跑一个任务。`web_app/run_review_web.sh --stop` 删除容器。
-
-首次使用本地 Docker 沙盒时需要先构建镜像：
-
-```bash
-chmod +x docker/sandbox/build.sh
-set -a && source .env && set +a
-./docker/sandbox/build.sh
-```
+Outputs are written to `logs/single_task_tests/` by default, or to the directory specified by `--output-dir`.
 
 ---
 
-## 九、常见问题
+## 8. Troubleshooting
 
-| 现象 | 原因 | 处理 |
-|---|---|---|
-| 启动后停在 `Starting MCP server 'plan-manager-mcp-server' ...` 长时间无输出（代理环境） | `markitdown` 依赖的 `magika` 在 import 时经 HTTP 代理联网初始化，代理握手异常时卡死 | 代码里已改为懒加载（`miroflow/tool/mcp_servers/utils/smart_request.py`、`miroflow/utils/file_content_utils.py`）。仍遇到时 `unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY`，或 `export NO_PROXY=127.0.0.1,localhost` |
-| `Unknown option: --tasksenv/EulerMind/...` | 命令太长，粘贴时折行丢了空格 | 先 `cd env/EulerMind/EulerFlow`，题单用短名 `--tasks reviewtask` |
-| 改了代码，正在跑的试验行为不变 | 试验是已启动的进程，不会重新加载代码 | `--stop` 后换一个 `--name` 重新启动 |
-| 试验耗时异常长，`journal.md` 里出现 "no log written for N min" | 电脑睡眠或断网 | 保持唤醒；受影响的试验写进 `<结果目录>/excluded_cells.tsv` 后重跑 |
-| 日志里没有 `starting independent reviewer` | worker 被截断且文件不齐，或 `review_layers.independent` 为 `false` | 看同一日志里 `finished: status=` 和 `file check` 两行 |
+| Symptom | Cause | Resolution |
+| --- | --- | --- |
+| Hangs at `Starting MCP server 'plan-manager-mcp-server' ...` with no output (behind proxy) | `magika` (a dependency of `markitdown`) initializes over the network via HTTP proxy on import and stalls on proxy handshake errors | Lazy loading is implemented in `miroflow/tool/mcp_servers/utils/smart_request.py` and `miroflow/utils/file_content_utils.py`. If it still occurs, run `unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY` or `export NO_PROXY=127.0.0.1,localhost` |
+| `Unknown option: --tasksenv/EulerMind/...` | Long command line wrapped during copy-paste and dropped a space | `cd env/EulerMind/EulerFlow` first and use the short task-list name `--tasks reviewtask` |
+| Code changes do not affect running trials | Active trial processes do not hot-reload code | Stop with `--stop` and relaunch using a new `--name` |
+| Abnormally long trial time; `journal.md` shows `no log written for N min` | Machine slept or lost network connectivity | Keep the host awake; add affected trials to `<output_dir>/excluded_cells.tsv` and rerun |
+| `starting independent reviewer` missing from logs | Worker was truncated with missing deliverables, or `review_layers.independent` is `false` | Check the `finished: status=` and `file check` lines in the same log |
 
-更多见 [`eval/README.md`](eval/README.md) 的"遇到过的问题"。
+For web-app issues, see [Run Artifacts and Troubleshooting](#run-artifacts-and-troubleshooting) in Section 6; for more evaluation troubleshooting notes, see the known-issues section of [`eval/README.md`](eval/README.md).
 
 ---
 
-## 十、文档与维护
+## 9. Documentation and Maintenance
 
-| 文档 | 内容 |
-|---|---|
-| [`docs/architecture/phased_harness.md`](docs/architecture/phased_harness.md) | 参考 harness 的完整说明书：状态、四项框架职能、状态机、接口契约、异常处理、文件索引 |
-| [`eval/README.md`](eval/README.md) | 评测模式、每个角色的工具、启动与检查 |
-| `env/EulerMind/README.md` | 工具协议 |
-| `docs/architecture/harness_overview.md`、`harness.md` | 分层鸟瞰；middleware 与 plan 细节 |
+| Document | Summary |
+| --- | --- |
+| [`docs/architecture/phased_harness.md`](docs/architecture/phased_harness.md) | Complete reference-harness specification: state management, four framework responsibilities, state machine, contracts, error handling, and file index |
+| [`eval/README.md`](eval/README.md) | Evaluation modes, per-role tool inventories, launch workflows, and verification checklists |
+| `env/EulerMind/README.md` | Tool-calling protocol details |
+| `docs/architecture/harness_overview.md`, `harness.md` | Layered architecture overview; middleware and plan implementation details |
 
-**维护约定**：改动参考 harness 的配置或框架代码时，在同一次修改里更新本文和说明书的对应章节，并在说明书的更新记录里加一行。本文第五节的实跑验证表和第六节的结果，在 `claude48_native_v2` 出分后需要补全。
+**Maintenance convention**: Whenever core framework behavior or the reference config changes, update Section 3 (execution mechanics), Section 4 (defaults), Section 5 (known limitations), and the architecture specification in sync, logging the revision date in the specification's changelog.

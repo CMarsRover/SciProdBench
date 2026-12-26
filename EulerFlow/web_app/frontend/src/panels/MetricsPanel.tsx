@@ -19,7 +19,7 @@ function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; va
 /** Counters from the trajectory + the saved billing summary (when available). */
 export default function MetricsPanel({ taskId, trajectory, isRunning }: PanelContext) {
   const { data: billing } = useQuery({
-    queryKey: ['billing', taskId],
+    queryKey: ['billing', taskId, trajectory?.run_id],
     queryFn: () => getTaskBilling(taskId as string),
     enabled: !!taskId && !isRunning,
     staleTime: Infinity,
@@ -31,6 +31,7 @@ export default function MetricsPanel({ taskId, trajectory, isRunning }: PanelCon
     <div className="flex h-full flex-col">
       <div className="flex-1 space-y-3 overflow-y-auto p-3">
         <div className="grid grid-cols-2 gap-2">
+          <Stat icon={<GitBranch className="h-4 w-4" />} label="Worker 请求重试" value={trajectory?.worker_retries ?? 0} />
           <Stat icon={<Layers className="h-4 w-4" />} label="轮次" value={trajectory?.current_turn ?? 0} />
           <Stat icon={<GitBranch className="h-4 w-4" />} label="步数" value={trajectory?.step_count ?? 0} />
           <Stat icon={<Cpu className="h-4 w-4" />} label="上下文 token" value={`${tokenLabel(trajectory?.context_tokens ?? 0)}`} />

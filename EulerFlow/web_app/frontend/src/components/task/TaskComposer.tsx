@@ -33,6 +33,8 @@ export default function TaskComposer(props: TaskComposerProps) {
         <div className="mb-2 flex items-center gap-2">
           <span className="flex-shrink-0 text-xs text-[#8a8176]">研究配置</span>
           <select
+            aria-label="研究配置"
+            title={props.configPath}
             value={props.configPath}
             onChange={(e) => props.onConfigChange(e.target.value)}
             disabled={disabled}

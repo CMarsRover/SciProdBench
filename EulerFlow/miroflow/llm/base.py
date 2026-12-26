@@ -125,11 +125,15 @@ class LLMClientBase(ABC):
 
     def __init__(self, cfg: DictConfig):
         self.cfg = cfg
-        if self.tool_protocol.native and not self.SUPPORTS_NATIVE_TOOLS:
+        if cfg.get("tool_protocol") is not None and not self.SUPPORTS_NATIVE_TOOLS:
             raise ValueError(
-                f"{self.__class__.__name__} does not implement the `native` tool protocol; "
-                "use `tool_protocol: text` or a client that does (ClaudeAnthropicClient, GPT5OpenAIClient)"
+                f"{self.__class__.__name__} does not implement native tool calls. "
+                "Use GPT5OpenAIClient for OpenAI function calls."
             )
+        if self.SUPPORTS_NATIVE_TOOLS:
+            from miroflow.llm.tool_protocol import resolve_tool_protocol
+
+            resolve_tool_protocol(cfg)
 
         # Explicitly assign from cfg object
         self.provider_class: str = self.cfg.provider_class
@@ -174,7 +178,7 @@ class LLMClientBase(ABC):
             self.cfg.get("billing_price_output", 0.0)
         )
 
-        self.use_tool_calls: Optional[bool] = self.cfg.use_tool_calls
+        self.use_tool_calls: Optional[bool] = self.cfg.get("use_tool_calls", True)
         self.disable_cache_control: bool = self.cfg.disable_cache_control
         self.keep_tool_result: int = self.cfg.get("keep_tool_result", -1)
         # Old results are dropped this many at a time (1 = one per turn).
@@ -186,7 +190,7 @@ class LLMClientBase(ABC):
         self.client = self._create_client(self.cfg)
 
         logger.info(
-            f"LLMClient (class={self.__class__.__name__},provider={self.provider_class},model_name={self.model_name}) (cfg={self.cfg}) initialized"
+            f"LLMClient (class={self.__class__.__name__},provider={self.provider_class},model_name={self.model_name}) initialized"
         )
 
     @abstractmethod

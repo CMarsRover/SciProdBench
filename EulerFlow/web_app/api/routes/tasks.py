@@ -7,13 +7,16 @@
 import asyncio
 import json
 import uuid
+import zipfile
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
+from urllib.parse import quote
+
 
 from ...core.session_manager import SessionManager
-from ...core.task_executor import TaskExecutor
+from ...core.runtime import Runtime
 from ...core.trajectory import build_trajectory, synthesize_events_from_legacy
 from ...models.task import (
     FileInfo,
@@ -40,7 +43,7 @@ router = APIRouter(prefix="/api/tasks", tags=["tasks"])
 # --------------------------------------------------------------------------
 
 
-def _resolve_task_log_target(log_dir: Path) -> Path | None:
+def _resolve_task_log_target(log_dir: Path, task_id: str | None = None) -> Path | None:
     """Path to hand to ``load_task_log`` for a task's log dir.
 
     Prefers the Path B ``traces/`` subtree; falls back to the legacy
@@ -60,15 +63,23 @@ def _resolve_task_log_target(log_dir: Path) -> Path | None:
     )
     if not log_files:
         return None
+    fallback = None
     for lf in log_files:
         try:
             with open(lf, encoding="utf-8") as f:
                 data = json.load(f)
+            if task_id:
+                recorded = (data.get("task_meta") or {}).get("task_id")
+                if recorded and recorded != task_id:
+                    continue
+                if not recorded and lf.name.startswith("task_task_") and not lf.name.startswith(f"task_{task_id}_"):
+                    continue
+            fallback = fallback or lf
             if data.get("events") or data.get("agent_states"):
                 return lf
         except Exception:
             continue
-    return log_files[0]
+    return fallback
 
 
 def _resolve_plan_file(log_dir: Path) -> Path | None:
@@ -96,7 +107,7 @@ def _resolve_billing_file(log_dir: Path, task_id: str) -> Path | None:
 async def create_task(
     task: TaskCreate,
     session_manager: SessionManager = Depends(get_session_manager),
-    task_executor: TaskExecutor = Depends(get_task_executor),
+    task_executor: Runtime = Depends(get_task_executor),
 ) -> TaskResponse:
     """Create and start a new task."""
     task_id = f"task_{uuid.uuid4().hex[:12]}"
@@ -130,14 +141,11 @@ async def create_task(
         file_info=file_info,
     )
 
-    # Submit for background execution
-    task_executor.submit_task(
-        task_id=task_id,
-        task_description=task.task_description,
-        config_path=task.config_path,
-        file_info=file_info,
-    )
-
+    try:
+        task_executor.launch(task_id)
+    except RuntimeError as exc:
+        session_manager.delete_task(task_id)
+        raise HTTPException(409, str(exc)) from exc
     return task_response
 
 
@@ -149,6 +157,7 @@ async def list_tasks(
 ) -> TaskListResponse:
     """List all tasks with pagination."""
     tasks, total = session_manager.list_tasks(page, page_size)
+    tasks = [get_task_executor().reconcile(t) for t in tasks]
     return TaskListResponse(
         tasks=tasks,
         total=total,
@@ -161,53 +170,33 @@ async def list_tasks(
 async def get_task(
     task_id: str,
     session_manager: SessionManager = Depends(get_session_manager),
-    task_executor: TaskExecutor = Depends(get_task_executor),
+    task_executor: Runtime = Depends(get_task_executor),
 ) -> TaskResponse:
     """Get task by ID with current progress."""
     task = session_manager.get_task(task_id)
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
 
-    # If running, get progress from executor
-    if task.status == "running":
-        progress = task_executor.get_task_progress(task_id)
-        task = session_manager.update_task(task_id, progress)
-        if task is None:
-            raise HTTPException(status_code=404, detail="Task not found")
-
-    return task
+    return task_executor.reconcile(task)
 
 
 @router.get("/{task_id}/status", response_model=TaskStatusUpdate)
 async def get_task_status(
     task_id: str,
     session_manager: SessionManager = Depends(get_session_manager),
-    task_executor: TaskExecutor = Depends(get_task_executor),
+    task_executor: Runtime = Depends(get_task_executor),
 ) -> TaskStatusUpdate:
     """Lightweight status endpoint for polling."""
     task = session_manager.get_task(task_id)
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
 
-    # Slim status: counters + result only. Trajectory content now flows through
-    # GET /trajectory and the /events SSE (single source of truth) — we no
-    # longer flatten messages here or persist them onto the session.
-    progress: dict = {}
-    if task.status == "running":
-        progress = task_executor.get_task_progress(task_id)
-        session_manager.update_task(
-            task_id,
-            {
-                "current_turn": progress.get("current_turn", 0),
-                "step_count": progress.get("step_count", 0),
-            },
-        )
-
+    task = task_executor.reconcile(task)
     return TaskStatusUpdate(
         id=task.id,
         status=task.status,
-        current_turn=progress.get("current_turn", task.current_turn),
-        step_count=progress.get("step_count", task.step_count),
+        current_turn=task.current_turn,
+        step_count=task.step_count,
         recent_logs=[],
         messages=[],
         final_answer=task.final_answer,
@@ -220,16 +209,23 @@ async def get_task_status(
 async def delete_task(
     task_id: str,
     session_manager: SessionManager = Depends(get_session_manager),
-    task_executor: TaskExecutor = Depends(get_task_executor),
+    task_executor: Runtime = Depends(get_task_executor),
 ) -> dict[str, str]:
     """Delete a task. Cancels if running."""
     task = session_manager.get_task(task_id)
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
 
-    # Cancel if running
-    if task.status == "running":
-        task_executor.cancel_task(task_id)
+    task = task_executor.reconcile(task)
+    if task.status in ("running", "pending"):
+        task_executor.request(task_id, "cancel")
+        for _ in range(100):
+            await asyncio.sleep(0.1)
+            task = task_executor.reconcile(session_manager.get_task(task_id))
+            if not task or task.status not in ("running", "pending"):
+                break
+        else:
+            raise HTTPException(409, "正在停止并归档，请稍后删除")
 
     # Delete session
     session_manager.delete_task(task_id)
@@ -241,7 +237,7 @@ async def delete_task(
 async def cancel_task(
     task_id: str,
     session_manager: SessionManager = Depends(get_session_manager),
-    task_executor: TaskExecutor = Depends(get_task_executor),
+    task_executor: Runtime = Depends(get_task_executor),
 ) -> dict[str, str]:
     """Cancel a running task without deleting its session."""
     task = session_manager.get_task(task_id)
@@ -249,7 +245,7 @@ async def cancel_task(
         raise HTTPException(status_code=404, detail="Task not found")
 
     if task.status in ("running", "pending"):
-        task_executor.cancel_task(task_id)
+        task_executor.request(task_id, "cancel")
 
     return {"message": "Task cancelled", "id": task_id}
 
@@ -258,7 +254,7 @@ async def cancel_task(
 async def pause_task(
     task_id: str,
     session_manager: SessionManager = Depends(get_session_manager),
-    task_executor: TaskExecutor = Depends(get_task_executor),
+    task_executor: Runtime = Depends(get_task_executor),
 ) -> dict[str, str]:
     """Pause a running task, preserving progress."""
     task = session_manager.get_task(task_id)
@@ -268,7 +264,8 @@ async def pause_task(
     if task.status not in ("running", "pending"):
         raise HTTPException(status_code=400, detail="Task is not running")
 
-    task_executor.pause_task(task_id)
+    if not task_executor.request(task_id, "pause"):
+        raise HTTPException(409, "任务已结束")
     return {"message": "Task paused", "id": task_id}
 
 
@@ -276,25 +273,17 @@ async def pause_task(
 async def resume_task(
     task_id: str,
     session_manager: SessionManager = Depends(get_session_manager),
-    task_executor: TaskExecutor = Depends(get_task_executor),
+    task_executor: Runtime = Depends(get_task_executor),
 ) -> dict[str, str]:
     """Resume a paused task."""
     task = session_manager.get_task(task_id)
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
 
-    if task.status != "paused":
-        raise HTTPException(status_code=400, detail="Task is not paused")
-
-    success = task_executor.resume_task(
-        task_id,
-        task.task_description,
-        task.config_path,
-        task.file_info,
-    )
-    if not success:
-        raise HTTPException(status_code=500, detail="Failed to resume task")
-
+    try:
+        task_executor.launch(task_id, resume=True)
+    except RuntimeError as exc:
+        raise HTTPException(409, str(exc)) from exc
     return {"message": "Task resumed", "id": task_id}
 
 
@@ -348,36 +337,76 @@ async def get_task_billing(
         return {"available": False, "summary": ""}
 
 
+@router.get("/{task_id}/artifacts")
+def sandbox_artifacts(
+    task_id: str,
+    name: str | None = None,
+    preview: bool = False,
+    attempt: int | None = None,
+    session_manager: SessionManager = Depends(get_session_manager),
+):
+    task = session_manager.get_task(task_id)
+    if not task:
+        raise HTTPException(404, "Task not found")
+    previous = getattr(task, "previous_runs", [])
+    if attempt is not None and not 0 <= attempt < len(previous):
+        raise HTTPException(404, "Attempt not found")
+    directory = Path(task.log_path) if task.log_path else None
+    if attempt is not None:
+        directory = Path(previous[attempt])
+    runs = [Path(path).name for path in previous]
+    live = bool(directory and attempt is None and task.status == "running"
+                and (directory / "snapshot.live").exists())
+    source = directory / "sandbox.zip" if directory else None
+    if directory and not live and (directory / "sandbox.recovered.zip").is_file():
+        if source.is_file():
+            with zipfile.ZipFile(source) as original:
+                if not original.namelist():
+                    source = directory / "sandbox.recovered.zip"
+        else:
+            source = directory / "sandbox.recovered.zip"
+    if source and source.is_file():
+        with zipfile.ZipFile(source) as archive:
+            if name is None:
+                return {
+                    "state": "live" if live else ("recovered" if source.name == "sandbox.recovered.zip" else "saved"),
+                    "runs": runs,
+                    "partial": bool(archive.comment) or (directory / "sandbox.failed").exists(),
+                    "files": [{"name": i.filename, "size": i.file_size, "crc": i.CRC}
+                              for i in archive.infolist()],
+                }
+            if name in archive.namelist():
+                headers = {"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"}
+                if preview:
+                    mime = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+                            ".gif": "image/gif", ".webp": "image/webp"}.get(Path(name).suffix.lower())
+                    if mime:
+                        return Response(archive.read(name), media_type=mime, headers=headers)
+                    with archive.open(name) as f:
+                        return Response(f.read(65536), media_type="text/plain", headers=headers)
+                headers["Content-Disposition"] = "attachment; filename*=UTF-8''" + quote(Path(name).name)
+                return Response(archive.read(name), media_type="application/octet-stream", headers=headers)
+    if name is not None:
+        raise HTTPException(404, "File not found")
+    if directory and (directory / "sandbox.failed").exists():
+        raise HTTPException(503, "沙箱归档失败")
+    return {"state": "unavailable", "files": [], "partial": False, "runs": runs}
+
+
 @router.get("/{task_id}/logs")
 async def get_task_logs(
     task_id: str,
     session_manager: SessionManager = Depends(get_session_manager),
-    task_executor: TaskExecutor = Depends(get_task_executor),
 ) -> dict:
-    """Get structured tracer log for a task (for debug view).
-
-    For running tasks, reads directly from the in-memory tracer so we never
-    race with the atomic .tmp→.json rename on disk.  For completed/other
-    tasks, reads from disk but selects the file that actually has agent_states
-    rather than blindly picking the most-recently-modified one (which could be
-    the empty root-context file).
-    """
+    """Read the worker's atomically published log."""
     task = session_manager.get_task(task_id)
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
 
-    # --- Running task: serve from memory (no file-system races) ---
-    if task.status in ("running", "pending"):
-        data = task_executor.get_task_logs_data(task_id)
-        if data is not None:
-            return data
-        # Tracer not ready yet — fall through to disk
-
-    # --- Disk fallback (completed / paused / failed / tracer not in memory) ---
     if not task.log_path:
         raise HTTPException(status_code=404, detail="No log directory for this task")
 
-    chosen = _resolve_task_log_target(Path(task.log_path))
+    chosen = _resolve_task_log_target(Path(task.log_path), task.id)
     if chosen is None:
         raise HTTPException(status_code=404, detail="Log file not found")
 
@@ -418,7 +447,7 @@ def _load_disk_events(task) -> list[dict]:
     from ``agent_states`` so old tasks still render through the same builder."""
     if not task.log_path:
         return []
-    chosen = _resolve_task_log_target(Path(task.log_path))
+    chosen = _resolve_task_log_target(Path(task.log_path), task.id)
     if chosen is None:
         return []
 
@@ -436,7 +465,7 @@ def _load_disk_events(task) -> list[dict]:
 
 
 def _build_task_trajectory(task, events: list[dict]) -> Trajectory:
-    return build_trajectory(
+    trajectory = build_trajectory(
         events,
         _read_plan_items(task),
         task_id=task.id,
@@ -446,30 +475,47 @@ def _build_task_trajectory(task, events: list[dict]) -> Trajectory:
         error=task.error_message,
         step_count=task.step_count,
     )
+    if task.log_path:
+        root = Path(task.log_path)
+        retry_log = root / "retries.jsonl"
+        if retry_log.exists():
+            trajectory.worker_retries = len(retry_log.read_text().splitlines())
+        trajectory.checkpoint_failed = (root / "checkpoint.failed").exists()
+    return trajectory
 
 
 @router.get("/{task_id}/trajectory", response_model=Trajectory)
 async def get_task_trajectory(
     task_id: str,
     session_manager: SessionManager = Depends(get_session_manager),
-    task_executor: TaskExecutor = Depends(get_task_executor),
 ) -> Trajectory:
-    """The authoritative trajectory tree for a task.
-
-    Running tasks read in-memory events; finished tasks read disk events. Both
-    go through the same ``build_trajectory`` so live, refresh and export are
-    identical.
-    """
+    """Build both active and historical views from the durable trace."""
     task = session_manager.get_task(task_id)
     if not task:
-        raise HTTPException(status_code=404, detail="Task not found")
+        raise HTTPException(404, "Task not found")
+    response = await asyncio.to_thread(lambda: _build_task_trajectory(task, _load_disk_events(task)))
+    response.run_id = Path(task.log_path).name if task.log_path else None
+    return response
 
-    events: list[dict] | None = None
-    if task.status in ("running", "pending"):
-        events = task_executor.get_task_events(task_id)
-    if events is None:
-        events = _load_disk_events(task)
-    return _build_task_trajectory(task, events)
+
+def _revision(task):
+    """One change token for traces, plan, counters, retries and artifact snapshots."""
+    if not task or not task.log_path:
+        return {}
+    root = Path(task.log_path)
+    def stamp(path):
+        try:
+            return str(path.stat().st_mtime_ns)
+        except FileNotFoundError:
+            return ""
+    return {
+        "run": root.name, "step": task.step_count,
+        "trace": max((stamp(p) for p in root.glob("task_*.json")), default=""),
+        "events": stamp(root / "traces/events.jsonl"),
+        "plan": stamp(_resolve_plan_file(root) or root / "plan.json"),
+        "artifacts": stamp(root / "sandbox.zip"),
+        "retry": stamp(root / "retries.jsonl"),
+    }
 
 
 @router.get("/{task_id}/events")
@@ -477,16 +523,9 @@ async def stream_task_events(
     task_id: str,
     since: int = Query(default=0, ge=0),
     session_manager: SessionManager = Depends(get_session_manager),
-    task_executor: TaskExecutor = Depends(get_task_executor),
+    task_executor: Runtime = Depends(get_task_executor),
 ) -> StreamingResponse:
-    """Server-Sent Events: push canonical events with ``seq > since`` as they
-    are appended (true incremental, thanks to the append-only stream), plus a
-    ``status`` line and a terminal ``done``.
-
-    A finished task replays its remaining disk events once then closes (so a
-    reconnect with ``since`` catches up). Event types: ``event``/``status``/
-    ``done``.
-    """
+    """Replay events after the cursor and signal changes to all projections."""
     task = session_manager.get_task(task_id)
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
@@ -496,23 +535,23 @@ async def stream_task_events(
 
     async def _gen():
         cursor = since
-        # Finished task: replay remaining disk events once, then done.
-        current = session_manager.get_task(task_id)
-        if not current or current.status in _TERMINAL:
-            for ev in _load_disk_events(current) if current else []:
-                if (ev.get("seq") or 0) > cursor:
-                    yield _sse("event", ev)
-                    cursor = max(cursor, ev.get("seq") or 0)
-            yield _sse("status", {"status": current.status if current else "failed"})
-            yield _sse("done", {"last_seq": cursor})
-            return
-
         last_status = None
+        revision = None
         while True:
-            current = session_manager.get_task(task_id)
+            current = task_executor.reconcile(session_manager.get_task(task_id))
             status = current.status if current else "failed"
-            new_events = task_executor.get_task_events(task_id, since=cursor)
-            for ev in new_events or []:
+            changes = _revision(current)
+            new_events = []
+            if changes != revision or status != last_status:
+                if revision and revision.get("run") != changes.get("run"):
+                    cursor = 0
+                if current:
+                    new_events = await asyncio.to_thread(_load_disk_events, current)
+                yield _sse("update", {"status": status, "revision": changes})
+                revision = changes
+            for ev in new_events:
+                if (ev.get("seq") or 0) <= cursor:
+                    continue
                 yield _sse("event", ev)
                 cursor = max(cursor, ev.get("seq") or 0)
             if status != last_status:

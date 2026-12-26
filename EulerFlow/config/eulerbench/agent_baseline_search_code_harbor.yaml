@@ -10,12 +10,8 @@ defaults:
 
 entrypoint: main_agent
 
-# How the agent exchanges tool calls with its model (config/tool_protocol/<name>.yaml):
-#   text_harbor  the model writes <use_mcp_tool> blocks; long files and the report
-#                go in XML child tags (the baseline's setting in every earlier run)
-#   native       tools are declared to the API, structured calls come back
-# It also provides the tool section of the system prompt.
-tool_protocol: ${oc.env:EULERFLOW_TOOL_PROTOCOL,text_harbor}
+# All roles use OpenAI Chat Completions function tools.
+tool_protocol: openai
 
 main_agent:
   name: main_agent

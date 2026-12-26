@@ -1,115 +1,128 @@
 #!/usr/bin/env bash
-# One entry point for evaluating EulerFlow on Harbor tasks.
+# Usage: eval/run_eval.sh single|multi [options]
+#        eval/run_eval.sh ablation [batch options]
 #
-#   eval/run_eval.sh <mode> [options]
+#   single   one agent, search and code (Harbor baseline)
+#   multi    multi-agent deep research and compute (MDR)
+#   --review full|coordinator|none   multi only, default full
+#   ablation compare multi/full, multi/none and single on the same task list
 #
-# Modes — which agent set-up is evaluated (see eval/README.md):
-#   review        multi-agent with artifact review   (the reference harness)
-#   none          multi-agent, every review layer off
-#   coordinator   multi-agent, independent reviewer off
-#   baseline      single agent, search + code
-#   ablation      review + none + baseline on the same tasks, with a paired scoreboard
+#   --task <directory>      foreground Harbor task
+#   --tasks <file|name>     tmux batch, e.g. reviewtask (default: 12 tasks)
+#   --model <name>          override EULERFLOW_MODEL in EulerFlow/.env
+#   --protocol openai       OpenAI function tools for every role (default)
+#   --logs <dir>            default EulerFlow/logs/eval
+#   --name <run>            batch directory and session name
+#   --parallel <n>          concurrent batch trials (default 2)
+#   --memory <mb> --cpus <n>   batch container limits
+#   --status | --follow [-v] | --stop    manage a batch
+#   --dry-run               show the plan without starting Harbor
 #
-# What to run:
-#   --task <task_dir>      one task in the foreground, with the live event log
-#   --tasks <file|name>    a task list, in a detached tmux session (resumable);
-#                          a bare name means eval/tasks_<name>.txt
-#                          default: harborformat/scripts/review_ablation_tasks.txt (12 tasks)
+# Examples from EulerFlow/:
+#   eval/run_eval.sh single --task ../../../harborformat/chemistry/q_909fa571
+#   eval/run_eval.sh multi --tasks reviewtask --name my_run
+#   eval/run_eval.sh multi --review none --tasks reviewtask --dry-run
+#   eval/run_eval.sh ablation --dry-run
 #
-# Options:
-#   --protocol text|native   how tool calls are exchanged with the model (default text)
-#   --model <name>           model of the coordinator, the workers and the baseline
-#                            (default deepseek-v4-pro-0813). The name picks the client:
-#                              claude-opus-4-8-anthropic   Claude over the Anthropic API
-#                              claude-opus-4-8             Claude over an OpenAI-compatible relay
-#                            The reviewer is always claude-opus-4-8 over the Anthropic API.
-#   --parallel <n>           trials at once for a task list (default 2)
-#   --logs <dir>             where results go (default env/EulerMind/EulerFlow/logs/eval)
-#   --name <run>             run directory under --logs
-#                            (default: <mode>, <mode>_native for --protocol native)
-#   --status | --follow [-v] | --stop | --dry-run     for a task-list run
-#
-# Environment (optional): LLM_YAML, REVIEWER_YAML, EULERFLOW_REVIEWER_LLM, MAX_TURNS,
-# AGENT_TIMEOUT_MULT — see the scripts under harborformat/scripts/ that this one calls.
-#
-# Examples:
-#   eval/run_eval.sh review --task harborformat/chemistry/q_909fa571
-#   eval/run_eval.sh review --task harborformat/chemistry/q_909fa571 --protocol native
-#   eval/run_eval.sh baseline --tasks my_tasks.txt --parallel 2
-#   eval/run_eval.sh review --tasks eval/tasks_reviewtask.txt --protocol native \
-#                    --model claude-opus-4-8-anthropic --name claude48_native
-#   eval/run_eval.sh ablation                 # the 12-task review ablation
-#   eval/run_eval.sh ablation --status
+# Credentials: copy .env.template to .env and fill in the providers in use.
+# Legacy commands: baseline, review, coordinator, none keep their run names.
 
 set -euo pipefail
-
 EULERFLOW_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REPO_ROOT="$(cd "$EULERFLOW_ROOT/../../.." && pwd)"
 SCRIPTS="$REPO_ROOT/harborformat/scripts"
-
-usage() { sed -n '2,42p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; }
+die() { echo "$*" >&2; exit 1; }
 
 [[ $# -ge 1 ]] || { usage; exit 1; }
-MODE="$1"; shift
-case "$MODE" in
-    review)      ARMS="full";               CONFIG="config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml" ;;
-    none)        ARMS="none";               CONFIG="config/eulerbench/ablation/multi_deep_research_compute_phased_review_none.yaml" ;;
-    coordinator) ARMS="coordinator";        CONFIG="config/eulerbench/ablation/multi_deep_research_compute_phased_review_coordinator.yaml" ;;
-    baseline)    ARMS="baseline";           CONFIG="config/eulerbench/agent_baseline_search_code_harbor.yaml" ;;
-    ablation)    ARMS="full none baseline"; CONFIG="" ;;
-    -h|--help)   usage; exit 0 ;;
-    *)           echo "Unknown mode: $MODE (review | none | coordinator | baseline | ablation)" >&2; exit 1 ;;
+COMMAND="$1"; shift
+REVIEW=""
+case "$COMMAND" in
+    single|baseline) MODE=single ;;
+    multi) MODE=multi ;;
+    review) MODE=multi; REVIEW=full ;;
+    none|coordinator) MODE=multi; REVIEW="$COMMAND" ;;
+    ablation) MODE=ablation ;;
+    -h|--help) usage; exit 0 ;;
+    *) die "Unknown command: $COMMAND (single | multi | ablation)" ;;
 esac
 
-PROTOCOL="text"
+PROTOCOL="${EULERFLOW_TOOL_PROTOCOL:-openai}"
 TASK=""
 TASKS_FILE=""
 RUN_NAME=""
 LOGS_ROOT="$EULERFLOW_ROOT/logs/eval"
 PASS=()
+DRY_RUN=0
 while [[ $# -gt 0 ]]; do
     case "$1" in
+        --review)
+            [[ "$COMMAND" == multi && -z "$REVIEW" ]] || die "Use --review once with multi"
+            REVIEW="${2:?expected full, coordinator or none}"; shift 2 ;;
         --protocol) PROTOCOL="$2"; shift 2 ;;
-        --task)     TASK="$2"; shift 2 ;;
-        --tasks)    TASKS_FILE="$2"; shift 2 ;;
-        --name)     RUN_NAME="$2"; shift 2 ;;
-        --model)    export MODEL="openai/${2#openai/}"; shift 2 ;;
-        --logs)     LOGS_ROOT="$2"; shift 2 ;;
+        --task) TASK="$2"; shift 2 ;;
+        --tasks) TASKS_FILE="$2"; shift 2 ;;
+        --name) RUN_NAME="$2"; shift 2 ;;
+        --model) export MODEL="openai/${2#openai/}"; shift 2 ;;
+        --logs) LOGS_ROOT="$2"; shift 2 ;;
         --parallel|--memory|--cpus) PASS+=("$1" "$2"); shift 2 ;;
-        --status|--follow|--stop|--dry-run|-v) PASS+=("$1"); shift ;;
-        -h|--help)  usage; exit 0 ;;
-        *)          echo "Unknown option: $1" >&2; exit 1 ;;
+        --status|--follow|--stop|-v) PASS+=("$1"); shift ;;
+        --dry-run) DRY_RUN=1; shift ;;
+        -h|--help) usage; exit 0 ;;
+        *) die "Unknown option: $1" ;;
     esac
 done
 
-# `text` means each config's own text protocol (the baseline's has extra advice on
-# writing long files), so nothing is exported for it.
-case "$PROTOCOL" in
-    text)   unset EULERFLOW_TOOL_PROTOCOL ;;
-    native) export EULERFLOW_TOOL_PROTOCOL=native ;;
-    *)      echo "--protocol must be text or native" >&2; exit 1 ;;
+LABEL="$COMMAND"
+case "$MODE" in
+    single) ARMS=baseline; CONFIG=config/eulerbench/agent_baseline_search_code_harbor.yaml ;;
+    multi)
+        ARMS="${REVIEW:-full}"
+        case "$ARMS" in
+            full) CONFIG=config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml ;;
+            none|coordinator)
+                CONFIG="config/eulerbench/ablation/multi_deep_research_compute_phased_review_${ARMS}.yaml"
+                if [[ "$COMMAND" == multi ]]; then LABEL="multi_$ARMS"; fi ;;
+            *) die "Invalid --review: $ARMS (full | coordinator | none)" ;;
+        esac ;;
+    ablation) ARMS="full none baseline"; CONFIG="" ;;
 esac
-
+case "$PROTOCOL" in
+    openai|native) PROTOCOL=openai ;;
+    *) die "--protocol must be openai. Text and XML tool calls are disabled." ;;
+esac
+export EULERFLOW_TOOL_PROTOCOL="$PROTOCOL"
+if [[ "${MODEL:-}" == *claude-opus-4-8-anthropic* ]]; then
+    die "Use --model claude-opus-4-8 with an OpenAI-compatible endpoint."
+fi
 [[ "$LOGS_ROOT" == /* ]] || LOGS_ROOT="$PWD/$LOGS_ROOT"
 [[ -n "$TASK" && "$TASK" != /* ]] && TASK="$PWD/$TASK"
-# `--tasks reviewtask` is short for eval/tasks_reviewtask.txt
-[[ -n "$TASKS_FILE" && ! -f "$TASKS_FILE" && -f "$EULERFLOW_ROOT/eval/tasks_$TASKS_FILE.txt" ]] && TASKS_FILE="$EULERFLOW_ROOT/eval/tasks_$TASKS_FILE.txt"
+if [[ -n "$TASKS_FILE" && ! -f "$TASKS_FILE" && -f "$EULERFLOW_ROOT/eval/tasks_$TASKS_FILE.txt" ]]; then
+    TASKS_FILE="$EULERFLOW_ROOT/eval/tasks_$TASKS_FILE.txt"
+fi
 [[ -n "$TASKS_FILE" && "$TASKS_FILE" != /* ]] && TASKS_FILE="$PWD/$TASKS_FILE"
 cd "$REPO_ROOT"
 
 if [[ -n "$TASK" ]]; then
-    [[ -n "$CONFIG" ]] || { echo "--task runs one set-up: use review, none, coordinator or baseline" >&2; exit 1; }
+    [[ -n "$CONFIG" ]] || die "ablation requires a task list"
+    [[ -z "$TASKS_FILE" && ${#PASS[@]} -eq 0 ]] || die "--task cannot be combined with batch options"
     export EULERFLOW_HARBOR_CONFIG="$CONFIG"
-    # The single agent does all the work in one loop; its earlier runs used 200 turns.
-    [[ "$MODE" == "baseline" ]] && export MAX_TURNS="${MAX_TURNS:-200}"
-    export JOBS_DIR="${JOBS_DIR:-$LOGS_ROOT/single/${MODE}$([[ "$PROTOCOL" == native ]] && echo _native)}"
+    [[ "$MODE" == single ]] && export MAX_TURNS="${MAX_TURNS:-200}"
+    export JOBS_DIR="${JOBS_DIR:-$LOGS_ROOT/single/$LABEL}"
+    if [[ "$DRY_RUN" == 1 ]]; then
+        [[ -f "$TASK/task.toml" && -f "$EULERFLOW_ROOT/$CONFIG" ]] || die "Missing task or config"
+        echo "mode=$MODE arm=$ARMS config=$CONFIG protocol=$PROTOCOL task=$TASK"
+        exit 0
+    fi
     exec "$SCRIPTS/run_phased_review.sh" "$TASK"
 fi
 
-if [[ -z "$RUN_NAME" ]]; then
-    RUN_NAME="$MODE"
-    [[ "$PROTOCOL" == "native" ]] && RUN_NAME="${RUN_NAME}_native"
+if [[ "$DRY_RUN" == 1 ]]; then
+    for option in ${PASS[@]+"${PASS[@]}"}; do
+        case "$option" in --stop|--status|--follow) die "--dry-run cannot manage a batch" ;; esac
+    done
 fi
-ARGS=(--arms "$ARMS" --name "$RUN_NAME" --logs "$LOGS_ROOT")
+ARGS=(--arms "$ARMS" --name "${RUN_NAME:-$LABEL}" --logs "$LOGS_ROOT")
 [[ -n "$TASKS_FILE" ]] && ARGS+=(--tasks "$TASKS_FILE")
+[[ "$DRY_RUN" == 1 ]] && ARGS+=(--dry-run)
 exec "$SCRIPTS/run_review_ablation.sh" "${ARGS[@]}" ${PASS[@]+"${PASS[@]}"}

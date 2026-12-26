@@ -12,7 +12,7 @@ from typing import Any
 
 from miroflow.io_processor.base import BaseIOProcessor
 from miroflow.agents.context import AgentContext
-from miroflow.llm.tool_protocol import ToolProtocol, load_tool_protocol, render_tool_instructions
+from miroflow.llm.tool_protocol import load_tool_protocol, render_tool_instructions
 from miroflow.registry import register, ComponentType
 from miroflow.utils.io_utils import get_file_type
 
@@ -84,19 +84,12 @@ class InputMessageGenerator(BaseIOProcessor):
             ),
         )
 
-        native_tool_calls = bool(ctx.get("native_tool_calls", False))
-        template = ctx.get("tool_use_instructions_template")
-        protocol = (
-            ToolProtocol("llm", native_tool_calls, template)
-            if template is not None
-            else load_tool_protocol("native" if native_tool_calls else "text")
-        )
+        protocol = load_tool_protocol()
         system_prompt = self.prompt_manager.render_prompt(
             prompt_name="system_prompt",
             context=dict(
                 formatted_date=datetime.datetime.now().strftime("%Y-%m-%d"),
                 mcp_server_definitions=ctx.get("mcp_server_definitions", None),
-                native_tool_calls=native_tool_calls,
                 # How to call tools, as the LLM's tool protocol words it (config/tool_protocol/).
                 tool_use_instructions=render_tool_instructions(
                     protocol, ctx.get("mcp_server_definitions", None)
@@ -107,13 +100,12 @@ class InputMessageGenerator(BaseIOProcessor):
             ),
         )
 
-        # Only the prompt's own wording counts: a tool's description may well mention
-        # the text format (write_file explains how to pass a file body in it).
+        # Tool descriptions can mention markup as data, independently of the prompt.
         own_text = system_prompt.replace(str(ctx.get("mcp_server_definitions", None)), "")
-        if native_tool_calls and "<use_mcp_tool>" in own_text:
+        if "<use_mcp_tool>" in own_text or "<invoke " in own_text:
             raise ValueError(
                 "The system prompt teaches the <use_mcp_tool> text format but the LLM's tool protocol is "
-                "`native`. Replace the prompt's hard-coded tool section with {{ tool_use_instructions }}."
+                "openai. Replace the prompt's hard-coded tool section with {{ tool_use_instructions }}."
             )
 
         return {

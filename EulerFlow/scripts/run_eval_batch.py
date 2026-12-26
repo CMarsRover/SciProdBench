@@ -11,18 +11,18 @@ Usage:
     # Override model
     uv run python scripts/run_eval_batch.py \\
         --queries queries.jsonl \\
-        --model config/llm/base_kimi.yaml
+        --model config/llm/base_kimi27.yaml
 
     # Multiple models (each model sequential, queries concurrent)
     uv run python scripts/run_eval_batch.py \\
         --queries queries.jsonl \\
-        --model config/llm/base_kimi.yaml config/llm/base_custom.yaml \\
+        --model config/llm/base_kimi27.yaml config/llm/base_custom.yaml \\
         --max-concurrent 3
 
     # Multiple configs × models (e.g. the 2x2 tool-ablation baselines)
     uv run python scripts/run_eval_batch.py \\
         --queries queries.jsonl \\
-        --config config/agent_baseline_none.yaml config/agent_baseline_search.yaml \\
+        --config config/eulerbench/agent_baseline_none.yaml config/agent_baseline_search.yaml \\
         --model config/llm/base_custom.yaml
 
     # Keep the single_task Path B / RunLayout tree (no category-major reshape)
@@ -1062,7 +1062,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--model", nargs="*", default=None,
-        help="LLM 配置文件（可多个），e.g. config/llm/base_kimi.yaml config/llm/base_custom.yaml",
+        help="LLM 配置文件（可多个），e.g. config/llm/base_kimi27.yaml config/llm/base_custom.yaml",
     )
     parser.add_argument(
         "--max-concurrent", type=int, default=3,

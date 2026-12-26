@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import asyncio
+import json
 import os
-import re
 import uuid
 from typing import Any, Dict, List
 
@@ -48,11 +48,8 @@ _LLM_MAX_RETRIES = int(os.environ.get("LLM_MAX_RETRIES", "3"))
 class GPT5OpenAIClient(LLMClientBase):
     """OpenAI-compatible chat completions (GPT, DeepSeek, Grok, Kimi, relays, ...).
 
-    Tool calls follow the LLM config's `tool_protocol` (config/tool_protocol/):
-    `text` — nothing is declared, the model writes <use_mcp_tool> blocks;
-    `native` — tools are declared and `tool_calls` / `tool` messages are exchanged.
-    In native mode the history holds tool_use / tool_result blocks and is turned
-    into the wire format only when a request is sent.
+    Only structured tool_calls trigger execution. Internal tool_use and
+    tool_result blocks are converted to OpenAI messages before each request.
     """
 
     SUPPORTS_NATIVE_TOOLS = True
@@ -85,7 +82,7 @@ class GPT5OpenAIClient(LLMClientBase):
     @retry(
         wait=wait_exponential(multiplier=5, max=30),
         stop=stop_after_attempt(_LLM_MAX_RETRIES),
-        retry=retry_if_not_exception_type((ContextLimitError, QuotaExhaustedError)),
+        retry=retry_if_not_exception_type((asyncio.CancelledError, ContextLimitError, QuotaExhaustedError)),
         reraise=True,
     )
     async def _create_message(
@@ -127,54 +124,26 @@ class GPT5OpenAIClient(LLMClientBase):
             messages, keep_tool_result
         )
 
-        tools = None
-        if self.native_tool_calls:
-            lead = 1 if messages_copy and messages_copy[0]["role"] in ("system", "developer") else 0
-            body = repair_tool_pairing(messages_copy[lead:])
-            specs, self._native_tool_map = native_tool_specs(
-                tools_definitions or getattr(self, "tool_definitions", None)
-            )
-            if specs:
-                tools = openai_tools(specs)
-            else:
-                # e.g. a summary call made without tool definitions
-                body = flatten_tool_blocks(body)
-            messages_copy = messages_copy[:lead] + body
+        lead = 1 if messages_copy and messages_copy[0]["role"] in ("system", "developer") else 0
+        body = repair_tool_pairing(messages_copy[lead:])
+        specs, self._native_tool_map = native_tool_specs(
+            tools_definitions if tools_definitions is not None else getattr(self, "tool_definitions", None)
+        )
+        tools = openai_tools(specs)
+        if not tools:
+            body = flatten_tool_blocks(body)
+        messages_copy = messages_copy[:lead] + body
 
         # Apply cache control
         if self.disable_cache_control:
             processed_messages = messages_copy
         else:
             processed_messages = self._apply_cache_control(messages_copy)
-        if self.native_tool_calls:
-            processed_messages = to_openai_messages(processed_messages)
+        processed_messages = to_openai_messages(processed_messages)
 
         params = None
         try:
             temperature = self.temperature
-
-            # build extra_body if self.openrouter_provider
-            # provider_config = (self.openrouter_provider or "").strip().lower()
-            # logger.info(f"provider_config: {provider_config}")
-            # if provider_config == "google":
-            #     extra_body = {
-            #         "provider": {
-            #             "only": [
-            #                 "google-vertex/us",
-            #                 "google-vertex/europe",
-            #                 "google-vertex/global",
-            #             ]
-            #         }
-            #     }
-            # elif provider_config == "anthropic":
-            #     extra_body = {"provider": {"only": ["anthropic"]}}
-            #     # extra_body["provider"]["ignore"] = ["google-vertex/us", "google-vertex/europe", "google-vertex/global"]
-            # elif provider_config == "amazon":
-            #     extra_body = {"provider": {"only": ["amazon-bedrock"]}}
-            # elif provider_config != "":
-            #     extra_body = {"provider": {"only": [provider_config]}}
-            # else:
-            #     extra_body = {}
 
             extra_body = {}
 
@@ -193,12 +162,13 @@ class GPT5OpenAIClient(LLMClientBase):
                 "messages": processed_messages,
                 "stream": False,
                 "extra_body": extra_body,
-                "reasoning_effort": self.reasoning_effort,
             }
 
             # Add optional parameters only if they have non-default values
             if self.top_p != 1.0:
                 params["top_p"] = self.top_p
+            if self.reasoning_effort is not None:
+                params["reasoning_effort"] = self.reasoning_effort
             if tools:
                 params["tools"] = tools
 
@@ -255,7 +225,7 @@ class GPT5OpenAIClient(LLMClientBase):
             return response
         except asyncio.CancelledError:
             logger.debug("[WARNING] LLM API call was cancelled during execution")
-            raise Exception("LLM API call was cancelled during execution")
+            raise
         except Exception as e:
             error_str = str(e)
             if (
@@ -299,6 +269,8 @@ class GPT5OpenAIClient(LLMClientBase):
             else:
                 return self.client.chat.completions.create(**flex_params)
         except Exception:
+            if flex_params.get("service_tier") != "flex":
+                raise
             # Fallback logic when flex mode fails
             logger.warning(
                 "LLM call with service_tier='flex' failed, falling back to default tier",
@@ -315,13 +287,8 @@ class GPT5OpenAIClient(LLMClientBase):
                 return self.client.chat.completions.create(**normal_params)
 
     def _clean_user_content_from_response(self, text: str) -> str:
-        """Remove content between \\n\\nUser: and the next tool-call opener
-        (<use_mcp_tool> or Claude-Code-style <invoke>) in assistant response
-        (if neither opener follows, remove to end)"""
-        pattern = r"\n\nUser:.*?(?=<use_mcp_tool>|<invoke |<invoke\n|$)"
-        cleaned_text = re.sub(pattern, "", text, flags=re.MULTILINE | re.DOTALL)
-
-        return cleaned_text
+        """Discard a simulated user turn following the assistant's reply."""
+        return text.split("\n\nUser:", 1)[0]
 
     def process_llm_response(self, llm_response) -> tuple[str, bool, dict]:
         """
@@ -394,12 +361,11 @@ class GPT5OpenAIClient(LLMClientBase):
 
     def _native_calls(self, llm_response) -> list[dict]:
         """The structured tool calls of a reply: [{id, name, arguments}] (native protocol only)."""
-        if not self.native_tool_calls or not llm_response or not llm_response.choices:
+        if not llm_response or not llm_response.choices:
             return []
         cached = getattr(self, "_native_call_cache", None)
         if cached and cached[0] is llm_response:
             return cached[1]
-        from miroflow.utils.parsing_utils import loads_tool_arguments
 
         calls = []
         for call in getattr(llm_response.choices[0].message, "tool_calls", None) or []:
@@ -407,156 +373,50 @@ class GPT5OpenAIClient(LLMClientBase):
             if function is None or not getattr(function, "name", None):
                 continue
             raw = function.arguments
-            arguments = raw if isinstance(raw, dict) else loads_tool_arguments(raw or "")
+            try:
+                arguments = raw if isinstance(raw, dict) else json.loads(raw)
+            except (ValueError, TypeError):
+                arguments = None
+            valid = isinstance(arguments, dict) and getattr(call, "type", "function") == "function"
             calls.append(
                 {
                     "id": getattr(call, "id", None) or f"call_{uuid.uuid4().hex[:24]}",
                     "name": function.name,
-                    "arguments": arguments if isinstance(arguments, dict) else {},
+                    "arguments": arguments if valid else {},
+                    "valid": valid,
                 }
             )
         self._native_call_cache = (llm_response, calls)
         return calls
 
     def extract_tool_calls_info(self, llm_response, assistant_response_text):
-        """Extract tool call information from OpenAI LLM response"""
-        from miroflow.utils.parsing_utils import (
-            coerce_write_report_arguments,
-            parse_llm_response_for_tool_calls,
-        )
-
-        # Text protocol (also a fallback in native mode, if the model writes XML).
-        calls, bad_calls = parse_llm_response_for_tool_calls(
-            assistant_response_text, getattr(self, "tool_definitions", None)
-        )
-        native = []
+        """Return executable calls and paired error results for malformed calls."""
+        native, errors = [], []
         for call in self._native_calls(llm_response):
+            if not call["valid"]:
+                errors.append((call["id"], {
+                    "type": "text",
+                    "text": "Tool not executed. Retry the function call with a JSON object as arguments.",
+                }))
+                continue
             server, tool = split_native_name(call["name"], getattr(self, "_native_tool_map", None))
             native.append(
                 {
                     "server_name": server,
                     "tool_name": tool,
-                    "arguments": coerce_write_report_arguments(tool, call["arguments"]),
+                    "arguments": call["arguments"],
                     "id": call["id"],
                 }
             )
-        return native + calls, bad_calls
+        return native, errors
 
     def get_user_msg_from_tool_call(self, tool_call_info, tool_calls_exceeded=False):
-        if self.native_tool_calls:
-            return tool_results_message(tool_call_info, tool_calls_exceeded)
-
-        tool_call_info = [item for item in tool_call_info if item[1]["type"] == "text"]
-
-        # Separate valid tool calls and bad tool calls
-        valid_tool_calls = [
-            (tool_id, content)
-            for tool_id, content in tool_call_info
-            if tool_id != "FAILED"
-        ]
-        bad_tool_calls = [
-            (tool_id, content)
-            for tool_id, content in tool_call_info
-            if tool_id == "FAILED"
-        ]
-
-        total_calls = len(valid_tool_calls) + len(bad_tool_calls)
-
-        # Build output text
-        output_parts = []
-
-        if total_calls > 1:
-            # Handling for multiple tool calls
-            # Add tool result description
-            if tool_calls_exceeded:
-                output_parts.append(
-                    f"You made too many tool calls. I can only afford to process {len(valid_tool_calls)} valid tool calls in this turn."
-                )
-            else:
-                output_parts.append(
-                    f"I have processed {len(valid_tool_calls)} valid tool calls in this turn."
-                )
-
-            # Output each valid tool call result according to format
-            for i, (tool_id, content) in enumerate(valid_tool_calls, 1):
-                output_parts.append(f"Valid tool call {i} result:\n{content['text']}")
-
-            # Output bad tool calls results
-            for i, (tool_id, content) in enumerate(bad_tool_calls, 1):
-                output_parts.append(f"Failed tool call {i} result:\n{content['text']}")
-        else:
-            # For single tool call, output result directly
-            for tool_id, content in valid_tool_calls:
-                output_parts.append(content["text"])
-            for tool_id, content in bad_tool_calls:
-                output_parts.append(content["text"])
-
-        merged_text = "\n\n".join(output_parts)
-        return {"role": "user", "content": [{"type": "text", "text": merged_text}]}
+        return tool_results_message(tool_call_info, tool_calls_exceeded)
 
     def update_message_history(
         self, message_history, tool_call_info, tool_calls_exceeded=False
     ):
-        """Update message history with tool calls data (llm client specific)"""
-
-        if self.native_tool_calls:
-            return append_tool_results(message_history, tool_call_info, tool_calls_exceeded)
-
-        # Filter tool call results with type "text"
-        tool_call_info = [item for item in tool_call_info if item[1]["type"] == "text"]
-
-        # Separate valid tool calls and bad tool calls
-        valid_tool_calls = [
-            (tool_id, content)
-            for tool_id, content in tool_call_info
-            if tool_id != "FAILED"
-        ]
-        bad_tool_calls = [
-            (tool_id, content)
-            for tool_id, content in tool_call_info
-            if tool_id == "FAILED"
-        ]
-
-        total_calls = len(valid_tool_calls) + len(bad_tool_calls)
-
-        # Build output text
-        output_parts = []
-
-        if total_calls > 1:
-            # Handling for multiple tool calls
-            # Add tool result description
-            if tool_calls_exceeded:
-                output_parts.append(
-                    f"You made too many tool calls. I can only afford to process {len(valid_tool_calls)} valid tool calls in this turn."
-                )
-            else:
-                output_parts.append(
-                    f"I have processed {len(valid_tool_calls)} valid tool calls in this turn."
-                )
-
-            # Output each valid tool call result according to format
-            for i, (tool_id, content) in enumerate(valid_tool_calls, 1):
-                output_parts.append(f"Valid tool call {i} result:\n{content['text']}")
-
-            # Output bad tool calls results
-            for i, (tool_id, content) in enumerate(bad_tool_calls, 1):
-                output_parts.append(f"Failed tool call {i} result:\n{content['text']}")
-        else:
-            # For single tool call, output result directly
-            for tool_id, content in valid_tool_calls:
-                output_parts.append(content["text"])
-            for tool_id, content in bad_tool_calls:
-                output_parts.append(content["text"])
-
-        merged_text = "\n\n".join(output_parts)
-
-        message_history.append(
-            {
-                "role": "user",
-                "content": [{"type": "text", "text": merged_text}],
-            }
-        )
-        return message_history
+        return append_tool_results(message_history, tool_call_info, tool_calls_exceeded)
 
     def parse_llm_response(self, llm_response) -> str:
         """Parse OpenAI LLM response to get text content"""

@@ -91,6 +91,7 @@ class SessionManager:
         session = self._read_session(task_id)
         if session is None:
             return None
+        session["has_checkpoint"] = (self.sessions_dir / ".runtime" / task_id / "checkpoint.zip").is_file()
         return TaskResponse(**session)
 
     def list_tasks(
@@ -102,10 +103,9 @@ class SessionManager:
         """List all tasks with pagination."""
         tasks = []
         for path in self.sessions_dir.glob("*.json"):
-            session = self._read_session(path.stem)
-            if session:
-                if status is None or session.get("status") == status:
-                    tasks.append(TaskResponse(**session))
+            task = self.get_task(path.stem)
+            if task and (status is None or task.status == status):
+                tasks.append(task)
 
         # Sort by created_at descending (newest first)
         tasks.sort(key=lambda t: t.created_at, reverse=True)

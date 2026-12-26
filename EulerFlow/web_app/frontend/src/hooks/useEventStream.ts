@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { openEventStream } from '../api/trajectory';
+import { useQueryClient } from '@tanstack/react-query';
 import type { TraceEvent } from '../types/trajectory';
 
 interface Options {
@@ -21,6 +22,7 @@ interface Options {
  */
 export function useEventStream({ taskId, enabled, onActivity, onStatus, onDone }: Options): void {
   const cb = useRef({ onActivity, onStatus, onDone });
+  const client = useQueryClient();
   cb.current = { onActivity, onStatus, onDone };
 
   useEffect(() => {
@@ -30,7 +32,16 @@ export function useEventStream({ taskId, enabled, onActivity, onStatus, onDone }
     let since = 0;
     let pollTimer: ReturnType<typeof setInterval> | null = null;
 
+    let lastArchive = '';
     const es = openEventStream(taskId, since, {
+      onUpdate: revision => {
+        const key = revision.run + ':' + revision.artifacts;
+        if (key !== lastArchive) {
+          lastArchive = key;
+          client.invalidateQueries({ queryKey: ['artifacts', taskId] });
+        }
+        cb.current.onActivity();
+      },
       onEvent: (ev: TraceEvent) => {
         if (typeof ev.seq === 'number' && ev.seq > since) since = ev.seq;
         cb.current.onActivity();
@@ -56,5 +67,5 @@ export function useEventStream({ taskId, enabled, onActivity, onStatus, onDone }
       es.close();
       if (pollTimer) clearInterval(pollTimer);
     };
-  }, [taskId, enabled]);
+  }, [taskId, enabled, client]);
 }

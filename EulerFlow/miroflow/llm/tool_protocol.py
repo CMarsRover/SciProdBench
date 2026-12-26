@@ -2,31 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""How tool calls are exchanged with a model — a configuration, not code.
-
-A tool protocol is a file under ``config/tool_protocol/``:
-
-    name: text | native
-    native: false | true      # declare the tools to the API?
-    instructions: |           # the tool section of the system prompt (Jinja,
-      ...                     # gets ``mcp_server_definitions``)
-
-An LLM config selects one with ``tool_protocol: text`` (the default),
-``tool_protocol: native`` or a path to such a file. A prompt template inserts
-the section with ``{{ tool_use_instructions }}`` and says nothing about the
-call format itself, so the same prompt serves both protocols.
-
-``text``    The request declares no tools. The model writes ``<use_mcp_tool>``
-            blocks in its reply, which miroflow/utils/parsing_utils.py parses;
-            results go back as plain user text.
-``native``  The request declares the tools; calls and results travel in the
-            API's own structures. In the message history they are kept as
-            ``tool_use`` / ``tool_result`` blocks whatever the provider; a
-            client converts them to its wire format when it sends a request.
-
-This module also holds what the native protocol needs on every provider: tool
-naming, history repair, and the conversion to OpenAI chat-completions messages.
-"""
+"""OpenAI function tools, call/result pairing and Chat Completions messages."""
 
 from __future__ import annotations
 
@@ -40,7 +16,7 @@ from jinja2 import Environment, StrictUndefined
 from omegaconf import OmegaConf
 
 PROTOCOL_DIR = Path(__file__).resolve().parents[2] / "config" / "tool_protocol"
-DEFAULT_PROTOCOL = "text"
+DEFAULT_PROTOCOL = "openai"
 
 NATIVE_SEP = "__"
 MISSING_RESULT = "No result: this tool call was not executed."
@@ -55,32 +31,23 @@ class ToolProtocol:
     instructions: str
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=1)
 def load_tool_protocol(spec: str = DEFAULT_PROTOCOL) -> ToolProtocol:
-    """``text`` / ``native`` (a file in config/tool_protocol/) or a path to a protocol file."""
-    spec = str(spec or DEFAULT_PROTOCOL)
-    candidates = [PROTOCOL_DIR / f"{spec}.yaml", Path(spec), PROTOCOL_DIR.parents[1] / spec]
-    path = next((p for p in candidates if p.is_file()), None)
-    if path is None:
-        known = sorted(p.stem for p in PROTOCOL_DIR.glob("*.yaml"))
-        raise FileNotFoundError(f"Unknown tool protocol {spec!r}: expected one of {known} or a path to a protocol file")
-    cfg = OmegaConf.to_container(OmegaConf.load(path))
-    missing = {"native", "instructions"} - set(cfg)
-    if missing:
-        raise ValueError(f"Tool protocol file {path} lacks {sorted(missing)}")
-    return ToolProtocol(name=str(cfg.get("name", path.stem)), native=bool(cfg["native"]), instructions=str(cfg["instructions"]))
+    """Only OpenAI function calls can trigger an EulerFlow tool."""
+    if spec not in (DEFAULT_PROTOCOL, "native"):
+        raise ValueError(f"Unsupported tool_protocol {spec!r}. Use openai.")
+    cfg = OmegaConf.load(PROTOCOL_DIR / "openai.yaml")
+    if cfg.name != DEFAULT_PROTOCOL or cfg.native is not True:
+        raise ValueError("Expected OpenAI function tools in openai.yaml")
+    return ToolProtocol(cfg.name, True, cfg.instructions)
 
 
 def resolve_tool_protocol(llm_cfg) -> ToolProtocol:
-    """The protocol an LLM config asks for.
-
-    ``native_tool_calls: true`` is the earlier spelling of ``tool_protocol: native``.
-    """
-    spec = llm_cfg.get("tool_protocol", None) if llm_cfg is not None else None
-    if spec is None:
-        legacy = bool(llm_cfg.get("native_tool_calls", False)) if llm_cfg is not None else False
-        spec = "native" if legacy else DEFAULT_PROTOCOL
-    return load_tool_protocol(str(spec))
+    if llm_cfg is None:
+        return load_tool_protocol()
+    if llm_cfg.get("native_tool_calls", True) is not True:
+        raise ValueError("Disabling native_tool_calls is unsupported. Use OpenAI function tools.")
+    return load_tool_protocol(llm_cfg.get("tool_protocol", DEFAULT_PROTOCOL))
 
 
 def render_tool_instructions(protocol: ToolProtocol, mcp_server_definitions) -> str:

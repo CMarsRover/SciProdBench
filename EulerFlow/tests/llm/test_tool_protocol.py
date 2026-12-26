@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from pathlib import Path
 from types import SimpleNamespace as NS
 
 import pytest
@@ -36,36 +37,29 @@ TOOL_DEFS = [
     },
     {"name": "agent-worker", "tools": [{"name": "execute_subtask", "description": "d", "schema": {}}]},
 ]
-# prompt → the text protocol its config uses by default
-PROMPTS = {
-    "prompt_outer_deep_research_compute_harbor_phased": "text",
-    "prompt_worker_deep_research": "text",
-    "prompt_compute_worker_harbor": "text",
-    "prompt_reviewer": "text",
-    "prompt_baseline_search_code_harbor": "text_harbor",  # the single-agent Harbor baseline
-}
+PROMPTS = sorted(
+    p.stem for p in Path("config/prompts").glob("*.yaml") if "tool_use_instructions" in p.read_text()
+)
 
 
-# ── the protocol files ───────────────────────────────────────────────────────
+def test_only_openai_function_tools():
+    assert load_tool_protocol().native
+    assert resolve_tool_protocol({}).name == "openai"
+    assert resolve_tool_protocol({"tool_protocol": "native"}) == load_tool_protocol()
+    for old in ("text", "xml", "text_harbor", "config/tool_protocol/text.yaml"):
+        with pytest.raises(ValueError, match="openai"):
+            resolve_tool_protocol({"tool_protocol": old})
+    with pytest.raises(ValueError, match="native_tool_calls"):
+        resolve_tool_protocol({"native_tool_calls": False})
 
 
-def test_protocol_files():
-    text, native = load_tool_protocol("text"), load_tool_protocol("native")
-    assert (text.native, native.native) == (False, True)
-    harbor = load_tool_protocol("text_harbor")
-    assert not harbor.native and "<markdown>" in harbor.instructions  # long bodies as XML child tags
-    assert "<use_mcp_tool>" in text.instructions and "<use_mcp_tool>" not in native.instructions
-    assert load_tool_protocol("config/tool_protocol/native.yaml") == native
-    with pytest.raises(FileNotFoundError):
-        load_tool_protocol("xml")
+def test_provider_cannot_bypass_openai():
+    from miroflow.llm.factory import build_llm_client
 
-
-def test_llm_config_selects_the_protocol():
-    assert resolve_tool_protocol(OmegaConf.create({})).name == "text"
-    assert resolve_tool_protocol(OmegaConf.create({"tool_protocol": "native"})).native
-    # the earlier spelling still works, and an explicit protocol wins over it
-    assert resolve_tool_protocol(OmegaConf.create({"native_tool_calls": True})).native
-    assert not resolve_tool_protocol(OmegaConf.create({"native_tool_calls": True, "tool_protocol": "text"})).native
+    with pytest.raises(ValueError, match="GPT5OpenAIClient"):
+        build_llm_client({"provider_class": "ClaudeAnthropicClient"})
+    with pytest.raises(ValueError, match="use_tool_calls"):
+        build_llm_client({"provider_class": "GPT5OpenAIClient", "use_tool_calls": False})
 
 
 def test_client_without_native_support_refuses_the_native_protocol():
@@ -81,9 +75,8 @@ def test_client_without_native_support_refuses_the_native_protocol():
 
 
 @pytest.mark.parametrize("prompt", PROMPTS)
-@pytest.mark.parametrize("native", [False, True])
-def test_prompt_tool_section_follows_the_protocol(prompt, native):
-    protocol = "native" if native else PROMPTS[prompt]
+def test_prompt_tool_section_follows_the_protocol(prompt):
+    protocol = "openai"
     manager = PromptManager(f"config/prompts/{prompt}.yaml")
     assert "use_mcp_tool" not in json.dumps(manager.config), "the call format belongs to the protocol file"
     manager.env = Environment()  # tolerate the context keys this test does not set
@@ -93,23 +86,20 @@ def test_prompt_tool_section_follows_the_protocol(prompt, native):
             formatted_date="2026-01-01",
             mcp_server_definitions="<<TOOLS>>",
             tool_use_instructions=render_tool_instructions(load_tool_protocol(protocol), "<<TOOLS>>"),
-            native_tool_calls=native,
             worker_continuation=True,
             max_worker_calls=4,
         ),
     )
     assert "<<TOOLS>>" in system
-    assert "one tool per message" not in system or not native  # native: several calls per turn
-    if native:  # advice on how to write arguments belongs to the text protocols
-        assert "<content>" not in system and "<markdown>" not in system and "<arguments>" not in system
-    assert ("<use_mcp_tool>" in system) == (not native)
-    assert ("native tool-calling interface" in system) == native
+    assert "one tool per message" not in system
+    assert "<use_mcp_tool>" not in system and "<invoke " not in system
+    assert "OpenAI function calls" in system
 
 
 # ── OpenAI-compatible client ─────────────────────────────────────────────────
 
 
-def _client(protocol="native"):
+def _client(protocol="openai"):
     client = GPT5OpenAIClient.__new__(GPT5OpenAIClient)
     client.cfg = OmegaConf.create({"tool_protocol": protocol})
     client.tool_definitions = TOOL_DEFS
@@ -232,8 +222,8 @@ def test_native_call_without_tool_definitions_sends_plain_text():
     assert "42" in json.dumps(sent["messages"])
 
 
-def test_text_protocol_is_unchanged():
-    client = _client("text")
+def test_embedded_markup_is_never_executed():
+    client = _client()
     xml = (
         "Go.\n\n<use_mcp_tool>\n<server_name>tool-code-sandbox</server_name>\n<tool_name>run_python_code</tool_name>\n"
         '<arguments>\n{"code_block": "1+1"}\n</arguments>\n</use_mcp_tool>'
@@ -242,14 +232,41 @@ def test_text_protocol_is_unchanged():
     text, invalid, assistant = client.process_llm_response(reply)
     assert assistant == {"role": "assistant", "content": xml}
     calls, bad = client.extract_tool_calls_info(reply, text)
-    assert [(c["server_name"], c["tool_name"]) for c in calls] == [("tool-code-sandbox", "run_python_code")]
+    assert (calls, bad) == ([], [])
+    mixed = _reply(xml, [("real", "agent-worker__execute_subtask", '{"subtask":"check"}')])
+    calls, bad = client.extract_tool_calls_info(mixed, xml)
+    assert not bad and [c["id"] for c in calls] == ["real"]
 
+
+@pytest.mark.parametrize("raw", ["<command>pwd</command>", "[1, 2]", '{"unterminated":', "null"])
+def test_invalid_arguments_are_rejected_and_paired(raw):
+    client = _client()
+    reply = _reply(calls=[("bad", "tool-code-sandbox__run_python_code", raw)])
+    text, invalid, assistant = client.process_llm_response(reply)
+    assert not invalid
+    calls, errors = client.extract_tool_calls_info(reply, text)
+    assert calls == [] and errors[0][0] == "bad"
     history = [{"role": "user", "content": "task"}, assistant]
-    client.update_message_history(history, [(calls[0]["id"], {"type": "text", "text": "2"})])
-    assert history[-1] == {"role": "user", "content": [{"type": "text", "text": "2"}]}
-    sent = _send(client, history)
-    assert "tools" not in sent
-    assert [m["role"] for m in sent["messages"]] == ["system", "user", "assistant", "user"]
+    client.update_message_history(history, errors)
+    result = _send(client, history)["messages"][-1]
+    assert result["role"] == "tool" and result["tool_call_id"] == "bad"
+    assert "JSON object" in result["content"]
+
+
+def test_mixed_valid_and_invalid_function_calls():
+    client = _client()
+    reply = _reply(calls=[
+        ("ok", "agent-worker__execute_subtask", '{"subtask":"check"}'),
+        ("bad", "tool-code-sandbox__run_python_code", "<code_block>1+1</code_block>"),
+    ])
+    text, invalid, assistant = client.process_llm_response(reply)
+    calls, errors = client.extract_tool_calls_info(reply, text)
+    assert not invalid and [call["id"] for call in calls] == ["ok"]
+    assert [result[0] for result in errors] == ["bad"]
+    history = [{"role": "user", "content": "task"}, assistant]
+    client.update_message_history(history, [("ok", {"type": "text", "text": "done"}), *errors])
+    wire = _send(client, history)["messages"]
+    assert [m["tool_call_id"] for m in wire if m["role"] == "tool"] == ["ok", "bad"]
 
 
 def test_openai_conversion_keeps_text_next_to_results():
@@ -274,7 +291,7 @@ def test_openai_conversion_keeps_text_next_to_results():
 # ── the guard against a prompt that hard-codes the text format ───────────────
 
 
-def _system_prompt(prompt_yaml, tool_definitions, protocol="native"):
+def _system_prompt(prompt_yaml, tool_definitions):
     from miroflow.io_processor.input_message_generator import InputMessageGenerator
 
     generator = InputMessageGenerator.__new__(InputMessageGenerator)
@@ -283,20 +300,20 @@ def _system_prompt(prompt_yaml, tool_definitions, protocol="native"):
     ctx = dict(
         task_description="task",
         mcp_server_definitions=tool_definitions,
-        native_tool_calls=load_tool_protocol(protocol).native,
-        tool_use_instructions_template=load_tool_protocol(protocol).instructions,
     )
     return asyncio.run(generator.run_internal(ctx))["system_prompt"]
 
 
 def test_tool_description_mentioning_the_text_format_is_not_a_hard_coded_prompt():
-    # write_file's own description explains how to pass a file body "as text (<use_mcp_tool>)"
+    # External tool descriptions may mention markup as data.
     definitions = "## Server name: tool-code-sandbox\n### Tool name: write_file\nWhen you write tool calls as text (``<use_mcp_tool>``), ..."
     system = _system_prompt("config/prompts/prompt_compute_worker_harbor.yaml", definitions)
-    assert "native tool-calling interface" in system and definitions in system
+    assert "OpenAI function calls" in system and definitions in system
 
 
-def test_prompt_that_hard_codes_the_text_format_is_refused_on_native():
+def test_prompt_that_hard_codes_the_text_format_is_refused(tmp_path):
+    src = Path("config/prompts/prompt_baseline_search_code.yaml").read_text()
+    path = tmp_path / "old.yaml"
+    path.write_text(src.replace("{{ tool_use_instructions }}", "<use_mcp_tool>"))
     with pytest.raises(ValueError, match="tool_use_instructions"):
-        _system_prompt("config/prompts/prompt_baseline_search_code.yaml", "<<TOOLS>>")
-    assert "<use_mcp_tool>" in _system_prompt("config/prompts/prompt_baseline_search_code.yaml", "<<TOOLS>>", "text")
+        _system_prompt(str(path), "<<TOOLS>>")

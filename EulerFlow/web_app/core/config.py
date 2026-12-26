@@ -46,6 +46,9 @@ class AppConfig:
     web_configs: list[str] = field(
         default_factory=lambda: [
             "config/agent_review_harness.yaml",   # multi-agent with artifact review
+            "config/eulerbench/agent_multi_deep_research_compute_harbor_review.yaml",
+            "config/agent_deep_research.yaml",
+            "config/eulerbench/agent_baseline_none.yaml",
             "config/agent_no_review.yaml",        # the same, every review layer off
         ]
     )

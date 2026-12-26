@@ -2,6 +2,7 @@
 # Same OpenAI-compatible client/endpoint as base_custom/base_gpt55; only model_name differs.
 # (Previously pointed at DeepSeek-V3.2 by mistake; corrected to the real Qwen 3.5 id.)
 provider_class: "GPT5OpenAIClient"
+tool_protocol: openai
 model_name: "qwen3.6-35b-a3b"
 
 api_key: ${oc.env:OPENAI_API_KEY,???}
@@ -22,7 +23,7 @@ repetition_penalty: 1.0
 disable_cache_control: true
 keep_tool_result: -1
 
-use_tool_calls: false
+use_tool_calls: true
 oai_tool_thinking: false
 
 # Pricing (USD per million tokens), bailian group.

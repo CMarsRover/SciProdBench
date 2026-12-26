@@ -1,10 +1,14 @@
+<p align="center">
+  <img src="benchmarks/sciprodbench/assets/north_star_researcher_logo.svg" alt="SciProdBench 标志" width="160">
+</p>
+
 # SciProdBench
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 **Evaluating and Improving Scientific Research by AI Agents**
 
-[基准与数据](#sciprodbench-基准) · [EulerFlow](#eulerflow) · [实验结果](#实验结果) · [快速开始](#快速开始) · [原始题目包](benchmarks/sciprodbench/original/README.md)
+[基准与数据](#sciprodbench-基准) · [EulerFlow](#eulerflow) · [实验结果](#实验结果) · [快速开始](#快速开始) · [发布数据](#数据)
 
 ## 概述
 
@@ -24,7 +28,7 @@ AI Agent 已能检索文献、设计实验并撰写研究报告，但报告中�
 
 ### 任务概览
 
-基准包含 **153 个 RR 任务**和 **31 个 RRE 任务**，覆盖 **23 个子领域**。
+论文评测包含 **153 个 RR 任务**和 **31 个 RRE 任务**，覆盖 **23 个子领域**。
 
 | 模式 | 任务要求 | 评价对象 |
 |---|---|---|
@@ -43,19 +47,27 @@ AI Agent 已能检索文献、设计实验并撰写研究报告，但报告中�
 
 ### 数据构成
 
-| 学科 | 任务数 |
-|---|---:|
-| 生物 | 45 |
-| 化学 | 45 |
-| 计算机科学 | 50 |
-| 物理 | 44 |
-| **合计** | **184** |
+论文评测的 184 个任务覆盖 23 个子领域，每个子领域有 3–15 个任务。其中 11 个子领域包含 RRE 任务，相关论文提供了可运行的代码和可供核验的参考结果。
 
-各子领域包含 3–15 个任务；31 个 RRE 任务分布于 11 个子领域，其来源论文提供了可运行代码和可用于核验的参考结果。
+| 学科 | RR | RRE | 合计 |
+|---|---:|---:|---:|
+| 生物 | 40 | 5 | 45 |
+| 化学 | 35 | 10 | 45 |
+| 计算机科学 | 43 | 7 | 50 |
+| 物理 | 35 | 9 | 44 |
+| **合计** | **153** | **31** | **184** |
+
+
+
+[![各子领域的任务数量，斜线部分表示 RRE 任务](benchmarks/sciprodbench/assets/fig_task_distribution.png)](benchmarks/sciprodbench/assets/fig_task_distribution.pdf)
 
 ## EulerFlow
 
 **EulerFlow** 是论文提出的多 Agent 研究框架。
+
+[▶ EulerFlow 演示 · SETI 二分类任务（59 秒，MP4）](benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4)
+
+[![独立审查器对照实验原始记录复核报告指标](benchmarks/sciprodbench/assets/EulerFlow-SETI-preview.jpg)](benchmarks/sciprodbench/assets/EulerFlow-SETI-Stages-59s.mp4)
 
 - **协作架构**：Coordinator 将任务分配给负责检索与证据综合的 Research Agent，以及负责沙箱计算的 Coding Agent。同类任务可并行执行，Agent 返回结构化报告并将产物写入共享文件系统。
 - **共享计划**：共享计划记录任务范围、预期产物、状态和交付说明。执行者报告完成情况，由 Coordinator 决定是否接受交付。
@@ -69,11 +81,23 @@ AI Agent 已能检索文献、设计实验并撰写研究报告，但报告中�
 
 ![SciProdBench 主结果表](benchmarks/sciprodbench/assets/main-results.png)
 
+### RRE 配对评测结果
+
+以下结果采用 Q1 修正后的数据。报告分和可执行测试通过率来自同一批 31 个 RRE 任务的相同运行记录。只有全部检查项通过，任务才算通过。
+
+箭头表示从基础框架切换到对比框架。Δ 为对比框架减去基础框架，通过率差值以百分点计。95% 置信区间按任务配对重采样 10,000 次计算。W/L 分别表示仅对比框架通过和仅基础框架通过的任务数。
+
+| 模型 | 对比框架 | 报告分（Δ [95% CI]） | 通过率 %（Δ [95% CI]） | W/L |
+|---|---|---:|---:|---:|
+| Claude-Opus-4.8 | EulerFlow | 40.8 → 49.2 (+8.4 [+2.5, +17.2]) | 51.6 → 58.1 (+6.5 [−9.7, +22.6]) | 4/2 |
+| DeepSeek-V4-Pro | EulerFlow | 45.5 → 38.6 (−6.9 [−17.8, −1.2]) | 22.6 → 41.9 (+19.4 [+3.2, +35.5]) | 7/1 |
+| Claude-Opus-4.8 | Claude Code | 40.8 → 56.0 (+15.2 [+1.7, +22.9]) | 51.6 → 45.2 (−6.5 [−22.6, +9.7]) | 2/4 |
+| GPT-5.5 | Codex | 49.8 → 61.3 (+11.5 [+3.6, +19.8]) | 64.5 → 61.3 (−3.2 [−16.1, +9.7]) | 2/3 |
+
+
 ## 数据
 
-[原始题目包](benchmarks/sciprodbench/original/README.md)包含 184 个任务的题干与 3,595 条 rubric，文件路径与哈希见[任务清单](benchmarks/sciprodbench/original/manifest.json)。
-
-**待补充：** 完整可执行环境、任务附件和隐藏 verifier。
+[发布版任务清单](benchmarks/sciprodbench/tasks/manifest.json)列出 184 个任务、3,581 条评分标准及相关文件的路径和哈希值，包含 **154 个 RR 任务和 30 个 RRE 任务**。
 
 ## 安装
 
@@ -112,4 +136,4 @@ uv run python scripts/run_single_task.py \
 
 ## 许可与致谢
 
-代码采用 [Apache-2.0 许可证](LICENSE)。EulerFlow 基于 MiroFlow 重构与扩展，上游来源及版权声明见 [NOTICE](NOTICE)。论文案例的来源与权利说明见 [案例目录](ResearchFish/examples/paper/README.md)；数据来源与发布范围见[原始题目包说明](benchmarks/sciprodbench/original/README.md)。
+代码采用 [Apache-2.0 许可证](LICENSE)。EulerFlow 基于 MiroFlow 重构与扩展，上游来源及版权声明见 [NOTICE](NOTICE)。论文案例的来源与权利说明见 [案例目录](ResearchFish/examples/paper/README.md)。发布范围见[数据](#数据)。
