@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="benchmarks/sciprodbench/assets/north_star_researcher_logo.svg" alt="" width="64" height="64" align="middle"> SciProdBench
+  <img src="benchmarks/sciprodbench/assets/sciprodbench-title.svg" alt="SciProdBench" width="272" height="48">
 </h1>
 
 <p align="center"><em>Evaluating and Improving Scientific Research by AI Agents</em></p>
