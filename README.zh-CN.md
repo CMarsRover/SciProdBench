@@ -165,7 +165,7 @@ uv run --locked python scripts/run_single_task.py \
 
 ## 数据
 
-[发布版任务清单](benchmarks/sciprodbench/tasks/manifest.json)列出 184 个任务、3,581 条评分标准及相关文件的路径和哈希值，包含 **154 个 RR 任务和 30 个 RRE 任务**。
+[发布版任务清单](benchmarks/sciprodbench/tasks/manifest.json)列出 184 个任务、3,581 条评分标准及相关文件的路径和哈希值。
 
 ## 评估
 
