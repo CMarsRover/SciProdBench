@@ -108,7 +108,9 @@ Pass attachments with `--file-path`. For batch tasks, computation configurations
 
 ## Evaluation
 
-**To be added:** the report rubric scoring entrypoint and usage instructions.
+The [standalone report evaluator](EulerFlow/eval_rubric/README.md) scores saved reports without rerunning EulerFlow. From the repository root, use `python -m EulerFlow.eval_rubric.run --help`. Supply an evaluation manifest with the model, report and rubric paths for each task. RRE also uses the binary verifier result from the same trial.
+
+Use `--dry-run` to check the inputs or `--verdicts` to recompute scores offline from matching judgments. Both modes work with standard Python. The guide covers Judge dependencies and configuration for new judgments.
 
 ## License and Acknowledgments
 

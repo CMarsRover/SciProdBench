@@ -108,7 +108,9 @@ uv run python scripts/run_single_task.py \
 
 ## 评估
 
-**待补充：** 报告 rubric 评分入口与使用说明。
+[独立评分器](EulerFlow/eval_rubric/README.md)直接读取已有报告，无需重跑 EulerFlow。从仓库根目录运行 `python -m EulerFlow.eval_rubric.run --help` 查看参数。评测清单按题指定模型、报告和 rubric 路径，RRE 还需提供同一次运行的二值验收结果。
+
+用 `--dry-run` 检查输入，或用 `--verdicts` 读取匹配的判定文件离线复算。这两种模式只需 Python 标准库。重新调用 Judge 的依赖和配置见评分器说明。
 
 ## 许可与致谢
 
