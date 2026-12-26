@@ -114,7 +114,7 @@ AI Agent 已能检索文献、设计实验并撰写研究报告，但报告中�
 准备 Python 3.11–3.13 和 `uv`。下方的多智能体文献检索示例无需 Docker。若已克隆发布分支，从仓库根目录执行 `cd EulerFlow`，再从 `uv sync` 开始。
 
 ```bash
-git clone --branch release/sciprodbench-clean https://github.com/CMarsRover/SciProdBench.git
+git clone https://github.com/CMarsRover/SciProdBench.git
 cd SciProdBench/EulerFlow
 uv sync --locked
 cp -n .env.template .env

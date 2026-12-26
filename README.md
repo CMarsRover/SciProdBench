@@ -114,7 +114,7 @@ The paper evaluates 184 tasks across 23 subdomains. Each subdomain contributes 3
 Use Python 3.11–3.13 and `uv`. The multi-agent literature search below runs without Docker. If you already cloned the release branch, run `cd EulerFlow` from the repository root and start at `uv sync`.
 
 ```bash
-git clone --branch release/sciprodbench-clean https://github.com/CMarsRover/SciProdBench.git
+git clone https://github.com/CMarsRover/SciProdBench.git
 cd SciProdBench/EulerFlow
 uv sync --locked
 cp -n .env.template .env
