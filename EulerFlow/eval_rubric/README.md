@@ -6,7 +6,7 @@ Judge 采用 `v6_hard_span_binary_noaux`：按维度发送报告正文及 criter
 
 在仓库外保存评测清单 `manifest.json`。相对路径从清单所在目录解析。下面假设 `runs/` 和 `SciProdBench/` 位于同一目录，清单放在 `runs/` 中。
 
-[题库清单](../../benchmarks/sciprodbench/original/manifest.json)提供题号、模式和 rubric 路径。将其中的 `qid` 填入 `query_id`，再加上你的模型名称、报告路径和验收结果。题库清单本身不包含模型输出。
+[题库清单](../../benchmarks/sciprodbench/tasks/manifest.json)提供题号、模式和 rubric 路径。将其中的 `qid` 填入 `query_id`，再加上你的模型名称、报告路径和验收结果。题库清单本身不包含模型输出。
 
 ```json
 {
@@ -17,7 +17,7 @@ Judge 采用 `v6_hard_span_binary_noaux`：按维度发送报告正文及 criter
       "query_id": "q_0f948913",
       "mode": "RR",
       "report_path": "reports/q_0f948913.md",
-      "rubrics_path": "../SciProdBench/benchmarks/sciprodbench/original/tasks/physics/q_0f948913/rubrics.json"
+      "rubrics_path": "../SciProdBench/benchmarks/sciprodbench/tasks/physics/RR/q_0f948913/rubrics.json"
     },
     {
       "model": "model-name",
@@ -25,7 +25,7 @@ Judge 采用 `v6_hard_span_binary_noaux`：按维度发送报告正文及 criter
       "query_id": "q_23aa37fc",
       "mode": "RRE",
       "report_path": "reports/q_23aa37fc.md",
-      "rubrics_path": "../SciProdBench/benchmarks/sciprodbench/original/tasks/physics/q_23aa37fc/rubrics.json",
+      "rubrics_path": "../SciProdBench/benchmarks/sciprodbench/tasks/physics/RRE/q_23aa37fc/tests/rubrics/report_rubrics.json",
       "verifier": 0
     }
   ]
